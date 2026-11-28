@@ -1,0 +1,33 @@
+Arreglo de la moneda k = 1 (set25b, fase 1). Pruebas EditMode con scripts/rival-time-tests.sh (ensamblado SquashClash.Core.Tests), 28 nov 2026.
+
+Diagnóstico previo (prueba provisional, no commiteada; 150 partidos, el rival saca el primer punto, la devolución del saque es la primera lectura):
+  misma moneda k = 1 con P = 1 y con P = 0,85:      150 de 150
+  misma moneda k = 1 en Medio y en Difícil:          150 de 150
+  misma moneda k = 1 con Completo y con Fondista:    130 de 150
+  Dos monedas independientes con p = 0,25 coinciden en ~59 %.
+Causa: la semilla de la moneda solo mezcla contactStep, el punto de contacto y DeltaMs. Celdas que comparten la semilla del humano y el saque
+(intención, nivel, estilo) tienen los mismos tres valores en el primer punto, y tiran la misma moneda: las lecturas k = 1 no son independientes.
+
+RED  c2c3bdc7d1bacf2cec6f546a9cad8bda26d5a159 (solo la prueba nueva, sin el arreglo)
+  red-new-tests-results.xml: RivalSwingCoinIndependenceTests 3 de 3 fallan por aserción, 0 errores CS:
+    K1Coin_SameServeAndSeed_DifferentHumanStroke_IsNotTheSameCoin   150 de 150
+    K1Coin_SameServeAndSeed_MediumAgainstHard_IsNotTheSameCoin      150 de 150
+    K1Coin_SameServeAndSeed_DifferentRivalStyle_IsNotTheSameCoin    130 de 150
+  red-suite-results.xml: SquashClash.Core.Tests 1108 pruebas, 1094 pasan, 14 fallan = las 3 nuevas + 11 de la base.
+
+GREEN (ver head.txt del commit exp:) 
+  green-new-tests-results.xml: las 3 nuevas pasan (3/3).
+  green-suite-results.xml: 1108 pruebas, 1096 pasan, 12 fallan = las mismas 11 de la base + Spike Benchmark_DiscardsWarmup.
+  green-spike-results.xml: SpikeRunTests 29/29 aislada; Benchmark_DiscardsWarmup mide tiempo de pared y no toca la lectura del swing.
+  Las 11 fallas de la base (iguales con y sin el arreglo): FatigueFeelTests.RallyParams_ProjectionWithoutTheSprintFatigueField_IsTheCurrentHash,
+    RivalAiTests.{Fondista_WithVolleyAndCoverOff_ReplaysTheFrozenRallySimSignatures, RallyParams_ProjectionWithoutStyleFields_IsTheCurrentHash,
+    Recovery_AfterAnOwnShortShot_FollowsTheStyle_AndAfterALongOne_IsTheStyleWait}, RivalRecoverySideExperimentTests.Default_IsZero_AndTheRecoveryAfterADeepBallIsTheStyleWait,
+    ServeReceptionMarginTests.DefaultMargin_IsChosenValue_AndItsProjectionPreservesEveryPriorParameter, ServeTests.HumanServePauseDefaultsToThreeSeconds,
+    VolleyEnergyTests.RallyParams_VolleyEnergyCost_IsTwoPoints_AndOnlyTheRallyParamsHashMoves, VolleyRallyTests.RallyParams_ProjectionWithoutVolleyFields_IsTheCurrentHash,
+    VolleyV21Tests.RallyReceptions_ATouchAtSOrSPrime_AlwaysKeepsTheOfferedStance, VolleyV2Tests.Defaults_AreV2WithTheServeVolley_AndOnlyTheRallyParamsHashMoves
+  (anclas de hash y defaults de b2b; no se tocaron.) Las pruebas existentes de la moneda (Kind_ManyTimingErrors_SameContact_MisreadRateIsNearP_BothKindsHalf y las de set21/set22/set25) pasan.
+
+Arreglo: RivalSwingRead.Kind recibe un parámetro opcional situation (0 = la semilla de set22, sin cambio) y RivalSwingRead.Situation lo calcula con un hash
+del golpe leído del humano (opción, P, apunte), el nivel configurado del rival y la posición del cuerpo del rival en la lectura. RallySim.Read lo pasa.
+No consume el RNG de ningún cerebro, no usa la pelota futura y no toca la banda 25 ± 2,0, el spec, escenarios, umbrales, DefaultPreset.json, SimulationKey ni ConfirmPerStyle.
+Los cuatro campos de experimento siguen en 0 por defecto. La corrección no se midió con Unity (fase 2).

@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="29" result="Passed" total="29" passed="29" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:34Z" duration="10.1442654">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1167" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:34Z" duration="10.144265" total="29" passed="29" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2317" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-lectura-largo-md/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1108" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:34Z" duration="10.130321" total="29" passed="29" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="47796" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2318" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1108" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:34Z" duration="10.121081" total="29" passed="29" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2319" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1108" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:34Z" duration="10.112080" total="29" passed="29" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2320" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1108" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:34Z" duration="10.103179" total="29" passed="29" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="2322" name="Spike" fullname="SquashClash.Core.Tests.Spike" runstate="Runnable" testcasecount="83" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:34Z" duration="10.094595" total="29" passed="29" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1190" name="SpikeRunTests" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" testcasecount="29" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:34Z" duration="10.093406" total="29" passed="29" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1196" name="Benchmark_CancelReleasesInstanceAndRejectsPartialStatistics" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Benchmark_CancelReleasesInstanceAndRejectsPartialStatistics" methodname="Benchmark_CancelReleasesInstanceAndRejectsPartialStatistics" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="1637409021" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:24Z" duration="0.026562" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1195" name="Benchmark_DiscardsWarmup" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Benchmark_DiscardsWarmup" methodname="Benchmark_DiscardsWarmup" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="1006365373" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:24Z" duration="0.132125" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1222" name="C16_ReportsProvenance_WithoutChangingMaximum" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.C16_ReportsProvenance_WithoutChangingMaximum" methodname="C16_ReportsProvenance_WithoutChangingMaximum" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="766409662" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:24Z" duration="0.635851" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1209" name="C7_AbsentAfterAnomaly_RemainsNotEvaluable" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.C7_AbsentAfterAnomaly_RemainsNotEvaluable" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:24Z" duration="0.012519" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1205" name="C7_AbsentAfterAnomaly_RemainsNotEvaluable(&quot;nonfinite&quot;)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.C7_AbsentAfterAnomaly_RemainsNotEvaluable(&quot;nonfinite&quot;)" methodname="C7_AbsentAfterAnomaly_RemainsNotEvaluable" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="468751717" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:24Z" duration="0.003553" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1206" name="C7_AbsentAfterAnomaly_RemainsNotEvaluable(&quot;crossing&quot;)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.C7_AbsentAfterAnomaly_RemainsNotEvaluable(&quot;crossing&quot;)" methodname="C7_AbsentAfterAnomaly_RemainsNotEvaluable" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="2138776655" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:24Z" duration="0.002692" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1207" name="C7_AbsentAfterAnomaly_RemainsNotEvaluable(&quot;steps&quot;)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.C7_AbsentAfterAnomaly_RemainsNotEvaluable(&quot;steps&quot;)" methodname="C7_AbsentAfterAnomaly_RemainsNotEvaluable" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="332361950" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:24Z" duration="0.001863" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1208" name="C7_AbsentAfterAnomaly_RemainsNotEvaluable(&quot;contact&quot;)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.C7_AbsentAfterAnomaly_RemainsNotEvaluable(&quot;contact&quot;)" methodname="C7_AbsentAfterAnomaly_RemainsNotEvaluable" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="2056203125" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:24Z" duration="0.002241" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1203" name="C7_AbsentAfterCleanOverTop_IsNotApplicableOutsidePopulation" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.C7_AbsentAfterCleanOverTop_IsNotApplicableOutsidePopulation" methodname="C7_AbsentAfterCleanOverTop_IsNotApplicableOutsidePopulation" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="898244886" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:24Z" duration="0.002264" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1210" name="C7_EarlyOtherTerminationIsNotSilentlyExcluded" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.C7_EarlyOtherTerminationIsNotSilentlyExcluded" methodname="C7_EarlyOtherTerminationIsNotSilentlyExcluded" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="424158313" result="Passed" start-time="2026-11-28 17:59:24Z" end-time="2026-11-28 17:59:25Z" duration="0.598250" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1204" name="C7_NoFirstContactAtCleanHorizon_IsNotApplicable_AndK30StillMeasured" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.C7_NoFirstContactAtCleanHorizon_IsNotApplicable_AndK30StillMeasured" methodname="C7_NoFirstContactAtCleanHorizon_IsNotApplicable_AndK30StillMeasured" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="1823083041" result="Passed" start-time="2026-11-28 17:59:25Z" end-time="2026-11-28 17:59:25Z" duration="0.212483" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1192" name="Cancel_ProducesIncompleteResult" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Cancel_ProducesIncompleteResult" methodname="Cancel_ProducesIncompleteResult" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="843727934" result="Passed" start-time="2026-11-28 17:59:25Z" end-time="2026-11-28 17:59:25Z" duration="0.007854" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1221" name="Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-28 17:59:25Z" end-time="2026-11-28 17:59:29Z" duration="3.800528" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1215" name="Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve(&quot;C5&quot;,False)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve(&quot;C5&quot;,False)" methodname="Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="2060955333" result="Passed" start-time="2026-11-28 17:59:25Z" end-time="2026-11-28 17:59:26Z" duration="0.644709" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1216" name="Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve(&quot;C6&quot;,False)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve(&quot;C6&quot;,False)" methodname="Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="450129836" result="Passed" start-time="2026-11-28 17:59:26Z" end-time="2026-11-28 17:59:27Z" duration="0.568831" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1217" name="Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve(&quot;C7&quot;,False)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve(&quot;C7&quot;,False)" methodname="Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="564351724" result="Passed" start-time="2026-11-28 17:59:27Z" end-time="2026-11-28 17:59:27Z" duration="0.512491" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1218" name="Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve(&quot;C5&quot;,True)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve(&quot;C5&quot;,True)" methodname="Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="1986765013" result="Passed" start-time="2026-11-28 17:59:27Z" end-time="2026-11-28 17:59:28Z" duration="0.806083" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1219" name="Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve(&quot;C6&quot;,True)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve(&quot;C6&quot;,True)" methodname="Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="347140070" result="Passed" start-time="2026-11-28 17:59:28Z" end-time="2026-11-28 17:59:29Z" duration="0.671584" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1220" name="Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve(&quot;C7&quot;,True)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve(&quot;C7&quot;,True)" methodname="Divergence_ClassifiesEveryFailure_WithoutCappingAtTwelve" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="348105188" result="Passed" start-time="2026-11-28 17:59:29Z" end-time="2026-11-28 17:59:29Z" duration="0.592682" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1223" name="Divergence_DifferentTermination_DistinguishesLengthFromNumericStateDifference" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Divergence_DifferentTermination_DistinguishesLengthFromNumericStateDifference" methodname="Divergence_DifferentTermination_DistinguishesLengthFromNumericStateDifference" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="818847854" result="Passed" start-time="2026-11-28 17:59:29Z" end-time="2026-11-28 17:59:30Z" duration="0.409121" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1214" name="Divergence_ReportsFirstStepStatesBitsAndContacts" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Divergence_ReportsFirstStepStatesBitsAndContacts" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-28 17:59:30Z" end-time="2026-11-28 17:59:31Z" duration="1.398930" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1211" name="Divergence_ReportsFirstStepStatesBitsAndContacts(&quot;C5&quot;)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Divergence_ReportsFirstStepStatesBitsAndContacts(&quot;C5&quot;)" methodname="Divergence_ReportsFirstStepStatesBitsAndContacts" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="471398252" result="Passed" start-time="2026-11-28 17:59:30Z" end-time="2026-11-28 17:59:30Z" duration="0.427226" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1212" name="Divergence_ReportsFirstStepStatesBitsAndContacts(&quot;C6&quot;)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Divergence_ReportsFirstStepStatesBitsAndContacts(&quot;C6&quot;)" methodname="Divergence_ReportsFirstStepStatesBitsAndContacts" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="1479814559" result="Passed" start-time="2026-11-28 17:59:30Z" end-time="2026-11-28 17:59:30Z" duration="0.426160" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1213" name="Divergence_ReportsFirstStepStatesBitsAndContacts(&quot;C7&quot;)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Divergence_ReportsFirstStepStatesBitsAndContacts(&quot;C7&quot;)" methodname="Divergence_ReportsFirstStepStatesBitsAndContacts" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="1445405728" result="Passed" start-time="2026-11-28 17:59:30Z" end-time="2026-11-28 17:59:31Z" duration="0.540386" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1194" name="Exception_ReleasesAllInstancesAndLeavesIncompleteResult" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Exception_ReleasesAllInstancesAndLeavesIncompleteResult" methodname="Exception_ReleasesAllInstancesAndLeavesIncompleteResult" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="178089054" result="Passed" start-time="2026-11-28 17:59:31Z" end-time="2026-11-28 17:59:31Z" duration="0.001361" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1202" name="Reports_C13MedianUsesConventionalEvenAndOddSamples" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Reports_C13MedianUsesConventionalEvenAndOddSamples" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-28 17:59:31Z" end-time="2026-11-28 17:59:32Z" duration="1.014738" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1200" name="Reports_C13MedianUsesConventionalEvenAndOddSamples(False)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Reports_C13MedianUsesConventionalEvenAndOddSamples(False)" methodname="Reports_C13MedianUsesConventionalEvenAndOddSamples" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="1578860946" result="Passed" start-time="2026-11-28 17:59:31Z" end-time="2026-11-28 17:59:31Z" duration="0.536183" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1201" name="Reports_C13MedianUsesConventionalEvenAndOddSamples(True)" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Reports_C13MedianUsesConventionalEvenAndOddSamples(True)" methodname="Reports_C13MedianUsesConventionalEvenAndOddSamples" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="1747113065" result="Passed" start-time="2026-11-28 17:59:31Z" end-time="2026-11-28 17:59:32Z" duration="0.477703" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1199" name="Reports_C15IncludesBothDistinctSurfaceSteps" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Reports_C15IncludesBothDistinctSurfaceSteps" methodname="Reports_C15IncludesBothDistinctSurfaceSteps" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="892998505" result="Passed" start-time="2026-11-28 17:59:32Z" end-time="2026-11-28 17:59:32Z" duration="0.450316" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1197" name="Reports_EnergyNotApplicableSeparately_AndAllEighteenRows" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Reports_EnergyNotApplicableSeparately_AndAllEighteenRows" methodname="Reports_EnergyNotApplicableSeparately_AndAllEighteenRows" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="1909072785" result="Passed" start-time="2026-11-28 17:59:32Z" end-time="2026-11-28 17:59:33Z" duration="0.429725" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1198" name="Reports_InvalidEnergyIsExplicitInEachDiagnosticPopulation" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Reports_InvalidEnergyIsExplicitInEachDiagnosticPopulation" methodname="Reports_InvalidEnergyIsExplicitInEachDiagnosticPopulation" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="59860551" result="Passed" start-time="2026-11-28 17:59:33Z" end-time="2026-11-28 17:59:33Z" duration="0.011435" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1193" name="Run_KeepsAtMostThreeLiveInstances_AndReleasesAll" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Run_KeepsAtMostThreeLiveInstances_AndReleasesAll" methodname="Run_KeepsAtMostThreeLiveInstances_AndReleasesAll" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="514843157" result="Passed" start-time="2026-11-28 17:59:33Z" end-time="2026-11-28 17:59:33Z" duration="0.428138" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1191" name="Step_RespectsBudget_AndCompletesOverManyCalls" fullname="SquashClash.Core.Tests.Spike.SpikeRunTests.Step_RespectsBudget_AndCompletesOverManyCalls" methodname="Step_RespectsBudget_AndCompletesOverManyCalls" classname="SquashClash.Core.Tests.Spike.SpikeRunTests" runstate="Runnable" seed="758777714" result="Passed" start-time="2026-11-28 17:59:33Z" end-time="2026-11-28 17:59:34Z" duration="0.512311" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

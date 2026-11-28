@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-28 17:49:15Z" end-time="2026-11-28 17:50:19Z" duration="63.8278948">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1167" result="Failed" site="Child" start-time="2026-11-28 17:49:15Z" end-time="2026-11-28 17:50:19Z" duration="63.827895" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2317" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-lectura-largo-md/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1108" result="Failed" site="Child" start-time="2026-11-28 17:49:15Z" end-time="2026-11-28 17:50:19Z" duration="63.822467" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="45520" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2318" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1108" result="Failed" site="Child" start-time="2026-11-28 17:49:15Z" end-time="2026-11-28 17:50:19Z" duration="63.819382" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2319" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1108" result="Failed" site="Child" start-time="2026-11-28 17:49:15Z" end-time="2026-11-28 17:50:19Z" duration="63.816745" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2320" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1108" result="Failed" site="Child" start-time="2026-11-28 17:49:15Z" end-time="2026-11-28 17:50:19Z" duration="63.814130" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="2325" name="Rally" fullname="SquashClash.Core.Tests.Rally" runstate="Runnable" testcasecount="346" result="Failed" site="Child" start-time="2026-11-28 17:49:15Z" end-time="2026-11-28 17:50:19Z" duration="63.808000" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="2061" name="RivalSwingCoinIndependenceTests" fullname="SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests" classname="SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-28 17:49:15Z" end-time="2026-11-28 17:50:19Z" duration="63.803986" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2062" name="K1Coin_SameServeAndSeed_DifferentHumanStroke_IsNotTheSameCoin" fullname="SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests.K1Coin_SameServeAndSeed_DifferentHumanStroke_IsNotTheSameCoin" methodname="K1Coin_SameServeAndSeed_DifferentHumanStroke_IsNotTheSameCoin" classname="SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests" runstate="Runnable" seed="62796242" result="Failed" start-time="2026-11-28 17:49:15Z" end-time="2026-11-28 17:49:31Z" duration="15.740531" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  P = 1 against P = 0,85: the same k = 1 coin in 150 of 150 matches (independent coins agree in about 59 %)
+  Expected: less than 0.75d
+  But was:  1.0d
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests.AssertIndependent (SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests+Cell a, SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests+Cell b, System.String what) [0x00039] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-lectura-largo-md/Assets/SquashClash/Tests/EditMode/Rally/RivalSwingCoinIndependenceTests.cs:71
+at SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests.K1Coin_SameServeAndSeed_DifferentHumanStroke_IsNotTheSameCoin () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-lectura-largo-md/Assets/SquashClash/Tests/EditMode/Rally/RivalSwingCoinIndependenceTests.cs:73
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="2064" name="K1Coin_SameServeAndSeed_DifferentRivalStyle_IsNotTheSameCoin" fullname="SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests.K1Coin_SameServeAndSeed_DifferentRivalStyle_IsNotTheSameCoin" methodname="K1Coin_SameServeAndSeed_DifferentRivalStyle_IsNotTheSameCoin" classname="SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests" runstate="Runnable" seed="1807624058" result="Failed" start-time="2026-11-28 17:49:31Z" end-time="2026-11-28 17:49:52Z" duration="20.912464" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Completo against Fondista: the same k = 1 coin in 130 of 150 matches (independent coins agree in about 59 %)
+  Expected: less than 0.75d
+  But was:  0.8666666666666667d
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests.AssertIndependent (SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests+Cell a, SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests+Cell b, System.String what) [0x00039] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-lectura-largo-md/Assets/SquashClash/Tests/EditMode/Rally/RivalSwingCoinIndependenceTests.cs:71
+at SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests.K1Coin_SameServeAndSeed_DifferentRivalStyle_IsNotTheSameCoin () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-lectura-largo-md/Assets/SquashClash/Tests/EditMode/Rally/RivalSwingCoinIndependenceTests.cs:75
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="2063" name="K1Coin_SameServeAndSeed_MediumAgainstHard_IsNotTheSameCoin" fullname="SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests.K1Coin_SameServeAndSeed_MediumAgainstHard_IsNotTheSameCoin" methodname="K1Coin_SameServeAndSeed_MediumAgainstHard_IsNotTheSameCoin" classname="SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests" runstate="Runnable" seed="1879364118" result="Failed" start-time="2026-11-28 17:49:52Z" end-time="2026-11-28 17:50:19Z" duration="27.140752" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Medium against Hard: the same k = 1 coin in 150 of 150 matches (independent coins agree in about 59 %)
+  Expected: less than 0.75d
+  But was:  1.0d
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests.AssertIndependent (SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests+Cell a, SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests+Cell b, System.String what) [0x00039] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-lectura-largo-md/Assets/SquashClash/Tests/EditMode/Rally/RivalSwingCoinIndependenceTests.cs:71
+at SquashClash.Core.Tests.Rally.RivalSwingCoinIndependenceTests.K1Coin_SameServeAndSeed_MediumAgainstHard_IsNotTheSameCoin () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-lectura-largo-md/Assets/SquashClash/Tests/EditMode/Rally/RivalSwingCoinIndependenceTests.cs:74
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

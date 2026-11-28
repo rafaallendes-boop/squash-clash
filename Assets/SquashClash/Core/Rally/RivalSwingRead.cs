@@ -24,14 +24,35 @@ namespace SquashClash.Core.Rally
         public static int LeadSteps(RallyContext c)=>c.Params.RivalSwingReadLeadMs<=0?0:(int)Math.Round(c.Params.RivalSwingReadLeadMs/1000*c.Tempo*c.StepHz);
         private static int Bits(float f)=>BitConverter.ToInt32(BitConverter.GetBytes(f),0);
         // Own generator seeded by the contact, so no brain's RNG is ever consumed.
-        public static SwingReadKind Kind(RallyContext c,long contactStep,Vector3 contactPoint,double deltaMs)
+        public static SwingReadKind Kind(RallyContext c,long contactStep,Vector3 contactPoint,double deltaMs,long situation=0)
         {
             long seed=unchecked(contactStep*0x9E3779B1L+Bits(contactPoint.x)*73856093L^Bits(contactPoint.y)*19349663L^Bits(contactPoint.z)*83492791L);
             // [EXPERIMENTO] set22: the human stroke's timing error also seeds the coin, so a repeated situation no longer draws the same coin.
             seed^=unchecked(BitConverter.DoubleToInt64Bits(deltaMs)*0x2545F4914F6CDD1DL);
+            // [EXPERIMENTO] set25b: what differs between cells that share the human's seed and the serve (the stroke, the rival's level and position), so their k = 1 coins are not one coin; 0 keeps the set22 seed.
+            seed^=situation;
             var rng=new RallyRng(seed);
             if(rng.NextDouble()>=c.Params.RivalSwingMisreadP)return SwingReadKind.Right;
             return rng.NextDouble()<.5?SwingReadKind.Direction:SwingReadKind.Length;
+        }
+        // [EXPERIMENTO] set25b: a hash of the read human stroke (its option, P and aim), the rival's configured level (unknown = 0) and the rival's body position at the read; never the ball, never a brain's RNG.
+        public static long Situation(in AiShot shot,AiLevel? level,Vector2 rival)
+        {
+            unchecked
+            {
+                ulong h=0xCBF29CE484222325UL;
+                h=Fold(h,(long)shot.Option.Line);h=Fold(h,(long)shot.Option.Height);h=Fold(h,(long)shot.Option.Power);
+                h=Fold(h,Bits(shot.P));h=Fold(h,Bits(shot.Aim.x));h=Fold(h,Bits(shot.Aim.y));
+                h=Fold(h,level.HasValue?(long)level.Value+1:0);h=Fold(h,Bits(rival.x));h=Fold(h,Bits(rival.y));
+                return (long)h;
+            }
+        }
+        private static ulong Fold(ulong h,long v)
+        {
+            unchecked
+            {
+                h=(h^(ulong)v)*0x9E3779B97F4A7C15UL;h^=h>>32;return h*0xBF58476D1CE4E5B9UL;
+            }
         }
         // [EXPERIMENTO] set22: the swing signal, from the stroke's own size P and its aim at the front wall (a boast is short); never the predicted ball.
         public static bool LongSwing(RallyContext c,in AiShot shot)=>shot.Option.Line!=ShotLine.Boast&&!shot.Option.Side.Exists&&shot.P>=c.Params.PowerMedium;
