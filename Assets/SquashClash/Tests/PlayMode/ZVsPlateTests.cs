@@ -36,7 +36,7 @@ namespace SquashClash.Runtime.Tests
         }
         private IEnumerator Play(){Click("menu-play");Refresh();yield return null;Assert.That(rally.Match,Is.Not.Null,"the match must start");}
         private bool PlateShown=>Shown(root.Q("vs-plate-layer"));
-        private void StepSim(){clock+=StepReal;app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();scape.Tick((float)StepReal);Refresh();}
+        private void StepSim(bool advanceClock=true){if(advanceClock)clock+=StepReal;app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();scape.Tick((float)StepReal);Refresh();}
         private IEnumerable<Payload> VsLines()
         {
             return File.ReadAllLines(app.Metrics.CurrentFilePath).Select(JsonUtility.FromJson<Line>).Where(l=>l.kind=="menu")
@@ -61,7 +61,7 @@ namespace SquashClash.Runtime.Tests
                 case "timeout":clock+=1.5;Refresh();break;
                 case "pause":Click("rally-pause");Refresh();break;
                 case "phase":
-                    for(int i=0;i<5000&&rally.Phase==RallyPhase.RivalReception;i++)StepSim();
+                    for(int i=0;i<5000&&rally.Phase==RallyPhase.RivalReception;i++)StepSim(false);
                     Assert.That(rally.Phase,Is.Not.EqualTo(RallyPhase.RivalReception),"the serve must reach the player");break;
                 default:Assert.Fail("unknown reason "+reason);break;
             }

@@ -13,7 +13,7 @@ namespace SquashClash.Runtime.Rally
     // Feel pass: between points the winner's digit pulses and a short banner over the front wall says who won, why, and
     // who serves next; the result card names the outcome and the last point. All of it is driven by Tick, which waits
     // while the game is paused, and none of it changes the pause between points (that is Core's).
-    public sealed class RallyHud : MonoBehaviour
+    public sealed partial class RallyHud : MonoBehaviour
     {
         // Result card extras (view only). DEV switch, default on; off is the card as it was. Not remembered.
         public static bool ExtendedCardOn=true;
@@ -153,6 +153,7 @@ namespace SquashClash.Runtime.Rally
             refereeMatchBall=Text(RefereeCall.MatchBall,"sc-referee-matchball");refereeMatchBall.name="rally-referee-matchball";refereeCard.Add(refereeMatchBall);
             refereeScore=Text("","sc-referee-score");refereeScore.name="rally-referee-score";refereeCard.Add(refereeScore);
             BuildServeGuide(top);
+            BuildVsPlate(top);
             // The header grows and shrinks with its buttons ("Seguir" appears with the banner): follow it.
             header=parent;parent.RegisterCallback<GeometryChangedEvent>(_=>PlaceBanner());
             Refresh();
@@ -555,6 +556,7 @@ namespace SquashClash.Runtime.Rally
             bool showServeGuide = rally.HumanServePause;
             banner.style.display = point >= 0 && !showServeGuide ? DisplayStyle.Flex : DisplayStyle.None;
             RefreshReferee(active);
+            RefreshVsPlate();
             Hints.Observe();
             RefreshHints(point >= 0 && !showServeGuide, showServeGuide);
             RefreshServeGuide(showServeGuide);
