@@ -310,4 +310,6 @@ Y la decisión de SC-PM: A, `LastStrokeSideAimed` llama a `flow.ClosePractice()`
 
 **28 nov 2026, 17:58.** Límite de tiempo de la prueba de escena, cita literal de Rafael: «Sí, subir el límite de tiempo solo de esa prueba de escena de 180 s a 900 s, sin cambiar semillas, umbrales ni criterios; si ninguna semilla cumple, sigue en rojo».
 
+**28 nov 2026, 19:31.** Escaneo único de la semilla de la prueba de escena, cita literal de Rafael: «Sí, buscar una sola vez sin límite de tiempo la primera semilla del 1 al 24 con drive suelto natural (Medio, σ 0, Strong) y que la prueba de escena juegue solo esa semilla con el mismo criterio; si ninguna cumple, sigue en rojo».
+
 **P4, P8, P9, P10, P11, P12 y P13** quedan como recomienda esta spec: todas sí.

@@ -1,0 +1,25 @@
+seed=1 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=24962 matchOver=True hitStepCap=False finished=True
+seed=2 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=42816 matchOver=True hitStepCap=False finished=True
+seed=3 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=26457 matchOver=True hitStepCap=False finished=True
+seed=4 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=23580 matchOver=True hitStepCap=False finished=True
+seed=5 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=25610 matchOver=True hitStepCap=False finished=True
+seed=6 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=20791 matchOver=True hitStepCap=False finished=True
+seed=7 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=30043 matchOver=True hitStepCap=False finished=True
+seed=8 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=23355 matchOver=True hitStepCap=False finished=True
+seed=9 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=42804 matchOver=True hitStepCap=False finished=True
+seed=10 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=25945 matchOver=True hitStepCap=False finished=True
+seed=11 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=37765 matchOver=True hitStepCap=False finished=True
+seed=12 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=21997 matchOver=True hitStepCap=False finished=True
+seed=13 found=False firstQualifyingPause=none kind=None pausesSeen=8 steps=35517 matchOver=True hitStepCap=False finished=True
+seed=14 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=30177 matchOver=True hitStepCap=False finished=True
+seed=15 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=21402 matchOver=True hitStepCap=False finished=True
+seed=16 found=False firstQualifyingPause=none kind=None pausesSeen=8 steps=41678 matchOver=True hitStepCap=False finished=True
+seed=17 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=24160 matchOver=True hitStepCap=False finished=True
+seed=18 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=34893 matchOver=True hitStepCap=False finished=True
+seed=19 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=41596 matchOver=True hitStepCap=False finished=True
+seed=20 found=False firstQualifyingPause=none kind=None pausesSeen=8 steps=22674 matchOver=True hitStepCap=False finished=True
+seed=21 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=38427 matchOver=True hitStepCap=False finished=True
+seed=22 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=19095 matchOver=True hitStepCap=False finished=True
+seed=23 found=False firstQualifyingPause=none kind=None pausesSeen=8 steps=23457 matchOver=True hitStepCap=False finished=True
+seed=24 found=False firstQualifyingPause=none kind=None pausesSeen=7 steps=42145 matchOver=True hitStepCap=False finished=True
+CHOSEN=ninguna
