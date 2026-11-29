@@ -19,6 +19,8 @@ namespace SquashClash.Runtime.Rally
         public static bool ExtendedCardOn=true;
         // Referee call between points (spec 2026-11-26). DEV switch, default on. Not remembered.
         public static bool RefereeOn=true;
+        // Front 4 «vs» plate: DEV switch, default on. Not remembered. Off, the match starts as it does today.
+        public static bool VsPlateOn=true;
         // The call on screen (RefereeCall.Call), "" when the card is hidden.
         public string RefereeShown {get;private set;}="";
         private VisualElement referee;private Label refereeTin,refereeMatchBall,refereeScore;

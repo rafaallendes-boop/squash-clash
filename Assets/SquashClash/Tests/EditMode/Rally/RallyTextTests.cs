@@ -35,7 +35,7 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(RallyText.Point(null,PointEndCause.LaunchFault,null,0,1,0),Is.EqualTo("Sin punto: lanzamiento nulo · 0 golpes · Tú 1 – 0 Rival"));
             Assert.That(RallyText.Point(null,PointEndCause.None,null,200,1,0),Is.EqualTo("Sin punto: tope de golpes · 200 golpes · Tú 1 – 0 Rival"));
         }
-            [TestCase(RivalStyleId.Fondista,"Fondista")]
+        [TestCase(RivalStyleId.Fondista,"Fondista")]
         [TestCase(RivalStyleId.Definidor,"Definidor")]
         [TestCase(RivalStyleId.Completo,"Completo")]
         public void VsPlate_ShowsOnlyTheStyleName_NoTaglinePerStyle(RivalStyleId style,string name)
@@ -52,5 +52,5 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(RallyText.VsOutSeconds,Is.EqualTo(.20f));
             Assert.That(RallyText.VsInSeconds+RallyText.VsHoldSeconds+RallyText.VsOutSeconds,Is.LessThanOrEqualTo(1.5f));
         }
-}
+    }
 }

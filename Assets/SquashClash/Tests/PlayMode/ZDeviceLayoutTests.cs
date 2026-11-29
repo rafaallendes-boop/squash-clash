@@ -157,5 +157,22 @@ namespace SquashClash.Runtime.Tests
             for(int i=0;i<2000;i++)layout.Apply();
             Assert.That(System.GC.GetAllocatedBytesForCurrentThread()-before,Is.EqualTo(0),"bytes for 2000 checks");
         }
+        // Front 4, criterion 8: the «vs» plate (settled, after its 0.18 s entrance) fits the safe area on every phone and stays under the header.
+        [UnityTest] public IEnumerator VsPlate_FitsInsideTheSafeArea_AndDoesNotOverlapTheHeader([ValueSource(nameof(Phones))] PhoneScreen screen)
+        {
+            yield return Boot(screen,true);
+            double clock=1000;VsPlate.Now=()=>clock;
+            try
+            {
+                rally.SetNewServe(true);yield return StartMatch();
+                clock+=RallyText.VsInSeconds;yield return Settle();
+                Assert.That(rally.Phase,Is.EqualTo(RallyPhase.RivalReception),phone+": the plate sits over the first serve");
+                AssertFits("vs-plate-layer",phone+" vs plate");
+                var plate=Find("vs-plate-card").worldBound;var header=Find("boot-header").worldBound;
+                Assert.That(plate.yMin,Is.GreaterThanOrEqualTo(header.yMax),phone+": the plate does not overlap the header");
+                Assert.That(Find("vs-plate-layer").worldBound.yMin,Is.GreaterThanOrEqualTo(header.yMax-.5f),phone+": the layer starts under the header");
+            }
+            finally {VsPlate.Now=()=>Time.unscaledTimeAsDouble;}
+        }
     }
 }
