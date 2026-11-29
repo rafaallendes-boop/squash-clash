@@ -1,0 +1,24 @@
+== Logs/experiments/deep-defense/m2-1adb5ad (240587 lecturas) ==
+(a) Por tipo de golpe (línea, altura, potencia):
+  grupo                                                  n  % errado  % Dirección  % Largo
+  ('Straight', 'Mid', 'Medium')                      58134      24,8         12,4     12,5
+  ('Straight', 'Mid', 'Strong')                     182453      24,9         12,4     12,5
+(b) Por posición:
+  grupo                                                  n  % errado  % Dirección  % Largo
+  k=1 devolución del saque                            9310      24,2         11,8     12,4
+  k=2 primer golpe tras el saque propio               7817      25,6         12,6     13,0
+  k>2 resto del rally                               223460      24,9         12,4     12,5
+(b) Por posición e intención:
+  grupo                                                  n  % errado  % Dirección  % Largo
+  ('k=1 devolución del saque', 'fondo-085')           3464      24,2         10,9     13,4
+  ('k=1 devolución del saque', 'fondo-max')           1943      23,9         11,2     12,8
+  ('k=1 devolución del saque', 'medio-suave')         3903      24,3         12,9     11,5
+  ('k=2 primer golpe tras el saque propio', 'fondo-085')    3267      24,3         11,2     13,1
+  ('k=2 primer golpe tras el saque propio', 'fondo-max')    3634      26,4         13,4     13,0
+  ('k=2 primer golpe tras el saque propio', 'medio-suave')     916      27,2         14,6     12,6
+  ('k>2 resto del rally', 'fondo-085')              112783      24,8         12,2     12,6
+  ('k>2 resto del rally', 'fondo-max')               57363      25,2         12,9     12,3
+  ('k>2 resto del rally', 'medio-suave')             53314      24,8         12,3     12,5
+Banda: grupos con n>=500 dentro de 0.25 ± 3*sqrt(p(1-p)/n).
+MONEDA OK
+

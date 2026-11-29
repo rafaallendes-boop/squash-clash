@@ -6,6 +6,8 @@
 
 Parte de set22: [2026-11-27-lectura-golpe-largo.md](2026-11-27-lectura-golpe-largo.md). Allí, l1 (X = 100 ms, p = 0,25, solo golpes largos) devolvió entero el drop del humano, pero N2 rompió la banda en las 9 celdas (máx. 23,5 pp frente a `main`), también en Fácil.
 
+> **Actualización del 28 nov (22:05, set25d): la base cambió.** Este informe tenía una primera corrida, hecha antes del merge de `main` 1adb5ad (#124 posiciones de saque y #125 reloj de juego en la pausa; merge `db70d62`), que se detuvo por la moneda de m1. Esa corrida se deja tal cual abajo. La nueva, sobre la base 1adb5ad con la moneda k = 1 arreglada (`ac35bc9`), está en la sección [«Reanudación sobre la base 1adb5ad»](#reanudación-sobre-la-base-1adb5ad-set25d) al final. Los números de la primera corrida no se comparan con los de la nueva.
+
 ## Declaración (antes de medir)
 
 ### Base
@@ -208,3 +210,95 @@ El drive medio suave (`medio-suave`) sí se lee. El humano gana:
 - **Revisión.** El código lo implementó un subagente Sonnet dirigido por mí, así que la revisión no es independiente. Sin Codex, por el encargo: no hay revisión cruzada.
 - **Excepción a la regla.** La lectura del swing rompe «el rival lee solo la pelota» por la excepción de Rafael para este experimento. La rama no se fusiona y `main` no cambia.
 - `scripts/device.env` no se copió: no hizo falta.
+
+---
+
+## Reanudación sobre la base 1adb5ad (set25d)
+
+28 nov 2026, 20:38–22:05 · Claude Sonnet 5.5, solo medición: no cambié código salvo los valores de las dos variantes (`RallyParams.cs`, un commit por variante) y el commit que los vuelve a 0. El arreglo de la moneda (`ac35bc9`) viene de set25b y lo revisó Claude Opus (REVISION_OK); no lo toqué. Sin Codex. Solo experimento: sin PR y sin merge a `main`; push sin force. **Mido, no decido:** adoptar cualquier lectura le toca a Rafael.
+
+**La base cambió.** La primera corrida de este informe (b2b, `mc00`/`mr00`/`m1` en `75241e1`) es anterior al merge de `main` 1adb5ad (#124 y #125; merge `db70d62`). Toda comparación de esta sección usa la base nueva: **n00** (head `ac35bc9`, los cuatro campos en 0, RallyParams `f0e422224dd6`, defaults `207da8f2c636`) como «Antes», y **main 1adb5ad** (corrida `main-1adb5ad-n2` medida en `sc-pausa-reloj-juego`, head `e575fb2`, árbol idéntico a 1adb5ad, RallyParams `249979628e7c`). No uso los TSV de la corrida anterior al merge ni el `n2-before01-from-6086074.tsv`.
+
+**Falla de entorno de n00-n2 (15:20–15:55).** El primer intento de N2 de n00 terminó sin `results.xml` (Unity salió hacia las 15:55 con el Mac sobrecargado; en el log aparece «Access token is unavailable»). No es una corrida válida y no se usó: queda archivada en `Logs/experiments/rival-styles-calibration/n00-n2-failed-2026-11-28-1555/` (su README en `1adb5ad/n00-n2-failed-1555-README.txt`). Se repitió tras la limpieza de las 17:28 y esa sí quedó en verde (head `ac35bc9`, 18:00–18:25).
+
+**Qué se corrió** (una corrida por paso, sin reintentos, bajo el candado de Unity; todas `Passed 1/1` con XML fresco):
+
+| Paso | Corrida | Head | RallyParams |
+|---|---|---|---|
+| Base | n00 (métricas y N2) | `ac35bc9` | `f0e422224dd6` |
+| Referencia | main-1adb5ad-n2 | `e575fb2` (= 1adb5ad) | `249979628e7c` |
+| m1 (100 ms, p 0,25, LongOnly 1, MinLevel 1) | m1-1adb5ad (métricas y N2) | `94630a8` | `f2f5a82ab5be` |
+| m2 (200 ms, mismo p y flags) | m2-1adb5ad (métricas y N2) | `06ad287` | `8c4e1759f728` |
+| Final | commit que deja los cuatro campos en 0 | `be769dc` | `f0e422224dd6` (el archivo es idéntico al de `ac35bc9`) |
+
+La coin de las dos variantes pasó, así que las dos tienen N2. m2 solo cambia `RivalSwingReadLeadMs` (100 → 200).
+
+### Destacado para Rafael: la base ya está fuera de la banda frente a `main`, antes de cualquier lectura
+
+**n00 (los campos en 0) frente a main 1adb5ad: máx. |Δ| = 5,55 pp en Difícil/Completo**, por encima de los 5 pp de la banda. Δ del novato por celda (pp):
+
+E/Com +0,93 · E/Def +3,02 · E/Fon +1,44 · H/Com **+5,55** · H/Def +1,43 · H/Fon +2,38 · M/Com −0,06 · M/Def +2,12 · M/Fon +2,29
+
+Es una observación, no una decisión mía: aquí la base ya se movió más de 5 pp antes de añadir la lectura (viene de la rama, no de las variantes). Se informa y no se recalibra.
+
+### Comprobaciones antes de N2
+
+**Fácil idéntico a hoy (n00): sí, en m1 y en m2** (`1adb5ad/easy-identical.txt`). Con `slice-level.py` y `compare-control.py`: `cells.tsv` salvo `seconds` con 0 diferencias; `rival-time.tsv` (1 198 filas), `prev-ball.tsv` (1 198), `defense.tsv` (17 104) y `defense-cells.tsv` (12), byte a byte; `swing-read.tsv` de Fácil con 0 filas. Frente a `main`, Fácil **no** es igual (n00 ya difiere: +0,93 / +3,02 / +1,44 pp en N2) y no lo afirmo.
+
+**Moneda k = 1 (devolución del saque), criterio 23,0–27,0 %** (`1adb5ad/coin-k1.txt`):
+
+| Variante | Medio + Difícil | Medio | Difícil | ¿Dentro de 25 ± 2,0? |
+|---|---|---|---|---|
+| **m1** (100 ms) | 8 431 · 25,6 % | 4 057 · 24,7 % | 4 374 · **26,5 %** | **Sí** (Difícil queda a 0,5 pp del borde de 27,0) |
+| **m2** (200 ms) | 9 310 · 24,2 % | 4 257 · 24,0 % | 5 053 · 24,3 % | **Sí** |
+
+Fácil: 0 lecturas en las dos. Antes del arreglo, m1 en Difícil daba 22,51 % (fuera). El veredicto de set22 del script (`MONEDA OK`) coincide.
+
+### Tabla por nivel y por valor (Fondista / Definidor / Completo)
+
+Defensa sobre `fondo-max` + `fondo-085` (las recepciones del rival tras un drive al fondo); holgura = mediana; «estirado» = % de recepciones estiradas. «Rival no llega» es con P = 1. «Pierde en el acto», en % de esas recepciones. **N2** = las 9 celdas completas (la lectura (a), la autorizada por Rafael el 28 nov 12:25); máx. |Δ| frente a `main` 1adb5ad / frente a n00; «en la banda» = ≤ 5 pp frente a las dos.
+
+| Nivel · valor | Drive al fondo P = 1, % | P = 0,85, % | **Drop del humano, %** | Holgura del rival (s) · estirado, % | Holgura del humano (s) | Rival no llega, % | Pierde en el acto, % | Lecturas erradas, % | **N2 máx. \|Δ\| frente a main / n00, pp** | ¿En la banda? |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Fácil · Antes (n00)** | 95,1 / 93,6 / 93,7 | 93,8 / 93,3 / 91,9 | **56,6 / 33,7 / 49,1** | 0,000 / 0,000 / 0,000 · 56,0 / 85,9 / 79,1 | 0,708 / 0,750 / 0,733 | 12,3 / 8,4 / 10,7 | 35,9 / 37,4 / 36,9 | — | **3,02** (Def) / — | Sí |
+| Fácil · m1 | idéntico a n00 | idéntico | **idéntico** | idéntico | idéntico | idéntico | idéntico | no lee (0) | **3,02 / 0,00** | Sí |
+| Fácil · m2 | idéntico a n00 | idéntico | **idéntico** | idéntico | idéntico | idéntico | idéntico | no lee (0) | **3,02 / 0,00** | Sí |
+| **Medio · Antes (n00)** | 93,0 / 93,0 / 95,1 | 94,2 / 92,2 / 93,7 | **45,7 / 10,1 / 28,2** | 0,000 / 0,000 / 0,000 · 39,6 / 83,6 / 63,2 | 0,817 / 0,825 / 0,842 | 9,6 / 6,1 / 10,7 | 26,9 / 16,6 / 22,3 | — | **2,29** (Fon) / — | Sí |
+| Medio · m1 | 81,2 / 85,9 / 91,9 | 58,5 / 51,7 / 55,6 | **45,7 / 10,1 / 28,2** | 0,167 / 0,058 / 0,100 · 14,7 / 16,4 / 15,6 | 0,567 / 0,550 / 0,625 | 4,7 / 4,6 / 5,4 | 10,4 / 7,5 / 8,9 | 24,7 / 25,2 / 25,2 | **25,84** (Def) / **27,96** | **No** |
+| Medio · m2 | 76,7 / 73,0 / 83,7 | 57,8 / 55,4 / 58,2 | **45,7 / 10,1 / 28,2** | 0,233 / 0,108 / 0,158 · 13,9 / 13,8 / 14,2 | 0,525 / 0,433 / 0,533 | 4,1 / 4,5 / 3,8 | 9,8 / 7,9 / 8,8 | 25,1 / 24,5 / 24,8 | **21,52** (Def) / **23,63** | **No** |
+| **Difícil · Antes (n00)** | 94,5 / 93,2 / 97,4 | 91,9 / 92,3 / 93,8 | **38,9 / 1,1 / 5,1** | 0,017 / 0,000 / 0,000 · 36,1 / 69,3 / 46,6 | 0,817 / 0,875 / 0,975 | 4,8 / 2,5 / 3,7 | 14,3 / 13,1 / 13,0 | — | **5,55** (Com) / — | **No** (la base ya) |
+| Difícil · m1 | 79,5 / 84,7 / 91,9 | 45,3 / 43,7 / 39,0 | **38,9 / 1,1 / 5,1** | 0,167 / 0,033 / 0,083 · 8,0 / 15,5 / 12,6 | 0,658 / 0,642 / 0,725 | 3,2 / 1,5 / 2,2 | 6,7 / 5,0 / 4,5 | 24,7 / 24,7 / 24,9 | **26,71** (Def) / **28,14** | **No** |
+| Difícil · m2 | 65,0 / 68,5 / 64,9 | 44,4 / 45,5 / 42,3 | **38,9 / 1,1 / 5,1** | 0,233 / 0,100 / 0,142 · 10,8 / 14,7 / 13,3 | 0,617 / 0,467 / 0,667 | 2,8 / 4,0 / 2,1 | 6,1 / 4,8 / 4,4 | 24,7 / 25,3 / 24,8 | **23,14** (Def) / **24,58** | **No** |
+| Fácil: idéntico a hoy | **m1: sí · m2: sí** | | | | | | | | | |
+| Moneda k = 1 (25 ± 2,0) | **m1: dentro** (M+D 25,6 · M 24,7 · D 26,5) · **m2: dentro** (24,2 · 24,0 · 24,3) | | | | | | | | | |
+
+Por celda (Δ del novato en pp, frente a `main` 1adb5ad; el detalle completo y la columna frente a n00 están en `1adb5ad/n2-delta.txt`):
+
+| Variante | E/Com · E/Def · E/Fon | M/Com · M/Def · M/Fon | H/Com · H/Def · H/Fon |
+|---|---|---|---|
+| n00 (Antes) | +0,93 · +3,02 · +1,44 | −0,06 · +2,12 · +2,29 | +5,55 · +1,43 · +2,38 |
+| m1 | +0,93 · +3,02 · +1,44 | −18,81 · −25,84 · −15,62 | −11,56 · −26,71 · −3,39 |
+| m2 | +0,93 · +3,02 · +1,44 | −18,62 · −21,52 · −15,54 | −9,65 · −23,14 · −5,56 |
+
+Notas de lectura:
+- El drop del humano no cambia en ninguna variante: el rival no lee ningún drop (LongOnly = 1).
+- Con la lectura, el humano acierta menos con el drive al fondo: con P = 0,85 baja del 92–94 % al 44–59 % en Medio y Difícil, y la holgura del rival sube de 0,000 a 0,03–0,23 s. m2 (200 ms) lo baja más que m1 con P = 1 y mueve menos N2 en la celda más afectada (−21,52 / −23,14 pp frente a −25,84 / −26,71 pp).
+- Ruido: una celda con P = 1 tiene ~740 puntos (~±2 pp); en N2, 200 partidos por celda.
+
+### Conclusión
+
+- **Ninguna de las dos variantes queda en la banda de N2.** m1 se mueve hasta −26,71 pp (Difícil/Definidor) frente a `main` y −28,14 pp frente a n00; m2, hasta −23,14 y −24,58 pp. En m1, 5 de las 6 celdas de Medio y Difícil superan 5 pp frente a `main` (la excepción es H/Fon, −3,39), y las 6 frente a n00. En m2, las 6 superan 5 pp frente a `main` (H/Fon, −5,56) y frente a n00. Fácil no se mueve frente a n00 (0,00 pp).
+- **El arreglo de la moneda funciona:** k = 1 queda dentro de 25 ± 2,0 en las dos variantes y en las tres agrupaciones (antes, m1 en Difícil daba 22,51 %).
+- **Fácil queda idéntico a n00** en las dos variantes.
+- **No hay pregunta de sí o no para Rafael:** ninguna variante queda en la banda frente a ninguna de las dos referencias, así que no redacto una propuesta de adopción.
+- **Observación aparte (no es del experimento):** la base n00 ya queda a 5,55 pp de `main` en Difícil/Completo, fuera de la banda antes de cualquier lectura (ver el recuadro de arriba). Lo decide Rafael, no yo.
+
+### Riesgos
+
+- **m1 en Difícil queda a 0,5 pp del borde de la moneda** (26,5 % frente a 27,0): dentro, pero justo. No probé otra semilla (una corrida por paso, sin reintentos).
+- **La referencia de `main` se midió en otro worktree** (`sc-pausa-reloj-juego`, árbol idéntico a 1adb5ad, verificado por el script). Es la misma batería (ConfirmPerStyle sin cambios) sobre un árbol idéntico a 1adb5ad.
+- **La lectura (b) de N2** (sin las celdas del drive al fondo) sigue vacía por cómo está hecho N2 (ver la declaración); Rafael resolvió el 28 nov 12:25 que N2 se mide sobre las 9 celdas completas, y eso es lo informado.
+- **Excepción a la regla.** La lectura del swing rompe «el rival lee solo la pelota» por la excepción de Rafael para este experimento. Los campos quedan en 0 en el head que se sube, y la rama no se fusiona.
+- Un proceso `UnityAutoQuitter` ajeno a esta sesión estaba en marcha al terminar; las corridas de esta sesión ya habían terminado y el candado quedó libre.
+
+Evidencia nueva (con etiqueta `1adb5ad`; la anterior sigue en la carpeta padre): [`docs/validation/evidence/2026-11-28-lectura-largo-medio-dificil/1adb5ad/`](../validation/evidence/2026-11-28-lectura-largo-medio-dificil/1adb5ad/): `cells-*`, `defense-cells-*`, `source-*`, `head-*`, `levels-*` y `summary-<corrida>-<nivel>.md` por corrida (n00, m1, m2) y nivel; `coin-k1.txt` y `misread-m1|m2-{all,Medium,Hard}.txt`; `easy-identical.txt`; `n2-<corrida>-cells.tsv` (n00, m1, m2 y main-1adb5ad) con su `source` y `head`, y `n2-delta.txt`; y `n00-n2-failed-1555-README.txt`. Los `defense.tsv`, `swing-read.tsv` y `rival-time.tsv` completos (hasta 55 MB) quedan en `Logs/experiments/deep-defense/<corrida>/` (ignorado por git).

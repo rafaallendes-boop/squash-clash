@@ -1,0 +1,11 @@
+Fácil de cada variante frente al Fácil de n00 (base 1adb5ad, campos en 0, head ac35bc9), separados con scripts/slice-level.py y comparados con scripts/compare-control.py y cmp.
+m1 (head 94630a8) y m2 (head 06ad287), mismos resultados:
+cells.tsv (sin seconds): DIFF 0
+rival-time.tsv: idéntico byte a byte (1198 filas)
+prev-ball.tsv: idéntico byte a byte (1198 filas)
+defense.tsv: idéntico byte a byte (17104 filas); columnas A 30, B 30
+defense-cells.tsv: idéntico byte a byte (12 filas)
+swing-read.tsv de Fácil: 0 filas (vacío)
+CONTROL OK
+Fácil: idéntico a hoy (n00) = sí, en m1 y en m2.
+Fácil frente a main 1adb5ad: no es igual (n00 ya difiere: N2 +0,93 / +3,02 / +1,44 pp en Fácil Completo / Definidor / Fondista, ver n2-delta.txt); no se afirma igualdad.

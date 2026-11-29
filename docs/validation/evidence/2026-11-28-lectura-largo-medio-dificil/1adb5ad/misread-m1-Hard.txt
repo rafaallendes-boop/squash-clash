@@ -1,0 +1,24 @@
+== /private/tmp/claude-501/-Users-rafaallendes-orca-workspaces-squash-clash-sc-lectura-largo-md/390b287a-0fc8-4501-8c95-36ce2a7bdaa2/scratchpad/m1-1adb5ad-Hard (142502 lecturas) ==
+(a) Por tipo de golpe (línea, altura, potencia):
+  grupo                                                  n  % errado  % Dirección  % Largo
+  ('Straight', 'Mid', 'Medium')                      29441      24,8         12,4     12,4
+  ('Straight', 'Mid', 'Strong')                     113061      24,8         12,4     12,4
+(b) Por posición:
+  grupo                                                  n  % errado  % Dirección  % Largo
+  k=1 devolución del saque                            4374      26,5         13,2     13,3
+  k=2 primer golpe tras el saque propio               3485      25,2         12,1     13,1
+  k>2 resto del rally                               134643      24,7         12,4     12,3
+(b) Por posición e intención:
+  grupo                                                  n  % errado  % Dirección  % Largo
+  ('k=1 devolución del saque', 'fondo-085')           1905      25,8         13,0     12,8
+  ('k=1 devolución del saque', 'fondo-max')            519      28,7         14,6     14,1
+  ('k=1 devolución del saque', 'medio-suave')         1950      26,6         13,1     13,5
+  ('k=2 primer golpe tras el saque propio', 'fondo-085')    1415      24,5         11,2     13,3
+  ('k=2 primer golpe tras el saque propio', 'fondo-max')    1801      25,8         12,7     13,2
+  ('k=2 primer golpe tras el saque propio', 'medio-suave')     269      24,9         13,4     11,5
+  ('k>2 resto del rally', 'fondo-085')               68317      24,6         12,4     12,2
+  ('k>2 resto del rally', 'fondo-max')               39104      24,8         12,4     12,4
+  ('k>2 resto del rally', 'medio-suave')             27222      24,7         12,3     12,3
+Banda: grupos con n>=500 dentro de 0.25 ± 3*sqrt(p(1-p)/n).
+MONEDA OK
+

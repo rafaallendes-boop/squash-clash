@@ -1,0 +1,16 @@
+Moneda k = 1 (devolución del saque), base 1adb5ad. Criterio: 23,0–27,0 % (25 ± 2,0) en Medio+Difícil, Medio y Difícil; Fácil sin lecturas.
+
+m1 (head 94630a8):
+  Medio+Difícil: n 8431, 25,6 % -> dentro de 25 ± 2,0
+  Medio: n 4057, 24,7 % -> dentro de 25 ± 2,0
+  Difícil: n 4374, 26,5 % -> dentro de 25 ± 2,0
+  Fácil: n 0 (sin lecturas)
+  MONEDA m1: DENTRO
+m2 (head 06ad287):
+  Medio+Difícil: n 9310, 24,2 % -> dentro de 25 ± 2,0
+  Medio: n 4257, 24,0 % -> dentro de 25 ± 2,0
+  Difícil: n 5053, 24,3 % -> dentro de 25 ± 2,0
+  Fácil: n 0 (sin lecturas)
+  MONEDA m2: DENTRO
+
+Detalle por tipo de golpe y posición: misread-<variante>-{all,Medium,Hard}.txt (el veredicto MONEDA OK/FUERA del script es el criterio de set22, informativo).

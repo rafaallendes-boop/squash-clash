@@ -1,0 +1,1 @@
+Archivo de la corrida incompleta de n00-n2 el 28 nov. Unity salió ~15:55 Chile sin results.xml (Mac sobrecargado; en el log también aparece Access token is unavailable). No es una corrida válida. Reanudado después de la limpieza de las 17:28.

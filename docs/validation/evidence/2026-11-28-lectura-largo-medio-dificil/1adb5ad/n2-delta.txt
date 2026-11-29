@@ -1,0 +1,20 @@
+N2 (ConfirmPerStyle sin cambios, 9 celdas completas) · delta del novato en pp, scripts/n2-delta.py. Referencia main = main-1adb5ad-n2 (sc-pausa-reloj-juego, head e575fb2, árbol idéntico a 1adb5ad, RallyParams 249979628e7c).
+
+## n00 (base post-merge, campos en 0, head ac35bc9) frente a main 1adb5ad
+main1adb5ad max|Δ|=5.55 ('Hard', 'Completo')
+  E/Com +0.93 E/Def +3.02 E/Fon +1.44 H/Com +5.55 H/Def +1.43 H/Fon +2.38 M/Com -0.06 M/Def +2.12 M/Fon +2.29
+
+## m1 (head 94630a8, 100 ms) frente a main 1adb5ad y frente a n00
+main1adb5ad max|Δ|=26.71 ('Hard', 'Definidor')
+  E/Com +0.93 E/Def +3.02 E/Fon +1.44 H/Com -11.56 H/Def -26.71 H/Fon -3.39 M/Com -18.81 M/Def -25.84 M/Fon -15.62
+n00 max|Δ|=28.14 ('Hard', 'Definidor')
+  E/Com +0.00 E/Def +0.00 E/Fon +0.00 H/Com -17.10 H/Def -28.14 H/Fon -5.78 M/Com -18.75 M/Def -27.96 M/Fon -17.91
+
+## m2 (head 06ad287, 200 ms) frente a main 1adb5ad y frente a n00
+main1adb5ad max|Δ|=23.14 ('Hard', 'Definidor')
+  E/Com +0.93 E/Def +3.02 E/Fon +1.44 H/Com -9.65 H/Def -23.14 H/Fon -5.56 M/Com -18.62 M/Def -21.52 M/Fon -15.54
+n00 max|Δ|=24.58 ('Hard', 'Definidor')
+  E/Com +0.00 E/Def +0.00 E/Fon +0.00 H/Com -15.19 H/Def -24.58 H/Fon -7.95 M/Com -18.56 M/Def -23.63 M/Fon -17.83
+
+Banda vigente (cita, sin tocarla): «se informa el desplazamiento; si un estilo se mueve > 5 pp en algún nivel (novato), parada y reporte, sin recalibrar».
+Observación (no decisión): la base n00 (campos en 0) ya queda fuera de 5 pp frente a main 1adb5ad: máx |Δ| 5,55 pp en Difícil/Completo.
