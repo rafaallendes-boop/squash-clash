@@ -53,7 +53,7 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(FontName(Find("vs-plate-versus")),Is.EqualTo("Rubik-BoldItalic"));Assert.That(Find("vs-plate-versus").resolvedStyle.fontSize,Is.EqualTo(20));
                 Assert.That(FontName(Find("vs-plate-rival-label")),Is.EqualTo("Rubik-Bold"));Assert.That(Find("vs-plate-rival-label").resolvedStyle.fontSize,Is.EqualTo(13));
                 var line=(Color32)Find("vs-plate-line").resolvedStyle.backgroundColor;
-                Assert.That((line.r,line.g,line.b),Is.EqualTo((206,32,45)),"--line");
+                Assert.That(((int)line.r,(int)line.g,(int)line.b),Is.EqualTo((206,32,45)),"--line");
                 Assert.That(Find("vs-plate-line").resolvedStyle.width,Is.EqualTo(3).Within(.5f));
             }
             finally {SquashClash.Runtime.Rally.VsPlate.Now=()=>Time.unscaledTimeAsDouble;}

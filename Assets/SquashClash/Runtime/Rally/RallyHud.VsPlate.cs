@@ -82,7 +82,11 @@ namespace SquashClash.Runtime.Rally
             vsCard.style.bottom=Mathf.Max(floor,bottom);
             // The style name keeps 34 when it fits its half, and steps down the type scale otherwise (never wrapped, never cut).
             float half=(panelWidth-left-right-2*VsPlateMargin)/2-28;
-            float size=34;foreach(var candidate in VsStyleSizes){size=candidate;if(vsStyleLabel.text.Length*.6f*candidate<=half)break;}
+            // Measured width at the size now drawn, scaled linearly to each candidate (text width is proportional to the font size).
+            float current=vsStyleLabel.resolvedStyle.fontSize;if(float.IsNaN(current)||current<=0)current=34;
+            float measured=vsStyleLabel.MeasureTextSize(vsStyleLabel.text,0,VisualElement.MeasureMode.Undefined,0,VisualElement.MeasureMode.Undefined).x;
+            float per=float.IsNaN(measured)||measured<=0?vsStyleLabel.text.Length*.6f:measured/current;
+            float size=34;foreach(var candidate in VsStyleSizes){size=candidate;if(per*candidate<=half)break;}
             if(!Mathf.Approximately(size,vsStyleSize)){vsStyleSize=size;vsStyleLabel.style.fontSize=size;}
         }
     }
