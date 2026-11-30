@@ -174,5 +174,26 @@ namespace SquashClash.Runtime.Tests
             }
             finally {VsPlate.Now=()=>Time.unscaledTimeAsDouble;}
         }
+        // SET38c: the style name stays at 34 and fits inside its half (measured text width, no wrap, no cut) for every style on every phone.
+        [UnityTest] public IEnumerator VsPlate_StyleStaysAt34_AndFitsItsHalf([ValueSource(nameof(Phones))] PhoneScreen screen,[Values("Fondista","Definidor","Completo")] string styleName)
+        {
+            yield return Boot(screen,true);
+            double clock=1000;VsPlate.Now=()=>clock;
+            try
+            {
+                rally.SetNewServe(true);yield return StartMatch();
+                var style=(Label)Find("vs-plate-style");style.text=styleName;
+                clock+=RallyText.VsInSeconds;yield return Settle();yield return Settle();
+                Assert.That(style.resolvedStyle.fontSize,Is.EqualTo(34),phone+" "+styleName+": the style stays at 34");
+                var half=Find("vs-plate-right");
+                float textWidth=style.MeasureTextSize(styleName,0,VisualElement.MeasureMode.Undefined,0,VisualElement.MeasureMode.Undefined).x;
+                float room=half.resolvedStyle.width-half.resolvedStyle.paddingLeft-half.resolvedStyle.paddingRight;
+                Assert.That(textWidth,Is.LessThanOrEqualTo(room+.5f),phone+" "+styleName+": measured text width fits its half (no wrap, no cut)");
+                Assert.That(style.worldBound.xMin,Is.GreaterThanOrEqualTo(half.worldBound.xMin-.5f),phone+" "+styleName+" left edge");
+                Assert.That(style.worldBound.xMax,Is.LessThanOrEqualTo(half.worldBound.xMax+.5f),phone+" "+styleName+" right edge");
+                Assert.That(style.worldBound.width,Is.GreaterThanOrEqualTo(textWidth-.5f),phone+" "+styleName+": the label is not squeezed below its text");
+            }
+            finally {VsPlate.Now=()=>Time.unscaledTimeAsDouble;}
+        }
     }
 }
