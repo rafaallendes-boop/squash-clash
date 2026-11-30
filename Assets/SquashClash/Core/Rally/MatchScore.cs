@@ -18,6 +18,8 @@ namespace SquashClash.Core.Rally
         public int Margin=>margin;
         // True when one more point by either player would end the game (target and margin are the match's own).
         public bool MatchBall=>!Finished&&(Closes(Human+1,Rival)||Closes(Rival+1,Human));
+        // True when both players have reached target-1, the game is tied and no point can close it: it is played by margin.
+        public bool TiedAtTarget=>!Finished&&!MatchBall&&Human==Rival&&Human>=target-1;
         private bool Closes(int a,int b)=>a>=target&&a-b>=margin;
         public PlayerId? Winner=>!Finished?(PlayerId?)null:Human>Rival?PlayerId.Human:PlayerId.Rival;
         public MatchScore(int target,int margin,PlayerId firstServer)
