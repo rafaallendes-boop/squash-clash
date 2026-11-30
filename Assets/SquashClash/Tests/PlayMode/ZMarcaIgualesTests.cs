@@ -34,19 +34,22 @@ namespace SquashClash.Runtime.Tests
             hud.Refresh();
         }
         private VisualElement TieElement()=>Find(Tie);
+        // Plays the points, lets the panel lay out, and checks whether the diamond is shown.
+        private IEnumerator Expect(string winners,bool shown,string score){Win(winners);yield return Settle();Assert.That(Shown(TieElement()),Is.EqualTo(shown),score);}
         [UnityTest] public IEnumerator Diamond_FollowsTheScore_InAMenuMatch()
         {
             yield return Boot(Phones[2],true);yield return StartMenuMatch();
             Assert.That(Shown(TieElement()),Is.False,"0-0");
-            Win("HRHRHRHRHR");Assert.That(Shown(TieElement()),Is.False,"5-5");
-            Win("R");Assert.That(Shown(TieElement()),Is.False,"5-6");
-            Win("H");Assert.That(Shown(TieElement()),Is.True,"6-6");
-            Win("H");Assert.That(Shown(TieElement()),Is.False,"7-6 is match ball");
-            Win("R");Assert.That(Shown(TieElement()),Is.True,"7-7");
-            Win("H");Assert.That(Shown(TieElement()),Is.False,"8-7 is match ball");
-            Win("R");Assert.That(Shown(TieElement()),Is.True,"8-8");
-            Win("H");Assert.That(Shown(TieElement()),Is.False,"9-8 is match ball");
-            Win("H");Assert.That(rally.Match.Finished,Is.True);Assert.That(Shown(TieElement()),Is.False,"10-8 is over");
+            yield return Expect("HRHRHRHRHR",false,"5-5");
+            yield return Expect("R",false,"5-6");
+            yield return Expect("H",true,"6-6");
+            yield return Expect("H",false,"7-6 is match ball");
+            yield return Expect("R",true,"7-7");
+            yield return Expect("H",false,"8-7 is match ball");
+            yield return Expect("R",true,"8-8");
+            yield return Expect("H",false,"9-8 is match ball");
+            yield return Expect("H",false,"10-8 is over");
+            Assert.That(rally.Match.Finished,Is.True);
         }
         [UnityTest] public IEnumerator Diamond_IsHidden_InRallyModeWithoutAMatch_AndInPractice()
         {
@@ -61,8 +64,8 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator Diamond_IsHiddenAtOnce_AfterARematch()
         {
             yield return Boot(Phones[2],true);yield return StartMenuMatch();
-            Win("HRHRHRHRHRHR");Assert.That(Shown(TieElement()),Is.True,"6-6");
-            rally.Rematch();hud.Refresh();
+            yield return Expect("HRHRHRHRHRHR",true,"6-6");
+            rally.Rematch();hud.Refresh();yield return Settle();
             Assert.That(rally.HumanPoints+"-"+rally.RivalPoints,Is.EqualTo("0-0"));
             Assert.That(Shown(TieElement()),Is.False,"0-0 after the rematch");
         }
@@ -81,7 +84,7 @@ namespace SquashClash.Runtime.Tests
             yield return Boot(screen,true);yield return StartMenuMatch();
             Win("HRHRHRHRHR");yield return Settle();
             var score=Find("rally-score");
-            List<VisualElement> Others()=>score.Query<VisualElement>().ToList().Where(e=>e.name!=Tie).ToList();
+            List<VisualElement> Others()=>score.Query<VisualElement>().ToList().Where(e=>e.name!=Tie&&e!=score).ToList();
             var before=Others().Select(e=>e.worldBound).ToList();
             Assert.That(Shown(TieElement()),Is.False,"5-5");
             Win("RH");yield return Settle();

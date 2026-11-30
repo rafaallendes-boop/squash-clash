@@ -45,13 +45,13 @@ namespace SquashClash.Runtime.Rally
         private Label status,humanPoints,rivalPoints,resultTitle,resultScore,resultKicker,bootTitle,fps,resultDuration,resultLongest,resultHighlight,resultRecord;
         private Button resultRematch;
         public const string DevTitle="Squash Clash — First Ball",PlayerTitle="Squash Clash";
-        private VisualElement score,humanServe,rivalServe,result;
+        private VisualElement score,humanServe,rivalServe,result,scoreTie;
         private Button toggle,match,pause,next,rematch,demo,leave;
         // First run: true only while the game is paused by the player's own Pausa button (not by the dev tools or the system).
         public bool PausedByPlayer {get;private set;}
         // First run: the result card's "Volver al inicio".
         public event System.Action MenuRequested;
-        private int scoreHuman=-1,scoreRival=-1,serveShown=-1,resultShown=-1;
+        private int scoreHuman=-1,scoreRival=-1,serveShown=-1,resultShown=-1,tieShown=-1;
         private string shown;
         private int human=-1,rival=-1,shots=-1,played=-1,buttons=-1;
         private PlayerId toHit;
@@ -105,6 +105,8 @@ namespace SquashClash.Runtime.Rally
             rivalServe=Chip("sc-serve");score.Add(rivalServe);var rivalColumn=NameColumn("RIVAL","rival",rivalBar);score.Add(rivalColumn);
             // The match's rival style under its energy line (design 2026-11-19), small enough for the fixed 60 px column.
             rivalName=Text("","sc-score-name");rivalName.name="rally-rival-style";rivalName.style.fontSize=9;rivalName.style.unityTextAlign=TextAnchor.MiddleCenter;rivalName.style.marginLeft=0;rivalName.style.display=DisplayStyle.None;rivalColumn.Add(rivalName);score.Add(Chip("sc-chip--rival"));
+            // Spec 2026-11-30: a silent diamond beside the score row while the game is tied and played by margin (6-6, 7-7, ...). Out of the flow, so no digit moves.
+            scoreTie=new VisualElement{name="rally-score-tie",pickingMode=PickingMode.Ignore};scoreTie.AddToClassList("sc-score-tie");scoreTie.style.display=DisplayStyle.None;score.Add(scoreTie);
             status=new Label{name="rally-status",pickingMode=PickingMode.Ignore};
             status.AddToClassList("sc-status");status.style.whiteSpace=WhiteSpace.NoWrap;status.style.height=22;status.style.display=DisplayStyle.None;
             // One line always: a text longer than the screen is cut with an ellipsis, never wrapped or spilled.
@@ -567,6 +569,8 @@ namespace SquashClash.Runtime.Rally
             // A point just won makes its digit pulse; a reset to zero (rematch) does not.
             if(scoreHuman!=rally.HumanPoints){if(scoreHuman>=0&&rally.HumanPoints>scoreHuman)pulseHuman=PulseSeconds;scoreHuman=rally.HumanPoints;humanPoints.text=scoreHuman.ToString();}
             if(scoreRival!=rally.RivalPoints){if(scoreRival>=0&&rally.RivalPoints>scoreRival)pulseRival=PulseSeconds;scoreRival=rally.RivalPoints;rivalPoints.text=scoreRival.ToString();}
+            int tie=rally.Match!=null&&rally.Match.TiedAtTarget?1:0;
+            if(tie!=tieShown){tieShown=tie;scoreTie.style.display=tie==1?DisplayStyle.Flex:DisplayStyle.None;}
             // The rival's style in a match (design 2026-11-19), under «RIVAL» on the scoreboard.
             string name=rally.Match!=null?RivalStyle.Name(rally.Style):"";
             if(name!=rivalNameShown){rivalNameShown=name;rivalName.text=name;rivalName.style.display=name.Length>0?DisplayStyle.Flex:DisplayStyle.None;}

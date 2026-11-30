@@ -86,7 +86,7 @@ El marcador cambia al terminar el punto, antes del banner (`RallyDirector.cs:599
 
 - **Forma:** cuadrado de 8×8 px girado 45° (`rotate: 45deg`), sin borde, sin sombra, sin texto.
 - **Color:** `var(--dot)`, el mismo token del punto de saque (`Hud.uss:129`) para quedar dentro de la paleta existente. Si en el iPhone compite con el punto de saque, es una pregunta abierta (§12).
-- **Ubicación:** hijo absoluto de `rally-score`, centrado horizontalmente sobre el guion `–`, en su borde inferior. **No participa del flujo**: ni los dígitos, ni los nombres, ni las energías se mueven al aparecer o desaparecer (criterio 9). Se descarta un hijo en flujo porque desplazaría el marcador al aparecer.
+- **Ubicación:** hijo absoluto de `rally-score`, **fuera del extremo derecho de la fila**, centrado en vertical (`left:100%; top:50%`, 6 px de separación). **No participa del flujo**: ni los dígitos, ni los nombres, ni las energías se mueven al aparecer o desaparecer (criterio 9). Se descartó un hijo en flujo porque desplazaría el marcador. Se descartó ponerlo sobre el guion `–` porque la caja de la etiqueta del guion mide 15×28 px y ocupa casi todo el alto de la fila (el rombo la solapaba en los cuatro perfiles); no hay hueco entre dígitos ni bajo la fila (la línea de estado va pegada). *Corregido en la implementación, 30 nov, tras el primer PlayMode.*
 - **Sin animación** de entrada ni de salida: aparece y desaparece junto con el dígito.
 - `pickingMode=Ignore`, como el resto de la fila. No debe capturar toques (el gesto ya filtra por nombre, `GesturePreview.OverUi`).
 - Nombre del elemento: `rally-score-tie`.
