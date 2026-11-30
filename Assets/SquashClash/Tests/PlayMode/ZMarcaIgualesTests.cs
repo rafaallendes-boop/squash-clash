@@ -13,6 +13,7 @@ namespace SquashClash.Runtime.Tests
     public sealed class ZMarcaIgualesTests : ZDeviceFixture
     {
         private const string Tie="rally-score-tie";
+        private const float CenterTolerance=.5f;
         [UnityTearDown] public IEnumerator Cleanup()=>Shutdown();
         private IEnumerator Settle(){Refresh();yield return null;yield return null;Refresh();yield return null;}
         private IEnumerator StartMenuMatch()
@@ -103,9 +104,27 @@ namespace SquashClash.Runtime.Tests
                 bool apart=box.xMax<=o.xMin+.5f||o.xMax<=box.xMin+.5f||box.yMax<=o.yMin+.5f||o.yMax<=box.yMin+.5f;
                 Assert.That(apart,Is.True,phone+" diamond "+box+" overlaps "+(string.IsNullOrEmpty(other.name)?other.GetType().Name+" "+(other as TextElement)?.text:other.name)+" "+o);
             }
+            // 30 nov 17:55 (PO): centred above the dash. Tolerance for the horizontal centre: 0.5 px; vertically the whole rotated box sits above the dash box, never touching it.
+            var dash=score.Query<Label>().ToList().First(l=>l.text=="–").worldBound;
+            Assert.That(Mathf.Abs(box.center.x-dash.center.x),Is.LessThanOrEqualTo(CenterTolerance),phone+" diamond "+box+" is not centred on the dash "+dash);
+            Assert.That(box.yMax,Is.LessThanOrEqualTo(dash.yMin+.01f),phone+" diamond "+box+" is not above the dash "+dash);
+            // Nothing else on screen is touched either: every shown element that is not an ancestor of the diamond stays clear of its box.
+            var ancestors=new HashSet<VisualElement>();for(var a=tie.parent;a!=null;a=a.parent)ancestors.Add(a);
+            float nearestAbove=float.NegativeInfinity;
+            foreach(var other in root.Query<VisualElement>().ToList().Where(e=>e!=tie&&!ancestors.Contains(e)&&Shown(e)))
+            {
+                var o=other.worldBound;
+                if(box.xMin<o.xMax&&o.xMin<box.xMax&&o.yMax<=box.yMin+.01f)nearestAbove=Mathf.Max(nearestAbove,o.yMax);
+                bool clear=box.xMax<=o.xMin+.01f||o.xMax<=box.xMin+.01f||box.yMax<=o.yMin+.01f||o.yMax<=box.yMin+.01f;
+                Assert.That(clear,Is.True,phone+" diamond "+box+" touches "+(string.IsNullOrEmpty(other.name)?other.GetType().Name+" "+(other as TextElement)?.text:other.name)+" "+o);
+            }
+            TestContext.WriteLine("MEASURE "+phone+" dash "+dash+" diamond "+box+" centre offset "+(box.center.x-dash.center.x).ToString("F3")+" clear above dash "+(dash.yMin-box.yMax).ToString("F3")+" nearest above "+(box.yMin-nearestAbove).ToString("F3"));
             AssertFits("boot-header",phone+" dev header with the diamond");
             app.DevTools=false;yield return Settle();
             Assert.That(Shown(TieElement()),Is.True,phone+" diamond in the player header");
+            var dashClosed=score.Query<Label>().ToList().First(l=>l.text=="–").worldBound;var boxClosed=TieElement().worldBound;
+            Assert.That(Mathf.Abs(boxClosed.center.x-dashClosed.center.x),Is.LessThanOrEqualTo(CenterTolerance),phone+" player header: diamond not centred on the dash");
+            Assert.That(boxClosed.yMax,Is.LessThanOrEqualTo(dashClosed.yMin+.01f),phone+" player header: diamond not above the dash");
             AssertFits("boot-header",phone+" player header with the diamond");
         }
     }

@@ -100,13 +100,15 @@ namespace SquashClash.Runtime.Rally
             // Score: big digits between the two shirt colours; the yellow dot marks the server during a match.
             score=new VisualElement{name="rally-score",pickingMode=PickingMode.Ignore};score.AddToClassList("sc-score");score.style.display=DisplayStyle.None;box.Add(score);
             score.Add(Chip("sc-chip--human"));score.Add(NameColumn("TÚ","human",humanBar));humanServe=Chip("sc-serve");score.Add(humanServe);
-            humanPoints=Text("0","sc-score-points");humanPoints.name="rally-score-human";score.Add(humanPoints);score.Add(Text("–","sc-score-dash"));
+            humanPoints=Text("0","sc-score-points");humanPoints.name="rally-score-human";score.Add(humanPoints);var dash=Text("–","sc-score-dash");score.Add(dash);
             rivalPoints=Text("0","sc-score-points");rivalPoints.name="rally-score-rival";score.Add(rivalPoints);
             rivalServe=Chip("sc-serve");score.Add(rivalServe);var rivalColumn=NameColumn("RIVAL","rival",rivalBar);score.Add(rivalColumn);
             // The match's rival style under its energy line (design 2026-11-19), small enough for the fixed 60 px column.
             rivalName=Text("","sc-score-name");rivalName.name="rally-rival-style";rivalName.style.fontSize=9;rivalName.style.unityTextAlign=TextAnchor.MiddleCenter;rivalName.style.marginLeft=0;rivalName.style.display=DisplayStyle.None;rivalColumn.Add(rivalName);score.Add(Chip("sc-chip--rival"));
-            // Spec 2026-11-30: a silent diamond beside the score row while the game is tied and played by margin (6-6, 7-7, ...). Out of the flow, so no digit moves.
+            // Spec 2026-11-30: a silent diamond centred above the dash while the game is tied and played by margin (6-6, 7-7, ...).
+            // Absolute, out of the flow, so no sibling moves. It is not a child of the dash: a child would stop the label from measuring its text.
             scoreTie=new VisualElement{name="rally-score-tie",pickingMode=PickingMode.Ignore};scoreTie.AddToClassList("sc-score-tie");scoreTie.style.display=DisplayStyle.None;score.Add(scoreTie);
+            dash.RegisterCallback<GeometryChangedEvent>(_=>PlaceTie(dash));
             status=new Label{name="rally-status",pickingMode=PickingMode.Ignore};
             status.AddToClassList("sc-status");status.style.whiteSpace=WhiteSpace.NoWrap;status.style.height=22;status.style.display=DisplayStyle.None;
             // One line always: a text longer than the screen is cut with an ellipsis, never wrapped or spilled.
@@ -381,6 +383,14 @@ namespace SquashClash.Runtime.Rally
             if(bar.Shown==bar.Target)return;
             bar.Shown=Mathf.Abs(bar.Target-bar.Shown)<.0005f?bar.Target:bar.Shown+(bar.Target-bar.Shown)*(1-Mathf.Exp(-EnergyEaseRate*dt));
             Paint(bar);
+        }
+        // The diamond is 8 px turned 45 degrees: its box is 8*sqrt(2) = 11.31 px (up to 11.41 after pixel snapping), so its centre sits 5.66 px above the dash box
+        // plus 0.25 px of air, which keeps the lowest tip off the dash box on every screen.
+        private const float TieSize=8f,TieLift=TieSize/2+TieSize*1.4142135f/2+.25f;
+        private void PlaceTie(VisualElement dash)
+        {
+            var box=dash.layout;if(float.IsNaN(box.x)||float.IsNaN(box.y)||box.width<=0)return;
+            scoreTie.style.left=box.center.x-TieSize/2;scoreTie.style.top=box.yMin-TieLift;
         }
         private static Label Text(string text,string style){var label=new Label(text){pickingMode=PickingMode.Ignore};label.AddToClassList(style);return label;}
         private static VisualElement Chip(string style){var chip=new VisualElement{pickingMode=PickingMode.Ignore};chip.AddToClassList("sc-chip");chip.AddToClassList(style);return chip;}
