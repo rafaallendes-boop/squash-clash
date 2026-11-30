@@ -10,9 +10,8 @@ namespace SquashClash.Runtime.Rally
     public sealed partial class RallyHud
     {
         public const float VsPlateHeight=64,VsPlateMargin=8,VsPlateGap=6;
-        private static readonly float[] VsStyleSizes={34,28,26,24,20};
         private VisualElement vsLayer,vsCard,vsLeft,vsRight;private Label vsYou,vsVersus,vsRivalLabel,vsStyleLabel;
-        private double vsShownAt;private bool vsVisible;private float vsStyleSize=34;
+        private double vsShownAt;private bool vsVisible;
         // Read-out for the tests and the HUD: the plate is on screen right now.
         public bool VsPlateVisible=>vsVisible;
         private static float VsTotal=>RallyText.VsInSeconds+RallyText.VsHoldSeconds+RallyText.VsOutSeconds;
@@ -34,7 +33,7 @@ namespace SquashClash.Runtime.Rally
         {
             if(!VsPlateOn||vsLayer==null||vsVisible||rally==null||!rally.Active||rally.Match==null||rally.Phase!=RallyPhase.RivalReception)return;
             vsStyleLabel.text=RallyText.VsStyle(rally.Style);
-            vsShownAt=VsPlate.Now();vsVisible=true;vsStyleSize=-1;
+            vsShownAt=VsPlate.Now();vsVisible=true;
             vsLayer.style.display=DisplayStyle.Flex;vsLayer.style.opacity=1;
             PlaceVsPlate();PaintVsPlate(0);
             app.UserEvents?.Menu("vs","shown");
@@ -80,14 +79,6 @@ namespace SquashClash.Runtime.Rally
             float layerHeight=vsLayer.layout.height;
             if(!float.IsNaN(layerHeight)&&layerHeight>0)bottom=Mathf.Min(bottom,Mathf.Max(floor,layerHeight-VsPlateHeight));
             vsCard.style.bottom=Mathf.Max(floor,bottom);
-            // The style name keeps 34 when it fits its half, and steps down the type scale otherwise (never wrapped, never cut).
-            float half=(panelWidth-left-right-2*VsPlateMargin)/2-28;
-            // Measured width at the size now drawn, scaled linearly to each candidate (text width is proportional to the font size).
-            float current=vsStyleLabel.resolvedStyle.fontSize;if(float.IsNaN(current)||current<=0)current=34;
-            float measured=vsStyleLabel.MeasureTextSize(vsStyleLabel.text,0,VisualElement.MeasureMode.Undefined,0,VisualElement.MeasureMode.Undefined).x;
-            float per=float.IsNaN(measured)||measured<=0?vsStyleLabel.text.Length*.6f:measured/current;
-            float size=34;foreach(var candidate in VsStyleSizes){size=candidate;if(per*candidate<=half)break;}
-            if(!Mathf.Approximately(size,vsStyleSize)){vsStyleSize=size;vsStyleLabel.style.fontSize=size;}
         }
     }
 }
