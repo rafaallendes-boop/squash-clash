@@ -298,5 +298,6 @@ Razones del orden: el PR 1 fija el contrato de datos (catálogo, categorías y c
 - **P3, P4 y P5:** sí, según la recomendación de la spec.
 - **P6 (i)** y **P7 (i).**
 - **P8, con cambio de SC-Lead** (no es la recomendación original): «En squash, volea es antes del bote». Un golpe después del bote cuenta como pelota jugada para N, pero no como volea: va en su propia categoría, «después del bote» (`AfterBounce`), y no suma a Perfecto ni a Válido de la volea. Se agregó al criterio (c) con un test EditMode y a §3.2; (a), (b), (d), (e), (f) y (g) no cambian, ni umbrales, Judge ni ventanas.
+- **P8, precisión de SC-Lead del 1 dic 2026 a las 10:18 (hora de Chile).** «AfterBounce solo reubica Perfect y Valid; Failed, NoOrder y Other conservan su categoría (un fallo sigue siendo fallo)»
 
 Esta aprobación no acepta la etapa ni autoriza fusión o instalación (AGENTS §2, §7 y §8). No lanza la implementación.
