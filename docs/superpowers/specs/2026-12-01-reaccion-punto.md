@@ -354,23 +354,23 @@ Si en la implementación hiciera falta tocar `RallyDirector`, `CharacterView` (l
 - `ProjectSettings/`, `DevPanel/` (salvo que P2 diga otra cosa) y ningún test existente;
 - `scripts/*.sh` y `scripts/device.env`.
 
-## 9. Preguntas abiertas para SC-Lead
+## 9. Preguntas para SC-Lead (resueltas el 1 dic, 10:16)
 
 No se reabre lo ya decidido: pose muda, mismo gesto para estilos y niveles, y 0,8 s de tope visual.
 
-1. **P1. ¿Qué pasa en un punto sin ganador?**
+1. **P1. ¿Qué pasa en un punto sin ganador?** — *Resuelta: (i), no reacciona nadie.*
    - *Evidencia:* `PointResult.Winner` es nulo cuando el punto se corta por `MaxShots` (`RallyDirector.cs:391`) o cierra sin reglas (`:482`). No suma a nadie y se repite desde el mismo cuadro (`:599-602`). Con tiempos humanos casi no ocurre (`:390`).
    - *Opciones:* (i) ninguna figura reacciona; (ii) las dos hacen la pose de perdedor.
    - *Recomendación:* **(i)**. Nadie ganó, así que no hay a quién mostrar ganando, y no se inventa un tercer gesto.
-2. **P2. ¿Botón DEV para encenderla y apagarla?**
+2. **P2. ¿Botón DEV para encenderla y apagarla?** — *Resuelta: (i), solo el `static Enabled`, sin botón.*
    - *Evidencia:* el congelado, el ritual, la pose de volea y la de cansancio tienen interruptor DEV. El encargo limita los archivos a `PlaceholderPlayers.cs` y la vista nueva, y un botón tocaría `DevPanel/`.
    - *Opciones:* (i) solo el `static Enabled` (encendido por defecto, sin recordarse), usado por las pruebas, sin botón; (ii) además un botón «Reacción al punto: sí/no» en el panel DEV.
    - *Recomendación:* **(i)** en esta PR. Si en el iPhone hace falta comparar con y sin, el botón es un PR chico aparte.
-3. **P3. Pausas cortas: ¿mínimo visible y holgura antes del saque?**
+3. **P3. Pausas cortas: ¿mínimo visible y holgura antes del saque?** — *Resuelta: sí, `NeutralBeforeServe` 0,1 s y `MinSeconds` 0,3 s.*
    - *Evidencia:* con los valores por defecto la reacción siempre ocupa 0,1–0,9 s (§3.3). Las pausas cortas solo existen en pruebas o en partidas DEV con otros `RallyParams` (por ejemplo, `RestartSeconds=.5` o `.05` en `ZPointEndFreezeTests.cs:101`, `:134`).
    - *Propuesta:* `NeutralBeforeServe = 0,1` s (al menos 0,1 s en neutro antes del saque) y `MinSeconds = 0,3` s (por debajo se omite, para no mostrar un tirón). Las dos son constantes visuales, no umbrales.
    - *Recomendación:* **aceptar 0,1 y 0,3 s.** No afectan el juego por defecto y hacen que (c) se pueda verificar con un margen claro.
-4. **P4. El sacador reacciona en su cuadro de saque.**
+4. **P4. El sacador reacciona en su cuadro de saque.** — *Resuelta: (i), se acepta; se revisa en el iPhone.*
    - *Evidencia:* tras el congelado, el humano se teletransporta a su cuadro en la pausa de su saque (`RallyDirector.cs:625-630`), y la figura del rival se dibuja en el suyo en la pausa del rival (`:632-634`, `:636`). En ese momento empieza la reacción, así que la del sacador se ve en el cuadro y no donde terminó el punto.
    - *Opciones:*
      - (i) aceptarlo;
@@ -380,4 +380,4 @@ No se reabre lo ya decidido: pose muda, mismo gesto para estilos y niveles, y 0,
 
 ## 10. Aprobación
 
-**Pendiente.** La aprueba SC-Lead antes de la fase roja. Esta spec no acepta etapas ni autoriza fusión o instalación (AGENTS §2, §7 y §8).
+**Aprobado** el 1 dic 2026, 10:16 (hora de Chile), por SC-Lead, con la delegación de Rafael: criterios (a)–(g) tal como están en la spec `9d027e5`, sin cambios. P1–P4 como en §9 (resueltas). La fase roja (TDD) puede empezar. Esta aprobación no acepta etapas ni autoriza fusión o instalación (AGENTS §2, §7 y §8).
