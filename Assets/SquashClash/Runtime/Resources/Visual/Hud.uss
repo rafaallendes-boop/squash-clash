@@ -31,6 +31,8 @@
 }
 
 /* Referee (spec 2026-11-26): the call between points, in the 28 px gap between the header and the point banner. */
+/* "Seguir": bottom centre of the safe area; left, right, bottom and the 44 pt size are set from RallyHud.PlaceNext. */
+.sc-next-layer { position: absolute; left: 0; right: 0; bottom: 0; align-items: center; }
 .sc-referee-layer { position: absolute; left: 0; right: 0; top: 0; align-items: center; }
 .sc-referee { flex-direction: row; align-items: center; height: 22px; padding-left: 10px; padding-right: 10px; background-color: var(--glass); border-radius: 11px; border-width: 1px; border-color: var(--glass-edge); }
 .sc-referee-tin, .sc-referee-matchball { font-size: 13px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; margin: 0; margin-right: 8px; white-space: nowrap; padding: 0; -unity-text-align: middle-center; }
