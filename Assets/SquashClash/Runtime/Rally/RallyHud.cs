@@ -477,6 +477,7 @@ namespace SquashClash.Runtime.Rally
                 resultCard.style.opacity=k;resultCard.style.scale=new Scale(new Vector3(scale,scale,1));
             }
         }
+        public PointStreak PointStreak { get; } = new PointStreak();
         // The longest rally is the largest PointResult.Shots seen as each point ends; a new match (rematch or leaving) starts both over.
         private void TrackMatch(bool active)
         {

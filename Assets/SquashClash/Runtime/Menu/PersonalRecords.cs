@@ -11,14 +11,16 @@ namespace SquashClash.Runtime.Menu
         public readonly bool HumanWon;public readonly AiLevel Level;public readonly int Human,Rival,LongestRally;public readonly float Seconds;
         // Strokes of the match (spec 2026-11-25): shown on the card only; PersonalRecords.Apply never reads them.
         public readonly int Perfects,BoastWinners,Volleys;
-        public MatchSummary(bool humanWon,AiLevel level,int human,int rival,int longestRally,float seconds,int perfects=0,int boastWinners=0,int volleys=0)
-        {HumanWon=humanWon;Level=level;Human=human;Rival=rival;LongestRally=longestRally;Seconds=seconds;Perfects=perfects;BoastWinners=boastWinners;Volleys=volleys;}
+        public readonly int PointStreak;
+        public MatchSummary(bool humanWon,AiLevel level,int human,int rival,int longestRally,float seconds,int perfects=0,int boastWinners=0,int volleys=0,int pointStreak=0)
+        {HumanWon=humanWon;Level=level;Human=human;Rival=rival;LongestRally=longestRally;Seconds=seconds;Perfects=perfects;BoastWinners=boastWinners;Volleys=volleys;PointStreak=pointStreak;}
         public string StrokeOfTheMatchLine=>StrokeOfTheMatch.Line(Perfects,BoastWinners,Volleys);
     }
     public static class PersonalRecords
     {
         public const string LongestRallyKey="sc.records.longestRally",BestStreakKey="sc.records.bestStreak",StreakKey="sc.records.streak",
             BestMarginKey="sc.records.bestMargin",FastestWinKey="sc.records.fastestWin",WinsKeyPrefix="sc.records.wins.";
+        public const string BestPointStreakKey="sc.records.bestPointStreak";
         public static readonly string[] LevelKeys={"easy","medium","hard"};
         // DEV switch (default on). Off: nothing is written and the card shows no line. Not remembered.
         public static bool Enabled=true;
@@ -30,6 +32,7 @@ namespace SquashClash.Runtime.Menu
         }
         public static int LongestRally=>PlayerPrefs.GetInt(LongestRallyKey,0);
         public static int BestStreak=>PlayerPrefs.GetInt(BestStreakKey,0);
+        public static int BestPointStreak=>0;
         public static int Streak=>PlayerPrefs.GetInt(StreakKey,0);
         public static int BestMargin=>PlayerPrefs.GetInt(BestMarginKey,0);
         // Seconds of the fastest win; 0 while there is none.
