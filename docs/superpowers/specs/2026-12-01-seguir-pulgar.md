@@ -69,7 +69,7 @@ Por eso, si el nuevo «Seguir» sigue siendo un `Button` que recibe toques y no 
 ## 3. Diseño
 
 - **Capa propia.** `rally-next-layer`, absoluta, con `pickingMode=Ignore`, hija de la raíz como el banner y el árbitro (`RallyHud.cs:143`, `:152`). Contiene el mismo `next`, creado con el mismo `Add(…,"rally-next","Seguir",()=>rally.SkipWait())`. Así se conservan el nombre, el texto, la acción y el evento de métricas, y los tests que hacen `Click("rally-next")` siguen igual (`ZRallyHudTests.cs:142-145`, `ZFirstMatchHintsTests.cs:235`, `:243`, `:251`, `:448`).
-- **Visibilidad.** La regla de `RallyHud.cs:516`, sin cambios: `active&&Phase==PointOver`. Ver la pregunta 2 sobre la pausa del jugador.
+- **Visibilidad.** La regla de `RallyHud.cs:516` (`active&&Phase==PointOver`), más una condición: oculto mientras la tarjeta de pausa del jugador está abierta (decisión P2, criterio (f)).
 - **Tamaño (área táctil = el `Button`).** Alto y ancho mínimo = máx(44 u, ⌈44 pt⌉ en u).
   - u por pt = (alto del panel ÷ alto de la pantalla en px) × px por pt.
   - px por pt = 2 si el lado corto de la pantalla mide menos de 1000 px; si no, 3. Así el SE da 2× y Mini, Pro y ProMax dan 3×. Se lee de la pantalla que usa `SafeAreaLayout`, que los tests simulan.
@@ -82,9 +82,9 @@ Por eso, si el nuevo «Seguir» sigue siendo un `Button` que recibe toques y no 
 - **`OverUi`.** Sin cambios: el `Button` es lo que recoge el toque (`GesturePreview.cs:70`). La capa no recibe toques, así que fuera del botón el frontis sigue recibiendo toques igual que hoy.
 - **Efecto lateral.** En DEV, el encabezado ya no crece cuando aparece «Seguir», y el banner y el árbitro dejan de saltar. En prod, «Pausa» y «Seguir» compartían una fila, así que no cambia de alto.
 
-## 4. Criterios de aceptación (a–e)
+## 4. Criterios de aceptación (a–f)
 
-PlayMode, en los cuatro perfiles de `ZDeviceFixture.Phones`. Panel DEV cerrado salvo que se diga otra cosa. Se mide en la pausa normal y en la pausa del saque propio con «Saque nuevo».
+PlayMode, en los cuatro perfiles de `ZDeviceFixture.Phones`. Panel DEV cerrado salvo que se diga otra cosa. Se mide en la pausa normal y en la pausa del saque propio con «Saque nuevo». El criterio (f) se agregó el 30 nov 2026 (21:34, Chile) con la decisión P2 de §9.
 
 - **(a)** En `PointOver`, `rally-next` está visible (`Shown`) **abajo**:
   - su caja (`worldBound`) queda dentro de `Safe` y por debajo del borde de la cancha en pantalla (`ShotNoteView.CourtBottomEdge`);
@@ -97,6 +97,7 @@ PlayMode, en los cuatro perfiles de `ZDeviceFixture.Phones`. Panel DEV cerrado s
   - en la pausa del saque propio, el saque sale como si se acabara la barra: `LastServeType` es globo y `LastServeChosen` es falso.
 - **(d)** Está oculto en las demás fases y pantallas: `HumanReception`, `RivalReception`, práctica (modo inactivo), menú (`FirstRunScreen.Menu`) y `MatchOver` con la tarjeta de resultado.
 - **(e)** Con el botón visible, su caja **no se superpone** (holgura ≥ 0 u) con `rally-referee-card` ni con `rally-banner-card`, en las dos pausas.
+- **(f)** (decisión P2) En `PointOver`, con la tarjeta de pausa del jugador abierta, `rally-next` **no está visible ni es clicable**; al cerrar la pausa vuelve a verse (y a ser clicable). Se comprueba en los cuatro perfiles.
 
 ## 5. Medición previa de 44 pt (hecha leyendo el código, sin Unity)
 
@@ -181,9 +182,14 @@ Si un test existente falla, se registra y se para, sin reintentar y sin editarlo
 
 No se tocan `GesturePreview.cs`, `ShotNoteView.cs`, `FirstRunFlow.cs`, `RallyDirector.cs`, `ZDeviceFixture.cs` ni ningún test existente.
 
-## 9. Preguntas abiertas para SC-Lead
+## 9. Preguntas para SC-Lead (resueltas el 30 nov 2026, 21:34 Chile)
 
-El encaje de 44 pt queda cerrado (§5). Quedan dos preguntas que no cambian a–e:
+El encaje de 44 pt quedó cerrado (§5). Las dos preguntas se resolvieron así:
+
+- **P1: decidida, se deja así.** La nota del golpe y la píldora de la guía del saque no se mueven ni entran en los criterios; se revisan en el iPhone. Si la nota o la píldora tapan el botón o le roban el toque, se trata como bug en **otro PR**, sin ampliar este.
+- **P2: decidida, opción (i).** «Seguir» se oculta mientras la tarjeta de pausa del jugador está abierta. Pasa a ser el criterio verificable (f) de §4.
+
+Texto original de las preguntas, para el registro:
 
 1. **Nota del golpe y píldora de la guía del saque.** No están en (e).
    - Con la nota fija, «Seguir» queda debajo con 2,9 a 7,6 u de holgura (§5).
@@ -198,4 +204,4 @@ El encaje de 44 pt queda cerrado (§5). Quedan dos preguntas que no cambian a–
 
 ## 10. Aprobación
 
-Pendiente: SC-Lead aprueba los criterios a–e y responde las preguntas de §9 antes de la fase roja.
+**Aprobado** el 30 nov 2026, 21:34 (hora de Chile), por SC-Lead, con la delegación de Rafael del t222u: criterios (a)–(e) tal como están en la spec `3ade46a`, sin cambios. Se suman P1 y P2 como en §9, con (f) como criterio verificable. La fase roja (TDD) puede empezar. Esta aprobación no acepta la etapa ni autoriza fusión o instalación (AGENTS §2, §7 y §8).
