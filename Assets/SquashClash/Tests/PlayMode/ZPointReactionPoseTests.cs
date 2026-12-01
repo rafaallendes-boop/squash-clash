@@ -10,6 +10,7 @@ using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Input;
+using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
@@ -45,7 +46,7 @@ namespace SquashClash.Runtime.Tests
     public sealed class ZPointReactionPoseTests : ZFirstRunFixture
     {
         private double t;
-        private CharacterView[] views;private PointReactionPose[] poses;
+        private CharacterView[] views;private PointReactionPose[] poses;private SwingView swingView;
         private PartPoses.Part[][] neutral=new PartPoses.Part[2][],drawn=new PartPoses.Part[2][];
         [UnitySetUp] public IEnumerator Setup()
         {
@@ -54,6 +55,7 @@ namespace SquashClash.Runtime.Tests
             views=new[]{app.Players.Human.GetComponentInChildren<CharacterView>(true),app.Players.Rival.GetComponentInChildren<CharacterView>(true)};
             poses=new[]{app.Players.Human.GetComponentInChildren<PointReactionPose>(true),app.Players.Rival.GetComponentInChildren<PointReactionPose>(true)};
             Assert.That(poses[0],Is.Not.Null,"the human figure has a PointReactionPose");Assert.That(poses[1],Is.Not.Null,"the rival figure has a PointReactionPose");
+            swingView=UnityEngine.Object.FindFirstObjectByType<SwingView>();Assert.That(swingView,Is.Not.Null);
             foreach(var v in views)v.enabled=false;
             foreach(var p in poses)p.enabled=false;
         }
@@ -67,7 +69,7 @@ namespace SquashClash.Runtime.Tests
             if(!PointEndFreeze.Active)foreach(var v in views)v.Animate(Dt);
             for(int i=0;i<2;i++){neutral[i]=PartPoses.Snap(views[i].transform);poses[i].Apply();drawn[i]=PartPoses.Snap(views[i].transform);}
         }
-        private void Step(){app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();scape.Tick((float)StepReal);t+=StepReal;Frame();}
+        private void Step(){app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();scape.Tick((float)StepReal);swingView.Tick(StepReal);t+=StepReal;Frame();}
         private void RawTick(){app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();}
         private bool IsNeutral(int i)=>PartPoses.Same(neutral[i],drawn[i]);
         private void AssertNeutral(string why){for(int i=0;i<2;i++){Assert.That(poses[i].Weight,Is.EqualTo(0f),why+" (weight "+i+")");Assert.That(IsNeutral(i),Is.True,why+" (pose "+i+")");}}
@@ -226,7 +228,7 @@ namespace SquashClash.Runtime.Tests
         private static Transform RacketForearm(CharacterView v)
         {
             var racket=Part(v,"Racket");var l=Part(v,"ForearmL");var r=Part(v,"ForearmR");
-            return Vector3.Distance(l.position,racket.position)<Vector3.Distance(r.position,racket.position)?l:r;
+            var grip=racket.position;return Vector3.Distance(l.TransformPoint(Vector3.up),grip)<Vector3.Distance(r.TransformPoint(Vector3.up),grip)?l:r; // the wrist is the far end of the +Y bone
         }
         private struct Reading{public float RacketY,HeadFrontY;public Vector3 RacketInForearm;public Quaternion RacketRotInForearm;}
         private Reading Read(int i)
@@ -317,10 +319,13 @@ namespace SquashClash.Runtime.Tests
     public sealed class ZPointReactionPoseSimulationTests
     {
         private AppBootstrap app;private ShotController controller;private RallyDirector rally;private double now;
-        private CharacterView[] views;private PointReactionPose[] poses;
+        private CharacterView[] views;private PointReactionPose[] poses;private SwingView swingView;
         private double StepReal=>1d/app.Config.Physics.StepHz/app.Config.Tempo;
+        // What one boot leaves in PlayerPrefs (records, hints, first-run flags) must not shape the next boot: both runs start from the same state.
+        private static void ClearPrefs(){foreach(var key in new[]{"sc.firstRun.tutorialSeen","sc.firstRun.sound","sc.firstRun.level","sc.firstRun.rivalMatches"})PlayerPrefs.DeleteKey(key);foreach(var key in PersonalRecords.AllKeys())PlayerPrefs.DeleteKey(key);foreach(var key in FirstMatchHints.AllKeys())PlayerPrefs.DeleteKey(key);}
         private IEnumerator Boot()
         {
+            ClearPrefs();
             yield return PlayModeTestWorld.ClearApp();yield return SceneManager.LoadSceneAsync("Main");yield return null;yield return null;
             app=AppBootstrap.Instance;app.GetComponent<ResumeOverlay>().Continue();app.Clock.Paused=false;
             app.Tuning.LoadPreset(PresetCodec.FromSet(app.Tuning.Defaults,"Reaction fixture",app.Build.Label),new List<string>());
@@ -330,10 +335,11 @@ namespace SquashClash.Runtime.Tests
             views=new[]{app.Players.Human.GetComponentInChildren<CharacterView>(true),app.Players.Rival.GetComponentInChildren<CharacterView>(true)};
             poses=new[]{app.Players.Human.GetComponentInChildren<PointReactionPose>(true),app.Players.Rival.GetComponentInChildren<PointReactionPose>(true)};
             Assert.That(poses[0],Is.Not.Null);Assert.That(poses[1],Is.Not.Null);
+            swingView=UnityEngine.Object.FindFirstObjectByType<SwingView>();Assert.That(swingView,Is.Not.Null);
             foreach(var v in views)v.enabled=false;
             PointEndFreeze.Reset();now=1000;PointEndFreeze.Now=()=>now;
         }
-        [UnityTearDown] public IEnumerator Cleanup(){PointEndFreeze.Reset();RivalServeRitual.Reset();PointReactionPose.Enabled=true;return PlayModeTestWorld.ClearApp();}
+        [UnityTearDown] public IEnumerator Cleanup(){PointEndFreeze.Reset();RivalServeRitual.Reset();PointReactionPose.Enabled=true;ClearPrefs();return PlayModeTestWorld.ClearApp();}
         [Serializable] private sealed class Line {public string kind,payload;}
         private static string Mask(string payload)=>System.Text.RegularExpressions.Regex.Replace(payload,"\"(matchId|[A-Za-z]*CostMs|[A-Za-z]*Real[A-Za-z]*)\":(\"[^\"]*\"|[-0-9.eE+]+)","\"$1\":-");
         private sealed class Result
@@ -346,7 +352,7 @@ namespace SquashClash.Runtime.Tests
         {
             PointReactionPose.Enabled=on;var res=new Result();long steps=0;PlayerId? winner=null;
             int before=File.ReadAllLines(app.Metrics.CurrentFilePath).Length;
-            rally.Autopilot=true;rally.AutopilotTimingSigmaMs=0;rally.Level=AiLevel.Easy;rally.Seed=3;rally.AutoRestart=true;
+            rally.Autopilot=true;rally.AutopilotTimingSigmaMs=0;rally.Level=AiLevel.Easy;rally.Seed=3;rally.AutoRestart=true;rally.RandomStyles=false;rally.StyleOverride=RivalStyleId.Fondista; // as ZFirstMatchHintsTests.NoAddedTime_*: no unseeded style draw
             Action<PointResult> ended=r=>{winner=r.Winner;res.Points++;res.Ends.Add(steps+"/"+rally.WaitBetweenPoints.ToString("R")+"/"+r.Winner+"/"+r.Cause+"/"+r.Shots);};
             Action started=()=>res.Starts.Add(steps+"/"+rally.LastServeType+"/"+rally.Match.Server);
             rally.PointEnded+=ended;rally.RallyStarted+=started;
@@ -354,7 +360,7 @@ namespace SquashClash.Runtime.Tests
             int after=-1;
             for(int i=0;i<700000;i++)
             {
-                app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();if(app.Scape!=null)app.Scape.Tick((float)StepReal);now+=StepReal;steps++;
+                app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();if(app.Scape!=null)app.Scape.Tick((float)StepReal);swingView.Tick(StepReal);now+=StepReal;steps++;
                 for(int k=0;k<2;k++)
                 {
                     if(!PointEndFreeze.Active)views[k].Animate(app.Clock.Paused?0:(float)StepReal);
@@ -389,8 +395,8 @@ namespace SquashClash.Runtime.Tests
             Assert.That(on.NotNeutral,Is.EqualTo(0),"outside PointOver and while swinging the pose is CharacterView's");Assert.That(off.NotNeutral,Is.EqualTo(0));
             Assert.That(off.Full[0,0]||off.Full[1,1],Is.False,"switched off, it never reacts");
             Assert.That(on.Points,Is.EqualTo(off.Points));
+            for(int i=0;i<Math.Min(on.Trace.Count,off.Trace.Count);i++)Assert.That(on.Trace[i],Is.EqualTo(off.Trace[i]),"step "+i+" | first PointEnded (on): "+(on.Ends.Count>0?on.Ends[0]:"none")+" | on: "+on.Trace[i]+" | off: "+off.Trace[i]);
             Assert.That(on.Trace.Count,Is.EqualTo(off.Trace.Count),"same number of steps");
-            for(int i=0;i<on.Trace.Count;i++)Assert.That(on.Trace[i],Is.EqualTo(off.Trace[i]),"step "+i);
             Assert.That(on.Ends,Is.EqualTo(off.Ends),"the step and WaitBetweenPoints of every PointEnded");
             Assert.That(on.Starts,Is.EqualTo(off.Starts),"the step at which each point began, and its serve");
             Assert.That(on.Metrics,Is.Not.Empty);Assert.That(on.Metrics,Is.EqualTo(off.Metrics),"same metrics kind+payload");
@@ -400,13 +406,13 @@ namespace SquashClash.Runtime.Tests
             List<string> RunRally(bool on,out bool full)
             {
                 PointReactionPose.Enabled=on;full=false;long steps=0;int points=0;var lines=new List<string>();
-                rally.Autopilot=true;rally.AutopilotTimingSigmaMs=0;rally.Level=AiLevel.Easy;rally.Seed=5;rally.AutoRestart=true;
+                rally.Autopilot=true;rally.AutopilotTimingSigmaMs=0;rally.Level=AiLevel.Easy;rally.Seed=5;rally.AutoRestart=true;rally.RandomStyles=false;rally.StyleOverride=RivalStyleId.Fondista;
                 Action<PointResult> ended=r=>{points++;lines.Add("end|"+steps+"|"+rally.WaitBetweenPoints.ToString("R")+"|"+r.Winner+"|"+r.Cause);};
                 Action started=()=>lines.Add("start|"+steps);
                 rally.PointEnded+=ended;rally.RallyStarted+=started;rally.StartMode();
                 for(int i=0;i<400000&&points<3;i++)
                 {
-                    app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();now+=StepReal;steps++;
+                    app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();swingView.Tick(StepReal);now+=StepReal;steps++;
                     for(int k=0;k<2;k++){if(!PointEndFreeze.Active)views[k].Animate((float)StepReal);poses[k].Apply();if(poses[k].Weight>=.99f)full=true;}
                     lines.Add(app.Host.Current.Step+"|"+app.Host.LaunchId+"|"+rally.Phase+"|"+rally.HumanPoints+"-"+rally.RivalPoints);
                 }
