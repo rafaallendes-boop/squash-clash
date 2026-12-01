@@ -365,6 +365,9 @@ namespace SquashClash.Runtime.App
         private void OnUserPointEnded(SquashClash.Runtime.Rally.PointResult point)
         {
             if(userRally.Match==null)return;
+            var rules=userRally.Rules;
+            UserEvents.PointEnd(SquashClash.Core.Rally.PointEndFields.Player(point.Winner),SquashClash.Core.Rally.PointEndFields.Cause(point.Cause,point.TinTouched,point.Reception),
+                SquashClash.Core.Rally.PointEndFields.Player(rules?.Striker),SquashClash.Core.Rally.PointEndFields.Bounce(rules?.ShotBounce,(Host?.ActiveConfig??Config).Court),SquashClash.Core.Rally.PointEndFields.Reception(point.Cause,point.Reception));
             UserEvents.UpdateMatchScore(userRally.HumanPoints,userRally.RivalPoints);
             if(userRally.Match.Finished){UserEvents.EndMatch(false);UserEvents.Menu("result","open");}
         }
