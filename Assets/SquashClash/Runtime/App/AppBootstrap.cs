@@ -57,6 +57,7 @@ namespace SquashClash.Runtime.App
         }
         public SquashClash.Runtime.Shot.PracticeMode Practice=>GetComponent<SquashClash.Runtime.Shot.PracticeMode>();
         public SquashClash.Runtime.Rally.RallyDirector Rally=>GetComponent<SquashClash.Runtime.Rally.RallyDirector>();
+        public SquashClash.Runtime.Shot.ShotDrillMode ShotDrill=>GetComponent<SquashClash.Runtime.Shot.ShotDrillMode>();
         public PlaceholderPlayers Players=>placeholderPlayers;
         // First run: true when the build carries the developer tools (dev, debug, editor). Prod shows only the player's controls.
         public bool DevTools {get;set;}
@@ -290,6 +291,7 @@ namespace SquashClash.Runtime.App
             gameObject.AddComponent<SquashClash.Runtime.Shot.PracticeTask>().Initialize(this,shot);
             var practice=gameObject.AddComponent<SquashClash.Runtime.Shot.PracticeMode>();practice.Initialize(this,shot);
             var rally=gameObject.AddComponent<SquashClash.Runtime.Rally.RallyDirector>();rally.Initialize(this,shot,practice,placeholderPlayers);
+            gameObject.AddComponent<SquashClash.Runtime.Shot.ShotDrillMode>().Initialize(this,shot,practice,rally);
             gameObject.AddComponent<SquashClash.Runtime.Visual.RivalServeRitualView>().Initialize(this,rally,ballView,aids);
             userRally=rally;rally.RallyStarted+=OnUserRallyStarted;rally.PointEnded+=OnUserPointEnded;rally.ModeChanged+=OnUserModeChanged;
             var hud=gameObject.AddComponent<SquashClash.Runtime.Rally.RallyHud>();hud.Initialize(this,rally,header);
