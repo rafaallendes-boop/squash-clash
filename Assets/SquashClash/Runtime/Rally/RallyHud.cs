@@ -118,7 +118,6 @@ namespace SquashClash.Runtime.Rally
             toggle=Add(row,"rally-toggle","Rally",ToggleMode);
             match=Add(row,"rally-match","Partido",StartMatch);
             pause=Add(row,"rally-pause","Pausa",TogglePause);
-            next=Add(row,"rally-next","Seguir",()=>rally.SkipWait());
             rematch=Add(row,"rally-rematch","Revancha",()=>rally.Rematch());
             demo=Add(row,"rally-demo","Demo: no",ToggleDemo);
             toggle.AddToClassList("sc-button--primary");match.AddToClassList("sc-button--primary");
@@ -154,6 +153,10 @@ namespace SquashClash.Runtime.Rally
             refereeTin=Text(RefereeCall.Tin,"sc-referee-tin");refereeTin.name="rally-referee-tin";refereeCard.Add(refereeTin);
             refereeMatchBall=Text(RefereeCall.MatchBall,"sc-referee-matchball");refereeMatchBall.name="rally-referee-matchball";refereeCard.Add(refereeMatchBall);
             refereeScore=Text("","sc-referee-score");refereeScore.name="rally-referee-score";refereeCard.Add(refereeScore);
+            // Spec 2026-12-01: "Seguir" lives in its own layer at the bottom centre of the safe area (the thumb zone), not in the header.
+            // The layer ignores touches; the Button is the touch area, so GesturePreview.OverUi already filters it.
+            nextLayer=new VisualElement{name="rally-next-layer",pickingMode=PickingMode.Ignore};nextLayer.AddToClassList("sc-next-layer");top.Add(nextLayer);
+            next=Add(nextLayer,"rally-next","Seguir",()=>rally.SkipWait());
             BuildServeGuide(top);
             // The header grows and shrinks with its buttons ("Seguir" appears with the banner): follow it.
             header=parent;parent.RegisterCallback<GeometryChangedEvent>(_=>PlaceBanner());
@@ -404,7 +407,27 @@ namespace SquashClash.Runtime.Rally
         }
         public void ToggleDemo(){rally.Autopilot=!rally.Autopilot;Refresh();}
         private void Update(){Refresh();Tick(Mathf.Min(Time.unscaledDeltaTime,.05f));}
-        private VisualElement header;
+        private VisualElement header,nextLayer,devBar;
+        private float nextBottom=float.NaN,nextSize=float.NaN,nextLeft=float.NaN,nextRight=float.NaN;
+        // The button is at least 44 pt on every phone (44 u falls short on the 2x ones): panel units per point = panel height / screen pixels * pixels per point.
+        // Its bottom edge is the safe bottom, plus the DEV bar when visible (the floor of the shot note), plus 2 u.
+        private void PlaceNext()
+        {
+            var safe=serveGuideSafeArea;var root=nextLayer?.parent;
+            if(safe==null||root==null)return;
+            float panelHeight=root.layout.height;var screen=safe.ScreenPixels;
+            if(float.IsNaN(panelHeight)||panelHeight<=0||screen.y<=0)return;
+            float pixelsPerPoint=Mathf.Min(screen.x,screen.y)<1000?2:3;
+            float size=Mathf.Max(44,Mathf.Ceil(44*panelHeight/screen.y*pixelsPerPoint));
+            if(devBar==null)devBar=root.Q("dev-bar");
+            float bar=0;
+            if(devBar!=null&&devBar.resolvedStyle.display!=DisplayStyle.None&&devBar.resolvedStyle.visibility==Visibility.Visible){bar=devBar.resolvedStyle.height;if(float.IsNaN(bar))bar=0;}
+            float bottom=safe.Bottom+bar+2;
+            if(!Mathf.Approximately(size,nextSize)){nextSize=size;next.style.height=size;next.style.minWidth=size;}
+            if(!Mathf.Approximately(bottom,nextBottom)){nextBottom=bottom;nextLayer.style.bottom=bottom;}
+            if(!Mathf.Approximately(safe.Left,nextLeft)){nextLeft=safe.Left;nextLayer.style.left=safe.Left;}
+            if(!Mathf.Approximately(safe.Right,nextRight)){nextRight=safe.Right;nextLayer.style.right=safe.Right;}
+        }
         private void PlaceBanner()
         {
             if(banner==null||header==null||banner.parent==null||float.IsNaN(header.worldBound.yMax))return;
@@ -512,10 +535,11 @@ namespace SquashClash.Runtime.Rally
                 if(bootTitle!=null)bootTitle.text=dev?DevTitle:PlayerTitle;
                 if(fps!=null)fps.style.display=dev?DisplayStyle.Flex:DisplayStyle.None;
                 leave.style.display=dev?DisplayStyle.Flex:DisplayStyle.None;
-                // "Seguir" skips the pause between points (spec 5.2: the pause can be skipped).
-                next.style.display=active&&rally.Phase==RallyPhase.PointOver?DisplayStyle.Flex:DisplayStyle.None;
+                // "Seguir" skips the pause between points (spec 5.2: the pause can be skipped); it hides while the player's pause card is open (spec 2026-12-01, P2).
+                next.style.display=active&&rally.Phase==RallyPhase.PointOver&&!PausedByPlayer?DisplayStyle.Flex:DisplayStyle.None;
                 pause.text=paused?"Reanudar":"Pausa";demo.text=auto?"Demo: sí":"Demo: no";
             }
+            if(next.style.display.value==DisplayStyle.Flex)PlaceNext();
             TrackMatch(active);
             // Score, server dot and result card: touched only when their value changes.
             int over=active&&rally.Phase==RallyPhase.MatchOver&&rally.Match!=null&&rally.Match.Winner.HasValue?(rally.Match.Winner.Value==PlayerId.Human?1:2):0;
