@@ -52,10 +52,14 @@ namespace SquashClash.Runtime.Tests
             yield return StartMatch();
             var seen=new Dictionary<PlayerId,HashSet<int>>{{PlayerId.Human,new HashSet<int>()},{PlayerId.Rival,new HashSet<int>()}};
             int humanStretched=0,rivalStretched=0,withSlack=0;
-            bool Observe(PlayerId who,ReceptionPlan plan)
+            // Per reception and per body: the squeaks asked in the step where a plan version is first seen are 1 if it is stretched, else 0.
+            bool Observe(PlayerId who,ReceptionPlan plan,int squeaksBefore)
             {
                 if(plan.Reason==null||!seen[who].Add(plan.Contact.Version))return false;
-                if(plan.Reachable&&plan.Reason=="stretched"){if(who==PlayerId.Human)humanStretched++;else rivalStretched++;}
+                bool stretched=plan.Reachable&&plan.Reason=="stretched";
+                int asked=scape.SqueakRequests(who)-squeaksBefore;
+                Assert.That(asked,Is.EqualTo(stretched?1:0),$"{who} reception v{plan.Contact.Version} ({plan.Reason}, slack {plan.SlackS}): "+(stretched?"stretched asks exactly one squeak":"not stretched asks none"));
+                if(stretched){if(who==PlayerId.Human)humanStretched++;else rivalStretched++;}
                 else if(plan.SlackS>0)withSlack++;
                 return true;
             }
@@ -64,8 +68,10 @@ namespace SquashClash.Runtime.Tests
             int limit=(int)(240/StepReal),steps=0;
             for(;steps<limit&&(humanStretched==0||rivalStretched==0);steps++)
             {
-                app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();scape.Tick((float)StepReal);Refresh();
-                Observe(PlayerId.Human,rally.HumanPlan);Observe(PlayerId.Rival,rally.RivalPlan);
+                app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();
+                int humanBefore=scape.SqueakRequests(PlayerId.Human),rivalBefore=scape.SqueakRequests(PlayerId.Rival);
+                scape.Tick((float)StepReal);Refresh();
+                Observe(PlayerId.Human,rally.HumanPlan,humanBefore);Observe(PlayerId.Rival,rally.RivalPlan,rivalBefore);
             }
             Assert.That(humanStretched,Is.GreaterThan(0),"budget: a stretched human reception was seen");
             Assert.That(rivalStretched,Is.GreaterThan(0),"budget: a stretched rival reception was seen");
