@@ -124,10 +124,11 @@ Si el punto se cierra antes de que bote (tabla, fuera en el aire, saque a la par
 | `cause` | string | `winner`, `error`, `tin`, `unreachable` (`none` según P2) | §3.3 |
 | `striker` | string | `human`, `rival` | `rally.Rules.Striker` (§1.3) |
 | `bounce` | string | `long`, `short`, `none` (golpe sin bote) | §3.2 y §1.4 |
+| `reception` | string | el `ToString()` de `ReceptionResult` (`Air`, `Late`, `NoSwing`, `Unreachable`, …), o `""` si el punto no es `DoubleBounce` | `PointResult.Reception` (agregado de P1) |
 
-Ejemplo: `{"matchId":"…","point":3,"winner":"human","cause":"winner","striker":"human","bounce":"long"}`.
+Ejemplo: `{"matchId":"…","point":3,"winner":"human","cause":"winner","striker":"human","bounce":"long","reception":"NoSwing"}`.
 
-Valores en minúsculas, como `left`/`right`, `win`/`loss` y `abandoned` de `match-end`.
+Valores en minúsculas, como `left`/`right`, `win`/`loss` y `abandoned` de `match-end`, salvo `reception`, que usa el `ToString()` de `ReceptionResult` (igual que `rally-point`) para poder juntar las dos líneas después.
 
 ### 3.2 El bote del último golpe
 
@@ -140,20 +141,22 @@ No cambia ninguna decisión de `PointRules`: no lee la propiedad, ni cambian `Cl
 
 **Banda:** `bounce = ShotBounce==null ? "none" : ShotBounce.z > court.Length − court.ShortLineNearBackEdgeFromBack ? "long" : "short"`. La función es pura y estática, en Core.
 
-### 3.3 La causa (mapeo propuesto, pendiente de P1 y P2)
+### 3.3 La causa (mapeo aprobado, P1 y P2)
 
 Orden de evaluación:
 1. Si `TinTouched` → `tin`.
 2. Si `Cause` ∈ {`Out`, `NotUp`, `ServiceFault`} → `error`.
 3. Si `Cause==DoubleBounce` y `Reception==Unreachable` → `unreachable`.
-4. Si `Cause==DoubleBounce` (cualquier otra recepción) → `winner` (P1, opción recomendada).
+4. Si `Cause==DoubleBounce` (cualquier otra recepción) → `winner` (P1, opción (i)).
 5. `LaunchFault` / `None` → `none` (P2).
 
-Con este mapeo se cumple un invariante: `winner`/`unreachable` ⇔ el ganador es `striker`; `tin`/`error` ⇔ el ganador es el otro. La recepción cruda (`Air`, `Late`, `NoSwing`…) sigue en la línea vecina `rally-point` (`RallyDirector.cs:641`), escrita justo antes.
+Con este mapeo se cumple un invariante: `winner`/`unreachable` ⇔ el ganador es `striker`; `tin`/`error` ⇔ el ganador es el otro.
+
+**Campo `reception` (P1, agregado de SC-Lead).** Además de `cause`, cada línea guarda el motivo crudo del `DoubleBounce` en un campo propio, para poder reclasificar después (un `Air` en squash es más error del que recibe que winner del que pega) sin perder datos. El valor es el mismo `ToString()` que ya usa `rally-point` (`RallyDirector.cs:641-644`: `r.Reception?.ToString()??""`): `Air`, `Late`, `NoSwing`, `Unreachable`, `Contact`, `SystemFault` o `NotEvaluable`. Si el punto no es `DoubleBounce`, el campo es `""`. La recepción cruda sigue también en `rally-point`, escrita justo antes.
 
 ### 3.4 Escritura
 
-- Nuevo método de `UserMetrics`: `PointEnd(string winner, string cause, string striker, string bounce)`.
+- Nuevo método de `UserMetrics`: `PointEnd(string winner, string cause, string striker, string bounce, string reception)`.
   - Si no hay partido abierto (`!matchOpen`), no escribe nada (igual que `UpdateMatchScore`, `:52`).
   - Si lo hay, incrementa `point` y emite `point-end`.
   - Recibe strings, como `Hint` y `ServeChoice` (`:61-62`).
@@ -176,6 +179,7 @@ Con este mapeo se cumple un invariante: `winner`/`unreachable` ⇔ el ganador es
   - EditMode: `PointEnd` sin partido abierto, o después de `EndMatch`, no escribe nada.
 - **(b) Campos correctos.** EditMode, con escritor falso (`UserMetrics(fakeWrite, fakeClock)`, como `UserMetricsTests.cs:26`):
   - con la función de mapeo, un caso por cada causa: `winner`, `error`, `tin` (de peloteo y de saque), `unreachable`;
+  - el campo `reception` trae el `ToString()` crudo en cada `DoubleBounce` (`Air`, `Late`, `NoSwing`, `Unreachable`, y al menos un caso más) y `""` en `tin` y `error`;
   - con `PointRules` y `ContactEvent` sintéticos, un bote `long` (z > 5,49), un bote `short` (z ≤ 5,49) y un golpe sin bote (`none`);
   - en cada caso, `matchId`, `point`, `winner` y `striker` tienen los valores esperados.
 - **(c) Las líneas existentes no cambian.**
@@ -253,7 +257,16 @@ Con este mapeo se cumple un invariante: `winner`/`unreachable` ⇔ el ganador es
 
 No se tocan `RallyDirector.cs`, `MetricsLog.cs`, `RivalAi`, `RallyParams`, `DefaultPreset.json`, presets, `scripts/*` ni ningún test existente.
 
-## 9. Preguntas abiertas para SC-Lead
+## 9. Preguntas para SC-Lead (resueltas el 1 dic 2026, hora de Chile)
+
+Las cuatro preguntas se resolvieron así:
+
+- **P1: sí, con un agregado.** Todo `DoubleBounce` que no sea `Unreachable` es `winner` (opción (i)), incluidos `Air`, `Late` y `NoSwing`. Además, cada línea guarda el motivo crudo del `DoubleBounce` (`Air`, `Late`, `NoSwing`, etc.) en el campo propio `reception`. El campo es aditivo y entra en el test (b).
+- **P2: sí.** Los puntos sin ganador se escriben igual, con `winner:"none"` y `cause:"none"`.
+- **P3: sí.** Un bote sobre la línea cuenta como corto si cae a 5,49 m o menos del frontis, igual que el juez de saque.
+- **P4: sí.** El bote se guarda en `PointRules.ShotBounce` de solo lectura, sin tocar `RallyDirector`.
+
+Texto original de las preguntas, para el registro:
 
 **P1. ¿Qué es un «golpe ganador»?** El código no tiene un evento propio. Lo único que existe es `DoubleBounce` con su `Reception` (`RallyDirector.cs:496-505`, `:524`, `:548-549`). `Unreachable` ya es «no llega».
 - *Opciones:*
@@ -272,3 +285,7 @@ No se tocan `RallyDirector.cs`, `MetricsLog.cs`, `RivalAi`, `RallyParams`, `Defa
   - (A) `PointRules.ShotBounce` de solo lectura (§3.2). Es el lugar donde ya se cuentan los botes, se prueba en EditMode con contactos sintéticos y no toca `RallyDirector`.
   - (B) `RallyDirector` lo calcula en `EndPoint` recorriendo `CanonicalContacts` desde `flightStartStep` (privado) hasta el contacto de cierre, y lo expone. No toca `PointRules`, pero duplica el recorrido de `Evaluate` y toca `RallyDirector`.
 - *Recomendación:* **(A)**. Es aditivo y no cambia decisiones, y las regresiones de `RallySim` lo comprueban en EditMode. Si prefieres no tocar Core/Rally, (B) también cumple a–d.
+
+## 10. Aprobación
+
+**Aprobado** el 1 dic 2026 (hora de Chile), por SC-Lead, con la delegación de Rafael del t222u: criterios (a)–(d) de la spec `5781a9e`, con el agregado de P1 (campo `reception`) y P2–P4 como en §9. Esta aprobación no acepta la etapa ni autoriza fusión o instalación (AGENTS §2, §7 y §8). La implementación puede escribirse ahora; los tests en Unity y los gates oficiales corren después de fusionar #130, uno a la vez, porque el lock está ocupado con el chirrido.
