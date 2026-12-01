@@ -11,6 +11,12 @@ namespace SquashClash.Core.Shot
 
         public ShotDrill(string id, string name, params int[] launches)
         {
+            if (launches == null)
+                throw new ArgumentNullException(nameof(launches));
+            foreach (int launch in launches)
+                if (launch < 0 || launch > PracticeLaunchDefinitions.VolleyIndex)
+                    throw new ArgumentOutOfRangeException(nameof(launches), launch, "Unknown practice recipe.");
+
             Id = id;
             Name = name;
             Launches = Array.AsReadOnly((int[])launches.Clone());
@@ -21,22 +27,55 @@ namespace SquashClash.Core.Shot
 
     public static class ShotDrills
     {
-        public static IReadOnlyList<ShotDrill> All { get; } = Array.Empty<ShotDrill>();
+        public static IReadOnlyList<ShotDrill> All { get; } = Array.AsReadOnly(new[]
+        {
+            new ShotDrill("drive", "Drive", 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5),
+            new ShotDrill("volley", "Volea", 6, 6, 6, 6, 6, 6, 6, 6),
+        });
 
-        public static ShotDrillVerdict Classify(ShotRecord record, bool afterBounce = false) => ShotDrillVerdict.Other;
+        public static ShotDrillVerdict Classify(ShotRecord record, bool afterBounce = false)
+        {
+            switch (record.Result)
+            {
+                case nameof(ShotResult.Perfect):
+                    return afterBounce ? ShotDrillVerdict.AfterBounce : ShotDrillVerdict.Perfect;
+                case nameof(ShotResult.Valid):
+                    if (afterBounce)
+                        return ShotDrillVerdict.AfterBounce;
+                    return record.DeltaMs < 0 ? ShotDrillVerdict.ValidEarly : ShotDrillVerdict.ValidLate;
+                case nameof(ShotResult.Failed):
+                    return record.Fail == nameof(FailKind.Air) ? ShotDrillVerdict.Early : ShotDrillVerdict.Late;
+                case nameof(ShotResult.NoOrder):
+                    return ShotDrillVerdict.NoSwing;
+                default:
+                    return ShotDrillVerdict.Other;
+            }
+        }
     }
 
     public sealed class ShotDrillRun
     {
+        private static readonly int VerdictCount = Enum.GetValues(typeof(ShotDrillVerdict)).Length;
+        private readonly int[] counts = new int[VerdictCount];
+
         public ShotDrill Drill { get; }
-        public int Played => 0;
-        public int Remaining => Drill.Launches.Count;
-        public int NextLaunch => -1;
-        public bool Finished => false;
+        public int Played { get; private set; }
+        public int Remaining => Drill.Launches.Count - Played;
+        public int NextLaunch => Finished ? -1 : Drill.Launches[Played];
+        public bool Finished => Remaining == 0;
 
-        public ShotDrillRun(ShotDrill drill) => Drill = drill;
+        public ShotDrillRun(ShotDrill drill) => Drill = drill ?? throw new ArgumentNullException(nameof(drill));
 
-        public int Count(ShotDrillVerdict verdict) => 0;
-        public bool Record(ShotDrillVerdict verdict) => false;
+        public int Count(ShotDrillVerdict verdict) => counts[(int)verdict];
+
+        public bool Record(ShotDrillVerdict verdict)
+        {
+            if (Finished)
+                return false;
+
+            counts[(int)verdict]++;
+            Played++;
+            return true;
+        }
     }
 }
