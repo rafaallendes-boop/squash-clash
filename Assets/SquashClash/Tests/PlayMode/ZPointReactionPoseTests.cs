@@ -354,12 +354,14 @@ namespace SquashClash.Runtime.Tests
             public readonly bool[] FullSame=new bool[2]; // [winner: human, rival]: both figures at full weight within one and the same point that winner took
             public readonly bool[] PointFull=new bool[2]; // [figure] within the point in course
             public int Points,RoleMismatch,NotNeutral;
+            public readonly List<string> Bins=new List<string>(); // "step:exponent" at every change of Math.ILogB(Host.ObservedRealTime), the power-of-two bin whose rounding shapes the clock arithmetic
+            public int LastBin=int.MinValue;public double RealStart;
         }
         private RallyPhase prevPhase;
         // One step of the harness, shared by the match and the rally: advance, animate and draw both figures (as the game does, respecting the freeze), check neutrality and roles, and record the whole trace line.
         private void StepOnce(Result res,long steps,PlayerId? winner)
         {
-            app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();if(app.Scape!=null)app.Scape.Tick((float)StepReal);swingView.Tick(StepReal);now+=StepReal;
+            app.Host.Advance(StepReal);{int bin=Math.ILogB(app.Host.ObservedRealTime);if(bin!=res.LastBin){res.Bins.Add(steps+":"+bin);res.LastBin=bin;}}controller.ProcessPending();rally.Tick();if(app.Scape!=null)app.Scape.Tick((float)StepReal);swingView.Tick(StepReal);now+=StepReal;
             for(int k=0;k<2;k++)
             {
                 if(!PointEndFreeze.Active)views[k].Animate(app.Clock.Paused?0:(float)StepReal);
@@ -378,11 +380,21 @@ namespace SquashClash.Runtime.Tests
             res.Trace.Add(app.Host.Current.Step+"|"+app.Host.LaunchId+"|"+rally.Phase+"|"+h.x.ToString("R")+","+h.y.ToString("R")+"|"+r2.x.ToString("R")+","+r2.y.ToString("R")+"|"
                 +rally.HumanPoints+"-"+rally.RivalPoints+"|"+app.Clock.Paused+"|"+Time.timeScale+"|"+Time.fixedDeltaTime.ToString("R"));
         }
+        // The runtime clock starts each launch at Time.realtimeSinceStartupAsDouble, and floating-point rounding of its differences changes at every power of two (RallyDirector.Tick, ClockMap). Both runs must live in the same bin, so wait for the next power of two if the pair does not fit in what is left of this one.
+        private const double PairBudgetSeconds=60;
+        private static IEnumerator WaitForBinHeadroom()
+        {
+            double t=Time.realtimeSinceStartupAsDouble;double next=Math.Pow(2,Math.ILogB(t)+1);
+            if(next-t>=PairBudgetSeconds)yield break;
+            while(Time.realtimeSinceStartupAsDouble<next)yield return null;
+        }
+        private static void AssertSameBins(Result on,Result off)
+            =>Assert.That(on.Bins,Is.EqualTo(off.Bins),"the two runs must see the same real-time exponent bins (environment: the pair straddled a power of two of Time.realtimeSinceStartup) | on started at "+on.RealStart.ToString("R")+" s: ["+string.Join(",",on.Bins)+"] | off started at "+off.RealStart.ToString("R")+" s: ["+string.Join(",",off.Bins)+"]");
         private Result Run(bool on)
         {
-            PointReactionPose.Enabled=on;var res=new Result();long steps=0;PlayerId? winner=null;
+            PointReactionPose.Enabled=on;var res=new Result{RealStart=Time.realtimeSinceStartupAsDouble};long steps=0;PlayerId? winner=null;
             int before=File.ReadAllLines(app.Metrics.CurrentFilePath).Length;
-            rally.Autopilot=true;rally.AutopilotTimingSigmaMs=0;rally.Level=AiLevel.Easy;rally.Seed=3;rally.AutoRestart=true;rally.RandomStyles=false;rally.StyleOverride=RivalStyleId.Fondista; // as ZFirstMatchHintsTests.NoAddedTime_*: no unseeded style draw
+            rally.Autopilot=true;rally.AutopilotTimingSigmaMs=25;rally.Level=AiLevel.Easy;rally.Seed=3;rally.AutoRestart=true;rally.RandomStyles=false;rally.StyleOverride=RivalStyleId.Fondista; // as ZFirstMatchHintsTests.NoAddedTime_*: no unseeded style draw
             Action<PointResult> ended=r=>{winner=r.Winner;res.Points++;res.Ends.Add(steps+"/"+rally.WaitBetweenPoints.ToString("R")+"/"+r.Winner+"/"+r.Cause+"/"+r.Shots);};
             Action started=()=>res.Starts.Add(steps+"/"+rally.LastServeType+"/"+rally.Match.Server);
             rally.PointEnded+=ended;rally.RallyStarted+=started;
@@ -402,8 +414,10 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator Simulation_Metrics_Roles_AndNeutralOutsideTheWindow_AreCorrect_WithTheReactionOnAndOff()
         {
+            yield return WaitForBinHeadroom();
             yield return Boot();var on=Run(true);
             yield return Boot();var off=Run(false);
+            AssertSameBins(on,off);
             Assert.That(on.Points,Is.GreaterThanOrEqualTo(6),"a whole match is enough points");
             Assert.That(on.FullSame[0],Is.True,"not vacuous: both figures reached full weight within one same point the human won");
             Assert.That(on.FullSame[1],Is.True,"not vacuous: both figures reached full weight within one same point the rival won");
@@ -422,8 +436,8 @@ namespace SquashClash.Runtime.Tests
         {
             Result RunRally(bool on)
             {
-                PointReactionPose.Enabled=on;var res=new Result();long steps=0;PlayerId? winner=null;
-                rally.Autopilot=true;rally.AutopilotTimingSigmaMs=0;rally.Level=AiLevel.Easy;rally.Seed=5;rally.AutoRestart=true;rally.RandomStyles=false;rally.StyleOverride=RivalStyleId.Fondista;
+                PointReactionPose.Enabled=on;var res=new Result{RealStart=Time.realtimeSinceStartupAsDouble};long steps=0;PlayerId? winner=null;
+                rally.Autopilot=true;rally.AutopilotTimingSigmaMs=25;rally.Level=AiLevel.Easy;rally.Seed=5;rally.AutoRestart=true;rally.RandomStyles=false;rally.StyleOverride=RivalStyleId.Fondista;
                 var seen=new bool[2]; // the run goes on until each side has won a point: the stop depends on the simulation, never on the reaction
                 Action<PointResult> ended=r=>{winner=r.Winner;res.Points++;if(r.Winner.HasValue)seen[r.Winner.Value==PlayerId.Human?0:1]=true;res.Ends.Add(steps+"/"+rally.WaitBetweenPoints.ToString("R")+"/"+r.Winner+"/"+r.Cause+"/"+r.Shots);};
                 Action started=()=>res.Starts.Add(steps+"/"+rally.LastServeType);
@@ -440,8 +454,10 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(after,Is.GreaterThan((int)(2/StepReal)),"three points ended and the third pause was left, plus 2 s");Assert.That(res.Points,Is.GreaterThanOrEqualTo(3));
                 return res;
             }
+            yield return WaitForBinHeadroom();
             yield return Boot();var on=RunRally(true);
             yield return Boot();var off=RunRally(false);
+            AssertSameBins(on,off);
             Assert.That(on.FullSame[0],Is.True,"not vacuous: both figures at full weight within one same point the human won");Assert.That(on.FullSame[1],Is.True,"not vacuous: both figures at full weight within one same point the rival won");
             Assert.That(off.FullSame[0]||off.FullSame[1]||off.PointFull[0]||off.PointFull[1],Is.False,"switched off, it never reacts");
             Assert.That(on.RoleMismatch,Is.EqualTo(0));
