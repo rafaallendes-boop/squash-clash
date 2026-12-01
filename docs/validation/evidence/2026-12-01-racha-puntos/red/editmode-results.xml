@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="9" result="Failed(Child)" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.0314094">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1187" result="Failed" site="Child" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.031409" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2339" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1129" result="Failed" site="Child" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.026692" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="3579" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2340" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1129" result="Failed" site="Child" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.025038" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2341" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1129" result="Failed" site="Child" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.022701" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2342" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1129" result="Failed" site="Child" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.021004" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="2347" name="Rally" fullname="SquashClash.Core.Tests.Rally" runstate="Runnable" testcasecount="352" result="Failed" site="Child" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.016576" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="2020" name="PointStreakTests" fullname="SquashClash.Core.Tests.Rally.PointStreakTests" classname="SquashClash.Core.Tests.Rally.PointStreakTests" runstate="Runnable" testcasecount="9" result="Failed" site="Child" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.014077" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-suite type="ParameterizedMethod" id="2030" name="CountsConsecutiveHumanPointsWithinOneMatch" fullname="SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch" classname="SquashClash.Core.Tests.Rally.PointStreakTests" runstate="Runnable" testcasecount="9" result="Failed" site="Child" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.012480" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <failure>
+                    <message><![CDATA[One or more child tests had errors]]></message>
+                  </failure>
+                  <test-case id="2021" name="CountsConsecutiveHumanPointsWithinOneMatch(&quot;&quot;,0,0)" fullname="SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch(&quot;&quot;,0,0)" methodname="CountsConsecutiveHumanPointsWithinOneMatch" classname="SquashClash.Core.Tests.Rally.PointStreakTests" runstate="Runnable" seed="1917245083" result="Passed" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.005799" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2022" name="CountsConsecutiveHumanPointsWithinOneMatch(&quot;RRR&quot;,0,0)" fullname="SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch(&quot;RRR&quot;,0,0)" methodname="CountsConsecutiveHumanPointsWithinOneMatch" classname="SquashClash.Core.Tests.Rally.PointStreakTests" runstate="Runnable" seed="1157133535" result="Passed" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.000072" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2023" name="CountsConsecutiveHumanPointsWithinOneMatch(&quot;HHHRHH&quot;,3,2)" fullname="SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch(&quot;HHHRHH&quot;,3,2)" methodname="CountsConsecutiveHumanPointsWithinOneMatch" classname="SquashClash.Core.Tests.Rally.PointStreakTests" runstate="Runnable" seed="961018898" result="Failed" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.002181" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected: (3, 2)
+  But was:  (0, 0)
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch (System.String sequence, System.Int32 best, System.Int32 current) [0x00075] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/EditMode/Rally/PointStreakTests.cs:31
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="2024" name="CountsConsecutiveHumanPointsWithinOneMatch(&quot;HHRHH&quot;,2,2)" fullname="SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch(&quot;HHRHH&quot;,2,2)" methodname="CountsConsecutiveHumanPointsWithinOneMatch" classname="SquashClash.Core.Tests.Rally.PointStreakTests" runstate="Runnable" seed="1125375485" result="Failed" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.000106" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected: (2, 2)
+  But was:  (0, 0)
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch (System.String sequence, System.Int32 best, System.Int32 current) [0x00075] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/EditMode/Rally/PointStreakTests.cs:31
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="2025" name="CountsConsecutiveHumanPointsWithinOneMatch(&quot;HHRHHH&quot;,3,3)" fullname="SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch(&quot;HHRHHH&quot;,3,3)" methodname="CountsConsecutiveHumanPointsWithinOneMatch" classname="SquashClash.Core.Tests.Rally.PointStreakTests" runstate="Runnable" seed="436868507" result="Failed" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.000074" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected: (3, 3)
+  But was:  (0, 0)
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch (System.String sequence, System.Int32 best, System.Int32 current) [0x00075] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/EditMode/Rally/PointStreakTests.cs:31
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="2026" name="CountsConsecutiveHumanPointsWithinOneMatch(&quot;HH·H&quot;,3,3)" fullname="SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch(&quot;HH·H&quot;,3,3)" methodname="CountsConsecutiveHumanPointsWithinOneMatch" classname="SquashClash.Core.Tests.Rally.PointStreakTests" runstate="Runnable" seed="852125895" result="Failed" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.000072" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected: (3, 3)
+  But was:  (0, 0)
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch (System.String sequence, System.Int32 best, System.Int32 current) [0x00075] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/EditMode/Rally/PointStreakTests.cs:31
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="2027" name="CountsConsecutiveHumanPointsWithinOneMatch(&quot;HHHHRRRRRRR&quot;,4,0)" fullname="SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch(&quot;HHHHRRRRRRR&quot;,4,0)" methodname="CountsConsecutiveHumanPointsWithinOneMatch" classname="SquashClash.Core.Tests.Rally.PointStreakTests" runstate="Runnable" seed="1951914765" result="Failed" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.000077" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected: (4, 0)
+  But was:  (0, 0)
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch (System.String sequence, System.Int32 best, System.Int32 current) [0x00075] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/EditMode/Rally/PointStreakTests.cs:31
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="2028" name="CountsConsecutiveHumanPointsWithinOneMatch(&quot;HHH|H&quot;,1,1)" fullname="SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch(&quot;HHH|H&quot;,1,1)" methodname="CountsConsecutiveHumanPointsWithinOneMatch" classname="SquashClash.Core.Tests.Rally.PointStreakTests" runstate="Runnable" seed="560085800" result="Failed" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.000072" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected: (1, 1)
+  But was:  (0, 0)
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch (System.String sequence, System.Int32 best, System.Int32 current) [0x00075] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/EditMode/Rally/PointStreakTests.cs:31
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="2029" name="CountsConsecutiveHumanPointsWithinOneMatch(&quot;HHH|&quot;,0,0)" fullname="SquashClash.Core.Tests.Rally.PointStreakTests.CountsConsecutiveHumanPointsWithinOneMatch(&quot;HHH|&quot;,0,0)" methodname="CountsConsecutiveHumanPointsWithinOneMatch" classname="SquashClash.Core.Tests.Rally.PointStreakTests" runstate="Runnable" seed="1033656753" result="Passed" start-time="2026-12-01 14:53:30Z" end-time="2026-12-01 14:53:30Z" duration="0.000026" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

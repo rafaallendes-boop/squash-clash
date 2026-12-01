@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-01 15:16:19Z" end-time="2026-12-01 15:16:22Z" duration="2.8928533">
+  <test-suite type="TestSuite" id="2313" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1090" result="Failed" site="Child" start-time="2026-12-01 15:16:19Z" end-time="2026-12-01 15:16:22Z" duration="2.892853" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2302" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos-red-b2/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="975" result="Failed" site="Child" start-time="2026-12-01 15:16:19Z" end-time="2026-12-01 15:16:22Z" duration="2.886249" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="34210" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2303" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="975" result="Failed" site="Child" start-time="2026-12-01 15:16:19Z" end-time="2026-12-01 15:16:22Z" duration="2.883061" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2304" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="975" result="Failed" site="Child" start-time="2026-12-01 15:16:19Z" end-time="2026-12-01 15:16:22Z" duration="2.879935" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2305" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="975" result="Failed" site="Child" start-time="2026-12-01 15:16:19Z" end-time="2026-12-01 15:16:22Z" duration="2.876828" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2018" name="ZPointStreakFlowTests" fullname="SquashClash.Runtime.Tests.ZPointStreakFlowTests" classname="SquashClash.Runtime.Tests.ZPointStreakFlowTests" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-01 15:16:19Z" end-time="2026-12-01 15:16:22Z" duration="2.870863" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2021" name="DemoUsedMidMatchPreventsStoringAndAnnouncingThePointStreak" fullname="SquashClash.Runtime.Tests.ZPointStreakFlowTests.DemoUsedMidMatchPreventsStoringAndAnnouncingThePointStreak" methodname="DemoUsedMidMatchPreventsStoringAndAnnouncingThePointStreak" classname="SquashClash.Runtime.Tests.ZPointStreakFlowTests" runstate="Runnable" seed="426737580" result="Failed" start-time="2026-12-01 15:16:19Z" end-time="2026-12-01 15:16:22Z" duration="2.866621" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  criterion (b2): the point streak must count the human point in memory
+  Expected: greater than or equal to 1
+  But was:  0
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointStreakFlowTests+<DemoUsedMidMatchPreventsStoringAndAnnouncingThePointStreak>d__6.MoveNext () [0x0015a] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos-red-b2/Assets/SquashClash/Tests/PlayMode/ZPointStreakRecordsTests.cs:171
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
