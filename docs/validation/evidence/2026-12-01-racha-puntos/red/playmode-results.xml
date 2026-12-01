@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="28" result="Failed(Child)" total="28" passed="14" failed="14" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-01 14:53:42Z" end-time="2026-12-01 14:54:23Z" duration="41.310412">
+  <test-suite type="TestSuite" id="2313" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1090" result="Failed" site="Child" start-time="2026-12-01 14:53:42Z" end-time="2026-12-01 14:54:23Z" duration="41.310412" total="28" passed="14" failed="14" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2302" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="975" result="Failed" site="Child" start-time="2026-12-01 14:53:42Z" end-time="2026-12-01 14:54:23Z" duration="41.303750" total="28" passed="14" failed="14" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="4183" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2303" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="975" result="Failed" site="Child" start-time="2026-12-01 14:53:42Z" end-time="2026-12-01 14:54:23Z" duration="41.300769" total="28" passed="14" failed="14" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2304" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="975" result="Failed" site="Child" start-time="2026-12-01 14:53:42Z" end-time="2026-12-01 14:54:23Z" duration="41.297872" total="28" passed="14" failed="14" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2305" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="975" result="Failed" site="Child" start-time="2026-12-01 14:53:42Z" end-time="2026-12-01 14:54:23Z" duration="41.294946" total="28" passed="14" failed="14" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2018" name="ZPointStreakFlowTests" fullname="SquashClash.Runtime.Tests.ZPointStreakFlowTests" classname="SquashClash.Runtime.Tests.ZPointStreakFlowTests" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-01 14:53:42Z" end-time="2026-12-01 14:53:51Z" duration="9.672083" total="7" passed="3" failed="4" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2022" name="ACompletedMatchOutsideTheMenuDoesNotStoreAPointStreak" fullname="SquashClash.Runtime.Tests.ZPointStreakFlowTests.ACompletedMatchOutsideTheMenuDoesNotStoreAPointStreak" methodname="ACompletedMatchOutsideTheMenuDoesNotStoreAPointStreak" classname="SquashClash.Runtime.Tests.ZPointStreakFlowTests" runstate="Runnable" seed="1691490790" result="Passed" start-time="2026-12-01 14:53:42Z" end-time="2026-12-01 14:53:45Z" duration="2.993966" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2020" name="AutopilotFromTheStartCountsInMemoryAndDoesNotStoreAPointStreak" fullname="SquashClash.Runtime.Tests.ZPointStreakFlowTests.AutopilotFromTheStartCountsInMemoryAndDoesNotStoreAPointStreak" methodname="AutopilotFromTheStartCountsInMemoryAndDoesNotStoreAPointStreak" classname="SquashClash.Runtime.Tests.ZPointStreakFlowTests" runstate="Runnable" seed="2103570139" result="Failed" start-time="2026-12-01 14:53:45Z" end-time="2026-12-01 14:53:48Z" duration="3.344924" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the demo must have won a human point
+  Expected: greater than or equal to 1
+  But was:  0
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointStreakFlowTests+<AutopilotFromTheStartCountsInMemoryAndDoesNotStoreAPointStreak>d__5.MoveNext () [0x00081] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakRecordsTests.cs:150
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2021" name="DemoUsedMidMatchPreventsStoringAndAnnouncingThePointStreak" fullname="SquashClash.Runtime.Tests.ZPointStreakFlowTests.DemoUsedMidMatchPreventsStoringAndAnnouncingThePointStreak" methodname="DemoUsedMidMatchPreventsStoringAndAnnouncingThePointStreak" classname="SquashClash.Runtime.Tests.ZPointStreakFlowTests" runstate="Runnable" seed="315531330" result="Failed" start-time="2026-12-01 14:53:48Z" end-time="2026-12-01 14:53:50Z" duration="1.496004" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the match must include a human point
+  Expected: greater than or equal to 1
+  But was:  0
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointStreakFlowTests+<DemoUsedMidMatchPreventsStoringAndAnnouncingThePointStreak>d__6.MoveNext () [0x0011f] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakRecordsTests.cs:168
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2023" name="DevClearRemovesThePointStreakAndTheRecordsScreenShowsAnEmptyValue" fullname="SquashClash.Runtime.Tests.ZPointStreakFlowTests.DevClearRemovesThePointStreakAndTheRecordsScreenShowsAnEmptyValue" methodname="DevClearRemovesThePointStreakAndTheRecordsScreenShowsAnEmptyValue" classname="SquashClash.Runtime.Tests.ZPointStreakFlowTests" runstate="Runnable" seed="1290861796" result="Failed" start-time="2026-12-01 14:53:50Z" end-time="2026-12-01 14:53:50Z" duration="0.402715" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: collection containing "sc.records.bestPointStreak"
+  But was:  < "sc.records.longestRally", "sc.records.bestStreak", "sc.records.streak", "sc.records.bestMargin", "sc.records.fastestWin", "sc.records.wins.easy", "sc.records.wins.medium", "sc.records.wins.hard" >
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointStreakFlowTests+<DevClearRemovesThePointStreakAndTheRecordsScreenShowsAnEmptyValue>d__8.MoveNext () [0x00068] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakRecordsTests.cs:190
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2025" name="G1_PassiveSeedNineMatchStaysBelowTheAnnouncementMinimum" fullname="SquashClash.Runtime.Tests.ZPointStreakFlowTests.G1_PassiveSeedNineMatchStaysBelowTheAnnouncementMinimum" methodname="G1_PassiveSeedNineMatchStaysBelowTheAnnouncementMinimum" classname="SquashClash.Runtime.Tests.ZPointStreakFlowTests" runstate="Runnable" seed="534696831" result="Passed" start-time="2026-12-01 14:53:50Z" end-time="2026-12-01 14:53:51Z" duration="0.636146" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2019" name="LeavingAnUnfinishedMenuMatchDoesNotStoreAPointStreak" fullname="SquashClash.Runtime.Tests.ZPointStreakFlowTests.LeavingAnUnfinishedMenuMatchDoesNotStoreAPointStreak" methodname="LeavingAnUnfinishedMenuMatchDoesNotStoreAPointStreak" classname="SquashClash.Runtime.Tests.ZPointStreakFlowTests" runstate="Runnable" seed="1715263865" result="Passed" start-time="2026-12-01 14:53:51Z" end-time="2026-12-01 14:53:51Z" duration="0.432841" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2024" name="RecordsShowAnEmptyValueBeforeARecordAndTheBestOnceStored" fullname="SquashClash.Runtime.Tests.ZPointStreakFlowTests.RecordsShowAnEmptyValueBeforeARecordAndTheBestOnceStored" methodname="RecordsShowAnEmptyValueBeforeARecordAndTheBestOnceStored" classname="SquashClash.Runtime.Tests.ZPointStreakFlowTests" runstate="Runnable" seed="2113803349" result="Failed" start-time="2026-12-01 14:53:51Z" end-time="2026-12-01 14:53:51Z" duration="0.356699" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element records-point-streak-value
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZPointStreakFlowTests+<RecordsShowAnEmptyValueBeforeARecordAndTheBestOnceStored>d__9.MoveNext () [0x00051] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakRecordsTests.cs:208
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1991" name="ZPointStreakLayoutTests" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" testcasecount="16" result="Failed" site="Child" start-time="2026-12-01 14:53:51Z" end-time="2026-12-01 14:54:23Z" duration="31.587192" total="16" passed="8" failed="8" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="ParameterizedMethod" id="2001" name="EmptyRecordsWithAPointStreakFitTheSafeArea" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.EmptyRecordsWithAPointStreakFitTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-01 14:53:51Z" end-time="2026-12-01 14:53:53Z" duration="1.824219" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1997" name="EmptyRecordsWithAPointStreakFitTheSafeArea(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.EmptyRecordsWithAPointStreakFitTheSafeArea(SE-375x667)" methodname="EmptyRecordsWithAPointStreakFitTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="938051400" result="Failed" start-time="2026-12-01 14:53:51Z" end-time="2026-12-01 14:53:52Z" duration="0.450034" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element records-point-streak-value
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests.AssertPointStreakRow (System.String expectedValue) [0x0000b] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:43
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests+<EmptyRecordsWithAPointStreakFitTheSafeArea>d__9.MoveNext () [0x000a4] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:88
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="1998" name="EmptyRecordsWithAPointStreakFitTheSafeArea(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.EmptyRecordsWithAPointStreakFitTheSafeArea(Mini-375x812)" methodname="EmptyRecordsWithAPointStreakFitTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="1157150472" result="Failed" start-time="2026-12-01 14:53:52Z" end-time="2026-12-01 14:53:52Z" duration="0.442719" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element records-point-streak-value
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests.AssertPointStreakRow (System.String expectedValue) [0x0000b] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:43
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests+<EmptyRecordsWithAPointStreakFitTheSafeArea>d__9.MoveNext () [0x000a4] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:88
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="1999" name="EmptyRecordsWithAPointStreakFitTheSafeArea(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.EmptyRecordsWithAPointStreakFitTheSafeArea(Pro-402x874)" methodname="EmptyRecordsWithAPointStreakFitTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="2120203410" result="Failed" start-time="2026-12-01 14:53:52Z" end-time="2026-12-01 14:53:53Z" duration="0.435845" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element records-point-streak-value
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests.AssertPointStreakRow (System.String expectedValue) [0x0000b] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:43
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests+<EmptyRecordsWithAPointStreakFitTheSafeArea>d__9.MoveNext () [0x000a4] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:88
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2000" name="EmptyRecordsWithAPointStreakFitTheSafeArea(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.EmptyRecordsWithAPointStreakFitTheSafeArea(ProMax-430x932)" methodname="EmptyRecordsWithAPointStreakFitTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="1745746829" result="Failed" start-time="2026-12-01 14:53:53Z" end-time="2026-12-01 14:53:53Z" duration="0.478846" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element records-point-streak-value
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests.AssertPointStreakRow (System.String expectedValue) [0x0000b] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:43
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests+<EmptyRecordsWithAPointStreakFitTheSafeArea>d__9.MoveNext () [0x000a4] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:88
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1996" name="PopulatedRecordsWithAPointStreakFitTheSafeArea" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.PopulatedRecordsWithAPointStreakFitTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-01 14:53:53Z" end-time="2026-12-01 14:53:55Z" duration="1.825716" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1992" name="PopulatedRecordsWithAPointStreakFitTheSafeArea(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.PopulatedRecordsWithAPointStreakFitTheSafeArea(SE-375x667)" methodname="PopulatedRecordsWithAPointStreakFitTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="76868215" result="Failed" start-time="2026-12-01 14:53:53Z" end-time="2026-12-01 14:53:54Z" duration="0.458316" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element records-point-streak-value
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests.AssertPointStreakRow (System.String expectedValue) [0x0000b] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:43
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests+<PopulatedRecordsWithAPointStreakFitTheSafeArea>d__8.MoveNext () [0x00102] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:74
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="1993" name="PopulatedRecordsWithAPointStreakFitTheSafeArea(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.PopulatedRecordsWithAPointStreakFitTheSafeArea(Mini-375x812)" methodname="PopulatedRecordsWithAPointStreakFitTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="584094593" result="Failed" start-time="2026-12-01 14:53:54Z" end-time="2026-12-01 14:53:54Z" duration="0.440330" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element records-point-streak-value
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests.AssertPointStreakRow (System.String expectedValue) [0x0000b] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:43
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests+<PopulatedRecordsWithAPointStreakFitTheSafeArea>d__8.MoveNext () [0x00102] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:74
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="1994" name="PopulatedRecordsWithAPointStreakFitTheSafeArea(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.PopulatedRecordsWithAPointStreakFitTheSafeArea(Pro-402x874)" methodname="PopulatedRecordsWithAPointStreakFitTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="621652347" result="Failed" start-time="2026-12-01 14:53:54Z" end-time="2026-12-01 14:53:55Z" duration="0.452028" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element records-point-streak-value
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests.AssertPointStreakRow (System.String expectedValue) [0x0000b] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:43
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests+<PopulatedRecordsWithAPointStreakFitTheSafeArea>d__8.MoveNext () [0x00102] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:74
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="1995" name="PopulatedRecordsWithAPointStreakFitTheSafeArea(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.PopulatedRecordsWithAPointStreakFitTheSafeArea(ProMax-430x932)" methodname="PopulatedRecordsWithAPointStreakFitTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="1131559346" result="Failed" start-time="2026-12-01 14:53:55Z" end-time="2026-12-01 14:53:55Z" duration="0.458681" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element records-point-streak-value
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests.AssertPointStreakRow (System.String expectedValue) [0x0000b] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:43
+at SquashClash.Runtime.Tests.ZPointStreakLayoutTests+<PopulatedRecordsWithAPointStreakFitTheSafeArea>d__8.MoveNext () [0x00102] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakLayoutTests.cs:74
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2006" name="RecordLineAloneFitsTheSafeArea" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.RecordLineAloneFitsTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-01 14:53:55Z" end-time="2026-12-01 14:54:08Z" duration="13.034416" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2002" name="RecordLineAloneFitsTheSafeArea(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.RecordLineAloneFitsTheSafeArea(SE-375x667)" methodname="RecordLineAloneFitsTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="199427306" result="Passed" start-time="2026-12-01 14:53:55Z" end-time="2026-12-01 14:53:57Z" duration="2.236788" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2003" name="RecordLineAloneFitsTheSafeArea(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.RecordLineAloneFitsTheSafeArea(Mini-375x812)" methodname="RecordLineAloneFitsTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="1872605149" result="Passed" start-time="2026-12-01 14:53:57Z" end-time="2026-12-01 14:54:00Z" duration="3.098596" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2004" name="RecordLineAloneFitsTheSafeArea(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.RecordLineAloneFitsTheSafeArea(Pro-402x874)" methodname="RecordLineAloneFitsTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="1692415906" result="Passed" start-time="2026-12-01 14:54:00Z" end-time="2026-12-01 14:54:03Z" duration="2.499811" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2005" name="RecordLineAloneFitsTheSafeArea(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.RecordLineAloneFitsTheSafeArea(ProMax-430x932)" methodname="RecordLineAloneFitsTheSafeArea" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="178790646" result="Passed" start-time="2026-12-01 14:54:03Z" end-time="2026-12-01 14:54:08Z" duration="5.182824" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2011" name="RecordLineFitsAlongsideTheLongestHighlight" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.RecordLineFitsAlongsideTheLongestHighlight" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-01 14:54:08Z" end-time="2026-12-01 14:54:23Z" duration="14.887313" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2007" name="RecordLineFitsAlongsideTheLongestHighlight(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.RecordLineFitsAlongsideTheLongestHighlight(SE-375x667)" methodname="RecordLineFitsAlongsideTheLongestHighlight" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="1212179137" result="Passed" start-time="2026-12-01 14:54:08Z" end-time="2026-12-01 14:54:12Z" duration="3.885372" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2008" name="RecordLineFitsAlongsideTheLongestHighlight(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.RecordLineFitsAlongsideTheLongestHighlight(Mini-375x812)" methodname="RecordLineFitsAlongsideTheLongestHighlight" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="1251753701" result="Passed" start-time="2026-12-01 14:54:12Z" end-time="2026-12-01 14:54:16Z" duration="4.439011" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2009" name="RecordLineFitsAlongsideTheLongestHighlight(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.RecordLineFitsAlongsideTheLongestHighlight(Pro-402x874)" methodname="RecordLineFitsAlongsideTheLongestHighlight" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="11755159" result="Passed" start-time="2026-12-01 14:54:16Z" end-time="2026-12-01 14:54:19Z" duration="2.467342" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2010" name="RecordLineFitsAlongsideTheLongestHighlight(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests.RecordLineFitsAlongsideTheLongestHighlight(ProMax-430x932)" methodname="RecordLineFitsAlongsideTheLongestHighlight" classname="SquashClash.Runtime.Tests.ZPointStreakLayoutTests" runstate="Runnable" seed="504788922" result="Passed" start-time="2026-12-01 14:54:19Z" end-time="2026-12-01 14:54:23Z" duration="4.079372" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="2012" name="ZPointStreakRulesTests" fullname="SquashClash.Runtime.Tests.ZPointStreakRulesTests" classname="SquashClash.Runtime.Tests.ZPointStreakRulesTests" runstate="Runnable" testcasecount="5" result="Failed" site="Child" start-time="2026-12-01 14:54:23Z" end-time="2026-12-01 14:54:23Z" duration="0.027930" total="5" passed="3" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2013" name="AStreakInALossIsStoredAndAnnouncedLast_AndTiesOrShorterStreaksDoNotBeatIt" fullname="SquashClash.Runtime.Tests.ZPointStreakRulesTests.AStreakInALossIsStoredAndAnnouncedLast_AndTiesOrShorterStreaksDoNotBeatIt" methodname="AStreakInALossIsStoredAndAnnouncedLast_AndTiesOrShorterStreaksDoNotBeatIt" classname="SquashClash.Runtime.Tests.ZPointStreakRulesTests" runstate="Runnable" seed="1264460987" result="Failed" start-time="2026-12-01 14:54:23Z" end-time="2026-12-01 14:54:23Z" duration="0.003660" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: 4
+  But was:  0
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointStreakRulesTests.AStreakInALossIsStoredAndAnnouncedLast_AndTiesOrShorterStreaksDoNotBeatIt () [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakRecordsTests.cs:29
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="2014" name="AStreakOfOneIsStoredWithoutAnAnnouncement" fullname="SquashClash.Runtime.Tests.ZPointStreakRulesTests.AStreakOfOneIsStoredWithoutAnAnnouncement" methodname="AStreakOfOneIsStoredWithoutAnAnnouncement" classname="SquashClash.Runtime.Tests.ZPointStreakRulesTests" runstate="Runnable" seed="614580120" result="Failed" start-time="2026-12-01 14:54:23Z" end-time="2026-12-01 14:54:23Z" duration="0.000910" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: 1
+  But was:  0
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointStreakRulesTests.AStreakOfOneIsStoredWithoutAnAnnouncement () [0x00021] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-racha-puntos/Assets/SquashClash/Tests/PlayMode/ZPointStreakRecordsTests.cs:46
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="2015" name="AStreakOfZeroLeavesTheKeyAbsent" fullname="SquashClash.Runtime.Tests.ZPointStreakRulesTests.AStreakOfZeroLeavesTheKeyAbsent" methodname="AStreakOfZeroLeavesTheKeyAbsent" classname="SquashClash.Runtime.Tests.ZPointStreakRulesTests" runstate="Runnable" seed="1378623693" result="Passed" start-time="2026-12-01 14:54:23Z" end-time="2026-12-01 14:54:23Z" duration="0.000829" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2016" name="ExistingRecordKeyLiteralsArePreserved" fullname="SquashClash.Runtime.Tests.ZPointStreakRulesTests.ExistingRecordKeyLiteralsArePreserved" methodname="ExistingRecordKeyLiteralsArePreserved" classname="SquashClash.Runtime.Tests.ZPointStreakRulesTests" runstate="Runnable" seed="1595712796" result="Passed" start-time="2026-12-01 14:54:23Z" end-time="2026-12-01 14:54:23Z" duration="0.000519" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2017" name="PointStreaksPreserveExistingRecordValuesAndAnnouncementsAfterEachMatch" fullname="SquashClash.Runtime.Tests.ZPointStreakRulesTests.PointStreaksPreserveExistingRecordValuesAndAnnouncementsAfterEachMatch" methodname="PointStreaksPreserveExistingRecordValuesAndAnnouncementsAfterEachMatch" classname="SquashClash.Runtime.Tests.ZPointStreakRulesTests" runstate="Runnable" seed="167016995" result="Passed" start-time="2026-12-01 14:54:23Z" end-time="2026-12-01 14:54:23Z" duration="0.006197" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
