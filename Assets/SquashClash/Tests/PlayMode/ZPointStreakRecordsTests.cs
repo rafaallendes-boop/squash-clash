@@ -157,15 +157,19 @@ namespace SquashClash.Runtime.Tests
             rally.AutopilotTimingSigmaMs = 30;
             yield return StartMenuMatch();
             Assert.That(Drive(() => rally.PointsPlayed >= 1, 300), Is.True);
+            Assert.That(rally.HumanPoints, Is.Zero, "premise: the passive human must start with zero points (seed 9)");
             hud.ToggleDemo();
             Assert.That(rally.Autopilot, Is.True);
-            Assert.That(Drive(() => rally.PointsPlayed >= 4, 300), Is.True);
+            Drive(() => rally.HumanPoints >= 1 || rally.Phase == RallyPhase.MatchOver, maxRealSeconds: 1500);
+            Assert.That(rally.HumanPoints, Is.GreaterThanOrEqualTo(1),
+                "premise: Demo did not win a human point before MatchOver (seed 9)");
             Assert.That(rally.Phase, Is.Not.EqualTo(RallyPhase.MatchOver));
             hud.ToggleDemo();
             Assert.That(rally.Autopilot, Is.False);
             yield return FinishMenuMatch();
 
-            Assert.That(hud.PointStreak.Best, Is.GreaterThanOrEqualTo(1), "the match must include a human point");
+            Assert.That(hud.PointStreak.Best, Is.GreaterThanOrEqualTo(1),
+                "criterion (b2): the point streak must count the human point in memory");
             Assert.That(PlayerPrefs.HasKey(PersonalRecords.BestPointStreakKey), Is.False);
             Assert.That(Find<Label>("match-result-record").text, Does.Not.Contain("Racha de puntos"));
         }
