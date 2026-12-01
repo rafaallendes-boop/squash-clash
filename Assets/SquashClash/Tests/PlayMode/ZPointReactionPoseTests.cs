@@ -355,13 +355,23 @@ namespace SquashClash.Runtime.Tests
             public readonly bool[] PointFull=new bool[2]; // [figure] within the point in course
             public int Points,RoleMismatch,NotNeutral;
             public readonly List<string> Bins=new List<string>(); // "step:exponent" at every change of RealtimeExponent(Host.ObservedRealTime), the power-of-two bin whose rounding shapes the clock arithmetic
+            public readonly List<string> Anchors=new List<string>(); // "step:exponent" for the initial launch anchor and for every relaunch (new LaunchId): the bin of Host.LaunchRealTime, where ClockMap.Begin fixes the clock origin
+            public long LastLaunchId=long.MinValue;
             public int LastBin=int.MinValue;public double RealStart;
         }
         private RallyPhase prevPhase;
         // One step of the harness, shared by the match and the rally: advance, animate and draw both figures (as the game does, respecting the freeze), check neutrality and roles, and record the whole trace line.
+        private void RecordAnchor(Result res,long steps)
+        {
+            long id=app.Host.LaunchId;
+            if(id==res.LastLaunchId)return;
+            res.LastLaunchId=id;res.Anchors.Add(steps+":"+RealtimeExponent(app.Host.LaunchRealTime));
+        }
         private void StepOnce(Result res,long steps,PlayerId? winner)
         {
+            RecordAnchor(res,steps-1); // the anchor in force before the first Advance (and any relaunch since the previous step)
             app.Host.Advance(StepReal);{int bin=RealtimeExponent(app.Host.ObservedRealTime);if(bin!=res.LastBin){res.Bins.Add(steps+":"+bin);res.LastBin=bin;}}controller.ProcessPending();rally.Tick();if(app.Scape!=null)app.Scape.Tick((float)StepReal);swingView.Tick(StepReal);now+=StepReal;
+            RecordAnchor(res,steps); // a relaunch made by this step's Tick
             for(int k=0;k<2;k++)
             {
                 if(!PointEndFreeze.Active)views[k].Animate(app.Clock.Paused?0:(float)StepReal);
@@ -400,7 +410,7 @@ namespace SquashClash.Runtime.Tests
             }
         }
         private static void AssertSameBins(Result on,Result off)
-            =>Assert.That(on.Bins,Is.EqualTo(off.Bins),"the two runs must see the same real-time exponent bins (environment: the pair straddled a power of two of Time.realtimeSinceStartup) | on started at "+on.RealStart.ToString("R")+" s: ["+string.Join(",",on.Bins)+"] | off started at "+off.RealStart.ToString("R")+" s: ["+string.Join(",",off.Bins)+"]");
+            =>Assert.That(on.Anchors.Concat(new[]{"|"}).Concat(on.Bins),Is.EqualTo(off.Anchors.Concat(new[]{"|"}).Concat(off.Bins)),"the two runs must see the same real-time exponent bins at every launch anchor (LaunchRealTime) and every ObservedRealTime sample (environment: the pair straddled a power of two of Time.realtimeSinceStartup) | on started at "+on.RealStart.ToString("R")+" s: anchors ["+string.Join(",",on.Anchors)+"] samples ["+string.Join(",",on.Bins)+"] | off started at "+off.RealStart.ToString("R")+" s: anchors ["+string.Join(",",off.Anchors)+"] samples ["+string.Join(",",off.Bins)+"]");
         private Result Run(bool on)
         {
             PointReactionPose.Enabled=on;var res=new Result{RealStart=Time.realtimeSinceStartupAsDouble};long steps=0;PlayerId? winner=null;
