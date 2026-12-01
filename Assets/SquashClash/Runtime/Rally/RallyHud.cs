@@ -478,13 +478,34 @@ namespace SquashClash.Runtime.Rally
             }
         }
         public PointStreak PointStreak { get; } = new PointStreak();
-        // The longest rally is the largest PointResult.Shots seen as each point ends; a new match (rematch or leaving) starts both over.
+        // Tally each completed point for records. A rematch or leaving clears the match totals.
         private void TrackMatch(bool active)
         {
             SyncStrokes();
-            if(!active||rally.Match==null||rally.PointsPlayed<countedPoints){MatchSeconds=0;LongestRally=0;countedPoints=0;autopilotSeen=false;if(!active||rally.Match==null){if(!active)MenuMatch=false;return;}}
+            if(!active||rally.Match==null||rally.PointsPlayed<countedPoints)
+            {
+                MatchSeconds=0;
+                LongestRally=0;
+                PointStreak.Reset();
+                countedPoints=0;
+                autopilotSeen=false;
+                if(!active||rally.Match==null)
+                {
+                    if(!active)MenuMatch=false;
+                    return;
+                }
+            }
             if(rally.Autopilot)autopilotSeen=true;
-            if(rally.PointsPlayed!=countedPoints){countedPoints=rally.PointsPlayed;if(rally.LastPoint.HasValue)LongestRally=Mathf.Max(LongestRally,rally.LastPoint.Value.Shots);}
+            if(rally.PointsPlayed!=countedPoints)
+            {
+                countedPoints=rally.PointsPlayed;
+                if(rally.LastPoint.HasValue)
+                {
+                    var point=rally.LastPoint.Value;
+                    LongestRally=Mathf.Max(LongestRally,point.Shots);
+                    PointStreak.OnPoint(point.Winner);
+                }
+            }
         }
         // The call between points of an unfinished match, also in the human serve pause. Touches the UI only when the text changes.
         private void RefreshReferee(bool active)
@@ -562,7 +583,7 @@ namespace SquashClash.Runtime.Rally
                     resultDuration.style.display=resultLongest.style.display=extended?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.text="Duración: "+DurationText(MatchSeconds);resultLongest.text="Rally más largo: "+StrokesText(LongestRally);
                     resultRematch.text=extended?RematchText(over==1,rally.Match.Human,rally.Match.Rival):"Revancha";
-                    var summary=new MatchSummary(over==1,rally.Level,rally.Match.Human,rally.Match.Rival,LongestRally,MatchSeconds,Strokes.Perfects,Strokes.BoastWinners,Strokes.Volleys);
+                    var summary=new MatchSummary(over==1,rally.Level,rally.Match.Human,rally.Match.Rival,LongestRally,MatchSeconds,Strokes.Perfects,Strokes.BoastWinners,Strokes.Volleys,pointStreak:PointStreak.Best);
                     var broken=MenuMatch&&!autopilotSeen&&!rally.Autopilot?PersonalRecords.Apply(summary):null;
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     string recordLine=PersonalRecords.CardLine(broken);resultRecord.text=recordLine;resultRecord.style.display=recordLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;

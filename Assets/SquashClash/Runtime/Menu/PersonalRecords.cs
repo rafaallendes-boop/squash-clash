@@ -21,6 +21,7 @@ namespace SquashClash.Runtime.Menu
         public const string LongestRallyKey="sc.records.longestRally",BestStreakKey="sc.records.bestStreak",StreakKey="sc.records.streak",
             BestMarginKey="sc.records.bestMargin",FastestWinKey="sc.records.fastestWin",WinsKeyPrefix="sc.records.wins.";
         public const string BestPointStreakKey="sc.records.bestPointStreak";
+        private const int MinPointStreakToCelebrate=2;
         public static readonly string[] LevelKeys={"easy","medium","hard"};
         // DEV switch (default on). Off: nothing is written and the card shows no line. Not remembered.
         public static bool Enabled=true;
@@ -28,11 +29,12 @@ namespace SquashClash.Runtime.Menu
         {
             var keys=new List<string>{LongestRallyKey,BestStreakKey,StreakKey,BestMarginKey,FastestWinKey};
             foreach(var level in LevelKeys)keys.Add(WinsKeyPrefix+level);
+            keys.Add(BestPointStreakKey);
             return keys.ToArray();
         }
         public static int LongestRally=>PlayerPrefs.GetInt(LongestRallyKey,0);
         public static int BestStreak=>PlayerPrefs.GetInt(BestStreakKey,0);
-        public static int BestPointStreak=>0;
+        public static int BestPointStreak=>PlayerPrefs.GetInt(BestPointStreakKey,0);
         public static int Streak=>PlayerPrefs.GetInt(StreakKey,0);
         public static int BestMargin=>PlayerPrefs.GetInt(BestMarginKey,0);
         // Seconds of the fastest win; 0 while there is none.
@@ -41,6 +43,7 @@ namespace SquashClash.Runtime.Menu
         public static void Clear(){foreach(var key in AllKeys())PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();}
         public static string StreakText(int wins)=>wins==1?"1 victoria":wins+" victorias";
         public static string PointsText(int points)=>points==1?"1 punto":points+" puntos";
+        private static string PointStreakText(int streak)=>streak+" seguidos";
         // Writes the finished match and returns one line per record it broke ("Rally más largo: 23 golpes").
         public static List<string> Apply(MatchSummary match)
         {
@@ -67,6 +70,12 @@ namespace SquashClash.Runtime.Menu
                 if(match.Seconds>0&&(fastest<=0||match.Seconds<fastest)){PlayerPrefs.SetFloat(FastestWinKey,match.Seconds);broken.Add("Victoria más rápida: "+RallyHud.DurationText(match.Seconds));}
             }
             else PlayerPrefs.SetInt(StreakKey,0);
+            if(match.PointStreak>BestPointStreak)
+            {
+                PlayerPrefs.SetInt(BestPointStreakKey,match.PointStreak);
+                if(match.PointStreak>=MinPointStreakToCelebrate)
+                    broken.Add("Racha de puntos: "+PointStreakText(match.PointStreak));
+            }
             PlayerPrefs.Save();
             return broken;
         }
