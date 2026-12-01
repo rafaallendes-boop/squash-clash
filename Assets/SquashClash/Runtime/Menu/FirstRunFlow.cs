@@ -142,6 +142,7 @@ namespace SquashClash.Runtime.Menu
         }
         // Personal records (20 nov): "Tus récords", a plain list of the player's own bests (PersonalRecords), one tap from the menu.
         private Label recordRally,recordStreak,recordWins,recordMargin,recordFastest;
+        private Label recordPointStreak;
         private void BuildRecords()
         {
             records=new VisualElement{name="records-layer"};records.AddToClassList("sc-menu-layer");records.AddToClassList("sc-credits");records.AddToClassList("sc-wall");records.style.display=DisplayStyle.None;root.Add(records);
@@ -150,6 +151,7 @@ namespace SquashClash.Runtime.Menu
             records.Add(Decor("records-rule","sc-menu-rule"));
             var body=Row(records,"records-body","sc-credits-body");
             recordRally=Stat(body,"records-rally","Rally más largo");recordStreak=Stat(body,"records-streak","Racha de victorias");
+            recordPointStreak=Stat(body,"records-point-streak","Racha de puntos");
             recordWins=Stat(body,"records-wins","Victorias por nivel");recordMargin=Stat(body,"records-margin","Mayor diferencia en una victoria");
             recordFastest=Stat(body,"records-fastest","Victoria más rápida");
             var back=Add(records,"records-back","Volver",CloseRecords);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
@@ -165,6 +167,8 @@ namespace SquashClash.Runtime.Menu
             int rallyBest=PersonalRecords.LongestRally,streakBest=PersonalRecords.BestStreak,margin=PersonalRecords.BestMargin;float fastest=PersonalRecords.FastestWin;
             recordRally.text=rallyBest>0?RallyHud.StrokesText(rallyBest):"—";
             recordStreak.text=streakBest>0?"Mejor "+streakBest+" · Actual "+PersonalRecords.Streak:"—";
+            int pointStreakBest=PersonalRecords.BestPointStreak;
+            recordPointStreak.text=pointStreakBest>0?"Mejor "+pointStreakBest:"—";
             int wins=PersonalRecords.Wins(AiLevel.Easy)+PersonalRecords.Wins(AiLevel.Medium)+PersonalRecords.Wins(AiLevel.Hard);
             recordWins.text=wins>0?"Fácil "+PersonalRecords.Wins(AiLevel.Easy)+" · Media "+PersonalRecords.Wins(AiLevel.Medium)+" · Difícil "+PersonalRecords.Wins(AiLevel.Hard):"—";
             recordMargin.text=margin>0?PersonalRecords.PointsText(margin):"—";
