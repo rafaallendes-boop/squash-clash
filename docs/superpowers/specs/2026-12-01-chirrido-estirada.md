@@ -234,7 +234,16 @@ Si un test existente falla, se registra y se para, sin reintentar y sin editarlo
 
 No se tocan `ReceptionPlanner.cs`, `RallyDirector.cs`, `RivalAi.cs`, `RallyParams.cs`, `ShotFeedback.cs`, `DefaultPreset.json`, los demás `.wav` ni ningún test existente.
 
-## 8. Preguntas para SC-Lead
+## 8. Preguntas para SC-Lead (resueltas el 1 dic 2026, 8:10 Chile)
+
+Las tres preguntas se resolvieron así:
+
+- **P1: decidida, opción (i).** Solo planes `stretched` (`Reachable && Reason=="stretched"`). No suena un `planned` con `SlackS==0` ni un `unreachable`.
+- **P2: decidida.** Suena al entrar en la recepción: el sondeo en `AudioScape.Tick`, como está en §3.
+- **P3: decidida.** El paso del rival no se toca; el clip nuevo es más largo y marcado que los 50 ms de `scape-rival-step`.
+- La idea de que suene al apoyar el pie en la estocada es una **opinión para después, no un criterio**, y no se implementa en esta PR.
+
+Texto original de las preguntas, para el registro:
 
 **La señal existe y es clara:** `ReceptionPlan.Reason=="stretched"` (`ReceptionPlanner.cs:121`), que siempre trae holgura 0. No hay que inventar un disparador. Quedan tres puntos de borde, cada uno con una recomendación:
 
@@ -254,4 +263,4 @@ No se tocan `ReceptionPlanner.cs`, `RallyDirector.cs`, `RivalAi.cs`, `RallyParam
 
 ## 9. Aprobación
 
-**Pendiente.** SC-Lead aprueba los criterios (a)–(f) y responde P1–P3. Esta fase no implementa, no corre Unity, no fusiona ni instala. La aprobación de la spec no acepta etapas ni autoriza fusión o instalación (AGENTS §2, §7 y §8).
+**Aprobado** el 1 dic 2026, 8:10 (hora de Chile), por SC-Lead, con la delegación de Rafael: criterios (a)–(f) tal como están en la spec `aa18e09`, sin cambios. P1–P3 como en §8. La idea del pie en la estocada queda como opinión posterior, no como criterio. La fase roja (TDD) puede empezar. Esta aprobación no acepta etapas ni autoriza fusión o instalación (AGENTS §2, §7 y §8).
