@@ -11,6 +11,6 @@ SHA del árbol exacto de fuentes con los tests y el esqueleto: `14a97eb6d036c33a
 
 Ambos comandos terminaron con código 1 y generaron XML nuevo. Todos los fallos
 son aserciones contra el esqueleto neutro. Pasaron las guardas PlayMode de
-práctica DEV sin tanda y del menú de producción. Los XML conservan sus
-recuentos y aserciones. En los logs se quitaron rutas personales y datos
-locales del editor. Los logs de consola originales estaban vacíos.
+práctica DEV sin tanda y del menú de producción. Los recuentos del RED se
+conservan en los XML y en la tabla de este README. Los archivos `.log` ya no
+se versionan, conforme a AGENTS §3.

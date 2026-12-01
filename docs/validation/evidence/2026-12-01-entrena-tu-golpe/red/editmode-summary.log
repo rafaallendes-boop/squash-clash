@@ -1,4 +1,0 @@
-FAIL: Hay tests fallidos; consultar XML y log.
-RESULT: total=26 passed=9 failed=17 skipped=0
-XML: Logs/editmode-results.xml
-LOG: Logs/editmode.log

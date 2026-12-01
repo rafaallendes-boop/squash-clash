@@ -1,4 +1,0 @@
-FAIL: Hay tests fallidos; consultar XML y log.
-RESULT: total=10 passed=2 failed=8 skipped=0
-XML: Logs/playmode-results.xml
-LOG: Logs/playmode.log
