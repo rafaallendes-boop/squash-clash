@@ -111,7 +111,7 @@ El tutorial los nombra «Perfecto», «Válido» y «Fallido» (`FirstRunFlow.cs
 
 **Nuevo en Core** (`Assets/SquashClash/Core/Shot/ShotDrills.cs`, puro, sin Unity salvo tipos ya usados en Core):
 - `ShotDrill { string Id; string Name; IReadOnlyList<int> Launches }` y `ShotDrills.All` (el catálogo de §3.1). Cada índice cumple `0 ≤ i ≤ PracticeLaunchDefinitions.VolleyIndex`.
-- `enum ShotDrillVerdict { Perfect, ValidEarly, ValidLate, Early, Late, NoSwing, Other }` y `ShotDrillVerdict Classify(ShotRecord r)`, con la misma regla que `ShotNoteView.Show` (`:33-34`):
+- `enum ShotDrillVerdict { Perfect, ValidEarly, ValidLate, Early, Late, NoSwing, AfterBounce, Other }` y `ShotDrillVerdict Classify(ShotRecord r, bool afterBounce)`, con la misma regla que `ShotNoteView.Show` (`:33-34`) más la categoría propia `AfterBounce` (P8). `afterBounce` sale de `LastOpportunity` (`ShotController.cs:279-280`) o del dato equivalente que ya existe; no se agrega ningún campo al contrato:
 
   | Registro | Categoría | Texto que el juego ya muestra |
   |---|---|---|
@@ -122,6 +122,9 @@ El tutorial los nombra «Perfecto», «Válido» y «Fallido» (`FirstRunFlow.cs
   | `Failed`, otro `Fail` | `Late` | «¡Tarde!» |
   | `NoOrder` | `NoSwing` | «Sin golpe» |
   | `Unreachable`, `NotEvaluable`, `SystemFault`, cualquier otro | `Other` | «No llega» / «No evaluable» / «Fallo del sistema» |
+  | `Perfect` o `Valid` con `afterBounce = true` (P8) | `AfterBounce` | la palabra de hoy sin cambios («Perfecto», «Adelantado» o «Atrasado»); la categoría solo ordena el conteo |
+
+  Con `afterBounce = false` rigen las filas anteriores sin cambio. `Failed`, `NoOrder` y `Other` conservan su categoría aunque `afterBounce` sea `true`: «después del bote» solo reubica los golpes que el juez dio por buenos (`Perfect`/`Valid`), para que no sumen como volea.
 
   `ShotNoteView` no se toca ni se refactoriza para compartir la regla: se duplica en Core y un test la ata al texto (criterio b).
 - `ShotDrillRun`: estado de una tanda en curso. `Drill`, `Played`, `Remaining`, `NextLaunch` (−1 al terminar), `Count(ShotDrillVerdict)`, `Finished`, y `bool Record(ShotDrillVerdict v)` que avanza una pelota y devuelve `false` (sin cambiar nada) si la tanda ya terminó.
@@ -155,8 +158,9 @@ El tutorial los nombra «Perfecto», «Válido» y «Fallido» (`FirstRunFlow.cs
   - un caso por cada valor de `Enum.GetValues(typeof(ShotResult))`: todos caen en una categoría definida;
   - para cada caso, la categoría coincide con el texto que da la regla de `ShotNoteView.cs:33-34` (la tabla de §3.2 se escribe en el test como dato literal, sin instanciar la vista).
 - **(c) Conteo.** EditMode, con `ShotDrillRun` y las tandas del catálogo:
-  - tras k `Record`: `Played = k`, `Remaining = N − k`, `NextLaunch = Launches[k]` (−1 en k = N) y la suma de `Count` por categoría = k;
-  - `Finished` solo en k = N; un `Record` después devuelve `false` y no cambia nada.
+  - tras k `Record`: `Played = k`, `Remaining = N − k`, `NextLaunch = Launches[k]` (−1 en k = N) y la suma de `Count` por categoría (incluida `AfterBounce`) = k;
+  - `Finished` solo en k = N; un `Record` después devuelve `false` y no cambia nada;
+  - **después del bote (P8), en la tanda «Volea»:** un golpe después del bote (`Classify(r, afterBounce: true)` con `r` `Perfect` o `Valid`) cuenta para N (`Played` +1, `Remaining` −1), incrementa `Count(AfterBounce)` y **no** incrementa `Count(Perfect)`, `Count(ValidEarly)` ni `Count(ValidLate)`, aunque el juez hubiera dado `Perfect` o `Valid`; un golpe de volea (antes del bote, `afterBounce: false`) se sigue clasificando como hasta ahora (`Perfect`, `ValidEarly`, `ValidLate`, …). Un test EditMode lo cubre con registros sintéticos.
 - **(d) Una tanda real, en orden y una vez por pelota.** PlayMode, `Main` real (como `ShotFeedbackTests.cs:49-50`, `ZVolleyTests.cs:35`):
   - `Begin(drive)`: el `practice.launch` de cada lanzamiento sigue la secuencia de la tanda, en orden;
   - con órdenes sintéticas (`controller.Enqueue` + `ProcessPending`) que den al menos `Perfect`, `Valid` y `Failed`, y una pelota sin orden que cierre `NoOrder`, cada `LaunchId` cuenta exactamente una vez y su categoría es `Classify` del `LastRecord` de ese lanzamiento;
@@ -266,7 +270,8 @@ No se tocan `PracticeMode.cs`, `PracticeTask.cs`, `PracticeLaunchDefinitions.cs`
 
 **P8. ¿La tanda cuenta en la tanda «Volea» un golpe después del bote?**
 - *Hechos:* en VL1, si la suelta cae en el tramo del bote, el golpe se juega tras el bote (`ShotController.cs:279-280`, `LastOpportunity`).
-- *Recomendación:* **sí, cuenta como pelota con su veredicto**, igual que P4. Que el resumen del PR 3 separe «de volea» y «tras el bote» con `LastOpportunity` es una decisión de ese PR; el PR 1 no lo necesita.
+- *Recomendación original:* **sí, cuenta como pelota con su veredicto**, igual que P4; la separación «de volea» y «tras el bote» quedaba para el PR 3.
+- **Resuelto (SC-Lead, 1 dic, con cambio; ver §11):** «En squash, volea es antes del bote». Un golpe después del bote cuenta como pelota jugada para N, pero no como volea: va en su propia categoría `AfterBounce` («después del bote») y no suma a Perfecto ni a Válido de la volea. Entra al PR 1 en §3.2 y en el criterio (c).
 
 ## 10. División en PR
 
@@ -282,3 +287,16 @@ El modo no cabe en un PR: mezcla Core puro, cableado, UI y métricas, y cada par
 | posterior | Reemplazar o retirar «Práctica (dev)» | sí | `mvp` | sí |
 
 Razones del orden: el PR 1 fija el contrato de datos (catálogo, categorías y conteo) que usan el 2 y el 3, y se prueba entero sin pantalla. El 2 antes del 3 permite probar en el iPhone la tanda con la palabra por golpe que ya existe, antes de agregar resumen y métrica. El 5 va aparte porque es el único que entra en la zona de Codex del contrato.
+
+## 11. Aprobación
+
+**Aprobado** el 1 dic 2026, 10:14 (hora de Chile), por SC-Lead, con la delegación de Rafael del t222u y su sí de las 9:58: la spec `2901a12`, con estos puntos.
+
+- Criterios **(a)–(g)** aprobados. AutoQA `mvp` **y** `--suite volley` en el PR 1: ya no es solo recomendado, queda exigido.
+- **P1 (A):** «Drive», 12 pelotas (SL1–SL6 ×2), y «Volea», 8 pelotas (VL1).
+- **P2 (i):** «Recepción del saque» va en el PR 5, con saque real.
+- **P3, P4 y P5:** sí, según la recomendación de la spec.
+- **P6 (i)** y **P7 (i).**
+- **P8, con cambio de SC-Lead** (no es la recomendación original): «En squash, volea es antes del bote». Un golpe después del bote cuenta como pelota jugada para N, pero no como volea: va en su propia categoría, «después del bote» (`AfterBounce`), y no suma a Perfecto ni a Válido de la volea. Se agregó al criterio (c) con un test EditMode y a §3.2; (a), (b), (d), (e), (f) y (g) no cambian, ni umbrales, Judge ni ventanas.
+
+Esta aprobación no acepta la etapa ni autoriza fusión o instalación (AGENTS §2, §7 y §8). No lanza la implementación.
