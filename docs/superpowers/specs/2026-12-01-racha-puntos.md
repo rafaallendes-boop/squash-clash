@@ -324,7 +324,7 @@ Cada criterio tiene su archivo de test nuevo y un oráculo. No se edita ningún 
   - **(b1)** Partido de menú en autopiloto desde el inicio, como `Autopilot_NeverWritesRecords`. Precondición: `hud.PointStreak.Best ≥ 1`.
   - **(b2)** Partido de menú con el humano pasivo y la Demo encendida a mitad:
     - `hud.ToggleDemo()` después del primer punto;
-    - otra vez `hud.ToggleDemo()` unos puntos después;
+    - la Demo sigue encendida hasta que gana un punto del humano; se apaga con el partido abierto, antes de `MatchOver`;
     - `Drive` hasta `MatchOver` y mostrar la tarjeta.
 
     Precondición: `hud.PointStreak.Best ≥ 1`. Además, `match-result-record` no muestra «Racha de puntos».
