@@ -351,8 +351,32 @@ namespace SquashClash.Runtime.Tests
         private sealed class Result
         {
             public readonly List<string> Trace=new List<string>(),Starts=new List<string>(),Ends=new List<string>(),Metrics=new List<string>(),MatchEnds=new List<string>();
-            public readonly bool[,] Full=new bool[2,2]; // [winner: human, rival, figure: human, rival]
+            public readonly bool[] FullSame=new bool[2]; // [winner: human, rival]: both figures at full weight within one and the same point that winner took
+            public readonly bool[] PointFull=new bool[2]; // [figure] within the point in course
             public int Points,RoleMismatch,NotNeutral;
+        }
+        private RallyPhase prevPhase;
+        // One step of the harness, shared by the match and the rally: advance, animate and draw both figures (as the game does, respecting the freeze), check neutrality and roles, and record the whole trace line.
+        private void StepOnce(Result res,long steps,PlayerId? winner)
+        {
+            app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();if(app.Scape!=null)app.Scape.Tick((float)StepReal);swingView.Tick(StepReal);now+=StepReal;
+            for(int k=0;k<2;k++)
+            {
+                if(!PointEndFreeze.Active)views[k].Animate(app.Clock.Paused?0:(float)StepReal);
+                var neutral=PartPoses.Snap(views[k].transform);poses[k].Apply();var drawn=PartPoses.Snap(views[k].transform);
+                bool same=PartPoses.Same(neutral,drawn);
+                if((rally.Phase!=RallyPhase.PointOver||views[k].Swinging)&&!same)res.NotNeutral++;
+                if(poses[k].Weight>0)
+                {
+                    if(poses[k].Current!=PointReactionPose.RoleFor(winner,k==0))res.RoleMismatch++;
+                    if(poses[k].Weight>=.99f&&winner.HasValue)res.PointFull[k]=true;
+                }
+            }
+            if(prevPhase==RallyPhase.PointOver&&rally.Phase!=RallyPhase.PointOver){if(winner.HasValue&&res.PointFull[0]&&res.PointFull[1])res.FullSame[winner.Value==PlayerId.Human?0:1]=true;res.PointFull[0]=res.PointFull[1]=false;}
+            prevPhase=rally.Phase;
+            var h=rally.Human.Position;var r2=rally.Rival.Position;
+            res.Trace.Add(app.Host.Current.Step+"|"+app.Host.LaunchId+"|"+rally.Phase+"|"+h.x.ToString("R")+","+h.y.ToString("R")+"|"+r2.x.ToString("R")+","+r2.y.ToString("R")+"|"
+                +rally.HumanPoints+"-"+rally.RivalPoints+"|"+app.Clock.Paused+"|"+Time.timeScale+"|"+Time.fixedDeltaTime.ToString("R"));
         }
         private Result Run(bool on)
         {
@@ -362,26 +386,11 @@ namespace SquashClash.Runtime.Tests
             Action<PointResult> ended=r=>{winner=r.Winner;res.Points++;res.Ends.Add(steps+"/"+rally.WaitBetweenPoints.ToString("R")+"/"+r.Winner+"/"+r.Cause+"/"+r.Shots);};
             Action started=()=>res.Starts.Add(steps+"/"+rally.LastServeType+"/"+rally.Match.Server);
             rally.PointEnded+=ended;rally.RallyStarted+=started;
-            Assert.That(rally.StartMatch(),Is.True);
+            Assert.That(rally.StartMatch(),Is.True);prevPhase=rally.Phase;
             int after=-1;
             for(int i=0;i<700000;i++)
             {
-                app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();if(app.Scape!=null)app.Scape.Tick((float)StepReal);swingView.Tick(StepReal);now+=StepReal;steps++;
-                for(int k=0;k<2;k++)
-                {
-                    if(!PointEndFreeze.Active)views[k].Animate(app.Clock.Paused?0:(float)StepReal);
-                    var neutral=PartPoses.Snap(views[k].transform);poses[k].Apply();var drawn=PartPoses.Snap(views[k].transform);
-                    bool same=PartPoses.Same(neutral,drawn);
-                    if((rally.Phase!=RallyPhase.PointOver||views[k].Swinging)&&!same)res.NotNeutral++;
-                    if(poses[k].Weight>0)
-                    {
-                        if(poses[k].Current!=PointReactionPose.RoleFor(winner,k==0))res.RoleMismatch++;
-                        if(poses[k].Weight>=.99f&&winner.HasValue)res.Full[winner.Value==PlayerId.Human?0:1,k]=true;
-                    }
-                }
-                var h=rally.Human.Position;var r2=rally.Rival.Position;
-                res.Trace.Add(app.Host.Current.Step+"|"+app.Host.LaunchId+"|"+rally.Phase+"|"+h.x.ToString("R")+","+h.y.ToString("R")+"|"+r2.x.ToString("R")+","+r2.y.ToString("R")+"|"
-                    +rally.HumanPoints+"-"+rally.RivalPoints+"|"+app.Clock.Paused+"|"+Time.timeScale+"|"+Time.fixedDeltaTime.ToString("R"));
+                StepOnce(res,++steps,winner);
                 if(rally.Phase==RallyPhase.MatchOver&&after<0)after=0;
                 if(after>=0&&++after>240)break;
             }
@@ -396,11 +405,11 @@ namespace SquashClash.Runtime.Tests
             yield return Boot();var on=Run(true);
             yield return Boot();var off=Run(false);
             Assert.That(on.Points,Is.GreaterThanOrEqualTo(6),"a whole match is enough points");
-            Assert.That(on.Full[0,0]&&on.Full[0,1],Is.True,"not vacuous: both figures reached full weight in a point the human won");
-            Assert.That(on.Full[1,0]&&on.Full[1,1],Is.True,"not vacuous: both figures reached full weight in a point the rival won");
+            Assert.That(on.FullSame[0],Is.True,"not vacuous: both figures reached full weight within one same point the human won");
+            Assert.That(on.FullSame[1],Is.True,"not vacuous: both figures reached full weight within one same point the rival won");
             Assert.That(on.RoleMismatch,Is.EqualTo(0),"every figure's role matches RoleFor(winner)");
             Assert.That(on.NotNeutral,Is.EqualTo(0),"outside PointOver and while swinging the pose is CharacterView's");Assert.That(off.NotNeutral,Is.EqualTo(0));
-            Assert.That(off.Full[0,0]||off.Full[1,1],Is.False,"switched off, it never reacts");
+            Assert.That(off.FullSame[0]||off.FullSame[1]||off.PointFull[0]||off.PointFull[1],Is.False,"switched off, it never reacts");
             Assert.That(on.Points,Is.EqualTo(off.Points));
             for(int i=0;i<Math.Min(on.Trace.Count,off.Trace.Count);i++)Assert.That(on.Trace[i],Is.EqualTo(off.Trace[i]),"step "+i+" | first PointEnded (on): "+(on.Ends.Count>0?on.Ends[0]:"none")+" | on: "+on.Trace[i]+" | off: "+off.Trace[i]);
             Assert.That(on.Trace.Count,Is.EqualTo(off.Trace.Count),"same number of steps");
@@ -411,27 +420,37 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator Rally_NoMatch_SimulationIsIdentical_WithTheReactionOnAndOff()
         {
-            List<string> RunRally(bool on,out bool full)
+            Result RunRally(bool on)
             {
-                PointReactionPose.Enabled=on;full=false;long steps=0;int points=0;var lines=new List<string>();
+                PointReactionPose.Enabled=on;var res=new Result();long steps=0;PlayerId? winner=null;
                 rally.Autopilot=true;rally.AutopilotTimingSigmaMs=0;rally.Level=AiLevel.Easy;rally.Seed=5;rally.AutoRestart=true;rally.RandomStyles=false;rally.StyleOverride=RivalStyleId.Fondista;
-                Action<PointResult> ended=r=>{points++;lines.Add("end|"+steps+"|"+rally.WaitBetweenPoints.ToString("R")+"|"+r.Winner+"|"+r.Cause);};
-                Action started=()=>lines.Add("start|"+steps);
-                rally.PointEnded+=ended;rally.RallyStarted+=started;rally.StartMode();
-                for(int i=0;i<400000&&points<3;i++)
+                var seen=new bool[2]; // the run goes on until each side has won a point: the stop depends on the simulation, never on the reaction
+                Action<PointResult> ended=r=>{winner=r.Winner;res.Points++;if(r.Winner.HasValue)seen[r.Winner.Value==PlayerId.Human?0:1]=true;res.Ends.Add(steps+"/"+rally.WaitBetweenPoints.ToString("R")+"/"+r.Winner+"/"+r.Cause+"/"+r.Shots);};
+                Action started=()=>res.Starts.Add(steps+"/"+rally.LastServeType);
+                rally.PointEnded+=ended;rally.RallyStarted+=started;rally.StartMode();prevPhase=rally.Phase;
+                int after=-1;
+                for(int i=0;i<700000;i++)
                 {
-                    app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();swingView.Tick(StepReal);now+=StepReal;steps++;
-                    for(int k=0;k<2;k++){if(!PointEndFreeze.Active)views[k].Animate((float)StepReal);poses[k].Apply();if(poses[k].Weight>=.99f)full=true;}
-                    lines.Add(app.Host.Current.Step+"|"+app.Host.LaunchId+"|"+rally.Phase+"|"+rally.HumanPoints+"-"+rally.RivalPoints);
+                    StepOnce(res,++steps,winner);
+                    // past the third pause: the point-over phase of the third point is left and the relaunch (RestartSeconds) has run
+                    if(after<0&&res.Points>=3&&seen[0]&&seen[1]&&rally.Phase!=RallyPhase.PointOver)after=0;
+                    if(after>=0&&++after>(int)(2/StepReal))break;
                 }
-                for(int i=0;i<(int)(2/StepReal);i++){app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();now+=StepReal;steps++;lines.Add(app.Host.Current.Step+"|"+rally.Phase);}
-                rally.PointEnded-=ended;rally.RallyStarted-=started;Assert.That(points,Is.GreaterThanOrEqualTo(3));return lines;
+                rally.PointEnded-=ended;rally.RallyStarted-=started;
+                Assert.That(after,Is.GreaterThan((int)(2/StepReal)),"three points ended and the third pause was left, plus 2 s");Assert.That(res.Points,Is.GreaterThanOrEqualTo(3));
+                return res;
             }
-            yield return Boot();var on=RunRally(true,out bool fullOn);
-            yield return Boot();var off=RunRally(false,out bool fullOff);
-            Assert.That(fullOn,Is.True,"not vacuous: a figure reached full weight");Assert.That(fullOff,Is.False);
-            Assert.That(on.Count,Is.EqualTo(off.Count));
-            for(int i=0;i<on.Count;i++)Assert.That(on[i],Is.EqualTo(off[i]),"line "+i);
+            yield return Boot();var on=RunRally(true);
+            yield return Boot();var off=RunRally(false);
+            Assert.That(on.FullSame[0],Is.True,"not vacuous: both figures at full weight within one same point the human won");Assert.That(on.FullSame[1],Is.True,"not vacuous: both figures at full weight within one same point the rival won");
+            Assert.That(off.FullSame[0]||off.FullSame[1]||off.PointFull[0]||off.PointFull[1],Is.False,"switched off, it never reacts");
+            Assert.That(on.RoleMismatch,Is.EqualTo(0));
+            Assert.That(on.NotNeutral,Is.EqualTo(0),"outside PointOver and while swinging the pose is CharacterView's, every step of the rally");Assert.That(off.NotNeutral,Is.EqualTo(0));
+            Assert.That(on.Points,Is.EqualTo(off.Points));
+            for(int i=0;i<Math.Min(on.Trace.Count,off.Trace.Count);i++)Assert.That(on.Trace[i],Is.EqualTo(off.Trace[i]),"step "+i+" | on: "+on.Trace[i]+" | off: "+off.Trace[i]);
+            Assert.That(on.Trace.Count,Is.EqualTo(off.Trace.Count),"same number of steps");
+            Assert.That(on.Ends,Is.EqualTo(off.Ends),"the step and WaitBetweenPoints of every PointEnded");
+            Assert.That(on.Starts,Is.EqualTo(off.Starts),"the step at which each rally began");
         }
     }
 }
