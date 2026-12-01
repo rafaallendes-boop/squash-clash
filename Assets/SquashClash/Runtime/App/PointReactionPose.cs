@@ -1,12 +1,15 @@
+using System;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
 namespace SquashClash.Runtime.App
 {
-    // Point-end reaction (spec 2026-12-01-reaccion-punto): VIEW ONLY. A mute pose in the pause between points: the winner lifts the racket a little,
-    // the loser lowers racket and head. Runs after CharacterView and adds a deviation proportional to Weight; with Weight 0 the figure is exactly
-    // what CharacterView drew. SKELETON (RED phase): the API compiles and does nothing.
+    // Point-end reaction (spec 2026-12-01-reaccion-punto): VIEW ONLY. A mute pose in the pause between points, after the point-end freeze:
+    // the winner lifts the racket a little, the loser lowers racket and head. It runs after CharacterView in the same frame and adds a deviation
+    // proportional to Weight to the pose CharacterView just drew; with Weight 0 the figure is exactly what CharacterView drew. It reads only public,
+    // read-only state of the rally and writes only child parts of its own Figure. The timeline is the pause clock (rally.PauseElapsed): it does not
+    // advance with the clock paused, jumps to the end on «Seguir» and never adds time to the pause.
     [DefaultExecutionOrder(50)]
     public sealed class PointReactionPose : MonoBehaviour
     {
@@ -14,22 +17,116 @@ namespace SquashClash.Runtime.App
         // Visual constants, not game thresholds (SC-Lead, 1 Dec): 0.8 s is the visual cap.
         public const double MaxSeconds=.8,NeutralBeforeServe=.1,MinSeconds=.3,RiseSeconds=.2,FallSeconds=.25;
         public const float WinnerArmDegrees=25,LoserArmDegrees=-35,LoserHeadDegrees=20;
+        // Lowest height the racket head may reach when the loser lowers the arm (world y, the floor is 0).
+        private const float RacketFloor=.12f;
         public static bool Enabled {get;set;}=true;
         public bool IsHuman {get;private set;}
-        public float Weight=>0;
-        public Role Current=>Role.None;
-        public static Role RoleFor(PlayerId? winner,bool isHuman)=>Role.None;
-        // Start of the reaction inside a pause of `pause` seconds: right after the point-end freeze.
-        public static double Start(double pause)=>0;
-        // End of the reaction: the earliest of the 0.8 s cap, the neutral margin before the serve and the rival ritual (`ritualStart`, infinity if none).
-        public static double End(double pause,double ritualStart)=>0;
+        public float Weight {get;private set;}
+        public Role Current {get;private set;}
+
+        public static Role RoleFor(PlayerId? winner,bool isHuman)
+        {
+            if(!winner.HasValue)return Role.None;
+            return (winner.Value==PlayerId.Human)==isHuman?Role.Winner:Role.Loser;
+        }
+        // Start of the reaction inside a pause of `pause` seconds: right after the point-end freeze (same formula as the simulation's mirror of it).
+        public static double Start(double pause)=>Math.Min(PointEndFreeze.Seconds,Math.Max(0,pause));
+        // End: the earliest of the 0.8 s cap, the neutral margin before the serve and the rival ritual (`ritualStart`, infinity when there is none).
+        public static double End(double pause,double ritualStart)=>Math.Min(Math.Min(Start(pause)+MaxSeconds,pause-NeutralBeforeServe),ritualStart);
         // False when the window is shorter than MinSeconds: the reaction is skipped, nothing is stretched.
-        public static bool Plays(double pause,double ritualStart)=>false;
-        // 0 outside [start,end]; ramps up and down inside, 1 in between.
-        public static float Envelope(double elapsed,double start,double end)=>0;
-        public void Initialize(CharacterView figure,bool isHuman){IsHuman=isHuman;}
-        public void OnPointEnded(PointResult result){}
-        public void Apply(){}
-        private void OnDestroy(){}
+        public static bool Plays(double pause,double ritualStart)=>End(pause,ritualStart)-Start(pause)>=MinSeconds-1e-9;
+        // 0 outside (start,end); a smooth rise and fall inside, 1 in between. Ramps shrink in proportion in a window shorter than the cap.
+        public static float Envelope(double elapsed,double start,double end)
+        {
+            double length=end-start;
+            if(length<=0||elapsed<=start||elapsed>=end)return 0;
+            double scale=Math.Min(1,length/MaxSeconds);
+            double u=Math.Min((elapsed-start)/(RiseSeconds*scale),(end-elapsed)/(FallSeconds*scale));
+            u=Math.Max(0,Math.Min(1,u));
+            return (float)(u*u*(3-2*u));
+        }
+
+        private CharacterView figure;private AppBootstrap app;private RallyDirector rally;
+        private Transform head,racket;private readonly Transform[] upper=new Transform[2],lower=new Transform[2];
+        private bool cancelled,swung;private double resumeAt=-1;private int lastFrame=-1;
+
+        public void Initialize(CharacterView view,bool isHuman){figure=view;IsHuman=isHuman;Resolve();}
+        private void Resolve()
+        {
+            if(rally!=null)return;
+            var instance=AppBootstrap.Instance;if(instance==null||instance.Rally==null)return;
+            app=instance;rally=instance.Rally;rally.PointEnded+=OnPointEnded;
+        }
+        private void OnDestroy(){if(rally!=null)rally.PointEnded-=OnPointEnded;}
+
+        // Arms the reaction only for a point that really has a winner, closed in PointOver (MatchOver is excluded: it sets the phase before the event).
+        public void OnPointEnded(PointResult result)
+        {
+            Resolve();Current=Role.None;cancelled=false;swung=false;resumeAt=-1;
+            if(!Enabled||rally==null||!rally.Active||rally.Phase!=RallyPhase.PointOver)return;
+            Current=RoleFor(result.Winner,IsHuman);
+        }
+
+        // Called after CharacterView drew this frame's pose (or held it, during the freeze).
+        public void Apply()
+        {
+            Resolve();Weight=ComputeWeight();
+            if(Weight>0)Pose(Weight);
+        }
+        private void LateUpdate()
+        {
+            if(figure==null||!figure.isActiveAndEnabled)return;
+            if(lastFrame==Time.frameCount)return; // at most one application per frame: the pose is cumulative on top of CharacterView's
+            lastFrame=Time.frameCount;Apply();
+        }
+
+        private float ComputeWeight()
+        {
+            if(!Enabled||rally==null||Current==Role.None||cancelled||figure==null)return 0;
+            if(!rally.Active||rally.Phase!=RallyPhase.PointOver)return 0;
+            if(app.Clock!=null&&app.Clock.Paused){cancelled=true;return 0;} // a paused point does not come back
+            if(PointEndFreeze.Active)return 0;
+            double pause=rally.WaitBetweenPoints;
+            double ritual=rally.RivalServePause&&RivalServeRitual.Enabled&&RivalServeRitual.Fits(pause)?RivalServeRitual.Start(pause):double.PositiveInfinity;
+            if(!Plays(pause,ritual))return 0;
+            double elapsed=rally.PauseElapsed,end=End(pause,ritual),start=Start(pause);
+            if(elapsed>=end)return 0;
+            // A swinging figure keeps CharacterView's pose (E1 contact window); the reaction comes in after the swing, with a rise, never past the end.
+            if(figure.Swinging){swung=true;resumeAt=-1;return 0;}
+            if(swung){if(resumeAt<0)resumeAt=Math.Max(start,elapsed);start=resumeAt;}
+            return Envelope(elapsed,start,end);
+        }
+
+        private bool FindParts()
+        {
+            if(head!=null&&racket!=null&&upper[0]!=null&&upper[1]!=null&&lower[0]!=null&&lower[1]!=null)return true;
+            var root=figure.transform;head=root.Find("Head");racket=root.Find("Racket");
+            upper[0]=root.Find("UpperArmL");upper[1]=root.Find("UpperArmR");lower[0]=root.Find("ForearmL");lower[1]=root.Find("ForearmR");
+            return head!=null&&racket!=null&&upper[0]!=null&&upper[1]!=null&&lower[0]!=null&&lower[1]!=null;
+        }
+
+        private void Pose(float weight)
+        {
+            if(!FindParts())return;
+            // The parts named «R» belong to +x, which is the player's left hand (CharacterView.RacketHand: -1 left, +1 right).
+            int arm=figure.RacketHand<0?1:0;
+            var shoulder=upper[arm].position;var reach=racket.position-shoulder;
+            var axis=Vector3.Cross(reach,Vector3.up);
+            if(axis.sqrMagnitude>1e-8f)
+            {
+                axis.Normalize();
+                float degrees=(Current==Role.Winner?WinnerArmDegrees:LoserArmDegrees)*weight;
+                // The racket head never goes below the floor: shrink the turn until it fits (it never pushes a racket that is already lower).
+                float floor=Mathf.Min(racket.position.y,RacketFloor);
+                for(int i=0;i<6&&Current==Role.Loser&&shoulder.y+(Quaternion.AngleAxis(degrees,axis)*reach).y<floor;i++)degrees*=.5f;
+                var turn=Quaternion.AngleAxis(degrees,axis);
+                // A rigid block around the shoulder: the hand keeps its grip on the racket, so no IK is redone.
+                foreach(var part in new[]{upper[arm],lower[arm],racket})
+                {
+                    part.position=shoulder+turn*(part.position-shoulder);part.rotation=turn*part.rotation;
+                }
+            }
+            if(Current==Role.Loser)head.localRotation=head.localRotation*Quaternion.Euler(-LoserHeadDegrees*weight,0,0);
+        }
     }
 }
