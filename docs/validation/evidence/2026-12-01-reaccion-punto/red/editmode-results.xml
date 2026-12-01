@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="15" result="Failed(Child)" total="15" passed="3" failed="12" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.0448574">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1193" result="Failed" site="Child" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.044857" total="15" passed="3" failed="12" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2344" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1135" result="Failed" site="Child" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.036550" total="15" passed="3" failed="12" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="77587" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2345" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1135" result="Failed" site="Child" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.031483" total="15" passed="3" failed="12" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2346" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1135" result="Failed" site="Child" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.026614" total="15" passed="3" failed="12" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2347" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1135" result="Failed" site="Child" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.021588" total="15" passed="3" failed="12" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="2348" name="Visual" fullname="SquashClash.Core.Tests.Visual" runstate="Runnable" testcasecount="17" result="Failed" site="Child" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.016383" total="15" passed="3" failed="12" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="1141" name="PointReactionPoseTests" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" testcasecount="15" result="Failed" site="Child" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.015850" total="15" passed="3" failed="12" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1147" name="End_MatchPauseWithTheHumanServing_IsTheCapAfterTheFreeze" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.End_MatchPauseWithTheHumanServing_IsTheCapAfterTheFreeze" methodname="End_MatchPauseWithTheHumanServing_IsTheCapAfterTheFreeze" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="2053846507" result="Failed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.006550" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: 0.90000000000000002d +/- 1.0000000000000001E-09d
+  But was:  0.0d
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Visual.PointReactionPoseTests.End_MatchPauseWithTheHumanServing_IsTheCapAfterTheFreeze () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/EditMode/Visual/PointReactionPoseTests.cs:44
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1146" name="End_MatchPauseWithTheRivalServing_StopsBeforeTheRitual" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.End_MatchPauseWithTheRivalServing_StopsBeforeTheRitual" methodname="End_MatchPauseWithTheRivalServing_StopsBeforeTheRitual" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="1426475078" result="Failed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.000200" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: 0.90000000000000002d +/- 1.0000000000000001E-09d
+  But was:  0.0d
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Visual.PointReactionPoseTests.End_MatchPauseWithTheRivalServing_StopsBeforeTheRitual () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/EditMode/Visual/PointReactionPoseTests.cs:39
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1150" name="End_NeverLasts_MoreThanTheCapOfTheWindow" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.End_NeverLasts_MoreThanTheCapOfTheWindow" methodname="End_NeverLasts_MoreThanTheCapOfTheWindow" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="1482179306" result="Passed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.001251" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1149" name="End_NeverLeavesLessThanTheNeutralMarginBeforeTheServe" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.End_NeverLeavesLessThanTheNeutralMarginBeforeTheServe" methodname="End_NeverLeavesLessThanTheNeutralMarginBeforeTheServe" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="1210805710" result="Failed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.000119" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: 0.5d +/- 1.0000000000000001E-09d
+  But was:  0.0d
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Visual.PointReactionPoseTests.End_NeverLeavesLessThanTheNeutralMarginBeforeTheServe () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/EditMode/Visual/PointReactionPoseTests.cs:54
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1148" name="End_RallyWithoutMatch_IsTheCapAfterTheFreeze" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.End_RallyWithoutMatch_IsTheCapAfterTheFreeze" methodname="End_RallyWithoutMatch_IsTheCapAfterTheFreeze" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="986639129" result="Failed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.000097" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: 0.90000000000000002d +/- 1.0000000000000001E-09d
+  But was:  0.0d
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Visual.PointReactionPoseTests.End_RallyWithoutMatch_IsTheCapAfterTheFreeze () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/EditMode/Visual/PointReactionPoseTests.cs:49
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1154" name="Envelope_HoldsAtOne_InTheMiddle_AndNeverExceedsIt" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.Envelope_HoldsAtOne_InTheMiddle_AndNeverExceedsIt" methodname="Envelope_HoldsAtOne_InTheMiddle_AndNeverExceedsIt" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="712173198" result="Failed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.000341" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: greater than or equal to 0.99000001f
+  But was:  0.0f
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Visual.PointReactionPoseTests.Envelope_HoldsAtOne_InTheMiddle_AndNeverExceedsIt () [0x00014] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/EditMode/Visual/PointReactionPoseTests.cs:89
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1153" name="Envelope_IsZero_OutsideTheWindow_AndAtItsEdges" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.Envelope_IsZero_OutsideTheWindow_AndAtItsEdges" methodname="Envelope_IsZero_OutsideTheWindow_AndAtItsEdges" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="1433111554" result="Passed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.000226" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1155" name="Envelope_RisesInsideTheRamp_AndFallsInsideTheLastRamp" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.Envelope_RisesInsideTheRamp_AndFallsInsideTheLastRamp" methodname="Envelope_RisesInsideTheRamp_AndFallsInsideTheLastRamp" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="1257486581" result="Failed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.000166" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: greater than 0.0f
+  But was:  0.0f
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Visual.PointReactionPoseTests.Envelope_RisesInsideTheRamp_AndFallsInsideTheLastRamp () [0x0004c] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/EditMode/Visual/PointReactionPoseTests.cs:96
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1156" name="Envelope_ShortWindow_ReachesOne_WithoutOverlappingRamps" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.Envelope_ShortWindow_ReachesOne_WithoutOverlappingRamps" methodname="Envelope_ShortWindow_ReachesOne_WithoutOverlappingRamps" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="1622459095" result="Failed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.000114" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: greater than or equal to 0.99000001f
+  But was:  0.0f
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Visual.PointReactionPoseTests.Envelope_ShortWindow_ReachesOne_WithoutOverlappingRamps () [0x0003d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/EditMode/Visual/PointReactionPoseTests.cs:104
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1151" name="Plays_DefaultPauses_AllThree" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.Plays_DefaultPauses_AllThree" methodname="Plays_DefaultPauses_AllThree" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="202324357" result="Failed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.000253" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Visual.PointReactionPoseTests.Plays_DefaultPauses_AllThree () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/EditMode/Visual/PointReactionPoseTests.cs:64
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1152" name="Plays_Omitted_WhenTheWindowIsShorterThanTheMinimum" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.Plays_Omitted_WhenTheWindowIsShorterThanTheMinimum" methodname="Plays_Omitted_WhenTheWindowIsShorterThanTheMinimum" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="16258238" result="Failed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.000129" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Visual.PointReactionPoseTests.Plays_Omitted_WhenTheWindowIsShorterThanTheMinimum () [0x0002b] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/EditMode/Visual/PointReactionPoseTests.cs:71
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1142" name="RoleFor_HumanWon_HumanIsWinner_RivalIsLoser" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.RoleFor_HumanWon_HumanIsWinner_RivalIsLoser" methodname="RoleFor_HumanWon_HumanIsWinner_RivalIsLoser" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="1841199617" result="Failed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.000491" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: Winner
+  But was:  None
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Visual.PointReactionPoseTests.RoleFor_HumanWon_HumanIsWinner_RivalIsLoser () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/EditMode/Visual/PointReactionPoseTests.cs:17
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1144" name="RoleFor_NoWinner_NobodyReacts_Guard" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.RoleFor_NoWinner_NobodyReacts_Guard" methodname="RoleFor_NoWinner_NobodyReacts_Guard" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="1905879120" result="Passed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.000054" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1143" name="RoleFor_RivalWon_RivalIsWinner_HumanIsLoser" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.RoleFor_RivalWon_RivalIsWinner_HumanIsLoser" methodname="RoleFor_RivalWon_RivalIsWinner_HumanIsLoser" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="1695887842" result="Failed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.000087" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: Loser
+  But was:  None
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Visual.PointReactionPoseTests.RoleFor_RivalWon_RivalIsWinner_HumanIsLoser () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/EditMode/Visual/PointReactionPoseTests.cs:22
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1145" name="Start_IsTheFreezeLength_ClampedToAShortPause" fullname="SquashClash.Core.Tests.Visual.PointReactionPoseTests.Start_IsTheFreezeLength_ClampedToAShortPause" methodname="Start_IsTheFreezeLength_ClampedToAShortPause" classname="SquashClash.Core.Tests.Visual.PointReactionPoseTests" runstate="Runnable" seed="656268168" result="Failed" start-time="2026-12-01 13:24:01Z" end-time="2026-12-01 13:24:01Z" duration="0.000089" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: 0.10000000000000001d +/- 9.9999999999999998E-13d
+  But was:  0.0d
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Visual.PointReactionPoseTests.Start_IsTheFreezeLength_ClampedToAShortPause () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/EditMode/Visual/PointReactionPoseTests.cs:34
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

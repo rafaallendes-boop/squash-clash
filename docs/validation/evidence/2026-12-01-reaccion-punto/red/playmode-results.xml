@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="24" result="Failed(Child)" total="24" passed="6" failed="18" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-01 13:24:15Z" end-time="2026-12-01 13:24:56Z" duration="41.6435143">
+  <test-suite type="TestSuite" id="2304" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1086" result="Failed" site="Child" start-time="2026-12-01 13:24:15Z" end-time="2026-12-01 13:24:56Z" duration="41.643514" total="24" passed="6" failed="18" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2293" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="971" result="Failed" site="Child" start-time="2026-12-01 13:24:15Z" end-time="2026-12-01 13:24:56Z" duration="41.637601" total="24" passed="6" failed="18" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="78156" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2294" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="971" result="Failed" site="Child" start-time="2026-12-01 13:24:15Z" end-time="2026-12-01 13:24:56Z" duration="41.635141" total="24" passed="6" failed="18" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2295" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="971" result="Failed" site="Child" start-time="2026-12-01 13:24:15Z" end-time="2026-12-01 13:24:56Z" duration="41.632734" total="24" passed="6" failed="18" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2296" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="971" result="Failed" site="Child" start-time="2026-12-01 13:24:15Z" end-time="2026-12-01 13:24:56Z" duration="41.630212" total="24" passed="6" failed="18" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2014" name="ZPointReactionPoseSimulationTests" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests" classname="SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-01 13:24:15Z" end-time="2026-12-01 13:24:32Z" duration="17.521119" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2016" name="Rally_NoMatch_SimulationIsIdentical_WithTheReactionOnAndOff" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests.Rally_NoMatch_SimulationIsIdentical_WithTheReactionOnAndOff" methodname="Rally_NoMatch_SimulationIsIdentical_WithTheReactionOnAndOff" classname="SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests" runstate="Runnable" seed="1344215342" result="Failed" start-time="2026-12-01 13:24:15Z" end-time="2026-12-01 13:24:19Z" duration="4.444825" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  not vacuous: a figure reached full weight
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests+<Rally_NoMatch_SimulationIsIdentical_WithTheReactionOnAndOff>d__15.MoveNext () [0x0007e] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:418
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2015" name="Simulation_Metrics_Roles_AndNeutralOutsideTheWindow_AreCorrect_WithTheReactionOnAndOff" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests.Simulation_Metrics_Roles_AndNeutralOutsideTheWindow_AreCorrect_WithTheReactionOnAndOff" methodname="Simulation_Metrics_Roles_AndNeutralOutsideTheWindow_AreCorrect_WithTheReactionOnAndOff" classname="SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests" runstate="Runnable" seed="1600002850" result="Failed" start-time="2026-12-01 13:24:19Z" end-time="2026-12-01 13:24:32Z" duration="13.071829" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  not vacuous: both figures reached full weight in a point the human won
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests+<Simulation_Metrics_Roles_AndNeutralOutsideTheWindow_AreCorrect_WithTheReactionOnAndOff>d__14.MoveNext () [0x0009b] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:386
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1991" name="ZPointReactionPoseTests" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" testcasecount="22" result="Failed" site="Child" start-time="2026-12-01 13:24:32Z" end-time="2026-12-01 13:24:56Z" duration="24.103424" total="22" passed="6" failed="16" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2013" name="ASwingingFigure_IsNeutral_AndReactsOnlyAfterTheSwing" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.ASwingingFigure_IsNeutral_AndReactsOnlyAfterTheSwing" methodname="ASwingingFigure_IsNeutral_AndReactsOnlyAfterTheSwing" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="1891117775" result="Failed" start-time="2026-12-01 13:24:32Z" end-time="2026-12-01 13:24:34Z" duration="1.585836" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the reaction came in after the swing
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.ASwingingFigure_IsNeutral_AndReactsOnlyAfterTheSwing () [0x00169] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:312
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2007" name="AtFullWeight_PlaceAndTheFigureOffsetAreUntouched" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.AtFullWeight_PlaceAndTheFigureOffsetAreUntouched" methodname="AtFullWeight_PlaceAndTheFigureOffsetAreUntouched" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="317036838" result="Failed" start-time="2026-12-01 13:24:34Z" end-time="2026-12-01 13:24:34Z" duration="0.520225" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.AtFullWeight_PlaceAndTheFigureOffsetAreUntouched () [0x00017] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:217
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2008" name="Case_HumanWins_ByTin" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.Case_HumanWins_ByTin" methodname="Case_HumanWins_ByTin" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="1243548447" result="Failed" start-time="2026-12-01 13:24:34Z" end-time="2026-12-01 13:24:37Z" duration="2.373919" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  both figures reached full weight
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.CheckCase (SquashClash.Core.Rally.PlayerId winner, SquashClash.Core.Rally.PointEndCause cause, System.Boolean tin) [0x00114] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:257
+at SquashClash.Runtime.Tests.ZPointReactionPoseTests.Case_HumanWins_ByTin () [0x00006] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:286
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2009" name="Case_HumanWins_ByWinner" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.Case_HumanWins_ByWinner" methodname="Case_HumanWins_ByWinner" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="152439174" result="Failed" start-time="2026-12-01 13:24:37Z" end-time="2026-12-01 13:24:39Z" duration="2.345165" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  both figures reached full weight
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.CheckCase (SquashClash.Core.Rally.PlayerId winner, SquashClash.Core.Rally.PointEndCause cause, System.Boolean tin) [0x00114] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:257
+at SquashClash.Runtime.Tests.ZPointReactionPoseTests.Case_HumanWins_ByWinner () [0x00006] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:287
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2010" name="Case_RivalWins_ByTin" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.Case_RivalWins_ByTin" methodname="Case_RivalWins_ByTin" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="722239847" result="Failed" start-time="2026-12-01 13:24:39Z" end-time="2026-12-01 13:24:42Z" duration="2.430879" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  both figures reached full weight
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.CheckCase (SquashClash.Core.Rally.PlayerId winner, SquashClash.Core.Rally.PointEndCause cause, System.Boolean tin) [0x00114] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:257
+at SquashClash.Runtime.Tests.ZPointReactionPoseTests.Case_RivalWins_ByTin () [0x00006] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:288
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2011" name="Case_RivalWins_ByWinner" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.Case_RivalWins_ByWinner" methodname="Case_RivalWins_ByWinner" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="597341332" result="Failed" start-time="2026-12-01 13:24:42Z" end-time="2026-12-01 13:24:44Z" duration="2.338490" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  both figures reached full weight
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.CheckCase (SquashClash.Core.Rally.PlayerId winner, SquashClash.Core.Rally.PointEndCause cause, System.Boolean tin) [0x00114] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:257
+at SquashClash.Runtime.Tests.ZPointReactionPoseTests.Case_RivalWins_ByWinner () [0x00006] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:289
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2005" name="ClockPause_CancelsThisPointsReaction_AndTheNextPointReactsAgain" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.ClockPause_CancelsThisPointsReaction_AndTheNextPointReactsAgain" methodname="ClockPause_CancelsThisPointsReaction_AndTheNextPointReactsAgain" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="1836352922" result="Failed" start-time="2026-12-01 13:24:44Z" end-time="2026-12-01 13:24:44Z" duration="0.468967" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.ClockPause_CancelsThisPointsReaction_AndTheNextPointReactsAgain () [0x00017] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:202
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1992" name="EveryFigure_HasItsReaction_WithItsOwnSide" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.EveryFigure_HasItsReaction_WithItsOwnSide" methodname="EveryFigure_HasItsReaction_WithItsOwnSide" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="25055021" result="Passed" start-time="2026-12-01 13:24:44Z" end-time="2026-12-01 13:24:45Z" duration="0.303994" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1997" name="Freeze_StillLasts100ms_AndEndsExactlyThere" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.Freeze_StillLasts100ms_AndEndsExactlyThere" methodname="Freeze_StillLasts100ms_AndEndsExactlyThere" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="983267903" result="Passed" start-time="2026-12-01 13:24:45Z" end-time="2026-12-01 13:24:45Z" duration="0.377291" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2002" name="LastFrameBeforeTheServe_IsNeutral" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.LastFrameBeforeTheServe_IsNeutral" methodname="LastFrameBeforeTheServe_IsNeutral" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="1561771134" result="Passed" start-time="2026-12-01 13:24:45Z" end-time="2026-12-01 13:24:46Z" duration="0.465035" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1993" name="Match_BothFiguresReact_InTheFirstPointOver" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.Match_BothFiguresReact_InTheFirstPointOver" methodname="Match_BothFiguresReact_InTheFirstPointOver" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="2002648844" result="Failed" start-time="2026-12-01 13:24:46Z" end-time="2026-12-01 13:24:46Z" duration="0.467827" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  human figure
+  Expected: greater than or equal to 0.99000001f
+  But was:  0.0f
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.Match_BothFiguresReact_InTheFirstPointOver () [0x00073] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:106
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1996" name="MatchOver_NeverReacts" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.MatchOver_NeverReacts" methodname="MatchOver_NeverReacts" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="712062788" result="Passed" start-time="2026-12-01 13:24:46Z" end-time="2026-12-01 13:24:46Z" duration="0.455913" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2006" name="Menu_StopsTheReaction_AtOnce" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.Menu_StopsTheReaction_AtOnce" methodname="Menu_StopsTheReaction_AtOnce" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="478310933" result="Failed" start-time="2026-12-01 13:24:46Z" end-time="2026-12-01 13:24:47Z" duration="0.467727" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.Menu_StopsTheReaction_AtOnce () [0x00017] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:210
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2000" name="NaturalEnd_MatchPause_HumanServes" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.NaturalEnd_MatchPause_HumanServes" methodname="NaturalEnd_MatchPause_HumanServes" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="1185663126" result="Failed" start-time="2026-12-01 13:24:47Z" end-time="2026-12-01 13:24:47Z" duration="0.466476" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  it did react in this pause
+  Expected: greater than or equal to 0.99000001f
+  But was:  0.0f
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.CheckNaturalEnd (System.Func`1[TResult] kind, System.Double wait, System.Boolean ritual) [0x00163] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:177
+at SquashClash.Runtime.Tests.ZPointReactionPoseTests.NaturalEnd_MatchPause_HumanServes () [0x00006] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:180
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1999" name="NaturalEnd_MatchPause_RivalServes" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.NaturalEnd_MatchPause_RivalServes" methodname="NaturalEnd_MatchPause_RivalServes" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="193273041" result="Failed" start-time="2026-12-01 13:24:47Z" end-time="2026-12-01 13:24:50Z" duration="2.345940" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  it did react in this pause
+  Expected: greater than or equal to 0.99000001f
+  But was:  0.0f
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.CheckNaturalEnd (System.Func`1[TResult] kind, System.Double wait, System.Boolean ritual) [0x00163] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:177
+at SquashClash.Runtime.Tests.ZPointReactionPoseTests.NaturalEnd_MatchPause_RivalServes () [0x00006] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:179
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2001" name="NaturalEnd_RallyWithoutMatch" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.NaturalEnd_RallyWithoutMatch" methodname="NaturalEnd_RallyWithoutMatch" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="497725683" result="Failed" start-time="2026-12-01 13:24:50Z" end-time="2026-12-01 13:24:52Z" duration="2.224332" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  it did react in this pause
+  Expected: greater than or equal to 0.99000001f
+  But was:  0.0f
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.CheckNaturalEnd (System.Func`1[TResult] kind, System.Double wait, System.Boolean ritual) [0x00163] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:177
+at SquashClash.Runtime.Tests.ZPointReactionPoseTests.NaturalEnd_RallyWithoutMatch () [0x00006] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:181
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2012" name="NoWinner_NobodyReacts" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.NoWinner_NobodyReacts" methodname="NoWinner_NobodyReacts" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="1739274625" result="Passed" start-time="2026-12-01 13:24:52Z" end-time="2026-12-01 13:24:52Z" duration="0.462961" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1995" name="Practice_NeverReacts" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.Practice_NeverReacts" methodname="Practice_NeverReacts" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="276461977" result="Passed" start-time="2026-12-01 13:24:52Z" end-time="2026-12-01 13:24:53Z" duration="0.306050" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1994" name="Rally_BothFiguresReact_InTheFirstPointOver" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.Rally_BothFiguresReact_InTheFirstPointOver" methodname="Rally_BothFiguresReact_InTheFirstPointOver" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="902107370" result="Failed" start-time="2026-12-01 13:24:53Z" end-time="2026-12-01 13:24:55Z" duration="2.305684" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  human figure
+  Expected: greater than or equal to 0.99000001f
+  But was:  0.0f
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.Rally_BothFiguresReact_InTheFirstPointOver () [0x00077] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:114
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2004" name="ServeTouch_CutsTheReactionAtOnce_AndStaysNeutral" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.ServeTouch_CutsTheReactionAtOnce_AndStaysNeutral" methodname="ServeTouch_CutsTheReactionAtOnce_AndStaysNeutral" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="552468045" result="Failed" start-time="2026-12-01 13:24:55Z" end-time="2026-12-01 13:24:55Z" duration="0.457061" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.ServeTouch_CutsTheReactionAtOnce_AndStaysNeutral () [0x00022] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:197
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2003" name="Skip_CutsTheReactionAtOnce_AndStaysNeutral" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.Skip_CutsTheReactionAtOnce_AndStaysNeutral" methodname="Skip_CutsTheReactionAtOnce_AndStaysNeutral" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="314836785" result="Failed" start-time="2026-12-01 13:24:55Z" end-time="2026-12-01 13:24:56Z" duration="0.457350" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  a figure reached full weight
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.Skip_CutsTheReactionAtOnce_AndStaysNeutral () [0x00017] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:191
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1998" name="WhileFrozen_NothingMoves_AndTheFirstWeightComesAfterTheFreeze" fullname="SquashClash.Runtime.Tests.ZPointReactionPoseTests.WhileFrozen_NothingMoves_AndTheFirstWeightComesAfterTheFreeze" methodname="WhileFrozen_NothingMoves_AndTheFirstWeightComesAfterTheFreeze" classname="SquashClash.Runtime.Tests.ZPointReactionPoseTests" runstate="Runnable" seed="143431472" result="Failed" start-time="2026-12-01 13:24:56Z" end-time="2026-12-01 13:24:56Z" duration="0.457282" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  a figure reacted after the freeze
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointReactionPoseTests.WhileFrozen_NothingMoves_AndTheFirstWeightComesAfterTheFreeze () [0x00146] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-reaccion-punto/Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs:158
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
