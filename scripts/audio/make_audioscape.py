@@ -119,6 +119,17 @@ def rival_breath_3():  # resoplido medio, mas grave y con soplido lento
     return breath(53, .44, 300, 2000, .14, 5.5, 13)
 
 
+def squeak(peak=.70):  # chirrido de zapatilla al estirarse: goma que se pega y suelta (stick-slip), mas largo y marcado que el del paso del rival
+    """Seno agudo que sube de 2,0 a 3,5 kHz (con su octava a 0,25), modulado en amplitud a 38 Hz (±20 %), con ruido (semilla 61,
+    paso bajo 5 kHz) a 0,30; ataque de 4 ms, cierre de 12 ms; 140 ms; normalizado a `peak` para que el nivel en juego lo fije el volumen de la fuente."""
+    n, d = noise(61, RATE, 5000), .140
+    phase = lambda t: TAU * (2000 * t + 1500 * t * t / (2 * d))
+    raw = render(d, lambda t, i: attack(t, .004) * min(1.0, (d - t) / .012) * (.80 + .20 * math.sin(TAU * 38 * t))
+                 * (math.sin(phase(t)) + .25 * math.sin(2 * phase(t)) + .30 * n[i]))
+    top = max(abs(v) for v in raw)
+    return [v / top * peak for v in raw]
+
+
 def two_notes(first_hz, second_hz, level, decay):
     def note(t, hz):
         return 0.0 if t < 0 else attack(t, .008) * (math.sin(TAU * hz * t) + .25 * math.sin(TAU * 2 * hz * t)) * math.exp(-decay * t)
@@ -156,7 +167,8 @@ def ambience():  # ambiente de cancha: aire de sala grave y un zumbido leve; 4 s
 CLIPS = (('scape-bounce-floor', bounce_floor), ('scape-bounce-wall', bounce_wall), ('scape-front-wall', front_wall),
          ('scape-rival-step', rival_step), ('scape-rival-racket', rival_racket), ('scape-point-won', point_won),
          ('scape-point-lost', point_lost), ('scape-ui-click', ui_click), ('scape-ambience', ambience), ('scape-bounce-glass', bounce_glass), ('scape-perfect-own', perfect_own),
-         ('scape-rival-breath-1', rival_breath_1), ('scape-rival-breath-2', rival_breath_2), ('scape-rival-breath-3', rival_breath_3))
+         ('scape-rival-breath-1', rival_breath_1), ('scape-rival-breath-2', rival_breath_2), ('scape-rival-breath-3', rival_breath_3),
+         ('scape-squeak', squeak))
 
 
 def main():

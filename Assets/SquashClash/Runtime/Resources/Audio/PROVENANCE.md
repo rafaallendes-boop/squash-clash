@@ -55,3 +55,13 @@ Generado originalmente para este proyecto por un subagente Sonnet dirigido por C
 | `scape-rival-breath-3.wav` | 440 ms | 53 | 300–2000 Hz | 0,14 s | 5,5 | 13 Hz | `2b152ce5473f181b0b878bc48d99b934a1f2be90bb8c28a837889913ec6e1079` |
 
 Mezcla: volumen de fuente 0,10 (pico en juego 0,060), muy por debajo del pico de `impact-valid` (0,29) y de la raqueta del rival (0,126); la música de partido suena a 0,24. Lo comprueba `ZRivalBreathTests`.
+
+# Chirrido de zapatillas en la recepción estirada (1 dic 2026)
+
+Generado originalmente para este proyecto por Claude Sonnet el 2026-12-01, sin samples, grabaciones ni medios externos. No se atribuye una licencia CC0 de terceros. `scape-squeak.wav` lo escribe `scripts/audio/make_audioscape.py` (función `squeak()`, mismo formato y mismo ruido LCG que los demás `scape-*`); los catorce archivos anteriores quedan idénticos byte a byte (sus SHA-256 impresos por el script no cambian y `git diff` no muestra otro `.wav`). Fórmula: seno que sube de 2,0 a 3,5 kHz (fase 2π·(2000·t + 1500·t²/(2·0,14))) más 0,25 de su octava y 0,30 de ruido (semilla 61, paso bajo 5 kHz), modulado en amplitud a 38 Hz (0,80 + 0,20·sin(2π38t)), con ataque de 4 ms y cierre de 12 ms, normalizado a pico 0,70. Más largo y marcado que el chirrido de 50 ms a nivel 0,10 dentro de `scape-rival-step.wav`, que no se toca.
+
+| Archivo | Dura | Qué es | SHA-256 |
+|---|---|---|---|
+| `scape-squeak.wav` | 140 ms | Chirrido de la goma al frenar y estirarse hacia la pelota (stick-slip) | `04351f53f98302484d8fdcf589599cef713e3783ce0f0de3b8bd8e10d5c96371` |
+
+Mezcla: volumen de fuente 0,17 (pico del clip 0,70 en el archivo y 0,774 medido por Unity tras la importación; pico en juego 0,774 × 0,17 = 0,132 ≤ 0,143, la mitad del pico de `impact-valid`); la prueba `ZAudioScapeTests.Mix_EveryCourtSoundPeaksUnderHalfThePlayersQuietestContact` lo recorre sin editarse. Se pide una vez por cuerpo y por recepción estirada (`ReceptionPlan.Reason=="stretched"`) y no se pide con «Sonido» apagado ni con el interruptor DEV «Chirrido de zapatillas» apagado. Nadie lo ha escuchado todavía en el iPhone: si se reconoce como chirrido, si tapa el golpe propio y si se confunde con el paso del rival se juzga ahí.
