@@ -342,9 +342,15 @@ namespace SquashClash.Runtime.Tests
         [UnityTearDown] public IEnumerator Cleanup(){PointEndFreeze.Reset();RivalServeRitual.Reset();PointReactionPose.Enabled=true;ClearPrefs();return PlayModeTestWorld.ClearApp();}
         [Serializable] private sealed class Line {public string kind,payload;}
         private static string Mask(string payload)=>System.Text.RegularExpressions.Regex.Replace(payload,"\"(matchId|[A-Za-z]*CostMs|[A-Za-z]*Real[A-Za-z]*)\":(\"[^\"]*\"|[-0-9.eE+]+)","\"$1\":-");
+        // match-end's durationSeconds is wall clock (UserMetrics reads Time.realtimeSinceStartupAsDouble), so it differs between two real runs; every other field, and every other kind's durationSeconds, stays compared.
+        private static string MaskKind(string kind,string payload)
+        {
+            var masked=Mask(payload);
+            return kind=="match-end"?System.Text.RegularExpressions.Regex.Replace(masked,"\"durationSeconds\":[-0-9.eE+]+","\"durationSeconds\":-"):masked;
+        }
         private sealed class Result
         {
-            public readonly List<string> Trace=new List<string>(),Starts=new List<string>(),Ends=new List<string>(),Metrics=new List<string>();
+            public readonly List<string> Trace=new List<string>(),Starts=new List<string>(),Ends=new List<string>(),Metrics=new List<string>(),MatchEnds=new List<string>();
             public readonly bool[,] Full=new bool[2,2]; // [winner: human, rival, figure: human, rival]
             public int Points,RoleMismatch,NotNeutral;
         }
@@ -381,7 +387,8 @@ namespace SquashClash.Runtime.Tests
             }
             rally.PointEnded-=ended;rally.RallyStarted-=started;
             Assert.That(after,Is.GreaterThan(240),"the match ended and ran 240 more steps");
-            res.Metrics.AddRange(File.ReadAllLines(app.Metrics.CurrentFilePath).Skip(before).Select(JsonUtility.FromJson<Line>).Select(l=>l.kind+"|"+Mask(l.payload)));
+            res.Metrics.AddRange(File.ReadAllLines(app.Metrics.CurrentFilePath).Skip(before).Select(JsonUtility.FromJson<Line>).Select(l=>l.kind+"|"+MaskKind(l.kind,l.payload)));
+            res.MatchEnds.AddRange(res.Metrics.Where(m=>m.StartsWith("match-end|")));
             return res;
         }
         [UnityTest] public IEnumerator Simulation_Metrics_Roles_AndNeutralOutsideTheWindow_AreCorrect_WithTheReactionOnAndOff()
@@ -400,6 +407,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(on.Ends,Is.EqualTo(off.Ends),"the step and WaitBetweenPoints of every PointEnded");
             Assert.That(on.Starts,Is.EqualTo(off.Starts),"the step at which each point began, and its serve");
             Assert.That(on.Metrics,Is.Not.Empty);Assert.That(on.Metrics,Is.EqualTo(off.Metrics),"same metrics kind+payload");
+            Assert.That(on.MatchEnds,Is.Not.Empty,"at least one match-end");Assert.That(on.MatchEnds,Is.EqualTo(off.MatchEnds),"match-end identical (points, result and every field) except the wall-clock durationSeconds and matchId");
         }
         [UnityTest] public IEnumerator Rally_NoMatch_SimulationIsIdentical_WithTheReactionOnAndOff()
         {
