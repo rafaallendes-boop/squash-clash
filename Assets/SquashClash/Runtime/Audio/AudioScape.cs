@@ -28,7 +28,7 @@ namespace SquashClash.Runtime.Audio
         // Source volume at full power; the softest contact plays at 60 % of it.
         // Set against the quietest contact clip (impact-valid, peak 0.29 at full volume): each sound at its loudest
         // peaks at no more than half of that (front wall 0.14, floor 0.12, rival racket 0.11, walls 0.10, steps 0.06).
-        private static readonly float[] BaseVolume={.18f,.21f,.20f,.16f,.33f,.32f,.30f,.30f,.19f,.10f,.10f,.10f,.10f};
+        private static readonly float[] BaseVolume={.18f,.21f,.20f,.16f,.33f,.32f,.30f,.30f,.19f,.10f,.10f,.10f,.17f};
         private static readonly string[] ClickPrefixes={"menu-","tutorial-","pause-","match-result-","rally-"};
         // DEV switch (default on): the back-wall glass has its own "toc"; off, it sounds like the side walls again. Not remembered.
         public static bool GlassSoundOn=true;
@@ -102,9 +102,21 @@ namespace SquashClash.Runtime.Audio
             var sound=(ScapeSound)((int)ScapeSound.RivalBreath1+variant);
             Request(sound,BaseVolume[(int)sound]*(.8f+.2f*Next()),1+(Next()*2-1)*.04f);
         }
-        // Skeleton (red phase): the squeak is not asked for yet.
-        public int SqueakRequests(PlayerId who)=>0;
-        public void ReceptionPlanned(PlayerId who,ReceptionPlan plan){}
+        // Sneaker squeak: a body that enters a stretched reception (plan Reason "stretched", slack 0; ReceptionPlanner.cs) squeaks once.
+        // Read from Tick (view layer): the last plan version seen per body, so one reception never asks twice.
+        private int seenHumanPlan,seenRivalPlan;private int humanSqueaks,rivalSqueaks;
+        public int SqueakRequests(PlayerId who)=>who==PlayerId.Human?humanSqueaks:rivalSqueaks;
+        public void ReceptionPlanned(PlayerId who,ReceptionPlan plan)
+        {
+            if(app==null)return;
+            ref int seen=ref (who==PlayerId.Human?ref seenHumanPlan:ref seenRivalPlan);
+            if(plan.Contact.Version==seen)return;
+            seen=plan.Contact.Version;
+            // Same order as the breath: the DEV switch and the Sonido switch ask nothing at all when off.
+            if(!plan.Reachable||plan.Reason!="stretched"||!SqueakOn||!SoundOn)return;
+            if(who==PlayerId.Human)humanSqueaks++;else rivalSqueaks++;
+            Request(ScapeSound.Squeak,BaseVolume[(int)ScapeSound.Squeak]*(.8f+.2f*Next()),1+(Next()*2-1)*PitchSpread);
+        }
         // Requests that reached a source (always zero in batch mode).
         public int Played {get;private set;}
         public float LastVolume {get;private set;}
@@ -210,6 +222,7 @@ namespace SquashClash.Runtime.Audio
             // A source the system stopped behind the game's back starts again on its own.
             else if(want&&audible&&!ambience.isPlaying){AmbienceStarts++;ambience.Play();}
             if(paused)return;
+            if(rally!=null&&rally.Active){ReceptionPlanned(PlayerId.Human,rally.HumanPlan);ReceptionPlanned(PlayerId.Rival,rally.RivalPlan);}
             sinceBreath+=dt;
             if(breathIn>=0&&dt>0){breathIn-=dt;if(breathIn<=0){breathIn=-1;PlayBreath();}}
             if(jingleIn>=0&&dt>0)
