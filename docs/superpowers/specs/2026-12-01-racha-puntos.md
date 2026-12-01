@@ -520,4 +520,12 @@ No se reabre lo ya decidido: el texto «Racha de puntos», sin récord por nivel
 
 ## 10. Aprobación
 
-**Pendiente.** SC-Lead aprueba (o ajusta) los criterios (a)–(f), la guarda G1 y las respuestas a P1–P5 antes de que Codex empiece la implementación. Esta spec no acepta etapas ni autoriza fusión o instalación (AGENTS §2, §7 y §8).
+**Aprobada el 1 dic 2026 a las 10:48 (hora de Chile).** SC-Lead, bajo la delegación de Rafael, aprobó los criterios (a)–(f) y la guarda G1 tal como están en `2d1bafb`. Las opciones de §9 quedan resueltas así.
+
+- **P1 (i).** La tarjeta muestra «Racha de puntos: 4 seguidos» con `PointStreakText(n)` igual a `n+" seguidos"`.
+- **P2 (i).** Se guarda desde 1 y se anuncia desde 2 (`MinPointStreakToCelebrate = 2`). Un punto suelto no se celebra.
+- **P3 (i).** Cuenta en victoria y en derrota, igual que el rally más largo.
+- **P4 (i).** Un punto sin ganador se trata como un let. `OnPoint` con `winner == null` deja la racha tal como estaba.
+- **P5 (i), condicionada al fallo de (f).** Si (f) falla, se registra el resultado, se detiene el trabajo y se avisa a SC-Lead. En esta entrega se conserva el anuncio y el layout, y cualquier mitigación queda pendiente de una decisión posterior.
+
+Puede empezar la fase RED. Esta aprobación no acepta etapas ni autoriza fusión o instalación (AGENTS §2, §7 y §8).
