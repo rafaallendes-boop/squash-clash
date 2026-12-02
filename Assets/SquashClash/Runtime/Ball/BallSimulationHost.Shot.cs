@@ -33,6 +33,8 @@ namespace SquashClash.Runtime.Ball
         public ClockMap ClockMap {get;}=new ClockMap();
         public double ObservedRealTime {get;private set;}
         public double LaunchRealTime {get;private set;}
+        public double ObservedElapsed=>ObservedRealTime-LaunchRealTime;
+        public Func<double> ReadRealTime {get;set;}=()=>Time.realtimeSinceStartupAsDouble;
         public int ReceptionBounces {get;private set;}
         public int OutgoingBounces=>hasShot?floorBounces:0;
         public IReadOnlyList<ContactEvent> CanonicalContacts=>canonicalContacts;
@@ -49,7 +51,7 @@ namespace SquashClash.Runtime.Ball
             ConfigureShotHistory(ActiveConfig.Source.Get("rollback.historyMs"));
             Clock.DebugSlowMotion=ActiveConfig.Source.Get("debug.slowMotion");
             LaunchId++;shotVersion=0;hasShot=shotReserved=applyingShot=false;scheduledVelocity=null;ReceptionBounces=0;lastObservedDrops=0;canonicalContacts.Clear();
-            LaunchRealTime=ObservedRealTime=Time.realtimeSinceStartupAsDouble;
+            LaunchRealTime=ObservedRealTime=ReadRealTime();
             ClockMap.Begin(LaunchId,LaunchRealTime,current.Step,Clock.Tempo,Clock.DebugSlowMotion,Clock.StepHz);
             if(Clock.Paused)ClockMap.Mark(ObservedRealTime,current.Step,0,Clock.Tempo,Clock.DebugSlowMotion,true);
             int capacity=checked((int)Math.Ceiling(historyMilliseconds/1000*Clock.StepHz*Clock.Tempo)+3);

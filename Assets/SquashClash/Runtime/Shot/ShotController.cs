@@ -155,7 +155,7 @@ namespace SquashClash.Runtime.Shot
             if(!Available){ring.Show(default,0,false,Snapshot.Timing);return;}
             double target=0;
             bool mapped=Plan.Exists&&Plan.TStarStep>=0&&app.Host.ClockMap.TrySimToReal(Plan.TStarStep,0,out target);
-            double presented=Time.realtimeSinceStartupAsDouble;
+            double presented=app.Host.ReadRealTime();
             // A paused map has no target yet: do not publish a fabricated target=0.
             // With no visible mapped plan the existing contract returns NotEvaluable.
             if(!Plan.Exists||mapped)Presented.Present(presented,Plan,target);

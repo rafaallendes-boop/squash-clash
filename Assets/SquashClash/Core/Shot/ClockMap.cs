@@ -85,6 +85,7 @@ namespace SquashClash.Core.Shot
             position=NormalizePosition(position,timeScale);
             step=(long)Math.Floor(position);fraction=position-step;return true;
         }
+        public bool Reached(double nowReal,double atReal)=>nowReal>=atReal;
         public bool TrySimToReal(long step,double fraction,out double tReal)
         {
             tReal=0;if(step<0||!Finite(fraction)||fraction<0||fraction>=1||SegmentCount==0)return false;
