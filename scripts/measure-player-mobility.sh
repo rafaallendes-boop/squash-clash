@@ -40,7 +40,8 @@ deps = json.loads((root / 'Packages/manifest.json').read_text())['dependencies']
 (host / 'Packages/manifest.json').write_text(json.dumps({'dependencies': {k: deps[k] for k in (
     'com.unity.test-framework', 'com.unity.modules.jsonserialize', 'com.unity.modules.physics')}}))
 asm = {'name': 'SquashClash.EditMode.Experiments', 'includePlatforms': ['Editor'],
-       'optionalUnityReferences': ['TestAssemblies']}
+       'optionalUnityReferences': ['TestAssemblies'], 'overrideReferences': True,
+       'precompiledReferences': ['SquashClash.Core.dll', 'nunit.framework.dll']}
 (host / 'Assets/Study/Experiment.asmdef').write_text(json.dumps(asm))
 library = root / 'Library/Bee'
 dll = (host / 'Assets/Plugins/SquashClash.Core.dll').read_bytes()
