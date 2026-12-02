@@ -43,6 +43,11 @@ namespace SquashClash.Core.Rally
         public float Speed=>Velocity.magnitude;
         // An independent copy with the same state (pending turn included): stepping it never moves this body.
         public PlayerBody Clone()=>new PlayerBody(this);
+#if UNITY_EDITOR
+        public MobilityBodyState CaptureMobilityState() => default;
+        public static PlayerBody RestoreMobilityState(MobilityBodyState state, MoveSettings movement) =>
+            new PlayerBody(PlayerId.Human, state.Position, movement);
+#endif
         public PlayerBody(PlayerId id,Vector2 start,MoveSettings settings)
         {Id=id;this.settings=settings;Position=Target=start;Phase=arrivedPhase=BodyPhase.Waiting;}
         private PlayerBody(PlayerBody other)

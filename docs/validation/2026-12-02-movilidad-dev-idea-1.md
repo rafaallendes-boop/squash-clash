@@ -34,3 +34,5 @@ Son **192 partidos previstos** en 48 bloques de estilo, semilla y cansancio. Cad
 - Verificar el arnés con casos sintéticos pequeños, sin extraer ni reproducir los partidos profundos. Cubrir el borde lateral y de profundidad, la exclusión de saque y respaldo, la selección cronológica, el gesto común fallido, el gesto al ideal propio, la estirada alcanzable sin contacto y una casilla vacía. Guardar el RED por aserción antes de implementar y conservar el primer XML y las primeras salidas. En la corrida posterior registrar commit, parámetros efectivos, manifiesto y tablas por partido y por vuelo. Declarar cualquier caso perdido, incompleto o con fallo de sistema.
 
 La matriz y la reproducción quedaron diseñadas. El arnés se mantiene por implementar y la ejecución de las recepciones profundas sigue pendiente. El trabajo se limita al simulador aislado y al catálogo existente.
+
+**Decisión de SC-Lead, 2 dic 2026.** El caso único a favor de Fondista es una señal exploratoria. Se publican las dos lecturas de timing sin designar una como principal. La corrida autorizada cubre la matriz; la repetición de recepciones profundas queda pendiente.

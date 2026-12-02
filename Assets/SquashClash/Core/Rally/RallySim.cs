@@ -98,6 +98,9 @@ namespace SquashClash.Core.Rally
         public PlayerBody Rival {get;}
         public BallState Ball=>ball.State;
         public ReceptionPlan LastPlan {get;private set;}
+#if UNITY_EDITOR
+        public Action<RallyOutcome, MobilityReception> MobilityObserver {get;set;}
+#endif
 #if UNITY_EDITOR || SQUASH_DEV
         public static RallySim ForMobilityTrial(RallyContext context, IRallyBrain human, IRallyBrain rival,
             Players.PlayerProfile profile)
