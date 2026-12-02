@@ -98,6 +98,10 @@ namespace SquashClash.Core.Rally
         public PlayerBody Rival {get;}
         public BallState Ball=>ball.State;
         public ReceptionPlan LastPlan {get;private set;}
+#if UNITY_EDITOR || SQUASH_DEV
+        public static RallySim ForMobilityTrial(RallyContext context, IRallyBrain human, IRallyBrain rival,
+            SquashClash.Core.Players.PlayerProfile profile) => new RallySim(context, human, rival);
+#endif
         public RallySim(RallyContext context,IRallyBrain human,IRallyBrain rival)
         {
             this.context=context??throw new ArgumentNullException(nameof(context));
