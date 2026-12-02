@@ -26,6 +26,7 @@ namespace SquashClash.Runtime.Players
         private readonly Label identity = Text("", "identity");
         private readonly Label strength = Text("", "description");
         private readonly Label weakness = Text("", "description");
+        private readonly Label savedPlayer = Text("", "caption");
         private readonly Button confirm;
         private int pillar;
 
@@ -39,6 +40,7 @@ namespace SquashClash.Runtime.Players
 
             var scroll = new ScrollView(ScrollViewMode.Vertical) { name = "player-scroll" };
             scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            scroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             Add(scroll);
             var content = Block("sheet");
             scroll.Add(content);
@@ -80,7 +82,8 @@ namespace SquashClash.Runtime.Players
 
             var footer = Block("footer");
             Add(footer);
-            footer.Add(Text("Laboratorio · La elección se guarda para este selector.", "caption"));
+            savedPlayer.name = "saved-player";
+            footer.Add(savedPlayer);
             confirm = new Button(() => { selection.Confirm(); Refresh(); }) { name = "confirm" };
             confirm.AddToClassList("confirm");
             footer.Add(confirm);
@@ -111,6 +114,7 @@ namespace SquashClash.Runtime.Players
             foreach (var child in choices.Children())
                 child.EnableInClassList("chosen", (string)child.userData == player.Id);
             bool saved = player == selection.Saved;
+            savedPlayer.text = "Selección del laboratorio · " + selection.Saved.Name;
             confirm.text = saved ? player.Name + " seleccionado" : "Elegir a " + player.Name;
             confirm.SetEnabled(!saved);
             trials.Clear();
@@ -121,8 +125,8 @@ namespace SquashClash.Runtime.Players
                 AddTrial("Llegada a " + meters + " m", Time(player), Time(reference));
             }
             string Error(PlayerProfile p) => PlayerTrials.BackhandDropErrorCm(p).ToString("0.0") + " cm";
-            AddTrial("Error de posición · drop de revés¹", Error(player), Error(reference));
-            trials.Add(Text("¹ Modelo propuesto sobre 20 cm de error inicial.", "caption"));
+            AddTrial("Error en drop de revés¹", Error(player), Error(reference));
+            trials.Add(Text("¹ Modelo sobre 20 cm de error de posición inicial.", "caption"));
             RefreshAttributes();
         }
 

@@ -31,11 +31,16 @@ namespace SquashClash.EditorTools
             var surface = new PlayerSelectorView(catalog, new PlayerSelection(catalog), context.Move,
                 AssetDatabase.LoadAssetAtPath<StyleSheet>(Folder + "PlayerSelector.uss"));
             // A portrait surface in editor points. The footer stays above the simulated home indicator.
-            surface.style.width = Length.Percent(100);
+            var viewport = new ScrollView(ScrollViewMode.VerticalAndHorizontal);
+            viewport.style.width = Length.Percent(100);
+            viewport.style.flexGrow = 1;
+            surface.style.flexGrow = 0;
+            surface.style.flexShrink = 0;
             void Frame(int width, int height, int top, int bottom)
             {
-                surface.style.maxWidth = width;
-                surface.style.maxHeight = height;
+                viewport.style.maxWidth = width + 16;
+                surface.style.width = width;
+                surface.style.height = height;
                 surface.style.paddingTop = top;
                 surface.style.paddingBottom = bottom;
             }
@@ -47,7 +52,8 @@ namespace SquashClash.EditorTools
             root.style.alignItems = Align.Center;
             root.style.backgroundColor = new Color(.12f, .15f, .16f);
             root.Add(devices);
-            root.Add(surface);
+            viewport.Add(surface);
+            root.Add(viewport);
         }
     }
 }
