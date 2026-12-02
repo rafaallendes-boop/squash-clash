@@ -11,7 +11,10 @@ namespace SquashClash.Core.Players
 
         public static int RunSteps(PlayerProfile profile, MoveSettings baseline, float meters)
         {
-            var settings = baseline;
+            var settings = new MoveSettings(
+                baseline.Accel * (1f + .12f * Offset(profile, PlayerAttribute.Acceleration)),
+                baseline.MaxSpeed * (1f + .12f * Offset(profile, PlayerAttribute.Speed)),
+                baseline.Brake, baseline.ArriveEpsilon, baseline.StepHz);
             var runner = new PlayerBody(PlayerId.Human, Vector2.zero, settings);
             return runner.StepsToReach(new Vector2(0, meters), 0, out _);
         }
@@ -22,7 +25,7 @@ namespace SquashClash.Core.Players
             float technique = .5f * Offset(profile, PlayerAttribute.Control)
                             + .25f * Offset(profile, PlayerAttribute.Backhand)
                             + .25f * Offset(profile, PlayerAttribute.Drop);
-            return 20f;
+            return 20f * (1f - .15f * technique);
         }
     }
 }

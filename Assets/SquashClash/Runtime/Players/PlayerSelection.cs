@@ -22,8 +22,8 @@ namespace SquashClash.Runtime.Players
 
         public void Confirm()
         {
-            // Persistent selection is pending.
-            
+            PlayerPrefs.SetString(key, Preview.Id);
+            PlayerPrefs.Save();
             Saved = Preview;
         }
     }
