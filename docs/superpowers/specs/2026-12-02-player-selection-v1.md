@@ -4,7 +4,7 @@
 
 ## Experiencia
 
-En Unity, abrir **Squash Clash → Player Selection Lab**. El selector parte en el último perfil confirmado, o en Completo en la primera visita. Tocar un nombre muestra su plan de juego, ventaja, coste y resultados frente a Completo. Los cuatro pilares permiten consultar las 22 puntuaciones. La barra central representa 50. El botón inferior confirma el perfil. Cerrar durante la exploración conserva la selección previa. Los cuatro perfiles están disponibles desde el inicio.
+En Unity, abrir **Squash Clash → Player Selection Lab**. El selector parte en el último perfil confirmado, o en Completo en la primera visita. Tocar un nombre muestra su plan de juego, ventaja, coste y resultados frente a Completo. Los cuatro pilares permiten consultar las 22 puntuaciones. La barra central representa 50. El botón inferior confirma el perfil. El pie identifica al jugador guardado durante la consulta. Cerrar durante la exploración conserva la selección previa. Los controles SE y Pro cambian las dimensiones del teléfono simulado. En una ventana pequeña se puede desplazar el marco para recorrerlo. Los cuatro perfiles están disponibles desde el inicio.
 
 | Perfil | Decisión que favorece | Qué puede explotar el contrario | Ejemplos del catálogo (0–100) |
 |---|---|---|---|
