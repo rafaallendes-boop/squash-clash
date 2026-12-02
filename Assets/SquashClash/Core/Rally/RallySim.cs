@@ -100,16 +100,24 @@ namespace SquashClash.Core.Rally
         public ReceptionPlan LastPlan {get;private set;}
 #if UNITY_EDITOR || SQUASH_DEV
         public static RallySim ForMobilityTrial(RallyContext context, IRallyBrain human, IRallyBrain rival,
-            SquashClash.Core.Players.PlayerProfile profile) => new RallySim(context, human, rival);
+            Players.PlayerProfile profile)
+        {
+            if (context == null) throw new ArgumentNullException(nameof(context));
+            if (profile == null) throw new ArgumentNullException(nameof(profile));
+            if (profile.Id != Players.PlayerCatalog.ReferenceId && profile.Id != "retriever" && profile.Id != "finisher")
+                throw new ArgumentException("This player is outside the DEV mobility trial.", nameof(profile));
+            return new RallySim(context, human, rival, Players.PlayerTrials.MovementFor(profile, context.Move));
+        }
 #endif
-        public RallySim(RallyContext context,IRallyBrain human,IRallyBrain rival)
+        public RallySim(RallyContext context,IRallyBrain human,IRallyBrain rival) : this(context, human, rival, null) { }
+        private RallySim(RallyContext context, IRallyBrain human, IRallyBrain rival, MoveSettings? humanMovement)
         {
             this.context=context??throw new ArgumentNullException(nameof(context));
             brains[0]=human??throw new ArgumentNullException(nameof(human));brains[1]=rival??throw new ArgumentNullException(nameof(rival));
             HumanEnergy=new FatigueState(context.Fatigue);RivalEnergy=new FatigueState(context.Fatigue);
             ball=context.Factory.Create(context.Physics,context.Court);
             Rules=context.NewRules();
-            Human=new PlayerBody(PlayerId.Human,WaitOf(PlayerId.Human),context.Move);
+            Human=new PlayerBody(PlayerId.Human,WaitOf(PlayerId.Human),humanMovement ?? context.Move);
             Rival=new PlayerBody(PlayerId.Rival,WaitOf(PlayerId.Rival),context.Move);
         }
         private PlayerBody Body(PlayerId who)=>who==PlayerId.Human?Human:Rival;
