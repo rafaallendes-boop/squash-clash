@@ -19,6 +19,11 @@ namespace SquashClash.EditorTools
         public void CreateGUI()
         {
             minSize = new Vector2(320, 480);
+            Compose(rootVisualElement);
+        }
+
+        public static void Compose(VisualElement root)
+        {
             var catalog = PlayerCatalog.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(Folder + "Players.v1.json").text);
             var defaults = PresetCodec.LoadDefault(Resources.Load<TextAsset>("DefaultPreset").text);
             var context = new RallyContext(EffectiveConfig.From(defaults), new RallyParams(),
@@ -39,7 +44,6 @@ namespace SquashClash.EditorTools
             devices.Add(new Button(() => Frame(375, 667, 0, 0)) { text = "iPhone SE" });
             devices.Add(new Button(() => Frame(402, 874, 62, 34)) { text = "iPhone Pro" });
             Frame(375, 667, 0, 0);
-            var root = rootVisualElement;
             root.style.alignItems = Align.Center;
             root.style.backgroundColor = new Color(.12f, .15f, .16f);
             root.Add(devices);
