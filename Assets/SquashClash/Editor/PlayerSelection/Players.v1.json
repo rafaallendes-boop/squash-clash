@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "axes": [
+    "Speed",
+    "Acceleration",
+    "Agility",
+    "Endurance",
+    "Reach",
+    "Control",
+    "Power",
+    "Forehand",
+    "Backhand",
+    "Drive",
+    "Volley",
+    "Drop",
+    "Lob",
+    "Deception",
+    "Anticipation",
+    "Positioning",
+    "Recovery",
+    "OpponentReading",
+    "ShotSelection",
+    "Focus",
+    "Resilience",
+    "Consistency"
+  ],
+  "players": [
+    {
+      "id": "all-round",
+      "name": "Completo",
+      "identity": "Cambia de plan a mitad del punto.",
+      "strength": "Puedes alternar entre el fondo y la red.",
+      "weakness": "Un especialista te supera en su terreno.",
+      "ratings": [50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50]
+    },
+    {
+      "id": "retriever",
+      "name": "Fondista",
+      "identity": "Alarga el punto desde el fondo.",
+      "strength": "Sostiene el ritmo y construye con el drive.",
+      "weakness": "Le cuesta acelerar hacia una volea corta.",
+      "ratings": [76, 35, 50, 85, 45, 45, 30, 45, 60, 70, 30, 35, 50, 50, 50, 40, 60, 50, 50, 50, 50, 63]
+    },
+    {
+      "id": "finisher",
+      "name": "Definidor",
+      "identity": "Ataca la pelota antes del bote.",
+      "strength": "Arranca rápido y presiona de derecha en la volea.",
+      "weakness": "Pierde terreno si el intercambio se alarga.",
+      "ratings": [32, 79, 50, 25, 57, 40, 75, 72, 33, 45, 80, 45, 50, 50, 50, 37, 35, 50, 50, 50, 50, 45]
+    },
+    {
+      "id": "tactician",
+      "name": "Estratega",
+      "identity": "Abre la cancha y cambia la profundidad.",
+      "strength": "Prepara el drop con control y buen revés.",
+      "weakness": "Recuperar una pelota lejana le exige más tiempo.",
+      "ratings": [34, 39, 50, 40, 40, 80, 30, 38, 71, 40, 38, 80, 50, 50, 50, 72, 60, 50, 50, 50, 50, 55]
+    }
+  ]
+}
