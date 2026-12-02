@@ -39,7 +39,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Drive(()=>rally.Phase==RallyPhase.MatchOver,1500),Is.True,"the demo match must finish");
             hud.Tick(RallyHud.ResultInSeconds);yield return Settle();
             Assert.That(Drive(()=>rally.Human!=null&&rally.Rival!=null&&rally.Human.Phase==BodyPhase.Waiting&&rally.Rival.Phase==BodyPhase.Waiting,30),Is.True,"both bodies end up waiting");
-            if(playerView)app.DevTools=false;
+            if(playerView){app.DevTools=false;Find("dev-toggle").style.display=DisplayStyle.None;} // the player build has no DEV toggle
             yield return Settle();
         }
         // Forced texts: this is layout, not counting (same approach as ZStrokeOfTheMatchLayoutTests).
