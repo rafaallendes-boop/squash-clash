@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-02 13:13:53Z" end-time="2026-12-02 13:13:53Z" duration="0.1346779">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1231" result="Failed" site="Child" start-time="2026-12-02 13:13:53Z" end-time="2026-12-02 13:13:53Z" duration="0.134678" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2390" name="SquashClash.Core.Tests.dll" fullname="Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1173" result="Failed" site="Child" start-time="2026-12-02 13:13:53Z" end-time="2026-12-02 13:13:53Z" duration="0.125138" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="72660" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2391" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1173" result="Failed" site="Child" start-time="2026-12-02 13:13:53Z" end-time="2026-12-02 13:13:53Z" duration="0.119002" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2392" name="Tests" fullname="SquashClash.Tests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-02 13:13:53Z" end-time="2026-12-02 13:13:53Z" duration="0.113705" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2393" name="EditMode" fullname="SquashClash.Tests.EditMode" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-02 13:13:53Z" end-time="2026-12-02 13:13:53Z" duration="0.113601" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1001" name="ClockMapReachedTests" fullname="SquashClash.Tests.EditMode.ClockMapReachedTests" classname="SquashClash.Tests.EditMode.ClockMapReachedTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-02 13:13:53Z" end-time="2026-12-02 13:13:53Z" duration="0.113103" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1002" name="Reached_AtEveryObservedTargetAcross4096Anchors" fullname="SquashClash.Tests.EditMode.ClockMapReachedTests.Reached_AtEveryObservedTargetAcross4096Anchors" methodname="Reached_AtEveryObservedTargetAcross4096Anchors" classname="SquashClash.Tests.EditMode.ClockMapReachedTests" runstate="Runnable" seed="158789992" result="Failed" start-time="2026-12-02 13:13:53Z" end-time="2026-12-02 13:13:53Z" duration="0.104451" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Missed at the target step: anchor 0, step 103, observed 1.8205128205128158, target 1.820512820512816
+  Expected: 0
+  But was:  16508
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Tests.EditMode.ClockMapReachedTests.Reached_AtEveryObservedTargetAcross4096Anchors () [0x001a9] in Assets/SquashClash/Tests/EditMode/Shot/ClockMapReachedTests.cs:48
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1003" name="Reached_RespectsRemainingHalfStepAndSlowMotion" fullname="SquashClash.Tests.EditMode.ClockMapReachedTests.Reached_RespectsRemainingHalfStepAndSlowMotion" methodname="Reached_RespectsRemainingHalfStepAndSlowMotion" classname="SquashClash.Tests.EditMode.ClockMapReachedTests" runstate="Runnable" seed="1561124498" result="Passed" start-time="2026-12-02 13:13:53Z" end-time="2026-12-02 13:13:53Z" duration="0.001672" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1004" name="Reached_UsesRealComparisonInPauseGapAndBeforeLaunch" fullname="SquashClash.Tests.EditMode.ClockMapReachedTests.Reached_UsesRealComparisonInPauseGapAndBeforeLaunch" methodname="Reached_UsesRealComparisonInPauseGapAndBeforeLaunch" classname="SquashClash.Tests.EditMode.ClockMapReachedTests" runstate="Runnable" seed="173333129" result="Passed" start-time="2026-12-02 13:13:53Z" end-time="2026-12-02 13:13:53Z" duration="0.001094" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: [ubicación local]/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
