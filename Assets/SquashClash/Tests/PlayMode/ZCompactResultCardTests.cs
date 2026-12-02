@@ -128,7 +128,7 @@ namespace SquashClash.Runtime.Tests
         }
 
         // (d) Everything shows, fits the safe area, and no button hides under dev-toggle.
-        [UnityTest] public IEnumerator EverythingFits_AndNoButtonHidesUnderTheDevToggle([ValueSource(nameof(Phones))] PhoneScreen screen)
+        [UnityTest] public IEnumerator EverythingFits_InThePlayerView([ValueSource(nameof(Phones))] PhoneScreen screen)
         {
             yield return OpenResult(screen,null,true);
             var contents=new[]{("",""),(Longest,OneRecord),(Longest,FourRecords),(Longest,FiveRecords)};
@@ -144,6 +144,12 @@ namespace SquashClash.Runtime.Tests
                 foreach(var name in new[]{"match-result-rematch","match-result-menu"})
                     Assert.That(Find(name).worldBound.height,Is.GreaterThanOrEqualTo(44f),context+": "+name+" is finger sized");
             }
+        }
+
+        // (d), DEV: opens without hiding dev-toggle; the card rises over it and no button sits under it.
+        [UnityTest] public IEnumerator NoButtonHidesUnderTheDevToggle([ValueSource(nameof(Phones))] PhoneScreen screen)
+        {
+            yield return OpenResult(screen,null,false);
             app.DevTools=true;yield return Content(Longest,OneRecord);
             var toggle=Find("dev-toggle");Assert.That(Shown(toggle),Is.True,"dev-toggle shows in DEV");
             AssertFits("match-result",phone+" dev");
