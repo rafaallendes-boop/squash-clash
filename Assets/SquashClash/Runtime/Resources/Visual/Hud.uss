@@ -345,6 +345,9 @@
 
 /* Shot drills use the menu's wall and the live header's glass. */
 .sc-drills-title { white-space: normal; }
+/* Switch the selected segment's foreground and background together. */
+.sc-drills-items .unity-button.sc-level { transition-property: none; }
+.sc-wall .sc-drills-items .unity-button.sc-level--selected { background-color: var(--ink); }
 .sc-drills-error { font-size: 15px; color: var(--line-press); white-space: normal; margin-bottom: 14px; }
 .sc-wall .unity-button.sc-drills-action { height: 50px; flex-shrink: 0; align-self: stretch; font-size: 17px; margin: 0; margin-bottom: 8px; }
 .sc-drill-bar { flex-direction: row; align-items: center; justify-content: center; flex-shrink: 0; }

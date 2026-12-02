@@ -191,6 +191,7 @@ namespace SquashClash.Runtime.Menu
             drills.Add(Decor("drills-rule","sc-menu-rule"));
             drills.Add(Text("Elige una tanda.","sc-credits-lead"));
             var items=Row(drills,"drills-items","sc-level-row");
+            items.AddToClassList("sc-drills-items");
             drillItems=new Button[ShotDrills.All.Count];
             for(int i=0;i<drillItems.Length;i++)
             {
