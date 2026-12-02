@@ -122,18 +122,20 @@ namespace SquashClash.Runtime.Rally
             demo=Add(row,"rally-demo","Demo: no",ToggleDemo);
             toggle.AddToClassList("sc-button--primary");match.AddToClassList("sc-button--primary");
             // Match result: a card over the court, shown only when the match is over.
-            result=new VisualElement{name="match-result",pickingMode=PickingMode.Ignore};result.AddToClassList("sc-result-layer");result.style.display=DisplayStyle.None;top.Add(result);
-            var card=new VisualElement{name="match-result-card"};card.AddToClassList("sc-result-card");card.AddToClassList("sc-wall");result.Add(card);resultCard=card;
+            result=new VisualElement{name="match-result",pickingMode=PickingMode.Ignore};result.AddToClassList("sc-result-layer");result.AddToClassList("sc-result-layer--compact");result.style.display=DisplayStyle.None;top.Add(result);
+            var card=new VisualElement{name="match-result-card"};card.AddToClassList("sc-result-card");card.AddToClassList("sc-result-card--compact");card.AddToClassList("sc-wall");result.Add(card);resultCard=card;
             app.GetComponent<SafeAreaLayout>()?.Fit(result,float.NaN,0);
-            resultKicker=Text("FIN DEL PARTIDO","sc-result-kicker");resultKicker.name="match-result-kicker";card.Add(resultKicker);
-            resultTitle=Text("","sc-result-title");resultTitle.name="match-result-title";card.Add(resultTitle);
-            resultScore=Text("","sc-result-score");resultScore.name="match-result-score";card.Add(resultScore);
+            // Compact card (spec 2026-12-02): kicker over title on the left, the score on the right, in one row.
+            var head=new VisualElement{name="match-result-head",pickingMode=PickingMode.Ignore};head.AddToClassList("sc-result-head");card.Add(head);
+            var headText=new VisualElement{pickingMode=PickingMode.Ignore};headText.AddToClassList("sc-result-head-text");head.Add(headText);
+            resultKicker=Text("FIN DEL PARTIDO","sc-result-kicker");resultKicker.name="match-result-kicker";headText.Add(resultKicker);
+            resultTitle=Text("","sc-result-title");resultTitle.name="match-result-title";headText.Add(resultTitle);
+            resultScore=Text("","sc-result-score");resultScore.name="match-result-score";head.Add(resultScore);
             resultLast=Text("","sc-result-last");resultLast.name="match-result-last";card.Add(resultLast);
             resultDuration=Text("","sc-result-last");resultDuration.name="match-result-duration";card.Add(resultDuration);
             resultLongest=Text("","sc-result-last");resultLongest.name="match-result-longest";card.Add(resultLongest);
             resultHighlight=Text("","sc-result-highlight");resultHighlight.name="match-result-highlight";resultHighlight.style.display=DisplayStyle.None;card.Add(resultHighlight);
             resultRecord=Text("","sc-result-record");resultRecord.name="match-result-record";card.Add(resultRecord);
-            card.Add(Text("PAR a 7 · diferencia de 2","sc-result-note"));
             var actions=new VisualElement{pickingMode=PickingMode.Ignore};actions.AddToClassList("sc-result-buttons");card.Add(actions);
             resultRematch=Add(actions,"match-result-rematch","Revancha",()=>{rally.Rematch();Refresh();});resultRematch.AddToClassList("sc-button--primary");
             Add(actions,"match-result-menu","Volver al inicio",()=>{MenuRequested?.Invoke();Refresh();});
@@ -428,6 +430,18 @@ namespace SquashClash.Runtime.Rally
             if(!Mathf.Approximately(safe.Left,nextLeft)){nextLeft=safe.Left;nextLayer.style.left=safe.Left;}
             if(!Mathf.Approximately(safe.Right,nextRight)){nextRight=safe.Right;nextLayer.style.right=safe.Right;}
         }
+        // The compact result card sits 8 u over the safe floor; with the DEV toggle showing it rises to 4 u over the toggle (spec 2026-12-02, 3.1).
+        private VisualElement devToggle;
+        private void PlaceResultFloor()
+        {
+            if(result==null||float.IsNaN(result.worldBound.yMax))return;
+            if(devToggle==null)devToggle=result.parent?.Q("dev-toggle");
+            // Fit() keeps the safe inset in this padding, so the 8 u go on top of it.
+            float pad=Mathf.Ceil(serveGuideSafeArea.Bottom-.05f)+8;
+            if(devToggle!=null&&devToggle.resolvedStyle.display!=DisplayStyle.None&&devToggle.resolvedStyle.visibility==Visibility.Visible&&!float.IsNaN(devToggle.worldBound.yMin))
+                pad=Mathf.Max(pad,result.worldBound.yMax-devToggle.worldBound.yMin+4);
+            if(!Mathf.Approximately(pad,result.style.paddingBottom.value.value)){result.style.paddingBottom=pad;}
+        }
         private void PlaceBanner()
         {
             if(banner==null||header==null||banner.parent==null||float.IsNaN(header.worldBound.yMax))return;
@@ -562,6 +576,7 @@ namespace SquashClash.Runtime.Rally
                 pause.text=paused?"Reanudar":"Pausa";demo.text=auto?"Demo: sí":"Demo: no";
             }
             if(next.style.display.value==DisplayStyle.Flex)PlaceNext();
+            if(resultShown>0)PlaceResultFloor();
             TrackMatch(active);
             // Score, server dot and result card: touched only when their value changes.
             int over=active&&rally.Phase==RallyPhase.MatchOver&&rally.Match!=null&&rally.Match.Winner.HasValue?(rally.Match.Winner.Value==PlayerId.Human?1:2):0;
