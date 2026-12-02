@@ -108,7 +108,15 @@ namespace SquashClash.Runtime.Tests
             AssertBodiesClear(where+" (b1) the match");
             yield return Content(Longest,OneRecord);AssertBodiesClear(where+" (b2) longest + one record line");
             yield return Content(Longest,FourRecords);AssertBodiesClear(where+" (b3) longest + four records");
+        }
+
+        // (b), DEV: opens without hiding dev-toggle, requires it to show, then the same body checks as (b1) and (b2).
+        [UnityTest] public IEnumerator BothBodies_AreClearOfTheCard_InDev([ValueSource(nameof(Phones))] PhoneScreen screen,[ValueSource(nameof(Styles))] RivalStyleId style)
+        {
+            yield return OpenResult(screen,style,false);
+            string where=phone+" "+style;
             app.DevTools=true;yield return Content("","");
+            Assert.That(Shown(Find("dev-toggle")),Is.True,where+": dev-toggle shows in DEV");
             AssertBodiesClear(where+" dev (b1)");
             yield return Content(Longest,OneRecord);AssertBodiesClear(where+" dev (b2)");
         }
