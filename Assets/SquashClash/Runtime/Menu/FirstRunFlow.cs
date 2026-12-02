@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
 {
-    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records}
+    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd}
     // First run: what a player with no context sees between launching the app and playing a match. A start menu
     // (title, Jugar, difficulty, how to play, build label) laid over the court with the game paused. It adds no
     // mechanic: Jugar is RallyDirector.StartMatch at the chosen AiLevel, exactly what the "Partido" button does.
@@ -524,6 +524,12 @@ namespace SquashClash.Runtime.Menu
             practice.style.display=dev?DisplayStyle.Flex:DisplayStyle.None;
             play.SetEnabled(can);
         }
+        public void OpenDrills() { }
+        public void CloseDrills() { }
+        public void SelectDrill(int index) { }
+        public void StartDrill() { }
+        public void LeaveDrill() { }
+        public void TickDrillEnd(double realSeconds) { }
         private void Update()=>Refresh();
         private void OnDestroy()
         {
