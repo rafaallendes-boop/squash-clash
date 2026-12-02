@@ -1,0 +1,925 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="entrena-pr2-red" testcasecount="52" result="Failed(Child)" total="52" passed="0" failed="52" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-02 13:10:39Z" end-time="2026-12-02 13:11:10Z" duration="21.5579425">
+  <test-suite type="TestSuite" id="ShotDrillMenu" name="ShotDrillMenu" fullname="ShotDrillMenu" runstate="Runnable" testcasecount="51" result="Failed" site="Child" total="51" passed="0" failed="51" inconclusive="0" skipped="0" asserts="0" start-time="2026-12-02 13:10:39Z" end-time="2026-12-02 13:11:00Z" duration="20.8478528">
+    <properties>
+      <property name="command" value="./scripts/test.sh playmode ShotDrillMenu" />
+    </properties>
+    <test-case id="ShotDrillMenu-2252" name="Chooser_DetailsAndErrorFit(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Chooser_DetailsAndErrorFit(SE-375x667)" methodname="Chooser_DetailsAndErrorFit" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1278249447" result="Failed" start-time="2026-12-02 13:10:39Z" end-time="2026-12-02 13:10:40Z" duration="1.529107" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;Chooser_DetailsAndErrorFit&gt;d__5.MoveNext () [0x000af] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:53
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2253" name="Chooser_DetailsAndErrorFit(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Chooser_DetailsAndErrorFit(Mini-375x812)" methodname="Chooser_DetailsAndErrorFit" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="594041334" result="Failed" start-time="2026-12-02 13:10:40Z" end-time="2026-12-02 13:10:41Z" duration="0.426896" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;Chooser_DetailsAndErrorFit&gt;d__5.MoveNext () [0x000af] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:53
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2254" name="Chooser_DetailsAndErrorFit(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Chooser_DetailsAndErrorFit(Pro-402x874)" methodname="Chooser_DetailsAndErrorFit" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="451494448" result="Failed" start-time="2026-12-02 13:10:41Z" end-time="2026-12-02 13:10:41Z" duration="0.467315" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;Chooser_DetailsAndErrorFit&gt;d__5.MoveNext () [0x000af] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:53
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2255" name="Chooser_DetailsAndErrorFit(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Chooser_DetailsAndErrorFit(ProMax-430x932)" methodname="Chooser_DetailsAndErrorFit" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1543736421" result="Failed" start-time="2026-12-02 13:10:41Z" end-time="2026-12-02 13:10:42Z" duration="0.515652" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;Chooser_DetailsAndErrorFit&gt;d__5.MoveNext () [0x000af] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:53
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2257" name="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(SE-375x667)" methodname="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="751259642" result="Failed" start-time="2026-12-02 13:10:42Z" end-time="2026-12-02 13:10:42Z" duration="0.506439" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut&gt;d__6.MoveNext () [0x000af] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:84
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2258" name="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(Mini-375x812)" methodname="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1378484744" result="Failed" start-time="2026-12-02 13:10:42Z" end-time="2026-12-02 13:10:43Z" duration="0.510104" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut&gt;d__6.MoveNext () [0x000af] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:84
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2259" name="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(Pro-402x874)" methodname="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="831405589" result="Failed" start-time="2026-12-02 13:10:43Z" end-time="2026-12-02 13:10:43Z" duration="0.485077" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut&gt;d__6.MoveNext () [0x000af] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:84
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2260" name="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(ProMax-430x932)" methodname="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="111013245" result="Failed" start-time="2026-12-02 13:10:43Z" end-time="2026-12-02 13:10:44Z" duration="0.467833" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut&gt;d__6.MoveNext () [0x000af] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:84
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2262" name="End_CardFits(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.End_CardFits(SE-375x667)" methodname="End_CardFits" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="101236246" result="Failed" start-time="2026-12-02 13:10:44Z" end-time="2026-12-02 13:10:44Z" duration="0.456681" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;End_CardFits&gt;d__7.MoveNext () [0x000ab] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:108
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2263" name="End_CardFits(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.End_CardFits(Mini-375x812)" methodname="End_CardFits" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="989327933" result="Failed" start-time="2026-12-02 13:10:44Z" end-time="2026-12-02 13:10:45Z" duration="0.465279" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;End_CardFits&gt;d__7.MoveNext () [0x000ab] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:108
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2264" name="End_CardFits(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.End_CardFits(Pro-402x874)" methodname="End_CardFits" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="221323693" result="Failed" start-time="2026-12-02 13:10:45Z" end-time="2026-12-02 13:10:45Z" duration="0.442889" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;End_CardFits&gt;d__7.MoveNext () [0x000ab] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:108
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2265" name="End_CardFits(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.End_CardFits(ProMax-430x932)" methodname="End_CardFits" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="857375649" result="Failed" start-time="2026-12-02 13:10:45Z" end-time="2026-12-02 13:10:45Z" duration="0.473393" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;End_CardFits&gt;d__7.MoveNext () [0x000ab] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:108
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2247" name="Menu_EntryFitsUnderJugar(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar(SE-375x667)" methodname="Menu_EntryFitsUnderJugar" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="433943522" result="Failed" start-time="2026-12-02 13:10:46Z" end-time="2026-12-02 13:10:46Z" duration="0.434868" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;Menu_EntryFitsUnderJugar&gt;d__4.MoveNext () [0x000b0] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:29
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2248" name="Menu_EntryFitsUnderJugar(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar(Mini-375x812)" methodname="Menu_EntryFitsUnderJugar" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="2144526463" result="Failed" start-time="2026-12-02 13:10:46Z" end-time="2026-12-02 13:10:46Z" duration="0.422359" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;Menu_EntryFitsUnderJugar&gt;d__4.MoveNext () [0x000b0] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:29
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2249" name="Menu_EntryFitsUnderJugar(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar(Pro-402x874)" methodname="Menu_EntryFitsUnderJugar" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1018951721" result="Failed" start-time="2026-12-02 13:10:46Z" end-time="2026-12-02 13:10:47Z" duration="0.419439" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;Menu_EntryFitsUnderJugar&gt;d__4.MoveNext () [0x000b0] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:29
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2250" name="Menu_EntryFitsUnderJugar(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar(ProMax-430x932)" methodname="Menu_EntryFitsUnderJugar" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1296904029" result="Failed" start-time="2026-12-02 13:10:47Z" end-time="2026-12-02 13:10:47Z" duration="0.408058" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests+&lt;Menu_EntryFitsUnderJugar&gt;d__4.MoveNext () [0x000b0] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuLayoutTests.cs:29
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2281" name="AfterSalir_JugarAndDevPracticeWork(False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.AfterSalir_JugarAndDevPracticeWork(False)" methodname="AfterSalir_JugarAndDevPracticeWork" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="924628201" result="Failed" start-time="2026-12-02 13:10:47Z" end-time="2026-12-02 13:10:48Z" duration="0.399404" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests+&lt;AfterSalir_JugarAndDevPracticeWork&gt;d__24.MoveNext () [0x00040] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:191
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2282" name="AfterSalir_JugarAndDevPracticeWork(True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.AfterSalir_JugarAndDevPracticeWork(True)" methodname="AfterSalir_JugarAndDevPracticeWork" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="526124776" result="Failed" start-time="2026-12-02 13:10:48Z" end-time="2026-12-02 13:10:48Z" duration="0.377202" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests+&lt;AfterSalir_JugarAndDevPracticeWork&gt;d__24.MoveNext () [0x00040] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:191
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2272" name="Chooser_ListsTheCatalog_AndVolverComesBack" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Chooser_ListsTheCatalog_AndVolverComesBack" methodname="Chooser_ListsTheCatalog_AndVolverComesBack" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="66294362" result="Failed" start-time="2026-12-02 13:10:48Z" end-time="2026-12-02 13:10:48Z" duration="0.369246" asserts="0">
+      <properties>
+        <property name="_JOINTYPE" value="UnityCombinatorial" />
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests+&lt;Chooser_ListsTheCatalog_AndVolverComesBack&gt;d__19.MoveNext () [0x0006c] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:87
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2276" name="Empezar_RejectedStaysOnTheChooser" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Empezar_RejectedStaysOnTheChooser" methodname="Empezar_RejectedStaysOnTheChooser" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="2056543903" result="Failed" start-time="2026-12-02 13:10:48Z" end-time="2026-12-02 13:10:49Z" duration="0.379530" asserts="0">
+      <properties>
+        <property name="_JOINTYPE" value="UnityCombinatorial" />
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests+&lt;Empezar_RejectedStaysOnTheChooser&gt;d__21.MoveNext () [0x0002d] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:139
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2273" name="Empezar_RunsTheChosenDrill(&quot;drive&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Empezar_RunsTheChosenDrill(&quot;drive&quot;)" methodname="Empezar_RunsTheChosenDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1031993781" result="Failed" start-time="2026-12-02 13:10:49Z" end-time="2026-12-02 13:10:49Z" duration="0.386026" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests+&lt;Empezar_RunsTheChosenDrill&gt;d__20.MoveNext () [0x00050] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:118
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2274" name="Empezar_RunsTheChosenDrill(&quot;volley&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Empezar_RunsTheChosenDrill(&quot;volley&quot;)" methodname="Empezar_RunsTheChosenDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="987046526" result="Failed" start-time="2026-12-02 13:10:49Z" end-time="2026-12-02 13:10:50Z" duration="0.372160" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests+&lt;Empezar_RunsTheChosenDrill&gt;d__20.MoveNext () [0x00050] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:118
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2286" name="End_Buttons(&quot;repeat&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons(&quot;repeat&quot;)" methodname="End_Buttons" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="173065186" result="Failed" start-time="2026-12-02 13:10:50Z" end-time="2026-12-02 13:10:50Z" duration="0.335303" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons (System.String action) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:270
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2287" name="End_Buttons(&quot;repeat-rejected&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons(&quot;repeat-rejected&quot;)" methodname="End_Buttons" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="671093452" result="Failed" start-time="2026-12-02 13:10:50Z" end-time="2026-12-02 13:10:50Z" duration="0.330530" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons (System.String action) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:270
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2288" name="End_Buttons(&quot;choose&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons(&quot;choose&quot;)" methodname="End_Buttons" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="595656929" result="Failed" start-time="2026-12-02 13:10:50Z" end-time="2026-12-02 13:10:51Z" duration="0.323924" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons (System.String action) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:270
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2289" name="End_Buttons(&quot;menu&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons(&quot;menu&quot;)" methodname="End_Buttons" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1958526150" result="Failed" start-time="2026-12-02 13:10:51Z" end-time="2026-12-02 13:10:51Z" duration="0.329927" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons (System.String action) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:270
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2284" name="End_WaitsForTheLastStroke" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_WaitsForTheLastStroke" methodname="End_WaitsForTheLastStroke" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1655371327" result="Failed" start-time="2026-12-02 13:10:51Z" end-time="2026-12-02 13:10:51Z" duration="0.323893" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_WaitsForTheLastStroke () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:217
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2285" name="End_WithoutASwing" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_WithoutASwing" methodname="End_WithoutASwing" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="555258748" result="Failed" start-time="2026-12-02 13:10:51Z" end-time="2026-12-02 13:10:52Z" duration="0.322797" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_WithoutASwing () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:258
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2271" name="Entry_FollowsCanStart" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Entry_FollowsCanStart" methodname="Entry_FollowsCanStart" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="670013543" result="Failed" start-time="2026-12-02 13:10:52Z" end-time="2026-12-02 13:10:52Z" duration="0.322205" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Entry_FollowsCanStart () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:69
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2268" name="Entry_OpensTheChooser_InDevAndProd(False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Entry_OpensTheChooser_InDevAndProd(False)" methodname="Entry_OpensTheChooser_InDevAndProd" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="908063231" result="Failed" start-time="2026-12-02 13:10:52Z" end-time="2026-12-02 13:10:52Z" duration="0.397208" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests+&lt;Entry_OpensTheChooser_InDevAndProd&gt;d__17.MoveNext () [0x00061] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:47
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2269" name="Entry_OpensTheChooser_InDevAndProd(True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Entry_OpensTheChooser_InDevAndProd(True)" methodname="Entry_OpensTheChooser_InDevAndProd" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1947355517" result="Failed" start-time="2026-12-02 13:10:52Z" end-time="2026-12-02 13:10:53Z" duration="0.406289" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests+&lt;Entry_OpensTheChooser_InDevAndProd&gt;d__17.MoveNext () [0x00061] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:47
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2294" name="ForeignLaunch_ShowsTheCut" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.ForeignLaunch_ShowsTheCut" methodname="ForeignLaunch_ShowsTheCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="248684745" result="Failed" start-time="2026-12-02 13:10:53Z" end-time="2026-12-02 13:10:53Z" duration="0.393510" asserts="0">
+      <properties>
+        <property name="_JOINTYPE" value="UnityCombinatorial" />
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests+&lt;ForeignLaunch_ShowsTheCut&gt;d__29.MoveNext () [0x00035] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:341
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2302" name="Interruption_OnDrillScreensAddsNoLayer(&quot;pause&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;pause&quot;,True)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="73021822" result="Failed" start-time="2026-12-02 13:10:53Z" end-time="2026-12-02 13:10:53Z" duration="0.338485" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer (System.String how, System.Boolean finished) [0x00003] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:409
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2303" name="Interruption_OnDrillScreensAddsNoLayer(&quot;pause&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;pause&quot;,False)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="819221541" result="Failed" start-time="2026-12-02 13:10:53Z" end-time="2026-12-02 13:10:54Z" duration="0.334826" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer (System.String how, System.Boolean finished) [0x0001c] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:414
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2304" name="Interruption_OnDrillScreensAddsNoLayer(&quot;focus&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;focus&quot;,True)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1088103849" result="Failed" start-time="2026-12-02 13:10:54Z" end-time="2026-12-02 13:10:54Z" duration="0.328727" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer (System.String how, System.Boolean finished) [0x00003] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:409
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2305" name="Interruption_OnDrillScreensAddsNoLayer(&quot;focus&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;focus&quot;,False)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1005996829" result="Failed" start-time="2026-12-02 13:10:54Z" end-time="2026-12-02 13:10:54Z" duration="0.332625" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer (System.String how, System.Boolean finished) [0x0001c] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:414
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2306" name="Interruption_OnDrillScreensAddsNoLayer(&quot;both&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;both&quot;,True)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="821443439" result="Failed" start-time="2026-12-02 13:10:54Z" end-time="2026-12-02 13:10:55Z" duration="0.328196" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer (System.String how, System.Boolean finished) [0x00003] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:409
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2307" name="Interruption_OnDrillScreensAddsNoLayer(&quot;both&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;both&quot;,False)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1951780594" result="Failed" start-time="2026-12-02 13:10:55Z" end-time="2026-12-02 13:10:55Z" duration="0.329477" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer (System.String how, System.Boolean finished) [0x0001c] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:414
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2295" name="Interruption_SuspendsTheDrill(&quot;pause&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;pause&quot;,True)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="2008833224" result="Failed" start-time="2026-12-02 13:10:55Z" end-time="2026-12-02 13:10:55Z" duration="0.327049" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill (System.String how, System.Boolean closing) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:363
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2296" name="Interruption_SuspendsTheDrill(&quot;pause&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;pause&quot;,False)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1331574050" result="Failed" start-time="2026-12-02 13:10:55Z" end-time="2026-12-02 13:10:56Z" duration="0.331493" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill (System.String how, System.Boolean closing) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:363
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2297" name="Interruption_SuspendsTheDrill(&quot;focus&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;focus&quot;,True)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1911766800" result="Failed" start-time="2026-12-02 13:10:56Z" end-time="2026-12-02 13:10:56Z" duration="0.334829" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill (System.String how, System.Boolean closing) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:363
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2298" name="Interruption_SuspendsTheDrill(&quot;focus&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;focus&quot;,False)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="848839419" result="Failed" start-time="2026-12-02 13:10:56Z" end-time="2026-12-02 13:10:56Z" duration="0.332315" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill (System.String how, System.Boolean closing) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:363
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2299" name="Interruption_SuspendsTheDrill(&quot;both&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;both&quot;,True)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1363593831" result="Failed" start-time="2026-12-02 13:10:56Z" end-time="2026-12-02 13:10:57Z" duration="0.331425" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill (System.String how, System.Boolean closing) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:363
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2300" name="Interruption_SuspendsTheDrill(&quot;both&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;both&quot;,False)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1476000208" result="Failed" start-time="2026-12-02 13:10:57Z" end-time="2026-12-02 13:10:57Z" duration="0.324499" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill (System.String how, System.Boolean closing) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:363
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2280" name="OpenMenu_NeverLeavesADrillAlive" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenMenu_NeverLeavesADrillAlive" methodname="OpenMenu_NeverLeavesADrillAlive" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="331537496" result="Failed" start-time="2026-12-02 13:10:57Z" end-time="2026-12-02 13:10:57Z" duration="0.334298" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenMenu_NeverLeavesADrillAlive () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:178
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2291" name="Rally_TakesOver(False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Rally_TakesOver(False)" methodname="Rally_TakesOver" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="18398258" result="Failed" start-time="2026-12-02 13:10:57Z" end-time="2026-12-02 13:10:58Z" duration="0.332899" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Rally_TakesOver (System.Boolean closing) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:313
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2292" name="Rally_TakesOver(True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Rally_TakesOver(True)" methodname="Rally_TakesOver" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1407469044" result="Failed" start-time="2026-12-02 13:10:58Z" end-time="2026-12-02 13:10:58Z" duration="0.327389" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Rally_TakesOver (System.Boolean closing) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:313
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2310" name="Refresh_AllocatesNothing_OnDrillScreens" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Refresh_AllocatesNothing_OnDrillScreens" methodname="Refresh_AllocatesNothing_OnDrillScreens" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1635996045" result="Failed" start-time="2026-12-02 13:10:58Z" end-time="2026-12-02 13:10:58Z" duration="0.331510" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Refresh_AllocatesNothing_OnDrillScreens () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:444
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2309" name="Salir_IsNotAStroke" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Salir_IsNotAStroke" methodname="Salir_IsNotAStroke" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1488705492" result="Failed" start-time="2026-12-02 13:10:58Z" end-time="2026-12-02 13:10:59Z" duration="0.381599" asserts="0">
+      <properties>
+        <property name="_JOINTYPE" value="UnityCombinatorial" />
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests+&lt;Salir_IsNotAStroke&gt;d__32.MoveNext () [0x0002a] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:428
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2277" name="Salir_StopsAndReturnsToTheMenu(&quot;drive&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Salir_StopsAndReturnsToTheMenu(&quot;drive&quot;)" methodname="Salir_StopsAndReturnsToTheMenu" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1273606738" result="Failed" start-time="2026-12-02 13:10:59Z" end-time="2026-12-02 13:10:59Z" duration="0.372677" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests+&lt;Salir_StopsAndReturnsToTheMenu&gt;d__22.MoveNext () [0x0001e] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:166
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+    <test-case id="ShotDrillMenu-2278" name="Salir_StopsAndReturnsToTheMenu(&quot;volley&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Salir_StopsAndReturnsToTheMenu(&quot;volley&quot;)" methodname="Salir_StopsAndReturnsToTheMenu" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1486449020" result="Failed" start-time="2026-12-02 13:10:59Z" end-time="2026-12-02 13:11:00Z" duration="0.362216" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  missing element menu-drill
+  Expected: not null
+  But was:  null
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenChooser () [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:463
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests.Start (System.String id) [0x00000] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:469
+at SquashClash.Runtime.Tests.ZShotDrillMenuTests+&lt;Salir_StopsAndReturnsToTheMenu&gt;d__22.MoveNext () [0x0001e] in Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:166
+at UnityEngine.TestTools.TestEnumerator+&lt;Execute&gt;d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+</stack-trace>
+      </failure>
+    </test-case>
+  </test-suite>
+  <test-suite type="TestSuite" id="Guard_ProdMenu" name="Guard_ProdMenu" fullname="Guard_ProdMenu" runstate="Runnable" testcasecount="1" result="Failed" site="Child" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" start-time="2026-12-02 13:11:09Z" end-time="2026-12-02 13:11:10Z" duration="0.7100897">
+    <properties>
+      <property name="command" value="./scripts/test.sh playmode Guard_ProdMenu" />
+    </properties>
+    <test-case id="Guard_ProdMenu-2321" name="Guard_ProdMenuKeepsPracticeHiddenAndHasOneDrillEntry" fullname="SquashClash.Runtime.Tests.ZShotDrillModeTests.Guard_ProdMenuKeepsPracticeHiddenAndHasOneDrillEntry" methodname="Guard_ProdMenuKeepsPracticeHiddenAndHasOneDrillEntry" classname="SquashClash.Runtime.Tests.ZShotDrillModeTests" runstate="Runnable" seed="91269884" result="Failed" start-time="2026-12-02 13:11:09Z" end-time="2026-12-02 13:11:10Z" duration="0.682925" asserts="0">
+      <properties>
+        <property name="retryIteration" value="0" />
+        <property name="repeatIteration" value="0" />
+      </properties>
+      <failure>
+        <message>  Expected: 1
+  But was:  0
+</message>
+        <stack-trace>at SquashClash.Runtime.Tests.ZShotDrillModeTests.Guard_ProdMenuKeepsPracticeHiddenAndHasOneDrillEntry () [0x00085] in Assets/SquashClash/Tests/PlayMode/ZShotDrillModeTests.cs:307
+</stack-trace>
+      </failure>
+    </test-case>
+  </test-suite>
+</test-run>
