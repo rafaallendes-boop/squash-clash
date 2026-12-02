@@ -36,3 +36,5 @@ Son **192 partidos previstos** en 48 bloques de estilo, semilla y cansancio. Cad
 La matriz y la reproducción quedaron diseñadas. El arnés se mantiene por implementar y la ejecución de las recepciones profundas sigue pendiente. El trabajo se limita al simulador aislado y al catálogo existente.
 
 **Decisión de SC-Lead, 2 dic 2026.** El caso único a favor de Fondista es una señal exploratoria. Se publican las dos lecturas de timing sin designar una como principal. La corrida autorizada cubre la matriz; la repetición de recepciones profundas queda pendiente.
+
+**Hallazgo de la matriz, 2 dic 2026.** Actual y Completo dieron firmas idénticas en los 48/48 bloques sobre `2728ddd`. Con este arnés, Completo no se distingue del jugador actual.
