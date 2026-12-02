@@ -100,6 +100,9 @@ namespace SquashClash.Core.Rally
         public ReceptionPlan LastPlan {get;private set;}
 #if UNITY_EDITOR
         public Action<RallyOutcome, MobilityReception> MobilityObserver {get;set;}
+        private MobilityReception observedReception;
+        private ShotLine lastAppliedLine;
+        private bool lastAppliedFallback;
 #endif
 #if UNITY_EDITOR || SQUASH_DEV
         public static RallySim ForMobilityTrial(RallyContext context, IRallyBrain human, IRallyBrain rival,
@@ -215,6 +218,22 @@ namespace SquashClash.Core.Rally
             var effects=FatigueEffects.For(f,context.Fatigue);body.MovementFactor=effects.MovementFactor;
             int delay=context.Steps(context.Params.ReactionS)+brain.PerceptionSteps+effects.ExtraSteps;
             var plan=ReceptionPlanner.Plan(context,trajectory,Rules,body,delay,++planVersion,brain.StanceNoise());
+#if UNITY_EDITOR
+            observedReception = null;
+            if (who == PlayerId.Human && MobilityObserver != null)
+            {
+                observedReception = new MobilityReception
+                {
+                    Flight = Rules.Shots, StartStep = state.Step, Position = state.Position, Velocity = state.Velocity,
+                    Body = body.CaptureMobilityState(), Energy = HumanEnergy.Energy,
+                    Serving = Rules.Serving, RivalReturn = Rules.Shots > 0 && Rules.Striker == PlayerId.Rival,
+                    IncomingLine = lastAppliedLine, Fallback = lastAppliedFallback, Reachable = plan.Reachable,
+                    ArrivalStep = plan.ArrivalStep, IdealStep = plan.Contact.Exists ? plan.Contact.TStarStep : -1,
+                    IdealPoint = plan.Contact.PStar, SlackS = plan.SlackS, PlanReason = plan.Reason
+                };
+                MobilityObserver(outcome, observedReception);
+            }
+#endif
             body.MoveTo(plan.Stance,delay,BodyPhase.Approaching,BodyPhase.Set);
             // M1: the volley, if any, lies on the path the body already runs towards the bounce plan.
             var path=context.VolleyOn?body.PositionsAfter(trajectory.States.Count):null;
@@ -244,6 +263,17 @@ namespace SquashClash.Core.Rally
             double earlyAllowance=context.ServeReceptionEarlyMs(who,Rules);
             var decision=chosen.Exists?RallyContact.Resolve(context,clock,trajectory,chosen.Plan,now,shot.DeltaMs,earlyAllowance):useVolley?RallyContact.ResolveAimedVolley(context,clock,trajectory,plan.Contact,plan.Volley,now,shot.DeltaMs,out useVolley,earlyAllowance)
                 :RallyContact.Resolve(context,clock,trajectory,plan.Contact,now,shot.DeltaMs,earlyAllowance);
+#if UNITY_EDITOR
+            if (observedReception != null)
+            {
+                observedReception.HasRelease = true;
+                observedReception.ReleaseEventAtReal = decision.ReleaseEventAtReal;
+                observedReception.Aim = shot.Aim;
+                observedReception.Power = shot.P;
+                observedReception.Decision = decision.Result;
+                observedReception.DecisionReason = decision.Reason;
+            }
+#endif
             if(chosen.Exists)useVolley=true;
             var contact=chosen.Exists?chosen.Plan:useVolley?plan.Volley.Plan:plan.Contact;
             if(contact.Exists&&contact.TStarStep>=0)
@@ -273,6 +303,13 @@ namespace SquashClash.Core.Rally
             var solution=causal.Solution;
             if(!solution.Solved)
             {
+#if UNITY_EDITOR
+                if (observedReception != null)
+                {
+                    observedReception.Decision = ShotResult.SystemFault;
+                    observedReception.DecisionReason = solution.Reason ?? "contact-not-legal";
+                }
+#endif
                 outcome.SystemFaults++;var l=pendingLog;
                 outcome.Receptions.Add(new ReceptionLog(who,ReceptionResult.SystemFault,false,l.Reachable,l.Defensive,l.DeltaMs,l.SlackS,pendingShot.Option,l.ContactStep,solution.Reason??"contact-not-legal",causal,l.FatigueReception,arm.Factor,l.Volley,l.VolleyOffered,l.VolleySprintFactor));
                 return;
@@ -286,6 +323,18 @@ namespace SquashClash.Core.Rally
             // v2.x: a sprint volley of a touching human also pays its lateness cost (zero for everybody else).
             if(who==PlayerId.Human){if(volleyCost>0)volleyCost+=pendingSprintCost;pendingSprintCost=0;Human.Sprint=1;}
             Rules.RacketContact(who);Energy(who).Strike(pendingShot.P);Energy(who).Volley(volleyCost);
+#if UNITY_EDITOR
+            if (MobilityObserver != null)
+            {
+                lastAppliedLine = pendingShot.Option.Line;
+                lastAppliedFallback = pendingShot.Side.Exists && causal.FellBack;
+                if (observedReception != null)
+                {
+                    observedReception.AppliedStep = state.Step;
+                    observedReception.AppliedPoint = state.Position;
+                }
+            }
+#endif
             Body(who).MoveTo(RecoveryOf(who),0,BodyPhase.Recovering,BodyPhase.Waiting);
             BeginReception(who.Other(),outcome);
         }

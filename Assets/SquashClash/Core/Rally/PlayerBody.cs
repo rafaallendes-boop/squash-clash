@@ -44,9 +44,21 @@ namespace SquashClash.Core.Rally
         // An independent copy with the same state (pending turn included): stepping it never moves this body.
         public PlayerBody Clone()=>new PlayerBody(this);
 #if UNITY_EDITOR
-        public MobilityBodyState CaptureMobilityState() => default;
+        public MobilityBodyState CaptureMobilityState() => new MobilityBodyState
+        {
+            Position = Position, Velocity = Velocity, Target = Target, Phase = Phase,
+            ArrivedPhase = arrivedPhase, PendingTarget = pendingTarget, PendingMoving = pendingMoving,
+            PendingArrived = pendingArrived, PendingDelay = pendingDelay, MovementFactor = movementFactor, Sprint = sprint
+        };
+
         public static PlayerBody RestoreMobilityState(MobilityBodyState state, MoveSettings movement) =>
-            new PlayerBody(PlayerId.Human, state.Position, movement);
+            new PlayerBody(PlayerId.Human, state.Position, movement)
+            {
+                Velocity = state.Velocity, Target = state.Target, Phase = state.Phase,
+                arrivedPhase = state.ArrivedPhase, pendingTarget = state.PendingTarget, pendingMoving = state.PendingMoving,
+                pendingArrived = state.PendingArrived, pendingDelay = state.PendingDelay,
+                MovementFactor = state.MovementFactor, Sprint = state.Sprint
+            };
 #endif
         public PlayerBody(PlayerId id,Vector2 start,MoveSettings settings)
         {Id=id;this.settings=settings;Position=Target=start;Phase=arrivedPhase=BodyPhase.Waiting;}
