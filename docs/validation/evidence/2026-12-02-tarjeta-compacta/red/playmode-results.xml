@@ -7,7 +7,7 @@
     <failure>
       <message><![CDATA[One or more child tests had errors]]></message>
     </failure>
-    <test-suite type="Assembly" id="2382" name="SquashClash.Runtime.Tests.dll" fullname="<repo>/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1045" result="Failed" site="Child" start-time="2026-12-02 12:49:07Z" end-time="2026-12-02 12:50:35Z" duration="88.390095" total="36" passed="12" failed="24" inconclusive="0" skipped="0" asserts="0">
+    <test-suite type="Assembly" id="2382" name="SquashClash.Runtime.Tests.dll" fullname="REPO/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1045" result="Failed" site="Child" start-time="2026-12-02 12:49:07Z" end-time="2026-12-02 12:50:35Z" duration="88.390095" total="36" passed="12" failed="24" inconclusive="0" skipped="0" asserts="0">
       <properties>
         <property name="_PID" value="49877" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
@@ -54,8 +54,8 @@
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
-at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
+at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -74,8 +74,8 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
-at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
+at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -94,8 +94,8 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
-at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
+at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -114,8 +114,8 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
-at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
+at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -134,8 +134,8 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
-at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
+at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -154,8 +154,8 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
-at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
+at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -174,8 +174,8 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
-at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
+at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -194,8 +194,8 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
-at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
+at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -214,8 +214,8 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
-at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
+at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -234,8 +234,8 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
-at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
+at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -254,8 +254,8 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
-at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
+at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -274,8 +274,8 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
-at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests.AssertBodiesClear (System.String context) [0x00087] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:84
+at SquashClash.Runtime.Tests.ZCompactResultCardTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00098] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:108
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -302,7 +302,7 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: 393.875519f +/- 1.0f
   But was:  340.217102f
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -321,7 +321,7 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: 393.875519f +/- 1.0f
   But was:  340.217102f
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -340,7 +340,7 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: 358.697998f +/- 1.0f
   But was:  339.983337f
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -359,7 +359,7 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: 358.697998f +/- 1.0f
   But was:  339.983337f
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -378,7 +378,7 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: 357.970703f +/- 1.0f
   But was:  340.057983f
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -397,7 +397,7 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: 357.970703f +/- 1.0f
   But was:  340.057983f
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -416,7 +416,7 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: 358.523438f +/- 1.0f
   But was:  340.156189f
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -435,7 +435,7 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: 358.523438f +/- 1.0f
   But was:  340.156189f
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<Card_SitsAtTheSafeBottom>d__19.MoveNext () [0x000ec] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:96
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -597,7 +597,7 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<WorstCase_LeavesTorsoHeadAndRacketClear>d__21.MoveNext () [0x000eb] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:126
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<WorstCase_LeavesTorsoHeadAndRacketClear>d__21.MoveNext () [0x000eb] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:126
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -616,7 +616,7 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<WorstCase_LeavesTorsoHeadAndRacketClear>d__21.MoveNext () [0x000eb] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:126
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<WorstCase_LeavesTorsoHeadAndRacketClear>d__21.MoveNext () [0x000eb] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:126
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -635,7 +635,7 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<WorstCase_LeavesTorsoHeadAndRacketClear>d__21.MoveNext () [0x000eb] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:126
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<WorstCase_LeavesTorsoHeadAndRacketClear>d__21.MoveNext () [0x000eb] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:126
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
@@ -654,14 +654,14 @@ at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .
   Expected: False
   But was:  True
 ]]></message>
-                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<WorstCase_LeavesTorsoHeadAndRacketClear>d__21.MoveNext () [0x000eb] in <repo>/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:126
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCompactResultCardTests+<WorstCase_LeavesTorsoHeadAndRacketClear>d__21.MoveNext () [0x000eb] in REPO/Assets/SquashClash/Tests/PlayMode/ZCompactResultCardTests.cs:126
 at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
 ]]></stack-trace>
                   </failure>
                   <output><![CDATA[[SquashClash] No last active preset; using defaults.
 [SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
 [SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
-Saving results to: <home>/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+Saving results to: HOME/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
 ]]></output>
                 </test-case>
               </test-suite>
