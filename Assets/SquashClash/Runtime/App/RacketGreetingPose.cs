@@ -55,7 +55,7 @@ namespace SquashClash.Runtime.App
         {
             if(figure==null||!figure.isActiveAndEnabled)return;
             if(lastFrame==Time.frameCount)return; // at most one application per frame: the turn is cumulative on top of CharacterView's pose
-            lastFrame=Time.frameCount;Apply(Mathf.Min(Time.unscaledDeltaTime,.05f));
+            lastFrame=Time.frameCount;Apply(Time.unscaledDeltaTime); // not capped: long frames must not stretch the 1.2 s (spec 4.3 a)
         }
 
         private bool Resolve()
