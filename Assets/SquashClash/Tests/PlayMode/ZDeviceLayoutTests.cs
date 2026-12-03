@@ -157,5 +157,43 @@ namespace SquashClash.Runtime.Tests
             for(int i=0;i<2000;i++)layout.Apply();
             Assert.That(System.GC.GetAllocatedBytesForCurrentThread()-before,Is.EqualTo(0),"bytes for 2000 checks");
         }
+        // Front 4, criterion 8: the «vs» plate (settled, after its 0.18 s entrance) fits the safe area on every phone and stays under the header.
+        [UnityTest] public IEnumerator VsPlate_FitsInsideTheSafeArea_AndDoesNotOverlapTheHeader([ValueSource(nameof(Phones))] PhoneScreen screen)
+        {
+            yield return Boot(screen,true);
+            double clock=1000;VsPlate.Now=()=>clock;
+            try
+            {
+                rally.SetNewServe(true);yield return StartMatch();
+                clock+=RallyText.VsInSeconds;yield return Settle();
+                Assert.That(rally.Phase,Is.EqualTo(RallyPhase.RivalReception),phone+": the plate sits over the first serve");
+                AssertFits("vs-plate-layer",phone+" vs plate");
+                var plate=Find("vs-plate-card").worldBound;var header=Find("boot-header").worldBound;
+                Assert.That(plate.yMin,Is.GreaterThanOrEqualTo(header.yMax),phone+": the plate does not overlap the header");
+                Assert.That(Find("vs-plate-layer").worldBound.yMin,Is.GreaterThanOrEqualTo(header.yMax-.5f),phone+": the layer starts under the header");
+            }
+            finally {VsPlate.Now=()=>Time.unscaledTimeAsDouble;}
+        }
+        // SET38c: the style name stays at 34 and fits inside its half (measured text width, no wrap, no cut) for every style on every phone.
+        [UnityTest] public IEnumerator VsPlate_StyleStaysAt34_AndFitsItsHalf([ValueSource(nameof(Phones))] PhoneScreen screen,[Values("Fondista","Definidor","Completo")] string styleName)
+        {
+            yield return Boot(screen,true);
+            double clock=1000;VsPlate.Now=()=>clock;
+            try
+            {
+                rally.SetNewServe(true);yield return StartMatch();
+                var style=(Label)Find("vs-plate-style");style.text=styleName;
+                clock+=RallyText.VsInSeconds;yield return Settle();yield return Settle();
+                Assert.That(style.resolvedStyle.fontSize,Is.EqualTo(34),phone+" "+styleName+": the style stays at 34");
+                var half=Find("vs-plate-right");
+                float textWidth=style.MeasureTextSize(styleName,0,VisualElement.MeasureMode.Undefined,0,VisualElement.MeasureMode.Undefined).x;
+                float room=half.resolvedStyle.width-half.resolvedStyle.paddingLeft-half.resolvedStyle.paddingRight;
+                Assert.That(textWidth,Is.LessThanOrEqualTo(room+.5f),phone+" "+styleName+": measured text width fits its half (no wrap, no cut)");
+                Assert.That(style.worldBound.xMin,Is.GreaterThanOrEqualTo(half.worldBound.xMin-.5f),phone+" "+styleName+" left edge");
+                Assert.That(style.worldBound.xMax,Is.LessThanOrEqualTo(half.worldBound.xMax+.5f),phone+" "+styleName+" right edge");
+                Assert.That(style.worldBound.width,Is.GreaterThanOrEqualTo(textWidth-.5f),phone+" "+styleName+": the label is not squeezed below its text");
+            }
+            finally {VsPlate.Now=()=>Time.unscaledTimeAsDouble;}
+        }
     }
 }

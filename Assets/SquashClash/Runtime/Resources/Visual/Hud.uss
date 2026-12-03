@@ -398,3 +398,17 @@
 /* Device robustness: sound and music switches side by side in the pause card (the menu has its own row above). */
 .sc-pause-pair { flex-direction: row; justify-content: space-between; width: 240px; margin-bottom: 10px; flex-shrink: 0; }
 .unity-button.sc-pause-half { width: 116px; height: 54px; font-size: 15px; margin-left: 0; margin-right: 0; }
+
+/* «vs» plate (Front 4, spec 2026-11-22-front-4-vs-plate §6): two halves of the HUD glass that meet on the court's red centre line.
+   The layer is the touch target (tap skips it) and starts under the header; the card is placed in code in the band under the court. */
+.sc-vs-layer { position: absolute; left: 0; right: 0; bottom: 0; -unity-font-definition: url("../../Visual/Fonts/Rubik-Regular SDF.asset"); -unity-font-style: normal; }
+.sc-vs-card { position: absolute; height: 64px; flex-direction: row; }
+.sc-vs-half { background-color: var(--glass); border-bottom-width: 4px; flex-direction: row; align-items: center; padding-left: 14px; padding-right: 14px; }
+.sc-vs-half--human { flex-grow: 1; flex-basis: 0; justify-content: space-between; border-bottom-color: var(--human); border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+.sc-vs-half--rival { flex-grow: 1; flex-basis: 0; flex-direction: column; justify-content: center; align-items: flex-start; border-bottom-color: var(--rival); border-top-right-radius: 10px; border-bottom-right-radius: 10px; padding-left: 10px; padding-right: 4px; }
+.sc-vs-line { position: absolute; left: 50%; margin-left: -1.5px; top: 0; bottom: 0; width: 3px; background-color: var(--line); }
+.sc-vs-you, .sc-vs-style, .sc-vs-versus { -unity-font-definition: url("../../Visual/Fonts/Rubik-BoldItalic SDF.asset"); -unity-font-style: normal; white-space: nowrap; margin: 0; padding: 0; }
+.sc-vs-you { font-size: 34px; color: rgb(128, 194, 255); }
+.sc-vs-style { font-size: 34px; color: rgb(255, 150, 130); }
+.sc-vs-versus { font-size: 20px; color: rgb(255, 255, 255); margin-right: 8px; }
+.sc-vs-rival-label { font-size: 13px; color: var(--glass-soft); -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; white-space: nowrap; margin: 0; padding: 0; }
