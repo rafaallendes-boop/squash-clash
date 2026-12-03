@@ -69,7 +69,8 @@ namespace SquashClash.Runtime.App
 
         private void Advance(float dt)
         {
-            bool over=Enabled&&Resolve()&&rally.Active&&rally.Phase==RallyPhase.MatchOver;
+            // The figures can outlive the app and the rally: Unity's «!=null» is false for a destroyed object, nothing of theirs is read then.
+            bool over=Enabled&&Resolve()&&app!=null&&rally!=null&&rally.Active&&rally.Phase==RallyPhase.MatchOver;
             var match=over?rally.Match:null;
             bool started=match!=null&&ReferenceEquals(match,greeted);
             // It begins once both bodies stand waiting and neither figure is still swinging.
