@@ -106,6 +106,53 @@ class MetricsSummaryTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Inicios de partido: 1;", result.stdout)
 
+    def test_build_breakdown_uses_only_events_from_that_build(self):
+        contact = {"LaunchId": 1, "AttemptId": "a", "ContactStep": 5,
+                   "Applied": True, "Reason": "applied"}
+        trace = {"player": "Human", "launchId": 1, "attemptId": "a", "contactStep": 5}
+        rows = [
+            event("match-start", {"matchId": "finished"}, build="build-a"),
+            event("match-end", {"matchId": "finished", "abandoned": False,
+                                "durationSeconds": 12.25}, 20, "build-a"),
+            event("match-start", {"matchId": "split"}, 21, "build-a"),
+            event("shot-opportunity-order", {"launchId": 1, "attemptId": "a",
+                                             "opportunity": "Volley"}, 22, "build-a"),
+            event("shot", dict(contact, Result="Perfect"), 23, "build-a"),
+            event("shot", dict(contact, LaunchId=2), 24, "build-a"),
+            event("shot", dict(contact, LaunchId=3, Applied=False, Result="Perfect"), 25, "build-a"),
+            event("rally-point", {"winner": "Human", "server": "Rival", "causal": [trace]}, 26, "build-a"),
+            event("fatigue", {"human": {"Minimum": 60, "End": 65}}, 27, "build-a"),
+            event("match-end", {"matchId": "split", "abandoned": True}, 50, "build-b"),
+            event("shot", dict(contact, Result="Valid"), 51, "build-b"),
+            event("rally-point", {"winner": "Rival", "server": "Rival", "causal": [trace]}, 52, "build-b"),
+            event("rally-point", {"winner": "None"}, 53),
+        ]
+        del rows[-1]["build"]
+        result = self.run_summary({"metrics-mixed.jsonl": rows})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("## Desglose por build", result.stdout)
+        sections = dict(section.split("\n", 1) for section in result.stdout.split("\n### ")[1:])
+        self.assertEqual(list(sections), ["build-a", "build-b", "no registrado"])
+
+        first, second, missing = (sections[build] for build in ("build-a", "build-b", "no registrado"))
+        self.assertIn("| Partidos | Inicios 2; cierres normales 1; abandonos 0; sin cierre 1 |", first)
+        self.assertIn("| Duración | Mediana 12.25 s (n=1); sin duración registrada 1/2 |", first)
+        self.assertIn("| Perfectos del humano | 100.00 % (1/1); sin calidad registrada 1/2 |", first)
+        self.assertIn("| Voleas humanas | 100.00 % (1/1); sin modalidad registrada 1/2 |", first)
+        self.assertIn("| Puntos | 1; Human=1 |", first)
+        self.assertIn("calidad Perfect=1; modalidad Volley=1", first)
+        self.assertIn("mínimo 60.00 (n=1); mediana inicial no registrado; mediana final 65.00 (n=1)", first)
+
+        self.assertIn("| Partidos | Inicios 0; cierres normales 0; abandonos 1; sin cierre 0 |", second)
+        self.assertIn("| Duración | no registrado; sin duración registrada 1/1 |", second)
+        self.assertIn("| Perfectos del humano | 0.00 % (0/1); sin calidad registrada 0/1 |", second)
+        self.assertIn("| Voleas humanas | no registrado; sin modalidad registrada 1/1 |", second)
+        self.assertIn("| Puntos | 1; Rival=1 |", second)
+        self.assertIn("calidad Valid=1; modalidad no registrado", second)
+        self.assertIn("| Energía | no registrado |", second)
+        self.assertIn("| Puntos | 1; None=1 |", missing)
+        self.assertIn("| Puntos con servidor no registrado | 1 |", missing)
+
     def test_corrupt_or_ambiguous_input_fails_without_partial_report(self):
         for files in ({"metrics-a.jsonl": '{"payload":'},
                       {"first/metrics/metrics-a.jsonl": [event("launch", {})],
