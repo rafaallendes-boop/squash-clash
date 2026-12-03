@@ -43,6 +43,7 @@ namespace SquashClash.Runtime.App
             figure.transform.SetParent(player.transform, false);
             figure.Initialize(isHuman, isHuman ? SquashClash.Runtime.Visual.CharacterView.HumanPalette : SquashClash.Runtime.Visual.CharacterView.RivalPalette);
             figure.gameObject.AddComponent<PointReactionPose>().Initialize(figure,isHuman);
+            figure.gameObject.AddComponent<RacketGreetingPose>().Initialize(figure,isHuman);
             return player;
         }
 
