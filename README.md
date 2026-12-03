@@ -30,6 +30,16 @@ scripts/autoqa.sh mvp
 
 `scripts/spike.sh baseline|speculative|offset05|solver12|no-ed` ejecuta la campaña de física del editor separada de la regresión. Salida 0 exige informe completo y limpieza de recursos; los veredictos físicos pueden ser Fail y se reportan como datos.
 
+### Resumen de métricas por build
+
+La prueba `test_build_breakdown_uses_only_events_from_that_build` combina dos builds y un evento sin build en el mismo JSONL.
+
+```sh
+python3 -B -m unittest discover -s scripts/tests -p test_metrics_summary.py
+```
+
+RED del 3 de diciembre de 2026, sobre el script de `ce0c6c3`. Se ejecutaron 7 pruebas, 6 pasaron y la nueva falló por aserción. El script salió con código 0 y su salida no contenía `## Desglose por build`, que la prueba buscaba con `assertIn`. La suite salió con código 1.
+
 ## Historial (First Ball y cierres posteriores)
 
 Los párrafos siguientes se conservan como registro de entregas. No describen el estado vigente: ese está arriba y en `AGENTS.md`.
