@@ -32,6 +32,8 @@ scripts/autoqa.sh mvp
 
 ### Resumen de métricas por build
 
+Ejecuta `python3 -B scripts/metrics-summary.py RUTA_AL_RESPALDO` para generar el resumen general y un cuadro por build. El cuadro incluye partidos, mediana de las duraciones registradas, Perfectos, voleas humanas, puntos, devoluciones y energía con los denominadores del resumen general.
+
 La prueba `test_build_breakdown_uses_only_events_from_that_build` combina dos builds y un evento sin build en el mismo JSONL.
 
 ```sh
@@ -39,6 +41,8 @@ python3 -B -m unittest discover -s scripts/tests -p test_metrics_summary.py
 ```
 
 RED del 3 de diciembre de 2026, sobre el script de `ce0c6c3`. Se ejecutaron 7 pruebas, 6 pasaron y la nueva falló por aserción. El script salió con código 0 y su salida no contenía `## Desglose por build`, que la prueba buscaba con `assertIn`. La suite salió con código 1.
+
+GREEN del 3 de diciembre de 2026 con el cuadro por build. Pasaron las 7 pruebas y la suite salió con código 0.
 
 ## Historial (First Ball y cierres posteriores)
 
