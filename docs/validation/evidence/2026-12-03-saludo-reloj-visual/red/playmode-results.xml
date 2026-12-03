@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 14:45:08Z" end-time="2026-12-03 14:45:12Z" duration="3.7712084">
+  <test-suite type="TestSuite" id="2451" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1208" result="Failed" site="Child" start-time="2026-12-03 14:45:08Z" end-time="2026-12-03 14:45:12Z" duration="3.771208" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2440" name="SquashClash.Runtime.Tests.dll" fullname="REPO/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1093" result="Failed" site="Child" start-time="2026-12-03 14:45:08Z" end-time="2026-12-03 14:45:12Z" duration="3.765389" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="14177" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2441" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1093" result="Failed" site="Child" start-time="2026-12-03 14:45:08Z" end-time="2026-12-03 14:45:12Z" duration="3.762852" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2442" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1093" result="Failed" site="Child" start-time="2026-12-03 14:45:08Z" end-time="2026-12-03 14:45:12Z" duration="3.760289" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2443" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1093" result="Failed" site="Child" start-time="2026-12-03 14:45:08Z" end-time="2026-12-03 14:45:12Z" duration="3.757794" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1993" name="ZGreetingVisualClockTests" fullname="SquashClash.Runtime.Tests.ZGreetingVisualClockTests" classname="SquashClash.Runtime.Tests.ZGreetingVisualClockTests" runstate="Runnable" testcasecount="1" result="Failed" site="Child" start-time="2026-12-03 14:45:08Z" end-time="2026-12-03 14:45:12Z" duration="3.752041" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1994" name="LongFrames_FinishTheGreetingInRealTime" fullname="SquashClash.Runtime.Tests.ZGreetingVisualClockTests.LongFrames_FinishTheGreetingInRealTime" methodname="LongFrames_FinishTheGreetingInRealTime" classname="SquashClash.Runtime.Tests.ZGreetingVisualClockTests" runstate="Runnable" seed="985187055" result="Failed" start-time="2026-12-03 14:45:08Z" end-time="2026-12-03 14:45:12Z" duration="3.746327" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  figure 0: racket down after 1.250582261011 s of real time in 11 frames
+  Expected: 0.0f
+  But was:  1.0f
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZGreetingVisualClockTests+<LongFrames_FinishTheGreetingInRealTime>d__2.MoveNext () [0x00618] in REPO/Assets/SquashClash/Tests/PlayMode/ZGreetingVisualClockTests.cs:71
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+620b384 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: HOME/Library/Application Support/COMPANY/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
