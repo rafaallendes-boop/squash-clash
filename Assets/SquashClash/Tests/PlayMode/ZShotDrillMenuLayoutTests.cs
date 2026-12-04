@@ -38,7 +38,9 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(entry.worldBound.yMax, Is.LessThanOrEqualTo(links.yMin), context);
                 Assert.That(entry.worldBound.height, Is.EqualTo(48).Within(.5f), context);
                 Assert.That(entry.resolvedStyle.fontSize, Is.EqualTo(15), context);
-                Assert.That(entry.resolvedStyle.marginBottom, Is.EqualTo(10), context);
+                // PO decision (4 Dec 2026): tolerance .Within(.5f). Unity snaps the margin to physical pixels
+                // and divides by the panel scale, so the resolved value is never exactly 10 (style asks for 10px).
+                Assert.That(entry.resolvedStyle.marginBottom, Is.EqualTo(10).Within(.5f), context);
             }
         }
 
