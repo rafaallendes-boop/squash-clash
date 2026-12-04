@@ -1,0 +1,602 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="51" result="Passed" total="51" passed="51" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-04 17:30:45Z" end-time="2026-12-04 17:31:10Z" duration="24.3520459">
+  <test-suite type="TestSuite" id="2415" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1175" result="Passed" start-time="2026-12-04 17:30:45Z" end-time="2026-12-04 17:31:10Z" duration="24.352046" total="51" passed="51" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="2404" name="SquashClash.Runtime.Tests.dll" fullname="Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1060" result="Passed" start-time="2026-12-04 17:30:45Z" end-time="2026-12-04 17:31:10Z" duration="24.344616" total="51" passed="51" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="64512" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="2405" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1060" result="Passed" start-time="2026-12-04 17:30:45Z" end-time="2026-12-04 17:31:10Z" duration="24.340430" total="51" passed="51" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2406" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1060" result="Passed" start-time="2026-12-04 17:30:45Z" end-time="2026-12-04 17:31:10Z" duration="24.336827" total="51" passed="51" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2407" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1060" result="Passed" start-time="2026-12-04 17:30:45Z" end-time="2026-12-04 17:31:10Z" duration="24.333182" total="51" passed="51" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2246" name="ZShotDrillMenuLayoutTests" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-04 17:30:45Z" end-time="2026-12-04 17:30:58Z" duration="12.378746" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="2256" name="Chooser_DetailsAndErrorFit" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Chooser_DetailsAndErrorFit" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-04 17:30:45Z" end-time="2026-12-04 17:30:50Z" duration="4.967794" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2252" name="Chooser_DetailsAndErrorFit(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Chooser_DetailsAndErrorFit(SE-375x667)" methodname="Chooser_DetailsAndErrorFit" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="219410110" result="Passed" start-time="2026-12-04 17:30:45Z" end-time="2026-12-04 17:30:48Z" duration="2.040846" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2253" name="Chooser_DetailsAndErrorFit(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Chooser_DetailsAndErrorFit(Mini-375x812)" methodname="Chooser_DetailsAndErrorFit" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1587273839" result="Passed" start-time="2026-12-04 17:30:48Z" end-time="2026-12-04 17:30:49Z" duration="0.990951" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2254" name="Chooser_DetailsAndErrorFit(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Chooser_DetailsAndErrorFit(Pro-402x874)" methodname="Chooser_DetailsAndErrorFit" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="403585029" result="Passed" start-time="2026-12-04 17:30:49Z" end-time="2026-12-04 17:30:49Z" duration="0.948632" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2255" name="Chooser_DetailsAndErrorFit(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Chooser_DetailsAndErrorFit(ProMax-430x932)" methodname="Chooser_DetailsAndErrorFit" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="463977386" result="Passed" start-time="2026-12-04 17:30:49Z" end-time="2026-12-04 17:30:50Z" duration="0.982916" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2261" name="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-04 17:30:50Z" end-time="2026-12-04 17:30:53Z" duration="2.977263" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2257" name="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(SE-375x667)" methodname="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1451800856" result="Passed" start-time="2026-12-04 17:30:50Z" end-time="2026-12-04 17:30:51Z" duration="0.750824" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2258" name="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(Mini-375x812)" methodname="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="2020258030" result="Passed" start-time="2026-12-04 17:30:51Z" end-time="2026-12-04 17:30:52Z" duration="0.741578" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2259" name="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(Pro-402x874)" methodname="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="891346357" result="Passed" start-time="2026-12-04 17:30:52Z" end-time="2026-12-04 17:30:53Z" duration="0.736599" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2260" name="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(ProMax-430x932)" methodname="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1738903557" result="Passed" start-time="2026-12-04 17:30:53Z" end-time="2026-12-04 17:30:53Z" duration="0.729131" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2266" name="End_CardFits" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.End_CardFits" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-04 17:30:53Z" end-time="2026-12-04 17:30:56Z" duration="2.652647" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2262" name="End_CardFits(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.End_CardFits(SE-375x667)" methodname="End_CardFits" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="459074075" result="Passed" start-time="2026-12-04 17:30:53Z" end-time="2026-12-04 17:30:54Z" duration="0.657117" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2263" name="End_CardFits(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.End_CardFits(Mini-375x812)" methodname="End_CardFits" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1223289186" result="Passed" start-time="2026-12-04 17:30:54Z" end-time="2026-12-04 17:30:55Z" duration="0.666756" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2264" name="End_CardFits(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.End_CardFits(Pro-402x874)" methodname="End_CardFits" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1606765369" result="Passed" start-time="2026-12-04 17:30:55Z" end-time="2026-12-04 17:30:55Z" duration="0.662621" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2265" name="End_CardFits(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.End_CardFits(ProMax-430x932)" methodname="End_CardFits" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1839366546" result="Passed" start-time="2026-12-04 17:30:55Z" end-time="2026-12-04 17:30:56Z" duration="0.649939" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2251" name="Menu_EntryFitsUnderJugar" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-04 17:30:56Z" end-time="2026-12-04 17:30:58Z" duration="1.779305" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2247" name="Menu_EntryFitsUnderJugar(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar(SE-375x667)" methodname="Menu_EntryFitsUnderJugar" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1827715172" result="Passed" start-time="2026-12-04 17:30:56Z" end-time="2026-12-04 17:30:57Z" duration="0.430889" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2248" name="Menu_EntryFitsUnderJugar(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar(Mini-375x812)" methodname="Menu_EntryFitsUnderJugar" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="2065380717" result="Passed" start-time="2026-12-04 17:30:57Z" end-time="2026-12-04 17:30:57Z" duration="0.456706" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2249" name="Menu_EntryFitsUnderJugar(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar(Pro-402x874)" methodname="Menu_EntryFitsUnderJugar" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="686647902" result="Passed" start-time="2026-12-04 17:30:57Z" end-time="2026-12-04 17:30:57Z" duration="0.433901" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2250" name="Menu_EntryFitsUnderJugar(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar(ProMax-430x932)" methodname="Menu_EntryFitsUnderJugar" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="39064731" result="Passed" start-time="2026-12-04 17:30:57Z" end-time="2026-12-04 17:30:58Z" duration="0.441531" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="2267" name="ZShotDrillMenuTests" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="35" result="Passed" start-time="2026-12-04 17:30:58Z" end-time="2026-12-04 17:31:10Z" duration="11.948432" total="35" passed="35" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="2283" name="AfterSalir_JugarAndDevPracticeWork" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.AfterSalir_JugarAndDevPracticeWork" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 17:30:58Z" end-time="2026-12-04 17:30:59Z" duration="0.815172" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2281" name="AfterSalir_JugarAndDevPracticeWork(False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.AfterSalir_JugarAndDevPracticeWork(False)" methodname="AfterSalir_JugarAndDevPracticeWork" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="624143648" result="Passed" start-time="2026-12-04 17:30:58Z" end-time="2026-12-04 17:30:58Z" duration="0.403104" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2282" name="AfterSalir_JugarAndDevPracticeWork(True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.AfterSalir_JugarAndDevPracticeWork(True)" methodname="AfterSalir_JugarAndDevPracticeWork" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="696074473" result="Passed" start-time="2026-12-04 17:30:58Z" end-time="2026-12-04 17:30:59Z" duration="0.395354" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2272" name="Chooser_ListsTheCatalog_AndVolverComesBack" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Chooser_ListsTheCatalog_AndVolverComesBack" methodname="Chooser_ListsTheCatalog_AndVolverComesBack" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="140384804" result="Passed" start-time="2026-12-04 17:30:59Z" end-time="2026-12-04 17:30:59Z" duration="0.397704" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2276" name="Empezar_RejectedStaysOnTheChooser" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Empezar_RejectedStaysOnTheChooser" methodname="Empezar_RejectedStaysOnTheChooser" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="2110114920" result="Passed" start-time="2026-12-04 17:30:59Z" end-time="2026-12-04 17:31:00Z" duration="0.433896" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2275" name="Empezar_RunsTheChosenDrill" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Empezar_RunsTheChosenDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 17:31:00Z" end-time="2026-12-04 17:31:00Z" duration="0.746376" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2273" name="Empezar_RunsTheChosenDrill(&quot;drive&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Empezar_RunsTheChosenDrill(&quot;drive&quot;)" methodname="Empezar_RunsTheChosenDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="745770909" result="Passed" start-time="2026-12-04 17:31:00Z" end-time="2026-12-04 17:31:00Z" duration="0.365862" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2274" name="Empezar_RunsTheChosenDrill(&quot;volley&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Empezar_RunsTheChosenDrill(&quot;volley&quot;)" methodname="Empezar_RunsTheChosenDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1440185777" result="Passed" start-time="2026-12-04 17:31:00Z" end-time="2026-12-04 17:31:00Z" duration="0.364646" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2290" name="End_Buttons" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-04 17:31:00Z" end-time="2026-12-04 17:31:02Z" duration="1.302171" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2286" name="End_Buttons(&quot;repeat&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons(&quot;repeat&quot;)" methodname="End_Buttons" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="467016433" result="Passed" start-time="2026-12-04 17:31:00Z" end-time="2026-12-04 17:31:01Z" duration="0.318105" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2287" name="End_Buttons(&quot;repeat-rejected&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons(&quot;repeat-rejected&quot;)" methodname="End_Buttons" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1617937512" result="Passed" start-time="2026-12-04 17:31:01Z" end-time="2026-12-04 17:31:01Z" duration="0.331542" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2288" name="End_Buttons(&quot;choose&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons(&quot;choose&quot;)" methodname="End_Buttons" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1040582755" result="Passed" start-time="2026-12-04 17:31:01Z" end-time="2026-12-04 17:31:01Z" duration="0.322162" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2289" name="End_Buttons(&quot;menu&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons(&quot;menu&quot;)" methodname="End_Buttons" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="374597087" result="Passed" start-time="2026-12-04 17:31:01Z" end-time="2026-12-04 17:31:02Z" duration="0.315311" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2284" name="End_WaitsForTheLastStroke" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_WaitsForTheLastStroke" methodname="End_WaitsForTheLastStroke" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="431039659" result="Passed" start-time="2026-12-04 17:31:02Z" end-time="2026-12-04 17:31:02Z" duration="0.331115" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2285" name="End_WithoutASwing" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_WithoutASwing" methodname="End_WithoutASwing" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1692799173" result="Passed" start-time="2026-12-04 17:31:02Z" end-time="2026-12-04 17:31:02Z" duration="0.308950" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2271" name="Entry_FollowsCanStart" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Entry_FollowsCanStart" methodname="Entry_FollowsCanStart" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1017535807" result="Passed" start-time="2026-12-04 17:31:02Z" end-time="2026-12-04 17:31:02Z" duration="0.298960" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2270" name="Entry_OpensTheChooser_InDevAndProd" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Entry_OpensTheChooser_InDevAndProd" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 17:31:02Z" end-time="2026-12-04 17:31:03Z" duration="0.815526" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2268" name="Entry_OpensTheChooser_InDevAndProd(False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Entry_OpensTheChooser_InDevAndProd(False)" methodname="Entry_OpensTheChooser_InDevAndProd" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1560785467" result="Passed" start-time="2026-12-04 17:31:03Z" end-time="2026-12-04 17:31:03Z" duration="0.401005" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2269" name="Entry_OpensTheChooser_InDevAndProd(True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Entry_OpensTheChooser_InDevAndProd(True)" methodname="Entry_OpensTheChooser_InDevAndProd" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="638379906" result="Passed" start-time="2026-12-04 17:31:03Z" end-time="2026-12-04 17:31:03Z" duration="0.398322" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2294" name="ForeignLaunch_ShowsTheCut" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.ForeignLaunch_ShowsTheCut" methodname="ForeignLaunch_ShowsTheCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="870836994" result="Passed" start-time="2026-12-04 17:31:03Z" end-time="2026-12-04 17:31:04Z" duration="0.402843" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2308" name="Interruption_OnDrillScreensAddsNoLayer" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-04 17:31:04Z" end-time="2026-12-04 17:31:06Z" duration="1.857005" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="Combinatorial" />
+                </properties>
+                <test-case id="2302" name="Interruption_OnDrillScreensAddsNoLayer(&quot;pause&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;pause&quot;,True)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1623665162" result="Passed" start-time="2026-12-04 17:31:04Z" end-time="2026-12-04 17:31:04Z" duration="0.315818" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2303" name="Interruption_OnDrillScreensAddsNoLayer(&quot;pause&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;pause&quot;,False)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="433936201" result="Passed" start-time="2026-12-04 17:31:04Z" end-time="2026-12-04 17:31:04Z" duration="0.299101" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2304" name="Interruption_OnDrillScreensAddsNoLayer(&quot;focus&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;focus&quot;,True)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1186241150" result="Passed" start-time="2026-12-04 17:31:04Z" end-time="2026-12-04 17:31:05Z" duration="0.323768" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2305" name="Interruption_OnDrillScreensAddsNoLayer(&quot;focus&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;focus&quot;,False)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1193187909" result="Passed" start-time="2026-12-04 17:31:05Z" end-time="2026-12-04 17:31:05Z" duration="0.298453" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2306" name="Interruption_OnDrillScreensAddsNoLayer(&quot;both&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;both&quot;,True)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1448682565" result="Passed" start-time="2026-12-04 17:31:05Z" end-time="2026-12-04 17:31:05Z" duration="0.306124" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2307" name="Interruption_OnDrillScreensAddsNoLayer(&quot;both&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;both&quot;,False)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="2099009489" result="Passed" start-time="2026-12-04 17:31:05Z" end-time="2026-12-04 17:31:06Z" duration="0.297354" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2301" name="Interruption_SuspendsTheDrill" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-04 17:31:06Z" end-time="2026-12-04 17:31:07Z" duration="1.842394" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="Combinatorial" />
+                </properties>
+                <test-case id="2295" name="Interruption_SuspendsTheDrill(&quot;pause&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;pause&quot;,True)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1038350580" result="Passed" start-time="2026-12-04 17:31:06Z" end-time="2026-12-04 17:31:06Z" duration="0.310166" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2296" name="Interruption_SuspendsTheDrill(&quot;pause&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;pause&quot;,False)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="355913392" result="Passed" start-time="2026-12-04 17:31:06Z" end-time="2026-12-04 17:31:06Z" duration="0.297893" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2297" name="Interruption_SuspendsTheDrill(&quot;focus&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;focus&quot;,True)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1512015600" result="Passed" start-time="2026-12-04 17:31:06Z" end-time="2026-12-04 17:31:07Z" duration="0.315673" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2298" name="Interruption_SuspendsTheDrill(&quot;focus&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;focus&quot;,False)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1462994265" result="Passed" start-time="2026-12-04 17:31:07Z" end-time="2026-12-04 17:31:07Z" duration="0.299549" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2299" name="Interruption_SuspendsTheDrill(&quot;both&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;both&quot;,True)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="355735869" result="Passed" start-time="2026-12-04 17:31:07Z" end-time="2026-12-04 17:31:07Z" duration="0.307542" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2300" name="Interruption_SuspendsTheDrill(&quot;both&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;both&quot;,False)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="969251274" result="Passed" start-time="2026-12-04 17:31:07Z" end-time="2026-12-04 17:31:07Z" duration="0.295202" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2280" name="OpenMenu_NeverLeavesADrillAlive" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenMenu_NeverLeavesADrillAlive" methodname="OpenMenu_NeverLeavesADrillAlive" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="41069814" result="Passed" start-time="2026-12-04 17:31:07Z" end-time="2026-12-04 17:31:08Z" duration="0.306955" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2293" name="Rally_TakesOver" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Rally_TakesOver" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 17:31:08Z" end-time="2026-12-04 17:31:08Z" duration="0.641364" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2291" name="Rally_TakesOver(False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Rally_TakesOver(False)" methodname="Rally_TakesOver" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1108363111" result="Passed" start-time="2026-12-04 17:31:08Z" end-time="2026-12-04 17:31:08Z" duration="0.295966" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2292" name="Rally_TakesOver(True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Rally_TakesOver(True)" methodname="Rally_TakesOver" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="2116749694" result="Passed" start-time="2026-12-04 17:31:08Z" end-time="2026-12-04 17:31:08Z" duration="0.329201" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2310" name="Refresh_AllocatesNothing_OnDrillScreens" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Refresh_AllocatesNothing_OnDrillScreens" methodname="Refresh_AllocatesNothing_OnDrillScreens" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1845495198" result="Passed" start-time="2026-12-04 17:31:08Z" end-time="2026-12-04 17:31:09Z" duration="0.317470" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2309" name="Salir_IsNotAStroke" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Salir_IsNotAStroke" methodname="Salir_IsNotAStroke" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="431378999" result="Passed" start-time="2026-12-04 17:31:09Z" end-time="2026-12-04 17:31:09Z" duration="0.365298" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2279" name="Salir_StopsAndReturnsToTheMenu" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Salir_StopsAndReturnsToTheMenu" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 17:31:09Z" end-time="2026-12-04 17:31:10Z" duration="0.748073" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2277" name="Salir_StopsAndReturnsToTheMenu(&quot;drive&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Salir_StopsAndReturnsToTheMenu(&quot;drive&quot;)" methodname="Salir_StopsAndReturnsToTheMenu" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1583856636" result="Passed" start-time="2026-12-04 17:31:09Z" end-time="2026-12-04 17:31:09Z" duration="0.366319" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2278" name="Salir_StopsAndReturnsToTheMenu(&quot;volley&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Salir_StopsAndReturnsToTheMenu(&quot;volley&quot;)" methodname="Salir_StopsAndReturnsToTheMenu" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="867036101" result="Passed" start-time="2026-12-04 17:31:09Z" end-time="2026-12-04 17:31:10Z" duration="0.365516" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: <local>ibrary/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
