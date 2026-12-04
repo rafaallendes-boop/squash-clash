@@ -344,9 +344,10 @@ namespace SquashClash.Runtime.Tests
             return Enumerable.Range(first, lines.Length - first).Select(i =>
             {
                 var line = lines[i].Replace(events[i].ts, "<timestamp>").Replace(id, "<matchId>");
-                // Mask only the values of the wall-clock fields inside the escaped payload; their names and order stay compared.
+                // Mask only the values of the wall-clock fields inside the escaped payload, and of DeltaMs and OrderAgeMs,
+                // whose last digits follow the rounding of wall-clock subtractions. Their names and order stay compared.
                 line = Regex.Replace(line,
-                    @"(\\""(?:launchReal|frontReal|bounceReal|kInReal|kOutReal|targetReal|observedRealTime|[A-Za-z]*AtReal|[A-Za-z]*CostMs)\\"":)[-+0-9.eE]+",
+                    @"(\\""(?:launchReal|frontReal|bounceReal|kInReal|kOutReal|targetReal|observedRealTime|[A-Za-z]*AtReal|[A-Za-z]*CostMs|DeltaMs|OrderAgeMs)\\"":)[-+0-9.eE]+",
                     "$1<wallClock>");
                 return i == last ? Regex.Replace(line, @"(durationSeconds\\"":)[-+0-9.eE]+", "$1<duration>") : line;
             }).ToArray();
