@@ -305,7 +305,7 @@ namespace SquashClash.Runtime.Tests
         }
 
         // (e) Compare the full written transcript, retaining the order, fields, and deterministic values.
-        // Each fresh run has its own wall-clock timestamps, real duration and match ID.
+        // Each fresh run has its own wall-clock timestamps, wall-clock offsets and costs, real duration and match ID.
         [UnityTest]
         public IEnumerator ExtendedCardKeepsTheMatchMetricTranscript()
         {
@@ -344,6 +344,10 @@ namespace SquashClash.Runtime.Tests
             return Enumerable.Range(first, lines.Length - first).Select(i =>
             {
                 var line = lines[i].Replace(events[i].ts, "<timestamp>").Replace(id, "<matchId>");
+                // Mask only the values of the wall-clock fields inside the escaped payload; their names and order stay compared.
+                line = Regex.Replace(line,
+                    @"(\\""(?:launchReal|frontReal|bounceReal|kInReal|kOutReal|targetReal|observedRealTime|[A-Za-z]*AtReal|[A-Za-z]*CostMs)\\"":)[-+0-9.eE]+",
+                    "$1<wallClock>");
                 return i == last ? Regex.Replace(line, @"(durationSeconds\\"":)[-+0-9.eE]+", "$1<duration>") : line;
             }).ToArray();
         }
