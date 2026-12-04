@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="51" result="Passed" total="51" passed="51" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-04 18:10:59Z" end-time="2026-12-04 18:11:24Z" duration="25.5897435">
+  <test-suite type="TestSuite" id="2519" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1261" result="Passed" start-time="2026-12-04 18:10:59Z" end-time="2026-12-04 18:11:24Z" duration="25.589744" total="51" passed="51" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="2508" name="SquashClash.Runtime.Tests.dll" fullname="REPO/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1146" result="Passed" start-time="2026-12-04 18:10:59Z" end-time="2026-12-04 18:11:24Z" duration="25.583136" total="51" passed="51" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="97212" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="2509" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1146" result="Passed" start-time="2026-12-04 18:10:59Z" end-time="2026-12-04 18:11:24Z" duration="25.579895" total="51" passed="51" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2510" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1146" result="Passed" start-time="2026-12-04 18:10:59Z" end-time="2026-12-04 18:11:24Z" duration="25.576577" total="51" passed="51" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2511" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1146" result="Passed" start-time="2026-12-04 18:10:59Z" end-time="2026-12-04 18:11:24Z" duration="25.573209" total="51" passed="51" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2350" name="ZShotDrillMenuLayoutTests" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-04 18:10:59Z" end-time="2026-12-04 18:11:12Z" duration="13.037305" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="2360" name="Chooser_DetailsAndErrorFit" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Chooser_DetailsAndErrorFit" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-04 18:10:59Z" end-time="2026-12-04 18:11:04Z" duration="5.099952" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2356" name="Chooser_DetailsAndErrorFit(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Chooser_DetailsAndErrorFit(SE-375x667)" methodname="Chooser_DetailsAndErrorFit" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="320670588" result="Passed" start-time="2026-12-04 18:10:59Z" end-time="2026-12-04 18:11:01Z" duration="2.040049" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2357" name="Chooser_DetailsAndErrorFit(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Chooser_DetailsAndErrorFit(Mini-375x812)" methodname="Chooser_DetailsAndErrorFit" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="407914999" result="Passed" start-time="2026-12-04 18:11:01Z" end-time="2026-12-04 18:11:02Z" duration="0.915415" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2358" name="Chooser_DetailsAndErrorFit(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Chooser_DetailsAndErrorFit(Pro-402x874)" methodname="Chooser_DetailsAndErrorFit" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="84087567" result="Passed" start-time="2026-12-04 18:11:02Z" end-time="2026-12-04 18:11:03Z" duration="1.001121" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2359" name="Chooser_DetailsAndErrorFit(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Chooser_DetailsAndErrorFit(ProMax-430x932)" methodname="Chooser_DetailsAndErrorFit" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1217504094" result="Passed" start-time="2026-12-04 18:11:03Z" end-time="2026-12-04 18:11:04Z" duration="1.133186" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2365" name="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-04 18:11:04Z" end-time="2026-12-04 18:11:07Z" duration="3.046200" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2361" name="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(SE-375x667)" methodname="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="496018562" result="Passed" start-time="2026-12-04 18:11:04Z" end-time="2026-12-04 18:11:05Z" duration="0.779576" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2362" name="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(Mini-375x812)" methodname="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="805385534" result="Passed" start-time="2026-12-04 18:11:05Z" end-time="2026-12-04 18:11:05Z" duration="0.733124" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2363" name="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(Pro-402x874)" methodname="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="470753068" result="Passed" start-time="2026-12-04 18:11:05Z" end-time="2026-12-04 18:11:06Z" duration="0.736305" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2364" name="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(ProMax-430x932)" methodname="DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1748369385" result="Passed" start-time="2026-12-04 18:11:06Z" end-time="2026-12-04 18:11:07Z" duration="0.779864" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2370" name="End_CardFits" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.End_CardFits" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-04 18:11:07Z" end-time="2026-12-04 18:11:10Z" duration="2.909041" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2366" name="End_CardFits(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.End_CardFits(SE-375x667)" methodname="End_CardFits" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="481900112" result="Passed" start-time="2026-12-04 18:11:07Z" end-time="2026-12-04 18:11:08Z" duration="0.693381" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2367" name="End_CardFits(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.End_CardFits(Mini-375x812)" methodname="End_CardFits" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="16624519" result="Passed" start-time="2026-12-04 18:11:08Z" end-time="2026-12-04 18:11:08Z" duration="0.678471" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2368" name="End_CardFits(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.End_CardFits(Pro-402x874)" methodname="End_CardFits" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="696675321" result="Passed" start-time="2026-12-04 18:11:08Z" end-time="2026-12-04 18:11:09Z" duration="0.766642" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2369" name="End_CardFits(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.End_CardFits(ProMax-430x932)" methodname="End_CardFits" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="620620644" result="Passed" start-time="2026-12-04 18:11:09Z" end-time="2026-12-04 18:11:10Z" duration="0.754254" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2355" name="Menu_EntryFitsUnderJugar" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-04 18:11:10Z" end-time="2026-12-04 18:11:12Z" duration="1.976967" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2351" name="Menu_EntryFitsUnderJugar(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar(SE-375x667)" methodname="Menu_EntryFitsUnderJugar" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1741415342" result="Passed" start-time="2026-12-04 18:11:10Z" end-time="2026-12-04 18:11:10Z" duration="0.493342" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2352" name="Menu_EntryFitsUnderJugar(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar(Mini-375x812)" methodname="Menu_EntryFitsUnderJugar" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1776604236" result="Passed" start-time="2026-12-04 18:11:10Z" end-time="2026-12-04 18:11:11Z" duration="0.457158" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2353" name="Menu_EntryFitsUnderJugar(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar(Pro-402x874)" methodname="Menu_EntryFitsUnderJugar" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="332023584" result="Passed" start-time="2026-12-04 18:11:11Z" end-time="2026-12-04 18:11:11Z" duration="0.449784" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2354" name="Menu_EntryFitsUnderJugar(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar(ProMax-430x932)" methodname="Menu_EntryFitsUnderJugar" classname="SquashClash.Runtime.Tests.ZShotDrillMenuLayoutTests" runstate="Runnable" seed="1632913855" result="Passed" start-time="2026-12-04 18:11:11Z" end-time="2026-12-04 18:11:12Z" duration="0.561020" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="2371" name="ZShotDrillMenuTests" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="35" result="Passed" start-time="2026-12-04 18:11:12Z" end-time="2026-12-04 18:11:24Z" duration="12.524347" total="35" passed="35" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="2387" name="AfterSalir_JugarAndDevPracticeWork" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.AfterSalir_JugarAndDevPracticeWork" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 18:11:12Z" end-time="2026-12-04 18:11:13Z" duration="0.909049" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2385" name="AfterSalir_JugarAndDevPracticeWork(False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.AfterSalir_JugarAndDevPracticeWork(False)" methodname="AfterSalir_JugarAndDevPracticeWork" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1321195950" result="Passed" start-time="2026-12-04 18:11:12Z" end-time="2026-12-04 18:11:12Z" duration="0.444552" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2386" name="AfterSalir_JugarAndDevPracticeWork(True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.AfterSalir_JugarAndDevPracticeWork(True)" methodname="AfterSalir_JugarAndDevPracticeWork" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="27766059" result="Passed" start-time="2026-12-04 18:11:12Z" end-time="2026-12-04 18:11:13Z" duration="0.448120" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="2376" name="Chooser_ListsTheCatalog_AndVolverComesBack" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Chooser_ListsTheCatalog_AndVolverComesBack" methodname="Chooser_ListsTheCatalog_AndVolverComesBack" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="416430354" result="Passed" start-time="2026-12-04 18:11:13Z" end-time="2026-12-04 18:11:13Z" duration="0.416285" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2380" name="Empezar_RejectedStaysOnTheChooser" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Empezar_RejectedStaysOnTheChooser" methodname="Empezar_RejectedStaysOnTheChooser" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="38991450" result="Passed" start-time="2026-12-04 18:11:13Z" end-time="2026-12-04 18:11:14Z" duration="0.458129" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2379" name="Empezar_RunsTheChosenDrill" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Empezar_RunsTheChosenDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 18:11:14Z" end-time="2026-12-04 18:11:14Z" duration="0.797514" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2377" name="Empezar_RunsTheChosenDrill(&quot;drive&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Empezar_RunsTheChosenDrill(&quot;drive&quot;)" methodname="Empezar_RunsTheChosenDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="2109747228" result="Passed" start-time="2026-12-04 18:11:14Z" end-time="2026-12-04 18:11:14Z" duration="0.401124" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2378" name="Empezar_RunsTheChosenDrill(&quot;volley&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Empezar_RunsTheChosenDrill(&quot;volley&quot;)" methodname="Empezar_RunsTheChosenDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="283325216" result="Passed" start-time="2026-12-04 18:11:14Z" end-time="2026-12-04 18:11:14Z" duration="0.380477" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2394" name="End_Buttons" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-04 18:11:14Z" end-time="2026-12-04 18:11:16Z" duration="1.323238" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2390" name="End_Buttons(&quot;repeat&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons(&quot;repeat&quot;)" methodname="End_Buttons" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="272085817" result="Passed" start-time="2026-12-04 18:11:15Z" end-time="2026-12-04 18:11:15Z" duration="0.346104" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2391" name="End_Buttons(&quot;repeat-rejected&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons(&quot;repeat-rejected&quot;)" methodname="End_Buttons" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="919698694" result="Passed" start-time="2026-12-04 18:11:15Z" end-time="2026-12-04 18:11:15Z" duration="0.330934" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2392" name="End_Buttons(&quot;choose&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons(&quot;choose&quot;)" methodname="End_Buttons" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1222629315" result="Passed" start-time="2026-12-04 18:11:15Z" end-time="2026-12-04 18:11:16Z" duration="0.317089" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2393" name="End_Buttons(&quot;menu&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_Buttons(&quot;menu&quot;)" methodname="End_Buttons" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1556533841" result="Passed" start-time="2026-12-04 18:11:16Z" end-time="2026-12-04 18:11:16Z" duration="0.313225" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="2388" name="End_WaitsForTheLastStroke" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_WaitsForTheLastStroke" methodname="End_WaitsForTheLastStroke" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="433963528" result="Passed" start-time="2026-12-04 18:11:16Z" end-time="2026-12-04 18:11:16Z" duration="0.326816" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2389" name="End_WithoutASwing" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.End_WithoutASwing" methodname="End_WithoutASwing" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="43217664" result="Passed" start-time="2026-12-04 18:11:16Z" end-time="2026-12-04 18:11:16Z" duration="0.309627" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2375" name="Entry_FollowsCanStart" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Entry_FollowsCanStart" methodname="Entry_FollowsCanStart" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="898965368" result="Passed" start-time="2026-12-04 18:11:16Z" end-time="2026-12-04 18:11:17Z" duration="0.295004" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2374" name="Entry_OpensTheChooser_InDevAndProd" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Entry_OpensTheChooser_InDevAndProd" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 18:11:17Z" end-time="2026-12-04 18:11:18Z" duration="0.833719" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2372" name="Entry_OpensTheChooser_InDevAndProd(False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Entry_OpensTheChooser_InDevAndProd(False)" methodname="Entry_OpensTheChooser_InDevAndProd" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1032324316" result="Passed" start-time="2026-12-04 18:11:17Z" end-time="2026-12-04 18:11:17Z" duration="0.399287" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2373" name="Entry_OpensTheChooser_InDevAndProd(True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Entry_OpensTheChooser_InDevAndProd(True)" methodname="Entry_OpensTheChooser_InDevAndProd" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="756178707" result="Passed" start-time="2026-12-04 18:11:17Z" end-time="2026-12-04 18:11:18Z" duration="0.418117" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="2398" name="ForeignLaunch_ShowsTheCut" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.ForeignLaunch_ShowsTheCut" methodname="ForeignLaunch_ShowsTheCut" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="550844515" result="Passed" start-time="2026-12-04 18:11:18Z" end-time="2026-12-04 18:11:18Z" duration="0.429261" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2412" name="Interruption_OnDrillScreensAddsNoLayer" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-04 18:11:18Z" end-time="2026-12-04 18:11:20Z" duration="1.928832" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="Combinatorial" />
+                </properties>
+                <test-case id="2406" name="Interruption_OnDrillScreensAddsNoLayer(&quot;pause&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;pause&quot;,True)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1211119966" result="Passed" start-time="2026-12-04 18:11:18Z" end-time="2026-12-04 18:11:18Z" duration="0.351386" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2407" name="Interruption_OnDrillScreensAddsNoLayer(&quot;pause&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;pause&quot;,False)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="2034806766" result="Passed" start-time="2026-12-04 18:11:18Z" end-time="2026-12-04 18:11:19Z" duration="0.315918" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2408" name="Interruption_OnDrillScreensAddsNoLayer(&quot;focus&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;focus&quot;,True)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1108574962" result="Passed" start-time="2026-12-04 18:11:19Z" end-time="2026-12-04 18:11:19Z" duration="0.323758" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2409" name="Interruption_OnDrillScreensAddsNoLayer(&quot;focus&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;focus&quot;,False)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="226443343" result="Passed" start-time="2026-12-04 18:11:19Z" end-time="2026-12-04 18:11:19Z" duration="0.300725" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2410" name="Interruption_OnDrillScreensAddsNoLayer(&quot;both&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;both&quot;,True)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="595972639" result="Passed" start-time="2026-12-04 18:11:19Z" end-time="2026-12-04 18:11:20Z" duration="0.317726" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2411" name="Interruption_OnDrillScreensAddsNoLayer(&quot;both&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_OnDrillScreensAddsNoLayer(&quot;both&quot;,False)" methodname="Interruption_OnDrillScreensAddsNoLayer" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="990835633" result="Passed" start-time="2026-12-04 18:11:20Z" end-time="2026-12-04 18:11:20Z" duration="0.303404" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2405" name="Interruption_SuspendsTheDrill" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-04 18:11:20Z" end-time="2026-12-04 18:11:22Z" duration="1.934842" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="Combinatorial" />
+                </properties>
+                <test-case id="2399" name="Interruption_SuspendsTheDrill(&quot;pause&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;pause&quot;,True)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1152267708" result="Passed" start-time="2026-12-04 18:11:20Z" end-time="2026-12-04 18:11:20Z" duration="0.317670" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2400" name="Interruption_SuspendsTheDrill(&quot;pause&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;pause&quot;,False)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="219754529" result="Passed" start-time="2026-12-04 18:11:20Z" end-time="2026-12-04 18:11:21Z" duration="0.311099" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2401" name="Interruption_SuspendsTheDrill(&quot;focus&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;focus&quot;,True)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1310920960" result="Passed" start-time="2026-12-04 18:11:21Z" end-time="2026-12-04 18:11:21Z" duration="0.338654" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2402" name="Interruption_SuspendsTheDrill(&quot;focus&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;focus&quot;,False)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1946972485" result="Passed" start-time="2026-12-04 18:11:21Z" end-time="2026-12-04 18:11:21Z" duration="0.310375" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2403" name="Interruption_SuspendsTheDrill(&quot;both&quot;,True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;both&quot;,True)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1997848394" result="Passed" start-time="2026-12-04 18:11:21Z" end-time="2026-12-04 18:11:22Z" duration="0.332217" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2404" name="Interruption_SuspendsTheDrill(&quot;both&quot;,False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Interruption_SuspendsTheDrill(&quot;both&quot;,False)" methodname="Interruption_SuspendsTheDrill" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="238339945" result="Passed" start-time="2026-12-04 18:11:22Z" end-time="2026-12-04 18:11:22Z" duration="0.308439" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="2384" name="OpenMenu_NeverLeavesADrillAlive" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.OpenMenu_NeverLeavesADrillAlive" methodname="OpenMenu_NeverLeavesADrillAlive" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1557505923" result="Passed" start-time="2026-12-04 18:11:22Z" end-time="2026-12-04 18:11:22Z" duration="0.318835" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2397" name="Rally_TakesOver" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Rally_TakesOver" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 18:11:22Z" end-time="2026-12-04 18:11:23Z" duration="0.734732" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2395" name="Rally_TakesOver(False)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Rally_TakesOver(False)" methodname="Rally_TakesOver" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1681487293" result="Passed" start-time="2026-12-04 18:11:22Z" end-time="2026-12-04 18:11:23Z" duration="0.348842" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2396" name="Rally_TakesOver(True)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Rally_TakesOver(True)" methodname="Rally_TakesOver" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1628854990" result="Passed" start-time="2026-12-04 18:11:23Z" end-time="2026-12-04 18:11:23Z" duration="0.369343" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="2414" name="Refresh_AllocatesNothing_OnDrillScreens" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Refresh_AllocatesNothing_OnDrillScreens" methodname="Refresh_AllocatesNothing_OnDrillScreens" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="1494226813" result="Passed" start-time="2026-12-04 18:11:23Z" end-time="2026-12-04 18:11:23Z" duration="0.332575" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2413" name="Salir_IsNotAStroke" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Salir_IsNotAStroke" methodname="Salir_IsNotAStroke" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="279788964" result="Passed" start-time="2026-12-04 18:11:23Z" end-time="2026-12-04 18:11:24Z" duration="0.376482" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2383" name="Salir_StopsAndReturnsToTheMenu" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Salir_StopsAndReturnsToTheMenu" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 18:11:24Z" end-time="2026-12-04 18:11:24Z" duration="0.782901" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2381" name="Salir_StopsAndReturnsToTheMenu(&quot;drive&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Salir_StopsAndReturnsToTheMenu(&quot;drive&quot;)" methodname="Salir_StopsAndReturnsToTheMenu" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="2067688056" result="Passed" start-time="2026-12-04 18:11:24Z" end-time="2026-12-04 18:11:24Z" duration="0.380492" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2382" name="Salir_StopsAndReturnsToTheMenu(&quot;volley&quot;)" fullname="SquashClash.Runtime.Tests.ZShotDrillMenuTests.Salir_StopsAndReturnsToTheMenu(&quot;volley&quot;)" methodname="Salir_StopsAndReturnsToTheMenu" classname="SquashClash.Runtime.Tests.ZShotDrillMenuTests" runstate="Runnable" seed="668453996" result="Passed" start-time="2026-12-04 18:11:24Z" end-time="2026-12-04 18:11:24Z" duration="0.386019" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
