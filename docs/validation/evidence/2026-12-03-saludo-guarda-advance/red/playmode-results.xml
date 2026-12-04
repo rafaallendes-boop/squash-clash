@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Failed(Child)" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 15:11:59Z" end-time="2026-12-03 15:12:02Z" duration="2.4208266">
+  <test-suite type="TestSuite" id="2454" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1210" result="Failed" site="Child" start-time="2026-12-03 15:11:59Z" end-time="2026-12-03 15:12:02Z" duration="2.420827" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2443" name="SquashClash.Runtime.Tests.dll" fullname="REPO/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1095" result="Failed" site="Child" start-time="2026-12-03 15:11:59Z" end-time="2026-12-03 15:12:02Z" duration="2.415247" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="20902" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2444" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1095" result="Failed" site="Child" start-time="2026-12-03 15:11:59Z" end-time="2026-12-03 15:12:02Z" duration="2.412761" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2445" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1095" result="Failed" site="Child" start-time="2026-12-03 15:11:59Z" end-time="2026-12-03 15:12:02Z" duration="2.410455" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2446" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1095" result="Failed" site="Child" start-time="2026-12-03 15:11:59Z" end-time="2026-12-03 15:12:02Z" duration="2.408036" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1993" name="ZGreetingGuardTests" fullname="SquashClash.Runtime.Tests.ZGreetingGuardTests" classname="SquashClash.Runtime.Tests.ZGreetingGuardTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-03 15:11:59Z" end-time="2026-12-03 15:12:02Z" duration="2.402669" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1994" name="DestroyedApp_SwitchesTheGreetingOff" fullname="SquashClash.Runtime.Tests.ZGreetingGuardTests.DestroyedApp_SwitchesTheGreetingOff" methodname="DestroyedApp_SwitchesTheGreetingOff" classname="SquashClash.Runtime.Tests.ZGreetingGuardTests" runstate="Runnable" seed="1675222642" result="Failed" start-time="2026-12-03 15:11:59Z" end-time="2026-12-03 15:12:01Z" duration="1.815646" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  app destroyed: the next frame reads nothing that is gone
+  Expected: No Exception to be thrown
+  But was:  <UnityEngine.MissingReferenceException: The object of type 'SquashClash.Runtime.App.AppBootstrap' has been destroyed but you are still trying to access it.
+Your script should either check if it is null or you should not destroy the object.
+  at UnityEngine.Object+MarshalledUnityObject.TryThrowEditorNullExceptionObject (UnityEngine.Object unityObj, System.String parameterName) [0x00064] in /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/UnityEngineObject.bindings.cs:1071 
+  at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00010] in /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/BindingsHelpers.cs:61 
+  at UnityEngine.Component.GetComponentFastPath (System.Type type, System.IntPtr oneFurtherThanResultValue) [0x00006] in <e90e9a08c61e45f68e99816fc035e5bf>:0 
+  at UnityEngine.Component.GetComponent[T] () [0x00009] in /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/Component.bindings.cs:48 
+  at SquashClash.Runtime.App.AppBootstrap.get_Host () [0x00000] in REPO/Assets/SquashClash/Runtime/App/AppBootstrap.cs:25 
+  at SquashClash.Runtime.App.AppBootstrap.get_Clock () [0x00000] in REPO/Assets/SquashClash/Runtime/App/AppBootstrap.cs:40 
+  at SquashClash.Runtime.App.RacketGreetingPose.Advance (System.Single dt) [0x000b2] in REPO/Assets/SquashClash/Runtime/App/RacketGreetingPose.cs:78 
+  at SquashClash.Runtime.App.RacketGreetingPose.Apply (System.Single dt) [0x00023] in REPO/Assets/SquashClash/Runtime/App/RacketGreetingPose.cs:51 
+  at SquashClash.Runtime.Tests.GreetingFigures.Draw (System.Single dt) [0x00038] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:51 
+  at SquashClash.Runtime.Tests.ZGreetingGuardTests.<AssertGreetingOff>b__4_0 () [0x00000] in REPO/Assets/SquashClash/Tests/PlayMode/ZGreetingGuardTests.cs:42 
+  at NUnit.Framework.Constraints.ThrowsConstraint+VoidInvocationDescriptor.Invoke () [0x00000] in <f577cd9686154d6ab10efd7e65e64366>:0 
+  at NUnit.Framework.Constraints.ThrowsConstraint+ExceptionInterceptor.Intercept (System.Object invocation) [0x00041] in <f577cd9686154d6ab10efd7e65e64366>:0 >
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZGreetingGuardTests.AssertGreetingOff (System.String why) [0x00000] in REPO/Assets/SquashClash/Tests/PlayMode/ZGreetingGuardTests.cs:42
+at SquashClash.Runtime.Tests.ZGreetingGuardTests+<DestroyedApp_SwitchesTheGreetingOff>d__5.MoveNext () [0x000f4] in REPO/Assets/SquashClash/Tests/PlayMode/ZGreetingGuardTests.cs:69
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+620b384 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1995" name="DestroyedRally_SwitchesTheGreetingOff" fullname="SquashClash.Runtime.Tests.ZGreetingGuardTests.DestroyedRally_SwitchesTheGreetingOff" methodname="DestroyedRally_SwitchesTheGreetingOff" classname="SquashClash.Runtime.Tests.ZGreetingGuardTests" runstate="Runnable" seed="472993234" result="Failed" start-time="2026-12-03 15:12:01Z" end-time="2026-12-03 15:12:02Z" duration="0.582940" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  rally destroyed: figure 0 greets
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZGreetingGuardTests.AssertGreetingOff (System.String why) [0x00028] in REPO/Assets/SquashClash/Tests/PlayMode/ZGreetingGuardTests.cs:45
+at SquashClash.Runtime.Tests.ZGreetingGuardTests+<DestroyedRally_SwitchesTheGreetingOff>d__6.MoveNext () [0x00076] in REPO/Assets/SquashClash/Tests/PlayMode/ZGreetingGuardTests.cs:81
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+620b384 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: HOME/Library/Application Support/COMPANY/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
