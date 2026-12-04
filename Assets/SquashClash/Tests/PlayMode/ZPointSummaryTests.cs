@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -22,6 +23,10 @@ namespace SquashClash.Runtime.Tests
         private const string LongestStroke = "Golpe del partido: 99 dos paredes ganadores";
         private const string FourRecords = "¡Nuevo récord! Rally más largo: 23 golpes · Mejor racha: 1 victoria · Mayor diferencia: 7 puntos · Victoria más rápida: 4:12";
         private const string FiveRecords = "¡Nuevo récord! Rally más largo: 23 golpes · Mejor racha: 2 victorias · Mayor diferencia: 7 puntos · Victoria más rápida: 4:12 · Racha de puntos: 12 seguidos";
+        private const double ClockDerivedToleranceMs = 1e-6;
+        // Millisecond values obtained by subtracting wall-clock times, inside the escaped payload.
+        private static readonly Regex ClockDerived =
+            new Regex(@"(\\""(?:DeltaMs|OrderAgeMs|QuantizationErrorMsSigned)\\"":)([-+0-9.eE]+)");
         private static readonly RivalStyleId[] Styles = { RivalStyleId.Fondista, RivalStyleId.Definidor, RivalStyleId.Completo };
         private bool previousExtendedCardOn;
         private bool previousLeftHand;
@@ -322,8 +327,20 @@ namespace SquashClash.Runtime.Tests
             var visible = MatchTranscript();
             Assert.That(visible.Length, Is.EqualTo(baseline.Length), "same number of metric lines");
             for (int i = 0; i < baseline.Length; i++)
-                Assert.That(visible[i] == baseline[i], Is.True, "metric line " + (i + 1) + " retains its fields and order");
+                Assert.That(SameMetricLine(baseline[i], visible[i]), Is.True, "metric line " + (i + 1) + " retains its fields and order");
         }
+
+        // Everything must match exactly, names and order included; only the clock-derived values may differ, by 1e-6 ms at most.
+        private static bool SameMetricLine(string baseline, string visible)
+        {
+            if (ClockDerived.Replace(baseline, "$1<derived>") != ClockDerived.Replace(visible, "$1<derived>")) return false;
+            var expected = ClockDerived.Matches(baseline);
+            var actual = ClockDerived.Matches(visible);
+            return Enumerable.Range(0, expected.Count).All(i =>
+                Math.Abs(Number(actual[i]) - Number(expected[i])) <= ClockDerivedToleranceMs);
+        }
+
+        private static double Number(Match value) => double.Parse(value.Groups[2].Value, CultureInfo.InvariantCulture);
 
         private string[] MatchTranscript()
         {
@@ -344,10 +361,9 @@ namespace SquashClash.Runtime.Tests
             return Enumerable.Range(first, lines.Length - first).Select(i =>
             {
                 var line = lines[i].Replace(events[i].ts, "<timestamp>").Replace(id, "<matchId>");
-                // Mask only the values of the wall-clock fields inside the escaped payload, and of DeltaMs and OrderAgeMs,
-                // whose last digits follow the rounding of wall-clock subtractions. Their names and order stay compared.
+                // Mask only the values of the wall-clock fields inside the escaped payload; their names and order stay compared.
                 line = Regex.Replace(line,
-                    @"(\\""(?:launchReal|frontReal|bounceReal|kInReal|kOutReal|targetReal|observedRealTime|[A-Za-z]*AtReal|[A-Za-z]*CostMs|DeltaMs|OrderAgeMs)\\"":)[-+0-9.eE]+",
+                    @"(\\""(?:launchReal|frontReal|bounceReal|kInReal|kOutReal|targetReal|observedRealTime|[A-Za-z]*AtReal|[A-Za-z]*CostMs)\\"":)[-+0-9.eE]+",
                     "$1<wallClock>");
                 return i == last ? Regex.Replace(line, @"(durationSeconds\\"":)[-+0-9.eE]+", "$1<duration>") : line;
             }).ToArray();
