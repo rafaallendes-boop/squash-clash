@@ -566,7 +566,7 @@ namespace SquashClash.Runtime.Rally
                 // 2026-12-04: the strokes-and-turn line is a developer line, like the title, the FPS and the build version.
                 status.style.display=active&&dev?DisplayStyle.Flex:DisplayStyle.None;
                 // First run: mode switch, demo, mid-match rematch and the dev title are developer controls; a prod
-                // player reaches the match from the start menu and sees only score, status, pause and "Seguir".
+                // player reaches the match from the start menu and sees only score, pause and "Seguir".
                 toggle.style.display=dev?DisplayStyle.Flex:DisplayStyle.None;
                 rematch.style.display=demo.style.display=active&&dev?DisplayStyle.Flex:DisplayStyle.None;
                 match.style.display=active||!dev?DisplayStyle.None:DisplayStyle.Flex;match.SetEnabled(canStart);

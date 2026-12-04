@@ -4,7 +4,7 @@ using UnityEngine.TestTools;
 
 namespace SquashClash.Runtime.Tests
 {
-    // Clean match screen (2026-12-04): the build version is a developer line, hidden in the player view like the DEV title and the FPS.
+    // Clean match screen (2026-12-04): the header build version (build-label) and the strokes-and-turn line are developer lines, hidden in the player view like the DEV title and the FPS.
     public sealed class ZCleanMatchScreenTests : ZFirstRunFixture
     {
         [UnityTearDown] public IEnumerator Cleanup()=>Shutdown();
@@ -14,7 +14,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(app.DevTools,Is.True);
             Assert.That(Shown(Find("build-label")),Is.True,"dev shows the version");
             app.DevTools=false;Refresh();yield return null;
-            Assert.That(Shown(Find("build-label")),Is.False,"the player view on the menu hides the version");
+            Assert.That(Shown(Find("build-label")),Is.False,"the player view on the menu hides the header version (build-label; the start menu keeps its own menu-build)");
             UnityEngine.PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);
             Click("menu-play");Refresh();yield return null;
             Assert.That(rally.Match,Is.Not.Null);
