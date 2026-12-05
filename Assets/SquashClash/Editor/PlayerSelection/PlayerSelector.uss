@@ -1,0 +1,65 @@
+/* The preview uses the same court plaster, line red and Rubik faces as the match menu. */
+.player-selector {
+    flex-grow: 1;
+    background-color: rgb(238, 241, 239);
+    color: rgb(24, 34, 44);
+    -unity-font-definition: url("../../Runtime/Visual/Fonts/Rubik-Regular SDF.asset");
+    -unity-font-style: normal;
+}
+.player-selector Label { margin: 0; padding: 0; white-space: normal; color: rgb(24, 34, 44); }
+.player-selector .sheet { padding: 14px 16px 18px; }
+.player-selector .heading, .player-selector .player-name, .player-selector .section-title {
+    -unity-font-definition: url("../../Runtime/Visual/Fonts/Rubik-BoldItalic SDF.asset");
+}
+.player-selector .heading { font-size: 26px; margin-bottom: 8px; }
+.player-selector .options { flex-direction: row; flex-wrap: wrap; margin: 4px -2px 8px; flex-shrink: 0; }
+.player-selector .options Button {
+    flex-grow: 1; flex-basis: 0; min-width: 68px; min-height: 46px;
+    margin: 2px; padding: 0 2px; border-width: 1px; border-radius: 5px;
+    border-color: rgb(174, 184, 182); background-color: rgb(248, 249, 248);
+    color: rgb(24, 34, 44); font-size: 14px;
+}
+.player-selector .options Button.chosen {
+    border-color: rgb(24, 54, 53); background-color: rgb(24, 54, 53); color: white;
+    -unity-font-definition: url("../../Runtime/Visual/Fonts/Rubik-Bold SDF.asset");
+}
+.player-selector .profile-card {
+    background-color: rgb(25, 54, 54); padding: 12px 16px 14px;
+    border-top-width: 4px; border-top-color: rgb(206, 32, 45); border-radius: 2px;
+}
+.player-selector .profile-card Label { color: rgb(242, 247, 244); }
+.player-selector .player-name { font-size: 34px; }
+.player-selector .identity { font-size: 16px; }
+.player-selector .profile-card .field-label {
+    font-size: 12px; color: rgb(158, 208, 197); margin-top: 9px;
+    -unity-font-definition: url("../../Runtime/Visual/Fonts/Rubik-Bold SDF.asset");
+}
+.player-selector .description { font-size: 14px; }
+.player-selector .section-title { font-size: 22px; margin: 15px 0 2px; }
+.player-selector .caption { font-size: 12px; color: rgb(76, 91, 94); }
+.player-selector .trials { padding: 4px 0; }
+.player-selector .trial, .player-selector .stat {
+    flex-direction: row; align-items: center; min-height: 29px;
+    border-bottom-width: 1px; border-bottom-color: rgb(203, 211, 208);
+}
+.player-selector .trial-name { flex-grow: 1; flex-shrink: 1; font-size: 13px; }
+.player-selector .trial-value, .player-selector .stat-value {
+    font-size: 15px; -unity-font-definition: url("../../Runtime/Visual/Fonts/Rubik-Bold SDF.asset");
+}
+.player-selector .reference-value { min-width: 58px; -unity-text-align: middle-right; font-size: 12px; color: rgb(76, 91, 94); }
+.player-selector .trials .caption { margin-top: 4px; }
+.player-selector .stat-label { width: 130px; font-size: 14px; }
+.player-selector .track { height: 6px; flex-grow: 1; background-color: rgb(203, 212, 209); }
+.player-selector .fill { height: 6px; background-color: rgb(37, 105, 97); }
+.player-selector .neutral-mark { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background-color: rgb(24, 34, 44); }
+.player-selector .stat-value { width: 35px; -unity-text-align: middle-right; }
+.player-selector .footer {
+    flex-shrink: 0; padding: 8px 16px; background-color: rgb(248, 249, 248);
+    border-top-width: 1px; border-top-color: rgb(190, 200, 197);
+}
+.player-selector .confirm {
+    min-height: 46px; margin: 6px 0 0; border-radius: 6px; border-width: 0;
+    background-color: rgb(190, 34, 44); color: white; font-size: 18px;
+    -unity-font-definition: url("../../Runtime/Visual/Fonts/Rubik-Bold SDF.asset");
+}
+.player-selector .confirm:disabled { background-color: rgb(48, 79, 74); color: white; opacity: 1; }
