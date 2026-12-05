@@ -54,6 +54,7 @@ namespace SquashClash.Runtime.Shot
             previousRecipe = tuning.Applied.GetInt(LaunchKey);
             Current = new ShotDrillRun(drill);
             EndReason = "";
+            app.UserEvents?.BeginDrill(drill.Id, drill.Launches.Count);
             try
             {
                 tuning.Set(LaunchKey, Current.NextLaunch);
@@ -111,6 +112,7 @@ namespace SquashClash.Runtime.Shot
             }
 
             EndReason = "finished";
+            WriteMetric("finished");
             disabledPractice = practice.enabled;
             practice.enabled = false;
             app.Tuning.Set(LaunchKey, previousRecipe);
@@ -124,10 +126,22 @@ namespace SquashClash.Runtime.Shot
 
         private void CutRun(string reason)
         {
+            WriteMetric(reason);
             Current = null;
             pendingLaunchId = null;
             EndReason = reason;
             app.Tuning.Set(LaunchKey, previousRecipe);
+        }
+
+        // Totals are read here, before CutRun drops Current.
+        private void WriteMetric(string reason)
+        {
+            var run = Current;
+            app.UserEvents?.EndDrill(reason, run.Played, run.Count(ShotDrillVerdict.Perfect),
+                run.Count(ShotDrillVerdict.ValidEarly), run.Count(ShotDrillVerdict.ValidLate),
+                run.Count(ShotDrillVerdict.Early), run.Count(ShotDrillVerdict.Late),
+                run.Count(ShotDrillVerdict.NoSwing), run.Count(ShotDrillVerdict.AfterBounce),
+                run.Count(ShotDrillVerdict.Other));
         }
 
         private void OnDestroy()

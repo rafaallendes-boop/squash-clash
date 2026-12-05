@@ -12,9 +12,11 @@ namespace SquashClash.Core.Diagnostics
         [Serializable] private sealed class PauseLine {public string reason;}
         [Serializable] private sealed class HintLine {public string matchId,id,action,where;}
         [Serializable] private sealed class ServeChoiceLine {public string matchId,kind;public bool chosen,hintSeen;}
+        [Serializable] private sealed class DrillRunLine {public string drill,reason;public int total,played,perfect,validEarly,validLate,early,late,noSwing,afterBounce,other;public double durationSeconds;}
         [Serializable] private sealed class PointEndLine {public string matchId;public int point;public string winner,cause,striker,bounce,reception;}
         private readonly Action<string,string> write;private readonly Func<double> readTime;
-        private bool sessionOpen,background,paused,focused=true,matchOpen;
+        private bool sessionOpen,background,paused,focused=true,matchOpen,drillOpen;
+        private string drillId;private int drillTotal;private double drillAt;
         private double sessionAt,phaseAt,stepAt,matchAt;private int step,human,rival;
         private string matchId,difficulty,hand;
         private int point;
@@ -36,7 +38,7 @@ namespace SquashClash.Core.Diagnostics
         }
         public void EndSession()
         {
-            EndTutorialStep(false,true);EndMatch(true);if(!sessionOpen)return;
+            EndTutorialStep(false,true);EndMatch(true);EndDrill("quit",0,0,0,0,0,0,0,0,0);if(!sessionOpen)return;
             double at=readTime();Session("end",at,Math.Max(0,at-phaseAt));sessionOpen=false;
         }
         public void Menu(string screen,string action)=>Emit("menu",new MenuLine{screen=screen,action=action});
@@ -59,9 +61,14 @@ namespace SquashClash.Core.Diagnostics
             if(!matchOpen)return;matchOpen=false;
             Emit("match-end",Match(abandoned?"abandoned":human>rival?"win":human<rival?"loss":"draw",abandoned,Math.Max(0,readTime()-matchAt)));
         }
-        // One line per shot drill run, finished or cut. The skeleton does nothing yet.
-        public void BeginDrill(string drill,int total){}
-        public void EndDrill(string reason,int played,int perfect,int validEarly,int validLate,int early,int late,int noSwing,int afterBounce,int other){}
+        // One additive line per shot drill run, finished or cut; nothing without an open run. Observation only: the game never reads it.
+        public void BeginDrill(string drill,int total){drillOpen=true;drillId=drill;drillTotal=total;drillAt=readTime();}
+        // On quit the closing app no longer knows the run, so the counters of that line are zero.
+        public void EndDrill(string reason,int played,int perfect,int validEarly,int validLate,int early,int late,int noSwing,int afterBounce,int other)
+        {
+            if(!drillOpen)return;drillOpen=false;
+            Emit("drill-run",new DrillRunLine{drill=drillId,reason=reason,total=drillTotal,played=played,perfect=perfect,validEarly=validEarly,validLate=validLate,early=early,late=late,noSwing=noSwing,afterBounce=afterBounce,other=other,durationSeconds=Math.Max(0,readTime()-drillAt)});
+        }
         public void Pause(string reason)=>Emit("pause",new PauseLine{reason=reason});
         // First-match hints (spec front 2, sections 1.4 and 1.5). Additive lines: the current ones do not change. «where» is empty for a retired hint.
         public void Hint(string id,string action,string where)=>Emit("hint",new HintLine{matchId=matchId,id=id,action=action,where=where??""});
