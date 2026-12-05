@@ -45,7 +45,7 @@ namespace SquashClash.Runtime.Rally
         private AppBootstrap app;
         private RallyDirector rally;
         private Label rivalName;private string rivalNameShown;
-        private Label status,humanPoints,rivalPoints,resultTitle,resultScore,resultKicker,bootTitle,fps,resultDuration,resultLongest,resultHighlight,resultRecord;
+        private Label status,humanPoints,rivalPoints,resultTitle,resultScore,resultKicker,bootTitle,fps,buildLabel,resultDuration,resultLongest,resultHighlight,resultRecord;
         private Button resultRematch;
         public const string DevTitle="Squash Clash — First Ball",PlayerTitle="Squash Clash";
         private VisualElement score,humanServe,rivalServe,result,scoreTie;
@@ -95,7 +95,7 @@ namespace SquashClash.Runtime.Rally
             var sheet=Resources.Load<StyleSheet>("Visual/Hud");
             var top=parent.parent??parent;if(sheet!=null)top.styleSheets.Add(sheet);
             parent.AddToClassList("sc-header");parent.style.backgroundColor=StyleKeyword.Null;
-            var title=bootTitle=parent.Q<Label>("boot-title");fps=parent.Q<Label>("fps-label");if(title!=null){title.style.fontSize=StyleKeyword.Null;title.style.color=StyleKeyword.Null;title.AddToClassList("sc-title");}
+            var title=bootTitle=parent.Q<Label>("boot-title");fps=parent.Q<Label>("fps-label");buildLabel=parent.Q<Label>("build-label");if(title!=null){title.style.fontSize=StyleKeyword.Null;title.style.color=StyleKeyword.Null;title.AddToClassList("sc-title");}
             foreach(var name in new[]{"build-label","fps-label"})
             {var label=parent.Q<Label>(name);if(label!=null){label.style.fontSize=StyleKeyword.Null;label.style.color=StyleKeyword.Null;label.AddToClassList("sc-meta");}}
             var box=new VisualElement{name="rally-hud",pickingMode=PickingMode.Ignore};
@@ -573,14 +573,17 @@ namespace SquashClash.Runtime.Rally
                 buttons=key;
                 toggle.text=active?"Práctica":"Rally";toggle.SetEnabled(canStart);
                 var visible=active?DisplayStyle.Flex:DisplayStyle.None;
-                pause.style.display=status.style.display=score.style.display=visible;
+                pause.style.display=score.style.display=visible;
+                // 2026-12-04: the strokes-and-turn line is a developer line, like the title, the FPS and the build version.
+                status.style.display=active&&dev?DisplayStyle.Flex:DisplayStyle.None;
                 // First run: mode switch, demo, mid-match rematch and the dev title are developer controls; a prod
-                // player reaches the match from the start menu and sees only score, status, pause and "Seguir".
+                // player reaches the match from the start menu and sees only score, pause and "Seguir".
                 toggle.style.display=dev?DisplayStyle.Flex:DisplayStyle.None;
                 rematch.style.display=demo.style.display=active&&dev?DisplayStyle.Flex:DisplayStyle.None;
                 match.style.display=active||!dev?DisplayStyle.None:DisplayStyle.Flex;match.SetEnabled(canStart);
                 if(bootTitle!=null)bootTitle.text=dev?DevTitle:PlayerTitle;
                 if(fps!=null)fps.style.display=dev?DisplayStyle.Flex:DisplayStyle.None;
+                if(buildLabel!=null)buildLabel.style.display=dev?DisplayStyle.Flex:DisplayStyle.None;
                 leave.style.display=dev?DisplayStyle.Flex:DisplayStyle.None;
                 // "Seguir" skips the pause between points (spec 5.2: the pause can be skipped); it hides while the player's pause card is open (spec 2026-12-01, P2).
                 next.style.display=active&&rally.Phase==RallyPhase.PointOver&&!PausedByPlayer?DisplayStyle.Flex:DisplayStyle.None;
