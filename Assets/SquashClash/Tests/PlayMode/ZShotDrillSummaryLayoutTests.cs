@@ -116,6 +116,9 @@ namespace SquashClash.Runtime.Tests
                 foreach (var element in Find("drill-end-layer").Query<TextElement>().ToList().Where(Shown))
                     AssertReadable(element, context);
                 Click("drill-end-menu");
+                // The by-hand path above skips what the mode does when it finishes: put the state back for the next iteration.
+                app.ShotDrill.Stop();
+                app.Practice.enabled = true;
             }
         }
 
