@@ -14,3 +14,9 @@ Los fallos son por aserción: `Expected/But was` en EditMode y `missing element 
 Primera corrida, descartada: una prueba (`Refresh_AllocatesNothing_WithCounterAndSummary`) fallaba por un error del propio test (no alimentaba la pelota siguiente) y tres usaban `Single()`/`Last()`, que lanzan excepción en vez de aserción. Se corrigieron los tests y se repitió el RED; los XML de aquí son los de la segunda corrida.
 
 Archivos: solo este README y los XML de resultados.
+
+## RED adicional: la línea `quit` lleva los totales reales
+
+Decisión del líder: `EndSession` debe cerrar la tanda con los últimos totales (`UserMetrics.UpdateDrill`, como `UpdateMatchScore`). Commit del RED: `db2978f` (esqueleto `UpdateDrill` vacío).
+- `scripts/test.sh editmode UserMetricsDrillRun`: 9 total, 8 pasan, 1 falla, 0 errores CS. Falla por aserción `EndSession_QuitCarriesTheLastUpdatedTotals` («Expected: (quit, 12, 3) But was: (quit, 12, 0)»). `UpdateDrill_WithoutAnOpenRun_IsForgotten_AndDoesNotLeakIntoTheNextRun` pasa desde el inicio y es guarda.
+- XML: `editmode-UserMetricsDrillRun-quit-totals.xml`.
