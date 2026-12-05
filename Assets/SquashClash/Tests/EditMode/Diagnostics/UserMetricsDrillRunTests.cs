@@ -52,6 +52,19 @@ namespace SquashClash.Core.Tests
             Assert.That(DrillRuns(),Has.Length.EqualTo(1));var line=DrillRuns()[0];Assert.That((line.drill,line.reason,line.total),Is.EqualTo(("drive","quit",12)));
             Assert.That(rows.Last().kind,Is.EqualTo("app-session"),"the drill line goes before the session end");
         }
+        [Test] public void EndSession_QuitCarriesTheLastUpdatedTotals()
+        {
+            metrics.StartSession();metrics.BeginDrill("drive",12);
+            metrics.UpdateDrill(1,1,0,0,0,0,0,0,0);metrics.UpdateDrill(3,1,1,0,0,0,1,0,0);now=105;metrics.EndSession();
+            Assert.That(DrillRuns(),Has.Length.EqualTo(1));var line=DrillRuns()[0];
+            Assert.That((line.reason,line.total,line.played),Is.EqualTo(("quit",12,3)));
+            Assert.That((line.perfect,line.validEarly,line.validLate,line.early,line.late,line.noSwing,line.afterBounce,line.other),Is.EqualTo((1,1,0,0,0,1,0,0)));
+        }
+        [Test] public void UpdateDrill_WithoutAnOpenRun_IsForgotten_AndDoesNotLeakIntoTheNextRun()
+        {
+            metrics.UpdateDrill(5,5,0,0,0,0,0,0,0);metrics.BeginDrill("volley",8);metrics.EndSession();
+            var line=DrillRuns()[0];Assert.That((line.played,line.perfect),Is.EqualTo((0,0)));
+        }
         [Test] public void EndSession_WithoutARun_WritesNoDrillLine_AndNotTwice()
         {
             metrics.StartSession();metrics.EndSession();Assert.That(DrillRuns(),Is.Empty);

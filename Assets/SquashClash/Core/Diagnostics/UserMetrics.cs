@@ -63,6 +63,7 @@ namespace SquashClash.Core.Diagnostics
         }
         // One additive line per shot drill run, finished or cut; nothing without an open run. Observation only: the game never reads it.
         public void BeginDrill(string drill,int total){drillOpen=true;drillId=drill;drillTotal=total;drillAt=readTime();}
+        public void UpdateDrill(int played,int perfect,int validEarly,int validLate,int early,int late,int noSwing,int afterBounce,int other){}
         // On quit the closing app no longer knows the run, so the counters of that line are zero.
         public void EndDrill(string reason,int played,int perfect,int validEarly,int validLate,int early,int late,int noSwing,int afterBounce,int other)
         {
