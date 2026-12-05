@@ -31,8 +31,8 @@ namespace SquashClash.Runtime.Menu
         private VisualElement root,menu,header,pause,credits,records;private Button play,practice,menuSound,pauseSound,menuMusic,pauseMusic,menuHand;private readonly Button[] levels=new Button[3];
         private ShotDrillMode drillMode;
         private ShotController shotController;
-        private VisualElement drills,drillEnd,drillBar;
-        private Label drillDetail,drillError,drillBarName,drillEndTitle,drillEndText;
+        private VisualElement drills,drillEnd,drillBar,drillEndSummary;
+        private Label drillDetail,drillError,drillBarName,drillBarCount,drillEndTitle,drillEndText;
         private Button menuDrill;
         private Button[] drillItems;
         private int selectedDrill;
@@ -219,6 +219,10 @@ namespace SquashClash.Runtime.Menu
             drillBarName=Text("","sc-drill-bar-name");
             drillBarName.name="drill-bar-name";
             drillBar.Add(drillBarName);
+            drillBarCount=Text("","sc-drill-bar-count");
+            drillBarCount.name="drill-bar-count";
+            drillBarCount.style.display=DisplayStyle.None;
+            drillBar.Add(drillBarCount);
             Add(drillBar,"drill-exit","Salir",LeaveDrill).AddToClassList("sc-drill-exit");
 
             drillEnd=new VisualElement {name="drill-end-layer"};
@@ -234,6 +238,9 @@ namespace SquashClash.Runtime.Menu
             drillEndText=Text("","sc-result-note");
             drillEndText.name="drill-end-text";
             card.Add(drillEndText);
+            drillEndSummary=new VisualElement {name="drill-end-summary"};
+            drillEndSummary.AddToClassList("sc-drill-summary");
+            card.Add(drillEndSummary);
             var repeat=Add(card,"drill-end-repeat","Repetir",StartDrill);
             repeat.AddToClassList("sc-button--primary");
             repeat.AddToClassList("sc-drills-action");
@@ -690,11 +697,30 @@ namespace SquashClash.Runtime.Menu
             var run=drillMode.Current;
             drillEndTitle.text=run.Drill.Name;
             drillEndText.text=$"{run.Played} pelotas jugadas.";
+            BuildDrillSummary(run);
             drillSession=false;
             app.Clock.Paused=true;
             Screen=FirstRunScreen.DrillEnd;
             app.UserEvents?.Menu("drill-end","open");
             Refresh();
+        }
+        // Rebuilt once, when the end card opens: the rows come from the pure core summary.
+        private void BuildDrillSummary(ShotDrillRun run)
+        {
+            drillEndSummary.Clear();
+            foreach(var row in ShotDrillSummary.Rows(run))
+            {
+                string name="drill-end-row-"+row.Id;
+                var line=new VisualElement {name=name,pickingMode=PickingMode.Ignore};
+                line.AddToClassList("sc-drill-row");
+                if(row.Id=="valid")line.AddToClassList("sc-drill-row--joined");
+                var label=Text(row.Label,"sc-drill-row-label");label.name=name+"-label";line.Add(label);
+                var count=Text(row.Count.ToString(),"sc-drill-row-count");count.name=name+"-count";line.Add(count);
+                drillEndSummary.Add(line);
+                if(row.Id!="valid")continue;
+                var split=Text(ShotDrillSummary.ValidSplit(run),"sc-drill-row-split");split.name="drill-end-row-valid-split";
+                drillEndSummary.Add(split);
+            }
         }
         // Called every frame: it touches the UI only when what it shows changed.
         public void Refresh()
@@ -704,8 +730,11 @@ namespace SquashClash.Runtime.Menu
             bool paused=PauseVisible;
             bool showDrillBar=drillSession&&Screen==FirstRunScreen.None&&!rally.Active;
             bool cut=showDrillBar&&drillMode!=null&&drillMode.EndReason=="foreign-launch";
+            // The ball shown in the counter: 1..N while the run is on the court, 0 when it is cut or absent.
+            var current=showDrillBar&&!cut&&drillMode!=null?drillMode.Current:null;
+            int ball=current==null?0:System.Math.Min(current.Played+1,current.Drill.Launches.Count);
             int key=(int)Screen|(dev?8:0)|(can?16:0)|(paused?32:0)|
-                (showDrillBar?64:0)|(cut?128:0)|(drillStartFailed?256:0);
+                (showDrillBar?64:0)|(cut?128:0)|(drillStartFailed?256:0)|(ball<<9);
             if(key==shownKey)return;shownKey=key;
             menu.style.display=Screen==FirstRunScreen.Menu?DisplayStyle.Flex:DisplayStyle.None;
             tutorial.style.display=Screen==FirstRunScreen.Tutorial?DisplayStyle.Flex:DisplayStyle.None;
@@ -716,6 +745,8 @@ namespace SquashClash.Runtime.Menu
             drillError.style.display=drillStartFailed?DisplayStyle.Flex:DisplayStyle.None;
             drillBar.style.display=showDrillBar?DisplayStyle.Flex:DisplayStyle.None;
             if(cut)drillBarName.text="Tanda cortada";
+            drillBarCount.style.display=ball>0?DisplayStyle.Flex:DisplayStyle.None;
+            if(ball>0)drillBarCount.text=$"Pelota {ball} de {current.Drill.Launches.Count}";
             pause.style.display=paused?DisplayStyle.Flex:DisplayStyle.None;
             // Like the result card, the pause card and its scrim start under the header, whose button stays usable.
             if(paused&&header!=null&&!float.IsNaN(header.worldBound.yMax))pause.style.top=header.worldBound.yMax-root.worldBound.yMin+8;

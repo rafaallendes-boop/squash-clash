@@ -373,7 +373,21 @@
     margin: 0;
     margin-right: 12px;
 }
+.sc-drill-bar-count {
+    font-size: 13px;
+    color: var(--glass-soft);
+    margin: 0;
+    margin-right: 12px;
+}
 .sc-header .unity-button.sc-drill-exit { height: 46px; }
+
+/* End-of-run summary: one row per category inside the result card. Label left, number right, hairline between rows. */
+.sc-drill-summary { width: 100%; margin-top: 2px; margin-bottom: 10px; }
+.sc-drill-row { flex-direction: row; justify-content: space-between; align-items: center; width: 100%; padding: 3px 2px; border-bottom-width: 1px; border-color: var(--ink-line); }
+.sc-drill-row--joined { border-bottom-width: 0; padding-bottom: 0; }
+.sc-drill-row-label { font-size: 14px; color: var(--ink); margin: 0; padding: 0; white-space: normal; }
+.sc-drill-row-count { font-size: 16px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: var(--ink); margin: 0; padding: 0; margin-left: 12px; -unity-text-align: middle-right; }
+.sc-drill-row-split { font-size: 12px; color: var(--ink-soft); width: 100%; margin: 0; padding: 0 2px 3px 2px; white-space: normal; -unity-text-align: upper-left; border-bottom-width: 1px; border-color: var(--ink-line); }
 
 /* Tutorial: the same wall, with a card per step. The drawing sits on ink, like the court seen from the glass. */
 .sc-tutorial-card {
