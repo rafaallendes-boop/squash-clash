@@ -1,0 +1,598 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="31" result="Failed(Child)" total="31" passed="9" failed="22" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 11:09:11Z" end-time="2026-12-03 11:10:23Z" duration="72.1403457">
+  <test-suite type="TestSuite" id="2449" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1207" result="Failed" site="Child" start-time="2026-12-03 11:09:11Z" end-time="2026-12-03 11:10:23Z" duration="72.140346" total="31" passed="9" failed="22" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2438" name="SquashClash.Runtime.Tests.dll" fullname="REPO/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1092" result="Failed" site="Child" start-time="2026-12-03 11:09:11Z" end-time="2026-12-03 11:10:23Z" duration="72.133820" total="31" passed="9" failed="22" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="66191" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2439" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1092" result="Failed" site="Child" start-time="2026-12-03 11:09:11Z" end-time="2026-12-03 11:10:23Z" duration="72.130625" total="31" passed="9" failed="22" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2440" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1092" result="Failed" site="Child" start-time="2026-12-03 11:09:11Z" end-time="2026-12-03 11:10:23Z" duration="72.127505" total="31" passed="9" failed="22" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2441" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1092" result="Failed" site="Child" start-time="2026-12-03 11:09:11Z" end-time="2026-12-03 11:10:23Z" duration="72.124251" total="31" passed="9" failed="22" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2132" name="ZRacketGreetingDeviceTests" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" testcasecount="16" result="Failed" site="Child" start-time="2026-12-03 11:09:11Z" end-time="2026-12-03 11:10:02Z" duration="51.913060" total="16" passed="4" failed="12" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="ParameterizedMethod" id="2137" name="CardIsTheSame" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.CardIsTheSame" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-03 11:09:11Z" end-time="2026-12-03 11:09:25Z" duration="14.754914" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2133" name="CardIsTheSame(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.CardIsTheSame(SE-375x667)" methodname="CardIsTheSame" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="1607698625" result="Passed" start-time="2026-12-03 11:09:11Z" end-time="2026-12-03 11:09:14Z" duration="3.444524" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2134" name="CardIsTheSame(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.CardIsTheSame(Mini-375x812)" methodname="CardIsTheSame" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="850639138" result="Passed" start-time="2026-12-03 11:09:14Z" end-time="2026-12-03 11:09:17Z" duration="3.239273" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2135" name="CardIsTheSame(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.CardIsTheSame(Pro-402x874)" methodname="CardIsTheSame" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="629989200" result="Passed" start-time="2026-12-03 11:09:17Z" end-time="2026-12-03 11:09:20Z" duration="3.021298" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2136" name="CardIsTheSame(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.CardIsTheSame(ProMax-430x932)" methodname="CardIsTheSame" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="1513087242" result="Passed" start-time="2026-12-03 11:09:20Z" end-time="2026-12-03 11:09:25Z" duration="5.043903" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2150" name="GreetingIsVisible" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.GreetingIsVisible" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" testcasecount="12" result="Failed" site="Child" start-time="2026-12-03 11:09:25Z" end-time="2026-12-03 11:10:02Z" duration="37.156611" total="12" passed="0" failed="12" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2138" name="GreetingIsVisible(SE-375x667,Fondista)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.GreetingIsVisible(SE-375x667,Fondista)" methodname="GreetingIsVisible" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="1643512467" result="Failed" start-time="2026-12-03 11:09:25Z" end-time="2026-12-03 11:09:30Z" duration="4.428201" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: racket weight is 1
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests+<GreetingIsVisible>d__24.MoveNext () [0x000cc] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:413
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2139" name="GreetingIsVisible(SE-375x667,Definidor)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.GreetingIsVisible(SE-375x667,Definidor)" methodname="GreetingIsVisible" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="1092481458" result="Failed" start-time="2026-12-03 11:09:30Z" end-time="2026-12-03 11:09:32Z" duration="2.011877" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: racket weight is 1
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests+<GreetingIsVisible>d__24.MoveNext () [0x000cc] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:413
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2140" name="GreetingIsVisible(SE-375x667,Completo)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.GreetingIsVisible(SE-375x667,Completo)" methodname="GreetingIsVisible" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="1247561281" result="Failed" start-time="2026-12-03 11:09:32Z" end-time="2026-12-03 11:09:36Z" duration="4.675510" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: racket weight is 1
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests+<GreetingIsVisible>d__24.MoveNext () [0x000cc] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:413
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2141" name="GreetingIsVisible(Mini-375x812,Fondista)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.GreetingIsVisible(Mini-375x812,Fondista)" methodname="GreetingIsVisible" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="1892105695" result="Failed" start-time="2026-12-03 11:09:36Z" end-time="2026-12-03 11:09:39Z" duration="2.402532" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: racket weight is 1
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests+<GreetingIsVisible>d__24.MoveNext () [0x000cc] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:413
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2142" name="GreetingIsVisible(Mini-375x812,Definidor)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.GreetingIsVisible(Mini-375x812,Definidor)" methodname="GreetingIsVisible" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="141182698" result="Failed" start-time="2026-12-03 11:09:39Z" end-time="2026-12-03 11:09:41Z" duration="2.378663" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: racket weight is 1
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests+<GreetingIsVisible>d__24.MoveNext () [0x000cc] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:413
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2143" name="GreetingIsVisible(Mini-375x812,Completo)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.GreetingIsVisible(Mini-375x812,Completo)" methodname="GreetingIsVisible" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="703532869" result="Failed" start-time="2026-12-03 11:09:41Z" end-time="2026-12-03 11:09:44Z" duration="2.323552" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: racket weight is 1
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests+<GreetingIsVisible>d__24.MoveNext () [0x000cc] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:413
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2144" name="GreetingIsVisible(Pro-402x874,Fondista)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.GreetingIsVisible(Pro-402x874,Fondista)" methodname="GreetingIsVisible" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="1671994829" result="Failed" start-time="2026-12-03 11:09:44Z" end-time="2026-12-03 11:09:46Z" duration="2.456401" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: racket weight is 1
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests+<GreetingIsVisible>d__24.MoveNext () [0x000cc] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:413
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2145" name="GreetingIsVisible(Pro-402x874,Definidor)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.GreetingIsVisible(Pro-402x874,Definidor)" methodname="GreetingIsVisible" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="1490386362" result="Failed" start-time="2026-12-03 11:09:46Z" end-time="2026-12-03 11:09:48Z" duration="2.343965" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: racket weight is 1
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests+<GreetingIsVisible>d__24.MoveNext () [0x000cc] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:413
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2146" name="GreetingIsVisible(Pro-402x874,Completo)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.GreetingIsVisible(Pro-402x874,Completo)" methodname="GreetingIsVisible" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="1170092065" result="Failed" start-time="2026-12-03 11:09:48Z" end-time="2026-12-03 11:09:51Z" duration="2.706810" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: racket weight is 1
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests+<GreetingIsVisible>d__24.MoveNext () [0x000cc] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:413
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2147" name="GreetingIsVisible(ProMax-430x932,Fondista)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.GreetingIsVisible(ProMax-430x932,Fondista)" methodname="GreetingIsVisible" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="959670892" result="Failed" start-time="2026-12-03 11:09:51Z" end-time="2026-12-03 11:09:55Z" duration="4.028032" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: racket weight is 1
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests+<GreetingIsVisible>d__24.MoveNext () [0x000cc] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:413
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2148" name="GreetingIsVisible(ProMax-430x932,Definidor)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.GreetingIsVisible(ProMax-430x932,Definidor)" methodname="GreetingIsVisible" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="614995734" result="Failed" start-time="2026-12-03 11:09:55Z" end-time="2026-12-03 11:09:58Z" duration="2.788185" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: racket weight is 1
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests+<GreetingIsVisible>d__24.MoveNext () [0x000cc] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:413
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2149" name="GreetingIsVisible(ProMax-430x932,Completo)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests.GreetingIsVisible(ProMax-430x932,Completo)" methodname="GreetingIsVisible" classname="SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests" runstate="Runnable" seed="1640008958" result="Failed" start-time="2026-12-03 11:09:58Z" end-time="2026-12-03 11:10:02Z" duration="4.594840" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: racket weight is 1
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingDeviceTests+<GreetingIsVisible>d__24.MoveNext () [0x000cc] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:413
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="2113" name="ZRacketGreetingTests" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" testcasecount="15" result="Failed" site="Child" start-time="2026-12-03 11:10:02Z" end-time="2026-12-03 11:10:23Z" duration="20.205328" total="15" passed="5" failed="10" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="ParameterizedMethod" id="2131" name="AddsNoTimeOrTaps" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.AddsNoTimeOrTaps" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-03 11:10:02Z" end-time="2026-12-03 11:10:05Z" duration="2.926418" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2127" name="AddsNoTimeOrTaps(0.0d,&quot;match-result-rematch&quot;)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.AddsNoTimeOrTaps(0.0d,&quot;match-result-rematch&quot;)" methodname="AddsNoTimeOrTaps" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="838426340" result="Passed" start-time="2026-12-03 11:10:02Z" end-time="2026-12-03 11:10:03Z" duration="0.811161" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2128" name="AddsNoTimeOrTaps(0.0d,&quot;match-result-menu&quot;)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.AddsNoTimeOrTaps(0.0d,&quot;match-result-menu&quot;)" methodname="AddsNoTimeOrTaps" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="1967567261" result="Passed" start-time="2026-12-03 11:10:03Z" end-time="2026-12-03 11:10:04Z" duration="0.693262" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2129" name="AddsNoTimeOrTaps(0.6d,&quot;match-result-rematch&quot;)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.AddsNoTimeOrTaps(0.6d,&quot;match-result-rematch&quot;)" methodname="AddsNoTimeOrTaps" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="431580291" result="Passed" start-time="2026-12-03 11:10:04Z" end-time="2026-12-03 11:10:05Z" duration="0.707552" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2130" name="AddsNoTimeOrTaps(0.6d,&quot;match-result-menu&quot;)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.AddsNoTimeOrTaps(0.6d,&quot;match-result-menu&quot;)" methodname="AddsNoTimeOrTaps" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="1683838097" result="Passed" start-time="2026-12-03 11:10:05Z" end-time="2026-12-03 11:10:05Z" duration="0.697650" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2114" name="Greets_FacesAndLifts_WithinTheCap" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.Greets_FacesAndLifts_WithinTheCap" methodname="Greets_FacesAndLifts_WithinTheCap" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="961082333" result="Failed" start-time="2026-12-03 11:10:05Z" end-time="2026-12-03 11:10:06Z" duration="0.587198" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  figure 0 greets from the first frame with both bodies waiting, not before
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingTests.Greets_FacesAndLifts_WithinTheCap () [0x00038] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:143
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2126" name="LeavingCutsItAtOnce" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.LeavingCutsItAtOnce" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" testcasecount="6" result="Failed" site="Child" start-time="2026-12-03 11:10:06Z" end-time="2026-12-03 11:10:11Z" duration="5.291917" total="6" passed="0" failed="6" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2120" name="LeavingCutsItAtOnce(0.0d,&quot;match-result-rematch&quot;)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.LeavingCutsItAtOnce(0.0d,&quot;match-result-rematch&quot;)" methodname="LeavingCutsItAtOnce" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="39664237" result="Failed" start-time="2026-12-03 11:10:06Z" end-time="2026-12-03 11:10:07Z" duration="0.868240" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: both figures are greeting
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingTests.UntilGreeting () [0x00000] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:130
+at SquashClash.Runtime.Tests.ZRacketGreetingTests+<LeavingCutsItAtOnce>d__23.MoveNext () [0x0002e] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:231
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2121" name="LeavingCutsItAtOnce(0.0d,&quot;match-result-menu&quot;)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.LeavingCutsItAtOnce(0.0d,&quot;match-result-menu&quot;)" methodname="LeavingCutsItAtOnce" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="2127244286" result="Failed" start-time="2026-12-03 11:10:07Z" end-time="2026-12-03 11:10:08Z" duration="0.860751" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: both figures are greeting
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingTests.UntilGreeting () [0x00000] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:130
+at SquashClash.Runtime.Tests.ZRacketGreetingTests+<LeavingCutsItAtOnce>d__23.MoveNext () [0x0002e] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:231
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2122" name="LeavingCutsItAtOnce(0.6d,&quot;match-result-rematch&quot;)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.LeavingCutsItAtOnce(0.6d,&quot;match-result-rematch&quot;)" methodname="LeavingCutsItAtOnce" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="423970493" result="Failed" start-time="2026-12-03 11:10:08Z" end-time="2026-12-03 11:10:09Z" duration="0.873103" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: both figures are greeting
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingTests.UntilGreeting () [0x00000] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:130
+at SquashClash.Runtime.Tests.ZRacketGreetingTests+<LeavingCutsItAtOnce>d__23.MoveNext () [0x0002e] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:231
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2123" name="LeavingCutsItAtOnce(0.6d,&quot;match-result-menu&quot;)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.LeavingCutsItAtOnce(0.6d,&quot;match-result-menu&quot;)" methodname="LeavingCutsItAtOnce" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="374161949" result="Failed" start-time="2026-12-03 11:10:09Z" end-time="2026-12-03 11:10:09Z" duration="0.851587" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: both figures are greeting
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingTests.UntilGreeting () [0x00000] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:130
+at SquashClash.Runtime.Tests.ZRacketGreetingTests+<LeavingCutsItAtOnce>d__23.MoveNext () [0x0002e] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:231
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2124" name="LeavingCutsItAtOnce(1.5d,&quot;match-result-rematch&quot;)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.LeavingCutsItAtOnce(1.5d,&quot;match-result-rematch&quot;)" methodname="LeavingCutsItAtOnce" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="1433622111" result="Failed" start-time="2026-12-03 11:10:09Z" end-time="2026-12-03 11:10:10Z" duration="0.958391" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: both figures are greeting
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingTests.UntilGreeting () [0x00000] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:130
+at SquashClash.Runtime.Tests.ZRacketGreetingTests+<LeavingCutsItAtOnce>d__23.MoveNext () [0x0002e] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:231
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2125" name="LeavingCutsItAtOnce(1.5d,&quot;match-result-menu&quot;)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.LeavingCutsItAtOnce(1.5d,&quot;match-result-menu&quot;)" methodname="LeavingCutsItAtOnce" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="1363385631" result="Failed" start-time="2026-12-03 11:10:10Z" end-time="2026-12-03 11:10:11Z" duration="0.863532" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: both figures are greeting
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingTests.UntilGreeting () [0x00000] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:130
+at SquashClash.Runtime.Tests.ZRacketGreetingTests+<LeavingCutsItAtOnce>d__23.MoveNext () [0x0002e] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:231
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2119" name="NeverOutsideMatchOver" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.NeverOutsideMatchOver" methodname="NeverOutsideMatchOver" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="1864542294" result="Passed" start-time="2026-12-03 11:10:11Z" end-time="2026-12-03 11:10:20Z" duration="8.764433" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2118" name="RaisedRacket_KeepsTheGrip_AndTheHeadLooksAhead" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.RaisedRacket_KeepsTheGrip_AndTheHeadLooksAhead" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-03 11:10:20Z" end-time="2026-12-03 11:10:22Z" duration="1.762394" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2116" name="RaisedRacket_KeepsTheGrip_AndTheHeadLooksAhead(False)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.RaisedRacket_KeepsTheGrip_AndTheHeadLooksAhead(False)" methodname="RaisedRacket_KeepsTheGrip_AndTheHeadLooksAhead" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="1879577619" result="Failed" start-time="2026-12-03 11:10:20Z" end-time="2026-12-03 11:10:21Z" duration="0.929565" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: both figures are greeting
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingTests.UntilGreeting () [0x00000] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:130
+at SquashClash.Runtime.Tests.ZRacketGreetingTests.RaisedRacket_KeepsTheGrip_AndTheHeadLooksAhead (System.Boolean leftHanded) [0x00013] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:182
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2117" name="RaisedRacket_KeepsTheGrip_AndTheHeadLooksAhead(True)" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.RaisedRacket_KeepsTheGrip_AndTheHeadLooksAhead(True)" methodname="RaisedRacket_KeepsTheGrip_AndTheHeadLooksAhead" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="2084443527" result="Failed" start-time="2026-12-03 11:10:21Z" end-time="2026-12-03 11:10:22Z" duration="0.827753" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  premise: both figures are greeting
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingTests.UntilGreeting () [0x00000] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:130
+at SquashClash.Runtime.Tests.ZRacketGreetingTests.RaisedRacket_KeepsTheGrip_AndTheHeadLooksAhead (System.Boolean leftHanded) [0x00013] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:182
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2115" name="SettledPose_IsTheSamePoseTurned" fullname="SquashClash.Runtime.Tests.ZRacketGreetingTests.SettledPose_IsTheSamePoseTurned" methodname="SettledPose_IsTheSamePoseTurned" classname="SquashClash.Runtime.Tests.ZRacketGreetingTests" runstate="Runnable" seed="1772247912" result="Failed" start-time="2026-12-03 11:10:22Z" end-time="2026-12-03 11:10:23Z" duration="0.852905" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  premise: both figures are greeting
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRacketGreetingTests.UntilGreeting () [0x00000] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:130
+at SquashClash.Runtime.Tests.ZRacketGreetingTests.SettledPose_IsTheSamePoseTurned () [0x0000d] in REPO/Assets/SquashClash/Tests/PlayMode/ZRacketGreetingTests.cs:160
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: HOME/Library/Application Support/COMPANY/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -296,7 +296,7 @@ namespace SquashClash.Runtime.Tests
         }
 
         [Test]
-        public void Guard_ProdMenuKeepsPracticeHiddenAndHasNoDrillEntry()
+        public void Guard_ProdMenuKeepsPracticeHiddenAndHasOneDrillEntry()
         {
             app.DevTools = false;
             app.FirstRun.OpenMenu();
@@ -304,7 +304,7 @@ namespace SquashClash.Runtime.Tests
             var menu = app.GetComponent<UIDocument>().rootVisualElement.Q<VisualElement>("menu-layer");
             Assert.That(menu, Is.Not.Null);
             Assert.That(menu.Q<Button>("menu-practice").style.display.value, Is.EqualTo(DisplayStyle.None));
-            Assert.That(menu.Query<Button>().ToList().Select(button => button.text), Does.Not.Contain("Entrena tu golpe"));
+            Assert.That(menu.Query<Button>().ToList().Count(button => button.text == "Entrena tu golpe"), Is.EqualTo(1));
         }
 
         private void AssertRejectedWithoutLaunching()
