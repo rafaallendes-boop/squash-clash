@@ -128,8 +128,10 @@ namespace SquashClash.Runtime.Tests
             Click("menu-play");Refresh();yield return null;
             Assert.That(rally.Match,Is.Not.Null);
             foreach(var name in new[]{"rally-toggle","rally-demo","rally-rematch","rally-match"})Assert.That(Shown(Find(name)),Is.False,name+" is a developer control");
-            foreach(var name in new[]{"rally-pause","rally-score","rally-status"})Assert.That(Shown(Find(name)),Is.True,name);
+            foreach(var name in new[]{"rally-pause","rally-score"})Assert.That(Shown(Find(name)),Is.True,name);
+            Assert.That(Shown(Find("rally-status")),Is.False,"2026-12-04: the strokes and turn line is a developer line (PO: change :131)");
             app.DevTools=true;Refresh();yield return null;
+            Assert.That(Shown(Find("rally-status")),Is.True,"dev shows the strokes and turn line");
             foreach(var name in new[]{"rally-toggle","rally-demo","rally-rematch"})Assert.That(Shown(Find(name)),Is.True,name);
             Assert.That(Find<Label>("boot-title").text,Is.EqualTo("Squash Clash — First Ball"));
         }
