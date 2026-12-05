@@ -2,7 +2,7 @@
 
 5 dic 2026. Base `main` `94ebcd8` (#148). Adenda de `docs/superpowers/specs/2026-12-01-entrena-tu-golpe.md` (aprobada por SC-Lead el 1 dic 10:14, §11). Detalla el PR 3 de su §10 **sin cambiarla**. Pedido del PO, 5 dic: «Entrena PR 3».
 
-**Estado: propuesta.** **Q1** (§8) bloquea la implementación, porque un test del PR 2 exige que la tarjeta de fin tenga exactamente tres textos.
+**Estado: aprobada por el PO el 5 dic** (§9).
 
 Las citas `archivo:línea` son sobre `94ebcd8`. Rutas cortas:
 - `FirstRunFlow.cs` está en `Runtime/Menu/` y `ShotDrillMode.cs` en `Runtime/Shot/`.
@@ -229,4 +229,10 @@ El juego nunca lee esta línea.
 
 ## 9. Aprobación
 
-Pendiente del PO. Esta adenda no acepta la etapa ni autoriza fusión o instalación.
+**Aprobada por el PO el 5 dic 2026**, en esta sesión y respondiendo a las preguntas de §8:
+- **Q1 (i):** «Autorizo :562-564». Es la única excepción a «tests existentes sin editar»: `ZShotDrillMenuTests.cs:562-564` compara solo las tres primeras etiquetas de `drill-end-card`, en orden, y las aserciones por nombre (`:565-570`) no cambian.
+- **Q2 (i):** «Pelota k de N».
+- **Q3 (i):** las cinco filas principales siempre, también en 0; «Después del bote» solo en «Volea»; «Otros» solo si es mayor que 0.
+- **Q4 (i):** una línea `drill-run` por tanda, también las cortadas, con duración real y `quit` al cerrar la app.
+
+Esta aprobación no acepta la etapa. La fusión sigue AGENTS §2 y la instalación, §8.
