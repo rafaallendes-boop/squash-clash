@@ -36,6 +36,7 @@ namespace SquashClash.Runtime.Tests
         public IEnumerator Setup()
         {
             yield return Boot(true);
+            trace.Clear();
             app.Tuning.Set(LaunchKey, PreviousRecipe);
             app.LaunchCurrent();
         }
@@ -101,7 +102,8 @@ namespace SquashClash.Runtime.Tests
         {
             Start("drive");
             // Twelve balls: Perfect, early Valid, late Valid, a swing that is too early, a swing that is too late, no order.
-            string[] plan = { "perfect", "perfect", "early", "late", "air", "air", "slow", "none", "none", "perfect", "early", "none" };
+            // The first two recipes close the window 6 ms after T*, so a late Valid needs the later ones.
+            string[] plan = { "perfect", "perfect", "early", "none", "late", "air", "slow", "none", "late", "perfect", "early", "none" };
             PlayRun(i => plan[i]);
             ShowEndCard();
             var run = Mode.Current;
@@ -114,12 +116,12 @@ namespace SquashClash.Runtime.Tests
             Assert.That(card.IndexOf(summary), Is.LessThan(card.IndexOf(Find("drill-end-repeat"))));
             Assert.That(root.Q("drill-end-row-afterbounce"), Is.Null);
             Assert.That(root.Q("drill-end-row-other"), Is.Null);
-            Assert.That(run.Count(ShotDrillVerdict.Perfect), Is.GreaterThan(0));
-            Assert.That(run.Count(ShotDrillVerdict.ValidEarly), Is.GreaterThan(0));
-            Assert.That(run.Count(ShotDrillVerdict.ValidLate), Is.GreaterThan(0));
-            Assert.That(run.Count(ShotDrillVerdict.Early), Is.GreaterThan(0));
-            Assert.That(run.Count(ShotDrillVerdict.Late), Is.GreaterThan(0));
-            Assert.That(run.Count(ShotDrillVerdict.NoSwing), Is.GreaterThan(0));
+            Assert.That(run.Count(ShotDrillVerdict.Perfect), Is.GreaterThan(0), string.Join(" ", trace));
+            Assert.That(run.Count(ShotDrillVerdict.ValidEarly), Is.GreaterThan(0), string.Join(" ", trace));
+            Assert.That(run.Count(ShotDrillVerdict.ValidLate), Is.GreaterThan(0), string.Join(" ", trace));
+            Assert.That(run.Count(ShotDrillVerdict.Early), Is.GreaterThan(0), string.Join(" ", trace));
+            Assert.That(run.Count(ShotDrillVerdict.Late), Is.GreaterThan(0), string.Join(" ", trace));
+            Assert.That(run.Count(ShotDrillVerdict.NoSwing), Is.GreaterThan(0), string.Join(" ", trace));
         }
 
         [Test]
@@ -277,6 +279,8 @@ namespace SquashClash.Runtime.Tests
             Assert.That(run.Played, Is.EqualTo(run.Drill.Launches.Count));
         }
 
+        private readonly System.Collections.Generic.List<string> trace = new System.Collections.Generic.List<string>();
+
         private DrillPayload[] DrillLines() =>
             File.ReadAllLines(app.Metrics.CurrentFilePath).Select(JsonUtility.FromJson<Line>)
                 .Where(line => line.kind == "drill-run").Select(line => JsonUtility.FromJson<DrillPayload>(line.payload)).ToArray();
@@ -300,6 +304,8 @@ namespace SquashClash.Runtime.Tests
                 int index = run.Played;
                 PlayBall(kind(index));
                 CloseBall();
+                var last = controller.LastRecord;
+                trace.Add($"{index}:{kind(index)}={last?.Result}/{last?.Fail}/{last?.DeltaMs:F0}ms/{last?.Reason}");
                 Assert.That(run.Played, Is.EqualTo(index + 1));
                 if (!run.Finished)
                     FeedNext();
@@ -317,9 +323,9 @@ namespace SquashClash.Runtime.Tests
             {
                 case "perfect": Submit(Real(tStar)); break;
                 case "early": Submit(Real(tStar) - .07); break;
-                case "late": Submit(Real(tStar) + .07); break;
+                case "late": Submit(Real(tStar) + .1); break; // only the recipes from the third on leave room after T*
                 case "air": Submit(Real(controller.Plan.KIn.Steps) - .02); break;
-                case "slow": Submit(Real(tStar) + .25); break;
+                case "slow": Submit(Real(plan.KOut.Steps) + .02); break;
                 default: throw new ArgumentException(kind);
             }
         }
