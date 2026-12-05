@@ -59,6 +59,9 @@ namespace SquashClash.Core.Diagnostics
             if(!matchOpen)return;matchOpen=false;
             Emit("match-end",Match(abandoned?"abandoned":human>rival?"win":human<rival?"loss":"draw",abandoned,Math.Max(0,readTime()-matchAt)));
         }
+        // One line per shot drill run, finished or cut. The skeleton does nothing yet.
+        public void BeginDrill(string drill,int total){}
+        public void EndDrill(string reason,int played,int perfect,int validEarly,int validLate,int early,int late,int noSwing,int afterBounce,int other){}
         public void Pause(string reason)=>Emit("pause",new PauseLine{reason=reason});
         // First-match hints (spec front 2, sections 1.4 and 1.5). Additive lines: the current ones do not change. «where» is empty for a retired hint.
         public void Hint(string id,string action,string where)=>Emit("hint",new HintLine{matchId=matchId,id=id,action=action,where=where??""});
