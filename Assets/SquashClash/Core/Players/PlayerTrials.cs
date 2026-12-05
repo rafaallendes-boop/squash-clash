@@ -9,13 +9,17 @@ namespace SquashClash.Core.Players
         private static float Offset(PlayerProfile profile, PlayerAttribute axis) =>
             (profile.Rating(axis) - PlayerCatalog.Neutral) / 50f;
 
-        public static int RunSteps(PlayerProfile profile, MoveSettings baseline, float meters)
+        public static MoveSettings MovementFor(PlayerProfile profile, MoveSettings baseline)
         {
-            var settings = new MoveSettings(
+            return new MoveSettings(
                 baseline.Accel * (1f + .12f * Offset(profile, PlayerAttribute.Acceleration)),
                 baseline.MaxSpeed * (1f + .12f * Offset(profile, PlayerAttribute.Speed)),
                 baseline.Brake, baseline.ArriveEpsilon, baseline.StepHz);
-            var runner = new PlayerBody(PlayerId.Human, Vector2.zero, settings);
+        }
+
+        public static int RunSteps(PlayerProfile profile, MoveSettings baseline, float meters)
+        {
+            var runner = new PlayerBody(PlayerId.Human, Vector2.zero, MovementFor(profile, baseline));
             return runner.StepsToReach(new Vector2(0, meters), 0, out _);
         }
 
