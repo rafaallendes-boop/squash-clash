@@ -272,7 +272,7 @@
 /* Compact result card (RAL-191, PR 1): low and small, so both bodies stay in view above it. Only the match card carries these
    classes; .sc-result-card stays as it is because the pause card shares it. */
 .sc-result-layer--compact { justify-content: flex-end; }
-.sc-result-card--compact { width: 92%; max-width: 92%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px 12px 6px 12px; }
+.sc-result-card--compact { width: 92%; max-width: 92%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 6px 12px 4px 12px; }
 .sc-result-card--compact .unity-label { padding: 0; margin: 0; }
 .sc-result-card--compact .sc-result-head { flex-direction: row; justify-content: space-between; align-items: center; width: 100%; }
 .sc-result-card--compact .sc-result-head-text { flex-shrink: 1; align-items: flex-start; }
@@ -281,7 +281,7 @@
 .sc-result-card--compact .sc-result-last, .sc-result-card--compact .sc-result-highlight, .sc-result-card--compact .sc-result-record { width: 100%; margin-top: 2px; margin-bottom: 0; }
 .sc-result-card--compact #match-result-duration, .sc-result-card--compact #match-result-longest { width: auto; flex-grow: 1; margin-top: 2px; margin-bottom: 0; }
 .sc-result-card--compact .sc-result-record { font-size: 13px; }
-.sc-result-card--compact .sc-result-buttons { width: 100%; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.sc-result-card--compact .sc-result-buttons { width: 100%; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
 .sc-result-card--compact .sc-result-buttons .unity-button.sc-button { flex-grow: 1; margin-left: 1px; margin-right: 1px; padding-left: 8px; padding-right: 8px; }
 
 /* Start menu (redesign, 19 nov): the screen is the front wall at scale, read top to bottom as on a court. The out line

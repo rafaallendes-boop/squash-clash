@@ -118,3 +118,11 @@ Texto literal del PO (Rafael, 10:43, chat de SC-PM), transmitido en `/Users/rafa
 > «Sí, tope de largo a 8,5 m»
 
 Responde a la opción 1 del diagnóstico del 25 nov ([informe](2026-11-25-golpe-adelante-largo.md)). Autoriza cambiar la definición de éxito de la guardia del 20 nov (`docs/superpowers/specs/2026-11-20-front-deep-drive-design.md`) y agregar ese umbral: el primer bote cae en z ≤ 8,5 m y la pelota no toca antes el vidrio de atrás. **No autoriza ningún otro cambio de umbral o criterio**: S1, S3a, `pullFullMm`, los defaults y los hashes de AGENTS §5 no cambian. El choque S1–guardia (opción 2) y la potencia (opción 3) siguen pendientes del PO.
+
+## 4 dic 2026 — Guarda de métricas de «Tus puntos» (#144, RAL-191 PR 3)
+
+Texto literal del PO (Rafael, chat con Claude, 5 dic), en respuesta a «¿Autorizaste el 4 dic las máscaras y la tolerancia de 1e-6 ms de la guarda de #144?»:
+
+> «Sí, lo autoricé»
+
+Confirma la autorización del 4 dic que solo constaba en el cuerpo de la PR #144. El texto del criterio (e) de la spec (`docs/superpowers/specs/2026-12-02-tarjeta-compacta-saludo.md` §5) no cambia; cambia cómo lo compara el test nuevo `ZPointSummaryTests`, porque dos corridas nunca comparten el reloj real: ignora solo `ts`, `matchId`, `durationSeconds` de `match-end`, los campos de reloj de pared (`*Real`, `*AtReal`) y los costos (`*CostMs`), y compara `DeltaMs`, `OrderAgeMs` y `QuantizationErrorMsSigned` con tolerancia de 1e-6 ms. Nombres, orden, cantidad de líneas y el resto de los valores se comparan exactos. Alcance, según la revisión: la guarda compara `ExtendedCardOn` apagado frente a encendido en la misma build, así que vigila lo que se muestra y no el conteo interno. No autoriza ningún otro cambio de umbral, criterio ni test existente.

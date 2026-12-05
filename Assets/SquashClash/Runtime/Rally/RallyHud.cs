@@ -29,6 +29,9 @@ namespace SquashClash.Runtime.Rally
         private int countedPoints;
         // Stroke of the match (spec 2026-11-25): the player's tally for the match on screen, read from ShotResolved and PointEnded.
         public StrokeOfTheMatch Strokes {get;}=new StrokeOfTheMatch();
+        // How the player's points were won (spec 2026-12-02, 5), tallied with the strokes.
+        private readonly PointSummary pointSummary=new PointSummary();
+        private Label resultSummary;
         private MatchScore strokesMatch;private SquashClash.Runtime.Shot.ShotController strokesController;
         // Personal records: set by the start menu when it begins a match, cleared when no match is active. A match that
         // ever ran on autopilot never counts. Nothing here reaches Core: it only reads what the HUD already sees.
@@ -132,6 +135,7 @@ namespace SquashClash.Runtime.Rally
             resultTitle=Text("","sc-result-title");resultTitle.name="match-result-title";headText.Add(resultTitle);
             resultScore=Text("","sc-result-score");resultScore.name="match-result-score";head.Add(resultScore);
             resultLast=Text("","sc-result-last");resultLast.name="match-result-last";card.Add(resultLast);
+            resultSummary=Text("","sc-result-last");resultSummary.name="match-result-summary";card.Add(resultSummary);
             resultDuration=Text("","sc-result-last");resultDuration.name="match-result-duration";card.Add(resultDuration);
             resultLongest=Text("","sc-result-last");resultLongest.name="match-result-longest";card.Add(resultLongest);
             resultHighlight=Text("","sc-result-highlight");resultHighlight.name="match-result-highlight";resultHighlight.style.display=DisplayStyle.None;card.Add(resultHighlight);
@@ -330,7 +334,7 @@ namespace SquashClash.Runtime.Rally
         }
         private void OnDestroy(){Hints?.Dispose();if(strokesController!=null)strokesController.ShotResolved-=OnStrokeResolved;if(rally!=null)rally.PointEnded-=OnStrokePointEnded;}
         // The tally belongs to one MatchScore of an active mode: a new match, a rematch or leaving the mode starts it over (StopMode keeps Match, so Active counts).
-        private void SyncStrokes(){var current=rally.Active?rally.Match:null;if(!ReferenceEquals(strokesMatch,current)){strokesMatch=current;Strokes.Reset();}}
+        private void SyncStrokes(){var current=rally.Active?rally.Match:null;if(!ReferenceEquals(strokesMatch,current)){strokesMatch=current;Strokes.Reset();pointSummary.Reset();}}
         // Same gate as RallyDirector.OnResolved (the player's reception in a match). Controller state is read inside the callback.
         private void OnStrokeResolved(ShotRecord record)
         {
@@ -339,7 +343,14 @@ namespace SquashClash.Runtime.Rally
             bool perfect=record.Applied&&record.Result==nameof(ShotResult.Perfect),applied=perfect||(record.Applied&&record.Result==nameof(ShotResult.Valid));
             Strokes.OnStroke(applied,perfect,applied&&strokesController.LastOpportunity==Opportunity.Volley,strokesController.LastStrokeBoast);
         }
-        private void OnStrokePointEnded(PointResult result){SyncStrokes();if(rally.Match!=null)Strokes.OnPointEnded(result.Winner==PlayerId.Human);}
+        private void OnStrokePointEnded(PointResult result)
+        {
+            SyncStrokes();if(rally.Match==null)return;
+            Strokes.OnPointEnded(result.Winner==PlayerId.Human);
+            // The same classification as the «point-end» line, from the same state (AppBootstrap.OnUserPointEnded).
+            pointSummary.OnPoint(result.Winner,PointEndFields.Cause(result.Cause,result.TinTouched,result.Reception),
+                PointEndFields.Bounce(rally.Rules?.ShotBounce,(app.Host.ActiveConfig??app.Config).Court));
+        }
         private Button Add(VisualElement row,string name,string text,System.Action action)
         {
             var button=new Button(()=>{app.UserEvents?.Menu(rally.Phase==RallyPhase.MatchOver?"result":"game",name);action();}){name=name,text=text};
@@ -598,6 +609,7 @@ namespace SquashClash.Runtime.Rally
                     bool hasLast=rally.LastPoint.HasValue;resultLast.style.display=hasLast?DisplayStyle.Flex:DisplayStyle.None;
                     if(hasLast)resultLast.text="Último punto: "+CauseLine(rally.LastPoint.Value);
                     bool extended=ExtendedCardOn;
+                    string pointLine=extended?pointSummary.Line:"";resultSummary.text=pointLine;resultSummary.style.display=pointLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.style.display=resultLongest.style.display=extended?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.text="Duración: "+DurationText(MatchSeconds);resultLongest.text="Rally más largo: "+StrokesText(LongestRally);
                     resultRematch.text=extended?RematchText(over==1,rally.Match.Human,rally.Match.Rival):"Revancha";
