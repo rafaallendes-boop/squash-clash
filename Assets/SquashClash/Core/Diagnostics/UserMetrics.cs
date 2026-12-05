@@ -16,7 +16,7 @@ namespace SquashClash.Core.Diagnostics
         [Serializable] private sealed class PointEndLine {public string matchId;public int point;public string winner,cause,striker,bounce,reception;}
         private readonly Action<string,string> write;private readonly Func<double> readTime;
         private bool sessionOpen,background,paused,focused=true,matchOpen,drillOpen;
-        private string drillId;private int drillTotal;private double drillAt;
+        private string drillId;private int drillTotal;private int[] drillCounts=new int[9];private double drillAt;
         private double sessionAt,phaseAt,stepAt,matchAt;private int step,human,rival;
         private string matchId,difficulty,hand;
         private int point;
@@ -38,7 +38,7 @@ namespace SquashClash.Core.Diagnostics
         }
         public void EndSession()
         {
-            EndTutorialStep(false,true);EndMatch(true);EndDrill("quit",0,0,0,0,0,0,0,0,0);if(!sessionOpen)return;
+            EndTutorialStep(false,true);EndMatch(true);{var c=drillCounts;EndDrill("quit",c[0],c[1],c[2],c[3],c[4],c[5],c[6],c[7],c[8]);}if(!sessionOpen)return;
             double at=readTime();Session("end",at,Math.Max(0,at-phaseAt));sessionOpen=false;
         }
         public void Menu(string screen,string action)=>Emit("menu",new MenuLine{screen=screen,action=action});
@@ -62,9 +62,12 @@ namespace SquashClash.Core.Diagnostics
             Emit("match-end",Match(abandoned?"abandoned":human>rival?"win":human<rival?"loss":"draw",abandoned,Math.Max(0,readTime()-matchAt)));
         }
         // One additive line per shot drill run, finished or cut; nothing without an open run. Observation only: the game never reads it.
-        public void BeginDrill(string drill,int total){drillOpen=true;drillId=drill;drillTotal=total;drillAt=readTime();}
-        public void UpdateDrill(int played,int perfect,int validEarly,int validLate,int early,int late,int noSwing,int afterBounce,int other){}
-        // On quit the closing app no longer knows the run, so the counters of that line are zero.
+        public void BeginDrill(string drill,int total){drillOpen=true;drillId=drill;drillTotal=total;drillAt=readTime();drillCounts=new int[9];}
+        // Like UpdateMatchScore: keeps the last totals so a run closed by quitting the app still reports them.
+        public void UpdateDrill(int played,int perfect,int validEarly,int validLate,int early,int late,int noSwing,int afterBounce,int other)
+        {
+            if(!drillOpen)return;drillCounts=new[]{played,perfect,validEarly,validLate,early,late,noSwing,afterBounce,other};
+        }
         public void EndDrill(string reason,int played,int perfect,int validEarly,int validLate,int early,int late,int noSwing,int afterBounce,int other)
         {
             if(!drillOpen)return;drillOpen=false;

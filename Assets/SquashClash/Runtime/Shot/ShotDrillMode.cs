@@ -104,6 +104,7 @@ namespace SquashClash.Runtime.Shot
             bool afterBounce = Current.NextLaunch == PracticeLaunchDefinitions.VolleyIndex &&
                 controller.LastOpportunity == Opportunity.Bounce;
             Current.Record(ShotDrills.Classify(record, afterBounce));
+            Report(Current, null);
 
             if (!Current.Finished)
             {
@@ -134,14 +135,22 @@ namespace SquashClash.Runtime.Shot
         }
 
         // Totals are read here, before CutRun drops Current.
-        private void WriteMetric(string reason)
+        private void WriteMetric(string reason) => Report(Current, reason);
+
+        // reason null: update the running totals (kept for a quit line); otherwise close the run's line.
+        private void Report(ShotDrillRun run, string reason)
         {
-            var run = Current;
-            app.UserEvents?.EndDrill(reason, run.Played, run.Count(ShotDrillVerdict.Perfect),
-                run.Count(ShotDrillVerdict.ValidEarly), run.Count(ShotDrillVerdict.ValidLate),
-                run.Count(ShotDrillVerdict.Early), run.Count(ShotDrillVerdict.Late),
-                run.Count(ShotDrillVerdict.NoSwing), run.Count(ShotDrillVerdict.AfterBounce),
-                run.Count(ShotDrillVerdict.Other));
+            var metrics = app.UserEvents;
+            if (metrics == null)
+                return;
+            int perfect = run.Count(ShotDrillVerdict.Perfect), validEarly = run.Count(ShotDrillVerdict.ValidEarly),
+                validLate = run.Count(ShotDrillVerdict.ValidLate), early = run.Count(ShotDrillVerdict.Early),
+                late = run.Count(ShotDrillVerdict.Late), noSwing = run.Count(ShotDrillVerdict.NoSwing),
+                afterBounce = run.Count(ShotDrillVerdict.AfterBounce), other = run.Count(ShotDrillVerdict.Other);
+            if (reason == null)
+                metrics.UpdateDrill(run.Played, perfect, validEarly, validLate, early, late, noSwing, afterBounce, other);
+            else
+                metrics.EndDrill(reason, run.Played, perfect, validEarly, validLate, early, late, noSwing, afterBounce, other);
         }
 
         private void OnDestroy()
