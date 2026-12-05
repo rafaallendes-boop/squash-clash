@@ -108,6 +108,8 @@ Si la app se cierra con una tanda abierta, `EndSession` la cierra con `reason="q
 
 El juego nunca lee esta línea.
 
+**Nota del líder técnico (5 dic, posterior a la aprobación del PO).** El texto aprobado no decía cómo `EndSession` conoce los totales de la tanda abierta, y sin eso la línea `quit` saldría con los contadores en 0. Se agregó un tercer método, `UpdateDrill(played, …ocho contadores)`, a imagen de `UpdateMatchScore`. `ShotDrillMode` lo llama después de cada pelota contada, y `EndSession` escribe la línea `quit` con esos valores. Esto cumple Q4 (i) tal como la aprobó el PO, y no cambia los campos de la línea ni sus criterios.
+
 ## 4. Criterios de aceptación
 
 **EditMode:**

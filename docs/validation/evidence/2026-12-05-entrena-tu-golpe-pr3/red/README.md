@@ -20,3 +20,7 @@ Archivos: solo este README y los XML de resultados.
 Decisión del líder: `EndSession` debe cerrar la tanda con los últimos totales (`UserMetrics.UpdateDrill`, como `UpdateMatchScore`). Commit del RED: `db2978f` (esqueleto `UpdateDrill` vacío).
 - `scripts/test.sh editmode UserMetricsDrillRun`: 9 total, 8 pasan, 1 falla, 0 errores CS. Falla por aserción `EndSession_QuitCarriesTheLastUpdatedTotals` («Expected: (quit, 12, 3) But was: (quit, 12, 0)»). `UpdateDrill_WithoutAnOpenRun_IsForgotten_AndDoesNotLeakIntoTheNextRun` pasa desde el inicio y es guarda.
 - XML: `editmode-UserMetricsDrillRun-quit-totals.xml`.
+
+## Cambio posterior al RED en un test nuevo
+
+En `bcaf398`, ya después de implementar, cambió el plan sintético de `ZShotDrillSummaryTests.Summary_ShowsTheRunTotals_Drive`: los golpes «atrasados» pasaron a las recetas 2 y 4. En las recetas 0 y 1 la ventana se cierra unos 6 ms después de T*, así que una suelta tardía da `Failed` y no `ValidLate`. Las aserciones no cambiaron: el test sigue exigiendo al menos un caso de cada categoría. Tampoco cambió ninguna ventana ni ningún umbral; solo cambió el momento de la suelta sintética.
