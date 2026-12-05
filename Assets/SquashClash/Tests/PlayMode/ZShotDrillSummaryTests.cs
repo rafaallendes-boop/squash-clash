@@ -226,6 +226,67 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find<Label>("drill-end-row-valid-count").text, Is.EqualTo((line.validEarly + line.validLate).ToString()));
         }
 
+        // Coverage of existing behaviour: these pass from the start. Each test boots its own app, so EndSession leaks nowhere.
+        [Test]
+        public void Metric_QuitMidRunCarriesTheTotals()
+        {
+            Start("drive");
+            var run = Mode.Current;
+            int before = DrillLines().Length;
+            PlayBall("perfect");
+            CloseBall();
+            FeedNext();
+            CloseBall();
+            Assert.That(run.Played, Is.EqualTo(2));
+            Assert.That(run.Count(ShotDrillVerdict.Perfect), Is.EqualTo(1));
+            Assert.That(run.Count(ShotDrillVerdict.NoSwing), Is.EqualTo(1));
+
+            app.UserEvents.EndSession();
+
+            var lines = DrillLines().Skip(before).ToArray();
+            Assert.That(lines, Has.Length.EqualTo(1), "exactly one drill-run line");
+            Assert.That((lines[0].drill, lines[0].reason, lines[0].total, lines[0].played), Is.EqualTo(("drive", "quit", run.Drill.Launches.Count, 2)));
+            Assert.That((lines[0].perfect, lines[0].validEarly, lines[0].validLate, lines[0].early, lines[0].late, lines[0].noSwing, lines[0].afterBounce, lines[0].other),
+                Is.EqualTo((run.Count(ShotDrillVerdict.Perfect), run.Count(ShotDrillVerdict.ValidEarly), run.Count(ShotDrillVerdict.ValidLate),
+                    run.Count(ShotDrillVerdict.Early), run.Count(ShotDrillVerdict.Late), run.Count(ShotDrillVerdict.NoSwing),
+                    run.Count(ShotDrillVerdict.AfterBounce), run.Count(ShotDrillVerdict.Other))));
+        }
+
+        [Test]
+        public void Metric_RepetirWritesTwoLines()
+        {
+            int before = DrillLines().Length;
+            Start("drive");
+            PlayRun(i => i == 0 ? "perfect" : "none");
+            ShowEndCard();
+            Click("drill-end-repeat");
+            Assert.That(Mode.Active, Is.True);
+            PlayRun(_ => "none");
+            ShowEndCard();
+
+            var lines = DrillLines().Skip(before).ToArray();
+            Assert.That(lines.Select(line => line.reason), Is.EqualTo(new[] { "finished", "finished" }));
+            Assert.That(lines.Select(line => line.perfect), Is.EqualTo(new[] { 1, 0 }));
+            Assert.That(lines.Select(line => line.played), Is.EqualTo(new[] { 12, 12 }));
+        }
+
+        [Test]
+        public void Metric_RallyDuringClosingWritesNoSecondLine()
+        {
+            int before = DrillLines().Length;
+            Start("drive");
+            PlayRun(_ => "none");
+            Assert.That(Mode.Current.Finished, Is.True);
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None), "still closing");
+            Assert.That(rally.StartMatch(), Is.True);
+            flow.TickDrillEnd(Observe + Repeat + .1);
+            Refresh();
+
+            var lines = DrillLines().Skip(before).ToArray();
+            Assert.That(lines, Has.Length.EqualTo(1));
+            Assert.That(lines[0].reason, Is.EqualTo("finished"));
+        }
+
         [Test]
         public void Metric_NothingWithoutADrill()
         {
