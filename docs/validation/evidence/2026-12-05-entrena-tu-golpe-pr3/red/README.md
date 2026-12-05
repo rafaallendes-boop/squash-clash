@@ -1,0 +1,16 @@
+# RED de «Entrena tu golpe» PR 3
+
+Commit del RED (tests nuevos, esqueleto que compila, cambio de aserción de Q1): `090032401c987b8ed7c62681375744a652f8945c`.
+Todas las corridas con el lock compartido de Unity en el Mac del PO. Errores CS: 0 en las tres.
+
+| Comando | Total | Pasan | Fallan | Omitidos | Guardas |
+|---|---|---|---|---|---|
+| `scripts/test.sh editmode ShotDrillSummary` | 7 | 0 | 7 | 0 | ninguna |
+| `scripts/test.sh editmode UserMetricsDrillRun` | 7 | 1 | 6 | 0 | `OtherLines_DoNotChange_WhenADrillRunIsInTheMiddle` |
+| `scripts/test.sh playmode ShotDrillSummary` | 22 | 1 | 21 | 0 | `Metric_NothingWithoutADrill` |
+
+Los fallos son por aserción: `Expected/But was` en EditMode y `missing element drill-bar-count`, `missing element drill-end-summary`, `exactly one drill-run line` o `missing element drill-end-row-...` en PlayMode. Ningún fallo es `NullReferenceException` ni otra excepción. Las dos guardas pasan desde el inicio y se declaran guarda (las líneas existentes no cambian; la práctica DEV sin tanda no escribe `drill-run`).
+
+Primera corrida, descartada: una prueba (`Refresh_AllocatesNothing_WithCounterAndSummary`) fallaba por un error del propio test (no alimentaba la pelota siguiente) y tres usaban `Single()`/`Last()`, que lanzan excepción en vez de aserción. Se corrigieron los tests y se repitió el RED; los XML de aquí son los de la segunda corrida.
+
+Archivos: solo este README y los XML de resultados.
