@@ -134,3 +134,17 @@ El PO (Rafael, chat con Claude, 5 dic) respondió las preguntas de §8 de la ade
 > Q1: «Autorizo :562-564»; Q2: «Pelota 3 de 12»; Q3: «Las cinco, incluso en 0»; Q4: «Todas, también cortadas»
 
 **Q1** autoriza una sola excepción a «tests existentes sin editar»: `Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:562-564` (`AssertEnd`) pasa a comparar solo las tres primeras etiquetas de `drill-end-card`, en orden. Las aserciones por nombre (`:565-570`) no cambian. No autoriza ningún otro cambio de umbral, criterio ni test existente.
+
+## 5 dic 2026 — Decisiones para la primera build de TestFlight
+
+El PO (Rafael, chat con Claude, 5 dic) eligió la opción recomendada en las cuatro preguntas:
+
+> «Abierta en TestFlight»; «Visible en TestFlight»; «Solo internos»; «GitHub Pages del repo»
+
+**Alcance.** Rige para TestFlight. Antes del App Store se vuelve a decidir si se cierra Documents y si se oculta la versión.
+- **Documents:** `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` siguen en `true`. La política de privacidad lo dice.
+- **Versión:** la versión del menú (`menu-build`) sigue visible.
+- **Probadores:** la primera ronda es solo interna, sin Beta App Review.
+- **Política y soporte:** se publican en GitHub Pages, desde la rama `gh-pages`. Activar Pages queda a cargo del PO.
+
+Nada de esto cambia el código, los umbrales ni los criterios.
