@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace SquashClash.Core.Rally
@@ -43,6 +44,9 @@ namespace SquashClash.Core.Rally
         private float clock;
         public ReplayBuffer(int capacityFrames,float maxSeconds,int eventCapacity)
         {
+            if(capacityFrames<2)throw new ArgumentOutOfRangeException(nameof(capacityFrames));
+            if(!(maxSeconds>0f))throw new ArgumentOutOfRangeException(nameof(maxSeconds));
+            if(eventCapacity<1)throw new ArgumentOutOfRangeException(nameof(eventCapacity));
             Capacity=capacityFrames;MaxSeconds=maxSeconds;
             time=new float[capacityFrames];ball=new Vector3[capacityFrames];ballHidden=new bool[capacityFrames];
             rootPos=new Vector3[capacityFrames*Figures];rootRot=new Quaternion[capacityFrames*Figures];
@@ -73,24 +77,29 @@ namespace SquashClash.Core.Rally
             float start=time[head];
             while(evCount>0&&evTime[evHead]<start){evHead=(evHead+1)%evKind.Length;evCount--;}
         }
+        private static void CheckFigure(int figure){if((uint)figure>=Figures)throw new ArgumentOutOfRangeException(nameof(figure));}
         public void SetRoot(int figure,Vector3 pos,Quaternion rot)
         {
             if(Count==0)return;
+            CheckFigure(figure);
             int i=Last*Figures+figure;rootPos[i]=pos;rootRot[i]=rot;
         }
         public void SetPart(int figure,int part,Vector3 pos,Quaternion rot,Vector3 scale)
         {
             if(Count==0)return;
+            CheckFigure(figure);if((uint)part>=Parts)throw new ArgumentOutOfRangeException(nameof(part));
             int i=(Last*Figures+figure)*Parts+part;partPos[i]=pos;partRot[i]=rot;partScale[i]=scale;
         }
         public void SetTrail(int figure,bool on,float alpha)
         {
             if(Count==0)return;
+            CheckFigure(figure);
             int i=Last*Figures+figure;trailOn[i]=on;trailAlpha[i]=alpha;
         }
         public void SetTrailPoint(int figure,int index,Vector3 pos)
         {
             if(Count==0)return;
+            CheckFigure(figure);if((uint)index>=TrailPoints)throw new ArgumentOutOfRangeException(nameof(index));
             trailPts[(Last*Figures+figure)*TrailPoints+index]=pos;
         }
 
@@ -110,7 +119,7 @@ namespace SquashClash.Core.Rally
         private int Ev(int i)=>(evHead+i)%evKind.Length;
         public ReplayEventKind EventKind(int i)=>evKind[Ev(i)];
         // Seconds from the oldest frame held, the same axis as Sample.
-        public float EventTime(int i)=>evTime[Ev(i)]-time[head];
+        public float EventTime(int i)=>Count==0?0f:evTime[Ev(i)]-time[head];
         public int EventSurface(int i)=>evSurface[Ev(i)];
         public float EventSpeed(int i)=>evSpeed[Ev(i)];
         public int EventFlags(int i)=>evFlags[Ev(i)];
@@ -127,7 +136,7 @@ namespace SquashClash.Core.Rally
             else
             {
                 float abs=time[head]+t;
-                int lo=0,hi=Count-1; // largest logical index whose time is <= abs
+                int lo=0,hi=Count-2; // largest logical index whose time is <= abs; t<duration, so never the newest frame
                 while(lo<hi){int mid=(lo+hi+1)>>1;if(time[Slot(mid)]<=abs)lo=mid;else hi=mid-1;}
                 a=Slot(lo);b=Slot(lo+1);
                 float span=time[b]-time[a];
