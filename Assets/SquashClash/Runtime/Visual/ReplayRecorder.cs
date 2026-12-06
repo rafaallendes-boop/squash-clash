@@ -1,4 +1,6 @@
 using SquashClash.Core.Rally;
+using SquashClash.Core.Shot;
+using SquashClash.Core.Simulation;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Ball;
 using SquashClash.Runtime.Rally;
@@ -6,19 +8,135 @@ using SquashClash.Runtime.Shot;
 using UnityEngine;
 namespace SquashClash.Runtime.Visual
 {
-    // SKELETON (RED): compiles, records nothing. The behaviour comes after the failing tests are saved.
+    // Best-point replay, PR 3 (spec 2026-12-04-repeticion-mejor-punto, sections 2, 3, 5.3 and 8): records what is DRAWN, never re-simulates.
+    // VIEW ONLY, like PointEndFreeze: it reads transforms and rally events in LateUpdate (order 1000, after the camera and the poses of
+    // order 50 and 60) and writes nothing in the game. It has no interface: PR 4 and later read Tally, Best and Current.
+    // It records one point at a time into Current, from RallyStarted until at most one second after PointEnded (the freeze and the
+    // reaction are in), and keeps the chosen point in Best. When a point closes as the new selection of Tally the two buffers swap (O(1))
+    // once its tail is recorded. Current is cleared at every RallyStarted, so the ring's clock (a float sum) never grows past one point.
+    // Only a match is recorded: not practice, not a rally without a match, and, by the PO (spec 8.6), not the autopilot (Demo).
+    // Enabled and the autopilot are read when a point starts and rule that whole point. DEV toggle: Enabled (default on).
     [DefaultExecutionOrder(1000)]
     public sealed class ReplayRecorder : MonoBehaviour
     {
         public static bool Enabled {get;set;}=true;
+        // Test seam, off in the game: records autopilot matches too, so the isolation test (a) has frames to compare. Spec 8.6 holds with it off.
         public static bool IncludeAutopilot {get;set;}
         public static void Reset(){Enabled=true;IncludeAutopilot=false;}
+        public const float MaxSeconds=40f,TailSeconds=1f,MaxFrameSeconds=.25f;
+        public const int CapacityFrames=2500,EventCapacity=512; // 40 s at 60 fps with some margin
+        // Being recorded: a point of an eligible match is open (running, or in its one-second tail).
         public bool Recording {get;private set;}
+        // The match's tally of best-point candidates (PR 2). When a point is chosen, Best holds it once its tail has been recorded.
         public BestPoint Tally {get;}=new BestPoint();
+        // The point being recorded, and the best one kept. Both null until the first point of a match is recorded; the buffers swap.
         public ReplayBuffer Current {get;private set;}
         public ReplayBuffer Best {get;private set;}
-        public void Initialize(AppBootstrap app,RallyDirector rally,ShotController controller,BallView ball,PlaceholderPlayers players){}
-        public void Capture(float dt){}
-        private void LateUpdate()=>Capture(Time.unscaledDeltaTime);
+        private AppBootstrap app;private RallyDirector rally;private ShotController controller;private BallView ball;private PlaceholderPlayers players;
+        private readonly Transform[] figure=new Transform[ReplayBuffer.Figures];
+        private readonly Transform[] parts=new Transform[ReplayBuffer.Figures*ReplayBuffer.Parts];
+        private readonly LineRenderer[] trail=new LineRenderer[ReplayBuffer.Figures];
+        private readonly Vector3[] trailPoints=new Vector3[ReplayBuffer.TrailPoints];
+        private MatchScore match;private float tail=-1;private bool swapPending;
+        public void Initialize(AppBootstrap app,RallyDirector rally,ShotController controller,BallView ball,PlaceholderPlayers players)
+        {
+            if(this.app!=null)return;
+            this.app=app;this.rally=rally;this.controller=controller;this.ball=ball;this.players=players;
+            rally.RallyStarted+=OnRallyStarted;rally.PointEnded+=OnPointEnded;rally.RivalSwing+=OnRivalSwing;rally.ModeChanged+=OnModeChanged;
+            controller.ShotResolved+=OnStroke;app.Host.ContactRaised+=OnContact;
+        }
+        private void OnDestroy()
+        {
+            if(rally!=null){rally.RallyStarted-=OnRallyStarted;rally.PointEnded-=OnPointEnded;rally.RivalSwing-=OnRivalSwing;rally.ModeChanged-=OnModeChanged;}
+            if(controller!=null)controller.ShotResolved-=OnStroke;
+            if(app!=null&&app.Host!=null)app.Host.ContactRaised-=OnContact;
+        }
+        private void LateUpdate()
+        {
+            // Unity does not clamp the unscaled delta: a long hitch (the app in the background) must not shift the whole ring out of its window.
+            Capture(Mathf.Min(Time.unscaledDeltaTime,MaxFrameSeconds));
+        }
+
+        // ---- rally events ----
+        private void OnModeChanged(bool active){ResetAll();match=null;}
+        // The tally belongs to one MatchScore: a new match or a rematch starts it over, as RallyHud.SyncStrokes does for the match's tally.
+        private void OnRallyStarted()
+        {
+            if(!ReferenceEquals(match,rally.Match)){ResetAll();match=rally.Match;}else EndPoint();
+            if(!Enabled||!rally.Active||rally.Match==null||(rally.Autopilot&&!IncludeAutopilot)||!FindFigures())return;
+            if(Current==null){Current=new ReplayBuffer(CapacityFrames,MaxSeconds,EventCapacity);Best=new ReplayBuffer(CapacityFrames,MaxSeconds,EventCapacity);}
+            Current.Clear();tail=-1;swapPending=false;Recording=true;
+        }
+        private void OnPointEnded(PointResult result)
+        {
+            if(!Recording||tail>=0||rally.Match==null)return;
+            // The same gate and classification as RallyHud's «Golpe del partido»: the human won, and the shots of the point.
+            swapPending=Tally.OnPointEnded(result.Winner==PlayerId.Human,result.Shots);
+            Current.AddPointEnd();tail=0;
+        }
+        private void OnRivalSwing(StrokeSide side,bool contact){if(Recording&&tail<0)Current.AddRivalSwing();}
+        private void OnContact(ContactEvent contact)
+        {
+            if(!Recording||contact.Persistent)return;
+            Current.AddContact((int)contact.Surface,Mathf.Abs(Vector3.Dot(contact.ApproachVelocity,contact.Normal)));
+        }
+        // Same gate as RallyDirector.OnResolved and RallyHud.OnStrokeResolved (the player's reception in a match); controller state is read inside the callback.
+        private void OnStroke(ShotRecord record)
+        {
+            if(!Recording||tail>=0||!(rally.Active&&rally.Match!=null&&rally.Phase==RallyPhase.HumanReception))return;
+            bool perfect=record.Applied&&record.Result==nameof(ShotResult.Perfect),applied=perfect||(record.Applied&&record.Result==nameof(ShotResult.Valid));
+            bool volley=applied&&controller.LastOpportunity==Opportunity.Volley,boast=controller.LastStrokeBoast;
+            Tally.OnStroke(applied,perfect,volley,boast);
+            if(applied)Current.AddHumanStroke(perfect,volley,boast);
+        }
+
+        // ---- the buffers ----
+        // The point is done (its tail recorded, or the next one begins): if it became the selection, its buffer becomes Best.
+        private void EndPoint()
+        {
+            if(Recording&&swapPending){var kept=Current;Current=Best;Best=kept;}
+            swapPending=false;Recording=false;tail=-1;
+        }
+        private void ResetAll()
+        {
+            Recording=false;swapPending=false;tail=-1;Tally.Reset();Current?.Clear();Best?.Clear();
+        }
+        // Resolves the 15 pieces of each figure and its trail once per point; false (nothing recorded) if the figure is not what the buffer holds.
+        private bool FindFigures()
+        {
+            if(players==null||players.Human==null||players.Rival==null||ball==null)return false;
+            for(int f=0;f<ReplayBuffer.Figures;f++)
+            {
+                var view=(f==0?players.Human:players.Rival).GetComponentInChildren<CharacterView>(true);
+                if(view==null||view.transform.childCount!=ReplayBuffer.Parts)return false;
+                figure[f]=view.transform;trail[f]=view.transform.Find("Racket trail")?.GetComponent<LineRenderer>();
+                if(trail[f]==null)return false;
+                for(int p=0;p<ReplayBuffer.Parts;p++)parts[f*ReplayBuffer.Parts+p]=figure[f].GetChild(p);
+            }
+            return true;
+        }
+
+        // One frame of what is drawn. The game calls it from LateUpdate; tests call it by hand. EVERY field is written in EVERY frame:
+        // the ring reuses its slots, and a field left out would show the frame that used the slot before (review of PR 2, L3).
+        public void Capture(float dt)
+        {
+            if(!Recording||app.Clock.Paused)return;
+            if(tail>=0){tail+=dt;if(tail>TailSeconds){EndPoint();return;}}
+            var buffer=Current;
+            buffer.Append(dt,ball.transform.position,ball.Hidden);
+            for(int f=0;f<ReplayBuffer.Figures;f++)
+            {
+                var root=figure[f];if(root==null){EndPoint();return;}
+                root.GetPositionAndRotation(out var rootPos,out var rootRot);buffer.SetRoot(f,rootPos,rootRot);
+                for(int p=0;p<ReplayBuffer.Parts;p++)
+                {
+                    var piece=parts[f*ReplayBuffer.Parts+p];
+                    buffer.SetPart(f,p,piece.localPosition,piece.localRotation,piece.localScale);
+                }
+                var line=trail[f];line.GetPositions(trailPoints);
+                buffer.SetTrail(f,line.enabled,line.endColor.a);
+                for(int i=0;i<ReplayBuffer.TrailPoints;i++)buffer.SetTrailPoint(f,i,trailPoints[i]);
+            }
+        }
     }
 }

@@ -127,6 +127,12 @@ namespace SquashClash.Runtime.Tests
         {
             public int Number,Shots;public bool HumanWon;public double Wait;public float Seconds;
             public readonly List<(bool Perfect,bool Volley,bool Boast)> Strokes=new List<(bool,bool,bool)>();
+            public readonly List<float> StrokeTimes=new List<float>(); // seconds since RallyStarted, one per stroke
+            // The buffer keeps the last 40 s (spec 6: a point of more than 40 s loses its beginning), the tail of one second included.
+            public float Tail=>(float)Math.Min(1.0,Wait);
+            public float WindowStart=>Math.Max(0f,Seconds+Tail-ReplayRecorder.MaxSeconds);
+            // How many strokes the window must hold: at least those clearly inside it, at most those not clearly outside (two frames of slack at its edge).
+            public int StrokesInWindow(Func<int,bool> pick,bool strict){int n=0;for(int i=0;i<Strokes.Count;i++)if(pick(i)&&StrokeTimes[i]>=WindowStart+(strict?2:-2)*Frame)n++;return n;}
             public int Perfects=>Strokes.Count(s=>s.Perfect);public int Volleys=>Strokes.Count(s=>s.Volley);
             // A two-wall winner: the human won the point and its last resolved stroke was an applied two-wall one (a later stroke that was not applied cancels it).
             public bool LastWasBoast;
@@ -149,7 +155,7 @@ namespace SquashClash.Runtime.Tests
                 if(!(rally.Active&&rally.Match!=null&&rally.Phase==RallyPhase.HumanReception))return;
                 bool perfect=record.Applied&&record.Result==nameof(ShotResult.Perfect),valid=record.Applied&&record.Result==nameof(ShotResult.Valid);
                 if(!(perfect||valid)){cur.LastWasBoast=false;return;} // not applied: counts nothing and leaves nothing pending
-                cur.Strokes.Add((perfect,controller.LastOpportunity==Opportunity.Volley,controller.LastStrokeBoast));cur.LastWasBoast=controller.LastStrokeBoast;
+                cur.Strokes.Add((perfect,controller.LastOpportunity==Opportunity.Volley,controller.LastStrokeBoast));cur.StrokeTimes.Add(seconds);cur.LastWasBoast=controller.LastStrokeBoast;
             }
             private void OnEnd(PointResult result)
             {
@@ -290,13 +296,17 @@ namespace SquashClash.Runtime.Tests
             Assert.That(best.Count,Is.GreaterThan(30),why+": the chosen point has frames");
             Assert.That(Events(best,ReplayEventKind.PointEnd),Is.EqualTo(1),why+": exactly one point end in the buffer (the point it holds, not the next one)");
             Assert.That(Events(best,ReplayEventKind.Contact),Is.GreaterThan(0),why+": contacts were recorded");
-            Assert.That(Events(best,ReplayEventKind.HumanStroke),Is.EqualTo(expected.Strokes.Count),why+": human strokes");
-            Assert.That(Events(best,ReplayEventKind.HumanStroke,ReplayBuffer.StrokePerfect),Is.EqualTo(expected.Perfects),why+": perfect strokes");
-            Assert.That(Events(best,ReplayEventKind.HumanStroke,ReplayBuffer.StrokeVolley),Is.EqualTo(expected.Volleys),why+": volleys");
+            // The buffer holds the strokes of the last 40 s of the point: those clearly inside the window are all there, none clearly outside it is.
+            void AssertCount(int actual,Func<int,bool> pick,string what)
+                =>Assert.That(actual,Is.InRange(expected.StrokesInWindow(pick,true),expected.StrokesInWindow(pick,false)),why+": "+what+" | point "+expected.Number+" of "+observer.Points.Count+", "+expected.Shots+" shots, "+expected.Seconds.ToString("R")+" s seen by the observer, window from "+expected.WindowStart.ToString("R")+" s, buffer "+best.Duration.ToString("R")+" s, "+best.Count+" frames");
+            AssertCount(Events(best,ReplayEventKind.HumanStroke),i=>true,"human strokes");
+            AssertCount(Events(best,ReplayEventKind.HumanStroke,ReplayBuffer.StrokePerfect),i=>expected.Strokes[i].Perfect,"perfect strokes");
+            AssertCount(Events(best,ReplayEventKind.HumanStroke,ReplayBuffer.StrokeVolley),i=>expected.Strokes[i].Volley,"volleys");
             if(expected.Shots>=2)Assert.That(Events(best,ReplayEventKind.RivalSwing),Is.GreaterThan(0),why+": the rival swung in a point of "+expected.Shots+" shots");
             // From RallyStarted to at most one second after PointEnded.
             float endAt=float.NaN;for(int i=0;i<best.EventCount;i++)if(best.EventKind(i)==ReplayEventKind.PointEnd)endAt=best.EventTime(i);
-            Assert.That(best.Duration,Is.GreaterThanOrEqualTo(expected.Seconds-3*Frame),why+": the whole point is held");
+            Assert.That(best.Duration,Is.GreaterThanOrEqualTo(Math.Min(expected.Seconds,ReplayRecorder.MaxSeconds-expected.Tail)-3*Frame),why+": the whole point is held, or its last 40 s (spec 6)");
+            Assert.That(best.Duration,Is.LessThanOrEqualTo(ReplayRecorder.MaxSeconds),why+": never more than the 40 s cap");
             Assert.That(best.Duration-endAt,Is.LessThanOrEqualTo(1f+2*Frame),why+": at most one second after the end");
             Assert.That(best.Duration-endAt,Is.GreaterThanOrEqualTo((float)Math.Min(1.0,expected.Wait)-3*Frame),why+": the freeze and the reaction after the end are held");
         }
@@ -387,7 +397,8 @@ namespace SquashClash.Runtime.Tests
             {
                 if(!Step())continue;
                 if(!rec.Recording)continue;
-                if(!ReferenceEquals(rec.Best,lastBest)&&rec.Best!=null){bestSwaps++;lastBest=rec.Best;}
+                if(lastBest==null)lastBest=rec.Best;
+                else if(!ReferenceEquals(rec.Best,lastBest)){bestSwaps++;lastBest=rec.Best;} // the two buffers are reserved together: a different Best is a real swap
                 if(started)
                 {
                     started=false;checkedStarts++;
