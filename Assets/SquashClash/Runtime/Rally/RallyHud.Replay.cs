@@ -18,9 +18,7 @@ namespace SquashClash.Runtime.Rally
         private Button replayButton,replaySlowButton,replaySkipButton;
         private Label replayKind,replayPoint,replayTitle;
         private ReplayPlayer replayPlayer;private ReplayRecorder replayRecorder;private RacketGreetingPose replayGreeting;
-        private bool replayOpen,replaySlow,replaySlowUsed;private int replayKey=-1;private string replayKindShown,replayPointShown;
-        // What was on screen when this replay opened: what the metric line says, whatever happens to the recorder meanwhile.
-        private string replayMetricKind;private int replayMetricPoint,replayMetricShots;
+        private bool replayOpen,replaySlow;private int replayKey=-1;private string replayKindShown,replayPointShown;
         // Read-out for the tests: the replay layer is up.
         public bool ReplayOpen=>replayOpen;
 
@@ -76,6 +74,8 @@ namespace SquashClash.Runtime.Rally
         private void RefreshReplay()
         {
             if(replayRow==null)return;
+            // The Demo switched on under an open replay (DEV button, spec 8.6): the autopilot has no replay, so it is cut and the card comes back.
+            if(replayOpen&&replayPlayer!=null&&(rally.Autopilot||autopilotSeen))replayPlayer.Cut();
             ReplayState(out bool eligible,out bool ready);
             int key=(eligible?1:0)|(ready?2:0);
             if(key!=replayKey){replayKey=key;replayRow.style.display=eligible?DisplayStyle.Flex:DisplayStyle.None;replayButton.SetEnabled(ready);}
@@ -96,8 +96,9 @@ namespace SquashClash.Runtime.Rally
             var tally=replayRecorder.Tally;
             string kind=tally.Kind==BestPointKind.LongestRally?"longest":"best";int point=tally.PointNumber,shots=tally.Shots;
             if(!replayPlayer.PlayBest(ReplayPlayer.NormalSpeed))return;
-            replayOpen=true;replaySlow=replaySlowUsed=false;replaySlowButton.RemoveFromClassList("sc-replay-slow--on");
-            replayMetricKind=kind;replayMetricPoint=point;replayMetricShots=shots;
+            replayOpen=true;replaySlow=false;replaySlowButton.RemoveFromClassList("sc-replay-slow--on");
+            // The metrics keep the match this replay was opened on, whatever the match id becomes before it ends.
+            app.UserEvents?.BeginReplay(kind,point,shots);
             replayTitle.text="REPETICIÓN · Punto "+point+" · "+StrokesText(shots);
             // Like the result layer: it starts under the header, whose buttons stay usable.
             var head=replayLayer.parent.Q("boot-header");
@@ -110,7 +111,7 @@ namespace SquashClash.Runtime.Rally
             if(!replayOpen||replayPlayer==null)return;
             bool next=!replaySlow;
             if(!replayPlayer.SetSpeed(next?ReplayPlayer.SlowSpeed:ReplayPlayer.NormalSpeed))return;
-            replaySlow=next;replaySlowUsed|=next;replaySlowButton.EnableInClassList("sc-replay-slow--on",next);
+            replaySlow=next;if(next)app.UserEvents?.ReplaySlowUsed();replaySlowButton.EnableInClassList("sc-replay-slow--on",next);
         }
         private void SkipReplay(){if(replayOpen&&replayPlayer!=null)replayPlayer.Cut();}
         // Seen to the end, skipped, or cut by a new point, a mode change or the Demo: the card comes back as it was (if the match is still over) and the line is written.
@@ -120,7 +121,7 @@ namespace SquashClash.Runtime.Rally
             replayOpen=false;replayKey=-1;
             replayLayer.style.display=DisplayStyle.None;
             result.style.display=resultShown>0&&rally.Active&&rally.Phase==RallyPhase.MatchOver?DisplayStyle.Flex:DisplayStyle.None;
-            app.UserEvents?.Replay(replayMetricKind,replayMetricPoint,replayMetricShots,!completed,replaySlowUsed);
+            app.UserEvents?.EndReplay(!completed);
         }
         // The recording mark beats slowly while the replay plays (the one thing in the layer that moves by itself).
         private void TickReplay(float dt)
