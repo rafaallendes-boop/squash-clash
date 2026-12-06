@@ -60,7 +60,8 @@ namespace SquashClash.Runtime.Tests
         private static Quaternion PartRotAt(int f,int p,int k)=>Quaternion.Euler(p*2+k%30,k%45,f*5);
         private static Vector3 PartScaleAt(int f,int p,int k)=>new Vector3(1+p*.01f,1+k*.001f,1+f*.1f);
         private static bool TrailOnAt(int f,int k)=>(k+f)%2==0;
-        private static float TrailAlphaAt(int f,int k)=>k%10/10f;
+        // A multiple of 1/255: the LineRenderer gradient keeps its alpha in 8 bits, so any other value would come back rounded (the first GREEN run showed 0.1 as 26/255).
+        private static float TrailAlphaAt(int f,int k)=>k%10*25/255f;
         private static Vector3 TrailPointAt(int f,int t,int k)=>new Vector3(t*.1f+k*.01f,t*.05f+f,k*.02f);
         private static ReplayBuffer MakeBuffer(int frames,bool withContacts=false)
         {

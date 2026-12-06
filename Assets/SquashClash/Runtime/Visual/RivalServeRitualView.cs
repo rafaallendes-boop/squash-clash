@@ -34,7 +34,7 @@ namespace SquashClash.Runtime.Visual
             if(rally==null||PointEndFreeze.Active)return;
             Showing=rally.RivalServeRitualBall(out var p);
             if(Ball.gameObject.activeSelf!=Showing)Ball.gameObject.SetActive(Showing);
-            ballView.SetHidden(Showing);
+            ballView.SetHidden(BallHideReason.ServeRitual,Showing);
             if(!Showing)return;
             Ball.position=p;Ball.localScale=ballView.transform.lossyScale;
             if(halo!=null){if(view==null)view=UnityEngine.Camera.main;if(view!=null)halo.rotation=view.transform.rotation;}

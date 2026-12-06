@@ -52,15 +52,18 @@ namespace SquashClash.Runtime.Ball
             transform.localScale = Vector3.one * (radius * 2);
             transform.position = host.RenderPosition;
         }
-        public bool Hidden { get; private set; }
-        // Skeleton (RED): the reason is ignored, as before.
-        public void SetHidden(BallHideReason reason,bool hidden)=>SetHidden(hidden);
-        public void SetHidden(bool hidden)
+        // The ball is hidden while ANY reason holds it. Each reason is its own switch, so the ritual's per-frame call and the replay's hiding never undo each other.
+        private BallHideReason hiddenBy;
+        public bool Hidden => hiddenBy != BallHideReason.None;
+        public void SetHidden(BallHideReason reason, bool hidden)
         {
-            Hidden=hidden;
-            var ball=GetComponent<MeshRenderer>();if(ball!=null)ball.forceRenderingOff=hidden;
-            if(haloRenderer!=null)haloRenderer.forceRenderingOff=hidden;
+            hiddenBy = hidden ? hiddenBy | reason : hiddenBy & ~reason;
+            bool off = Hidden;
+            var ball=GetComponent<MeshRenderer>();if(ball!=null)ball.forceRenderingOff=off;
+            if(haloRenderer!=null)haloRenderer.forceRenderingOff=off;
         }
+        // The plain call is the serve ritual's, as it always was.
+        public void SetHidden(bool hidden) => SetHidden(BallHideReason.ServeRitual, hidden);
         public void ApplyVisualScale(float scale) => transform.localScale = Vector3.one * (radius * 2 * scale);
         private void LateUpdate()
         {
