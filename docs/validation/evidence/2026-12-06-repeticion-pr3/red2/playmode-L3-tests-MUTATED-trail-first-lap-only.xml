@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Failed(Child)" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-06 13:03:09Z" end-time="2026-12-06 13:03:10Z" duration="1.0863776">
+  <test-suite type="TestSuite" id="2623" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1348" result="Failed" site="Child" start-time="2026-12-06 13:03:09Z" end-time="2026-12-06 13:03:10Z" duration="1.086378" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2612" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr3/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1233" result="Failed" site="Child" start-time="2026-12-06 13:03:09Z" end-time="2026-12-06 13:03:10Z" duration="1.079241" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="28768" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2613" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1233" result="Failed" site="Child" start-time="2026-12-06 13:03:09Z" end-time="2026-12-06 13:03:10Z" duration="1.073290" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2614" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1233" result="Failed" site="Child" start-time="2026-12-06 13:03:09Z" end-time="2026-12-06 13:03:10Z" duration="1.069933" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2615" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1233" result="Failed" site="Child" start-time="2026-12-06 13:03:09Z" end-time="2026-12-06 13:03:10Z" duration="1.066625" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2286" name="ZReplayRecorderTests" fullname="SquashClash.Runtime.Tests.ZReplayRecorderTests" classname="SquashClash.Runtime.Tests.ZReplayRecorderTests" runstate="Runnable" testcasecount="19" result="Failed" site="Child" start-time="2026-12-06 13:03:09Z" end-time="2026-12-06 13:03:10Z" duration="1.036636" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2288" name="RecordedFrame_AfterTheRingWrapped_IsTheLivePose_WithNoStaleData" fullname="SquashClash.Runtime.Tests.ZReplayRecorderTests.RecordedFrame_AfterTheRingWrapped_IsTheLivePose_WithNoStaleData" methodname="RecordedFrame_AfterTheRingWrapped_IsTheLivePose_WithNoStaleData" classname="SquashClash.Runtime.Tests.ZReplayRecorderTests" runstate="Runnable" seed="1500060154" result="Passed" start-time="2026-12-06 13:03:09Z" end-time="2026-12-06 13:03:10Z" duration="0.782861" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+ef48bd3 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2289" name="RecordedTrailFlagAndAlpha_AfterTheRingWrapped_AreTheLiveOnes_NotTheSlotsPreviousOccupant" fullname="SquashClash.Runtime.Tests.ZReplayRecorderTests.RecordedTrailFlagAndAlpha_AfterTheRingWrapped_AreTheLiveOnes_NotTheSlotsPreviousOccupant" methodname="RecordedTrailFlagAndAlpha_AfterTheRingWrapped_AreTheLiveOnes_NotTheSlotsPreviousOccupant" classname="SquashClash.Runtime.Tests.ZReplayRecorderTests" runstate="Runnable" seed="1605966716" result="Failed" start-time="2026-12-06 13:03:10Z" end-time="2026-12-06 13:03:10Z" duration="0.248795" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  frame 2600: trail on, figure 0
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZReplayRecorderTests.AssertLive (SquashClash.Core.Rally.ReplayPose pose, System.String why) [0x002ab] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr3/Assets/SquashClash/Tests/PlayMode/ZReplayRecorderTests.cs:100
+at SquashClash.Runtime.Tests.ZReplayRecorderTests+<RecordedTrailFlagAndAlpha_AfterTheRingWrapped_AreTheLiveOnes_NotTheSlotsPreviousOccupant>d__34.MoveNext () [0x00146] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr3/Assets/SquashClash/Tests/PlayMode/ZReplayRecorderTests.cs:226
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+ef48bd3 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

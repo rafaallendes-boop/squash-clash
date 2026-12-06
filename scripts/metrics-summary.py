@@ -80,14 +80,7 @@ def describe(counter):
     return ", ".join(f"{cell(key)}={count}" for key, count in sorted(counter.items())) or MISSING
 
 
-def summary(root):
-    streams = read_backup(root)
-    records = [pair for _, stream in streams for pair in stream]
-    timestamps = [record["ts"] for record, _ in records]
-    builds = defaultdict(list)
-    for record, _ in records:
-        builds[record.get("build") or MISSING].append(record["ts"])
-    kinds = Counter(record["kind"] for record, _ in records)
+def collect_matches_and_shots(streams):
     matches = []
     applied = defaultdict(list)
     modalities = Counter()
@@ -160,11 +153,98 @@ def summary(root):
                     stats["results"][MISSING] += 1
                     stats["modes"][MISSING] += 1
                     stats["applied"][MISSING] += 1
+    return matches, applied, modalities, returns
 
+
+def match_totals(matches):
     ends = [row["end"] for row in matches if row["end"] is not None]
     normal = sum(end.get("abandoned") is False for end in ends)
     abandoned = sum(end.get("abandoned") is True for end in ends)
-    unclosed = sum(row["end"] is None for row in matches)
+    return ends, normal, abandoned, len(matches) - len(ends)
+
+
+def perfect_counts(shots):
+    known = [shot for shot in shots if shot.get("Result")]
+    return sum(shot["Result"] == "Perfect" for shot in known), len(known)
+
+
+def energy_values(fatigue, player):
+    values = []
+    for field in ("Minimum", "Start", "End", "AfterRecovery"):
+        samples = [p.get(player, {}).get(field) for p in fatigue]
+        samples = [sample for sample in samples if number(sample)]
+        aggregate = min(samples) if samples and field == "Minimum" else statistics.median(samples) if samples else None
+        values.append(f"{aggregate:.2f} (n={len(samples)})" if aggregate is not None else MISSING)
+    return values
+
+
+def streams_by_build(streams):
+    builds = defaultdict(list)
+    for path, stream in streams:
+        by_build = defaultdict(list)
+        for record, payload in stream:
+            by_build[record.get("build") or MISSING].append((record, payload))
+        for build, rows in by_build.items():
+            builds[build].append((path, rows))
+    return builds
+
+
+def rate_with_coverage(numerator, known, total, missing_label):
+    rate = percentage(numerator, known) + ")" if known else MISSING
+    return f"{rate}; {missing_label} {total - known}/{total}" if total else rate
+
+
+def build_rows(streams):
+    matches, applied, modalities, returns = collect_matches_and_shots(streams)
+    ends, normal, abandoned, unclosed = match_totals(matches)
+    starts = sum(row["start"] is not None for row in matches)
+    durations = [end.get("durationSeconds") for end in ends]
+    durations = [duration for duration in durations if number(duration)]
+    duration_summary = f"Mediana {statistics.median(durations):.2f} s (n={len(durations)})" if durations else MISSING
+    if matches:
+        duration_summary += f"; sin duración registrada {len(matches) - len(durations)}/{len(matches)}"
+    rows = [
+        ("Partidos", f"Inicios {starts}; cierres normales {normal}; abandonos {abandoned}; sin cierre {unclosed}"),
+        ("Duración", duration_summary),
+    ]
+    for player, label in (("Human", "Perfectos del humano"), ("Rival", "Perfectos del rival")):
+        shots = applied[player]
+        perfect, known = perfect_counts(shots)
+        rows.append((label, rate_with_coverage(perfect, known, len(shots), "sin calidad registrada")))
+    known_modes = modalities["Volley"] + modalities["Bounce"]
+    volley = rate_with_coverage(modalities["Volley"], known_modes, len(applied["Human"]),
+                               "sin modalidad registrada")
+    rows.append(("Voleas humanas", volley))
+    points = [payload for _, stream in streams for record, payload in stream if record["kind"] == "rally-point"]
+    winners = Counter(point.get("winner") or MISSING for point in points)
+    rows.append(("Puntos", f"{len(points)}; {describe(winners)}"))
+    for player, label in (("Human", "Humano ante saque rival"), ("Rival", "Rival ante saque humano")):
+        stats = returns[player]
+        value = (f"Saques {stats['points']}; con traza {stats['traces']}; sin traza {stats['points'] - stats['traces']}; "
+                 f"aplicación {describe(stats['applied'])}; calidad {describe(stats['results'])}; modalidad {describe(stats['modes'])}")
+        rows.append((label, value if stats["points"] else MISSING))
+    rows.append(("Puntos con servidor no registrado", len(points) - sum(stats["points"] for stats in returns.values())))
+
+    fatigue = [payload for _, stream in streams for record, payload in stream if record["kind"] == "fatigue"]
+    rows.append(("Energía", f"{len(fatigue)} eventos fatigue frente a {len(points)} puntos" if fatigue else MISSING))
+    if fatigue:
+        for player, label in (("human", "Energía del humano"), ("rival", "Energía del rival")):
+            minimum, start, end, recovery = energy_values(fatigue, player)
+            rows.append((label, f"mínimo {minimum}; mediana inicial {start}; mediana final {end}; mediana tras recuperar {recovery}"))
+    return rows
+
+
+def summary(root):
+    streams = read_backup(root)
+    records = [pair for _, stream in streams for pair in stream]
+    timestamps = [record["ts"] for record, _ in records]
+    builds = streams_by_build(streams)
+    build_dates = {build: [record["ts"] for _, stream in group for record, _ in stream]
+                   for build, group in builds.items()}
+    ordered_builds = sorted(builds, key=lambda build: min(build_dates[build]))
+    kinds = Counter(record["kind"] for record, _ in records)
+    matches, applied, modalities, returns = collect_matches_and_shots(streams)
+    ends, normal, abandoned, unclosed = match_totals(matches)
     out = ["# Resumen de métricas del iPhone", "",
            f"Fuente: `{cell(root.name)}` → `{cell(streams[0][0].parent.relative_to(root))}`. "
            f"{len(streams)} archivos JSONL; {len(records)} eventos. Lectura del respaldo existente.", "",
@@ -172,7 +252,8 @@ def summary(root):
            "La fecha del respaldo no implica que haya juego ese día.", "",
            "Builds de origen (campo `build`; el nombre de la carpeta no identifica la build de los eventos):", "",
            "| Build | Primer evento UTC | Último evento UTC |", "|---|---|---|"]
-    for build, dates in sorted(builds.items(), key=lambda pair: min(pair[1])):
+    for build in ordered_builds:
+        dates = build_dates[build]
         out.append(f"| {cell(build)} | {min(dates)} | {max(dates)} |")
     invalid = sum(record.get("metricsValid") is False for record, _ in records)
     out += ["", f"Cobertura: metricsValid=false: {invalid} eventos. Se conservan en este resumen de uso; "
@@ -198,11 +279,10 @@ def summary(root):
             "los eventos shot no llevan matchId.", ""]
     for player, label in (("Human", "humano"), ("Rival", "rival")):
         shots = applied[player]
-        known = [shot for shot in shots if shot.get("Result")]
-        perfect = sum(shot["Result"] == "Perfect" for shot in known)
-        value = percentage(perfect, len(known))
+        perfect, known = perfect_counts(shots)
+        value = percentage(perfect, known)
         if known:
-            value += f" contactos del {label} con calidad registrada); sin calidad: {len(shots) - len(known)}"
+            value += f" contactos del {label} con calidad registrada); sin calidad: {len(shots) - known}"
         out.append(f"Perfectos: {value} ({label}).")
     known_modes = modalities["Volley"] + modalities["Bounce"]
     volley = percentage(modalities["Volley"], known_modes)
@@ -251,18 +331,21 @@ def summary(root):
                 "| Jugador | Mínimo observado (Minimum) | Mediana inicial (Start) | Mediana final (End) | Mediana tras recuperar (AfterRecovery) |",
                 "|---|---|---|---|---|"]
         for player, label in (("human", "Humano"), ("rival", "Rival")):
-            values = []
-            for field in ("Minimum", "Start", "End", "AfterRecovery"):
-                samples = [p.get(player, {}).get(field) for p in fatigue]
-                samples = [sample for sample in samples if number(sample)]
-                aggregate = min(samples) if samples and field == "Minimum" else statistics.median(samples) if samples else None
-                values.append(f"{aggregate:.2f} (n={len(samples)})" if aggregate is not None else MISSING)
+            values = energy_values(fatigue, player)
             out.append(f"| {label} | {' | '.join(values)} |")
     out += ["", "Formato contrastado con `Assets/SquashClash/Core/Diagnostics/MetricsLog.cs`, "
             "`UserMetrics.cs`, `Core/Shot/ShotRecord.cs`, `Core/Rally/Fatigue.cs`, "
             "`Runtime/Rally/RallyDirector.cs` y `Runtime/Shot/ShotController.cs` (base 518f9c3). "
             "El payload es un objeto JSON escapado dentro de cada línea JSONL. "
             "Los campos ausentes no se completan con los defaults actuales.", ""]
+    out += ["## Desglose por build", "",
+            "Cada cuadro usa el campo `build` de los eventos. Los cruces requieren el mismo archivo y la misma build. "
+            "Las duraciones se resumen con la mediana de `match-end.durationSeconds` registrado. "
+            "Los porcentajes conservan los denominadores del resumen general.", ""]
+    for build in ordered_builds:
+        out += [f"### {cell(build)}", "", "| Indicador | Valor |", "|---|---|"]
+        out.extend(f"| {label} | {value} |" for label, value in build_rows(builds[build]))
+        out.append("")
     return "\n".join(out)
 
 

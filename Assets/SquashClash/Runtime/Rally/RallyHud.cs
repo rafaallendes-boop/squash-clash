@@ -164,7 +164,7 @@ namespace SquashClash.Runtime.Rally
             nextLayer=new VisualElement{name="rally-next-layer",pickingMode=PickingMode.Ignore};nextLayer.AddToClassList("sc-next-layer");top.Add(nextLayer);
             next=Add(nextLayer,"rally-next","Seguir",()=>rally.SkipWait());
             BuildServeGuide(top);
-            // The header grows and shrinks with its buttons ("Seguir" appears with the banner): follow it.
+            // The header grows and shrinks with its buttons ("Seguir" is not one of them, it has its own bottom layer): follow it.
             header=parent;parent.RegisterCallback<GeometryChangedEvent>(_=>PlaceBanner());
             Refresh();
         }
