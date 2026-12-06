@@ -24,6 +24,8 @@ namespace SquashClash.Runtime.Tests
         private const float Frame=1f/60f;
         private const string Longest="Golpe del partido: 99 dos paredes ganadores";
         private const string FourRecords="¡Nuevo récord! Rally más largo: 23 golpes · Mejor racha: 1 victoria · Mayor diferencia: 7 puntos · Victoria más rápida: 4:12";
+        private const string OneRecord="¡Nuevo récord! Rally más largo: 23 golpes";
+        private const string FiveRecords="¡Nuevo récord! Rally más largo: 23 golpes · Mejor racha: 2 victorias · Mayor diferencia: 7 puntos · Victoria más rápida: 4:12 · Racha de puntos: 12 seguidos";
         [Serializable] private sealed class Line {public string kind,payload;}
         [Serializable] private sealed class MatchPayload {public string matchId;}
         [Serializable] private sealed class SessionPayload {public string action;}
@@ -156,12 +158,82 @@ namespace SquashClash.Runtime.Tests
             Assert.That(ReplayButton.text,Is.EqualTo("Ver repetición"));
             Assert.That(Find<Label>("match-result-replay-kind").text,Is.EqualTo("Rally más largo"));
             Assert.That(Find<Label>("match-result-replay-point").text,Is.EqualTo("Punto "+rec.Tally.PointNumber+" · "+RallyHud.StrokesText(rec.Tally.Shots)));
-            // Its own line, under «Golpe del partido» and the record line, over the buttons.
+            // Its own line, outside the card (layout decision of 6 dec): a pill of the result layer, on its own and never inside the card.
             var card=Find("match-result-card");var row=Find("match-result-replay-row");
-            Assert.That(row.parent,Is.SameAs(card),"a line of its own, a direct child of the card");
-            Assert.That(card.IndexOf(row),Is.GreaterThan(card.IndexOf(Find("match-result-record"))),"under the record line, and so under «Golpe del partido»");
-            Assert.That(row.worldBound.yMin,Is.GreaterThanOrEqualTo(Find("match-result-highlight").worldBound.yMax-.5f));
-            Assert.That(row.worldBound.yMax,Is.LessThanOrEqualTo(Find("match-result-rematch").worldBound.yMin+.5f));
+            Assert.That(row.parent,Is.SameAs(Find("match-result")),"a pill of the result layer, not a line of the card");
+            Assert.That(row.worldBound.Overlaps(card.worldBound),Is.False,"on its own: it shares no space with the card");
+        }
+
+        // ---- layout decision of 6 dec: the card is the one of main, the pill lives in the free strip between the header and the bodies ----
+        private Transform FigureOf(bool human)=>(human?app.Players.Human:app.Players.Rival).GetComponentInChildren<CharacterView>(true).transform;
+        private Vector2 ToPanel(Vector3 world)
+        {
+            var camera=UnityEngine.Camera.main;var viewport=camera.rect;var panel=root.worldBound;var p=camera.WorldToViewportPoint(world);
+            return new Vector2(panel.xMin+(viewport.x+p.x*viewport.width)*panel.width,panel.yMin+(1-viewport.y-p.y*viewport.height)*panel.height);
+        }
+        // A whole body: the corners of every mesh piece of the figure but the contact shadow (as ZCompactResultCardTests does).
+        private Rect BodyBox(bool human)
+        {
+            float x0=float.MaxValue,y0=float.MaxValue,x1=float.MinValue,y1=float.MinValue;
+            foreach(var part in FigureOf(human).GetComponentsInChildren<MeshRenderer>().Where(m=>m.name!="Contact shadow"))
+            {
+                var b=part.bounds;
+                for(int i=0;i<8;i++)
+                {
+                    var c=ToPanel(b.center+Vector3.Scale(b.extents,new Vector3((i&1)==0?-1:1,(i&2)==0?-1:1,(i&4)==0?-1:1)));
+                    x0=Mathf.Min(x0,c.x);x1=Mathf.Max(x1,c.x);y0=Mathf.Min(y0,c.y);y1=Mathf.Max(y1,c.y);
+                }
+            }
+            return Rect.MinMaxRect(x0,y0,x1,y1);
+        }
+        [UnityTest] public IEnumerator TheCard_IsTheOneOfMain_WithOrWithoutThePill([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(true,false)] bool playerView)
+        {
+            yield return OpenResult(screen,false,playerView);FinishTheGreeting();yield return Settle();
+            string where=phone+(playerView?" player":" dev");
+            var card=Find("match-result-card");var row=Find("match-result-replay-row");
+            Assert.That(ButtonShown,Is.True,where+": not vacuous: the pill shows");
+            Assert.That(card.Q("match-result-replay-row"),Is.Null,where+": no replay element inside the card");
+            Assert.That(card.Query<VisualElement>().Where(e=>e.name!=null&&e.name.StartsWith("match-result-replay")).ToList().Count,Is.EqualTo(0),where+": the card holds nothing of the replay");
+            foreach(var content in new[]{("",""),(Longest,""),(Longest,FourRecords)})
+            {
+                yield return Content(content.Item1,content.Item2);
+                var withPill=card.worldBound;
+                row.style.display=DisplayStyle.None;yield return Settle();var without=card.worldBound;row.style.display=DisplayStyle.Flex;
+                // the pill's own refresh may reset the display; what matters is that the card is the same rectangle either way
+                Assert.That(withPill.height,Is.EqualTo(without.height).Within(.01f),where+": the card has the same height with the pill");
+                Assert.That(withPill.yMin,Is.EqualTo(without.yMin).Within(.01f),where+": and the same place");
+            }
+        }
+        // The pill is clear of both bodies (also with the racket up), the header, dev-toggle and the card, and is inside the safe area, in every state of the card.
+        [UnityTest] public IEnumerator ThePill_IsInAFreeStrip_InEveryStateOfTheCard([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(true,false)] bool playerView)
+        {
+            yield return OpenResult(screen,false,playerView);
+            string where=phone+(playerView?" player":" dev");
+            var states=new[]{("none","",""),("golpe",Longest,""),("record","",OneRecord),("golpe+record",Longest,OneRecord),("golpe+4records",Longest,FourRecords),("golpe+5records",Longest,FiveRecords)};
+            foreach(var moment in new[]{"greeting not started","racket up","greeting over"})
+            {
+                if(moment=="racket up"){Greet(0f);Greet(.6f);}
+                if(moment=="greeting over")FinishTheGreeting();
+                foreach(var (name,highlight,record) in states)
+                {
+                    yield return Content(highlight,record);
+                    string ctx=where+" "+moment+" "+name;
+                    Assert.That(ButtonShown,Is.True,ctx+": the pill shows");
+                    var pill=Find("match-result-replay-row").worldBound;
+                    Assert.That(Find("match-result-replay").worldBound.height,Is.GreaterThanOrEqualTo(44f),ctx+": finger sized");
+                    foreach(bool human in new[]{true,false})
+                    {
+                        var body=BodyBox(human);Assert.That(pill.Overlaps(body),Is.False,ctx+": the pill "+pill+" covers the "+(human?"human":"rival")+" body "+body);
+                    }
+                    Assert.That(pill.Overlaps(Find("boot-header").worldBound),Is.False,ctx+": not over the header");
+                    Assert.That(pill.Overlaps(Find("match-result-card").worldBound),Is.False,ctx+": not over the card");
+                    var toggle=Find("dev-toggle");if(Shown(toggle))Assert.That(pill.Overlaps(toggle.worldBound),Is.False,ctx+": not over dev-toggle");
+                    var safe=Safe;
+                    Assert.That(pill.xMin,Is.GreaterThanOrEqualTo(safe.xMin-.01f),ctx+": inside the safe area (left)");Assert.That(pill.xMax,Is.LessThanOrEqualTo(safe.xMax+.01f),ctx+": (right)");
+                    Assert.That(pill.yMin,Is.GreaterThanOrEqualTo(safe.yMin-.01f),ctx+": (top)");Assert.That(pill.yMax,Is.LessThanOrEqualTo(safe.yMax+.01f),ctx+": (bottom)");
+                    AssertFits("match-result",ctx);
+                }
+            }
         }
         [UnityTest] public IEnumerator TheLabel_IsMejorPunto_WhenTheBestPointIsOneTheHumanWon()
         {
