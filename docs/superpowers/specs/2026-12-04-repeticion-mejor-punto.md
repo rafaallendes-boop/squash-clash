@@ -1,6 +1,6 @@
 # Repetición del mejor punto — spec (borrador)
 
-4 dic 2026. Base `main` `ce0c6c3`. Estado: **borrador para el PO**; las preguntas de §7 quedan abiertas y se responden antes de la PR 2. Diseño de Claude (Opus, subagente arquitecto, solo lectura); revisión de Claude no independiente (§2 de AGENTS). Solo documentación: sin código ni Unity.
+4 dic 2026. Base `main` `ce0c6c3`. Estado: **respondida por el PO el 5 dic** (§8). Falta confirmar la pregunta 9. Las respuestas no cambian la partición de §5. Diseño de Claude (Opus, subagente arquitecto, solo lectura); revisión de Claude no independiente (§2 de AGENTS). Solo documentación: sin código ni Unity.
 
 Rutas: `R/` = `Assets/SquashClash/Runtime/`, `C/` = `Assets/SquashClash/Core/`, `T/` = `Assets/SquashClash/Tests/`.
 
@@ -30,6 +30,8 @@ La re-simulación se descarta: el golpe humano depende de la hora real vía `Clo
 Clase pura `C/Rally/BestPoint.cs`, conteo por punto con las mismas reglas y la misma puerta que `StrokeOfTheMatch` (`RallyHud.cs:335-341`). Orden lexicográfico, sin umbrales nuevos (propuesta, sujeta a §7):
 
 1. ganó el humano; 2. Perfectos; 3. terminó en dos paredes ganador; 4. voleas; 5. golpes del punto (`PointResult.Shots`); 6. empate → el más tardío.
+
+**Respuesta del PO (5 dic):** solo cuentan los puntos que ganó el humano, con ese orden. Si el humano no ganó ningún punto, se muestra el rally más largo del partido, lo haya ganado quien sea, con el rótulo «Rally más largo» en vez de «Mejor punto».
 
 Nota: el dos paredes ganador salió 0 de 35 en escena (spec Golpe §5.3), así que (3) casi no decide.
 
@@ -72,3 +74,19 @@ Puertas: EditMode, PlayMode y check-release en el Mac del PO; AutoQA como eviden
 7. ¿El botón se habilita solo después del saludo de raquetas?
 8. ¿Métrica `replay` en `UserMetrics`?
 9. Exportar o compartir video queda fuera de alcance: ¿confirmado?
+
+## 8. Respuestas del PO (5 dic 2026)
+
+El PO respondió en el chat con Claude, con la opción recomendada en cada caso:
+
+1. **Mejor punto:** solo los puntos que ganó el humano, en el orden de §3 (Perfectos, dos paredes ganador, voleas, golpes del punto y, si hay empate, el más tardío).
+2. **Sin puntos ganados:** se muestra el rally más largo del partido, con el rótulo «Rally más largo».
+3. **Entrada:** el botón «Ver repetición» (`match-result-replay`) va en una línea propia, bajo «Golpe del partido».
+4. **Cámara lenta:** un botón «Cámara lenta» a 0,5×, que se enciende y apaga durante la repetición. La cámara lenta automática en el golpe final queda para la PR 6, que es opcional.
+5. **Sonido:** suenan los contactos de la pelota, la música baja de volumen mientras dura la repetición y el jingle de fin no se repite.
+6. **Piloto automático y Demo:** no cuentan. No graban ni muestran el botón.
+7. **Botón:** se habilita solo después del saludo de raquetas.
+8. **Métrica:** se agrega una línea aditiva `replay` en `UserMetrics` por repetición: si se abrió, si se saltó o se vio entera, y si se usó cámara lenta.
+9. **Exportar o compartir video:** el PO no marcó la confirmación. Queda **abierta**. Las PR 2 a 5 no lo incluyen de todos modos.
+
+Estas respuestas no cambian umbrales, criterios ni hashes, y no autorizan fusiones ni instalaciones fuera de AGENTS §2 y §8.
