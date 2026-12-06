@@ -166,3 +166,12 @@ El PO (Rafael, chat con Claude) respondió las preguntas de `docs/superpowers/sp
 > «Si fuera de alcance»
 
 Exportar o compartir la repetición como video queda fuera de alcance. Nada de esto cambia umbrales ni criterios, ni autoriza fusiones o instalaciones fuera de AGENTS §2 y §8.
+
+## 6 dic 2026 — Interpretación del criterio de métricas de la repetición PR 4 (§5.4) — decisión de SC-Lead, no del PO
+
+**Esto NO es una aprobación literal del PO.** Es una decisión de SC-Lead (13:19, 6 dic), tomada bajo una delegación que SC-Lead reportó. SC-PM no verificó esa cita.
+
+- **Qué se decidió:** SC-Lead eligió la opción (a) de la pregunta abierta del hallazgo 4 de la revisión de #159. El criterio «reproducir no cambia las líneas de métricas» se aplica a la reproducción misma; los botones DEV de repetición siguen pasando por `DevControlLog` y escriben sus dos líneas `dev-control`.
+- **Delegación citada por SC-Lead:** Rafael, 12:56, textual según SC-Lead: «anda avanzado y tomando decisiones por mí hoy. Te doy mi consentimiento». SC-PM no la verificó.
+- **Alcance:** el texto del criterio en §5.4 de `docs/superpowers/specs/2026-12-04-repeticion-mejor-punto.md` no cambia; una nota bajo el punto 4 de §5 aclara lo anterior. Evidencia: el test existente `FromTheDevButtons_TheOnlyMetricsAreTheTwoDevControlLinesOfEachClick` (cada clic agrega exactamente dos líneas `dev-control`; reproducir o cortar no agrega ninguna) y los de aislamiento sobre la API.
+- **Límites:** no autoriza cambios de código, umbrales ni criterios, ni fusiones ni instalaciones fuera de AGENTS §2 y §8.
