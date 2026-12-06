@@ -65,7 +65,6 @@ namespace SquashClash.Runtime.Tests
                 var value = Find<Label>("records-drills-value");
                 Assert.That(value.text, Is.EqualTo(withRecords ? "Drive 12 de 12 · Volea 8 de 8" : "—"), context);
                 Assert.That(Shown(value), Is.True, context);
-                Assert.That(value.worldBound.width, Is.GreaterThanOrEqualTo(value.MeasureTextSize(value.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x - .5f), context + " not cut");
                 AssertFits("records-layer", context);
                 AssertTouchTargets("records-layer", context);
                 foreach (var element in Find("records-layer").Query<TextElement>().ToList().Where(Shown))

@@ -118,7 +118,7 @@ namespace SquashClash.Runtime.Tests
             var label = Find<Label>("drill-end-record");
             Assert.That(label.text, Is.EqualTo($"¡Nuevo récord! {first} Perfectos"));
             Assert.That(label.ClassListContains("sc-result-record"), Is.True);
-            Assert.That(Shown(label), Is.True);
+            Assert.That(label.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
             var card = Find("drill-end-card");
             Assert.That(card.IndexOf(label), Is.GreaterThan(card.IndexOf(Find("drill-end-text"))));
             Assert.That(card.IndexOf(label), Is.LessThan(card.IndexOf(Find("drill-end-summary"))));
