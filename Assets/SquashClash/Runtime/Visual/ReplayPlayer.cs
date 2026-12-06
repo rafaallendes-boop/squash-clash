@@ -25,20 +25,24 @@ namespace SquashClash.Runtime.Visual
         // True: it was seen to the end. False: it was cut (Cut, a point that begins, the mode that changes).
         public event Action<bool> Ended;
         private AppBootstrap app;private RallyDirector rally;private ReplayRecorder recorder;private BallView ball;private PlaceholderPlayers players;
-        private ReplayBuffer buffer;private readonly ReplayPose pose=new ReplayPose();private float eventsDone;
+        private LegibilityAids aids;private Func<Vector3?> previousStandIn,ownStandIn;private RivalServeRitualView ritual;
+        private ReplayBuffer buffer;private readonly ReplayPose pose=new ReplayPose();private float eventsDone;private bool atEnd;
         public void Initialize(AppBootstrap app,RallyDirector rally,ReplayRecorder recorder,BallView ball,PlaceholderPlayers players,LegibilityAids aids)
         {
             if(this.app!=null)return;
-            this.app=app;this.rally=rally;this.recorder=recorder;this.ball=ball;this.players=players;
+            this.app=app;this.rally=rally;this.recorder=recorder;this.ball=ball;this.players=players;this.aids=aids;
             rally.RallyStarted+=OnRallyStarted;rally.ModeChanged+=OnModeChanged;
             // The ball's shadow follows the copy while it plays; otherwise it is the ritual's stand-in, or nothing.
-            var previous=aids.StandIn;
-            aids.StandIn=()=>Stage!=null?Stage.BallPosition:(previous!=null?previous():(Vector3?)null);
+            previousStandIn=aids.StandIn;
+            ownStandIn=()=>Stage!=null?Stage.BallPosition:(previousStandIn!=null?previousStandIn():(Vector3?)null);
+            aids.StandIn=ownStandIn;
         }
         private void OnDestroy()
         {
             if(rally!=null){rally.RallyStarted-=OnRallyStarted;rally.ModeChanged-=OnModeChanged;}
-            if(Stage!=null){Stage.Dispose();Stage=null;}
+            // The component goes while the scene may stay: give the live views back, and the shadow its previous stand-in (nothing is announced).
+            Restore();
+            if(aids!=null&&aids.StandIn==ownStandIn)aids.StandIn=previousStandIn;
         }
         // A point that begins, or a mode that changes, under a replay (DEV use mid-match): the live game goes on, so the replay yields to it.
         private void OnRallyStarted()=>Cut();
@@ -54,8 +58,10 @@ namespace SquashClash.Runtime.Visual
             Cut();
             var stage=ReplayStage.TryCreate(ball,players);
             if(stage==null)return false;
-            Stage=stage;this.buffer=buffer;Speed=speed;Duration=buffer.Duration;Head=0f;eventsDone=-1f;Playing=true;
+            Stage=stage;this.buffer=buffer;Speed=speed;Duration=buffer.Duration;Head=0f;eventsDone=-1f;atEnd=false;Playing=true;
             ball.SetHidden(BallHideReason.Replay,true);players.SetHidden(true);
+            // The rival's serve ritual may be on (the pause outlasts the one second the recorder keeps after the point): it draws no second ball meanwhile.
+            ritual=app.GetComponent<RivalServeRitualView>();if(ritual!=null)ritual.Suppressed=true;
             Show();
             return true;
         }
@@ -74,14 +80,17 @@ namespace SquashClash.Runtime.Visual
         public void Tick(float unscaledDeltaTime)
         {
             if(!Playing||app.Clock.Paused)return;
+            // The last frame was drawn on the previous Update and has been rendered: now the stage can go.
+            if(atEnd){End(true);return;}
             // The recorder keeps at most MaxFrameSeconds of a frame, so a hitch (the app was in the background) skips no more than that.
             Head+=Mathf.Clamp(unscaledDeltaTime,0f,ReplayRecorder.MaxFrameSeconds)*Speed;
-            if(Head>=Duration){Head=Duration;Show();End(true);return;}
+            if(Head>=Duration){Head=Duration;atEnd=true;}
             Show();
         }
         private void Show()
         {
-            if(!buffer.Sample(Head,pose))return;
+            // The recorder forgot the point under an open replay (Demo was switched on: spec 8.6): there is nothing left to show, so it is cut, not frozen.
+            if(!buffer.Sample(Head,pose)){End(false);return;}
             Stage.Apply(pose);
             // Each contact sounds once, at the first frame the head reaches it, whatever the speed.
             for(int i=0;i<buffer.EventCount;i++)
@@ -94,12 +103,18 @@ namespace SquashClash.Runtime.Visual
         }
         private void End(bool completed)
         {
-            Playing=false;
+            Restore();
+            Ended?.Invoke(completed);
+        }
+        // Gives back everything Play took: the live views, the ritual's drawing and the stage.
+        private void Restore()
+        {
+            Playing=false;atEnd=false;
             if(ball!=null)ball.SetHidden(BallHideReason.Replay,false);
             if(players!=null)players.SetHidden(false);
             if(Stage!=null){Stage.Dispose();Stage=null;}
             buffer=null;
-            Ended?.Invoke(completed);
+            if(ritual!=null){ritual.Suppressed=false;ritual=null;}
         }
     }
 }

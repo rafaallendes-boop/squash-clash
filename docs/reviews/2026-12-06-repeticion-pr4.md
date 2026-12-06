@@ -29,7 +29,7 @@ Spec `docs/superpowers/specs/2026-12-04-repeticion-mejor-punto.md` §4, §5.4 y 
 
 Guardas propias, de §6 de la spec: `APausedClock_HoldsTheHead` (la app en segundo plano pausa el reloj: la repetición espera), `AHitch_DoesNotSkipTheReplay` (un cuadro largo avanza a lo sumo `MaxFrameSeconds`) y `Play_IsRefused_WhileAPointIsBeingRecorded_AndANewPointCutsIt` (la repetición cede si empieza un punto, para que el grabador nunca grabe su ocultamiento).
 
-## Puertas y evidencia
+## Puertas y evidencia (sobre `9524fa8`, antes de la ronda 1 de la revisión)
 EditMode 1249/1249; PlayMode 1256/1256 (1238 + 18); check-release OK (build 1467); AutoQA no corrido (no toca timing, gesto ni contrato). RED 17/17 más 1/1, GREEN 18/18. Evidencia en `docs/validation/evidence/2026-12-06-repeticion-pr4/` (`red/`, `green/`, `gates/`).
 Sin cambios en `RallyParams`, presets, física, `DefaultPreset.json`, `BallSimulationHost` ni la prueba (a) de la PR 3; defaults `207da8f2c636` en el log de PlayMode; las pruebas de EditMode que fijan SimulationKey y RallyParams pasan.
 
@@ -42,3 +42,14 @@ Sin cambios en `RallyParams`, presets, física, `DefaultPreset.json`, `BallSimul
 
 ## Preguntas abiertas
 Ninguna de producto. Una técnica para la PR 5: ¿la capa cortará con `Cut()` y escuchará `Ended(bool)`? La API ya está para eso.
+
+## Ronda 1 de la revisión cruzada de Codex (CAMBIOS SOLICITADOS sobre `403d0b1`)
+Tests nuevos en `ZReplayPlayerTests` (RED en `red2/`, GREEN en `green2/`; los 23 tests focalizados en verde en la primera corrida de GREEN).
+1. **Alta, destruir el reproductor bajo reproducción:** `ReplayPlayer.OnDestroy` devuelve pelota y figuras, destruye el escenario y restaura el `StandIn`. Test `DestroyingThePlayer_WhileItPlays_GivesTheLiveViewsBack` (escena en pie, sin `Cut()` previo, con control positivo de la sombra y del escenario).
+2. **Alta, segunda pelota con el ritual:** `RivalServeRitualView.Suppressed`; el ritual sigue en su estado y no dibuja pelota ni halo durante la repetición, y vuelve al terminar o cortar. Test `WithTheServeRitualOn_…` con el ritual real (`Refresh`), control positivo de `Showing` y de lo que se dibuja antes, durante y después, en una ronda cortada y otra terminada.
+3. **Media, último cuadro:** se dibuja y el escenario se retira en el `Update` siguiente. Test `TheLastFrame_IsDrawn_BeforeTheStageGoes` (compara el cuadro 59 con el escenario visible). La duración sube un cuadro y `HalfSpeed_LastsTwiceAsLong` sigue pasando sin cambios.
+4. **Media, criterio 3 desde el disparo DEV:** **parcial, con pregunta abierta.** Hecho: `host.Current` completo, `Velocity` incluida (test endurecido). Sin decidir: probar que no cambian las líneas de métricas *desde el botón* choca con la convención del DevPanel (los botones escriben `dev-control` con `DevControlLog`); pregunta exacta en el resultado de la ronda.
+5. **Media, Demo bajo una repetición abierta:** la repetición se corta (`Ended(false)`, vistas devueltas). Test `DemoSwitchedOnUnderAnOpenReplay_CutsIt`.
+- Checklist de Codex: `AModeChange_AndARematch_CutAnOpenReplay` (StopMode y revancha cortan una repetición abierta). Pasó sin RED: el código ya cortaba por `ModeChanged` y `RallyStarted`; queda como cobertura.
+
+**Puertas completas pendientes hasta #126.** Por prioridad del PO (12:44) no se corrieron EditMode, PlayMode completo ni check-release sobre el head nuevo; se harán tras incorporar `origin/main` con #126. Los números de «Puertas y evidencia» valen para `9524fa8`, no para este head.
