@@ -19,6 +19,7 @@ namespace SquashClash.Runtime.Visual
         public void Initialize(AppBootstrap app,RallyDirector rally,ReplayRecorder recorder,BallView ball,PlaceholderPlayers players,LegibilityAids aids){}
         public bool Play(ReplayBuffer buffer,float speed=NormalSpeed)=>false;
         public bool PlayBest(float speed=NormalSpeed)=>false;
+        public bool SetSpeed(float speed)=>false;
         public void Cut(){}
         public void Tick(float unscaledDeltaTime){}
     }

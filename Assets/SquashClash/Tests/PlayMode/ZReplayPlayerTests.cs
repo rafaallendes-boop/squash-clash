@@ -272,6 +272,19 @@ namespace SquashClash.Runtime.Tests
             Assert.That(player.Play(buffer,3f),Is.False,"3x is refused");Assert.That(player.Play(buffer,0f),Is.False,"a speed of zero is refused");Assert.That(player.Playing,Is.False);
         }
 
+        // The API PR 5 will use for «Cámara lenta»: it turns on and off during the replay, and the head does not jump.
+        [UnityTest] public IEnumerator SetSpeed_ChangesTheSpeedInTheMiddle_WithoutJumpingTheHead()
+        {
+            yield return Boot();
+            Assert.That(player.SetSpeed(ReplayPlayer.SlowSpeed),Is.False,"nothing is playing: there is no speed to change");
+            Assert.That(player.Play(MakeBuffer(120)),Is.True);for(int i=0;i<30;i++)player.Tick(Frame);float head=player.Head;
+            Assert.That(head,Is.EqualTo(.5f).Within(Frame),"half a second in");
+            Assert.That(player.SetSpeed(ReplayPlayer.SlowSpeed),Is.True);Assert.That(player.Speed,Is.EqualTo(ReplayPlayer.SlowSpeed));Assert.That(player.Head,Is.EqualTo(head),"the head stays where it was");
+            player.Tick(Frame);Assert.That(player.Head-head,Is.EqualTo(Frame*.5f).Within(1e-4f),"and now advances at half speed");
+            head=player.Head;Assert.That(player.SetSpeed(ReplayPlayer.NormalSpeed),Is.True);player.Tick(Frame);Assert.That(player.Head-head,Is.EqualTo(Frame).Within(1e-4f),"back to normal speed");
+            Assert.That(player.SetSpeed(3f),Is.False,"only 1x and 0.5x");Assert.That(player.SetSpeed(0f),Is.False);Assert.That(player.Speed,Is.EqualTo(ReplayPlayer.NormalSpeed),"a refused speed changes nothing");
+        }
+
         // ---- criterion 5: no colliders and no game components on the stage ----
         [UnityTest] public IEnumerator Stage_HasNoColliders_NorGameComponents()
         {

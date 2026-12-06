@@ -30,3 +30,9 @@ Esqueleto del RED: `BallHideReason` y `BallView.SetHidden(razón, bool)` (ignora
 
 Declarado: la mayoría de las fallas del RED son «`Play` devuelve false» porque el esqueleto no reproduce; discriminan de verdad en el GREEN. Los dos tests que discriminan por sí mismos en el RED son `BallView_HidingReasons_AreIndependent` y `Players_SetHidden_…`.
 Los XML traen rutas absolutas `/Users/...` (como la evidencia de #154 y #158).
+
+## RED 2 — `SetSpeed` (añadido antes del GREEN)
+
+La API `SetSpeed` (cambiar 1× o 0,5× durante la repetición, que usará «Cámara lenta» de la PR 5) se decidió después del primer RED. Para no escribir código sin test fallido se agregó `SetSpeed_ChangesTheSpeedInTheMiddle_WithoutJumpingTheHead` y un `SetSpeed` de esqueleto que devuelve false.
+Comando: `./scripts/test.sh playmode ZReplayPlayerTests.SetSpeed_ChangesTheSpeedInTheMiddle_WithoutJumpingTheHead`. Resultado: total=1 passed=0 failed=1, 0 errores CS, por aserción («Expected: True But was: False» en `Play`, que el esqueleto no reproduce). XML: `playmode-ZReplayPlayer-SetSpeed-red.xml`.
+Con esto, los 18 tests de la PR están en rojo por aserción antes de implementar.
