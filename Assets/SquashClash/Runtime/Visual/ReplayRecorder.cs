@@ -30,7 +30,7 @@ namespace SquashClash.Runtime.Visual
 #else
         private const bool IncludeAutopilot=false;
 #endif
-        // Real time source (unscaled), replaceable by tests as PointEndFreeze.Now is. Not used yet in this commit: the tail still counts frame deltas.
+        // Real time source (unscaled), replaceable by tests as PointEndFreeze.Now is. The one second after PointEnded is measured with it, from the event.
         public static Func<double> Now=()=>Time.unscaledTimeAsDouble;
         public static void Reset()
         {
@@ -53,7 +53,7 @@ namespace SquashClash.Runtime.Visual
         private readonly Transform[] parts=new Transform[ReplayBuffer.Figures*ReplayBuffer.Parts];
         private readonly LineRenderer[] trail=new LineRenderer[ReplayBuffer.Figures];
         private readonly Vector3[] trailPoints=new Vector3[ReplayBuffer.TrailPoints];
-        private MatchScore match;private float tail=-1;private bool swapPending,pilotUsed;
+        private MatchScore match;private double tailEndAt;private bool tailOpen,swapPending,pilotUsed;
         public void Initialize(AppBootstrap app,RallyDirector rally,ShotController controller,BallView ball,PlaceholderPlayers players)
         {
             if(this.app!=null)return;
@@ -80,16 +80,16 @@ namespace SquashClash.Runtime.Visual
             WatchPilot();
             if(!Enabled||!rally.Active||rally.Match==null||pilotUsed||!FindFigures())return;
             if(Current==null){Current=new ReplayBuffer(CapacityFrames,MaxSeconds,EventCapacity);Best=new ReplayBuffer(CapacityFrames,MaxSeconds,EventCapacity);}
-            Current.Clear();tail=-1;swapPending=false;Recording=true;
+            Current.Clear();tailOpen=false;swapPending=false;Recording=true;
         }
         private void OnPointEnded(PointResult result)
         {
-            if(!Recording||tail>=0||rally.Match==null)return;
+            if(!Recording||tailOpen||rally.Match==null)return;
             // The same gate and classification as RallyHud's «Golpe del partido»: the human won, and the shots of the point.
             swapPending=Tally.OnPointEnded(result.Winner==PlayerId.Human,result.Shots);
-            Current.AddPointEnd();tail=0;
+            Current.AddPointEnd();tailEndAt=Now();tailOpen=true;
         }
-        private void OnRivalSwing(StrokeSide side,bool contact){if(Recording&&tail<0)Current.AddRivalSwing();}
+        private void OnRivalSwing(StrokeSide side,bool contact){if(Recording&&!tailOpen)Current.AddRivalSwing();}
         private void OnContact(ContactEvent contact)
         {
             if(!Recording||contact.Persistent)return;
@@ -98,7 +98,7 @@ namespace SquashClash.Runtime.Visual
         // Same gate as RallyDirector.OnResolved and RallyHud.OnStrokeResolved (the player's reception in a match); controller state is read inside the callback.
         private void OnStroke(ShotRecord record)
         {
-            if(!Recording||tail>=0||!(rally.Active&&rally.Match!=null&&rally.Phase==RallyPhase.HumanReception))return;
+            if(!Recording||tailOpen||!(rally.Active&&rally.Match!=null&&rally.Phase==RallyPhase.HumanReception))return;
             bool perfect=record.Applied&&record.Result==nameof(ShotResult.Perfect),applied=perfect||(record.Applied&&record.Result==nameof(ShotResult.Valid));
             bool volley=applied&&controller.LastOpportunity==Opportunity.Volley,boast=controller.LastStrokeBoast;
             Tally.OnStroke(applied,perfect,volley,boast);
@@ -110,19 +110,20 @@ namespace SquashClash.Runtime.Visual
         private void EndPoint()
         {
             if(Recording&&swapPending){var kept=Current;Current=Best;Best=kept;}
-            swapPending=false;Recording=false;tail=-1;
+            swapPending=false;Recording=false;tailOpen=false;
         }
         // The point being recorded and every selection are forgotten; the buffers stay reserved.
         private void Discard()
         {
-            Recording=false;swapPending=false;tail=-1;Tally.Reset();Current?.Clear();Best?.Clear();
+            Recording=false;swapPending=false;tailOpen=false;Tally.Reset();Current?.Clear();Best?.Clear();
         }
         // The whole match is forgotten, the autopilot's trace in it included.
         private void ResetAll(){Discard();pilotUsed=false;}
         // Spec 7.6 and 8.6: the autopilot (Demo) leaves no recording and no selection, in any part of the match (the HUD keeps the same memory, autopilotSeen).
         private void WatchPilot()
         {
-            if(pilotUsed||IncludeAutopilot||!rally.Autopilot||!rally.Active||rally.Match==null||!ReferenceEquals(match,rally.Match))return;
+            // A match that is over (MatchOver) was not played by the autopilot switched on now (the result screen keeps the DEV button): what it left stays.
+            if(pilotUsed||IncludeAutopilot||!rally.Autopilot||!rally.Active||rally.Match==null||rally.Phase==RallyPhase.MatchOver||!ReferenceEquals(match,rally.Match))return;
             pilotUsed=true;Discard();
         }
         // Resolves the 15 pieces of each figure and its trail once per point; false (nothing recorded) if the figure is not what the buffer holds.
@@ -142,13 +143,16 @@ namespace SquashClash.Runtime.Visual
 
         // One frame of what is drawn. The game calls it from LateUpdate; tests call it by hand. EVERY field is written in EVERY frame:
         // the ring reuses its slots, and a field left out would show the frame that used the slot before (review of PR 2, L3).
-        // realDt is the real time since the previous frame. The tail is measured with all of it (spec 2: at most one second after the end, however long
-        // the frame), while the ring stores it capped at MaxFrameSeconds so that a hitch (the app in the background) does not push the point out of its window.
+        // realDt is the real time since the previous frame; the ring stores it capped at MaxFrameSeconds so that a hitch (the app in the background) does not
+        // push the point out of its window. The tail is NOT counted from frame deltas: spec 2 says at most one second after the end, so it is measured from
+        // the event itself with the real clock (Now). A pause does not stretch it and a hitch before the event (PointEnded fires in Update, this frame's
+        // delta includes the time before it) is not charged to it.
         public void Capture(float realDt)
         {
             WatchPilot();
-            if(!Recording||app.Clock.Paused)return;
-            if(tail>=0){tail+=realDt;if(tail>TailSeconds){EndPoint();return;}}
+            if(!Recording)return;
+            if(tailOpen&&Now()-tailEndAt>TailSeconds){EndPoint();return;}
+            if(app.Clock.Paused)return;
             var buffer=Current;
             buffer.Append(Mathf.Min(realDt,MaxFrameSeconds),ball.transform.position,ball.Hidden);
             for(int f=0;f<ReplayBuffer.Figures;f++)
