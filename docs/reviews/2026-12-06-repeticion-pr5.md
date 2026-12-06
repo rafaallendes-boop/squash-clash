@@ -1,6 +1,6 @@
 # Repetición del mejor punto, PR 5: botón «Ver repetición» y capa (6 dic 2026)
 
-Spec `docs/superpowers/specs/2026-12-04-repeticion-mejor-punto.md` §4, §5.5, §6 y §8 (respuestas del PO). Brief de SC-PM del 6 dic (SP-50). Implementó Claude (Sonnet) con `/frontend-design`; **sin revisión independiente todavía**: SC-PM lanzará la revisión cruzada de Codex (§2 de AGENTS). Base `3ce9276` (`origin/main`, #159).
+Spec `docs/superpowers/specs/2026-12-04-repeticion-mejor-punto.md` §4, §5.5, §6 y §8 (respuestas del PO). Brief de SC-PM del 6 dic (SP-50). Implementó Claude (Sonnet) con `/frontend-design`; **sin revisión independiente todavía**: SC-PM lanzará la revisión cruzada de Codex (§2 de AGENTS). Base `3ce9276` (`origin/main`, #159). PR [#161](https://github.com/rafaallendes-boop/squash-clash/pull/161).
 
 ## Qué hace
 - **Línea en la tarjeta de resultado** (`RallyHud.Replay.cs`, parcial nuevo): `match-result-replay-row`, hija directa de la tarjeta **después de la línea de récord** (así «Golpe del partido» y el récord siguen consecutivos, como exige `ZStrokeOfTheMatchTests`), antes de los botones. A la izquierda el rótulo, «Mejor punto» o «Rally más largo» (según `BestPoint.Kind`), y debajo «Punto N · K golpes»; a la derecha el botón `match-result-replay` «Ver repetición» (contorno, 46 u: el rojo de la tarjeta es «Revancha»).
