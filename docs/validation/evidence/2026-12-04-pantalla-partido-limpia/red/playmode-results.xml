@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-04 15:04:57Z" end-time="2026-12-04 15:04:59Z" duration="2.3849599">
+  <test-suite type="TestSuite" id="2457" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1212" result="Failed" site="Child" start-time="2026-12-04 15:04:57Z" end-time="2026-12-04 15:04:59Z" duration="2.384960" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2446" name="SquashClash.Runtime.Tests.dll" fullname="REPO/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1097" result="Failed" site="Child" start-time="2026-12-04 15:04:57Z" end-time="2026-12-04 15:04:59Z" duration="2.376183" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="46536" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2447" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1097" result="Failed" site="Child" start-time="2026-12-04 15:04:57Z" end-time="2026-12-04 15:04:59Z" duration="2.372257" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2448" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1097" result="Failed" site="Child" start-time="2026-12-04 15:04:57Z" end-time="2026-12-04 15:04:59Z" duration="2.368356" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2449" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1097" result="Failed" site="Child" start-time="2026-12-04 15:04:57Z" end-time="2026-12-04 15:04:59Z" duration="2.364483" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1749" name="ZCleanMatchScreenTests" fullname="SquashClash.Runtime.Tests.ZCleanMatchScreenTests" classname="SquashClash.Runtime.Tests.ZCleanMatchScreenTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-04 15:04:57Z" end-time="2026-12-04 15:04:59Z" duration="1.950263" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1750" name="BuildVersion_IsHiddenInThePlayerView_AndShownInDev" fullname="SquashClash.Runtime.Tests.ZCleanMatchScreenTests.BuildVersion_IsHiddenInThePlayerView_AndShownInDev" methodname="BuildVersion_IsHiddenInThePlayerView_AndShownInDev" classname="SquashClash.Runtime.Tests.ZCleanMatchScreenTests" runstate="Runnable" seed="716587207" result="Failed" start-time="2026-12-04 15:04:57Z" end-time="2026-12-04 15:04:58Z" duration="1.567290" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the player view on the menu hides the version
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCleanMatchScreenTests+<BuildVersion_IsHiddenInThePlayerView_AndShownInDev>d__1.MoveNext () [0x000be] in REPO/Assets/SquashClash/Tests/PlayMode/ZCleanMatchScreenTests.cs:17
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1751" name="StrokesAndTurnLine_IsHiddenInThePlayerView_AndShownInDev" fullname="SquashClash.Runtime.Tests.ZCleanMatchScreenTests.StrokesAndTurnLine_IsHiddenInThePlayerView_AndShownInDev" methodname="StrokesAndTurnLine_IsHiddenInThePlayerView_AndShownInDev" classname="SquashClash.Runtime.Tests.ZCleanMatchScreenTests" runstate="Runnable" seed="1008452129" result="Failed" start-time="2026-12-04 15:04:58Z" end-time="2026-12-04 15:04:59Z" duration="0.378140" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the player view hides the line
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZCleanMatchScreenTests+<StrokesAndTurnLine_IsHiddenInThePlayerView_AndShownInDev>d__2.MoveNext () [0x000d2] in REPO/Assets/SquashClash/Tests/PlayMode/ZCleanMatchScreenTests.cs:33
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1971" name="ZFirstRunMenuTests" fullname="SquashClash.Runtime.Tests.ZFirstRunMenuTests" classname="SquashClash.Runtime.Tests.ZFirstRunMenuTests" runstate="Runnable" testcasecount="14" result="Failed" site="Child" start-time="2026-12-04 15:04:59Z" end-time="2026-12-04 15:04:59Z" duration="0.403735" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1980" name="Prod_ShowsOnlyThePlayersControls_DevKeepsDemoAndPractice" fullname="SquashClash.Runtime.Tests.ZFirstRunMenuTests.Prod_ShowsOnlyThePlayersControls_DevKeepsDemoAndPractice" methodname="Prod_ShowsOnlyThePlayersControls_DevKeepsDemoAndPractice" classname="SquashClash.Runtime.Tests.ZFirstRunMenuTests" runstate="Runnable" seed="2045444144" result="Failed" start-time="2026-12-04 15:04:59Z" end-time="2026-12-04 15:04:59Z" duration="0.388285" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  2026-12-04: the strokes and turn line is a developer line (PO: change :131)
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunMenuTests+<Prod_ShowsOnlyThePlayersControls_DevKeepsDemoAndPractice>d__10.MoveNext () [0x00212] in REPO/Assets/SquashClash/Tests/PlayMode/ZFirstRunMenuTests.cs:132
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: HOME/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

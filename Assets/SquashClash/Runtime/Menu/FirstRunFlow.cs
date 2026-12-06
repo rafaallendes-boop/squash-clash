@@ -1,13 +1,16 @@
+using System.Collections.Generic;
 using SquashClash.Core.Rally;
+using SquashClash.Core.Shot;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Audio;
 using SquashClash.Runtime.Rally;
+using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
 {
-    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records}
+    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd}
     // First run: what a player with no context sees between launching the app and playing a match. A start menu
     // (title, Jugar, difficulty, how to play, build label) laid over the court with the game paused. It adds no
     // mechanic: Jugar is RallyDirector.StartMatch at the chosen AiLevel, exactly what the "Partido" button does.
@@ -27,6 +30,15 @@ namespace SquashClash.Runtime.Menu
         private static readonly string[] LevelNames={"easy","medium","hard"},LevelTexts={"Fácil","Media","Difícil"};
         private AppBootstrap app;private RallyDirector rally;private RallyHud hud;
         private VisualElement root,menu,header,pause,credits,records;private Button play,practice,menuSound,pauseSound,menuMusic,pauseMusic,menuHand;private readonly Button[] levels=new Button[3];
+        private ShotDrillMode drillMode;
+        private ShotController shotController;
+        private VisualElement drills,drillEnd,drillBar,drillEndSummary;
+        private Label drillDetail,drillError,drillBarName,drillBarCount,drillEndTitle,drillEndText,drillEndRecord;
+        private Button menuDrill;
+        private Button[] drillItems;
+        private int selectedDrill;
+        private bool drillSession, drillStartFailed, drillWaiting;
+        private double drillEndWait;
         private int shownKey=-1;
         private SafeAreaLayout safeArea;private Label build;
         // Space between the safe area and the menu's content (the header's top edge is the reference at the top).
@@ -70,16 +82,21 @@ namespace SquashClash.Runtime.Menu
         public void Initialize(AppBootstrap app,RallyDirector rally,RallyHud hud)
         {
             if(this.app!=null)return;this.app=app;this.rally=rally;this.hud=hud;
+            drillMode=app.ShotDrill;
+            shotController=app.GetComponent<ShotController>();
             int savedLevel=PlayerPrefs.GetInt(LevelKey,(int)AiLevel.Medium);
             Level=savedLevel>=(int)AiLevel.Easy&&savedLevel<=(int)AiLevel.Hard?(AiLevel)savedLevel:AiLevel.Medium;
             root=app.GetComponent<UIDocument>().rootVisualElement;
             header=root.Q("boot-header");
-            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();SelectLevel(Level);hud.MenuRequested+=OpenMenu;
+            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();SelectLevel(Level);hud.MenuRequested+=OpenMenu;
+            rally.ModeChanged+=OnDrillRallyModeChanged;
             // Device robustness: the layers cover the whole screen; what they show stays inside the safe area.
             safeArea=app.GetComponent<SafeAreaLayout>();
             if(safeArea!=null)
             {
                 safeArea.Fit(menu,MenuTop,MenuBottom);safeArea.Fit(tutorial,MenuTop,MenuBottom);safeArea.Fit(credits,MenuTop,MenuBottom);safeArea.Fit(records,MenuTop,MenuBottom);safeArea.Fit(pause,float.NaN,0);
+                safeArea.Fit(drills,MenuTop,MenuBottom);
+                safeArea.Fit(drillEnd,MenuTop,MenuBottom);
                 safeArea.Changed+=PlaceBuild;PlaceBuild();
             }
             Refresh();
@@ -109,6 +126,8 @@ namespace SquashClash.Runtime.Menu
                 if(i>0)levels[i].AddToClassList("sc-level--divided");
             }
             play=Add(controls,"menu-play","Jugar",Play);play.AddToClassList("sc-button--primary");play.AddToClassList("sc-menu-play");
+            menuDrill=Add(controls,"menu-drill","Entrena tu golpe",OpenDrills);
+            menuDrill.AddToClassList("sc-menu-drill");
             var links=Row(controls,"menu-links","sc-menu-links");
             var howto=Add(links,"menu-howto","¿Cómo se juega?",()=>OpenTutorial(false));howto.AddToClassList("sc-menu-link");howto.AddToClassList("sc-menu-link--first");howto.AddToClassList("sc-menu-link--wide");
             var recordsLink=Add(links,"menu-records","Récords",OpenRecords);recordsLink.AddToClassList("sc-menu-link");recordsLink.AddToClassList("sc-menu-link--first");
@@ -142,7 +161,7 @@ namespace SquashClash.Runtime.Menu
         }
         // Personal records (20 nov): "Tus récords", a plain list of the player's own bests (PersonalRecords), one tap from the menu.
         private Label recordRally,recordStreak,recordWins,recordMargin,recordFastest;
-        private Label recordPointStreak;
+        private Label recordPointStreak,recordDrills;
         private void BuildRecords()
         {
             records=new VisualElement{name="records-layer"};records.AddToClassList("sc-menu-layer");records.AddToClassList("sc-credits");records.AddToClassList("sc-wall");records.style.display=DisplayStyle.None;root.Add(records);
@@ -154,8 +173,84 @@ namespace SquashClash.Runtime.Menu
             recordPointStreak=Stat(body,"records-point-streak","Racha de puntos");
             recordWins=Stat(body,"records-wins","Victorias por nivel");recordMargin=Stat(body,"records-margin","Mayor diferencia en una victoria");
             recordFastest=Stat(body,"records-fastest","Victoria más rápida");
+            recordDrills=Stat(body,"records-drills","Entrena tu golpe");
             var back=Add(records,"records-back","Volver",CloseRecords);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
             records.Add(Decor("records-tin","sc-menu-tin"));
+        }
+        private void BuildDrills()
+        {
+            drills=new VisualElement {name="drills-layer"};
+            drills.AddToClassList("sc-menu-layer");
+            drills.AddToClassList("sc-credits");
+            drills.AddToClassList("sc-wall");
+            drills.style.display=DisplayStyle.None;
+            root.Add(drills);
+            drills.Add(Decor("drills-outline","sc-menu-outline"));
+            var title=Text("Entrena tu golpe","sc-credits-title");
+            title.name="drills-title";
+            title.AddToClassList("sc-drills-title");
+            drills.Add(title);
+            drills.Add(Decor("drills-rule","sc-menu-rule"));
+            drills.Add(Text("Elige una tanda.","sc-credits-lead"));
+            var items=Row(drills,"drills-items","sc-level-row");
+            items.AddToClassList("sc-drills-items");
+            drillItems=new Button[ShotDrills.All.Count];
+            for(int i=0;i<drillItems.Length;i++)
+            {
+                int index=i;
+                var drill=ShotDrills.All[i];
+                var item=Add(items,"drills-item-"+drill.Id,drill.Name,()=>SelectDrill(index));
+                item.AddToClassList("sc-level");
+                if(i>0)item.AddToClassList("sc-level--divided");
+                drillItems[i]=item;
+            }
+            drillDetail=Text("","sc-credits-text");
+            drillDetail.name="drills-detail";
+            drills.Add(drillDetail);
+            drillError=Text("No se pudo empezar la tanda. Vuelve al menú e inténtalo otra vez.","sc-drills-error");
+            drillError.name="drills-error";
+            drills.Add(drillError);
+            var start=Add(drills,"drills-start","Empezar",StartDrill);
+            start.AddToClassList("sc-button--primary");
+            start.AddToClassList("sc-drills-action");
+            Add(drills,"drills-back","Volver",CloseDrills).AddToClassList("sc-drills-action");
+            drills.Add(Decor("drills-tin","sc-menu-tin"));
+
+            drillBar=Row(header,"drill-bar","sc-drill-bar");
+            drillBar.style.display=DisplayStyle.None;
+            drillBarName=Text("","sc-drill-bar-name");
+            drillBarName.name="drill-bar-name";
+            drillBar.Add(drillBarName);
+            drillBarCount=Text("","sc-drill-bar-count");
+            drillBarCount.name="drill-bar-count";
+            drillBarCount.style.display=DisplayStyle.None;
+            drillBar.Add(drillBarCount);
+            Add(drillBar,"drill-exit","Salir",LeaveDrill).AddToClassList("sc-drill-exit");
+
+            drillEnd=new VisualElement {name="drill-end-layer"};
+            drillEnd.AddToClassList("sc-pause-layer");
+            drillEnd.style.display=DisplayStyle.None;
+            root.Add(drillEnd);
+            var card=Row(drillEnd,"drill-end-card","sc-result-card");
+            card.AddToClassList("sc-wall");
+            Named(card,"drill-end-kicker","TANDA TERMINADA","sc-result-kicker");
+            drillEndTitle=Text("","sc-result-title");
+            drillEndTitle.name="drill-end-title";
+            card.Add(drillEndTitle);
+            drillEndText=Text("","sc-result-note");
+            drillEndText.name="drill-end-text";
+            card.Add(drillEndText);
+            drillEndRecord=Text("","sc-result-record");
+            drillEndRecord.name="drill-end-record";
+            card.Add(drillEndRecord);
+            drillEndSummary=new VisualElement {name="drill-end-summary"};
+            drillEndSummary.AddToClassList("sc-drill-summary");
+            card.Add(drillEndSummary);
+            var repeat=Add(card,"drill-end-repeat","Repetir",StartDrill);
+            repeat.AddToClassList("sc-button--primary");
+            repeat.AddToClassList("sc-drills-action");
+            Add(card,"drill-end-choose","Elegir otra tanda",OpenDrills).AddToClassList("sc-drills-action");
+            Add(card,"drill-end-menu","Volver al menú",OpenMenu).AddToClassList("sc-drills-action");
         }
         private static Label Stat(VisualElement body,string name,string caption)
         {
@@ -173,6 +268,18 @@ namespace SquashClash.Runtime.Menu
             recordWins.text=wins>0?"Fácil "+PersonalRecords.Wins(AiLevel.Easy)+" · Media "+PersonalRecords.Wins(AiLevel.Medium)+" · Difícil "+PersonalRecords.Wins(AiLevel.Hard):"—";
             recordMargin.text=margin>0?PersonalRecords.PointsText(margin):"—";
             recordFastest.text=fastest>0?RallyHud.DurationText(fastest):"—";
+            recordDrills.text=DrillRecordsText();
+        }
+        // «Drive 9 de 12 · Volea —», or a single dash when no drill was ever finished.
+        private static string DrillRecordsText()
+        {
+            var parts=new List<string>();bool any=false;
+            foreach(var drill in ShotDrills.All)
+            {
+                var best=PersonalRecords.DrillBest(drill.Id);any|=best.HasValue;
+                parts.Add(drill.Name+" "+(best.HasValue?best.Value+" de "+drill.Launches.Count:"—"));
+            }
+            return any?string.Join(" · ",parts):"—";
         }
         public void OpenRecords()
         {
@@ -393,7 +500,16 @@ namespace SquashClash.Runtime.Menu
             }
             p.fillColor=Plaster;Disc(p,ball,6,true);
         }
-        private string MetricsScreen=>Screen==FirstRunScreen.Menu?"menu":Screen==FirstRunScreen.Tutorial?"tutorial":Screen==FirstRunScreen.Credits?"credits":Screen==FirstRunScreen.Records?"records":PauseVisible?"pause":"game";
+        private string MetricsScreen=>Screen switch
+        {
+            FirstRunScreen.Menu=>"menu",
+            FirstRunScreen.Tutorial=>"tutorial",
+            FirstRunScreen.Credits=>"credits",
+            FirstRunScreen.Records=>"records",
+            FirstRunScreen.Drills=>"drills",
+            FirstRunScreen.DrillEnd=>"drill-end",
+            _=>drillSession?"drill":PauseVisible?"pause":"game"
+        };
         private void ShowStep()
         {
             tutorialStep.text=(TutorialStep+1)+" de "+tutorialStepCount;tutorialTitle.text=StepTitles[TutorialStep];tutorialBody.text=StepBody(TutorialStep);
@@ -474,6 +590,8 @@ namespace SquashClash.Runtime.Menu
         public void OpenMenu()
         {
             if(app==null)return;
+            if(drillMode!=null)drillMode.Stop();
+            drillSession=false;
             if(Screen==FirstRunScreen.Tutorial)SkipTutorialMetrics();
             if(Screen!=FirstRunScreen.Menu)app.UserEvents?.Menu("menu","open");
             if(rally.Active)rally.StopMode();
@@ -506,30 +624,174 @@ namespace SquashClash.Runtime.Menu
             if(app==null||Screen!=FirstRunScreen.Menu)return;
             Screen=FirstRunScreen.None;app.Clock.Paused=false;app.UserEvents?.Menu("practice","open");Refresh();
         }
+        public void OpenDrills()
+        {
+            if(app==null)return;
+            if(Screen==FirstRunScreen.DrillEnd)
+            {
+                if(drillMode!=null)drillMode.Stop();
+            }
+            else if(Screen!=FirstRunScreen.Menu||!rally.CanStart)return;
+
+            Screen=FirstRunScreen.Drills;
+            app.Clock.Paused=true;
+            drillStartFailed=false;
+            SelectDrill(0);
+            app.UserEvents?.Menu("drills","open");
+            Refresh();
+        }
+        public void CloseDrills()
+        {
+            if(Screen==FirstRunScreen.Drills)OpenMenu();
+        }
+        public void SelectDrill(int index)
+        {
+            if(Screen!=FirstRunScreen.Drills||index<0||index>=drillItems.Length)return;
+            selectedDrill=index;
+            for(int i=0;i<drillItems.Length;i++)
+                drillItems[i].EnableInClassList("sc-level--selected",i==index);
+            var drill=ShotDrills.All[index];
+            drillDetail.text=drill.Id=="volley"
+                ?$"{drill.Launches.Count} pelotas altas. Pégales antes del bote."
+                :$"{drill.Launches.Count} pelotas: desde la T, desde el fondo y adelante.";
+        }
+        public void StartDrill()
+        {
+            bool repeating=Screen==FirstRunScreen.DrillEnd;
+            if(Screen!=FirstRunScreen.Drills&&!repeating)return;
+
+            Screen=FirstRunScreen.None;
+            app.Clock.Paused=false;
+            var drill=ShotDrills.All[selectedDrill];
+            drillSession=drillMode!=null&&drillMode.Begin(drill);
+            drillStartFailed=!drillSession;
+            if(drillSession)
+            {
+                drillWaiting=false;
+                drillEndWait=0;
+                drillBarName.text=drill.Name;
+                app.UserEvents?.Menu("drill","open");
+            }
+            else
+            {
+                if(repeating&&drillMode!=null)drillMode.Stop();
+                app.Clock.Paused=true;
+                Screen=FirstRunScreen.Drills;
+            }
+            Refresh();
+        }
+        public void LeaveDrill()
+        {
+            if(drillSession&&Screen==FirstRunScreen.None)OpenMenu();
+        }
+        private void OnDrillRallyModeChanged(bool active)
+        {
+            if(!active||!drillSession)return;
+            // The drill may already have finished its last reception. In that case the core
+            // keeps Current for the end card, but the rally now owns the court and practice.
+            if(drillMode!=null)drillMode.Stop();
+            drillSession=false;
+            Refresh();
+        }
+        public void TickDrillEnd(double realSeconds)
+        {
+            if(!drillSession||Screen!=FirstRunScreen.None||rally.Active||drillMode==null||
+                drillMode.Current?.Finished!=true||app.Clock.Paused||!app.DevHasInputFocus)return;
+
+            if(!drillWaiting)
+            {
+                var record=shotController.LastRecord;
+                var host=app.Host;
+                // Match practice's observation rule. The final feed no longer ticks PracticeMode.
+                bool limit=record?.Applied==true&&(host.Current.Step-record.ContactStep)/(double)app.Clock.StepHz
+                    >=host.ActiveConfig.Source.Get("practice.observeMaxSeconds");
+                drillWaiting=!host.IsRunning||limit;
+                return;
+            }
+
+            drillEndWait+=realSeconds;
+            if(drillEndWait<app.Tuning.Applied.Get("practice.repeatSeconds"))return;
+            var run=drillMode.Current;
+            drillEndTitle.text=run.Drill.Name;
+            drillEndText.text=$"{run.Played} pelotas jugadas.";
+            BuildDrillSummary(run);
+            ShowDrillRecord(run);
+            drillSession=false;
+            app.Clock.Paused=true;
+            Screen=FirstRunScreen.DrillEnd;
+            app.UserEvents?.Menu("drill-end","open");
+            Refresh();
+        }
+        // Applied once, when the end card of a finished run opens; cut runs never get here.
+        private void ShowDrillRecord(ShotDrillRun run)
+        {
+            drillEndRecord.style.display=PersonalRecords.Enabled?DisplayStyle.Flex:DisplayStyle.None;
+            if(!PersonalRecords.Enabled)return;
+            var (broken,best)=PersonalRecords.ApplyDrill(run.Drill.Id,run.Count(ShotDrillVerdict.Perfect));
+            drillEndRecord.text=(broken?"¡Nuevo récord! ":"Tu récord: ")+PersonalRecords.PerfectsText(best);
+        }
+        // Rebuilt once, when the end card opens: the rows come from the pure core summary.
+        private void BuildDrillSummary(ShotDrillRun run)
+        {
+            drillEndSummary.Clear();
+            foreach(var row in ShotDrillSummary.Rows(run))
+            {
+                string name="drill-end-row-"+row.Id;
+                var line=new VisualElement {name=name,pickingMode=PickingMode.Ignore};
+                line.AddToClassList("sc-drill-row");
+                if(row.Id=="valid")line.AddToClassList("sc-drill-row--joined");
+                var label=Text(row.Label,"sc-drill-row-label");label.name=name+"-label";line.Add(label);
+                var count=Text(row.Count.ToString(),"sc-drill-row-count");count.name=name+"-count";line.Add(count);
+                drillEndSummary.Add(line);
+                if(row.Id!="valid")continue;
+                var split=Text(ShotDrillSummary.ValidSplit(run),"sc-drill-row-split");split.name="drill-end-row-valid-split";
+                drillEndSummary.Add(split);
+            }
+        }
         // Called every frame: it touches the UI only when what it shows changed.
         public void Refresh()
         {
             if(app==null||menu==null)return;
             bool dev=app.DevTools,can=rally.CanStart;
             bool paused=PauseVisible;
-            int key=(int)Screen|(dev?8:0)|(can?16:0)|(paused?32:0);
+            bool showDrillBar=drillSession&&Screen==FirstRunScreen.None&&!rally.Active;
+            bool cut=showDrillBar&&drillMode!=null&&drillMode.EndReason=="foreign-launch";
+            // The ball shown in the counter: 1..N while the run is on the court, 0 when it is cut or absent.
+            var current=showDrillBar&&!cut&&drillMode!=null?drillMode.Current:null;
+            int ball=current==null?0:System.Math.Min(current.Played+1,current.Drill.Launches.Count);
+            int key=(int)Screen|(dev?8:0)|(can?16:0)|(paused?32:0)|
+                (showDrillBar?64:0)|(cut?128:0)|(drillStartFailed?256:0)|(ball<<9);
             if(key==shownKey)return;shownKey=key;
             menu.style.display=Screen==FirstRunScreen.Menu?DisplayStyle.Flex:DisplayStyle.None;
             tutorial.style.display=Screen==FirstRunScreen.Tutorial?DisplayStyle.Flex:DisplayStyle.None;
             credits.style.display=Screen==FirstRunScreen.Credits?DisplayStyle.Flex:DisplayStyle.None;
             records.style.display=Screen==FirstRunScreen.Records?DisplayStyle.Flex:DisplayStyle.None;
+            drills.style.display=Screen==FirstRunScreen.Drills?DisplayStyle.Flex:DisplayStyle.None;
+            drillEnd.style.display=Screen==FirstRunScreen.DrillEnd?DisplayStyle.Flex:DisplayStyle.None;
+            drillError.style.display=drillStartFailed?DisplayStyle.Flex:DisplayStyle.None;
+            drillBar.style.display=showDrillBar?DisplayStyle.Flex:DisplayStyle.None;
+            if(cut)drillBarName.text="Tanda cortada";
+            drillBarCount.style.display=ball>0?DisplayStyle.Flex:DisplayStyle.None;
+            if(ball>0)drillBarCount.text=$"Pelota {ball} de {current.Drill.Launches.Count}";
             pause.style.display=paused?DisplayStyle.Flex:DisplayStyle.None;
             // Like the result card, the pause card and its scrim start under the header, whose button stays usable.
             if(paused&&header!=null&&!float.IsNaN(header.worldBound.yMax))pause.style.top=header.worldBound.yMax-root.worldBound.yMin+8;
             practice.style.display=dev?DisplayStyle.Flex:DisplayStyle.None;
             play.SetEnabled(can);
+            menuDrill.SetEnabled(can);
         }
-        private void Update()=>Refresh();
+        private void Update()
+        {
+            TickDrillEnd(Time.unscaledDeltaTime);
+            Refresh();
+        }
         private void OnDestroy()
         {
             if(hud!=null)hud.MenuRequested-=OpenMenu;
+            if(rally!=null)rally.ModeChanged-=OnDrillRallyModeChanged;
             if(safeArea!=null)safeArea.Changed-=PlaceBuild;
             menu?.RemoveFromHierarchy();tutorial?.RemoveFromHierarchy();credits?.RemoveFromHierarchy();records?.RemoveFromHierarchy();pause?.RemoveFromHierarchy();
+            drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();
         }
     }
 }

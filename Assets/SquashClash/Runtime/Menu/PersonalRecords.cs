@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SquashClash.Core.Rally;
+using SquashClash.Core.Shot;
 using SquashClash.Runtime.Rally;
 using UnityEngine;
 namespace SquashClash.Runtime.Menu
@@ -30,6 +31,7 @@ namespace SquashClash.Runtime.Menu
             var keys=new List<string>{LongestRallyKey,BestStreakKey,StreakKey,BestMarginKey,FastestWinKey};
             foreach(var level in LevelKeys)keys.Add(WinsKeyPrefix+level);
             keys.Add(BestPointStreakKey);
+            foreach(var drill in ShotDrills.All)keys.Add(DrillKey(drill.Id));
             return keys.ToArray();
         }
         public static int LongestRally=>PlayerPrefs.GetInt(LongestRallyKey,0);
@@ -79,6 +81,19 @@ namespace SquashClash.Runtime.Menu
             PlayerPrefs.Save();
             return broken;
         }
+        // «Entrena tu golpe» (PR 4): the most Perfects in one finished run, per drill. A stored key (even 0) means the drill was finished once.
+        public static string DrillKey(string drillId)=>"sc.records.drill."+drillId+".perfect";
+        public static int? DrillBest(string drillId)=>PlayerPrefs.HasKey(DrillKey(drillId))?PlayerPrefs.GetInt(DrillKey(drillId),0):(int?)null;
+        // Writes a finished run. Broken: more Perfects than the stored best, or the first run with at least one. Off: writes nothing.
+        public static (bool broken,int best) ApplyDrill(string drillId,int perfect)
+        {
+            var best=DrillBest(drillId);
+            if(!Enabled)return (false,best??0);
+            bool broken=best.HasValue?perfect>best.Value:perfect>0;
+            if(broken||!best.HasValue){PlayerPrefs.SetInt(DrillKey(drillId),perfect);PlayerPrefs.Save();best=perfect;}
+            return (broken,best.Value);
+        }
+        public static string PerfectsText(int perfects)=>perfects==1?"1 Perfecto":perfects+" Perfectos";
         public static string CardLine(List<string> broken)=>broken==null||broken.Count==0?"":"¡Nuevo récord! "+string.Join(" · ",broken);
     }
 }

@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="11" result="Failed(Child)" total="11" passed="1" failed="10" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.0328276">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1239" result="Failed" site="Child" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.032828" total="11" passed="1" failed="10" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2400" name="SquashClash.Core.Tests.dll" fullname="Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1181" result="Failed" site="Child" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.028852" total="11" passed="1" failed="10" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="64791" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2401" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1181" result="Failed" site="Child" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.027500" total="11" passed="1" failed="10" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2402" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1181" result="Failed" site="Child" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.026273" total="11" passed="1" failed="10" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2403" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1181" result="Failed" site="Child" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.025053" total="11" passed="1" failed="10" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="2408" name="Rally" fullname="SquashClash.Core.Tests.Rally" runstate="Runnable" testcasecount="363" result="Failed" site="Child" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.020998" total="11" passed="1" failed="10" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="2078" name="PointSummaryTests" fullname="SquashClash.Core.Tests.Rally.PointSummaryTests" classname="SquashClash.Core.Tests.Rally.PointSummaryTests" runstate="Runnable" testcasecount="11" result="Failed" site="Child" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.018134" total="11" passed="1" failed="10" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2091" name="ResetClearsAllCategories" fullname="SquashClash.Core.Tests.Rally.PointSummaryTests.ResetClearsAllCategories" methodname="ResetClearsAllCategories" classname="SquashClash.Core.Tests.Rally.PointSummaryTests" runstate="Runnable" seed="497965887" result="Failed" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.009279" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected string length 49 but was 0. Strings differ at index 0.
+  Expected: "Tus puntos: 1 largo · 1 corto · 1 error del rival"
+  But was:  <string.Empty>
+  -----------^
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointSummaryTests.ResetClearsAllCategories () [0x00047] in Assets/SquashClash/Tests/EditMode/Rally/PointSummaryTests.cs:67
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="2088" name="RivalFaultsCountAsErrorsRegardlessOfBounce" fullname="SquashClash.Core.Tests.Rally.PointSummaryTests.RivalFaultsCountAsErrorsRegardlessOfBounce" classname="SquashClash.Core.Tests.Rally.PointSummaryTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.001378" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <failure>
+                    <message><![CDATA[One or more child tests had errors]]></message>
+                  </failure>
+                  <test-case id="2084" name="RivalFaultsCountAsErrorsRegardlessOfBounce(Tin,True,&quot;none&quot;)" fullname="SquashClash.Core.Tests.Rally.PointSummaryTests.RivalFaultsCountAsErrorsRegardlessOfBounce(Tin,True,&quot;none&quot;)" methodname="RivalFaultsCountAsErrorsRegardlessOfBounce" classname="SquashClash.Core.Tests.Rally.PointSummaryTests" runstate="Runnable" seed="1186414905" result="Failed" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.000268" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected string length 29 but was 0. Strings differ at index 0.
+  Expected: "Tus puntos: 1 error del rival"
+  But was:  <string.Empty>
+  -----------^
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointSummaryTests.RivalFaultsCountAsErrorsRegardlessOfBounce (SquashClash.Core.Rally.PointEndCause cause, System.Boolean tin, System.String bounce) [0x00022] in Assets/SquashClash/Tests/EditMode/Rally/PointSummaryTests.cs:27
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="2085" name="RivalFaultsCountAsErrorsRegardlessOfBounce(ServiceFault,False,&quot;long&quot;)" fullname="SquashClash.Core.Tests.Rally.PointSummaryTests.RivalFaultsCountAsErrorsRegardlessOfBounce(ServiceFault,False,&quot;long&quot;)" methodname="RivalFaultsCountAsErrorsRegardlessOfBounce" classname="SquashClash.Core.Tests.Rally.PointSummaryTests" runstate="Runnable" seed="1875390310" result="Failed" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.000082" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected string length 29 but was 0. Strings differ at index 0.
+  Expected: "Tus puntos: 1 error del rival"
+  But was:  <string.Empty>
+  -----------^
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointSummaryTests.RivalFaultsCountAsErrorsRegardlessOfBounce (SquashClash.Core.Rally.PointEndCause cause, System.Boolean tin, System.String bounce) [0x00022] in Assets/SquashClash/Tests/EditMode/Rally/PointSummaryTests.cs:27
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="2086" name="RivalFaultsCountAsErrorsRegardlessOfBounce(Out,False,&quot;short&quot;)" fullname="SquashClash.Core.Tests.Rally.PointSummaryTests.RivalFaultsCountAsErrorsRegardlessOfBounce(Out,False,&quot;short&quot;)" methodname="RivalFaultsCountAsErrorsRegardlessOfBounce" classname="SquashClash.Core.Tests.Rally.PointSummaryTests" runstate="Runnable" seed="305155436" result="Failed" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.000071" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected string length 29 but was 0. Strings differ at index 0.
+  Expected: "Tus puntos: 1 error del rival"
+  But was:  <string.Empty>
+  -----------^
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointSummaryTests.RivalFaultsCountAsErrorsRegardlessOfBounce (SquashClash.Core.Rally.PointEndCause cause, System.Boolean tin, System.String bounce) [0x00022] in Assets/SquashClash/Tests/EditMode/Rally/PointSummaryTests.cs:27
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="2087" name="RivalFaultsCountAsErrorsRegardlessOfBounce(NotUp,False,&quot;none&quot;)" fullname="SquashClash.Core.Tests.Rally.PointSummaryTests.RivalFaultsCountAsErrorsRegardlessOfBounce(NotUp,False,&quot;none&quot;)" methodname="RivalFaultsCountAsErrorsRegardlessOfBounce" classname="SquashClash.Core.Tests.Rally.PointSummaryTests" runstate="Runnable" seed="1442366190" result="Failed" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.000081" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected string length 29 but was 0. Strings differ at index 0.
+  Expected: "Tus puntos: 1 error del rival"
+  But was:  <string.Empty>
+  -----------^
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointSummaryTests.RivalFaultsCountAsErrorsRegardlessOfBounce (SquashClash.Core.Rally.PointEndCause cause, System.Boolean tin, System.String bounce) [0x00022] in Assets/SquashClash/Tests/EditMode/Rally/PointSummaryTests.cs:27
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                </test-suite>
+                <test-case id="2090" name="StartsEmptyAndIgnoresRivalWinsAndReplayedPoints" fullname="SquashClash.Core.Tests.Rally.PointSummaryTests.StartsEmptyAndIgnoresRivalWinsAndReplayedPoints" methodname="StartsEmptyAndIgnoresRivalWinsAndReplayedPoints" classname="SquashClash.Core.Tests.Rally.PointSummaryTests" runstate="Runnable" seed="1747672349" result="Passed" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.001069" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2089" name="UsesTheApprovedOrderAndPluralForms" fullname="SquashClash.Core.Tests.Rally.PointSummaryTests.UsesTheApprovedOrderAndPluralForms" methodname="UsesTheApprovedOrderAndPluralForms" classname="SquashClash.Core.Tests.Rally.PointSummaryTests" runstate="Runnable" seed="711928852" result="Failed" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.000152" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected string length 52 but was 0. Strings differ at index 0.
+  Expected: "Tus puntos: 3 largos · 1 corto · 3 errores del rival"
+  But was:  <string.Empty>
+  -----------^
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointSummaryTests.UsesTheApprovedOrderAndPluralForms () [0x00054] in Assets/SquashClash/Tests/EditMode/Rally/PointSummaryTests.cs:40
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="2083" name="WinningStrokesUseTheBounceAndOmitEmptyCategories" fullname="SquashClash.Core.Tests.Rally.PointSummaryTests.WinningStrokesUseTheBounceAndOmitEmptyCategories" classname="SquashClash.Core.Tests.Rally.PointSummaryTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.000663" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <failure>
+                    <message><![CDATA[One or more child tests had errors]]></message>
+                  </failure>
+                  <test-case id="2079" name="WinningStrokesUseTheBounceAndOmitEmptyCategories(&quot;winner&quot;,&quot;long&quot;,&quot;Tus puntos: 1 largo&quot;)" fullname="SquashClash.Core.Tests.Rally.PointSummaryTests.WinningStrokesUseTheBounceAndOmitEmptyCategories(&quot;winner&quot;,&quot;long&quot;,&quot;Tus puntos: 1 largo&quot;)" methodname="WinningStrokesUseTheBounceAndOmitEmptyCategories" classname="SquashClash.Core.Tests.Rally.PointSummaryTests" runstate="Runnable" seed="1924386375" result="Failed" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.000141" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected string length 19 but was 0. Strings differ at index 0.
+  Expected: "Tus puntos: 1 largo"
+  But was:  <string.Empty>
+  -----------^
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointSummaryTests.WinningStrokesUseTheBounceAndOmitEmptyCategories (System.String cause, System.String bounce, System.String expected) [0x00013] in Assets/SquashClash/Tests/EditMode/Rally/PointSummaryTests.cs:16
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="2080" name="WinningStrokesUseTheBounceAndOmitEmptyCategories(&quot;winner&quot;,&quot;short&quot;,&quot;Tus puntos: 1 corto&quot;)" fullname="SquashClash.Core.Tests.Rally.PointSummaryTests.WinningStrokesUseTheBounceAndOmitEmptyCategories(&quot;winner&quot;,&quot;short&quot;,&quot;Tus puntos: 1 corto&quot;)" methodname="WinningStrokesUseTheBounceAndOmitEmptyCategories" classname="SquashClash.Core.Tests.Rally.PointSummaryTests" runstate="Runnable" seed="1779226858" result="Failed" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.000072" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected string length 19 but was 0. Strings differ at index 0.
+  Expected: "Tus puntos: 1 corto"
+  But was:  <string.Empty>
+  -----------^
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointSummaryTests.WinningStrokesUseTheBounceAndOmitEmptyCategories (System.String cause, System.String bounce, System.String expected) [0x00013] in Assets/SquashClash/Tests/EditMode/Rally/PointSummaryTests.cs:16
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="2081" name="WinningStrokesUseTheBounceAndOmitEmptyCategories(&quot;unreachable&quot;,&quot;long&quot;,&quot;Tus puntos: 1 largo&quot;)" fullname="SquashClash.Core.Tests.Rally.PointSummaryTests.WinningStrokesUseTheBounceAndOmitEmptyCategories(&quot;unreachable&quot;,&quot;long&quot;,&quot;Tus puntos: 1 largo&quot;)" methodname="WinningStrokesUseTheBounceAndOmitEmptyCategories" classname="SquashClash.Core.Tests.Rally.PointSummaryTests" runstate="Runnable" seed="2027170626" result="Failed" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.000073" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected string length 19 but was 0. Strings differ at index 0.
+  Expected: "Tus puntos: 1 largo"
+  But was:  <string.Empty>
+  -----------^
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointSummaryTests.WinningStrokesUseTheBounceAndOmitEmptyCategories (System.String cause, System.String bounce, System.String expected) [0x00013] in Assets/SquashClash/Tests/EditMode/Rally/PointSummaryTests.cs:16
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="2082" name="WinningStrokesUseTheBounceAndOmitEmptyCategories(&quot;unreachable&quot;,&quot;short&quot;,&quot;Tus puntos: 1 corto&quot;)" fullname="SquashClash.Core.Tests.Rally.PointSummaryTests.WinningStrokesUseTheBounceAndOmitEmptyCategories(&quot;unreachable&quot;,&quot;short&quot;,&quot;Tus puntos: 1 corto&quot;)" methodname="WinningStrokesUseTheBounceAndOmitEmptyCategories" classname="SquashClash.Core.Tests.Rally.PointSummaryTests" runstate="Runnable" seed="1571057739" result="Failed" start-time="2026-12-03 11:06:37Z" end-time="2026-12-03 11:06:37Z" duration="0.000062" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected string length 19 but was 0. Strings differ at index 0.
+  Expected: "Tus puntos: 1 corto"
+  But was:  <string.Empty>
+  -----------^
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.PointSummaryTests.WinningStrokesUseTheBounceAndOmitEmptyCategories (System.String cause, System.String bounce, System.String expected) [0x00013] in Assets/SquashClash/Tests/EditMode/Rally/PointSummaryTests.cs:16
+]]></stack-trace>
+                    </failure>
+                    <output><![CDATA[Saving results to: [ruta local omitida]
+]]></output>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,9 @@
+profile	requested_m	start_x	start_z	common_m	stance_x	stance_z	free_m	common_steps	arrival_step	ideal_step	slack_s	reachable	reason
+current	1	1.7	3.978531	1	1.7	4.978531	1	81	81	163	0.683333333333333	True	planned
+all-round	1	1.7	3.978531	1	1.7	4.978531	1	81	81	163	0.683333333333333	True	planned
+retriever	1	1.7	3.978531	1	1.7	4.978531	1	81	81	163	0.683333333333333	True	planned
+finisher	1	1.7	3.978531	1	1.7	4.978531	1	79	79	163	0.7	True	planned
+current	6	1.7	0.35	4.628531	1.7	7.240189	6.890189	173	229	167	0	True	stretched
+all-round	6	1.7	0.35	4.628531	1.7	7.240189	6.890189	173	229	167	0	True	stretched
+retriever	6	1.7	0.35	4.628531	1.7	7.310865	6.960865	169	224	174	0	True	stretched
+finisher	6	1.7	0.35	4.628531	1.7	7.028158	6.678158	175	228	163	0	True	stretched
