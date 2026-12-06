@@ -102,21 +102,25 @@ namespace SquashClash.Runtime.Tests
         private sealed class Trace {public readonly List<string> Launches=new List<string>(),Results=new List<string>();public string End;}
         private static string R(float v)=>v.ToString("R");
         private static string Format(PointResult r)=>r.Winner+"/"+r.Cause+"/"+r.Shots+"/"+r.Reception+"/tin="+r.TinTouched;
-        // Both runs: same level, preset, seed, style counter, autopilot sigma and the same test clock; only the plate switch differs.
-        // shiftSteps and seed/sigma exist only for the positive controls: they inject a difference the oracle must see.
-        private IEnumerator Run(bool vsOn,Trace trace,int shiftSteps=0,int seed=9,double sigma=30)
+        // Both runs: same level, preset, seed, style counter, autopilot sigma and the same test clock; only the plate switch differs. The whole match is played,
+        // until MatchScore says it is finished (spec §3.2: «la secuencia de PointResult del partido»), never a prefix.
+        // delayTapSteps, shiftSteps, seed and sigma exist only for the positive controls: they inject a difference the oracle must see.
+        private IEnumerator Run(bool vsOn,Trace trace,int delayTapSteps=0,int shiftSteps=0,int seed=9,double sigma=30)
         {
             yield return Begin(vsOn);
             rally.Autopilot=true;rally.AutopilotTimingSigmaMs=sigma;rally.Seed=seed;
+            double start=clock;
+            clock+=delayTapSteps*StepReal;
             double tapAt=clock;
-            app.Host.Launched+=_=>{var c=app.Host.Current;trace.Launches.Add("launch#"+app.Host.LaunchId+" step="+c.Step+" pos="+R(c.Position.x)+","+R(c.Position.y)+","+R(c.Position.z)+" vel="+R(c.Velocity.x)+","+R(c.Velocity.y)+","+R(c.Velocity.z)+" elapsed="+(clock-tapAt).ToString("R"));};
+            app.Host.Launched+=_=>{var c=app.Host.Current;trace.Launches.Add("launch#"+app.Host.LaunchId+" step="+c.Step+" pos="+R(c.Position.x)+","+R(c.Position.y)+","+R(c.Position.z)+" vel="+R(c.Velocity.x)+","+R(c.Velocity.y)+","+R(c.Velocity.z)+" sinceJugar="+(clock-tapAt).ToString("R")+" sinceStart="+(clock-start).ToString("R"));};
             rally.PointEnded+=r=>trace.Results.Add(Format(r));
             Click("menu-play");Refresh();
             Assert.That(trace.Launches.Count,Is.GreaterThanOrEqualTo(1),"the first serve was launched by the click, and the event saw it");
             clock+=shiftSteps*StepReal;
-            for(int i=0;i<200000&&trace.Results.Count<3;i++)StepSim();
-            Assert.That(trace.Results.Count,Is.EqualTo(3),"three points must be played");
-            trace.End="steps="+app.Host.Current.Step+" elapsed="+(clock-tapAt).ToString("R");
+            for(int i=0;i<400000&&!rally.Match.Finished;i++)StepSim();
+            Assert.That(rally.Match.Finished,Is.True,"the whole match must be played to its end");
+            Assert.That(trace.Results.Count,Is.EqualTo(rally.Match.PointsPlayed),"one PointResult per point of the match");
+            trace.End="steps="+app.Host.Current.Step+" sinceJugar="+(clock-tapAt).ToString("R")+" sinceStart="+(clock-start).ToString("R")+" score="+rally.Match.Human+"-"+rally.Match.Rival+" winner="+rally.Match.Winner;
         }
         [UnityTest] public IEnumerator C2_AddsNoTime_SameFirstLaunchSameLaunchesSameElapsedSamePointResults_OnVsOff()
         {
@@ -128,11 +132,14 @@ namespace SquashClash.Runtime.Tests
             yield return Shutdown();
             yield return Run(false,off);
             Assert.That(VsLines().Any(),Is.False,"the switch is off: no plate line at all");
-            Assert.That(on.Launches[0],Is.EqualTo(off.Launches[0]),"the very first launch, read in its own event: same id, same simulation step, same ball state, same elapsed since «Jugar»");
-            Assert.That(on.Launches,Is.EqualTo(off.Launches),"every launch of the three points, in the event: same step and same elapsed");
-            Assert.That(on.End,Is.EqualTo(off.End),"same final simulation step and elapsed time");
-            Assert.That(on.Results,Is.EqualTo(off.Results),"the whole PointResult sequence, TinTouched included");
-            // Positive controls on the same oracle: the first run's trace must change when time or inputs change.
+            Assert.That(off.Results.Count,Is.GreaterThanOrEqualTo(7),"a real match: at least the target of 7 points");
+            Assert.That(on.Launches[0],Is.EqualTo(off.Launches[0]),"the very first launch, read in its own event: same id, same simulation step, same ball state, same time since «Jugar» and since the start");
+            Assert.That(on.Launches,Is.EqualTo(off.Launches),"every launch of the whole match, in the event: same step and same elapsed");
+            Assert.That(on.End,Is.EqualTo(off.End),"same final simulation step, elapsed time and final score");
+            Assert.That(on.Results,Is.EqualTo(off.Results),"the whole PointResult sequence of the match, TinTouched included");
+            // Positive controls on the same oracle: the trace must change when the first serve, the time or the inputs change.
+            var late=new Trace();yield return Shutdown();yield return Run(false,late,delayTapSteps:1);
+            Assert.That(late.Launches[0],Is.Not.EqualTo(off.Launches[0]),"control: a «Jugar» one simulation step later moves the very first serve's launch time, and the oracle sees it");
             var shifted=new Trace();yield return Shutdown();yield return Run(false,shifted,shiftSteps:1);
             Assert.That(shifted.Launches,Is.Not.EqualTo(off.Launches),"control: one added simulation step of delay after «Jugar» is seen in the launch elapsed times");
             Assert.That(shifted.End,Is.Not.EqualTo(off.End),"control: the elapsed time at the end differs by that step");
@@ -156,8 +163,8 @@ namespace SquashClash.Runtime.Tests
             Assert.That(PlateShown,Is.False,"it never stays on in a hitting window; the clock was held, so this is the phase, not the time");
             AssertOneShownAndOneClose("phase");
         }
-        // HUD before the director (the order the engine does not rule out): the plate is still up in the frame HumanReception starts.
-        // The first touch of that reception must reach the gesture, not be taken by a plate that is already stale.
+        // HUD before the director (the order the engine does not rule out): the plate is closed (phase) in the very frame HumanReception starts,
+        // and the first touch of that reception reaches the gesture.
         [UnityTest] public IEnumerator C3c_HudRunsBeforeDirector_FirstTouchOfHumanReceptionOpensTheGesture()
         {
             yield return Begin();
@@ -169,13 +176,27 @@ namespace SquashClash.Runtime.Tests
             Assert.That(PlateShown,Is.True);
             for(int i=0;i<5000&&rally.Phase==RallyPhase.RivalReception;i++)StepSimHudFirst();
             Assert.That(rally.Phase,Is.EqualTo(RallyPhase.HumanReception));
-            Assert.That(hud.VsPlateVisible,Is.True,"fixture: with the HUD first, the plate is still up in the frame the phase changed");
+            Assert.That(hud.VsPlateVisible,Is.False,"with the HUD first, the plate is already closed in the frame the phase changed");
+            AssertOneShownAndOneClose("phase");
             var at=FrontWallPoint();
             Send(UnityEngine.InputSystem.TouchPhase.Began,at);
             Assert.That(filtered,Is.Empty,"the first touch of HumanReception is not filtered by a plate whose phase is over");
             Assert.That(received,Is.EqualTo(new[]{TouchPhaseKind.Began}));
             Assert.That(preview.Active,Is.True,"and the gesture really opens ("+preview.Status+")");
             Send(UnityEngine.InputSystem.TouchPhase.Ended,at);
+        }
+        // Spec §3.3, «si HumanReception empieza antes, la placa se oculta en ese mismo cuadro», whatever the order of HUD and director.
+        // A pointer-down that the panel still delivers to the layer in that frame must not become a «tapped» line: the reason is the phase.
+        [UnityTest] public IEnumerator C3d_PlateHidden_InTheFrameHumanReceptionStarts_InBothOrders_ReasonIsPhase([Values(false,true)] bool hudFirst)
+        {
+            yield return Begin();yield return Play();
+            Assert.That(PlateShown,Is.True);
+            for(int i=0;i<5000&&rally.Phase==RallyPhase.RivalReception;i++){if(hudFirst)StepSimHudFirst();else StepSim(false);}
+            Assert.That(rally.Phase,Is.EqualTo(RallyPhase.HumanReception),"the frame HumanReception starts");
+            Assert.That(hud.VsPlateVisible,Is.False,"hidden in that very frame (hudFirst="+hudFirst+")");
+            Assert.That(PlateShown,Is.False);
+            Tap(Find("vs-plate-layer"));
+            AssertOneShownAndOneClose("phase");
         }
         // Real Touchscreen, real panel picking, no synthetic pointer event anywhere: the touch itself closes the plate, that finger stays suppressed
         // until Ended, and the next finger, on the very point the plate covered, opens a real gesture.
@@ -190,10 +211,14 @@ namespace SquashClash.Runtime.Tests
             Assert.That(PlateShown,Is.True);
             var covered=PlateScreenPoint();var frontWall=FrontWallPoint();
             Send(UnityEngine.InputSystem.TouchPhase.Began,covered);
-            // The panel takes the real touch from the Input System on its own frames; a few are allowed, the plate must be closed by the touch alone.
-            int frames=0;while(hud.VsPlateVisible&&frames<10){yield return null;frames++;}
-            Assert.That(hud.VsPlateVisible,Is.False,"the touch itself closed the plate (waited "+frames+" frames)");
+            // Spec §3.4, «la placa se oculta en ese cuadro»: in the very frame the Began is processed, with no frame waited, from the integrated filter path.
+            Assert.That(hud.VsPlateVisible,Is.False,"the Began closed the plate in its own frame");
             Assert.That(PlateShown,Is.False);
+            AssertOneShownAndOneClose("tapped");
+            // The panel hands that same real touch to the layer some frames later; it must add no second line, and the touch must not fall through to what is under the layer.
+            Assert.That(root.panel.Pick(RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(covered.x,Screen.height-covered.y)))?.name,Is.EqualTo("vs-plate-layer"),"until the panel delivers the touch, the layer still takes it");
+            int frames=0;while(frames<10&&root.panel.Pick(RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(covered.x,Screen.height-covered.y)))?.name=="vs-plate-layer"){yield return null;frames++;}
+            Assert.That(root.panel.Pick(RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(covered.x,Screen.height-covered.y)))?.name??"",Does.Not.StartWith("vs-plate"),"once the panel delivered the touch, the layer is gone (waited "+frames+" frames)");
             AssertOneShownAndOneClose("tapped");
             Send(UnityEngine.InputSystem.TouchPhase.Moved,covered);
             for(int i=0;i<5000&&rally.Phase==RallyPhase.RivalReception;i++)StepSim();
