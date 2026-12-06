@@ -28,9 +28,7 @@ namespace SquashClash.Runtime.Tests
         private static void Reset()
         {
             PersonalRecords.Enabled = true;
-            foreach (var drill in ShotDrills.All)
-                PlayerPrefs.DeleteKey(PersonalRecords.DrillKey(drill.Id));
-            PlayerPrefs.Save();
+            PersonalRecords.Clear(); // match records and drill records: the seeded values never outlive a pass
         }
 
         [UnityTest]

@@ -9,10 +9,10 @@ Las citas `archivo:línea` son sobre `d5d9857`. Rutas cortas: `PersonalRecords.c
 ## 1. Qué hay en `main`
 
 - **Récords personales** (`PersonalRecords.cs`):
-  - viven en `PlayerPrefs` con el prefijo `sc.records.*` y se listan en `AllKeys()` (`:27-33`);
-  - el interruptor DEV `Enabled` (`:26`) apaga toda escritura;
-  - `Clear()` borra todas las claves (`:42`);
-  - `Apply(MatchSummary)` devuelve una línea por récord batido, y `CardLine` arma «¡Nuevo récord! …» (`:83`).
+  - viven en `PlayerPrefs` con el prefijo `sc.records.*` y se listan en `AllKeys()` (`:28-34`);
+  - el interruptor DEV `Enabled` (`:27`) apaga toda escritura;
+  - `Clear()` borra todas las claves (`:43`);
+  - `Apply(MatchSummary)` devuelve una línea por récord batido, y `CardLine` arma «¡Nuevo récord! …» (`:82`).
   - Todo esto es solo vista y persistencia: el juego nunca lee los récords.
 - **Pantalla «Tus récords»** (`FirstRunFlow.cs:164-176`, `ShowRecords :255-266`): seis filas `Stat` con etiqueta y valor. Su ajuste en los cuatro teléfonos lo vigilan `ZDeviceLayoutTests.cs:109` y `ZPointStreakLayoutTests.cs:75`, `:91`.
 - **Tarjeta de fin de tanda** (PR 3): kicker, título, «N pelotas jugadas.», `drill-end-summary` y tres botones. Se llena en `TickDrillEnd` (`FirstRunFlow.cs:~699`). Solo la ve una tanda **terminada**.
