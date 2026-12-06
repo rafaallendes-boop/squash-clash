@@ -286,11 +286,14 @@
 
 /* Best-point replay (spec 2026-12-04-repeticion-mejor-punto, PR 5). On the card: one line of its own, under «Golpe del partido» and the record. The label says
    which point it is and the button opens it; the button is an outline (the card's red is «Revancha»). */
-.sc-replay-row { flex-direction: row; align-items: center; width: 100%; margin-top: 4px; padding-top: 4px; border-top-width: 1px; border-top-color: var(--ink-line); }
-.sc-replay-text { flex-grow: 1; flex-shrink: 1; align-items: flex-start; margin-right: 8px; }
-.sc-result-card--compact .sc-replay-kind { font-size: 14px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: var(--ink); white-space: normal; -unity-text-align: middle-left; }
-.sc-result-card--compact .sc-replay-point { font-size: 12px; color: var(--ink-soft); white-space: normal; -unity-text-align: middle-left; }
-.sc-result-card--compact .sc-replay-row .unity-button.sc-button { flex-shrink: 0; height: 46px; font-size: 14px; margin: 0; padding-left: 14px; padding-right: 14px; }
+/* The way in to the replay: a pill hung under the header, outside the card, in the strip of wall above the bodies (the card keeps its size). It is glass with the
+   red edge underneath, like the tag that takes its place when the replay opens, so it reads as one object that opens. */
+.sc-replay-row { position: absolute; top: 0; flex-direction: row; align-items: center; max-width: 92%; padding: 4px 4px 4px 16px; background-color: var(--glass); border-radius: 30px;
+    border-width: 1px; border-color: var(--glass-edge); border-bottom-width: 3px; border-bottom-color: var(--line); }
+.sc-replay-text { flex-shrink: 1; align-items: flex-start; margin-right: 10px; }
+.sc-replay-row .unity-label.sc-replay-kind { font-size: 14px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: rgb(255, 255, 255); white-space: normal; -unity-text-align: middle-left; }
+.sc-replay-row .unity-label.sc-replay-point { font-size: 12px; color: rgba(255, 255, 255, 0.78); white-space: normal; -unity-text-align: middle-left; }
+.sc-replay-row .unity-button.sc-button { flex-shrink: 0; height: 46px; font-size: 14px; margin: 0; padding-left: 16px; padding-right: 16px; border-radius: 26px; }
 /* While it plays: it is glass, like the point banner, because it is a thing that happens over the court. The red mark and the red edge are the court's line. */
 .sc-replay-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: space-between;
     -unity-font-definition: url("../../Visual/Fonts/Rubik-Regular SDF.asset"); -unity-font-style: normal; }

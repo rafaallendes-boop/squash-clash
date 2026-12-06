@@ -206,3 +206,12 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 - **Delegación citada por SC-Lead:** Rafael, 12:56, textual según SC-Lead: «anda avanzado y tomando decisiones por mí hoy. Te doy mi consentimiento». SC-PM no la verificó.
 - **Alcance:** el texto del criterio en §5.4 de `docs/superpowers/specs/2026-12-04-repeticion-mejor-punto.md` no cambia; una nota bajo el punto 4 de §5 aclara lo anterior. Evidencia: el test existente `FromTheDevButtons_TheOnlyMetricsAreTheTwoDevControlLinesOfEachClick` (cada clic agrega exactamente dos líneas `dev-control`; reproducir o cortar no agrega ninguna) y los de aislamiento sobre la API.
 - **Límites:** no autoriza cambios de código, umbrales ni criterios, ni fusiones ni instalaciones fuera de AGENTS §2 y §8.
+
+## 6 dic 2026 — Layout del botón de la repetición (PR 5) — decisión de SC-Lead, no del PO
+
+**Esto NO es una aprobación literal del PO.** Es una decisión de SC-Lead (6 dic, 16:15), tomada bajo una delegación que SC-Lead reportó. SC-PM no verificó esa cita.
+
+- **Qué se decidió:** se respeta la spec de la tarjeta compacta (`docs/superpowers/specs/2026-12-02-tarjeta-compacta-saludo.md:134–135`): el botón «Ver repetición» no debe tapar cuerpos. Si no cabe en la tarjeta, va como píldora compacta fuera de ella, en una franja libre, o se omite en ese caso. SC-PM pidió la variante que cumple las dos specs: la píldora fuera de la tarjeta (línea propia, §8.3 de la spec de la repetición) y la tarjeta sin esa fila, con los mismos tamaños que en `main`.
+- **Delegación citada por SC-Lead:** Rafael, 12:56, textual según SC-Lead: «anda avanzado y tomando decisiones por mí hoy. Te doy mi consentimiento». SC-PM no la verificó.
+- **Alcance:** no cambia tamaños, umbrales ni criterios de la tarjeta compacta. Omitir el botón en algún caso quedó fuera de lo decidido (lo decide Rafael): la medición del paso 0 mostró que no hace falta. No autoriza fusiones ni instalaciones fuera de AGENTS §2 y §8.
+- **Evidencia:** `docs/validation/evidence/2026-12-06-repeticion-pr5/measure2/`, `red3/`, `green3/` y el informe `docs/reviews/2026-12-06-repeticion-pr5.md`.

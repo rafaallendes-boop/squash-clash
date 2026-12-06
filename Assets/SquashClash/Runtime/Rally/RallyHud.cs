@@ -131,6 +131,7 @@ namespace SquashClash.Runtime.Rally
             result=new VisualElement{name="match-result",pickingMode=PickingMode.Ignore};result.AddToClassList("sc-result-layer");result.AddToClassList("sc-result-layer--compact");result.style.display=DisplayStyle.None;top.Add(result);
             var card=new VisualElement{name="match-result-card"};card.AddToClassList("sc-result-card");card.AddToClassList("sc-result-card--compact");card.AddToClassList("sc-wall");result.Add(card);resultCard=card;
             app.GetComponent<SafeAreaLayout>()?.Fit(result,float.NaN,0);
+            BuildReplayRow(result); // outside the card: a pill hung under the header (RallyHud.Replay.cs)
             // Compact card (spec 2026-12-02): kicker over title on the left, the score on the right, in one row.
             var head=new VisualElement{name="match-result-head",pickingMode=PickingMode.Ignore};head.AddToClassList("sc-result-head");card.Add(head);
             var headText=new VisualElement{pickingMode=PickingMode.Ignore};headText.AddToClassList("sc-result-head-text");head.Add(headText);
@@ -143,7 +144,6 @@ namespace SquashClash.Runtime.Rally
             resultLongest=Text("","sc-result-last");resultLongest.name="match-result-longest";card.Add(resultLongest);
             resultHighlight=Text("","sc-result-highlight");resultHighlight.name="match-result-highlight";resultHighlight.style.display=DisplayStyle.None;card.Add(resultHighlight);
             resultRecord=Text("","sc-result-record");resultRecord.name="match-result-record";card.Add(resultRecord);
-            BuildReplayRow(card);
             var actions=new VisualElement{pickingMode=PickingMode.Ignore};actions.AddToClassList("sc-result-buttons");card.Add(actions);
             resultRematch=Add(actions,"match-result-rematch","Revancha",()=>{rally.Rematch();Refresh();});resultRematch.AddToClassList("sc-button--primary");
             Add(actions,"match-result-menu","Volver al inicio",()=>{MenuRequested?.Invoke();Refresh();});

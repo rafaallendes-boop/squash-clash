@@ -8,7 +8,9 @@ namespace SquashClash.Runtime.Rally
     // Best-point replay, PR 5 (spec 2026-12-04-repeticion-mejor-punto, 4 and 8): the «Ver repetición» line of the result card and the layer shown while the
     // replay plays. VIEW ONLY: it asks ReplayPlayer to play the best point the recorder kept, and listens to its Ended; it calls no game state.
     // The card is never rebuilt: while the replay plays the card's layer is hidden, and when it ends (seen, skipped or cut) the same elements come back.
-    // The line is a child of the card after the record line, so «Golpe del partido» and the record keep their place (they are consecutive: ZStrokeOfTheMatchTests).
+    // The entry is a pill OUTSIDE the card (layout decision of 6 dec, spec 2026-12-02-tarjeta-compacta-saludo 3.4): the card keeps the size it has in main,
+    // so it never covers a body. It is a child of the result layer, hung under the header (the free strip between the header and the bodies, 203 u or more
+    // on every phone and card state: measure2/) and it goes where the replay's tag appears, so pressing it turns it into that tag.
     // It shows only with a best point, never for the autopilot or the Demo (8.6), and it is enabled only after the racket greeting (8.7).
     // The buttons of the replay write no «menu» line: the only line the replay adds is «replay» (8.8), when it ends.
     public sealed partial class RallyHud
@@ -22,14 +24,14 @@ namespace SquashClash.Runtime.Rally
         // Read-out for the tests: the replay layer is up.
         public bool ReplayOpen=>replayOpen;
 
-        // The line inside the result card, between the record line and the buttons.
-        private void BuildReplayRow(VisualElement card)
+        // The pill of the result layer: what replay it is (best point or longest rally, point and strokes) and the button that opens it.
+        private void BuildReplayRow(VisualElement layer)
         {
-            replayRow=new VisualElement{name="match-result-replay-row",pickingMode=PickingMode.Ignore};replayRow.AddToClassList("sc-replay-row");replayRow.style.display=DisplayStyle.None;card.Add(replayRow);
+            replayRow=new VisualElement{name="match-result-replay-row",pickingMode=PickingMode.Position};replayRow.AddToClassList("sc-replay-row");replayRow.style.display=DisplayStyle.None;layer.Add(replayRow);
             var text=new VisualElement{pickingMode=PickingMode.Ignore};text.AddToClassList("sc-replay-text");replayRow.Add(text);
             replayKind=Text("","sc-replay-kind");replayKind.name="match-result-replay-kind";text.Add(replayKind);
             replayPoint=Text("","sc-replay-point");replayPoint.name="match-result-replay-point";text.Add(replayPoint);
-            // Like every button of the card, but with no «menu» line: the metric of the replay is its own line, written when it ends.
+            // Like the buttons of the card, but with no «menu» line: the metric of the replay is its own line, written when it ends.
             replayButton=PlainButton(replayRow,"match-result-replay",ReplayOpenText,OpenReplay);replayButton.AddToClassList("sc-replay-open");
         }
         // The layer shown while it plays: a tag under the header and the two controls at the bottom (the thumb zone), over the court.
