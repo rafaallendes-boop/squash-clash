@@ -177,13 +177,16 @@ namespace SquashClash.Core.Tests.Rally
             b.Sample(0f,pose);Assert.That(pose.Ball.x,Is.EqualTo(42f));
         }
 
+        // GC.GetAllocatedBytesForCurrentThread reads 0 for a 1 MB allocation in the Unity EditMode (Mono) runtime, so it proves nothing here;
+        // GC.GetTotalMemory(false) does move with allocations (see the positive control below).
+        private static long Allocated()=>GC.GetTotalMemory(false);
         // One measured window; leak adds a deliberate 64-byte allocation so the same window can prove the counter works.
         private static long Window(bool leak)
         {
             var b=new ReplayBuffer(200,Cap,32);var pose=new ReplayPose();
             for(int i=0;i<500;i++){Frame(b,1f/60f,i);b.AddContact(1,2f);b.AddHumanStroke(true,true,true);}
             b.Sample(1f,pose);
-            long before=GC.GetAllocatedBytesForCurrentThread();
+            long before=Allocated();
             for(int i=0;i<20000;i++)
             {
                 Frame(b,1f/60f,i);
@@ -192,9 +195,9 @@ namespace SquashClash.Core.Tests.Rally
                 if(i%13==0)b.AddRivalSwing();
                 if(i%17==0)b.AddPointEnd();
                 b.Sample((i%100)*0.01f,pose);
-                if(leak&&i==10000){var k=new byte[64];GC.KeepAlive(k);}
+                if(leak&&i==10000){for(int j=0;j<256;j++){var k=new byte[16384];GC.KeepAlive(k);}}
             }
-            return GC.GetAllocatedBytesForCurrentThread()-before;
+            return Allocated()-before;
         }
         [Test] public void Append_AllocatesNothing_InSteadyState()
         {
