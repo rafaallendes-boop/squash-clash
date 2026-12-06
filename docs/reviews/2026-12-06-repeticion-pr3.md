@@ -92,3 +92,22 @@ Resultado en `~/sc-briefs/2026-12-06-re-revision2-repeticion-pr3-resultado.md`; 
 1. **Contacto fuera del plazo de 1 s (bloqueante): atendido.** `ContactRaised` llega en `Update`, antes de que `LateUpdate` cierre la cola, y el host puede seguir simulando tras `PointEnded`. `OnContact` aplica ahora el mismo corte que `Capture`: con la cola abierta y `Now()-tailEndAt > 1 s` el contacto no se guarda (`EventCount` no crece). Test (RED por aserción, esperado 11, fue 12): `AContact_InsideTheTail_IsRecorded_ButNotOnePastTheOneSecondDeadline_EvenBeforeLateUpdate`, con control positivo (un contacto a 0,4 s del evento sí se guarda). Entrega el evento invocando el delegado del host por reflexión, como lo hace `BallSimulationHost.cs:103`, con `ReplayRecorder.Now` inyectado.
 2. **Precondición del test del tirón (no bloqueante): atendido** solo agregando aserciones: la fase es `PointOver` o `MatchOver` y hay exactamente un evento `PointEnd` grabado.
 3. **(a):** falló en RED 4 y en GREEN 5 (mismo índice 231 y misma firma; en GREEN 5 el par de valores aparece invertido). Sin cambios en el arnés ni la comparación.
+
+## Ruido conocido de la prueba (a)
+
+`Simulation_Starts_Ends_AndMetrics_AreIdentical_WithTheRecorderOnAndOff` (a, aislamiento del grabador encendido/apagado) tiene ruido conocido de 1 ulp en `DeltaMs` (≈1,4e-11 ms) **en corridas filtradas**. No es del grabador: viene del origen de reloj real del arnés heredado (`ZPointReactionPoseTests`, `Host.LaunchRealTime`, `ZPointReactionPoseTests.cs:364-444`), que Codex señaló como causa.
+
+- **Firma:** 653 líneas de métricas; difiere una, en el índice 339, con `28.37042684636515` frente a `28.37042684637936`. En otras corridas el índice es 231 (`−37.175340912682489` frente a `−37.175340912668278`) y los valores de apagado/encendido aparecen intercambiados (p. ej. en GREEN 5 respecto de RED 4).
+- **Historial de las corridas de (a)** (detalle en `docs/validation/evidence/2026-12-06-repeticion-pr3/`):
+
+| Corrida | (a) |
+|---|---|
+| GREEN 1 | pasa |
+| GREEN 2, RED 2, GREEN 3, RED 3 | fallan (corridas filtradas) |
+| GREEN 4 | pasa |
+| RED 4, GREEN 5 | fallan |
+| Gates completos 1–4 (`gates/` a `gates4/`) | pasan (EditMode y PlayMode completos) |
+
+- **El bloque de (a) es idéntico byte a byte** al de `1b503d6` (comprobado sobre el método de test): ni la prueba ni su comparación cambiaron en ninguna ronda.
+- **Decisión del PO (6 dic, 12:00):** «No toquen producción; dejen documentado el ruido de la prueba (a)». No se toca producción ni el arnés; se descartó la costura propuesta (`ReadRealTime` en `BallSimulationHost`). Registro literal en [`docs/reviews/2026-11-18-po-approvals.md`](2026-11-18-po-approvals.md) (entrada del 6 dic).
+- **Regla de lectura:** si (a) falla en un gate completo, es una falla: no se declara verde ni se reintenta para obtener Pass. En corridas filtradas se informa tal cual.
