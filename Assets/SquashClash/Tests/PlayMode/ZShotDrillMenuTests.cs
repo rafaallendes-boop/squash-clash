@@ -560,7 +560,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.DrillEnd));
             Assert.That(app.Clock.Paused, Is.True);
             var labels = Find("drill-end-card").Query<Label>().ToList();
-            Assert.That(labels.Select(label => label.text),
+            Assert.That(labels.Take(3).Select(label => label.text),
                 Is.EqualTo(new[] { "TANDA TERMINADA", name, $"{Mode.Current.Drill.Launches.Count} pelotas jugadas." }));
             Assert.That(Find<Label>("drill-end-kicker").text, Is.EqualTo(labels[0].text));
             Assert.That(Find<Label>("drill-end-title").text, Is.EqualTo(name));

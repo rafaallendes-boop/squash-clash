@@ -126,3 +126,11 @@ Texto literal del PO (Rafael, chat con Claude, 5 dic), en respuesta a «¿Autori
 > «Sí, lo autoricé»
 
 Confirma la autorización del 4 dic que solo constaba en el cuerpo de la PR #144. El texto del criterio (e) de la spec (`docs/superpowers/specs/2026-12-02-tarjeta-compacta-saludo.md` §5) no cambia; cambia cómo lo compara el test nuevo `ZPointSummaryTests`, porque dos corridas nunca comparten el reloj real: ignora solo `ts`, `matchId`, `durationSeconds` de `match-end`, los campos de reloj de pared (`*Real`, `*AtReal`) y los costos (`*CostMs`), y compara `DeltaMs`, `OrderAgeMs` y `QuantizationErrorMsSigned` con tolerancia de 1e-6 ms. Nombres, orden, cantidad de líneas y el resto de los valores se comparan exactos. Alcance, según la revisión: la guarda compara `ExtendedCardOn` apagado frente a encendido en la misma build, así que vigila lo que se muestra y no el conteo interno. No autoriza ningún otro cambio de umbral, criterio ni test existente.
+
+## 5 dic 2026 — «Entrena tu golpe» PR 3: adenda y excepción de test
+
+El PO (Rafael, chat con Claude, 5 dic) respondió las preguntas de §8 de la adenda `docs/superpowers/specs/2026-12-05-entrena-tu-golpe-pr3.md` eligiendo la opción recomendada en cada una:
+
+> Q1: «Autorizo :562-564»; Q2: «Pelota 3 de 12»; Q3: «Las cinco, incluso en 0»; Q4: «Todas, también cortadas»
+
+**Q1** autoriza una sola excepción a «tests existentes sin editar»: `Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:562-564` (`AssertEnd`) pasa a comparar solo las tres primeras etiquetas de `drill-end-card`, en orden. Las aserciones por nombre (`:565-570`) no cambian. No autoriza ningún otro cambio de umbral, criterio ni test existente.

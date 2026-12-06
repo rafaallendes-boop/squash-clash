@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="9" result="Failed(Child)" total="9" passed="8" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.0411175">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1275" result="Failed" site="Child" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.041118" total="9" passed="8" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2444" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/Projects/SC-entrena-pr3/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1216" result="Failed" site="Child" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.034611" total="9" passed="8" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="94324" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2445" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1216" result="Failed" site="Child" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.030790" total="9" passed="8" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2446" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1216" result="Failed" site="Child" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.027002" total="9" passed="8" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2447" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1216" result="Failed" site="Child" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.023107" total="9" passed="8" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1067" name="UserMetricsDrillRunTests" fullname="SquashClash.Core.Tests.UserMetricsDrillRunTests" classname="SquashClash.Core.Tests.UserMetricsDrillRunTests" runstate="Runnable" testcasecount="9" result="Failed" site="Child" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.018459" total="9" passed="8" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1070" name="ACutRunWithNothingPlayed_StillWritesItsLine" fullname="SquashClash.Core.Tests.UserMetricsDrillRunTests.ACutRunWithNothingPlayed_StillWritesItsLine" methodname="ACutRunWithNothingPlayed_StillWritesItsLine" classname="SquashClash.Core.Tests.UserMetricsDrillRunTests" runstate="Runnable" seed="1833325823" result="Passed" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.007877" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1071" name="ANewBegin_StartsAFreshRun" fullname="SquashClash.Core.Tests.UserMetricsDrillRunTests.ANewBegin_StartsAFreshRun" methodname="ANewBegin_StartsAFreshRun" classname="SquashClash.Core.Tests.UserMetricsDrillRunTests" runstate="Runnable" seed="203092382" result="Passed" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.000704" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1069" name="ASecondEnd_AndAnEndWithoutBegin_WriteNothing" fullname="SquashClash.Core.Tests.UserMetricsDrillRunTests.ASecondEnd_AndAnEndWithoutBegin_WriteNothing" methodname="ASecondEnd_AndAnEndWithoutBegin_WriteNothing" classname="SquashClash.Core.Tests.UserMetricsDrillRunTests" runstate="Runnable" seed="318298029" result="Passed" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.000248" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1068" name="BeginThenEnd_WritesOneLineWithEveryField_AndTheClockDuration" fullname="SquashClash.Core.Tests.UserMetricsDrillRunTests.BeginThenEnd_WritesOneLineWithEveryField_AndTheClockDuration" methodname="BeginThenEnd_WritesOneLineWithEveryField_AndTheClockDuration" classname="SquashClash.Core.Tests.UserMetricsDrillRunTests" runstate="Runnable" seed="1483869520" result="Passed" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.000855" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1072" name="EndSession_ClosesAnOpenRunAsQuit" fullname="SquashClash.Core.Tests.UserMetricsDrillRunTests.EndSession_ClosesAnOpenRunAsQuit" methodname="EndSession_ClosesAnOpenRunAsQuit" classname="SquashClash.Core.Tests.UserMetricsDrillRunTests" runstate="Runnable" seed="1078321893" result="Passed" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.000545" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1073" name="EndSession_QuitCarriesTheLastUpdatedTotals" fullname="SquashClash.Core.Tests.UserMetricsDrillRunTests.EndSession_QuitCarriesTheLastUpdatedTotals" methodname="EndSession_QuitCarriesTheLastUpdatedTotals" classname="SquashClash.Core.Tests.UserMetricsDrillRunTests" runstate="Runnable" seed="445603158" result="Failed" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.002364" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: (quit, 12, 3)
+  But was:  (quit, 12, 0)
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Core.Tests.UserMetricsDrillRunTests.EndSession_QuitCarriesTheLastUpdatedTotals () [0x00083] in /Users/rafaallendes/Projects/SC-entrena-pr3/Assets/SquashClash/Tests/EditMode/Diagnostics/UserMetricsDrillRunTests.cs:60
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1075" name="EndSession_WithoutARun_WritesNoDrillLine_AndNotTwice" fullname="SquashClash.Core.Tests.UserMetricsDrillRunTests.EndSession_WithoutARun_WritesNoDrillLine_AndNotTwice" methodname="EndSession_WithoutARun_WritesNoDrillLine_AndNotTwice" classname="SquashClash.Core.Tests.UserMetricsDrillRunTests" runstate="Runnable" seed="513677410" result="Passed" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.000105" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1076" name="OtherLines_DoNotChange_WhenADrillRunIsInTheMiddle" fullname="SquashClash.Core.Tests.UserMetricsDrillRunTests.OtherLines_DoNotChange_WhenADrillRunIsInTheMiddle" methodname="OtherLines_DoNotChange_WhenADrillRunIsInTheMiddle" classname="SquashClash.Core.Tests.UserMetricsDrillRunTests" runstate="Runnable" seed="999258887" result="Passed" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.000867" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1074" name="UpdateDrill_WithoutAnOpenRun_IsForgotten_AndDoesNotLeakIntoTheNextRun" fullname="SquashClash.Core.Tests.UserMetricsDrillRunTests.UpdateDrill_WithoutAnOpenRun_IsForgotten_AndDoesNotLeakIntoTheNextRun" methodname="UpdateDrill_WithoutAnOpenRun_IsForgotten_AndDoesNotLeakIntoTheNextRun" classname="SquashClash.Core.Tests.UserMetricsDrillRunTests" runstate="Runnable" seed="1220206842" result="Passed" start-time="2026-12-05 23:26:16Z" end-time="2026-12-05 23:26:16Z" duration="0.000211" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

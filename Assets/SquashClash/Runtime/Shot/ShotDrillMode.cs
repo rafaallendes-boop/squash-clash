@@ -54,6 +54,7 @@ namespace SquashClash.Runtime.Shot
             previousRecipe = tuning.Applied.GetInt(LaunchKey);
             Current = new ShotDrillRun(drill);
             EndReason = "";
+            app.UserEvents?.BeginDrill(drill.Id, drill.Launches.Count);
             try
             {
                 tuning.Set(LaunchKey, Current.NextLaunch);
@@ -103,6 +104,7 @@ namespace SquashClash.Runtime.Shot
             bool afterBounce = Current.NextLaunch == PracticeLaunchDefinitions.VolleyIndex &&
                 controller.LastOpportunity == Opportunity.Bounce;
             Current.Record(ShotDrills.Classify(record, afterBounce));
+            Report(Current, null);
 
             if (!Current.Finished)
             {
@@ -111,6 +113,7 @@ namespace SquashClash.Runtime.Shot
             }
 
             EndReason = "finished";
+            WriteMetric("finished");
             disabledPractice = practice.enabled;
             practice.enabled = false;
             app.Tuning.Set(LaunchKey, previousRecipe);
@@ -124,10 +127,30 @@ namespace SquashClash.Runtime.Shot
 
         private void CutRun(string reason)
         {
+            WriteMetric(reason);
             Current = null;
             pendingLaunchId = null;
             EndReason = reason;
             app.Tuning.Set(LaunchKey, previousRecipe);
+        }
+
+        // Totals are read here, before CutRun drops Current.
+        private void WriteMetric(string reason) => Report(Current, reason);
+
+        // reason null: update the running totals (kept for a quit line); otherwise close the run's line.
+        private void Report(ShotDrillRun run, string reason)
+        {
+            var metrics = app.UserEvents;
+            if (metrics == null)
+                return;
+            int perfect = run.Count(ShotDrillVerdict.Perfect), validEarly = run.Count(ShotDrillVerdict.ValidEarly),
+                validLate = run.Count(ShotDrillVerdict.ValidLate), early = run.Count(ShotDrillVerdict.Early),
+                late = run.Count(ShotDrillVerdict.Late), noSwing = run.Count(ShotDrillVerdict.NoSwing),
+                afterBounce = run.Count(ShotDrillVerdict.AfterBounce), other = run.Count(ShotDrillVerdict.Other);
+            if (reason == null)
+                metrics.UpdateDrill(run.Played, perfect, validEarly, validLate, early, late, noSwing, afterBounce, other);
+            else
+                metrics.EndDrill(reason, run.Played, perfect, validEarly, validLate, early, late, noSwing, afterBounce, other);
         }
 
         private void OnDestroy()
