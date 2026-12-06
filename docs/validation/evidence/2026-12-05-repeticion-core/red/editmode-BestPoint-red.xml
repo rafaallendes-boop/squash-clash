@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="10" result="Failed(Child)" total="10" passed="2" failed="8" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.0249703">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1302" result="Failed" site="Child" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.024970" total="10" passed="2" failed="8" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2473" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/Projects/SC-repeticion-core/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1243" result="Failed" site="Child" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.021405" total="10" passed="2" failed="8" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="24323" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2474" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1243" result="Failed" site="Child" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.020597" total="10" passed="2" failed="8" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2475" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1243" result="Failed" site="Child" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.019851" total="10" passed="2" failed="8" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2476" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1243" result="Failed" site="Child" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.019104" total="10" passed="2" failed="8" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="2481" name="Rally" fullname="SquashClash.Core.Tests.Rally" runstate="Runnable" testcasecount="392" result="Failed" site="Child" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.015813" total="10" passed="2" failed="8" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="1879" name="BestPointTests" fullname="SquashClash.Core.Tests.Rally.BestPointTests" classname="SquashClash.Core.Tests.Rally.BestPointTests" runstate="Runnable" testcasecount="10" result="Failed" site="Child" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.013495" total="10" passed="2" failed="8" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1886" name="BoastWinner_NeedsAWonPointWhoseLastAppliedStrokeWasABoast" fullname="SquashClash.Core.Tests.Rally.BestPointTests.BoastWinner_NeedsAWonPointWhoseLastAppliedStrokeWasABoast" methodname="BoastWinner_NeedsAWonPointWhoseLastAppliedStrokeWasABoast" classname="SquashClash.Core.Tests.Rally.BestPointTests" runstate="Runnable" seed="226635132" result="Failed" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.004747" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  won, last applied stroke a boast
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.BestPointTests.BoastWinner_NeedsAWonPointWhoseLastAppliedStrokeWasABoast () [0x00018] in /Users/rafaallendes/Projects/SC-repeticion-core/Assets/SquashClash/Tests/EditMode/Rally/BestPointTests.cs:101
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1883" name="Fallback_ExposesTheShotsOfTheLongestRally" fullname="SquashClash.Core.Tests.Rally.BestPointTests.Fallback_ExposesTheShotsOfTheLongestRally" methodname="Fallback_ExposesTheShotsOfTheLongestRally" classname="SquashClash.Core.Tests.Rally.BestPointTests" runstate="Runnable" seed="1354470885" result="Failed" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.001752" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: LongestRally
+  But was:  HumanWon
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.BestPointTests.Fallback_ExposesTheShotsOfTheLongestRally () [0x0002e] in /Users/rafaallendes/Projects/SC-repeticion-core/Assets/SquashClash/Tests/EditMode/Rally/BestPointTests.cs:73
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1881" name="LexicographicOrder_Table" fullname="SquashClash.Core.Tests.Rally.BestPointTests.LexicographicOrder_Table" methodname="LexicographicOrder_Table" classname="SquashClash.Core.Tests.Rally.BestPointTests" runstate="Runnable" seed="2060914898" result="Failed" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.000560" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  single human win
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.BestPointTests.LexicographicOrder_Table () [0x0001f] in /Users/rafaallendes/Projects/SC-repeticion-core/Assets/SquashClash/Tests/EditMode/Rally/BestPointTests.cs:58
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1880" name="NoPoints_HasNoSelection" fullname="SquashClash.Core.Tests.Rally.BestPointTests.NoPoints_HasNoSelection" methodname="NoPoints_HasNoSelection" classname="SquashClash.Core.Tests.Rally.BestPointTests" runstate="Runnable" seed="1696203309" result="Passed" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.001019" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1884" name="OnPointEnded_ReturnsTrueOnlyWhenThePointBecomesTheSelection" fullname="SquashClash.Core.Tests.Rally.BestPointTests.OnPointEnded_ReturnsTrueOnlyWhenThePointBecomesTheSelection" methodname="OnPointEnded_ReturnsTrueOnlyWhenThePointBecomesTheSelection" classname="SquashClash.Core.Tests.Rally.BestPointTests" runstate="Runnable" seed="1617677086" result="Failed" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.000161" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  first point seeds the fallback
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.BestPointTests.OnPointEnded_ReturnsTrueOnlyWhenThePointBecomesTheSelection () [0x00005] in /Users/rafaallendes/Projects/SC-repeticion-core/Assets/SquashClash/Tests/EditMode/Rally/BestPointTests.cs:80
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1887" name="PointCounters_StartFromZeroEachPoint" fullname="SquashClash.Core.Tests.Rally.BestPointTests.PointCounters_StartFromZeroEachPoint" methodname="PointCounters_StartFromZeroEachPoint" classname="SquashClash.Core.Tests.Rally.BestPointTests" runstate="Runnable" seed="372515569" result="Failed" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.000100" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: 2
+  But was:  0
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.BestPointTests.PointCounters_StartFromZeroEachPoint () [0x00021] in /Users/rafaallendes/Projects/SC-repeticion-core/Assets/SquashClash/Tests/EditMode/Rally/BestPointTests.cs:124
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1888" name="Reset_ClearsSelectionCountersAndPointNumbering" fullname="SquashClash.Core.Tests.Rally.BestPointTests.Reset_ClearsSelectionCountersAndPointNumbering" methodname="Reset_ClearsSelectionCountersAndPointNumbering" classname="SquashClash.Core.Tests.Rally.BestPointTests" runstate="Runnable" seed="103553445" result="Failed" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.000169" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.BestPointTests.Reset_ClearsSelectionCountersAndPointNumbering () [0x000a5] in /Users/rafaallendes/Projects/SC-repeticion-core/Assets/SquashClash/Tests/EditMode/Rally/BestPointTests.cs:136
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1882" name="Selection_ExposesTheCountsOfThePoint" fullname="SquashClash.Core.Tests.Rally.BestPointTests.Selection_ExposesTheCountsOfThePoint" methodname="Selection_ExposesTheCountsOfThePoint" classname="SquashClash.Core.Tests.Rally.BestPointTests" runstate="Runnable" seed="423587741" result="Failed" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.000105" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: 1
+  But was:  0
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.BestPointTests.Selection_ExposesTheCountsOfThePoint () [0x0002f] in /Users/rafaallendes/Projects/SC-repeticion-core/Assets/SquashClash/Tests/EditMode/Rally/BestPointTests.cs:66
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1889" name="Selection_IsAlwaysTheLastPointOrThePreviousSelection_AndMatchesABruteForceOracle" fullname="SquashClash.Core.Tests.Rally.BestPointTests.Selection_IsAlwaysTheLastPointOrThePreviousSelection_AndMatchesABruteForceOracle" methodname="Selection_IsAlwaysTheLastPointOrThePreviousSelection_AndMatchesABruteForceOracle" classname="SquashClash.Core.Tests.Rally.BestPointTests" runstate="Runnable" seed="1676017545" result="Failed" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.000382" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.BestPointTests.Selection_IsAlwaysTheLastPointOrThePreviousSelection_AndMatchesABruteForceOracle () [0x0009f] in /Users/rafaallendes/Projects/SC-repeticion-core/Assets/SquashClash/Tests/EditMode/Rally/BestPointTests.cs:157
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1885" name="Strokes_CountOnlyWhenApplied" fullname="SquashClash.Core.Tests.Rally.BestPointTests.Strokes_CountOnlyWhenApplied" methodname="Strokes_CountOnlyWhenApplied" classname="SquashClash.Core.Tests.Rally.BestPointTests" runstate="Runnable" seed="2106573710" result="Passed" start-time="2026-12-06 02:27:30Z" end-time="2026-12-06 02:27:30Z" duration="0.000053" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

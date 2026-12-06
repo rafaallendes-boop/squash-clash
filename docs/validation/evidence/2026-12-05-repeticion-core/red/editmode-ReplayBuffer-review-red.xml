@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="23" result="Failed(Child)" total="23" passed="19" failed="4" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.1100649">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1308" result="Failed" site="Child" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.110065" total="23" passed="19" failed="4" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2479" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/Projects/SC-repeticion-core/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1249" result="Failed" site="Child" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.105850" total="23" passed="19" failed="4" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="29426" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2480" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1249" result="Failed" site="Child" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.104266" total="23" passed="19" failed="4" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2481" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1249" result="Failed" site="Child" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.102731" total="23" passed="19" failed="4" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2482" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1249" result="Failed" site="Child" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.101236" total="23" passed="19" failed="4" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="2487" name="Rally" fullname="SquashClash.Core.Tests.Rally" runstate="Runnable" testcasecount="398" result="Failed" site="Child" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.097296" total="23" passed="19" failed="4" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="2180" name="ReplayBufferTests" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" testcasecount="23" result="Failed" site="Child" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.094988" total="23" passed="19" failed="4" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2198" name="AllocationCounter_SeesADeliberateAllocation_PositiveControl" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.AllocationCounter_SeesADeliberateAllocation_PositiveControl" methodname="AllocationCounter_SeesADeliberateAllocation_PositiveControl" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="1897751349" result="Failed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.044279" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  the same window reads above zero when something allocates
+  Expected: greater than 0
+  But was:  0
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.ReplayBufferTests.AllocationCounter_SeesADeliberateAllocation_PositiveControl () [0x00000] in /Users/rafaallendes/Projects/SC-repeticion-core/Assets/SquashClash/Tests/EditMode/Rally/ReplayBufferTests.cs:205
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="2197" name="Append_AllocatesNothing_InSteadyState" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Append_AllocatesNothing_InSteadyState" methodname="Append_AllocatesNothing_InSteadyState" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="295340722" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.040087" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2196" name="Clear_EmptiesFramesAndEventsAndRestartsTime" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Clear_EmptiesFramesAndEventsAndRestartsTime" methodname="Clear_EmptiesFramesAndEventsAndRestartsTime" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="602763055" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000590" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2199" name="Constructor_RejectsOutOfRangeArguments" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Constructor_RejectsOutOfRangeArguments" methodname="Constructor_RejectsOutOfRangeArguments" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="1136290699" result="Failed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000559" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: <System.ArgumentOutOfRangeException>
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.ReplayBufferTests.Constructor_RejectsOutOfRangeArguments () [0x00000] in /Users/rafaallendes/Projects/SC-repeticion-core/Assets/SquashClash/Tests/EditMode/Rally/ReplayBufferTests.cs:210
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="2192" name="DefaultSizing_FortySecondsAt60Fps_KeepsTheWholeSpan" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.DefaultSizing_FortySecondsAt60Fps_KeepsTheWholeSpan" methodname="DefaultSizing_FortySecondsAt60Fps_KeepsTheWholeSpan" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="712659099" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.001504" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2190" name="DurationCap_DropsSeveralFramesAtOnceAfterALongStep" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.DurationCap_DropsSeveralFramesAtOnceAfterALongStep" methodname="DurationCap_DropsSeveralFramesAtOnceAfterALongStep" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="749162795" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000086" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2189" name="DurationCap_DropsTheOldestFrames" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.DurationCap_DropsTheOldestFrames" methodname="DurationCap_DropsTheOldestFrames" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="966223772" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000116" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2191" name="DurationCap_NeverEmptiesTheBuffer" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.DurationCap_NeverEmptiesTheBuffer" methodname="DurationCap_NeverEmptiesTheBuffer" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="1994985469" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000040" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2193" name="Events_AreStampedWithTheCurrentTimeAndReadBack" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Events_AreStampedWithTheCurrentTimeAndReadBack" methodname="Events_AreStampedWithTheCurrentTimeAndReadBack" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="1761391798" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000519" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2194" name="Events_FollowTheTrimmingOfFrames" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Events_FollowTheTrimmingOfFrames" methodname="Events_FollowTheTrimmingOfFrames" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="1629129275" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000105" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2195" name="Events_RingKeepsTheLastOnes" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Events_RingKeepsTheLastOnes" methodname="Events_RingKeepsTheLastOnes" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="406832470" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000070" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2202" name="EventTime_OnAnEmptyBuffer_IsZero" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.EventTime_OnAnEmptyBuffer_IsZero" methodname="EventTime_OnAnEmptyBuffer_IsZero" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="2055735922" result="Failed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000261" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  no stale frame time is read
+  Expected: 0.0f
+  But was:  0.5f
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.ReplayBufferTests.EventTime_OnAnEmptyBuffer_IsZero () [0x0006a] in /Users/rafaallendes/Projects/SC-repeticion-core/Assets/SquashClash/Tests/EditMode/Rally/ReplayBufferTests.cs:250
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="2181" name="NewBuffer_IsEmpty" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.NewBuffer_IsEmpty" methodname="NewBuffer_IsEmpty" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="1017275613" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000087" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2183" name="Ring_KeepsEveryFrameInOrderAfterManyWraps" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Ring_KeepsEveryFrameInOrderAfterManyWraps" methodname="Ring_KeepsEveryFrameInOrderAfterManyWraps" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="851290238" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000137" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2182" name="Ring_KeepsTheLastNFrames" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Ring_KeepsTheLastNFrames" methodname="Ring_KeepsTheLastNFrames" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="1491277794" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000125" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2187" name="Sample_ClampsAtBothEnds" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Sample_ClampsAtBothEnds" methodname="Sample_ClampsAtBothEnds" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="1849824999" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000061" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2186" name="Sample_FlagsTakeTheNearestFrame" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Sample_FlagsTakeTheNearestFrame" methodname="Sample_FlagsTakeTheNearestFrame" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="2072825626" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000070" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2185" name="Sample_InterpolatesBetweenUnevenSteps" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Sample_InterpolatesBetweenUnevenSteps" methodname="Sample_InterpolatesBetweenUnevenSteps" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="454427066" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000063" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2184" name="Sample_InterpolatesPositionsScalesAndAlpha_AndSlerpsRotations" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Sample_InterpolatesPositionsScalesAndAlpha_AndSlerpsRotations" methodname="Sample_InterpolatesPositionsScalesAndAlpha_AndSlerpsRotations" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="603675528" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000441" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2203" name="Sample_NearTheNewestFrame_NeverReadsPastTheHeldFrames" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Sample_NearTheNewestFrame_NeverReadsPastTheHeldFrames" methodname="Sample_NearTheNewestFrame_NeverReadsPastTheHeldFrames" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="1712760982" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000065" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2188" name="Sample_OfASingleFrameReturnsIt" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Sample_OfASingleFrameReturnsIt" methodname="Sample_OfASingleFrameReturnsIt" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="921421327" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000058" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2201" name="Setters_NeverTouchANeighbouringFrame_AtTheEdgeIndices" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Setters_NeverTouchANeighbouringFrame_AtTheEdgeIndices" methodname="Setters_NeverTouchANeighbouringFrame_AtTheEdgeIndices" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="1922488353" result="Passed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000080" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2200" name="Setters_RejectIndicesOutOfRange" fullname="SquashClash.Core.Tests.Rally.ReplayBufferTests.Setters_RejectIndicesOutOfRange" methodname="Setters_RejectIndicesOutOfRange" classname="SquashClash.Core.Tests.Rally.ReplayBufferTests" runstate="Runnable" seed="1556795223" result="Failed" start-time="2026-12-06 02:46:34Z" end-time="2026-12-06 02:46:34Z" duration="0.000404" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  root -1
+  Expected: <System.ArgumentOutOfRangeException>
+  But was:  <System.IndexOutOfRangeException: Index was outside the bounds of the array.
+  at SquashClash.Core.Rally.ReplayBuffer.SetRoot (System.Int32 figure, UnityEngine.Vector3 pos, UnityEngine.Quaternion rot) [0x00014] in /Users/rafaallendes/Projects/SC-repeticion-core/Assets/SquashClash/Core/Rally/ReplayBuffer.cs:79 
+  at SquashClash.Core.Tests.Rally.ReplayBufferTests+<>c__DisplayClass22_1.<Setters_RejectIndicesOutOfRange>b__2 () [0x00000] in /Users/rafaallendes/Projects/SC-repeticion-core/Assets/SquashClash/Tests/EditMode/Rally/ReplayBufferTests.cs:224 
+  at NUnit.Framework.Assert.Throws (NUnit.Framework.Constraints.IResolveConstraint expression, NUnit.Framework.TestDelegate code, System.String message, System.Object[] args) [0x0002f] in <f577cd9686154d6ab10efd7e65e64366>:0 >
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.ReplayBufferTests.Setters_RejectIndicesOutOfRange () [0x00070] in /Users/rafaallendes/Projects/SC-repeticion-core/Assets/SquashClash/Tests/EditMode/Rally/ReplayBufferTests.cs:224
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
