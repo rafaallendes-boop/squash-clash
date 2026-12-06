@@ -221,4 +221,12 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 - **Pregunta:** «¿Corro EditMode una vez más sobre #161 (92544dc)?». La corrida de EditMode sobre `92544dc` dio 1260/1261: falló `SquashClash.Core.Tests.Spike.SpikeRunTests.Benchmark_DiscardsWarmup` («Expected: less than 1 But was: 2.5148»), un benchmark de reloj real sin relación visible con la PR; la causa no está demostrada. AGENTS:23 prohíbe reintentar para obtener Pass sin autorización.
 - **Respuesta literal de Rafael** (6 dic, 18:15 Chile, retransmitida literalmente por SC-Lead): «Dale nomás y extiende el caffeinate», y luego «La idea es dejar todo crrrado».
 - **Alcance:** **una sola** corrida de EditMode sobre el head `92544dce5f3d952894b5ac75eb52e6cc1348f56d` (o el que lo siga con solo documentación), con el Mac sin otra carga. Si falla, se detiene y no se fusiona. No autoriza cambios de código, umbrales ni criterios. La fusión de #161 sigue los gates de AGENTS §2.
-- **Resultado:** pendiente; se registra aparte.
+- **Resultado:** EditMode 1261/1261 (0 fallas, 0 omitidas), una sola corrida sobre `9c5d3c5` (head final de #161), terminada 18:20 Chile (6 dic); `Benchmark_DiscardsWarmup` pasó. #161 se fusionó con el merge `930686646b0e01f196b9993eb570168a483c6782` (6 dic 18:22:48 Chile). Evidencia en `docs/validation/evidence/2026-12-06-repeticion-pr5/gates3/`. La causa de la falla anterior sigue sin demostrarse.
+
+## 6 dic 2026 — Fusión de #162 (registro de #161 en AGENTS §6) — decisión de SC-Lead, no del PO
+
+**Esto NO es una aprobación literal del PO sobre #162.** Es una decisión de SC-Lead (6 dic, noche), tomada bajo una delegación que SC-Lead reportó. SC-PM no verificó la cita de las 12:56.
+
+- **Qué se decidió:** fusionar [#162](https://github.com/rafaallendes-boop/squash-clash/pull/162), que solo documenta lo ocurrido con #161 (el reintento de EditMode autorizado por Rafael, su resultado y el sha del merge) en AGENTS §6, en la evidencia `gates3/` y en este registro.
+- **Delegación citada por SC-Lead:** Rafael, 6 dic 12:56, textual según SC-Lead: «anda avanzado y tomando decisiones por mí hoy. Te doy mi consentimiento». SC-Lead también citó, como contexto del día, la frase de Rafael del 6 dic 18:15: «La idea es dejar todo crrrado» (esa cita ya está registrada arriba como sí literal para el reintento de EditMode, no como un sí sobre #162).
+- **Alcance:** no cambia reglas, umbrales, tolerancias ni criterios de AGENTS. No autoriza reintentos de puertas en general ni instalaciones fuera de AGENTS §2 y §8.
