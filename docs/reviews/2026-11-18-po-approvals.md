@@ -148,3 +148,11 @@ El PO (Rafael, chat con Claude, 5 dic) eligió la opción recomendada en las cua
 - **Política y soporte:** se publican en GitHub Pages, desde la rama `gh-pages`. Activar Pages queda a cargo del PO.
 
 Nada de esto cambia el código, los umbrales ni los criterios.
+
+## 5 dic 2026 — «Entrena tu golpe» PR 4: récord por tanda
+
+El PO (Rafael, chat con Claude, 5 dic) respondió las preguntas de la adenda `docs/superpowers/specs/2026-12-05-entrena-tu-golpe-pr4.md` con la opción recomendada en cada una:
+
+> «Más «Perfecto»»; «Siempre»; «Solo las terminadas»; «Una fila para las dos»
+
+No autoriza ningún cambio en tests existentes, umbrales ni criterios.
