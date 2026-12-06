@@ -166,3 +166,22 @@ El PO (Rafael, chat con Claude) respondió las preguntas de `docs/superpowers/sp
 > «Si fuera de alcance»
 
 Exportar o compartir la repetición como video queda fuera de alcance. Nada de esto cambia umbrales ni criterios, ni autoriza fusiones o instalaciones fuera de AGENTS §2 y §8.
+
+## 6 dic 2026 — Arnés de la prueba (a) de la repetición y fusión de #158
+
+El PO (Rafael, 6 dic, vía SC-Lead) respondió así sobre la prueba (a) de `ZReplayRecorderTests` y la fusión de #158 (repetición del mejor punto PR 3, `ReplayRecorder` sin interfaz):
+
+1. **10:07** — «Sí, autorizo tocar el arnés de la prueba (a) en un PR aparte, sin cambiar el criterio».
+   - Alcance: solo el arnés heredado de la prueba (a) (`Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs`), con el mismo origen de reloj en ambos brazos, en un PR aparte, sin cambiar criterio ni umbrales.
+   - **Quedó sin efecto en la práctica:** se detuvo porque el origen de reloj entra por producción (`BallSimulationHost.BeginShotLaunch`, `Runtime/Ball/BallSimulationHost.Shot.cs:52-53`) y no se tocó el arnés (ver la cita 4).
+2. **12:00** — «Sí, corre check-release una vez más sobre a563c51; si falla, se detiene».
+   - Alcance: una sola corrida de `scripts/check-release.sh` sobre el código `a563c51` de #158, después de un fallo de la herramienta (segmentation fault del compilador Burst en la exportación prod, build 1454).
+   - Resultado: EXIT 0, dev y prod build 1455.
+3. **12:00** — «Sí, si check-release sale verde fusionen #158».
+   - Alcance: fusionar #158 solo con ese check-release verde, con las reglas de fusión de AGENTS §2 (`--match-head-commit`, segundo padre = head aprobado).
+   - Resultado: fusionada, merge commit `efdb36e55f8b52a1491b4425e710e7cfa588d7b2`, padres `2ea473c23d999198eabf9d79272429ada7f0c47a` y `987b2ddaaeca7c76aaef23680901db9cb89bf433`. El head aprobado tiene el código de `a563c51`; el head cambió respecto del que revisó Codex, `c65133b`, solo por evidencia.
+4. **12:00** — «No toquen producción; dejen documentado el ruido de la prueba (a)».
+   - Alcance: **deja sin efecto la costura de producción** que se había propuesto (`public Func<double> ReadRealTime{get;set;}` en `BallSimulationHost`, usada en `BeginShotLaunch` y `Update`). No se toca producción, ni el arnés de (a) ni su criterio.
+   - El ruido queda documentado en AGENTS.md §6 y en [el informe de la repetición](2026-12-06-repeticion-pr3.md#ruido-conocido-de-la-prueba-a).
+
+Nada de esto cambia umbrales, criterios ni hashes, ni autoriza otras fusiones o instalaciones fuera de AGENTS §2 y §8.
