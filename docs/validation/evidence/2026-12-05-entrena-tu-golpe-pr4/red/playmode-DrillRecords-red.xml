@@ -1,0 +1,453 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="22" result="Failed(Child)" total="22" passed="5" failed="17" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-06 01:38:24Z" end-time="2026-12-06 01:38:33Z" duration="8.9654804">
+  <test-suite type="TestSuite" id="2603" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1329" result="Failed" site="Child" start-time="2026-12-06 01:38:24Z" end-time="2026-12-06 01:38:33Z" duration="8.965480" total="22" passed="5" failed="17" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2592" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/Projects/SC-entrena-pr4/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1214" result="Failed" site="Child" start-time="2026-12-06 01:38:24Z" end-time="2026-12-06 01:38:33Z" duration="8.959900" total="22" passed="5" failed="17" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="15209" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2593" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1214" result="Failed" site="Child" start-time="2026-12-06 01:38:24Z" end-time="2026-12-06 01:38:33Z" duration="8.957715" total="22" passed="5" failed="17" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2594" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1214" result="Failed" site="Child" start-time="2026-12-06 01:38:24Z" end-time="2026-12-06 01:38:33Z" duration="8.955665" total="22" passed="5" failed="17" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2595" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1214" result="Failed" site="Child" start-time="2026-12-06 01:38:24Z" end-time="2026-12-06 01:38:33Z" duration="8.953624" total="22" passed="5" failed="17" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1868" name="ZDrillRecordsLayoutTests" fullname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests" classname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests" runstate="Runnable" testcasecount="8" result="Failed" site="Child" start-time="2026-12-06 01:38:24Z" end-time="2026-12-06 01:38:29Z" duration="4.709152" total="8" passed="0" failed="8" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="ParameterizedMethod" id="1878" name="EndCard_FitsWithTheRecordLine" fullname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests.EndCard_FitsWithTheRecordLine" classname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-06 01:38:24Z" end-time="2026-12-06 01:38:27Z" duration="3.010284" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1874" name="EndCard_FitsWithTheRecordLine(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests.EndCard_FitsWithTheRecordLine(SE-375x667)" methodname="EndCard_FitsWithTheRecordLine" classname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests" runstate="Runnable" seed="596435468" result="Failed" start-time="2026-12-06 01:38:24Z" end-time="2026-12-06 01:38:26Z" duration="1.525570" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element drill-end-record
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests+<EndCard_FitsWithTheRecordLine>d__5.MoveNext () [0x00336] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsLayoutTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="1875" name="EndCard_FitsWithTheRecordLine(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests.EndCard_FitsWithTheRecordLine(Mini-375x812)" methodname="EndCard_FitsWithTheRecordLine" classname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests" runstate="Runnable" seed="2059444474" result="Failed" start-time="2026-12-06 01:38:26Z" end-time="2026-12-06 01:38:26Z" duration="0.546871" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element drill-end-record
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests+<EndCard_FitsWithTheRecordLine>d__5.MoveNext () [0x00336] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsLayoutTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="1876" name="EndCard_FitsWithTheRecordLine(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests.EndCard_FitsWithTheRecordLine(Pro-402x874)" methodname="EndCard_FitsWithTheRecordLine" classname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests" runstate="Runnable" seed="1994661816" result="Failed" start-time="2026-12-06 01:38:26Z" end-time="2026-12-06 01:38:27Z" duration="0.467468" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element drill-end-record
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests+<EndCard_FitsWithTheRecordLine>d__5.MoveNext () [0x00336] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsLayoutTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="1877" name="EndCard_FitsWithTheRecordLine(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests.EndCard_FitsWithTheRecordLine(ProMax-430x932)" methodname="EndCard_FitsWithTheRecordLine" classname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests" runstate="Runnable" seed="550561449" result="Failed" start-time="2026-12-06 01:38:27Z" end-time="2026-12-06 01:38:27Z" duration="0.466560" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element drill-end-record
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests+<EndCard_FitsWithTheRecordLine>d__5.MoveNext () [0x00336] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsLayoutTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1873" name="RecordsScreen_FitsWithAndWithoutDrillRecords" fullname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests.RecordsScreen_FitsWithAndWithoutDrillRecords" classname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-06 01:38:27Z" end-time="2026-12-06 01:38:29Z" duration="1.697420" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1869" name="RecordsScreen_FitsWithAndWithoutDrillRecords(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests.RecordsScreen_FitsWithAndWithoutDrillRecords(SE-375x667)" methodname="RecordsScreen_FitsWithAndWithoutDrillRecords" classname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests" runstate="Runnable" seed="1158133256" result="Failed" start-time="2026-12-06 01:38:27Z" end-time="2026-12-06 01:38:27Z" duration="0.416615" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element records-drills-value
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests+<RecordsScreen_FitsWithAndWithoutDrillRecords>d__4.MoveNext () [0x00208] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsLayoutTests.cs:65
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="1870" name="RecordsScreen_FitsWithAndWithoutDrillRecords(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests.RecordsScreen_FitsWithAndWithoutDrillRecords(Mini-375x812)" methodname="RecordsScreen_FitsWithAndWithoutDrillRecords" classname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests" runstate="Runnable" seed="1139749487" result="Failed" start-time="2026-12-06 01:38:27Z" end-time="2026-12-06 01:38:28Z" duration="0.423410" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element records-drills-value
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests+<RecordsScreen_FitsWithAndWithoutDrillRecords>d__4.MoveNext () [0x00208] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsLayoutTests.cs:65
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="1871" name="RecordsScreen_FitsWithAndWithoutDrillRecords(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests.RecordsScreen_FitsWithAndWithoutDrillRecords(Pro-402x874)" methodname="RecordsScreen_FitsWithAndWithoutDrillRecords" classname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests" runstate="Runnable" seed="1323732335" result="Failed" start-time="2026-12-06 01:38:28Z" end-time="2026-12-06 01:38:28Z" duration="0.425133" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element records-drills-value
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests+<RecordsScreen_FitsWithAndWithoutDrillRecords>d__4.MoveNext () [0x00208] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsLayoutTests.cs:65
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="1872" name="RecordsScreen_FitsWithAndWithoutDrillRecords(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests.RecordsScreen_FitsWithAndWithoutDrillRecords(ProMax-430x932)" methodname="RecordsScreen_FitsWithAndWithoutDrillRecords" classname="SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests" runstate="Runnable" seed="840005999" result="Failed" start-time="2026-12-06 01:38:28Z" end-time="2026-12-06 01:38:29Z" duration="0.417077" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element records-drills-value
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDrillRecordsLayoutTests+<RecordsScreen_FitsWithAndWithoutDrillRecords>d__4.MoveNext () [0x00208] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsLayoutTests.cs:65
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="1879" name="ZDrillRecordsTests" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" testcasecount="14" result="Failed" site="Child" start-time="2026-12-06 01:38:29Z" end-time="2026-12-06 01:38:33Z" duration="4.237363" total="14" passed="5" failed="9" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="ParameterizedMethod" id="1892" name="CutRuns_DoNotSetARecord" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.CutRuns_DoNotSetARecord" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-06 01:38:29Z" end-time="2026-12-06 01:38:30Z" duration="1.205220" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1888" name="CutRuns_DoNotSetARecord(&quot;exit&quot;)" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.CutRuns_DoNotSetARecord(&quot;exit&quot;)" methodname="CutRuns_DoNotSetARecord" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" seed="619152504" result="Passed" start-time="2026-12-06 01:38:29Z" end-time="2026-12-06 01:38:29Z" duration="0.296859" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="1889" name="CutRuns_DoNotSetARecord(&quot;rally&quot;)" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.CutRuns_DoNotSetARecord(&quot;rally&quot;)" methodname="CutRuns_DoNotSetARecord" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" seed="1537378525" result="Passed" start-time="2026-12-06 01:38:29Z" end-time="2026-12-06 01:38:29Z" duration="0.293983" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="1890" name="CutRuns_DoNotSetARecord(&quot;rally-while-closing&quot;)" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.CutRuns_DoNotSetARecord(&quot;rally-while-closing&quot;)" methodname="CutRuns_DoNotSetARecord" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" seed="571135109" result="Passed" start-time="2026-12-06 01:38:29Z" end-time="2026-12-06 01:38:30Z" duration="0.306373" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="1891" name="CutRuns_DoNotSetARecord(&quot;foreign-launch&quot;)" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.CutRuns_DoNotSetARecord(&quot;foreign-launch&quot;)" methodname="CutRuns_DoNotSetARecord" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" seed="1067020019" result="Passed" start-time="2026-12-06 01:38:30Z" end-time="2026-12-06 01:38:30Z" duration="0.291329" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="1882" name="DrillRecord_KeysAreCoveredByTheMatchPrefix" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.DrillRecord_KeysAreCoveredByTheMatchPrefix" methodname="DrillRecord_KeysAreCoveredByTheMatchPrefix" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" seed="695889270" result="Passed" start-time="2026-12-06 01:38:30Z" end-time="2026-12-06 01:38:30Z" duration="0.305881" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1881" name="DrillRecord_OffWritesNothing" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.DrillRecord_OffWritesNothing" methodname="DrillRecord_OffWritesNothing" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" seed="765518739" result="Failed" start-time="2026-12-06 01:38:30Z" end-time="2026-12-06 01:38:31Z" duration="0.290968" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  off returns the best it already has
+  Expected: (False, 4)
+  But was:  (False, 0)
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDrillRecordsTests.DrillRecord_OffWritesNothing () [0x0004e] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsTests.cs:97
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1880" name="DrillRecord_RuleAndKeys" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.DrillRecord_RuleAndKeys" methodname="DrillRecord_RuleAndKeys" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" seed="1017206576" result="Failed" start-time="2026-12-06 01:38:31Z" end-time="2026-12-06 01:38:31Z" duration="0.290924" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: collection containing "sc.records.drill.drive.perfect"
+  But was:  < "sc.records.longestRally", "sc.records.bestStreak", "sc.records.streak", "sc.records.bestMargin", "sc.records.fastestWin", "sc.records.wins.easy", "sc.records.wins.medium", "sc.records.wins.hard", "sc.records.bestPointStreak" >
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDrillRecordsTests.DrillRecord_RuleAndKeys () [0x00058] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsTests.cs:61
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1885" name="EndCard_AZeroFirstRunDoesNotCelebrate" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.EndCard_AZeroFirstRunDoesNotCelebrate" methodname="EndCard_AZeroFirstRunDoesNotCelebrate" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" seed="1202728870" result="Failed" start-time="2026-12-06 01:38:31Z" end-time="2026-12-06 01:38:31Z" duration="0.299138" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element drill-end-record
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZDrillRecordsTests.EndCard_AZeroFirstRunDoesNotCelebrate () [0x00036] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsTests.cs:164
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1886" name="EndCard_HiddenAndInertWhenRecordsAreOff" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.EndCard_HiddenAndInertWhenRecordsAreOff" methodname="EndCard_HiddenAndInertWhenRecordsAreOff" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" seed="526785306" result="Failed" start-time="2026-12-06 01:38:31Z" end-time="2026-12-06 01:38:31Z" duration="0.308625" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element drill-end-record
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Find (System.String name) [0x00000] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:84
+at SquashClash.Runtime.Tests.ZDrillRecordsTests.EndCard_HiddenAndInertWhenRecordsAreOff () [0x0005d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsTests.cs:176
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1883" name="EndCard_ShowsAndUpdatesTheRecord" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.EndCard_ShowsAndUpdatesTheRecord" methodname="EndCard_ShowsAndUpdatesTheRecord" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" seed="1598793413" result="Failed" start-time="2026-12-06 01:38:31Z" end-time="2026-12-06 01:38:32Z" duration="0.311709" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element drill-end-record
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZDrillRecordsTests.EndCard_ShowsAndUpdatesTheRecord () [0x00063] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsTests.cs:118
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1884" name="EndCard_UsesTheSingular" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.EndCard_UsesTheSingular" methodname="EndCard_UsesTheSingular" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" seed="42562465" result="Failed" start-time="2026-12-06 01:38:32Z" end-time="2026-12-06 01:38:32Z" duration="0.302135" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element drill-end-record
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZDrillRecordsTests.EndCard_UsesTheSingular () [0x00057] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsTests.cs:151
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1887" name="EndCard_VolleyAfterBounceDoesNotCount" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.EndCard_VolleyAfterBounceDoesNotCount" methodname="EndCard_VolleyAfterBounceDoesNotCount" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" seed="1557395575" result="Failed" start-time="2026-12-06 01:38:32Z" end-time="2026-12-06 01:38:32Z" duration="0.307102" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element drill-end-record
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZDrillRecordsTests.EndCard_VolleyAfterBounceDoesNotCount () [0x0006e] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsTests.cs:189
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1894" name="RecordsScreen_ShowsARecordSetByARun" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.RecordsScreen_ShowsARecordSetByARun" methodname="RecordsScreen_ShowsARecordSetByARun" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" seed="517985386" result="Failed" start-time="2026-12-06 01:38:32Z" end-time="2026-12-06 01:38:33Z" duration="0.309366" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element records-drills-value
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZDrillRecordsTests.AssertRow (System.String expected) [0x00047] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsTests.cs:262
+at SquashClash.Runtime.Tests.ZDrillRecordsTests.RecordsScreen_ShowsARecordSetByARun () [0x00041] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsTests.cs:253
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="1893" name="RecordsScreen_ShowsTheDrillRow" fullname="SquashClash.Runtime.Tests.ZDrillRecordsTests.RecordsScreen_ShowsTheDrillRow" methodname="RecordsScreen_ShowsTheDrillRow" classname="SquashClash.Runtime.Tests.ZDrillRecordsTests" runstate="Runnable" seed="387606663" result="Failed" start-time="2026-12-06 01:38:33Z" end-time="2026-12-06 01:38:33Z" duration="0.289928" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element records-drills-value
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZDrillRecordsTests.AssertRow (System.String expected) [0x00047] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsTests.cs:262
+at SquashClash.Runtime.Tests.ZDrillRecordsTests.RecordsScreen_ShowsTheDrillRow () [0x00000] in /Users/rafaallendes/Projects/SC-entrena-pr4/Assets/SquashClash/Tests/PlayMode/ZDrillRecordsTests.cs:237
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
