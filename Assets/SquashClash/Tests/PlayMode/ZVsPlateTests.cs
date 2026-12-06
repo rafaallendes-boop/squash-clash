@@ -234,6 +234,67 @@ namespace SquashClash.Runtime.Tests
             Assert.That(preview.Active,Is.True,"and the gesture really opens ("+preview.Status+")");
             Send(UnityEngine.InputSystem.TouchPhase.Ended,frontWall,8);
         }
+        // Spec §1, «lo que ocurra primero», and §3.7, one closing line with its own reason: the plate's age already reached the total (1.48 s) but no refresh
+        // has run yet when the touch arrives. The age of the touch closure is evaluated with VsPlate.Now() there, so the reason is «timeout», never «tapped».
+        // realTouch=true goes through the Touchscreen and the integrated filter; false through the layer's own pointer-down callback.
+        [UnityTest] public IEnumerator C7b_TouchAfterTheAgeReachedTheTotal_LogsTimeoutAndNeverTapped([Values(true,false)] bool realTouch)
+        {
+            yield return Begin();
+            var input=app.GetComponent<TouchInputAdapter>();input.InputAreaOverride=new Rect(0,0,5000,5000);
+            touch=InputSystem.AddDevice<Touchscreen>();
+            yield return Play();
+            Assert.That(PlateShown,Is.True);
+            var covered=PlateScreenPoint();
+            clock+=1.5;
+            Assert.That(hud.VsPlateVisible,Is.True,"no refresh ran: the plate is still up although its age (1.5 s) is past the total");
+            if(realTouch)
+            {
+                Send(UnityEngine.InputSystem.TouchPhase.Began,covered);
+                Assert.That(hud.VsPlateVisible,Is.False,"the touch closed it in its own frame");
+                AssertOneShownAndOneClose("timeout");
+                Send(UnityEngine.InputSystem.TouchPhase.Ended,covered);
+            }
+            else Tap(Find("vs-plate-layer"));
+            for(int i=0;i<5;i++){clock+=2;Refresh();yield return null;}
+            AssertOneShownAndOneClose("timeout");
+        }
+        // Just under the total a touch is still a tap (the boundary is the total itself, §3.1: 1.48 s).
+        [UnityTest] public IEnumerator C7c_TouchJustBeforeTheTotal_StillLogsTapped()
+        {
+            yield return Begin();
+            var input=app.GetComponent<TouchInputAdapter>();input.InputAreaOverride=new Rect(0,0,5000,5000);
+            touch=InputSystem.AddDevice<Touchscreen>();
+            yield return Play();
+            var covered=PlateScreenPoint();
+            clock+=1.4;
+            Send(UnityEngine.InputSystem.TouchPhase.Began,covered);Send(UnityEngine.InputSystem.TouchPhase.Ended,covered);
+            AssertOneShownAndOneClose("tapped");
+        }
+        private string PanelPick(Vector2 screenPoint)=>root.panel.Pick(RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(screenPoint.x,Screen.height-screenPoint.y)))?.name??"";
+        // Finding 11: after the touch closed the plate, the empty layer that keeps taking that one touch must not be the whole top area: another finger or a
+        // control elsewhere (for example «Seguir») stays reachable. The layer shrinks to a small box around the touch that closed the plate.
+        [UnityTest] public IEnumerator C4b_SwallowingLayerCoversOnlyTheTouchThatClosedThePlate()
+        {
+            yield return Begin();
+            var input=app.GetComponent<TouchInputAdapter>();input.InputAreaOverride=new Rect(0,0,5000,5000);
+            touch=InputSystem.AddDevice<Touchscreen>();
+            yield return Play();
+            var box=Find("vs-plate-layer").worldBound;var covered=PlateScreenPoint();
+            Vector2 ToScreen(Vector2 w)=>new Vector2(w.x/root.worldBound.width*Screen.width,Screen.height-w.y/root.worldBound.height*Screen.height);
+            var far=ToScreen(new Vector2(box.xMin+4,box.center.y));
+            Assert.That(Mathf.Abs(box.center.x-(box.xMin+4)),Is.GreaterThan(150),"the plate layer is wide: a far point exists");
+            Send(UnityEngine.InputSystem.TouchPhase.Began,covered);
+            AssertOneShownAndOneClose("tapped");
+            var layer=Find("vs-plate-layer");
+            Assert.That(layer.style.width.value.value,Is.InRange(1f,96f),"the swallowing layer has its own small width, not the whole top area");
+            Assert.That(layer.style.height.value.value,Is.InRange(1f,96f),"and its own small height");
+            yield return null;
+            if(PanelPick(covered)=="vs-plate-layer")Assert.That(PanelPick(far),Does.Not.StartWith("vs-plate"),"a point far from the closing touch is not taken by the layer");
+            for(int i=0;i<30&&PanelPick(covered)=="vs-plate-layer";i++)yield return null;
+            Assert.That(PanelPick(covered),Does.Not.StartWith("vs-plate"),"once the touch was delivered the layer is gone");
+            Assert.That(layer.style.width.value.value,Is.EqualTo(0f),"and its box is reset (inline width cleared) for a later plate");
+            AssertOneShownAndOneClose("tapped");
+        }
         [UnityTest] public IEnumerator C5_PauseTap_PausesHidesAndLogsPause()
         {
             yield return Begin();yield return Play();
