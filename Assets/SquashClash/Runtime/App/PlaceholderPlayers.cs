@@ -19,6 +19,9 @@ namespace SquashClash.Runtime.App
             if (rival != null) rival.transform.localPosition = new Vector3(rivalXZ.x, 0.9f, rivalXZ.y);
         }
 
+        // Skeleton (RED): hides nothing.
+        public void SetHidden(bool hidden){}
+
         public void Apply(ParamSet p)
         {
             if (capsule == null) capsule = Capsule();

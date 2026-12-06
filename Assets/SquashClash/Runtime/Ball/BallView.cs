@@ -1,6 +1,8 @@
 using UnityEngine;
 namespace SquashClash.Runtime.Ball
 {
+    // Who is hiding the live ball. Each reason is its own switch: the serve ritual and the best-point replay never undo each other.
+    [System.Flags] public enum BallHideReason { None = 0, ServeRitual = 1, Replay = 2 }
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class BallView : MonoBehaviour
     {
@@ -51,6 +53,8 @@ namespace SquashClash.Runtime.Ball
             transform.position = host.RenderPosition;
         }
         public bool Hidden { get; private set; }
+        // Skeleton (RED): the reason is ignored, as before.
+        public void SetHidden(BallHideReason reason,bool hidden)=>SetHidden(hidden);
         public void SetHidden(bool hidden)
         {
             Hidden=hidden;
