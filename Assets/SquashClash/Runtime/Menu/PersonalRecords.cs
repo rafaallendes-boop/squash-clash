@@ -79,6 +79,10 @@ namespace SquashClash.Runtime.Menu
             PlayerPrefs.Save();
             return broken;
         }
+        // «Entrena tu golpe» (PR 4): the most Perfects in one finished run, per drill. Skeleton: filled in by the next commits.
+        public static string DrillKey(string drillId)=>"sc.records.drill."+drillId+".perfect";
+        public static int? DrillBest(string drillId)=>null;
+        public static (bool broken,int best) ApplyDrill(string drillId,int perfect)=>(false,0);
         public static string CardLine(List<string> broken)=>broken==null||broken.Count==0?"":"¡Nuevo récord! "+string.Join(" · ",broken);
     }
 }
