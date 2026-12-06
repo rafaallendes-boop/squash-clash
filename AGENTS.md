@@ -58,7 +58,7 @@ Condensado el 18 nov 2026. Solo lo vigente. Original byte a byte en [docs/histor
 
 - **`main` en `12b3be4`** (merge de [#154](https://github.com/rafaallendes-boop/squash-clash/pull/154), 6 dic). 1.er padre `da9be1e`, 2.º padre `9a408b4`; el árbol es idéntico al head. Antes, dos fusiones solo de documentación:
   - `1c28657` #153: el registro de #152 que sigue abajo;
-  - `da9be1e` [#143](https://github.com/rafaallendes-boop/squash-clash/pull/143): la spec de la repetición del mejor punto (`docs/superpowers/specs/2026-12-04-repeticion-mejor-punto.md`), con las respuestas del PO del 5 dic a Q1–Q8 en su §8 (registradas en la spec). **Q9 (exportar video, fuera de alcance) sigue abierta: no se marcó.**
+  - `da9be1e` [#143](https://github.com/rafaallendes-boop/squash-clash/pull/143): la spec de la repetición del mejor punto (`docs/superpowers/specs/2026-12-04-repeticion-mejor-punto.md`), con las respuestas del PO del 5 dic a Q1–Q8 en su §8 (registradas en la spec). Q9 (exportar o compartir video) la respondió el PO el 6 dic: «Si fuera de alcance».
   - **#154, repetición del mejor punto PR 2, núcleo puro.** Pedido del PO del 5 dic: «Me tinca si puedes avanzar con alguna de las otras ideas».
     - Qué hace: agrega `Core/Rally/BestPoint.cs` (conteo del mejor punto: solo puntos ganados por el humano y, si no hay ninguno, el rally más largo) y `Core/Rally/ReplayBuffer.cs` (anillo de cuadros y eventos sin asignaciones, con `Sample` interpolado), con 33 tests de EditMode. Nada del juego los usa todavía.
     - Decisión del líder técnico, anotada en la spec §2: el búfer ocupa 1475 B por cuadro (7,1 MB los dos, frente a ≈5,3 MB estimados) porque guarda la escala de cada pieza. Se acepta; adelgazarlo se decide en el PR 3 con la medición en el iPhone.
