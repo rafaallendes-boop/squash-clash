@@ -8,6 +8,7 @@ using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Audio;
 using SquashClash.Runtime.Rally;
+using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -25,7 +26,7 @@ namespace SquashClash.Runtime.Tests
         private const string FourRecords="¡Nuevo récord! Rally más largo: 23 golpes · Mejor racha: 1 victoria · Mayor diferencia: 7 puntos · Victoria más rápida: 4:12";
         [Serializable] private sealed class Line {public string kind,payload;}
         [Serializable] private sealed class ReplayPayload {public string matchId,kind;public int point,shots;public bool opened,skipped,slow;}
-        private ReplayRecorder rec;private ReplayPlayer player;private MusicPlayer music;private RacketGreetingPose[] poses;
+        private ReplayRecorder rec;private ReplayPlayer player;private MusicPlayer music;private RacketGreetingPose[] poses;private CharacterView[] views;private SwingView swingView;
         private double now;private float acc;
         [UnityTearDown] public IEnumerator Cleanup()
         {
@@ -38,7 +39,10 @@ namespace SquashClash.Runtime.Tests
         // ---- harness ----
         private void StepMatch()
         {
-            app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();scape.Tick((float)StepReal);Refresh();now+=StepReal;
+            app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();scape.Tick((float)StepReal);swingView.Tick(StepReal);now+=StepReal;
+            // What a render frame does: the figures' swings advance (the greeting waits for both to stand still).
+            if(!PointEndFreeze.Active)foreach(var view in views)view.Animate((float)StepReal);
+            Refresh();
             acc+=(float)StepReal;if(acc>=Frame){rec.Capture(acc);acc=0;}
         }
         private bool Until(Func<bool> done,double maxSeconds=1500)
@@ -57,6 +61,9 @@ namespace SquashClash.Runtime.Tests
             rec.enabled=false;player.enabled=false;now=1000;acc=0;ReplayRecorder.Now=()=>now;PointEndFreeze.Reset();PointEndFreeze.Now=()=>now;
             poses=new[]{app.Players.Human.GetComponentInChildren<RacketGreetingPose>(true),app.Players.Rival.GetComponentInChildren<RacketGreetingPose>(true)};
             foreach(var pose in poses)pose.enabled=false;
+            views=new[]{app.Players.Human.GetComponentInChildren<CharacterView>(true),app.Players.Rival.GetComponentInChildren<CharacterView>(true)};
+            foreach(var view in views)view.enabled=false;
+            swingView=UnityEngine.Object.FindFirstObjectByType<SwingView>();Assert.That(swingView,Is.Not.Null);
             rally.Autopilot=autopilot;rally.AutopilotTimingSigmaMs=30;rally.Seed=9;rally.StyleOverride=null;
             Click("menu-play");yield return Settle();
             Assert.That(rally.Match,Is.Not.Null,"the match must start");

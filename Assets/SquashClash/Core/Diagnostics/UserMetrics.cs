@@ -14,6 +14,7 @@ namespace SquashClash.Core.Diagnostics
         [Serializable] private sealed class ServeChoiceLine {public string matchId,kind;public bool chosen,hintSeen;}
         [Serializable] private sealed class DrillRunLine {public string drill,reason;public int total,played,perfect,validEarly,validLate,early,late,noSwing,afterBounce,other;public double durationSeconds;}
         [Serializable] private sealed class PointEndLine {public string matchId;public int point;public string winner,cause,striker,bounce,reception;}
+        [Serializable] private sealed class ReplayLine {public string matchId,kind;public int point,shots;public bool opened,skipped,slow;}
         private readonly Action<string,string> write;private readonly Func<double> readTime;
         private bool sessionOpen,background,paused,focused=true,matchOpen,drillOpen;
         private string drillId;private int drillTotal;private int[] drillCounts=new int[9];private double drillAt;
@@ -77,8 +78,10 @@ namespace SquashClash.Core.Diagnostics
         // First-match hints (spec front 2, sections 1.4 and 1.5). Additive lines: the current ones do not change. «where» is empty for a retired hint.
         public void Hint(string id,string action,string where)=>Emit("hint",new HintLine{matchId=matchId,id=id,action=action,where=where??""});
         public void ServeChoice(bool chosen,string kind,bool hintSeen)=>Emit("serve-choice",new ServeChoiceLine{matchId=matchId,chosen=chosen,kind=kind,hintSeen=hintSeen});
-        // RED skeleton (PR 5): compiles, writes nothing.
-        public void Replay(string kind,int point,int shots,bool skipped,bool slow){}
+        // One additive line per replay of the best point (spec 2026-12-04-repeticion-mejor-punto, 8.8), written when it ends: kind is «best» or «longest» (the
+        // rally that was shown), point and shots identify it, skipped is false when it was seen to the end, slow when slow motion was used at any time.
+        // The match is already closed when a replay is watched, so the id is the one of the match that just ended. Observation only: the game never reads it.
+        public void Replay(string kind,int point,int shots,bool skipped,bool slow)=>Emit("replay",new ReplayLine{matchId=matchId,kind=kind,point=point,shots=shots,opened=true,skipped=skipped,slow=slow});
         // One line per closed point inside an open match; nothing without a match. Observation only: the game never reads it.
         public void PointEnd(string winner,string cause,string striker,string bounce,string reception)
         {

@@ -284,6 +284,24 @@
 .sc-result-card--compact .sc-result-buttons { width: 100%; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
 .sc-result-card--compact .sc-result-buttons .unity-button.sc-button { flex-grow: 1; margin-left: 1px; margin-right: 1px; padding-left: 8px; padding-right: 8px; }
 
+/* Best-point replay (spec 2026-12-04-repeticion-mejor-punto, PR 5). On the card: one line of its own, under «Golpe del partido» and the record. The label says
+   which point it is and the button opens it; the button is an outline (the card's red is «Revancha»). */
+.sc-replay-row { flex-direction: row; align-items: center; width: 100%; margin-top: 4px; padding-top: 4px; border-top-width: 1px; border-top-color: var(--ink-line); }
+.sc-replay-text { flex-grow: 1; flex-shrink: 1; align-items: flex-start; margin-right: 8px; }
+.sc-result-card--compact .sc-replay-kind { font-size: 14px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: var(--ink); white-space: normal; -unity-text-align: middle-left; }
+.sc-result-card--compact .sc-replay-point { font-size: 12px; color: var(--ink-soft); white-space: normal; -unity-text-align: middle-left; }
+.sc-result-card--compact .sc-replay-row .unity-button.sc-button { flex-shrink: 0; height: 46px; font-size: 14px; margin: 0; padding-left: 14px; padding-right: 14px; }
+/* While it plays: it is glass, like the point banner, because it is a thing that happens over the court. The red mark and the red edge are the court's line. */
+.sc-replay-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: space-between;
+    -unity-font-definition: url("../../Visual/Fonts/Rubik-Regular SDF.asset"); -unity-font-style: normal; }
+.sc-replay-tag { flex-direction: row; align-items: center; max-width: 92%; padding: 6px 14px 5px 12px; background-color: var(--glass); border-radius: 14px; border-width: 1px; border-color: var(--glass-edge); border-bottom-width: 3px; border-bottom-color: var(--line); }
+.sc-replay-dot { width: 10px; height: 10px; border-radius: 5px; background-color: var(--line-hover); margin-right: 8px; flex-shrink: 0; }
+.sc-replay-title { font-size: 14px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; letter-spacing: 1px; color: rgb(255, 255, 255); white-space: normal; -unity-text-align: middle-left; margin: 0; padding: 0; }
+.sc-replay-card { flex-direction: row; width: 92%; max-width: 92%; padding: 6px 8px 6px 8px; background-color: var(--glass); border-radius: 18px; border-width: 1px; border-color: var(--glass-edge); border-top-width: 3px; border-top-color: var(--line); }
+.sc-replay-card .unity-button.sc-button { flex-grow: 1; flex-basis: 0; height: 46px; font-size: 15px; margin-left: 3px; margin-right: 3px; }
+/* Slow motion on: the ball's yellow, the colour of the thing that slows down. */
+.sc-replay-card .unity-button.sc-button.sc-replay-slow--on { background-color: var(--dot); border-color: var(--dot); color: var(--ink); }
+
 /* Start menu (redesign, 19 nov): the screen is the front wall at scale, read top to bottom as on a court. The out line
    along the top, the wordmark in the playing area above the service line (where every shot must land), the choices below
    it in thumb reach, and the tin along the bottom edge. Left aligned on a 24 pt gutter; one loud word, one loud button. */
