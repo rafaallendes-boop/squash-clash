@@ -57,6 +57,7 @@ namespace SquashClash.Runtime.App
         }
         public SquashClash.Runtime.Shot.PracticeMode Practice=>GetComponent<SquashClash.Runtime.Shot.PracticeMode>();
         public SquashClash.Runtime.Rally.RallyDirector Rally=>GetComponent<SquashClash.Runtime.Rally.RallyDirector>();
+        public SquashClash.Runtime.Shot.ShotDrillMode ShotDrill=>GetComponent<SquashClash.Runtime.Shot.ShotDrillMode>();
         public PlaceholderPlayers Players=>placeholderPlayers;
         // First run: true when the build carries the developer tools (dev, debug, editor). Prod shows only the player's controls.
         public bool DevTools {get;set;}
@@ -290,11 +291,13 @@ namespace SquashClash.Runtime.App
             gameObject.AddComponent<SquashClash.Runtime.Shot.PracticeTask>().Initialize(this,shot);
             var practice=gameObject.AddComponent<SquashClash.Runtime.Shot.PracticeMode>();practice.Initialize(this,shot);
             var rally=gameObject.AddComponent<SquashClash.Runtime.Rally.RallyDirector>();rally.Initialize(this,shot,practice,placeholderPlayers);
+            gameObject.AddComponent<SquashClash.Runtime.Shot.ShotDrillMode>().Initialize(this,shot,practice,rally);
             gameObject.AddComponent<SquashClash.Runtime.Visual.RivalServeRitualView>().Initialize(this,rally,ballView,aids);
             userRally=rally;rally.RallyStarted+=OnUserRallyStarted;rally.PointEnded+=OnUserPointEnded;rally.ModeChanged+=OnUserModeChanged;
             var hud=gameObject.AddComponent<SquashClash.Runtime.Rally.RallyHud>();hud.Initialize(this,rally,header);
             gameObject.AddComponent<SquashClash.Runtime.Visual.ImpactFx>().Initialize(this,cameraRig);
             gameObject.AddComponent<SquashClash.Runtime.Visual.StrokeFx>().Initialize(this,cameraRig);
+            gameObject.AddComponent<SquashClash.Runtime.Visual.ReplayRecorder>().Initialize(this,rally,shot,ballView,placeholderPlayers);
             if(Config.Source.GetBool("practice.enabled"))LaunchCurrent();
             // Last: the start menu opens over a court that is already running (and pauses it) on a normal launch.
             gameObject.AddComponent<SquashClash.Runtime.Audio.AudioScape>().Initialize(this);
@@ -365,6 +368,9 @@ namespace SquashClash.Runtime.App
         private void OnUserPointEnded(SquashClash.Runtime.Rally.PointResult point)
         {
             if(userRally.Match==null)return;
+            var rules=userRally.Rules;
+            UserEvents.PointEnd(SquashClash.Core.Rally.PointEndFields.Player(point.Winner),SquashClash.Core.Rally.PointEndFields.Cause(point.Cause,point.TinTouched,point.Reception),
+                SquashClash.Core.Rally.PointEndFields.Player(rules?.Striker),SquashClash.Core.Rally.PointEndFields.Bounce(rules?.ShotBounce,(Host?.ActiveConfig??Config).Court),SquashClash.Core.Rally.PointEndFields.Reception(point.Cause,point.Reception));
             UserEvents.UpdateMatchScore(userRally.HumanPoints,userRally.RivalPoints);
             if(userRally.Match.Finished){UserEvents.EndMatch(false);UserEvents.Menu("result","open");}
         }

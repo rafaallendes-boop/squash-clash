@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="16" result="Failed(Child)" total="16" passed="0" failed="16" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 11:06:57Z" end-time="2026-12-03 11:07:37Z" duration="40.2996448">
+  <test-suite type="TestSuite" id="2429" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1192" result="Failed" site="Child" start-time="2026-12-03 11:06:57Z" end-time="2026-12-03 11:07:37Z" duration="40.299645" total="16" passed="0" failed="16" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2418" name="SquashClash.Runtime.Tests.dll" fullname="Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1077" result="Failed" site="Child" start-time="2026-12-03 11:06:57Z" end-time="2026-12-03 11:07:37Z" duration="40.293506" total="16" passed="0" failed="16" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="65589" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2419" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1077" result="Failed" site="Child" start-time="2026-12-03 11:06:57Z" end-time="2026-12-03 11:07:37Z" duration="40.290769" total="16" passed="0" failed="16" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2420" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1077" result="Failed" site="Child" start-time="2026-12-03 11:06:57Z" end-time="2026-12-03 11:07:37Z" duration="40.287779" total="16" passed="0" failed="16" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2421" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1077" result="Failed" site="Child" start-time="2026-12-03 11:06:57Z" end-time="2026-12-03 11:07:37Z" duration="40.285008" total="16" passed="0" failed="16" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2113" name="ZPointSummaryTests" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" testcasecount="16" result="Failed" site="Child" start-time="2026-12-03 11:06:57Z" end-time="2026-12-03 11:07:37Z" duration="40.279824" total="16" passed="0" failed="16" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2130" name="ExtendedCardKeepsTheMatchMetricTranscript" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.ExtendedCardKeepsTheMatchMetricTranscript" methodname="ExtendedCardKeepsTheMatchMetricTranscript" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="390889812" result="Failed" start-time="2026-12-03 11:06:57Z" end-time="2026-12-03 11:07:03Z" duration="6.084925" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  metric line 6 retains its fields and order
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPointSummaryTests+<ExtendedCardKeepsTheMatchMetricTranscript>d__31.MoveNext () [0x00127] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:325
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2116" name="ExtendedCardSwitchHidesTheSummary" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.ExtendedCardSwitchHidesTheSummary" methodname="ExtendedCardSwitchHidesTheSummary" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="281942016" result="Failed" start-time="2026-12-03 11:07:03Z" end-time="2026-12-03 11:07:05Z" duration="2.091412" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<ExtendedCardSwitchHidesTheSummary>d__25.MoveNext () [0x00075] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:180
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2129" name="LongestSummaryFitsWithTheStrokeAndRecords" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.LongestSummaryFitsWithTheStrokeAndRecords" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" testcasecount="12" result="Failed" site="Child" start-time="2026-12-03 11:07:05Z" end-time="2026-12-03 11:07:33Z" duration="28.177792" total="12" passed="0" failed="12" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2117" name="LongestSummaryFitsWithTheStrokeAndRecords(SE-375x667,Fondista)" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.LongestSummaryFitsWithTheStrokeAndRecords(SE-375x667,Fondista)" methodname="LongestSummaryFitsWithTheStrokeAndRecords" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="283435402" result="Failed" start-time="2026-12-03 11:07:05Z" end-time="2026-12-03 11:07:07Z" duration="1.953322" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<LongestSummaryFitsWithTheStrokeAndRecords>d__26.MoveNext () [0x000ef] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:205
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2118" name="LongestSummaryFitsWithTheStrokeAndRecords(SE-375x667,Definidor)" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.LongestSummaryFitsWithTheStrokeAndRecords(SE-375x667,Definidor)" methodname="LongestSummaryFitsWithTheStrokeAndRecords" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="949644497" result="Failed" start-time="2026-12-03 11:07:07Z" end-time="2026-12-03 11:07:09Z" duration="2.034817" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<LongestSummaryFitsWithTheStrokeAndRecords>d__26.MoveNext () [0x000ef] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:205
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2119" name="LongestSummaryFitsWithTheStrokeAndRecords(SE-375x667,Completo)" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.LongestSummaryFitsWithTheStrokeAndRecords(SE-375x667,Completo)" methodname="LongestSummaryFitsWithTheStrokeAndRecords" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="129665525" result="Failed" start-time="2026-12-03 11:07:09Z" end-time="2026-12-03 11:07:12Z" duration="3.014788" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<LongestSummaryFitsWithTheStrokeAndRecords>d__26.MoveNext () [0x000ef] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:205
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2120" name="LongestSummaryFitsWithTheStrokeAndRecords(Mini-375x812,Fondista)" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.LongestSummaryFitsWithTheStrokeAndRecords(Mini-375x812,Fondista)" methodname="LongestSummaryFitsWithTheStrokeAndRecords" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="1129928232" result="Failed" start-time="2026-12-03 11:07:12Z" end-time="2026-12-03 11:07:14Z" duration="2.032280" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<LongestSummaryFitsWithTheStrokeAndRecords>d__26.MoveNext () [0x000ef] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:205
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2121" name="LongestSummaryFitsWithTheStrokeAndRecords(Mini-375x812,Definidor)" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.LongestSummaryFitsWithTheStrokeAndRecords(Mini-375x812,Definidor)" methodname="LongestSummaryFitsWithTheStrokeAndRecords" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="1639683695" result="Failed" start-time="2026-12-03 11:07:14Z" end-time="2026-12-03 11:07:16Z" duration="2.083644" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<LongestSummaryFitsWithTheStrokeAndRecords>d__26.MoveNext () [0x000ef] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:205
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2122" name="LongestSummaryFitsWithTheStrokeAndRecords(Mini-375x812,Completo)" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.LongestSummaryFitsWithTheStrokeAndRecords(Mini-375x812,Completo)" methodname="LongestSummaryFitsWithTheStrokeAndRecords" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="414552948" result="Failed" start-time="2026-12-03 11:07:16Z" end-time="2026-12-03 11:07:19Z" duration="3.162538" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<LongestSummaryFitsWithTheStrokeAndRecords>d__26.MoveNext () [0x000ef] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:205
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2123" name="LongestSummaryFitsWithTheStrokeAndRecords(Pro-402x874,Fondista)" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.LongestSummaryFitsWithTheStrokeAndRecords(Pro-402x874,Fondista)" methodname="LongestSummaryFitsWithTheStrokeAndRecords" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="48484099" result="Failed" start-time="2026-12-03 11:07:19Z" end-time="2026-12-03 11:07:21Z" duration="2.046170" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<LongestSummaryFitsWithTheStrokeAndRecords>d__26.MoveNext () [0x000ef] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:205
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2124" name="LongestSummaryFitsWithTheStrokeAndRecords(Pro-402x874,Definidor)" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.LongestSummaryFitsWithTheStrokeAndRecords(Pro-402x874,Definidor)" methodname="LongestSummaryFitsWithTheStrokeAndRecords" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="439660832" result="Failed" start-time="2026-12-03 11:07:21Z" end-time="2026-12-03 11:07:24Z" duration="2.047454" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<LongestSummaryFitsWithTheStrokeAndRecords>d__26.MoveNext () [0x000ef] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:205
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2125" name="LongestSummaryFitsWithTheStrokeAndRecords(Pro-402x874,Completo)" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.LongestSummaryFitsWithTheStrokeAndRecords(Pro-402x874,Completo)" methodname="LongestSummaryFitsWithTheStrokeAndRecords" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="1787935302" result="Failed" start-time="2026-12-03 11:07:24Z" end-time="2026-12-03 11:07:26Z" duration="2.818981" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<LongestSummaryFitsWithTheStrokeAndRecords>d__26.MoveNext () [0x000ef] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:205
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2126" name="LongestSummaryFitsWithTheStrokeAndRecords(ProMax-430x932,Fondista)" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.LongestSummaryFitsWithTheStrokeAndRecords(ProMax-430x932,Fondista)" methodname="LongestSummaryFitsWithTheStrokeAndRecords" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="664736982" result="Failed" start-time="2026-12-03 11:07:26Z" end-time="2026-12-03 11:07:28Z" duration="1.918607" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<LongestSummaryFitsWithTheStrokeAndRecords>d__26.MoveNext () [0x000ef] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:205
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2127" name="LongestSummaryFitsWithTheStrokeAndRecords(ProMax-430x932,Definidor)" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.LongestSummaryFitsWithTheStrokeAndRecords(ProMax-430x932,Definidor)" methodname="LongestSummaryFitsWithTheStrokeAndRecords" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="975686215" result="Failed" start-time="2026-12-03 11:07:28Z" end-time="2026-12-03 11:07:30Z" duration="2.047011" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<LongestSummaryFitsWithTheStrokeAndRecords>d__26.MoveNext () [0x000ef] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:205
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2128" name="LongestSummaryFitsWithTheStrokeAndRecords(ProMax-430x932,Completo)" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.LongestSummaryFitsWithTheStrokeAndRecords(ProMax-430x932,Completo)" methodname="LongestSummaryFitsWithTheStrokeAndRecords" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="1062181504" result="Failed" start-time="2026-12-03 11:07:30Z" end-time="2026-12-03 11:07:33Z" duration="2.999526" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<LongestSummaryFitsWithTheStrokeAndRecords>d__26.MoveNext () [0x000ef] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:205
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2115" name="RematchAndLeavingStartWithAnEmptySummary" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.RematchAndLeavingStartWithAnEmptySummary" methodname="RematchAndLeavingStartWithAnEmptySummary" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="594649533" result="Failed" start-time="2026-12-03 11:07:33Z" end-time="2026-12-03 11:07:35Z" duration="1.969889" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<RematchAndLeavingStartWithAnEmptySummary>d__24.MoveNext () [0x00081] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:155
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2114" name="SummaryMatchesTheRecordedPlayerPoints" fullname="SquashClash.Runtime.Tests.ZPointSummaryTests.SummaryMatchesTheRecordedPlayerPoints" methodname="SummaryMatchesTheRecordedPlayerPoints" classname="SquashClash.Runtime.Tests.ZPointSummaryTests" runstate="Runnable" seed="1493385561" result="Failed" start-time="2026-12-03 11:07:35Z" end-time="2026-12-03 11:07:37Z" duration="1.950586" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element match-result-summary
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPointSummaryTests+<SummaryMatchesTheRecordedPlayerPoints>d__23.MoveNext () [0x00091] in Assets/SquashClash/Tests/PlayMode/ZPointSummaryTests.cs:146
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: [ruta local omitida]
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

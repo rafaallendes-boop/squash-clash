@@ -118,3 +118,70 @@ Texto literal del PO (Rafael, 10:43, chat de SC-PM), transmitido en `/Users/rafa
 > «Sí, tope de largo a 8,5 m»
 
 Responde a la opción 1 del diagnóstico del 25 nov ([informe](2026-11-25-golpe-adelante-largo.md)). Autoriza cambiar la definición de éxito de la guardia del 20 nov (`docs/superpowers/specs/2026-11-20-front-deep-drive-design.md`) y agregar ese umbral: el primer bote cae en z ≤ 8,5 m y la pelota no toca antes el vidrio de atrás. **No autoriza ningún otro cambio de umbral o criterio**: S1, S3a, `pullFullMm`, los defaults y los hashes de AGENTS §5 no cambian. El choque S1–guardia (opción 2) y la potencia (opción 3) siguen pendientes del PO.
+
+## 4 dic 2026 — Guarda de métricas de «Tus puntos» (#144, RAL-191 PR 3)
+
+Texto literal del PO (Rafael, chat con Claude, 5 dic), en respuesta a «¿Autorizaste el 4 dic las máscaras y la tolerancia de 1e-6 ms de la guarda de #144?»:
+
+> «Sí, lo autoricé»
+
+Confirma la autorización del 4 dic que solo constaba en el cuerpo de la PR #144. El texto del criterio (e) de la spec (`docs/superpowers/specs/2026-12-02-tarjeta-compacta-saludo.md` §5) no cambia; cambia cómo lo compara el test nuevo `ZPointSummaryTests`, porque dos corridas nunca comparten el reloj real: ignora solo `ts`, `matchId`, `durationSeconds` de `match-end`, los campos de reloj de pared (`*Real`, `*AtReal`) y los costos (`*CostMs`), y compara `DeltaMs`, `OrderAgeMs` y `QuantizationErrorMsSigned` con tolerancia de 1e-6 ms. Nombres, orden, cantidad de líneas y el resto de los valores se comparan exactos. Alcance, según la revisión: la guarda compara `ExtendedCardOn` apagado frente a encendido en la misma build, así que vigila lo que se muestra y no el conteo interno. No autoriza ningún otro cambio de umbral, criterio ni test existente.
+
+## 5 dic 2026 — «Entrena tu golpe» PR 3: adenda y excepción de test
+
+El PO (Rafael, chat con Claude, 5 dic) respondió las preguntas de §8 de la adenda `docs/superpowers/specs/2026-12-05-entrena-tu-golpe-pr3.md` eligiendo la opción recomendada en cada una:
+
+> Q1: «Autorizo :562-564»; Q2: «Pelota 3 de 12»; Q3: «Las cinco, incluso en 0»; Q4: «Todas, también cortadas»
+
+**Q1** autoriza una sola excepción a «tests existentes sin editar»: `Assets/SquashClash/Tests/PlayMode/ZShotDrillMenuTests.cs:562-564` (`AssertEnd`) pasa a comparar solo las tres primeras etiquetas de `drill-end-card`, en orden. Las aserciones por nombre (`:565-570`) no cambian. No autoriza ningún otro cambio de umbral, criterio ni test existente.
+
+## 5 dic 2026 — Decisiones para la primera build de TestFlight
+
+El PO (Rafael, chat con Claude, 5 dic) eligió la opción recomendada en las cuatro preguntas:
+
+> «Abierta en TestFlight»; «Visible en TestFlight»; «Solo internos»; «GitHub Pages del repo»
+
+**Alcance.** Rige para TestFlight. Antes del App Store se vuelve a decidir si se cierra Documents y si se oculta la versión.
+- **Documents:** `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` siguen en `true`. La política de privacidad lo dice.
+- **Versión:** la versión del menú (`menu-build`) sigue visible.
+- **Probadores:** la primera ronda es solo interna, sin Beta App Review.
+- **Política y soporte:** se publican en GitHub Pages, desde la rama `gh-pages`. Activar Pages queda a cargo del PO.
+
+Nada de esto cambia el código, los umbrales ni los criterios.
+
+## 5 dic 2026 — «Entrena tu golpe» PR 4: récord por tanda
+
+El PO (Rafael, chat con Claude, 5 dic) respondió las preguntas de la adenda `docs/superpowers/specs/2026-12-05-entrena-tu-golpe-pr4.md` con la opción recomendada en cada una:
+
+> «Más «Perfecto»»; «Siempre»; «Solo las terminadas»; «Una fila para las dos»
+
+No autoriza ningún cambio en tests existentes, umbrales ni criterios.
+
+## 5 y 6 dic 2026 — Repetición del mejor punto: respuestas a la spec (#143)
+
+El PO (Rafael, chat con Claude) respondió las preguntas de `docs/superpowers/specs/2026-12-04-repeticion-mejor-punto.md` §7.
+- **Q1–Q8 (5 dic):** eligió la opción recomendada en cada una. El detalle está en el §8 de la spec.
+- **Q9 (6 dic):** el 5 dic no la había marcado. El 6 dic la respondió así:
+
+> «Si fuera de alcance»
+
+Exportar o compartir la repetición como video queda fuera de alcance. Nada de esto cambia umbrales ni criterios, ni autoriza fusiones o instalaciones fuera de AGENTS §2 y §8.
+
+## 6 dic 2026 — Arnés de la prueba (a) de la repetición y fusión de #158
+
+El PO (Rafael, 6 dic, vía SC-Lead) respondió así sobre la prueba (a) de `ZReplayRecorderTests` y la fusión de #158 (repetición del mejor punto PR 3, `ReplayRecorder` sin interfaz):
+
+1. **10:07** — «Sí, autorizo tocar el arnés de la prueba (a) en un PR aparte, sin cambiar el criterio».
+   - Alcance: solo el arnés heredado de la prueba (a) (`Assets/SquashClash/Tests/PlayMode/ZPointReactionPoseTests.cs`), con el mismo origen de reloj en ambos brazos, en un PR aparte, sin cambiar criterio ni umbrales.
+   - **Quedó sin efecto en la práctica:** se detuvo porque el origen de reloj de cada lanzamiento se lee en producción (`BallSimulationHost.BeginShotLaunch`, `Runtime/Ball/BallSimulationHost.Shot.cs:52-53`), de modo que fijarlo en el arnés no bastaba sin tocar producción, y no se tocó el arnés (ver la cita 4).
+2. **12:00** — «Sí, corre check-release una vez más sobre a563c51; si falla, se detiene».
+   - Alcance: una sola corrida de `scripts/check-release.sh` sobre el código `a563c51` de #158, después de un fallo de la herramienta (segmentation fault del compilador Burst en la exportación prod, build 1454).
+   - Resultado: EXIT 0, dev y prod build 1455.
+3. **12:00** — «Sí, si check-release sale verde fusionen #158».
+   - Alcance: fusionar #158 solo con ese check-release verde, con las reglas de fusión de AGENTS §2 (`--match-head-commit`, segundo padre = head aprobado).
+   - Resultado: fusionada, merge commit `efdb36e55f8b52a1491b4425e710e7cfa588d7b2`, padres `2ea473c23d999198eabf9d79272429ada7f0c47a` y `987b2ddaaeca7c76aaef23680901db9cb89bf433`. El head aprobado tiene el código de `a563c51`; el head cambió respecto del que revisó Codex, `c65133b`, solo por evidencia.
+4. **12:00** — «No toquen producción; dejen documentado el ruido de la prueba (a)».
+   - Alcance: **deja sin efecto la costura de producción** que se había propuesto (`public Func<double> ReadRealTime{get;set;}` en `BallSimulationHost`, usada en `BeginShotLaunch` y `Update`). No se toca producción, ni el arnés de (a) ni su criterio.
+   - El ruido queda documentado en AGENTS.md §6 y en [el informe de la repetición](2026-12-06-repeticion-pr3.md#ruido-conocido-de-la-prueba-a): como diferencia observada (≈1,4e-11 ms en `DeltaMs`) y con el redondeo del reloj real del arnés heredado como **hipótesis**, no como causa demostrada.
+
+Nada de esto cambia umbrales, criterios ni hashes, ni autoriza otras fusiones o instalaciones fuera de AGENTS §2 y §8.

@@ -30,6 +30,8 @@ namespace SquashClash.Runtime.App
         public float TopEdge=>Inward(Mathf.Max(MinTop,Top));
         // Whole panel units, never short of the inset (a hair over a whole unit does not cost another one).
         private static float Inward(float units)=>Mathf.Ceil(units-.05f);
+        // The screen in pixels the insets were last measured against (a simulated one in tests).
+        public Vector2 ScreenPixels=>shownScreen;
         public event Action Changed;
         public void Initialize(VisualElement root){this.root=root;Apply();}
         // Keeps a full-screen layer's content inside the safe area: padding = inset + extra. A NaN extra leaves that side alone.

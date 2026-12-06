@@ -1,0 +1,12 @@
+{
+  "editor_commit": "d022dbcb8709f3b8e40118e6904e5ed4e447043a",
+  "dev_core_run_commit": "6e16466e3b8d9e98f0a1e31889fd292d1df89dd3",
+  "dev_core_sha256": "a205b5967658bcfb45724fa267a55a4a5f789b51dfbf223fac21c9eca1b75a9e",
+  "player_define": "SQUASH_DEV",
+  "host": "Unity Editor macOS, isolated project with exported managed player assembly",
+  "tables_identical_to_editor": true,
+  "table_sha256": {
+    "receptions.tsv": "27bda9087362bb56c77b35090a4c1809d3bab288d98723defbdf066c13c54abf",
+    "matches.tsv": "a3550bcef9738619f34c2dbdfef851fbec2e70b34ad3cb8d74bbf8d1e39c1528"
+  }
+}

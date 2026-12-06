@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="7" result="Failed(Child)" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.0332527">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1273" result="Failed" site="Child" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.033253" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2442" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/Projects/SC-entrena-pr3/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1214" result="Failed" site="Child" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.027749" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="91746" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2443" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1214" result="Failed" site="Child" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.024919" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2444" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1214" result="Failed" site="Child" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.022185" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2445" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1214" result="Failed" site="Child" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.019437" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="2449" name="Shot" fullname="SquashClash.Core.Tests.Shot" runstate="Runnable" testcasecount="473" result="Failed" site="Child" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.015860" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="1660" name="ShotDrillSummaryTests" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.013535" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1664" name="AfterBounce_AppearsOnlyInTheVolleyDrill" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.AfterBounce_AppearsOnlyInTheVolleyDrill" methodname="AfterBounce_AppearsOnlyInTheVolleyDrill" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" seed="1951835246" result="Failed" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.006451" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected is <System.String[6]>, actual is <System.Linq.Enumerable+SelectListIterator`2[SquashClash.Core.Shot.ShotDrillSummaryRow,System.String]>
+  Values differ at index [0]
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.AfterBounce_AppearsOnlyInTheVolleyDrill () [0x00040] in /Users/rafaallendes/Projects/SC-entrena-pr3/Assets/SquashClash/Tests/EditMode/Shot/ShotDrillSummaryTests.cs:55
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1661" name="Drive_ShowsTheFiveMainRows_InOrder_WithTheApprovedLabels" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.Drive_ShowsTheFiveMainRows_InOrder_WithTheApprovedLabels" methodname="Drive_ShowsTheFiveMainRows_InOrder_WithTheApprovedLabels" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" seed="946291999" result="Failed" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.000237" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected is <System.String[5]>, actual is <System.Linq.Enumerable+SelectListIterator`2[SquashClash.Core.Shot.ShotDrillSummaryRow,System.String]>
+  Values differ at index [0]
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.Drive_ShowsTheFiveMainRows_InOrder_WithTheApprovedLabels () [0x0006a] in /Users/rafaallendes/Projects/SC-entrena-pr3/Assets/SquashClash/Tests/EditMode/Shot/ShotDrillSummaryTests.cs:28
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1663" name="MainRows_AreShownEvenAtZero" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.MainRows_AreShownEvenAtZero" methodname="MainRows_AreShownEvenAtZero" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" seed="2071999440" result="Failed" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.000127" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected is <System.String[5]>, actual is <System.Linq.Enumerable+SelectListIterator`2[SquashClash.Core.Shot.ShotDrillSummaryRow,System.String]>
+  Values differ at index [0]
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.MainRows_AreShownEvenAtZero () [0x00010] in /Users/rafaallendes/Projects/SC-entrena-pr3/Assets/SquashClash/Tests/EditMode/Shot/ShotDrillSummaryTests.cs:46
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1665" name="Other_AppearsOnlyWhenGreaterThanZero_AndGoesLast" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.Other_AppearsOnlyWhenGreaterThanZero_AndGoesLast" methodname="Other_AppearsOnlyWhenGreaterThanZero_AndGoesLast" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" seed="214808604" result="Failed" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.000302" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected is <System.String[7]>, actual is <System.Linq.Enumerable+SelectListIterator`2[SquashClash.Core.Shot.ShotDrillSummaryRow,System.String]>
+  Values differ at index [0]
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.Other_AppearsOnlyWhenGreaterThanZero_AndGoesLast () [0x00083] in /Users/rafaallendes/Projects/SC-entrena-pr3/Assets/SquashClash/Tests/EditMode/Shot/ShotDrillSummaryTests.cs:67
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1662" name="Valid_IsTheSumOfEarlyAndLate_AndTheSplitSaysBoth" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.Valid_IsTheSumOfEarlyAndLate_AndTheSplitSaysBoth" methodname="Valid_IsTheSumOfEarlyAndLate_AndTheSplitSaysBoth" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" seed="172023556" result="Failed" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.000466" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected is <System.Int32[1]>, actual is <System.Linq.Enumerable+WhereSelectListIterator`2[SquashClash.Core.Shot.ShotDrillSummaryRow,System.Int32]>
+  Values differ at index [0]
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.Valid_IsTheSumOfEarlyAndLate_AndTheSplitSaysBoth () [0x0002d] in /Users/rafaallendes/Projects/SC-entrena-pr3/Assets/SquashClash/Tests/EditMode/Shot/ShotDrillSummaryTests.cs:37
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1668" name="VisibleRows_SumToPlayed" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.VisibleRows_SumToPlayed" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.001886" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <failure>
+                    <message><![CDATA[One or more child tests had errors]]></message>
+                  </failure>
+                  <test-case id="1666" name="VisibleRows_SumToPlayed(&quot;drive&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.VisibleRows_SumToPlayed(&quot;drive&quot;)" methodname="VisibleRows_SumToPlayed" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" seed="1337100289" result="Failed" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.001332" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected: 1
+  But was:  0
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.VisibleRows_SumToPlayed (System.String id) [0x0006a] in /Users/rafaallendes/Projects/SC-entrena-pr3/Assets/SquashClash/Tests/EditMode/Shot/ShotDrillSummaryTests.cs:83
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="1667" name="VisibleRows_SumToPlayed(&quot;volley&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.VisibleRows_SumToPlayed(&quot;volley&quot;)" methodname="VisibleRows_SumToPlayed" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" seed="1007771694" result="Failed" start-time="2026-12-05 23:15:19Z" end-time="2026-12-05 23:15:19Z" duration="0.000063" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Expected: 1
+  But was:  0
+]]></message>
+                      <stack-trace><![CDATA[at SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.VisibleRows_SumToPlayed (System.String id) [0x0006a] in /Users/rafaallendes/Projects/SC-entrena-pr3/Assets/SquashClash/Tests/EditMode/Shot/ShotDrillSummaryTests.cs:83
+]]></stack-trace>
+                    </failure>
+                    <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

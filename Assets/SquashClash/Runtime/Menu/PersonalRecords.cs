@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SquashClash.Core.Rally;
+using SquashClash.Core.Shot;
 using SquashClash.Runtime.Rally;
 using UnityEngine;
 namespace SquashClash.Runtime.Menu
@@ -11,14 +12,17 @@ namespace SquashClash.Runtime.Menu
         public readonly bool HumanWon;public readonly AiLevel Level;public readonly int Human,Rival,LongestRally;public readonly float Seconds;
         // Strokes of the match (spec 2026-11-25): shown on the card only; PersonalRecords.Apply never reads them.
         public readonly int Perfects,BoastWinners,Volleys;
-        public MatchSummary(bool humanWon,AiLevel level,int human,int rival,int longestRally,float seconds,int perfects=0,int boastWinners=0,int volleys=0)
-        {HumanWon=humanWon;Level=level;Human=human;Rival=rival;LongestRally=longestRally;Seconds=seconds;Perfects=perfects;BoastWinners=boastWinners;Volleys=volleys;}
+        public readonly int PointStreak;
+        public MatchSummary(bool humanWon,AiLevel level,int human,int rival,int longestRally,float seconds,int perfects=0,int boastWinners=0,int volleys=0,int pointStreak=0)
+        {HumanWon=humanWon;Level=level;Human=human;Rival=rival;LongestRally=longestRally;Seconds=seconds;Perfects=perfects;BoastWinners=boastWinners;Volleys=volleys;PointStreak=pointStreak;}
         public string StrokeOfTheMatchLine=>StrokeOfTheMatch.Line(Perfects,BoastWinners,Volleys);
     }
     public static class PersonalRecords
     {
         public const string LongestRallyKey="sc.records.longestRally",BestStreakKey="sc.records.bestStreak",StreakKey="sc.records.streak",
             BestMarginKey="sc.records.bestMargin",FastestWinKey="sc.records.fastestWin",WinsKeyPrefix="sc.records.wins.";
+        public const string BestPointStreakKey="sc.records.bestPointStreak";
+        private const int MinPointStreakToCelebrate=2;
         public static readonly string[] LevelKeys={"easy","medium","hard"};
         // DEV switch (default on). Off: nothing is written and the card shows no line. Not remembered.
         public static bool Enabled=true;
@@ -26,10 +30,13 @@ namespace SquashClash.Runtime.Menu
         {
             var keys=new List<string>{LongestRallyKey,BestStreakKey,StreakKey,BestMarginKey,FastestWinKey};
             foreach(var level in LevelKeys)keys.Add(WinsKeyPrefix+level);
+            keys.Add(BestPointStreakKey);
+            foreach(var drill in ShotDrills.All)keys.Add(DrillKey(drill.Id));
             return keys.ToArray();
         }
         public static int LongestRally=>PlayerPrefs.GetInt(LongestRallyKey,0);
         public static int BestStreak=>PlayerPrefs.GetInt(BestStreakKey,0);
+        public static int BestPointStreak=>PlayerPrefs.GetInt(BestPointStreakKey,0);
         public static int Streak=>PlayerPrefs.GetInt(StreakKey,0);
         public static int BestMargin=>PlayerPrefs.GetInt(BestMarginKey,0);
         // Seconds of the fastest win; 0 while there is none.
@@ -38,6 +45,7 @@ namespace SquashClash.Runtime.Menu
         public static void Clear(){foreach(var key in AllKeys())PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();}
         public static string StreakText(int wins)=>wins==1?"1 victoria":wins+" victorias";
         public static string PointsText(int points)=>points==1?"1 punto":points+" puntos";
+        private static string PointStreakText(int streak)=>streak+" seguidos";
         // Writes the finished match and returns one line per record it broke ("Rally más largo: 23 golpes").
         public static List<string> Apply(MatchSummary match)
         {
@@ -64,9 +72,28 @@ namespace SquashClash.Runtime.Menu
                 if(match.Seconds>0&&(fastest<=0||match.Seconds<fastest)){PlayerPrefs.SetFloat(FastestWinKey,match.Seconds);broken.Add("Victoria más rápida: "+RallyHud.DurationText(match.Seconds));}
             }
             else PlayerPrefs.SetInt(StreakKey,0);
+            if(match.PointStreak>BestPointStreak)
+            {
+                PlayerPrefs.SetInt(BestPointStreakKey,match.PointStreak);
+                if(match.PointStreak>=MinPointStreakToCelebrate)
+                    broken.Add("Racha de puntos: "+PointStreakText(match.PointStreak));
+            }
             PlayerPrefs.Save();
             return broken;
         }
+        // «Entrena tu golpe» (PR 4): the most Perfects in one finished run, per drill. A stored key (even 0) means the drill was finished once.
+        public static string DrillKey(string drillId)=>"sc.records.drill."+drillId+".perfect";
+        public static int? DrillBest(string drillId)=>PlayerPrefs.HasKey(DrillKey(drillId))?PlayerPrefs.GetInt(DrillKey(drillId),0):(int?)null;
+        // Writes a finished run. Broken: more Perfects than the stored best, or the first run with at least one. Off: writes nothing.
+        public static (bool broken,int best) ApplyDrill(string drillId,int perfect)
+        {
+            var best=DrillBest(drillId);
+            if(!Enabled)return (false,best??0);
+            bool broken=best.HasValue?perfect>best.Value:perfect>0;
+            if(broken||!best.HasValue){PlayerPrefs.SetInt(DrillKey(drillId),perfect);PlayerPrefs.Save();best=perfect;}
+            return (broken,best.Value);
+        }
+        public static string PerfectsText(int perfects)=>perfects==1?"1 Perfecto":perfects+" Perfectos";
         public static string CardLine(List<string> broken)=>broken==null||broken.Count==0?"":"¡Nuevo récord! "+string.Join(" · ",broken);
     }
 }

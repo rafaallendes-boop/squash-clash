@@ -1,0 +1,39 @@
+RELEASE-CHECK: dev modules=g_SquashClash_Core_CodeGenModule,g_SquashClash_DevPanel_CodeGenModule,g_SquashClash_Runtime_CodeGenModule
+IOS-EXPORT-CHECK: dev build=1454 icon=1024 launch=1290x2796 flags=OK
+./scripts/check-release.sh: line 5: 41260 Segmentation fault: 11  "$UNITY" -batchmode -quit -buildTarget iOS -projectPath "$ROOT" -executeMethod SquashClash.EditorTools.BuildScript.BuildIos -logFile "$log" > "$ROOT/Logs/release-$profile-console.log" 2>&1
+Obtained 33 stack frames.
+#0  0x000003743c5448 in (Unknown)
+#1  0x000003384ae334 in  Burst.Compiler.IL.Server.CompilerServer:CompileMethodGroup (Burst.Compiler.IL.Server.CompileMethodGroupJob,Burst.Compiler.IL.Server.CompilationMessageStreamer,Burst.Compiler.IL.Server.ProgressMessageHelper) [{0xca12391b8} + 0x24c]  (0x3384ae0e8 0x3384ae3c0) [0x17a1297e0 - Burst Child Domain]
+#2  0x00000321ceb4ac in  Burst.Compiler.IL.Server.CompilerServer/<CompileLibrary>d__19:MoveNext () [{0xca12384b0} + 0x484]  (0x321ceb028 0x321ceb9d4) [0x17a1297e0 - Burst Child Domain]
+#3  0x00000321ce9978 in  System.Runtime.CompilerServices.AsyncTaskMethodBuilder:Start<Burst.Compiler.IL.Server.CompilerServer/<CompileLibrary>d__19> (Burst.Compiler.IL.Server.CompilerServer/<CompileLibrary>d__19&) [{0xca1253600} + 0x80]  (0x321ce98f8 0x321ce99b4) [0x17a1297e0 - Burst Child Domain]
+#4  0x00000321ce9568 in  Burst.Compiler.IL.Server.CompilerServer:CompileLibrary (Burst.Compiler.IL.Server.CompileLibraryJob,Burst.Compiler.IL.Server.CompilationMessageStreamer,Burst.Compiler.IL.Server.ProgressMessageHelper,System.Threading.CancellationToken) [{0xca1101d50} + 0x100]  (0x321ce9468 0x321ce9588) [0x17a1297e0 - Burst Child Domain]
+#5  0x00000321ce91a4 in  Burst.Compiler.IL.Server.CompilerServer/<>c__DisplayClass17_1:<Compile>b__1 (Burst.Compiler.IL.Server.Caching.CacheManager) [{0xca0a27728} + 0x54]  (0x321ce9150 0x321ce91c0) [0x17a1297e0 - Burst Child Domain]
+#6  0x00000168a16d38 in  Burst.Compiler.IL.Server.CompilerServer/<>c__DisplayClass25_0/<<RunTask>b__0>d:MoveNext () [{0xca08039f8} + 0xc8]  (0x168a16c70 0x168a17080) [0x17a1297e0 - Burst Child Domain]
+#7  0x00000168a16b70 in  System.Runtime.CompilerServices.AsyncTaskMethodBuilder:Start<Burst.Compiler.IL.Server.CompilerServer/<>c__DisplayClass25_0/<<RunTask>b__0>d> (Burst.Compiler.IL.Server.CompilerServer/<>c__DisplayClass25_0/<<RunTask>b__0>d&) [{0xca0874900} + 0xa0]  (0x168a16ad0 0x168a16bac) [0x17a1297e0 - Burst Child Domain]
+#8  0x00000168a16a44 in  Burst.Compiler.IL.Server.CompilerServer/<>c__DisplayClass25_0:<RunTask>b__0 () [{0xca0802d68} + 0x94]  (0x168a169b0 0x168a16a60) [0x17a1297e0 - Burst Child Domain]
+#9  0x00000168a16898 in  System.Threading.Tasks.Task`1<TResult_REF>:InnerInvoke () [{0xc9e721aa0} + 0x58]  (0x168a16840 0x168a1694c) [0x17a1297e0 - Burst Child Domain]
+#10 0x00000168a1678c in  System.Threading.Tasks.Task:Execute () [{0xc9e6e32f0} + 0x24]  (0x168a16768 0x168a167d0) [0x17a1297e0 - Burst Child Domain]
+#11 0x00000168a16744 in  System.Threading.Tasks.Task:ExecutionContextCallback (object) [{0xc9e6e3318} + 0x54]  (0x168a166f0 0x168a16754) [0x17a1297e0 - Burst Child Domain]
+#12 0x000001685371a4 in  System.Threading.ExecutionContext:RunInternal (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool) [{0xc9e274f10} + 0x17c]  (0x168537028 0x1685371ec) [0x17a1297e0 - Burst Child Domain]
+#13 0x00000168536e1c in  System.Threading.ExecutionContext:Run (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool) [{0xc9e274eb8} + 0x2c]  (0x168536df0 0x168536e28) [0x17a1297e0 - Burst Child Domain]
+#14 0x00000168a164a8 in  System.Threading.Tasks.Task:ExecuteWithThreadLocal (System.Threading.Tasks.Task&) [{0xc9e6e31f0} + 0x118]  (0x168a16390 0x168a16524) [0x17a1297e0 - Burst Child Domain]
+#15 0x00000168a15f20 in  System.Threading.Tasks.Task:ExecuteEntry (bool) [{0xc9e6e3128} + 0xc0]  (0x168a15e60 0x168a15fac) [0x17a1297e0 - Burst Child Domain]
+#16 0x00000168a158f8 in  System.Threading.Tasks.TaskScheduler:TryExecuteTask (System.Threading.Tasks.Task) [{0xca0820400} + 0x38]  (0x168a158c0 0x168a15928) [0x17a1297e0 - Burst Child Domain]
+#17 0x00000168a15860 in  Burst.Compiler.IL.Server.CompilerServerTaskScheduler/TaskJob:Execute (Burst.Compiler.IL.Server.GlobalContext) [{0xca08030c0} + 0x28]  (0x168a15838 0x168a15870) [0x17a1297e0 - Burst Child Domain]
+#18 0x00000168537c7c in  Burst.Compiler.IL.Server.CompilerThread:CompilerThreadLoop () [{0xc9bf1d458} + 0x3dc]  (0x1685378a0 0x16853800c) [0x17a1297e0 - Burst Child Domain]
+#19 0x00000168537744 in  System.Threading.ThreadHelper:ThreadStart_Context (object) [{0xc9e274268} + 0xbc]  (0x168537688 0x1685377b0) [0x17a1297e0 - Burst Child Domain]
+#20 0x000001685371a4 in  System.Threading.ExecutionContext:RunInternal (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool) [{0xc9e274f10} + 0x17c]  (0x168537028 0x1685371ec) [0x17a1297e0 - Burst Child Domain]
+#21 0x00000168536e1c in  System.Threading.ExecutionContext:Run (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool) [{0xc9e274eb8} + 0x2c]  (0x168536df0 0x168536e28) [0x17a1297e0 - Burst Child Domain]
+#22 0x00000168536cec in  System.Threading.ExecutionContext:Run (System.Threading.ExecutionContext,System.Threading.ContextCallback,object) [{0xc9e274e28} + 0x4c]  (0x168536ca0 0x168536d3c) [0x17a1297e0 - Burst Child Domain]
+#23 0x00000168536bdc in  System.Threading.ThreadHelper:ThreadStart () [{0xc9e251ea0} + 0x34]  (0x168536ba8 0x168536c3c) [0x17a1297e0 - Burst Child Domain]
+#24 0x00000168536a28 in  (wrapper runtime-invoke) object:runtime_invoke_void__this__ (object,intptr,intptr,intptr) [{0xc9dc399b8} + 0xd0]  (0x168536958 0x168536a64) [0x17a1297e0 - Burst Child Domain]
+#25 0x00000164fce568 in mono_jit_runtime_invoke
+#26 0x00000165154980 in do_runtime_invoke
+#27 0x00000165156348 in mono_runtime_delegate_try_invoke
+#28 0x000001651769ec in start_wrapper_internal
+#29 0x000001651767a4 in start_wrapper
+#30 0x000001651f5ea8 in GC_inner_start_routine
+#31 0x000001651f5e30 in GC_start_routine
+#32 0x0000018df6fc58 in _pthread_start
+Obtained 33 stack frames.
+EXIT 1

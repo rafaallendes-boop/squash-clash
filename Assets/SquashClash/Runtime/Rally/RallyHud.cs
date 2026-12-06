@@ -31,6 +31,9 @@ namespace SquashClash.Runtime.Rally
         private int countedPoints;
         // Stroke of the match (spec 2026-11-25): the player's tally for the match on screen, read from ShotResolved and PointEnded.
         public StrokeOfTheMatch Strokes {get;}=new StrokeOfTheMatch();
+        // How the player's points were won (spec 2026-12-02, 5), tallied with the strokes.
+        private readonly PointSummary pointSummary=new PointSummary();
+        private Label resultSummary;
         private MatchScore strokesMatch;private SquashClash.Runtime.Shot.ShotController strokesController;
         // Personal records: set by the start menu when it begins a match, cleared when no match is active. A match that
         // ever ran on autopilot never counts. Nothing here reaches Core: it only reads what the HUD already sees.
@@ -44,16 +47,16 @@ namespace SquashClash.Runtime.Rally
         private AppBootstrap app;
         private RallyDirector rally;
         private Label rivalName;private string rivalNameShown;
-        private Label status,humanPoints,rivalPoints,resultTitle,resultScore,resultKicker,bootTitle,fps,resultDuration,resultLongest,resultHighlight,resultRecord;
+        private Label status,humanPoints,rivalPoints,resultTitle,resultScore,resultKicker,bootTitle,fps,buildLabel,resultDuration,resultLongest,resultHighlight,resultRecord;
         private Button resultRematch;
         public const string DevTitle="Squash Clash — First Ball",PlayerTitle="Squash Clash";
-        private VisualElement score,humanServe,rivalServe,result;
+        private VisualElement score,humanServe,rivalServe,result,scoreTie;
         private Button toggle,match,pause,next,rematch,demo,leave;
         // First run: true only while the game is paused by the player's own Pausa button (not by the dev tools or the system).
         public bool PausedByPlayer {get;private set;}
         // First run: the result card's "Volver al inicio".
         public event System.Action MenuRequested;
-        private int scoreHuman=-1,scoreRival=-1,serveShown=-1,resultShown=-1;
+        private int scoreHuman=-1,scoreRival=-1,serveShown=-1,resultShown=-1,tieShown=-1;
         private string shown;
         private int human=-1,rival=-1,shots=-1,played=-1,buttons=-1;
         private PlayerId toHit;
@@ -94,7 +97,7 @@ namespace SquashClash.Runtime.Rally
             var sheet=Resources.Load<StyleSheet>("Visual/Hud");
             var top=parent.parent??parent;if(sheet!=null)top.styleSheets.Add(sheet);
             parent.AddToClassList("sc-header");parent.style.backgroundColor=StyleKeyword.Null;
-            var title=bootTitle=parent.Q<Label>("boot-title");fps=parent.Q<Label>("fps-label");if(title!=null){title.style.fontSize=StyleKeyword.Null;title.style.color=StyleKeyword.Null;title.AddToClassList("sc-title");}
+            var title=bootTitle=parent.Q<Label>("boot-title");fps=parent.Q<Label>("fps-label");buildLabel=parent.Q<Label>("build-label");if(title!=null){title.style.fontSize=StyleKeyword.Null;title.style.color=StyleKeyword.Null;title.AddToClassList("sc-title");}
             foreach(var name in new[]{"build-label","fps-label"})
             {var label=parent.Q<Label>(name);if(label!=null){label.style.fontSize=StyleKeyword.Null;label.style.color=StyleKeyword.Null;label.AddToClassList("sc-meta");}}
             var box=new VisualElement{name="rally-hud",pickingMode=PickingMode.Ignore};
@@ -102,11 +105,15 @@ namespace SquashClash.Runtime.Rally
             // Score: big digits between the two shirt colours; the yellow dot marks the server during a match.
             score=new VisualElement{name="rally-score",pickingMode=PickingMode.Ignore};score.AddToClassList("sc-score");score.style.display=DisplayStyle.None;box.Add(score);
             score.Add(Chip("sc-chip--human"));score.Add(NameColumn("TÚ","human",humanBar));humanServe=Chip("sc-serve");score.Add(humanServe);
-            humanPoints=Text("0","sc-score-points");humanPoints.name="rally-score-human";score.Add(humanPoints);score.Add(Text("–","sc-score-dash"));
+            humanPoints=Text("0","sc-score-points");humanPoints.name="rally-score-human";score.Add(humanPoints);var dash=Text("–","sc-score-dash");score.Add(dash);
             rivalPoints=Text("0","sc-score-points");rivalPoints.name="rally-score-rival";score.Add(rivalPoints);
             rivalServe=Chip("sc-serve");score.Add(rivalServe);var rivalColumn=NameColumn("RIVAL","rival",rivalBar);score.Add(rivalColumn);
             // The match's rival style under its energy line (design 2026-11-19), small enough for the fixed 60 px column.
             rivalName=Text("","sc-score-name");rivalName.name="rally-rival-style";rivalName.style.fontSize=9;rivalName.style.unityTextAlign=TextAnchor.MiddleCenter;rivalName.style.marginLeft=0;rivalName.style.display=DisplayStyle.None;rivalColumn.Add(rivalName);score.Add(Chip("sc-chip--rival"));
+            // Spec 2026-11-30: a silent diamond centred above the dash while the game is tied and played by margin (6-6, 7-7, ...).
+            // Absolute, out of the flow, so no sibling moves. It is not a child of the dash: a child would stop the label from measuring its text.
+            scoreTie=new VisualElement{name="rally-score-tie",pickingMode=PickingMode.Ignore};scoreTie.AddToClassList("sc-score-tie");scoreTie.style.display=DisplayStyle.None;score.Add(scoreTie);
+            dash.RegisterCallback<GeometryChangedEvent>(_=>PlaceTie(dash));
             status=new Label{name="rally-status",pickingMode=PickingMode.Ignore};
             status.AddToClassList("sc-status");status.style.whiteSpace=WhiteSpace.NoWrap;status.style.height=22;status.style.display=DisplayStyle.None;
             // One line always: a text longer than the screen is cut with an ellipsis, never wrapped or spilled.
@@ -116,23 +123,25 @@ namespace SquashClash.Runtime.Rally
             toggle=Add(row,"rally-toggle","Rally",ToggleMode);
             match=Add(row,"rally-match","Partido",StartMatch);
             pause=Add(row,"rally-pause","Pausa",TogglePause);
-            next=Add(row,"rally-next","Seguir",()=>rally.SkipWait());
             rematch=Add(row,"rally-rematch","Revancha",()=>rally.Rematch());
             demo=Add(row,"rally-demo","Demo: no",ToggleDemo);
             toggle.AddToClassList("sc-button--primary");match.AddToClassList("sc-button--primary");
             // Match result: a card over the court, shown only when the match is over.
-            result=new VisualElement{name="match-result",pickingMode=PickingMode.Ignore};result.AddToClassList("sc-result-layer");result.style.display=DisplayStyle.None;top.Add(result);
-            var card=new VisualElement{name="match-result-card"};card.AddToClassList("sc-result-card");card.AddToClassList("sc-wall");result.Add(card);resultCard=card;
+            result=new VisualElement{name="match-result",pickingMode=PickingMode.Ignore};result.AddToClassList("sc-result-layer");result.AddToClassList("sc-result-layer--compact");result.style.display=DisplayStyle.None;top.Add(result);
+            var card=new VisualElement{name="match-result-card"};card.AddToClassList("sc-result-card");card.AddToClassList("sc-result-card--compact");card.AddToClassList("sc-wall");result.Add(card);resultCard=card;
             app.GetComponent<SafeAreaLayout>()?.Fit(result,float.NaN,0);
-            resultKicker=Text("FIN DEL PARTIDO","sc-result-kicker");resultKicker.name="match-result-kicker";card.Add(resultKicker);
-            resultTitle=Text("","sc-result-title");resultTitle.name="match-result-title";card.Add(resultTitle);
-            resultScore=Text("","sc-result-score");resultScore.name="match-result-score";card.Add(resultScore);
+            // Compact card (spec 2026-12-02): kicker over title on the left, the score on the right, in one row.
+            var head=new VisualElement{name="match-result-head",pickingMode=PickingMode.Ignore};head.AddToClassList("sc-result-head");card.Add(head);
+            var headText=new VisualElement{pickingMode=PickingMode.Ignore};headText.AddToClassList("sc-result-head-text");head.Add(headText);
+            resultKicker=Text("FIN DEL PARTIDO","sc-result-kicker");resultKicker.name="match-result-kicker";headText.Add(resultKicker);
+            resultTitle=Text("","sc-result-title");resultTitle.name="match-result-title";headText.Add(resultTitle);
+            resultScore=Text("","sc-result-score");resultScore.name="match-result-score";head.Add(resultScore);
             resultLast=Text("","sc-result-last");resultLast.name="match-result-last";card.Add(resultLast);
+            resultSummary=Text("","sc-result-last");resultSummary.name="match-result-summary";card.Add(resultSummary);
             resultDuration=Text("","sc-result-last");resultDuration.name="match-result-duration";card.Add(resultDuration);
             resultLongest=Text("","sc-result-last");resultLongest.name="match-result-longest";card.Add(resultLongest);
             resultHighlight=Text("","sc-result-highlight");resultHighlight.name="match-result-highlight";resultHighlight.style.display=DisplayStyle.None;card.Add(resultHighlight);
             resultRecord=Text("","sc-result-record");resultRecord.name="match-result-record";card.Add(resultRecord);
-            card.Add(Text("PAR a 7 · diferencia de 2","sc-result-note"));
             var actions=new VisualElement{pickingMode=PickingMode.Ignore};actions.AddToClassList("sc-result-buttons");card.Add(actions);
             resultRematch=Add(actions,"match-result-rematch","Revancha",()=>{rally.Rematch();Refresh();});resultRematch.AddToClassList("sc-button--primary");
             Add(actions,"match-result-menu","Volver al inicio",()=>{MenuRequested?.Invoke();Refresh();});
@@ -152,9 +161,13 @@ namespace SquashClash.Runtime.Rally
             refereeTin=Text(RefereeCall.Tin,"sc-referee-tin");refereeTin.name="rally-referee-tin";refereeCard.Add(refereeTin);
             refereeMatchBall=Text(RefereeCall.MatchBall,"sc-referee-matchball");refereeMatchBall.name="rally-referee-matchball";refereeCard.Add(refereeMatchBall);
             refereeScore=Text("","sc-referee-score");refereeScore.name="rally-referee-score";refereeCard.Add(refereeScore);
+            // Spec 2026-12-01: "Seguir" lives in its own layer at the bottom centre of the safe area (the thumb zone), not in the header.
+            // The layer ignores touches; the Button is the touch area, so GesturePreview.OverUi already filters it.
+            nextLayer=new VisualElement{name="rally-next-layer",pickingMode=PickingMode.Ignore};nextLayer.AddToClassList("sc-next-layer");top.Add(nextLayer);
+            next=Add(nextLayer,"rally-next","Seguir",()=>rally.SkipWait());
             BuildServeGuide(top);
             BuildVsPlate(top);
-            // The header grows and shrinks with its buttons ("Seguir" appears with the banner): follow it.
+            // The header grows and shrinks with its buttons ("Seguir" is not one of them, it has its own bottom layer): follow it.
             header=parent;parent.RegisterCallback<GeometryChangedEvent>(_=>PlaceBanner());
             Refresh();
         }
@@ -324,7 +337,7 @@ namespace SquashClash.Runtime.Rally
         }
         private void OnDestroy(){Hints?.Dispose();if(strokesController!=null)strokesController.ShotResolved-=OnStrokeResolved;if(rally!=null)rally.PointEnded-=OnStrokePointEnded;}
         // The tally belongs to one MatchScore of an active mode: a new match, a rematch or leaving the mode starts it over (StopMode keeps Match, so Active counts).
-        private void SyncStrokes(){var current=rally.Active?rally.Match:null;if(!ReferenceEquals(strokesMatch,current)){strokesMatch=current;Strokes.Reset();}}
+        private void SyncStrokes(){var current=rally.Active?rally.Match:null;if(!ReferenceEquals(strokesMatch,current)){strokesMatch=current;Strokes.Reset();pointSummary.Reset();}}
         // Same gate as RallyDirector.OnResolved (the player's reception in a match). Controller state is read inside the callback.
         private void OnStrokeResolved(ShotRecord record)
         {
@@ -333,7 +346,14 @@ namespace SquashClash.Runtime.Rally
             bool perfect=record.Applied&&record.Result==nameof(ShotResult.Perfect),applied=perfect||(record.Applied&&record.Result==nameof(ShotResult.Valid));
             Strokes.OnStroke(applied,perfect,applied&&strokesController.LastOpportunity==Opportunity.Volley,strokesController.LastStrokeBoast);
         }
-        private void OnStrokePointEnded(PointResult result){SyncStrokes();if(rally.Match!=null)Strokes.OnPointEnded(result.Winner==PlayerId.Human);}
+        private void OnStrokePointEnded(PointResult result)
+        {
+            SyncStrokes();if(rally.Match==null)return;
+            Strokes.OnPointEnded(result.Winner==PlayerId.Human);
+            // The same classification as the «point-end» line, from the same state (AppBootstrap.OnUserPointEnded).
+            pointSummary.OnPoint(result.Winner,PointEndFields.Cause(result.Cause,result.TinTouched,result.Reception),
+                PointEndFields.Bounce(rally.Rules?.ShotBounce,(app.Host.ActiveConfig??app.Config).Court));
+        }
         private Button Add(VisualElement row,string name,string text,System.Action action)
         {
             var button=new Button(()=>{app.UserEvents?.Menu(rally.Phase==RallyPhase.MatchOver?"result":"game",name);action();}){name=name,text=text};
@@ -383,6 +403,14 @@ namespace SquashClash.Runtime.Rally
             bar.Shown=Mathf.Abs(bar.Target-bar.Shown)<.0005f?bar.Target:bar.Shown+(bar.Target-bar.Shown)*(1-Mathf.Exp(-EnergyEaseRate*dt));
             Paint(bar);
         }
+        // The diamond is 8 px turned 45 degrees: its box is 8*sqrt(2) = 11.31 px (up to 11.41 after pixel snapping), so its centre sits 5.66 px above the dash box
+        // plus 0.25 px of air, which keeps the lowest tip off the dash box on every screen.
+        private const float TieSize=8f,TieLift=TieSize/2+TieSize*1.4142135f/2+.25f;
+        private void PlaceTie(VisualElement dash)
+        {
+            var box=dash.layout;if(float.IsNaN(box.x)||float.IsNaN(box.y)||box.width<=0)return;
+            scoreTie.style.left=box.center.x-TieSize/2;scoreTie.style.top=box.yMin-TieLift;
+        }
         private static Label Text(string text,string style){var label=new Label(text){pickingMode=PickingMode.Ignore};label.AddToClassList(style);return label;}
         private static VisualElement Chip(string style){var chip=new VisualElement{pickingMode=PickingMode.Ignore};chip.AddToClassList("sc-chip");chip.AddToClassList(style);return chip;}
         public void ToggleMode(){if(rally.Active)rally.StopMode();else rally.StartMode();Refresh();}
@@ -395,7 +423,39 @@ namespace SquashClash.Runtime.Rally
         }
         public void ToggleDemo(){rally.Autopilot=!rally.Autopilot;Refresh();}
         private void Update(){Refresh();Tick(Mathf.Min(Time.unscaledDeltaTime,.05f));}
-        private VisualElement header;
+        private VisualElement header,nextLayer,devBar;
+        private float nextBottom=float.NaN,nextSize=float.NaN,nextLeft=float.NaN,nextRight=float.NaN;
+        // The button is at least 44 pt on every phone (44 u falls short on the 2x ones): panel units per point = panel height / screen pixels * pixels per point.
+        // Its bottom edge is the safe bottom, plus the DEV bar when visible (the floor of the shot note), plus 2 u.
+        private void PlaceNext()
+        {
+            var safe=serveGuideSafeArea;var root=nextLayer?.parent;
+            if(safe==null||root==null)return;
+            float panelHeight=root.layout.height;var screen=safe.ScreenPixels;
+            if(float.IsNaN(panelHeight)||panelHeight<=0||screen.y<=0)return;
+            float pixelsPerPoint=Mathf.Min(screen.x,screen.y)<1000?2:3;
+            float size=Mathf.Max(44,Mathf.Ceil(44*panelHeight/screen.y*pixelsPerPoint));
+            if(devBar==null)devBar=root.Q("dev-bar");
+            float bar=0;
+            if(devBar!=null&&devBar.resolvedStyle.display!=DisplayStyle.None&&devBar.resolvedStyle.visibility==Visibility.Visible){bar=devBar.resolvedStyle.height;if(float.IsNaN(bar))bar=0;}
+            float bottom=safe.Bottom+bar+2;
+            if(!Mathf.Approximately(size,nextSize)){nextSize=size;next.style.height=size;next.style.minWidth=size;}
+            if(!Mathf.Approximately(bottom,nextBottom)){nextBottom=bottom;nextLayer.style.bottom=bottom;}
+            if(!Mathf.Approximately(safe.Left,nextLeft)){nextLeft=safe.Left;nextLayer.style.left=safe.Left;}
+            if(!Mathf.Approximately(safe.Right,nextRight)){nextRight=safe.Right;nextLayer.style.right=safe.Right;}
+        }
+        // The compact result card sits 8 u over the safe floor; with the DEV toggle showing it rises to 4 u over the toggle (spec 2026-12-02, 3.1).
+        private VisualElement devToggle;
+        private void PlaceResultFloor()
+        {
+            if(result==null||float.IsNaN(result.worldBound.yMax))return;
+            if(devToggle==null)devToggle=result.parent?.Q("dev-toggle");
+            // Fit() keeps the safe inset in this padding, so the 8 u go on top of it.
+            float pad=Mathf.Ceil(serveGuideSafeArea.Bottom-.05f)+8;
+            if(devToggle!=null&&devToggle.resolvedStyle.display!=DisplayStyle.None&&devToggle.resolvedStyle.visibility==Visibility.Visible&&!float.IsNaN(devToggle.worldBound.yMin))
+                pad=Mathf.Max(pad,result.worldBound.yMax-devToggle.worldBound.yMin+4);
+            if(!Mathf.Approximately(pad,result.style.paddingBottom.value.value)){result.style.paddingBottom=pad;}
+        }
         private void PlaceBanner()
         {
             if(banner==null||header==null||banner.parent==null||float.IsNaN(header.worldBound.yMax))return;
@@ -445,13 +505,35 @@ namespace SquashClash.Runtime.Rally
                 resultCard.style.opacity=k;resultCard.style.scale=new Scale(new Vector3(scale,scale,1));
             }
         }
-        // The longest rally is the largest PointResult.Shots seen as each point ends; a new match (rematch or leaving) starts both over.
+        public PointStreak PointStreak { get; } = new PointStreak();
+        // Tally each completed point for records. A rematch or leaving clears the match totals.
         private void TrackMatch(bool active)
         {
             SyncStrokes();
-            if(!active||rally.Match==null||rally.PointsPlayed<countedPoints){MatchSeconds=0;LongestRally=0;countedPoints=0;autopilotSeen=false;if(!active||rally.Match==null){if(!active)MenuMatch=false;return;}}
+            if(!active||rally.Match==null||rally.PointsPlayed<countedPoints)
+            {
+                MatchSeconds=0;
+                LongestRally=0;
+                PointStreak.Reset();
+                countedPoints=0;
+                autopilotSeen=false;
+                if(!active||rally.Match==null)
+                {
+                    if(!active)MenuMatch=false;
+                    return;
+                }
+            }
             if(rally.Autopilot)autopilotSeen=true;
-            if(rally.PointsPlayed!=countedPoints){countedPoints=rally.PointsPlayed;if(rally.LastPoint.HasValue)LongestRally=Mathf.Max(LongestRally,rally.LastPoint.Value.Shots);}
+            if(rally.PointsPlayed!=countedPoints)
+            {
+                countedPoints=rally.PointsPlayed;
+                if(rally.LastPoint.HasValue)
+                {
+                    var point=rally.LastPoint.Value;
+                    LongestRally=Mathf.Max(LongestRally,point.Shots);
+                    PointStreak.OnPoint(point.Winner);
+                }
+            }
         }
         // The call between points of an unfinished match, also in the human serve pause. Touches the UI only when the text changes.
         private void RefreshReferee(bool active)
@@ -494,19 +576,24 @@ namespace SquashClash.Runtime.Rally
                 buttons=key;
                 toggle.text=active?"Práctica":"Rally";toggle.SetEnabled(canStart);
                 var visible=active?DisplayStyle.Flex:DisplayStyle.None;
-                pause.style.display=status.style.display=score.style.display=visible;
+                pause.style.display=score.style.display=visible;
+                // 2026-12-04: the strokes-and-turn line is a developer line, like the title, the FPS and the build version.
+                status.style.display=active&&dev?DisplayStyle.Flex:DisplayStyle.None;
                 // First run: mode switch, demo, mid-match rematch and the dev title are developer controls; a prod
-                // player reaches the match from the start menu and sees only score, status, pause and "Seguir".
+                // player reaches the match from the start menu and sees only score, pause and "Seguir".
                 toggle.style.display=dev?DisplayStyle.Flex:DisplayStyle.None;
                 rematch.style.display=demo.style.display=active&&dev?DisplayStyle.Flex:DisplayStyle.None;
                 match.style.display=active||!dev?DisplayStyle.None:DisplayStyle.Flex;match.SetEnabled(canStart);
                 if(bootTitle!=null)bootTitle.text=dev?DevTitle:PlayerTitle;
                 if(fps!=null)fps.style.display=dev?DisplayStyle.Flex:DisplayStyle.None;
+                if(buildLabel!=null)buildLabel.style.display=dev?DisplayStyle.Flex:DisplayStyle.None;
                 leave.style.display=dev?DisplayStyle.Flex:DisplayStyle.None;
-                // "Seguir" skips the pause between points (spec 5.2: the pause can be skipped).
-                next.style.display=active&&rally.Phase==RallyPhase.PointOver?DisplayStyle.Flex:DisplayStyle.None;
+                // "Seguir" skips the pause between points (spec 5.2: the pause can be skipped); it hides while the player's pause card is open (spec 2026-12-01, P2).
+                next.style.display=active&&rally.Phase==RallyPhase.PointOver&&!PausedByPlayer?DisplayStyle.Flex:DisplayStyle.None;
                 pause.text=paused?"Reanudar":"Pausa";demo.text=auto?"Demo: sí":"Demo: no";
             }
+            if(next.style.display.value==DisplayStyle.Flex)PlaceNext();
+            if(resultShown>0)PlaceResultFloor();
             TrackMatch(active);
             // Score, server dot and result card: touched only when their value changes.
             int over=active&&rally.Phase==RallyPhase.MatchOver&&rally.Match!=null&&rally.Match.Winner.HasValue?(rally.Match.Winner.Value==PlayerId.Human?1:2):0;
@@ -525,10 +612,11 @@ namespace SquashClash.Runtime.Rally
                     bool hasLast=rally.LastPoint.HasValue;resultLast.style.display=hasLast?DisplayStyle.Flex:DisplayStyle.None;
                     if(hasLast)resultLast.text="Último punto: "+CauseLine(rally.LastPoint.Value);
                     bool extended=ExtendedCardOn;
+                    string pointLine=extended?pointSummary.Line:"";resultSummary.text=pointLine;resultSummary.style.display=pointLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.style.display=resultLongest.style.display=extended?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.text="Duración: "+DurationText(MatchSeconds);resultLongest.text="Rally más largo: "+StrokesText(LongestRally);
                     resultRematch.text=extended?RematchText(over==1,rally.Match.Human,rally.Match.Rival):"Revancha";
-                    var summary=new MatchSummary(over==1,rally.Level,rally.Match.Human,rally.Match.Rival,LongestRally,MatchSeconds,Strokes.Perfects,Strokes.BoastWinners,Strokes.Volleys);
+                    var summary=new MatchSummary(over==1,rally.Level,rally.Match.Human,rally.Match.Rival,LongestRally,MatchSeconds,Strokes.Perfects,Strokes.BoastWinners,Strokes.Volleys,pointStreak:PointStreak.Best);
                     var broken=MenuMatch&&!autopilotSeen&&!rally.Autopilot?PersonalRecords.Apply(summary):null;
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     string recordLine=PersonalRecords.CardLine(broken);resultRecord.text=recordLine;resultRecord.style.display=recordLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
@@ -571,6 +659,8 @@ namespace SquashClash.Runtime.Rally
             // A point just won makes its digit pulse; a reset to zero (rematch) does not.
             if(scoreHuman!=rally.HumanPoints){if(scoreHuman>=0&&rally.HumanPoints>scoreHuman)pulseHuman=PulseSeconds;scoreHuman=rally.HumanPoints;humanPoints.text=scoreHuman.ToString();}
             if(scoreRival!=rally.RivalPoints){if(scoreRival>=0&&rally.RivalPoints>scoreRival)pulseRival=PulseSeconds;scoreRival=rally.RivalPoints;rivalPoints.text=scoreRival.ToString();}
+            int tie=rally.Match!=null&&rally.Match.TiedAtTarget?1:0;
+            if(tie!=tieShown){tieShown=tie;scoreTie.style.display=tie==1?DisplayStyle.Flex:DisplayStyle.None;}
             // The rival's style in a match (design 2026-11-19), under «RIVAL» on the scoreboard.
             string name=rally.Match!=null?RivalStyle.Name(rally.Style):"";
             if(name!=rivalNameShown){rivalNameShown=name;rivalName.text=name;rivalName.style.display=name.Length>0?DisplayStyle.Flex:DisplayStyle.None;}

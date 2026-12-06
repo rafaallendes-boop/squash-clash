@@ -95,6 +95,8 @@ namespace SquashClash.Core.Rally
         public int RejectedContacts {get;private set;}
         public SurfaceId TerminalSurface {get;private set;}
         public Vector3 TerminalPoint {get;private set;}
+        // Observation only (point-end metric): where the last shot first touched the floor; null if it did not bounce before the point closed. No decision reads it.
+        public Vector3? ShotBounce {get;private set;}
         // The closed point ended on the tin: a rally Tin, or a serve fault whose front-wall contact the line judge calls tin (read-only view of the recorded closure).
         public bool TinTouched=>Closed&&(Cause==PointEndCause.Tin||Cause==PointEndCause.ServiceFault&&TerminalSurface==SurfaceId.FrontWall&&judge.Judge(SurfaceId.FrontWall,TerminalPoint)==LineVerdict.Tin);
         public PointRules(CourtDimensions court,float footprintRadius,bool volleyAllowed=false,PlayerId? serveVolley=null)
@@ -107,6 +109,7 @@ namespace SquashClash.Core.Rally
             if(striker.HasValue&&striker.Value==receiver)throw new ArgumentException("The receiver cannot be the striker.",nameof(receiver));
             Closed=false;Winner=null;Cause=PointEndCause.None;Striker=striker;ToHit=receiver;FloorBounces=0;FrontWallReached=OutAfterBounce=false;Serving=false;
             Shots=IgnoredAfterClose=RejectedContacts=0;TerminalSurface=default;TerminalPoint=default;
+            ShotBounce=null;
         }
         // True from the serve until its first bounce is judged (or the receiver strikes it).
         public bool Serving {get;private set;}
@@ -117,6 +120,7 @@ namespace SquashClash.Core.Rally
         {
             if(e.Surface==SurfaceId.Floor)
             {
+                if(!ShotBounce.HasValue)ShotBounce=e.Point;
                 if(!FrontWallReached||e.Persistent||!judge.ServeLandsInQuarter(e.Point,ServeBox)){Close(PointEndCause.ServiceFault,Striker,e);return;}
                 FloorBounces=1;Serving=false;return;
             }
@@ -139,7 +143,7 @@ namespace SquashClash.Core.Rally
         public bool RacketContact(PlayerId who)
         {
             if(!CanHit(who)){RejectedContacts++;return false;}
-            Striker=who;ToHit=who.Other();FloorBounces=0;FrontWallReached=false;Serving=false;Shots++;return true;
+            Striker=who;ToHit=who.Other();FloorBounces=0;FrontWallReached=false;Serving=false;Shots++;ShotBounce=null;return true;
         }
         public void OnBallContact(in ContactEvent e)
         {
@@ -147,6 +151,7 @@ namespace SquashClash.Core.Rally
             if(Serving){OnServeContact(e);return;}
             if(e.Surface==SurfaceId.Floor)
             {
+                if(!ShotBounce.HasValue)ShotBounce=e.Point;
                 if(!FrontWallReached){Close(PointEndCause.NotUp,Striker,e);return;}
                 // A ball that settles on the floor emits no further bounces: it is dead (documented deviation).
                 if(e.Persistent){if(FloorBounces>=1)Close(PointEndCause.DoubleBounce,ToHit,e);return;}
@@ -185,7 +190,8 @@ namespace SquashClash.Core.Rally
             var copy=new PointRules(court,radius,volleyAllowed,serveVolley);
             copy.Closed=Closed;copy.Winner=Winner;copy.Cause=Cause;copy.Striker=Striker;copy.ToHit=ToHit;copy.FloorBounces=FloorBounces;
             copy.FrontWallReached=FrontWallReached;copy.OutAfterBounce=OutAfterBounce;copy.Shots=Shots;copy.IgnoredAfterClose=IgnoredAfterClose;
-            copy.RejectedContacts=RejectedContacts;copy.Serving=Serving;copy.ServeBox=ServeBox;copy.TerminalSurface=TerminalSurface;copy.TerminalPoint=TerminalPoint;return copy;
+            copy.RejectedContacts=RejectedContacts;copy.Serving=Serving;copy.ServeBox=ServeBox;copy.TerminalSurface=TerminalSurface;copy.TerminalPoint=TerminalPoint;
+            copy.ShotBounce=ShotBounce;return copy;
         }
     }
 }
