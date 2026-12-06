@@ -177,7 +177,8 @@ namespace SquashClash.Core.Tests.Rally
             b.Sample(0f,pose);Assert.That(pose.Ball.x,Is.EqualTo(42f));
         }
 
-        [Test] public void Append_AllocatesNothing_InSteadyState()
+        // One measured window; leak adds a deliberate 64-byte allocation so the same window can prove the counter works.
+        private static long Window(bool leak)
         {
             var b=new ReplayBuffer(200,Cap,32);var pose=new ReplayPose();
             for(int i=0;i<500;i++){Frame(b,1f/60f,i);b.AddContact(1,2f);b.AddHumanStroke(true,true,true);}
@@ -191,9 +192,71 @@ namespace SquashClash.Core.Tests.Rally
                 if(i%13==0)b.AddRivalSwing();
                 if(i%17==0)b.AddPointEnd();
                 b.Sample((i%100)*0.01f,pose);
+                if(leak&&i==10000){var k=new byte[64];GC.KeepAlive(k);}
             }
-            long after=GC.GetAllocatedBytesForCurrentThread();
-            Assert.That(after-before,Is.EqualTo(0L),"Append, Set*, Add* and Sample allocate nothing once warm");
+            return GC.GetAllocatedBytesForCurrentThread()-before;
+        }
+        [Test] public void Append_AllocatesNothing_InSteadyState()
+        {
+            Assert.That(Window(false),Is.EqualTo(0L),"Append, Set*, Add* and Sample allocate nothing once warm");
+        }
+        [Test] public void AllocationCounter_SeesADeliberateAllocation_PositiveControl()
+        {
+            Assert.That(Window(true),Is.GreaterThan(0L),"the same window reads above zero when something allocates");
+        }
+
+        [Test] public void Constructor_RejectsOutOfRangeArguments()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(()=>new ReplayBuffer(1,Cap,4));
+            Assert.Throws<ArgumentOutOfRangeException>(()=>new ReplayBuffer(0,Cap,4));
+            Assert.Throws<ArgumentOutOfRangeException>(()=>new ReplayBuffer(8,0f,4));
+            Assert.Throws<ArgumentOutOfRangeException>(()=>new ReplayBuffer(8,-1f,4));
+            Assert.Throws<ArgumentOutOfRangeException>(()=>new ReplayBuffer(8,Cap,0));
+            Assert.DoesNotThrow(()=>new ReplayBuffer(2,0.1f,1));
+        }
+        [Test] public void Setters_RejectIndicesOutOfRange()
+        {
+            var b=new ReplayBuffer(4,Cap,4);
+            Frame(b,0.1f,0);
+            var v=Vector3.zero;var q=Quaternion.identity;
+            foreach(int f in new[]{-1,ReplayBuffer.Figures})
+            {
+                Assert.Throws<ArgumentOutOfRangeException>(()=>b.SetRoot(f,v,q),"root "+f);
+                Assert.Throws<ArgumentOutOfRangeException>(()=>b.SetPart(f,0,v,q,v),"part figure "+f);
+                Assert.Throws<ArgumentOutOfRangeException>(()=>b.SetTrail(f,true,1f),"trail "+f);
+                Assert.Throws<ArgumentOutOfRangeException>(()=>b.SetTrailPoint(f,0,v),"trail point figure "+f);
+            }
+            foreach(int p in new[]{-1,ReplayBuffer.Parts})Assert.Throws<ArgumentOutOfRangeException>(()=>b.SetPart(0,p,v,q,v),"part "+p);
+            foreach(int i in new[]{-1,ReplayBuffer.TrailPoints})Assert.Throws<ArgumentOutOfRangeException>(()=>b.SetTrailPoint(0,i,v),"point "+i);
+            Assert.DoesNotThrow(()=>b.SetPart(ReplayBuffer.Figures-1,ReplayBuffer.Parts-1,v,q,v));
+            Assert.DoesNotThrow(()=>b.SetTrailPoint(ReplayBuffer.Figures-1,ReplayBuffer.TrailPoints-1,v));
+        }
+        [Test] public void Setters_NeverTouchANeighbouringFrame_AtTheEdgeIndices()
+        {
+            var b=new ReplayBuffer(4,Cap,4);var pose=new ReplayPose();
+            Frame(b,1f,1);Frame(b,1f,2);
+            b.SetPart(ReplayBuffer.Figures-1,ReplayBuffer.Parts-1,new Vector3(99,0,0),Quaternion.identity,Vector3.one);
+            b.Sample(0f,pose);
+            Assert.That(pose.PartPos[ReplayBuffer.Figures*ReplayBuffer.Parts-1].x,Is.EqualTo(1f),"the first frame keeps its own value");
+            b.Sample(1f,pose);
+            Assert.That(pose.PartPos[ReplayBuffer.Figures*ReplayBuffer.Parts-1].x,Is.EqualTo(99f));
+        }
+        [Test] public void EventTime_OnAnEmptyBuffer_IsZero()
+        {
+            var b=new ReplayBuffer(8,Cap,4);
+            Frame(b,0.5f,0);Frame(b,0.5f,1);b.AddContact(1,1f);
+            Assert.That(b.EventTime(0),Is.EqualTo(0.5f).Within(1e-5f));
+            b.Clear();
+            Assert.That(b.EventTime(0),Is.EqualTo(0f),"no stale frame time is read");
+        }
+        [Test] public void Sample_NearTheNewestFrame_NeverReadsPastTheHeldFrames()
+        {
+            // A full ring that has wrapped: reading one past the newest would hit the oldest slot's data.
+            var b=new ReplayBuffer(4,Cap,4);var pose=new ReplayPose();
+            for(int i=0;i<9;i++)Frame(b,1f,i);
+            b.Sample(2.999f,pose);
+            Assert.That(pose.Ball.x,Is.EqualTo(8f).Within(0.01f));
+            Assert.That(pose.RootPos[0].x,Is.EqualTo(8f).Within(0.01f));
         }
     }
 }
