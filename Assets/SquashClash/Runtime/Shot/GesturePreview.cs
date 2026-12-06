@@ -18,7 +18,7 @@ namespace SquashClash.Runtime.Shot
         private AppBootstrap app;
         private TouchInputAdapter input;
         private AimReticleView view;
-        private ResumeOverlay resume;
+        private ResumeOverlay resume;private SquashClash.Runtime.Rally.RallyHud hud;
         private VisualElement root;
         private GestureTracker tracker;
         private PowerSettings powerSettings;
@@ -67,8 +67,18 @@ namespace SquashClash.Runtime.Shot
             if(root.panel==null)return false;
             var panelPoint=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(point.x,Screen.height-point.y));
             for(var picked=root.panel.Pick(panelPoint);picked!=null;picked=picked.parent)
+            {
+                // The «vs» plate closes in the frame of this Began, from here, without waiting for the panel to deliver the touch (spec §3.4).
+                if(picked.name=="vs-plate-layer"&&VsPlateBlocks()){hud?.CloseVsPlateByTouch(panelPoint);return true;}
                 if(picked.name=="dev-bar"||picked.name=="dev-toggle"||picked.name=="dev-panel"||picked.name=="resume-overlay"||picked is Button)return true;
+            }
             return false;
+        }
+        // The «vs» plate blocks the gesture only while it is valid for the current phase (a stale plate, one frame late, does not).
+        private bool VsPlateBlocks()
+        {
+            if(hud==null)hud=app.GetComponent<SquashClash.Runtime.Rally.RallyHud>();
+            return hud==null||hud.VsPlateBlocksTouch;
         }
         private bool ContextChanged()=>app.Clock.Paused||resume.IsVisible||
             (Active&&(app.Clock.DroppedSinceRestart!=dropped||gestureLaunch!=launchSerial||beganTempo!=app.Clock.Tempo||beganSlowMotion!=app.Clock.DebugSlowMotion||screenWidth!=Screen.width||screenHeight!=Screen.height));
