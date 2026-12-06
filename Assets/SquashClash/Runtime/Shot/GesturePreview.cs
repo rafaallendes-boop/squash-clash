@@ -69,7 +69,7 @@ namespace SquashClash.Runtime.Shot
             for(var picked=root.panel.Pick(panelPoint);picked!=null;picked=picked.parent)
             {
                 // The «vs» plate closes in the frame of this Began, from here, without waiting for the panel to deliver the touch (spec §3.4).
-                if(picked.name=="vs-plate-layer"&&VsPlateBlocks()){hud?.CloseVsPlateByTouch();return true;}
+                if(picked.name=="vs-plate-layer"&&VsPlateBlocks()){hud?.CloseVsPlateByTouch(panelPoint);return true;}
                 if(picked.name=="dev-bar"||picked.name=="dev-toggle"||picked.name=="dev-panel"||picked.name=="resume-overlay"||picked is Button)return true;
             }
             return false;
