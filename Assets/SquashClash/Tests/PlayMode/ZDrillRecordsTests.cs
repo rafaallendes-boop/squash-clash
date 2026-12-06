@@ -133,7 +133,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(PersonalRecords.DrillBest("drive"), Is.EqualTo(first));
 
             Click("drill-end-repeat");
-            PlayRun(_ => "perfect");
+            PlayRun(i => i < 8 ? "perfect" : "none");
             ShowEndCard();
             int third = Mode.Current.Count(ShotDrillVerdict.Perfect);
             Assert.That(third, Is.GreaterThan(first));
@@ -203,7 +203,7 @@ namespace SquashClash.Runtime.Tests
             Start("drive");
             if (how == "rally-while-closing")
             {
-                PlayRun(_ => "perfect");
+                PlayRun(_ => "none");
                 Assert.That(Mode.Current.Finished, Is.True);
                 Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None), "still closing");
             }
