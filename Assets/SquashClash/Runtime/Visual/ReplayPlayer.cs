@@ -79,7 +79,11 @@ namespace SquashClash.Runtime.Visual
         // What Update does with the real time since the last frame (public so a test can feed it frames).
         public void Tick(float unscaledDeltaTime)
         {
-            if(!Playing||app.Clock.Paused)return;
+            if(!Playing)return;
+            // The point must still exist, before any other exit (paused, last frame): the recorder forgets it when Demo is switched on (spec 8.6),
+            // and a replay of a point that is gone is cut, never frozen on a stale pose nor reported as seen to the end.
+            if(buffer==null||buffer.Count<2){End(false);return;}
+            if(app.Clock.Paused)return;
             // The last frame was drawn on the previous Update and has been rendered: now the stage can go.
             if(atEnd){End(true);return;}
             // The recorder keeps at most MaxFrameSeconds of a frame, so a hitch (the app was in the background) skips no more than that.
