@@ -61,7 +61,7 @@ Condensado el 18 nov 2026. Solo lo vigente. Original byte a byte en [docs/histor
   - `d5d9857` #151, las decisiones del PO para TestFlight y `BUNDLE_ID` en `scripts/release.env.example`.
   - **#152, «Entrena tu golpe» PR 4, récord por tanda.** Pedido del PO del 5 dic: «utiliza todo el límite semanal que quede».
     - Qué hace: guarda el mayor número de «Perfecto» de cada tanda terminada (`sc.records.drill.<id>.perfect`, en `AllKeys()`). La tarjeta de fin muestra «¡Nuevo récord! …» o «Tu récord: …», y «Tus récords» suma la fila «Entrena tu golpe». `.sc-records-value` baja el margen inferior de 16 a 8 px para que la pantalla quepa en el SE.
-    - Adenda: `docs/superpowers/specs/2026-12-05-entrena-tu-golpe-pr4.md`. El PO la aprobó con Q1–Q4 (i), registrado en `docs/reviews/2026-11-18-po-approvals.md`. No se editó ningún test existente.
+    - Adenda: `docs/superpowers/specs/2026-12-05-entrena-tu-golpe-pr4.md`. El PO la aprobó con Q1–Q4 en la opción recomendada, la (i); queda registrado en `docs/reviews/2026-11-18-po-approvals.md`. No se editó ningún test existente.
     - Implementó Claude (Sonnet). Revisó un subagente Claude Opus en solo lectura, así que la revisión **no es independiente** (§2). Veredicto: «Aprobar con observaciones», todas atendidas en `c3b8d67`.
     - Puertas sobre `c3b8d67`; lo posterior es solo documentación:
       - EditMode 1216/1216;
