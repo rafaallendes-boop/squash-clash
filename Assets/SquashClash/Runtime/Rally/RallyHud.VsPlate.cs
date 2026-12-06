@@ -14,6 +14,9 @@ namespace SquashClash.Runtime.Rally
         private double vsShownAt;private bool vsVisible;
         // Read-out for the tests and the HUD: the plate is on screen right now.
         public bool VsPlateVisible=>vsVisible;
+        // The plate takes touches only while its own phase lasts. HUD and director run in no fixed order, so for one frame the plate can still be up
+        // after the phase left RivalReception; that stale plate must not swallow the first touch of the player's reception (GesturePreview.OverUi).
+        public bool VsPlateBlocksTouch=>vsVisible&&rally!=null&&rally.Active&&rally.Phase==RallyPhase.RivalReception;
         private static float VsTotal=>RallyText.VsInSeconds+RallyText.VsHoldSeconds+RallyText.VsOutSeconds;
         private void BuildVsPlate(VisualElement top)
         {
