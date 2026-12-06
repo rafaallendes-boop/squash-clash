@@ -505,11 +505,32 @@ namespace SquashClash.Runtime.Tests
         {
             yield return Boot();StartMatchHuman();
             int guard=0;while(rally.Phase!=RallyPhase.PointOver&&rally.Phase!=RallyPhase.MatchOver&&++guard<2000000)SimStep(); // PointEnded fires inside Update, before this frame's LateUpdate
-            Assert.That(rally.Phase,Is.Not.EqualTo(RallyPhase.HumanReception),"the point just ended");Assert.That(rec.Recording,Is.True,"its tail is open");
+            Assert.That(rally.Phase,Is.EqualTo(RallyPhase.PointOver).Or.EqualTo(RallyPhase.MatchOver),"the point just ended (the loop guard did not run out)");
+            Assert.That(Events(rec.Current,ReplayEventKind.PointEnd),Is.EqualTo(1),"and PointEnded was emitted and recorded");Assert.That(rec.Recording,Is.True,"its tail is open");
             var point=rec.Current;int frames=point.Count;
             rec.Tick(1.2f); // this frame took 1.2 s in all, but the event is in its beginning: the frame is inside the second after the event
             Assert.That(rec.Recording,Is.True,"a hitch before the event does not close the tail in the same frame");
             Assert.That(point.Count,Is.EqualTo(frames+1),"and the reaction frame is recorded");
+        }
+        // ---- round 4, blocker: ContactRaised arrives in Update, before LateUpdate; the host may keep simulating after PointEnded ----
+        private void RaiseContact(SquashClash.Core.Court.SurfaceId surface)
+        {
+            // The host's event can only be raised from inside it: invoke its delegate as BallSimulationHost does (BallSimulationHost.cs:103).
+            var field=typeof(BallSimulationHost).GetField("ContactRaised",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+            Assert.That(field,Is.Not.Null,"the event's delegate");var handler=(Action<SquashClash.Core.Simulation.ContactEvent>)field.GetValue(app.Host);Assert.That(handler,Is.Not.Null,"the recorder is subscribed");
+            handler(new SquashClash.Core.Simulation.ContactEvent(surface,Vector3.zero,Vector2.zero,Vector3.up,0,0f,SquashClash.Core.Simulation.ContactTiming.Exact,new Vector3(0,-5,0),false));
+        }
+        [UnityTest] public IEnumerator AContact_InsideTheTail_IsRecorded_ButNotOnePastTheOneSecondDeadline_EvenBeforeLateUpdate()
+        {
+            yield return Boot();StartMatchHuman();
+            int guard=0;while(rally.Phase!=RallyPhase.PointOver&&rally.Phase!=RallyPhase.MatchOver&&++guard<2000000)SimStep();
+            Assert.That(rally.Phase,Is.EqualTo(RallyPhase.PointOver).Or.EqualTo(RallyPhase.MatchOver),"the point just ended");Assert.That(Events(rec.Current,ReplayEventKind.PointEnd),Is.EqualTo(1));Assert.That(rec.Recording,Is.True,"its tail is open");
+            var point=rec.Current;int events=point.EventCount;
+            now+=.4;RaiseContact(SquashClash.Core.Court.SurfaceId.Floor); // 0.4 s after the event: inside the tail (positive control: contacts do get stored)
+            Assert.That(point.EventCount,Is.EqualTo(events+1),"a contact inside the second is recorded");events=point.EventCount;
+            now+=1.2;RaiseContact(SquashClash.Core.Court.SurfaceId.Floor); // 1.6 s after the event, in Update, before this frame's LateUpdate has closed the tail
+            Assert.That(point.EventCount,Is.EqualTo(events),"a contact past the one-second deadline is not stored, although Capture has not run yet");
+            now+=.016;rec.Tick(.016f);Assert.That(rec.Recording,Is.False,"and Capture then closes the point");
         }
         [UnityTest] public IEnumerator TheSwitch_StopsRecording()
         {
