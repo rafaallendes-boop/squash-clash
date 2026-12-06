@@ -215,3 +215,10 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 - **Delegación citada por SC-Lead:** Rafael, 12:56, textual según SC-Lead: «anda avanzado y tomando decisiones por mí hoy. Te doy mi consentimiento». SC-PM no la verificó.
 - **Alcance:** no cambia tamaños, umbrales ni criterios de la tarjeta compacta. Omitir el botón en algún caso es una opción que SC-Lead dejó abierta, no una decisión: no se implementó ni se decidió (lo decide Rafael) y solo aplicaría si no cupiera ninguna píldora; el paso 0 midió que cabe en todos los casos (franja libre de 203–265 u frente a los 44 u necesarios). No autoriza fusiones ni instalaciones fuera de AGENTS §2 y §8.
 - **Evidencia:** `docs/validation/evidence/2026-12-06-repeticion-pr5/measure2/`, `red3/`, `green3/` y el informe `docs/reviews/2026-12-06-repeticion-pr5.md`.
+
+## 6 dic 2026 — #161 (repetición PR 5): reintento de EditMode — sí literal de Rafael, retransmitido por SC-Lead
+
+- **Pregunta:** «¿Corro EditMode una vez más sobre #161 (92544dc)?». La corrida de EditMode sobre `92544dc` dio 1260/1261: falló `SquashClash.Core.Tests.Spike.SpikeRunTests.Benchmark_DiscardsWarmup` («Expected: less than 1 But was: 2.5148»), un benchmark de reloj real sin relación visible con la PR; la causa no está demostrada. AGENTS:23 prohíbe reintentar para obtener Pass sin autorización.
+- **Respuesta literal de Rafael** (6 dic, 18:15 Chile, retransmitida literalmente por SC-Lead): «Dale nomás y extiende el caffeinate», y luego «La idea es dejar todo crrrado».
+- **Alcance:** **una sola** corrida de EditMode sobre el head `92544dce5f3d952894b5ac75eb52e6cc1348f56d` (o el que lo siga con solo documentación), con el Mac sin otra carga. Si falla, se detiene y no se fusiona. No autoriza cambios de código, umbrales ni criterios. La fusión de #161 sigue los gates de AGENTS §2.
+- **Resultado:** pendiente; se registra aparte.
