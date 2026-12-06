@@ -55,5 +55,36 @@ namespace SquashClash.Runtime.Tests
             Click("replay-dev-slow");Assert.That(player.Playing,Is.True,"the slow button starts it at half speed");Assert.That(player.Speed,Is.EqualTo(ReplayPlayer.SlowSpeed));
             Click("replay-dev-cut");Assert.That(player.Playing,Is.False,"the cut button stops it");
         }
+
+        // Evidence for criterion 3 from the DEV trigger itself (the question of whether those two lines belong to the criterion stays open, see the report):
+        // the metrics file keeps its whole prefix, each click adds exactly the two dev-control lines of the button, and playing to the end or cutting adds nothing.
+        [Serializable] private sealed class MetricLine {public string kind,payload;}
+        [Serializable] private sealed class ControlRecord {public string control,stage,reason;public bool accepted;}
+        [UnityTest] public IEnumerator FromTheDevButtons_TheOnlyMetricsAreTheTwoDevControlLinesOfEachClick()
+        {
+            for(int i=0;i<4;i++){Refresh();yield return null;}
+            var player=app.GetComponent<ReplayPlayer>();player.enabled=false;var recorder=app.GetComponent<ReplayRecorder>();app.Clock.Paused=false;
+            var best=new ReplayBuffer(200,40f,16);for(int k=0;k<120;k++){best.Append(1f/60f,new Vector3(1,1,1+k*.01f),false);for(int f=0;f<2;f++)for(int p=0;p<ReplayBuffer.Parts;p++)best.SetPart(f,p,Vector3.zero,Quaternion.identity,Vector3.one);}
+            typeof(ReplayRecorder).GetProperty("Best").SetValue(recorder,best);
+            string[] Lines()=>File.ReadAllLines(app.Metrics.CurrentFilePath);
+            void AssertExactly(string[] before,string control,bool accepted,string why)
+            {
+                var after=Lines();
+                Assert.That(after.Take(before.Length),Is.EqualTo(before),why+": the whole prefix of the file is untouched");
+                var added=after.Skip(before.Length).Select(JsonUtility.FromJson<MetricLine>).ToList();
+                Assert.That(added.Select(l=>l.kind),Is.EqualTo(new[]{"dev-control","dev-control"}),why+": exactly two lines, both the button's");
+                var records=added.Select(l=>JsonUtility.FromJson<ControlRecord>(l.payload)).ToList();
+                Assert.That(records.Select(r=>r.control),Is.EqualTo(new[]{control,control}),why);
+                Assert.That(records.Select(r=>r.stage),Is.EqualTo(new[]{"activation","result"}),why);
+                Assert.That(records[1].accepted,Is.EqualTo(accepted),why+": accepted");
+            }
+            var start=Lines();Click("replay-dev-play");Assert.That(player.Playing,Is.True);AssertExactly(start,"replay-dev-play",true,"click 1x");
+            var mid=Lines();int g=0;while(player.Playing&&g++<5000)player.Tick(1f/60f);
+            Assert.That(player.Playing,Is.False,"played to the end");Assert.That(Lines(),Is.EqualTo(mid),"playing to the end writes no line");
+            mid=Lines();Click("replay-dev-slow");Assert.That(player.Playing,Is.True);AssertExactly(mid,"replay-dev-slow",true,"click 0.5x");
+            mid=Lines();for(int i=0;i<10;i++)player.Tick(1f/60f);Assert.That(Lines(),Is.EqualTo(mid),"playing writes no line");
+            Click("replay-dev-cut");Assert.That(player.Playing,Is.False);AssertExactly(mid,"replay-dev-cut",true,"click cut");
+            mid=Lines();Click("replay-dev-cut");AssertExactly(mid,"replay-dev-cut",true,"cutting with nothing playing");
+        }
     }
 }

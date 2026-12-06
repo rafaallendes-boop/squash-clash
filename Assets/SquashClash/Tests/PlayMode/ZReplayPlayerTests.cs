@@ -218,15 +218,20 @@ namespace SquashClash.Runtime.Tests
         {
             yield return Boot();
             var aids=app.GetComponent<LegibilityAids>();Assert.That(aids,Is.Not.Null);
+            // The stand-in the ritual installed, which the player chained to and must give back (read from the player: it is private state, and the test is about it).
+            var previous=(Func<Vector3?>)typeof(ReplayPlayer).GetField("previousStandIn",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(player);
+            Assert.That(previous,Is.Not.Null,"control: the ritual installed a stand-in before the player chained to it");
+            Assert.That(aids.StandIn,Is.Not.SameAs(previous),"control: the player's own stand-in is installed");
             Assert.That(aids.StandIn?.Invoke().HasValue??false,Is.False,"control: no stand-in for the shadow before");
             Assert.That(player.Play(MakeBuffer(60)),Is.True);player.Tick(Frame);
             AssertLiveViews(true,"control: hidden while it plays");Assert.That(aids.StandIn().HasValue,Is.True,"control: the shadow follows the copy while it plays");
-            Assert.That(GameObject.Find("Replay stage"),Is.Not.Null,"control: the stage exists");
+            var stageRoot=player.Stage.Root.gameObject;Assert.That(stageRoot==null,Is.False,"control: the stage exists");
             UnityEngine.Object.Destroy(player);yield return null;
             Assert.That(app,Is.Not.Null,"the scene is alive");
             AssertLiveViews(false,"the component is gone, the live views are back");
-            Assert.That(aids.StandIn?.Invoke().HasValue??false,Is.False,"and the shadow is the live ball's again");
-            Assert.That(GameObject.Find("Replay stage"),Is.Null,"and the stage is gone");
+            Assert.That(aids.StandIn,Is.SameAs(previous),"the shadow's stand-in is the very delegate the ritual installed");
+            Assert.That(stageRoot==null,Is.True,"and the stage root was destroyed, not just deactivated");
+            Assert.That(GameObject.Find("Replay stage"),Is.Null);
         }
         // Finding 2: with the rival's serve ritual on, the replay shows one ball, its own; the ritual comes back as it was when the replay ends or is cut.
         private IEnumerable<string> BallsDrawn(RivalServeRitualView ritual)
@@ -291,6 +296,34 @@ namespace SquashClash.Runtime.Tests
             player.Tick(Frame);
             Assert.That(player.Playing,Is.False,"the replay of a point that no longer exists is cut");Assert.That(ended,Is.True);Assert.That(completed,Is.False);
             Assert.That(player.Stage,Is.Null);AssertLiveViews(false,"and the live views are back");
+        }
+        // Round 2, finding 1: the same, with the replay PAUSED (the DEV bar writes the clock directly) and with it showing its last frame.
+        [UnityTest] public IEnumerator DemoSwitchedOn_UnderAPausedReplay_CutsIt()
+        {
+            yield return Boot();
+            RecordABestPoint();
+            bool ended=false,completed=true;player.Ended+=c=>{ended=true;completed=c;};
+            Assert.That(player.PlayBest(),Is.True);player.Tick(Frame);player.Tick(Frame);AssertLiveViews(true,"control: playing");
+            app.Clock.Paused=true;float head=player.Head;player.Tick(Frame);Assert.That(player.Head,Is.EqualTo(head),"control: paused, the head holds");Assert.That(player.Playing,Is.True);
+            rally.Autopilot=true;rec.Capture(Frame);
+            Assert.That(rec.Best.Count,Is.EqualTo(0),"control: the recorder forgot the point");
+            player.Tick(Frame);
+            Assert.That(player.Playing,Is.False,"the replay of a point that no longer exists is cut even while paused");Assert.That(ended,Is.True);Assert.That(completed,Is.False);
+            Assert.That(player.Stage,Is.Null);AssertLiveViews(false,"views back");
+        }
+        [UnityTest] public IEnumerator DemoSwitchedOn_OnTheLastFrame_CutsIt_NotAFinishedReplay()
+        {
+            yield return Boot();
+            RecordABestPoint();
+            bool ended=false,completed=true;player.Ended+=c=>{ended=true;completed=c;};
+            Assert.That(player.PlayBest(),Is.True);
+            int g=0;while(player.Head<player.Duration&&g++<5000)player.Tick(Frame);
+            Assert.That(player.Playing,Is.True,"control: showing the last frame");Assert.That(player.Head,Is.EqualTo(player.Duration));Assert.That(ended,Is.False);
+            rally.Autopilot=true;rec.Capture(Frame);
+            Assert.That(rec.Best.Count,Is.EqualTo(0),"control: the recorder forgot the point");
+            player.Tick(Frame);
+            Assert.That(ended,Is.True);Assert.That(completed,Is.False,"it was cut, not seen to the end: the point it showed no longer exists");
+            Assert.That(player.Playing,Is.False);Assert.That(player.Stage,Is.Null);AssertLiveViews(false,"views back");
         }
         // The checklist of the review: a mode that changes, and a rematch, under an open replay.
         [UnityTest] public IEnumerator AModeChange_AndARematch_CutAnOpenReplay()
