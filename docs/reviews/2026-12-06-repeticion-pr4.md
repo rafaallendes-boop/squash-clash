@@ -1,0 +1,44 @@
+# Repetición del mejor punto, PR 4: `ReplayStage` y `ReplayPlayer` con disparo DEV (6 dic 2026)
+
+Spec `docs/superpowers/specs/2026-12-04-repeticion-mejor-punto.md` §4, §5.4 y §6; respuestas del PO en su §8. Brief de SC-PM del 6 dic. Implementó Claude (Sonnet); **sin revisión independiente todavía**: SC-PM lanzará la revisión cruzada de Codex (§2 de AGENTS).
+
+## Qué hace
+- `ReplayStage` (`Runtime/Visual/ReplayStage.cs`): la pelota copia (malla, material y halo compartidos, como `RivalServeRitualView`) y una copia de cada «Figure» hecha con `Instantiate` bajo un padre inactivo, a la que se le quitan `PointReactionPose`, `RacketGreetingPose` y `CharacterView` (con `DestroyImmediate`, antes de activar). Queda solo lo que dibuja: transforms, `MeshFilter`, `MeshRenderer` y el `LineRenderer` de la estela. Nada se crea por instancia: mallas, materiales y texturas son los vivos.
+- `ReplayPlayer` (`Runtime/Visual/ReplayPlayer.cs`): reproduce un `ReplayBuffer` (`Play`) o el mejor punto del `ReplayRecorder` (`PlayBest`). Cabezal en tiempo real × velocidad (1× o 0,5×, `SetSpeed` durante la reproducción), `Sample` con lerp/slerp, contactos por `AudioScape.BallContact` (una vez cada uno, a cualquier velocidad). Oculta la pelota y las figuras vivas y las devuelve al terminar o al cortar (`Cut`); avisa con `Ended(bool completada)`. No llama al director, al host ni al controlador y no mueve la cámara. La sombra de la pelota sigue a la copia (`LegibilityAids.StandIn`, encadenando el del ritual).
+- `BallView`: **motivos de ocultamiento separados** (`BallHideReason.ServeRitual` y `Replay`). `SetHidden(bool)` sigue siendo el del ritual, así que su comportamiento no cambia; `RivalServeRitualView` ahora lo llama con su motivo explícito (misma conducta).
+- `PlaceholderPlayers.SetHidden(bool)`: oculta o muestra los renderers de las dos figuras; la cápsula de referencia sigue sin dibujarse.
+- Disparo DEV: sección `ReplayDevSection` en `SquashClash.DevPanel` («Repetición del mejor punto (DEV)»: `replay-dev-play` 1×, `replay-dev-slow` 0,5×, `replay-dev-cut`), con `DevControlLog` como las demás.
+
+## Cómo se garantiza que el disparo no existe en prod
+1. Vive en el ensamblado `SquashClash.DevPanel`, cuyo asmdef tiene `defineConstraints: SQUASH_DEV || UNITY_EDITOR`.
+2. `check-release` falla si el export de prod trae un módulo que no sea Core y Runtime. Dio OK (build 1467): módulos prod = Core, Runtime; dev = Core, DevPanel, Runtime.
+3. Búsqueda directa en los exports: `ReplayDevSection` aparece en 7 archivos de IL2CPP del export dev y en 0 del de prod (`gates/dev-trigger-absent-in-prod.txt`).
+4. Nada de Core ni Runtime llama a `Play` o `PlayBest`: solo la sección DEV. `ReplayPlayer` sí viaja en prod, inerte (no tiene `Update` útil si no está reproduciendo); el botón que lo llamará es de la PR 5.
+5. `ZReplayDevTriggerTests` fija esas tres cosas (dónde vive, qué la deja fuera de prod, que ningún tipo de los ensamblados de producto es un disparo).
+
+## Criterios (PlayMode, 18 tests nuevos)
+| # | Criterio | Test |
+|---|---|---|
+| 1 | cuadro k del muñeco = cuadro k grabado | `Stage_Frame_K_IsTheRecorded_Frame_K` (punto armado a mano, cada campo función de k) y `PlayBest_ShowsTheFramesTheRecorderKept` (el mejor punto de un partido real, cuadro a cuadro contra `Sample`) |
+| 2 | vistas vivas ocultas y restauradas, ritual incluido | `LiveViews_AreHiddenWhilePlaying_…`, `LiveViews_AreRestoredWhenCut`, `TheServeRitual_AndTheReplay_DoNotUndoEachOther` (con el `Refresh` real del ritual), `BallView_HidingReasons_AreIndependent`, `Players_SetHidden_…` |
+| 3 | no cambia `Phase`, `Match`, `LaunchId`, `host.Current` ni métricas | `Playing_ChangesNeitherThePhase_…` (también cámara principal, marcador y búfer del grabador) |
+| 4 | 0,5× dura el doble | `HalfSpeed_LastsTwiceAsLong`, `SetSpeed_…` |
+| 5 | sin colliders ni componentes de juego | `Stage_HasNoColliders_NorGameComponents` |
+| 6 | sin mallas ni materiales sueltos | `Stage_LeavesNoLooseMeshesNorMaterials` (3 rondas, por fin y por corte: mallas, materiales y transforms iguales antes, durante y después) |
+| 7 | el disparo DEV no existe en prod | `ZReplayDevTriggerTests` (2) y la evidencia de check-release de arriba |
+
+Guardas propias, de §6 de la spec: `APausedClock_HoldsTheHead` (la app en segundo plano pausa el reloj: la repetición espera), `AHitch_DoesNotSkipTheReplay` (un cuadro largo avanza a lo sumo `MaxFrameSeconds`) y `Play_IsRefused_WhileAPointIsBeingRecorded_AndANewPointCutsIt` (la repetición cede si empieza un punto, para que el grabador nunca grabe su ocultamiento).
+
+## Puertas y evidencia
+EditMode 1249/1249; PlayMode 1256/1256 (1238 + 18); check-release OK (build 1467); AutoQA no corrido (no toca timing, gesto ni contrato). RED 17/17 más 1/1, GREEN 18/18. Evidencia en `docs/validation/evidence/2026-12-06-repeticion-pr4/` (`red/`, `green/`, `gates/`).
+Sin cambios en `RallyParams`, presets, física, `DefaultPreset.json`, `BallSimulationHost` ni la prueba (a) de la PR 3; defaults `207da8f2c636` en el log de PlayMode; las pruebas de EditMode que fijan SimulationKey y RallyParams pasan.
+
+## Desvíos y observaciones
+- **Tinte de la estela.** El búfer guarda solo el alfa de la estela, no su color. La copia conserva el color que tenía la figura viva cuando se armó el escenario; un «Perfecto» dorado o un fallo gris no se reproducen con su tinte. Para el PR 6 (efectos) o una ampliación del búfer; no cambia la spec.
+- **Primera corrida de GREEN: 17/18** por mi test, no por el código (alfa de 8 bits del degradado); se corrigió el generador del test, no la tolerancia (`green/README.md`).
+- **Sombra.** Mientras reproduce, la sombra de la pelota va bajo la copia incluso en un cuadro en que la pelota grabada estaba oculta (solo ocurre con el ritual del saque, que no se graba).
+- **Disparo DEV y métricas.** Los botones DEV pasan por `DevControlLog`, que escribe líneas `dev-control` como todos los controles DEV; es el registro del propio botón, no de la repetición. El criterio 3 se prueba sobre la API (`PlayBest`), que no escribe ninguna línea.
+- **Fuera de alcance, no empezado:** botón y capa, `AssertFits`, habilitación tras el saludo, música, métrica `replay`, efectos y cámara lenta automática.
+
+## Preguntas abiertas
+Ninguna de producto. Una técnica para la PR 5: ¿la capa cortará con `Cut()` y escuchará `Ended(bool)`? La API ya está para eso.
