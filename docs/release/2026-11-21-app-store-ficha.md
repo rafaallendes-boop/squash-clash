@@ -49,13 +49,13 @@ Respuesta: **«Datos no recopilados» (Data Not Collected)**; sin seguimiento. B
 ## 5. Política de privacidad (texto listo para publicar)
 > **Política de privacidad de Squash Clash** · Vigente desde [fecha].
 > Squash Clash no recopila, transmite ni comparte datos personales. La app funciona sin conexión y no incluye cuentas, anuncios, analítica ni servicios de terceros.
-> **Qué se guarda en tu dispositivo:** tus ajustes (dificultad, sonido, música, mano), tus récords y registros de juego (puntos, golpes, duración, versión de la app y un identificador aleatorio de la instalación, que no está ligado a tu identidad) y archivos de configuración. Estos datos nunca salen del dispositivo, salvo que tú los copies. Desinstalar la app los borra.
+> **Qué se guarda en tu dispositivo:** tus ajustes (dificultad, sonido, música, mano), tus récords y registros de juego (puntos, golpes, duración, versión de la app y un identificador aleatorio de la instalación, que no está ligado a tu identidad) y archivos de configuración. Estos datos nunca salen del dispositivo, salvo que tú los copies. Desinstalar la app los borra. Puedes verlos en la app Archivos de tu iPhone, en la carpeta de Squash Clash.
 > **Terceros:** ninguno. No usamos rastreo ni identificadores publicitarios.
 > **Niños:** la app no recopila datos de nadie, incluidos menores.
 > **Cambios y contacto:** si esto cambia, actualizaremos esta página. Contacto: rafa.allendes@gmail.com.
 Condición: esta redacción solo es cierta mientras (a) no haya red ni analítica y (b) se decida la apertura de Documents (decisión 1 del §8, que expone presets y métricas en la app Archivos).
 
-Dónde alojarla (opciones, sin decidir): GitHub Pages del repositorio, una página de Notion/Google Sites pública, o un dominio propio. Requisitos: URL pública estable, HTTPS y sin inicio de sesión. La misma página puede servir de URL de soporte si incluye un correo de contacto.
+**Dónde alojarla, decidido por el PO (5 dic): GitHub Pages del repositorio**, desde una rama `gh-pages` que solo tiene la página. La página quedará en https://rafaallendes-boop.github.io/squash-clash/ cuando el PO active Pages (Settings › Pages › rama `gh-pages`, carpeta raíz). La misma página sirve como URL de soporte. Requisitos: URL pública estable, HTTPS y sin inicio de sesión. La misma página puede servir de URL de soporte si incluye un correo de contacto.
 
 ## 6. URL de soporte
 Apple exige una URL con forma de contacto para la ficha (puede ser la misma página de la política con un correo). TestFlight externo exige además un correo de feedback. **Correo de contacto y de feedback, decidido por el PO (21 nov): rafa.allendes@gmail.com.**
@@ -69,6 +69,15 @@ Apple exige una URL con forma de contacto para la ficha (puede ser la misma pág
 6. **Testers internos** (hasta 100, miembros del equipo en App Store Connect): disponibles tras el procesamiento de la build, sin revisión. **Testers externos** (hasta 10.000, por correo o enlace público): requieren **Beta App Review** de la primera build y la información de prueba del §4 ([TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview)). Recomendación: empezar con internos y pasar a externos con la segunda build.
 
 ## 8. Decisiones abiertas del PO
+
+**Decididas por el PO el 5 dic para TestFlight** (registro en `docs/reviews/2026-11-18-po-approvals.md`):
+- (1) Documents queda **abierto** en la build de TestFlight y se vuelve a decidir antes del App Store. La política lo dice.
+- (3) La política y el soporte se alojan en GitHub Pages.
+- (4) La primera ronda es **solo con probadores internos**.
+- La versión «v0.1.0+…» sigue visible en el menú durante TestFlight y se oculta antes del App Store.
+
+Siguen abiertas para el App Store: (2), (5), (6) y los cierres de (1) y de la versión visible.
+
 1. **`UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace`:** hoy exponen Documents (presets y métricas, incluidos informes DEV) en la app Archivos, decisión expresa del PO para las pruebas. Para una build pública, proponer **apagarlos** (la política de privacidad es más simple y se evita exponer archivos internos); si se mantienen, la política y el informe de métricas deben decirlo. Cambiarlo toca `IosReleaseSettings`, `verify-ios-export.py` y las pruebas del carril: es un encargo propio.
 2. Nombre, subtítulo, descripción y palabras clave (§1) y si el idioma principal será español o inglés.
 3. Dónde alojar la política y el soporte (§5). El correo ya está decidido: rafa.allendes@gmail.com.
