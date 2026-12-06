@@ -23,6 +23,7 @@ La re-simulación se descarta: el golpe humano depende de la hora real vía `Clo
 - Búfer circular, estructura de arreglos reservada una vez, tope **40 s**; dos búferes (actual y mejor) intercambiados en O(1) al cerrar el punto.
 - Graba solo con `rally.Active && Match!=null`, desde `RallyStarted` hasta ≤1 s después de `PointEnded` (entra la congelada y la reacción).
 - Presupuesto: ≈1,1 KB/cuadro × 60 fps × 40 s ≈ 2,6 MB por búfer, **≈5,3 MB total**, 0 B de GC por cuadro, **<0,1 ms/cuadro** medido en el iPhone.
+  - **Nota del líder técnico (5 dic, PR 2):** el `ReplayBuffer` implementado guarda también la escala de cada pieza, así que ocupa 1475 B por cuadro: 3,55 MB por búfer y 7,1 MB en total, por encima de los ≈5,3 MB estimados. Se acepta para el PR 2. Si hace falta adelgazarlo, se decide en el PR 3, con la medición en el iPhone. Ni el diseño ni los criterios cambian.
 - No toca timing, contrato, física, `DefaultPreset.json`, RallyParams ni hashes de §5.
 
 ## 3. Mejor punto

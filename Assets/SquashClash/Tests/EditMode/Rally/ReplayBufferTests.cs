@@ -180,7 +180,7 @@ namespace SquashClash.Core.Tests.Rally
         // GC.GetAllocatedBytesForCurrentThread reads 0 for a 1 MB allocation in the Unity EditMode (Mono) runtime, so it proves nothing here;
         // GC.GetTotalMemory(false) does move with allocations (see the positive control below).
         private static long Allocated()=>GC.GetTotalMemory(false);
-        // One measured window; leak adds a deliberate 64-byte allocation so the same window can prove the counter works.
+        // One measured window; leak adds a deliberate 4 MB allocation (256 x 16 KB) so the same window can prove the counter works.
         private static long Window(bool leak)
         {
             var b=new ReplayBuffer(200,Cap,32);var pose=new ReplayPose();
