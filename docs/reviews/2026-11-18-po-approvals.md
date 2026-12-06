@@ -156,3 +156,13 @@ El PO (Rafael, chat con Claude, 5 dic) respondió las preguntas de la adenda `do
 > «Más «Perfecto»»; «Siempre»; «Solo las terminadas»; «Una fila para las dos»
 
 No autoriza ningún cambio en tests existentes, umbrales ni criterios.
+
+## 5 y 6 dic 2026 — Repetición del mejor punto: respuestas a la spec (#143)
+
+El PO (Rafael, chat con Claude) respondió las preguntas de `docs/superpowers/specs/2026-12-04-repeticion-mejor-punto.md` §7.
+- **Q1–Q8 (5 dic):** eligió la opción recomendada en cada una. El detalle está en el §8 de la spec.
+- **Q9 (6 dic):** el 5 dic no la había marcado. El 6 dic la respondió así:
+
+> «Si fuera de alcance»
+
+Exportar o compartir la repetición como video queda fuera de alcance. Nada de esto cambia umbrales ni criterios, ni autoriza fusiones o instalaciones fuera de AGENTS §2 y §8.

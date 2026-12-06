@@ -1,6 +1,6 @@
 # Repetición del mejor punto — spec (borrador)
 
-4 dic 2026. Base `main` `ce0c6c3`. Estado: **respondida por el PO el 5 dic** (§8). Falta confirmar la pregunta 9. Las respuestas no cambian la partición de §5. Diseño de Claude (Opus, subagente arquitecto, solo lectura); revisión de Claude no independiente (§2 de AGENTS). Solo documentación: sin código ni Unity.
+4 dic 2026. Base `main` `ce0c6c3`. Estado: **respondida por el PO el 5 dic** (§8); la pregunta 9, el 6 dic. Las respuestas no cambian la partición de §5. Diseño de Claude (Opus, subagente arquitecto, solo lectura); revisión de Claude no independiente (§2 de AGENTS). Solo documentación: sin código ni Unity.
 
 Rutas: `R/` = `Assets/SquashClash/Runtime/`, `C/` = `Assets/SquashClash/Core/`, `T/` = `Assets/SquashClash/Tests/`.
 
@@ -88,6 +88,6 @@ El PO respondió en el chat con Claude, con la opción recomendada en cada caso:
 6. **Piloto automático y Demo:** no cuentan. No graban ni muestran el botón.
 7. **Botón:** se habilita solo después del saludo de raquetas.
 8. **Métrica:** se agrega una línea aditiva `replay` en `UserMetrics` por repetición: si se abrió, si se saltó o se vio entera, y si se usó cámara lenta.
-9. **Exportar o compartir video:** el PO no marcó la confirmación. Queda **abierta**. Las PR 2 a 5 no lo incluyen de todos modos.
+9. **Exportar o compartir video:** el 5 dic el PO no marcó la confirmación. El 6 dic la confirmó en el chat con Claude: «Si fuera de alcance». Exportar o compartir la repetición como video queda **fuera de alcance**.
 
 Estas respuestas no cambian umbrales, criterios ni hashes, y no autorizan fusiones ni instalaciones fuera de AGENTS §2 y §8.
