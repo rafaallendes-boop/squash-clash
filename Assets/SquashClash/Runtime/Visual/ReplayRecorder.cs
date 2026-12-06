@@ -14,15 +14,28 @@ namespace SquashClash.Runtime.Visual
     // It records one point at a time into Current, from RallyStarted until at most one second after PointEnded (the freeze and the
     // reaction are in), and keeps the chosen point in Best. When a point closes as the new selection of Tally the two buffers swap (O(1))
     // once its tail is recorded. Current is cleared at every RallyStarted, so the ring's clock (a float sum) never grows past one point.
-    // Only a match is recorded: not practice, not a rally without a match, and, by the PO (spec 8.6), not the autopilot (Demo).
-    // Enabled and the autopilot are read when a point starts and rule that whole point. DEV toggle: Enabled (default on).
+    // Only a match is recorded: not practice, not a rally without a match, and, by the PO (spec 8.6), not a match the autopilot (Demo) played any
+    // part of: as the HUD remembers it (autopilotSeen), the autopilot is watched at every frame, so switching it on in the middle of a match drops
+    // the point being recorded and the selection and keeps the rest of the match out, and switching it off does not let the match record again.
+    // A new match (or a rematch) starts clean. Enabled is read when a point starts and rules that whole point. DEV toggle: Enabled (default on).
     [DefaultExecutionOrder(1000)]
     public sealed class ReplayRecorder : MonoBehaviour
     {
         public static bool Enabled {get;set;}=true;
-        // Test seam, off in the game: records autopilot matches too, so the isolation test (a) has frames to compare. Spec 8.6 holds with it off.
+        // Test seam, off by default and compiled out of the production player (editor and DEV builds only): records autopilot matches too, so the
+        // isolation test (a) has frames to compare. Spec 8.6 holds with it off.
+#if UNITY_EDITOR || SQUASH_DEV
         public static bool IncludeAutopilot {get;set;}
-        public static void Reset(){Enabled=true;IncludeAutopilot=false;}
+#else
+        private const bool IncludeAutopilot=false;
+#endif
+        public static void Reset()
+        {
+            Enabled=true;
+#if UNITY_EDITOR || SQUASH_DEV
+            IncludeAutopilot=false;
+#endif
+        }
         public const float MaxSeconds=40f,TailSeconds=1f,MaxFrameSeconds=.25f;
         public const int CapacityFrames=2500,EventCapacity=512; // 40 s at 60 fps with some margin
         // Being recorded: a point of an eligible match is open (running, or in its one-second tail).
@@ -37,7 +50,7 @@ namespace SquashClash.Runtime.Visual
         private readonly Transform[] parts=new Transform[ReplayBuffer.Figures*ReplayBuffer.Parts];
         private readonly LineRenderer[] trail=new LineRenderer[ReplayBuffer.Figures];
         private readonly Vector3[] trailPoints=new Vector3[ReplayBuffer.TrailPoints];
-        private MatchScore match;private float tail=-1;private bool swapPending;
+        private MatchScore match;private float tail=-1;private bool swapPending,pilotUsed;
         public void Initialize(AppBootstrap app,RallyDirector rally,ShotController controller,BallView ball,PlaceholderPlayers players)
         {
             if(this.app!=null)return;
@@ -53,11 +66,7 @@ namespace SquashClash.Runtime.Visual
         }
         private void LateUpdate()=>Tick(Time.unscaledDeltaTime);
         // What LateUpdate does with the real time since the last frame (public so a test can feed it a frame jump).
-        public void Tick(float unscaledDeltaTime)
-        {
-            // Unity does not clamp the unscaled delta: a long hitch (the app in the background) must not shift the whole ring out of its window.
-            Capture(Mathf.Min(unscaledDeltaTime,MaxFrameSeconds));
-        }
+        public void Tick(float unscaledDeltaTime)=>Capture(unscaledDeltaTime);
 
         // ---- rally events ----
         private void OnModeChanged(bool active){ResetAll();match=null;}
@@ -65,7 +74,8 @@ namespace SquashClash.Runtime.Visual
         private void OnRallyStarted()
         {
             if(!ReferenceEquals(match,rally.Match)){ResetAll();match=rally.Match;}else EndPoint();
-            if(!Enabled||!rally.Active||rally.Match==null||(rally.Autopilot&&!IncludeAutopilot)||!FindFigures())return;
+            WatchPilot();
+            if(!Enabled||!rally.Active||rally.Match==null||pilotUsed||!FindFigures())return;
             if(Current==null){Current=new ReplayBuffer(CapacityFrames,MaxSeconds,EventCapacity);Best=new ReplayBuffer(CapacityFrames,MaxSeconds,EventCapacity);}
             Current.Clear();tail=-1;swapPending=false;Recording=true;
         }
@@ -99,9 +109,18 @@ namespace SquashClash.Runtime.Visual
             if(Recording&&swapPending){var kept=Current;Current=Best;Best=kept;}
             swapPending=false;Recording=false;tail=-1;
         }
-        private void ResetAll()
+        // The point being recorded and every selection are forgotten; the buffers stay reserved.
+        private void Discard()
         {
             Recording=false;swapPending=false;tail=-1;Tally.Reset();Current?.Clear();Best?.Clear();
+        }
+        // The whole match is forgotten, the autopilot's trace in it included.
+        private void ResetAll(){Discard();pilotUsed=false;}
+        // Spec 7.6 and 8.6: the autopilot (Demo) leaves no recording and no selection, in any part of the match (the HUD keeps the same memory, autopilotSeen).
+        private void WatchPilot()
+        {
+            if(pilotUsed||IncludeAutopilot||!rally.Autopilot||!rally.Active||rally.Match==null||!ReferenceEquals(match,rally.Match))return;
+            pilotUsed=true;Discard();
         }
         // Resolves the 15 pieces of each figure and its trail once per point; false (nothing recorded) if the figure is not what the buffer holds.
         private bool FindFigures()
@@ -120,12 +139,15 @@ namespace SquashClash.Runtime.Visual
 
         // One frame of what is drawn. The game calls it from LateUpdate; tests call it by hand. EVERY field is written in EVERY frame:
         // the ring reuses its slots, and a field left out would show the frame that used the slot before (review of PR 2, L3).
-        public void Capture(float dt)
+        // realDt is the real time since the previous frame. The tail is measured with all of it (spec 2: at most one second after the end, however long
+        // the frame), while the ring stores it capped at MaxFrameSeconds so that a hitch (the app in the background) does not push the point out of its window.
+        public void Capture(float realDt)
         {
+            WatchPilot();
             if(!Recording||app.Clock.Paused)return;
-            if(tail>=0){tail+=dt;if(tail>TailSeconds){EndPoint();return;}}
+            if(tail>=0){tail+=realDt;if(tail>TailSeconds){EndPoint();return;}}
             var buffer=Current;
-            buffer.Append(dt,ball.transform.position,ball.Hidden);
+            buffer.Append(Mathf.Min(realDt,MaxFrameSeconds),ball.transform.position,ball.Hidden);
             for(int f=0;f<ReplayBuffer.Figures;f++)
             {
                 var root=figure[f];if(root==null){EndPoint();return;}
