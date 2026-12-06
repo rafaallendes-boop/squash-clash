@@ -54,8 +54,20 @@ Condensado el 18 nov 2026. Solo lo vigente. Original byte a byte en [docs/histor
 - Archivo P0-calib-1 SHA-256 `2f1295f201e238d9494bee285dd3f46e5bbb0f98b09ccde90fbd268f0874e4fd`.
 - Anteriores a #84, ya no vigentes: defaults `2ec0c953786a`, P0 `f92f406f698a`, SL5 T3 `750c407c8a2f`, V `e8df60f37d4b`, SL5 V `95a3f24313fe`, RallyParams `927e304bbfec`.
 
-## 6. Estado actual (5 dic 2026)
+## 6. Estado actual (6 dic 2026)
 
+- **`main` en `12b3be4`** (merge de [#154](https://github.com/rafaallendes-boop/squash-clash/pull/154), 6 dic). 1.er padre `da9be1e`, 2.º padre `9a408b4`; el árbol es idéntico al head. Antes, dos fusiones solo de documentación:
+  - `1c28657` #153: el registro de #152 que sigue abajo;
+  - `da9be1e` [#143](https://github.com/rafaallendes-boop/squash-clash/pull/143): la spec de la repetición del mejor punto (`docs/superpowers/specs/2026-12-04-repeticion-mejor-punto.md`), con las respuestas del PO del 5 dic a Q1–Q8 en su §8 (registradas en la spec). **Q9 (exportar video, fuera de alcance) sigue abierta: no se marcó.**
+  - **#154, repetición del mejor punto PR 2, núcleo puro.** Pedido del PO del 5 dic: «Me tinca si puedes avanzar con alguna de las otras ideas».
+    - Qué hace: agrega `Core/Rally/BestPoint.cs` (conteo del mejor punto: solo puntos ganados por el humano y, si no hay ninguno, el rally más largo) y `Core/Rally/ReplayBuffer.cs` (anillo de cuadros y eventos sin asignaciones, con `Sample` interpolado), con 33 tests de EditMode. Nada del juego los usa todavía.
+    - Decisión del líder técnico, anotada en la spec §2: el búfer ocupa 1475 B por cuadro (7,1 MB los dos, frente a ≈5,3 MB estimados) porque guarda la escala de cada pieza. Se acepta; adelgazarlo se decide en el PR 3 con la medición en el iPhone.
+    - Desviación de método: `GC.GetAllocatedBytesForCurrentThread` da 0 en el EditMode de Unity aunque se reserve memoria, así que la prueba de cero asignaciones usa `GC.GetTotalMemory(false)` con un control positivo.
+    - Implementó Claude (Sonnet). Revisó un subagente Claude Opus en solo lectura: la revisión **no es independiente** (§2). Veredicto: «Aprobar con observaciones»; L1, L2, L4, N1 y N4 atendidas, L3 y N2 pasan al PR 3, N3 y N5 aceptadas.
+    - Puertas sobre `ce87984` (lo posterior es solo documentación): EditMode 1249/1249; PlayMode 1214/1214 (`config=207da8f2c636`; la única aparición de `767d11f3bc2c` es la de `DevPanelViewTests`); check-release OK (build 1437). AutoQA no corrido (no es obligatorio: no toca timing, gesto ni contrato).
+    - Sin cambios en `RallyParams`, presets, física ni los hashes de §5. [Informe](docs/reviews/2026-12-05-repeticion-core.md). Sigue el PR 3 (`ReplayRecorder` sin interfaz).
+    - Worktree `SC-repeticion-core` retirado sin force. Sus ignorados quedaron en `Logs/archive-repeticion-core-20261206` del clon principal (38 archivos, inventario idéntico), menos `Library/` y `Builds/`, que son caché regenerable y se borraron.
+- Registro de #152 (sin cambios):
 - **`main` en `d57d52a`** (merge de [#152](https://github.com/rafaallendes-boop/squash-clash/pull/152), 5 dic). 1.er padre `d5d9857`, 2.º padre `8888018`; el árbol es idéntico al head. Entre `e4f3785` y `d5d9857` están dos fusiones solo de documentación:
   - `6d82338` #150, el registro de #149 que sigue abajo;
   - `d5d9857` #151, las decisiones del PO para TestFlight y `BUNDLE_ID` en `scripts/release.env.example`.
