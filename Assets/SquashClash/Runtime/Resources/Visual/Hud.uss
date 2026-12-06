@@ -290,6 +290,8 @@
    red edge underneath, like the tag that takes its place when the replay opens, so it reads as one object that opens. */
 .sc-replay-row { position: absolute; top: 0; flex-direction: row; align-items: center; max-width: 92%; padding: 4px 4px 4px 16px; background-color: var(--glass); border-radius: 30px;
     border-width: 1px; border-color: var(--glass-edge); border-bottom-width: 3px; border-bottom-color: var(--line); }
+/* The invisible Button behind the pill's content: as big as the pill, opacity 0 (it is still picked, it just draws nothing). */
+.sc-replay-hit { position: absolute; left: 0; top: 0; right: 0; bottom: 0; margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); border-radius: 30px; opacity: 0; }
 .sc-replay-text { flex-shrink: 1; align-items: flex-start; margin-right: 10px; }
 .sc-replay-row .unity-label.sc-replay-kind { font-size: 14px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: rgb(255, 255, 255); white-space: normal; -unity-text-align: middle-left; }
 .sc-replay-row .unity-label.sc-replay-point { font-size: 12px; color: rgba(255, 255, 255, 0.78); white-space: normal; -unity-text-align: middle-left; }

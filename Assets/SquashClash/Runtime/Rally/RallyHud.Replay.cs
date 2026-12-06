@@ -28,6 +28,10 @@ namespace SquashClash.Runtime.Rally
         private void BuildReplayRow(VisualElement layer)
         {
             replayRow=new VisualElement{name="match-result-replay-row",pickingMode=PickingMode.Position};replayRow.AddToClassList("sc-replay-row");replayRow.style.display=DisplayStyle.None;layer.Add(replayRow);
+            // The gesture filter (GesturePreview.OverUi) lets no touch through that lands on a Button, so a finger on the pill's background or labels would start a
+            // gesture. A transparent Button behind the content, as big as the pill, takes those touches (the labels ignore picking and fall through to it).
+            // It does nothing: no click handler, not focusable.
+            var hit=new Button{name="match-result-replay-hit",focusable=false,clickable=null};hit.RemoveFromClassList("unity-button");hit.AddToClassList("sc-replay-hit");replayRow.Add(hit);
             var text=new VisualElement{pickingMode=PickingMode.Ignore};text.AddToClassList("sc-replay-text");replayRow.Add(text);
             replayKind=Text("","sc-replay-kind");replayKind.name="match-result-replay-kind";text.Add(replayKind);
             replayPoint=Text("","sc-replay-point");replayPoint.name="match-result-replay-point";text.Add(replayPoint);

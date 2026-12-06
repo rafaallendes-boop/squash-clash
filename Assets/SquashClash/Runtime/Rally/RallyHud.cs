@@ -457,8 +457,15 @@ namespace SquashClash.Runtime.Rally
             if(devToggle==null)devToggle=layer.parent?.Q("dev-toggle");
             // Fit() keeps the safe inset in this padding, so the 8 u go on top of it.
             float pad=Mathf.Ceil(serveGuideSafeArea.Bottom-.05f)+8;
-            if(devToggle!=null&&devToggle.resolvedStyle.display!=DisplayStyle.None&&devToggle.resolvedStyle.visibility==Visibility.Visible&&!float.IsNaN(devToggle.worldBound.yMin))
+            // Only the toggle at the foot counts: with the DEV panel open it moves to the top right, and taking it for the floor would lift the layer's content to the top.
+            if(devToggle!=null&&devToggle.resolvedStyle.display!=DisplayStyle.None&&devToggle.resolvedStyle.visibility==Visibility.Visible&&!float.IsNaN(devToggle.worldBound.yMin)
+                &&devToggle.worldBound.yMin>layer.worldBound.center.y)
                 pad=Mathf.Max(pad,layer.worldBound.yMax-devToggle.worldBound.yMin+4);
+            // The DEV bar (visible with the DEV panel open or while an experiment runs) is a floor too, as it is for «Seguir» (PlaceNext).
+            if(devBar==null)devBar=layer.parent?.Q("dev-bar");
+            if(devBar!=null&&devBar.resolvedStyle.display!=DisplayStyle.None&&devBar.resolvedStyle.visibility==Visibility.Visible&&!float.IsNaN(devBar.worldBound.yMin)
+                &&devBar.worldBound.yMin>layer.worldBound.center.y)
+                pad=Mathf.Max(pad,layer.worldBound.yMax-devBar.worldBound.yMin+4);
             if(!Mathf.Approximately(pad,layer.style.paddingBottom.value.value)){layer.style.paddingBottom=pad;}
         }
         private void PlaceBanner()

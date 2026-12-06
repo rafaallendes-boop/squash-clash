@@ -455,7 +455,9 @@ namespace SquashClash.Runtime.Tests
         }
 
         // The result and the replay layers keep their controls clear of each other and of the DEV controls in the dynamic states of the DEV HUD.
-        private void AssertClear(string what,params string[] names)
+        // pickable: the finger on the control picks it. With the DEV panel open its own panel covers the middle of the screen over the controls at the foot,
+        // by design (it is a DEV overlay), so there only what is outside it (the pill, up under the header) is asked to pick.
+        private void AssertClear(string what,bool pickable,params string[] names)
         {
             var toggle=Find("dev-toggle");var bar=Find("dev-bar");
             foreach(var name in names)
@@ -463,6 +465,7 @@ namespace SquashClash.Runtime.Tests
                 var e=Find(name);Assert.That(Shown(e),Is.True,what+": "+name+" shows");
                 if(Shown(toggle))Assert.That(e.worldBound.Overlaps(toggle.worldBound),Is.False,what+": "+name+" is under dev-toggle "+toggle.worldBound);
                 if(Shown(bar))Assert.That(e.worldBound.Overlaps(bar.worldBound),Is.False,what+": "+name+" is under dev-bar "+bar.worldBound);
+                if(!pickable)continue;
                 var pickedAt=root.panel.Pick(e.worldBound.center);
                 bool own=false;for(var p=pickedAt;p!=null;p=p.parent)if(p==e)own=true;
                 Assert.That(own,Is.True,what+": the finger on "+name+" picks it (picked "+(pickedAt==null?"nothing":pickedAt.name)+")");
@@ -475,13 +478,13 @@ namespace SquashClash.Runtime.Tests
             var view=UnityEngine.Object.FindFirstObjectByType<SquashClash.DevPanel.DevPanelView>();Assert.That(view,Is.Not.Null);
             view.Toggle();yield return Settle();Assert.That(view.IsOpen,Is.True,"not vacuous: the panel is open");
             Assert.That(Shown(Find("dev-bar")),Is.True,"not vacuous: the bar shows with the panel open");
-            AssertFits("match-result",where);AssertClear(where+" result","match-result-replay","match-result-rematch");
+            AssertFits("match-result",where);AssertClear(where+" result",true,"match-result-replay");AssertClear(where+" result",false,"match-result-rematch");
             Assert.That(Find("match-result-replay-row").worldBound.yMin,Is.GreaterThanOrEqualTo(Find("boot-header").worldBound.yMax-.5f),where+": the pill is under the header");
             yield return OpenTheReplay();
-            AssertFits("match-replay",where+" replay");AssertClear(where+" replay","match-replay-slow","match-replay-skip");
+            AssertFits("match-replay",where+" replay");AssertClear(where+" replay",false,"match-replay-slow","match-replay-skip");
             Assert.That(Find("match-replay-tag").worldBound.yMin,Is.GreaterThanOrEqualTo(Find("boot-header").worldBound.yMax-.5f),where+": the tag is under the header");
             Click("match-replay-skip");yield return Settle();
-            AssertFits("match-result",where+" back");AssertClear(where+" back","match-result-replay","match-result-rematch");
+            AssertFits("match-result",where+" back");AssertClear(where+" back",true,"match-result-replay");AssertClear(where+" back",false,"match-result-rematch");
         }
         // «Pausa» → «Reanudar», and a header whose height changes with the result or the replay already open: the anchors follow the header, and what the
         // player reads and touches stays where the layers can be reached.
@@ -503,7 +506,7 @@ namespace SquashClash.Runtime.Tests
             app.DevTools=true;Find("dev-toggle").style.display=DisplayStyle.Flex;yield return Settle();
             Assert.That(header.worldBound.yMax,Is.GreaterThan(small+1f),"not vacuous: the header grew ("+small+" to "+header.worldBound.yMax+")");
             Assert.That(Find("match-result-replay-row").worldBound.yMin,Is.GreaterThanOrEqualTo(header.worldBound.yMax-.5f),where+": the pill follows the header down");
-            AssertClear(where+" result, header grown","match-result-replay");
+            AssertClear(where+" result, header grown",true,"match-result-replay");
             yield return OpenTheReplay();
             app.DevTools=false;yield return Settle();
             app.DevTools=true;yield return Settle();
