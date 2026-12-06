@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="8" result="Failed(Child)" total="8" passed="4" failed="4" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.0432336">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1320" result="Failed" site="Child" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.043234" total="8" passed="4" failed="4" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2493" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1261" result="Failed" site="Child" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.037001" total="8" passed="4" failed="4" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="62277" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2494" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1261" result="Failed" site="Child" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.033234" total="8" passed="4" failed="4" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2495" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1261" result="Failed" site="Child" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.029528" total="8" passed="4" failed="4" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2496" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1261" result="Failed" site="Child" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.025798" total="8" passed="4" failed="4" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1099" name="UserMetricsReplayTests" fullname="SquashClash.Core.Tests.UserMetricsReplayTests" classname="SquashClash.Core.Tests.UserMetricsReplayTests" runstate="Runnable" testcasecount="8" result="Failed" site="Child" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.016435" total="8" passed="4" failed="4" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1104" name="BeginReplay_KeepsTheMatchIdItWasOpenedWith_WhenANewMatchBeginsUnderIt" fullname="SquashClash.Core.Tests.UserMetricsReplayTests.BeginReplay_KeepsTheMatchIdItWasOpenedWith_WhenANewMatchBeginsUnderIt" methodname="BeginReplay_KeepsTheMatchIdItWasOpenedWith_WhenANewMatchBeginsUnderIt" classname="SquashClash.Core.Tests.UserMetricsReplayTests" runstate="Runnable" seed="1381224262" result="Failed" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.007584" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  one line for the replay
+  Expected: 1
+  But was:  0
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Core.Tests.UserMetricsReplayTests.BeginReplay_KeepsTheMatchIdItWasOpenedWith_WhenANewMatchBeginsUnderIt () [0x000c6] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/EditMode/Diagnostics/UserMetricsReplayTests.cs:64
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1106" name="EndReplay_WritesNothing_WithoutAnOpenReplay_AndOnlyOnceForOne" fullname="SquashClash.Core.Tests.UserMetricsReplayTests.EndReplay_WritesNothing_WithoutAnOpenReplay_AndOnlyOnceForOne" methodname="EndReplay_WritesNothing_WithoutAnOpenReplay_AndOnlyOnceForOne" classname="SquashClash.Core.Tests.UserMetricsReplayTests" runstate="Runnable" seed="1779437885" result="Failed" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.000182" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  one line per replay, however many times it is closed
+  Expected: 1
+  But was:  0
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Core.Tests.UserMetricsReplayTests.EndReplay_WritesNothing_WithoutAnOpenReplay_AndOnlyOnceForOne () [0x0006d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/EditMode/Diagnostics/UserMetricsReplayTests.cs:81
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1107" name="EndSession_WithAnOpenReplay_WritesItsLineAsSkipped_BeforeTheSessionEnd_AndOnce" fullname="SquashClash.Core.Tests.UserMetricsReplayTests.EndSession_WithAnOpenReplay_WritesItsLineAsSkipped_BeforeTheSessionEnd_AndOnce" methodname="EndSession_WithAnOpenReplay_WritesItsLineAsSkipped_BeforeTheSessionEnd_AndOnce" classname="SquashClash.Core.Tests.UserMetricsReplayTests" runstate="Runnable" seed="31573206" result="Failed" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.000476" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: 1
+  But was:  0
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Core.Tests.UserMetricsReplayTests.EndSession_WithAnOpenReplay_WritesItsLineAsSkipped_BeforeTheSessionEnd_AndOnce () [0x0006a] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/EditMode/Diagnostics/UserMetricsReplayTests.cs:88
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1103" name="Replay_BeforeAnyMatch_StillWritesItsLine_WithAnEmptyMatchId" fullname="SquashClash.Core.Tests.UserMetricsReplayTests.Replay_BeforeAnyMatch_StillWritesItsLine_WithAnEmptyMatchId" methodname="Replay_BeforeAnyMatch_StillWritesItsLine_WithAnEmptyMatchId" classname="SquashClash.Core.Tests.UserMetricsReplayTests" runstate="Runnable" seed="200301341" result="Passed" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.001157" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1102" name="Replay_IsAdditive_TheOtherLinesAreTheSameWithOrWithoutIt" fullname="SquashClash.Core.Tests.UserMetricsReplayTests.Replay_IsAdditive_TheOtherLinesAreTheSameWithOrWithoutIt" methodname="Replay_IsAdditive_TheOtherLinesAreTheSameWithOrWithoutIt" classname="SquashClash.Core.Tests.UserMetricsReplayTests" runstate="Runnable" seed="1443596011" result="Passed" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.001504" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1101" name="Replay_SkippedWithoutSlowMotion_AndTheLongestRallyKind" fullname="SquashClash.Core.Tests.UserMetricsReplayTests.Replay_SkippedWithoutSlowMotion_AndTheLongestRallyKind" methodname="Replay_SkippedWithoutSlowMotion_AndTheLongestRallyKind" classname="SquashClash.Core.Tests.UserMetricsReplayTests" runstate="Runnable" seed="1090051774" result="Passed" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.000469" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1100" name="Replay_WritesOneLine_WithTheMatchThatJustEnded_AndWhatTheCallerSays" fullname="SquashClash.Core.Tests.UserMetricsReplayTests.Replay_WritesOneLine_WithTheMatchThatJustEnded_AndWhatTheCallerSays" methodname="Replay_WritesOneLine_WithTheMatchThatJustEnded_AndWhatTheCallerSays" classname="SquashClash.Core.Tests.UserMetricsReplayTests" runstate="Runnable" seed="1803641200" result="Passed" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.000294" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1105" name="ReplaySlowUsed_IsKept_UntilTheReplayEnds_AndStartsOverWithTheNextOne" fullname="SquashClash.Core.Tests.UserMetricsReplayTests.ReplaySlowUsed_IsKept_UntilTheReplayEnds_AndStartsOverWithTheNextOne" methodname="ReplaySlowUsed_IsKept_UntilTheReplayEnds_AndStartsOverWithTheNextOne" classname="SquashClash.Core.Tests.UserMetricsReplayTests" runstate="Runnable" seed="2067636684" result="Failed" start-time="2026-12-06 18:48:16Z" end-time="2026-12-06 18:48:16Z" duration="0.000461" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected is <System.Boolean[2]>, actual is <System.Linq.EmptyPartition`1[System.Boolean]>
+  Values differ at index [0]
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Core.Tests.UserMetricsReplayTests.ReplaySlowUsed_IsKept_UntilTheReplayEnds_AndStartsOverWithTheNextOne () [0x0004d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/EditMode/Diagnostics/UserMetricsReplayTests.cs:74
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

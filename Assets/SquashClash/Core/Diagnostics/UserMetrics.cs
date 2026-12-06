@@ -81,6 +81,10 @@ namespace SquashClash.Core.Diagnostics
         // One additive line per replay of the best point (spec 2026-12-04-repeticion-mejor-punto, 8.8), written when it ends: kind is «best» or «longest» (the
         // rally that was shown), point and shots identify it, skipped is false when it was seen to the end, slow when slow motion was used at any time.
         // The match is already closed when a replay is watched, so the id is the one of the match that just ended. Observation only: the game never reads it.
+        // RED skeleton (ronda 1): compiles, does nothing.
+        public void BeginReplay(string kind,int point,int shots){}
+        public void ReplaySlowUsed(){}
+        public void EndReplay(bool skipped){}
         public void Replay(string kind,int point,int shots,bool skipped,bool slow)=>Emit("replay",new ReplayLine{matchId=matchId,kind=kind,point=point,shots=shots,opened=true,skipped=skipped,slow=slow});
         // One line per closed point inside an open match; nothing without a match. Observation only: the game never reads it.
         public void PointEnd(string winner,string cause,string striker,string bounce,string reception)

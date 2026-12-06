@@ -25,9 +25,11 @@ namespace SquashClash.Runtime.Tests
         private const string Longest="Golpe del partido: 99 dos paredes ganadores";
         private const string FourRecords="¡Nuevo récord! Rally más largo: 23 golpes · Mejor racha: 1 victoria · Mayor diferencia: 7 puntos · Victoria más rápida: 4:12";
         [Serializable] private sealed class Line {public string kind,payload;}
+        [Serializable] private sealed class MatchPayload {public string matchId;}
+        [Serializable] private sealed class SessionPayload {public string action;}
         [Serializable] private sealed class ReplayPayload {public string matchId,kind;public int point,shots;public bool opened,skipped,slow;}
         private ReplayRecorder rec;private ReplayPlayer player;private MusicPlayer music;private RacketGreetingPose[] poses;private CharacterView[] views;private SwingView swingView;
-        private double now;private float acc;
+        private double now;private float acc;private int pointsWithWinner;
         [UnityTearDown] public IEnumerator Cleanup()
         {
             if(player!=null)player.Cut();
@@ -57,6 +59,7 @@ namespace SquashClash.Runtime.Tests
             ReplayRecorder.Reset();ReplayRecorder.Enabled=recorderOn;
             yield return Boot(screen,true);rally.SetNewServe(false);
             PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);
+            pointsWithWinner=0;rally.PointEnded+=point=>{if(point.Winner.HasValue)pointsWithWinner++;};
             rec=app.GetComponent<ReplayRecorder>();player=app.GetComponent<ReplayPlayer>();music=app.Music;
             rec.enabled=false;player.enabled=false;now=1000;acc=0;ReplayRecorder.Now=()=>now;PointEndFreeze.Reset();PointEndFreeze.Now=()=>now;
             poses=new[]{app.Players.Human.GetComponentInChildren<RacketGreetingPose>(true),app.Players.Rival.GetComponentInChildren<RacketGreetingPose>(true)};
@@ -87,7 +90,7 @@ namespace SquashClash.Runtime.Tests
             Click("match-result-replay");yield return Settle();
             Assert.That(player.Playing,Is.True,"the replay plays");
         }
-        private void WatchToTheEnd(){for(int i=0;i<6000&&player.Playing;i++){player.Tick(Frame);Refresh();}Assert.That(player.Playing,Is.False,"the replay ended");}
+        private void WatchToTheEnd(){for(int i=0;i<6000&&player.Playing;i++){player.Tick(Frame);scape.Tick(Frame);Refresh();}Assert.That(player.Playing,Is.False,"the replay ended");}
         // What the card is, element by element: names, kinds, classes, texts, whether each is shown and enabled, and where it sits.
         private List<string> Snapshot()
         {
@@ -196,6 +199,39 @@ namespace SquashClash.Runtime.Tests
             Assert.That(player.Playing,Is.False,"a new point cuts the replay");Assert.That(Shown(Find("match-replay")),Is.False);
             Assert.That(rally.Phase,Is.Not.EqualTo(RallyPhase.MatchOver));Assert.That(Shown(Find("match-result")),Is.False,"the match is not over any more: no card");
             Assert.That(ReplayLines().Length,Is.EqualTo(1));Assert.That(ReplayLines()[0].skipped,Is.True,"cut counts as not seen to the end");
+            // Round 1 of the cross review: the cut happens after the rematch's match-start changed the metrics' match id; the line belongs to the match it was opened on.
+            var all=ReadLines();
+            string ended=JsonUtility.FromJson<MatchPayload>(all.Last(l=>l.kind=="match-end").payload).matchId,started=JsonUtility.FromJson<MatchPayload>(all.Last(l=>l.kind=="match-start").payload).matchId;
+            Assert.That(started,Is.Not.EqualTo(ended),"not vacuous: the rematch began another match");
+            Assert.That(Array.FindLastIndex(all,l=>l.kind=="match-start"),Is.GreaterThan(Array.FindLastIndex(all,l=>l.kind=="match-end")),"not vacuous: the new match-start came after the match-end");
+            Assert.That(ReplayLines()[0].matchId,Is.EqualTo(ended),"the line points at the previous match-end");Assert.That(ReplayLines()[0].matchId,Is.Not.EqualTo(started),"and not at the new match-start");
+        }
+        [UnityTest] public IEnumerator DemoSwitchedOnUnderAnOpenReplay_CutsIt_GivesTheCardBack_AndWritesOneLine()
+        {
+            yield return OpenResult(Phones[2],false,true);FinishTheGreeting();yield return Settle();
+            yield return OpenTheReplay();Assert.That(Shown(Find("match-replay")),Is.True,"not vacuous: the layer is up");
+            rally.Autopilot=true;yield return Settle();
+            for(int i=0;i<30;i++){player.Tick(Frame);Refresh();}
+            Assert.That(player.Playing,Is.False,"the Demo cuts the replay that is open");Assert.That(Shown(Find("match-replay")),Is.False,"the layer is gone");
+            Assert.That(Shown(Find("match-result")),Is.True,"the card is back");Assert.That(rally.Phase,Is.EqualTo(RallyPhase.MatchOver));
+            Assert.That(ButtonShown,Is.False,"and the Demo has no replay button");
+            for(int i=0;i<600;i++){player.Tick(Frame);Refresh();}
+            var lines=ReplayLines();Assert.That(lines.Length,Is.EqualTo(1),"one line, written once");Assert.That((lines[0].opened,lines[0].skipped),Is.EqualTo((true,true)),"a cut is not a replay seen to the end");
+        }
+        [UnityTest] public IEnumerator AnOrderlyClose_WithAnOpenReplay_WritesItsLine_BeforeTheSessionEnd()
+        {
+            yield return OpenResult(Phones[2],false,true);FinishTheGreeting();yield return Settle();
+            yield return OpenTheReplay();Click("match-replay-slow");yield return Settle();
+            Assert.That(ReplayLines().Length,Is.EqualTo(0),"not vacuous: the replay is still open");
+            string path=app.Metrics.CurrentFilePath;
+            // What closing the app does (AppBootstrap.OnDestroy): the file stays, and ClearApp would delete it, so the app is destroyed here.
+            UnityEngine.Object.Destroy(app.gameObject);yield return null;yield return null;
+            var lines=File.ReadAllLines(path).Select(JsonUtility.FromJson<Line>).ToArray();File.Delete(path);
+            var replays=lines.Where(l=>l.kind=="replay").Select(l=>JsonUtility.FromJson<ReplayPayload>(l.payload)).ToArray();
+            Assert.That(replays.Length,Is.EqualTo(1),"the replay that was open leaves its line");Assert.That((replays[0].opened,replays[0].skipped,replays[0].slow),Is.EqualTo((true,true,true)),"not seen to the end; slow motion was on");
+            Assert.That(string.IsNullOrEmpty(replays[0].matchId),Is.False);
+            Assert.That(lines.Last().kind,Is.EqualTo("app-session"));Assert.That(JsonUtility.FromJson<SessionPayload>(lines.Last().payload).action,Is.EqualTo("end"),"the end of the session is still the last line");
+            Assert.That(Array.FindLastIndex(lines,l=>l.kind=="replay"),Is.LessThan(lines.Length-1),"and the replay line is before it");
         }
 
         // ---- (4) disabled until the greeting ends; hidden with the autopilot and the Demo ----
@@ -273,11 +309,17 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator TheEndJingle_DoesNotSoundAgain_ButTheContactsDo()
         {
+            // The jingle is scheduled when the point ends and needs the scape's own clock to be asked for (AudioScape.JingleDelay), so the scape is advanced
+            // here: first until the match's own jingles were all asked for, then during the replay and after it.
             yield return OpenResult(Phones[2],false,true);FinishTheGreeting();yield return Settle();
+            for(int i=0;i<120;i++)scape.Tick(Frame);
+            Assert.That(pointsWithWinner,Is.GreaterThan(0),"not vacuous: the match had points");
             int jingles=Jingles,contacts=Contacts;
+            Assert.That(jingles,Is.EqualTo(pointsWithWinner),"the jingle of every point of the match, the last one included, was asked for before the replay");
             yield return OpenTheReplay();WatchToTheEnd();yield return Settle();
+            for(int i=0;i<120;i++)scape.Tick(Frame);
             Assert.That(Contacts,Is.GreaterThan(contacts),"not vacuous: the ball's contacts sound in the replay");
-            Assert.That(Jingles,Is.EqualTo(jingles),"no point jingle in the replay");
+            Assert.That(Jingles,Is.EqualTo(jingles),"no point jingle in the replay, with the scape running during it and after it");
         }
 
         // ---- (7) one «replay» line per replay; the other lines do not change ----
