@@ -1,6 +1,7 @@
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
+using SquashClash.Runtime.Visual;
 using UnityEngine;
 namespace SquashClash.Runtime.Audio
 {
@@ -18,6 +19,8 @@ namespace SquashClash.Runtime.Audio
         // Source volume at full fade. The match loop is a bed whose average level sits about 16 dB under the peak of the
         // player's quietest contact clip, with its own peak at half of that peak or less (a test measures it against the clips).
         public const float MenuVolume=.5f,MatchVolume=.24f,FadeSeconds=.6f;
+        // While the best-point replay plays (spec 2026-12-04-repeticion-mejor-punto 8.5) the loops sit at this share of their volume, and come back after.
+        public const float ReplayDuck=.3f;
         private const int Off=0,On=1,Held=2;
         private static readonly string[] ClipNames={"music-menu","music-match"};
         private static readonly float[] FullVolume={MenuVolume,MatchVolume};
@@ -31,6 +34,7 @@ namespace SquashClash.Runtime.Audio
         private readonly AudioSource[] sources=new AudioSource[2];private readonly int[] state=new int[2];private readonly float[] gain=new float[2];
         private AppBootstrap app;private FirstRunFlow flow;private RallyDirector rally;private ResumeOverlay overlay;
         private bool audioReset;
+        private ReplayPlayer replay;private float duck=1;
         public bool ClipsLoaded
         {
             get
@@ -58,7 +62,7 @@ namespace SquashClash.Runtime.Audio
         }
         public bool Sounding(MusicTrack track)=>track!=MusicTrack.None&&state[(int)track-1]==On;
         public bool Suspended(MusicTrack track)=>track!=MusicTrack.None&&state[(int)track-1]==Held;
-        public float Volume(MusicTrack track)=>track==MusicTrack.None?0:FullVolume[(int)track-1]*gain[(int)track-1];
+        public float Volume(MusicTrack track)=>track==MusicTrack.None?0:FullVolume[(int)track-1]*gain[(int)track-1]*duck;
         public AudioClip ClipOf(MusicTrack track)=>track==MusicTrack.None||sources[(int)track-1]==null?null:sources[(int)track-1].clip;
         public void Initialize(AppBootstrap app)
         {
@@ -81,6 +85,8 @@ namespace SquashClash.Runtime.Audio
             if(app==null)return;
             var want=Wanted;bool audible=!Application.isBatchMode,waiting=Waiting,on=MusicOn,reset=audioReset;audioReset=false;
             float step=dt>0?dt/FadeSeconds:0;
+            if(replay==null)replay=app.GetComponent<ReplayPlayer>();
+            duck=Mathf.MoveTowards(duck,replay!=null&&replay.Playing?ReplayDuck:1f,step);
             for(int i=0;i<2;i++)
             {
                 var source=sources[i];bool wanted=(int)want==i+1;
@@ -105,7 +111,7 @@ namespace SquashClash.Runtime.Audio
                 }
                 // A loop held by a pause is dropped once the music is switched off or another one takes over.
                 else if(state[i]==Held&&(!on||want!=MusicTrack.None)){state[i]=Off;gain[i]=0;if(audible)source.Stop();}
-                source.volume=FullVolume[i]*gain[i];
+                source.volume=FullVolume[i]*gain[i]*duck;
             }
         }
         private void LateUpdate()=>Tick(Mathf.Min(Time.unscaledDeltaTime,.05f));

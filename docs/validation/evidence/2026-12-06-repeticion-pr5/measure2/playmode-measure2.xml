@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="24" result="Passed" total="24" passed="24" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-06 19:17:36Z" end-time="2026-12-06 19:18:51Z" duration="75.4531567">
+  <test-suite type="TestSuite" id="2760" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1472" result="Passed" start-time="2026-12-06 19:17:36Z" end-time="2026-12-06 19:18:51Z" duration="75.453157" total="24" passed="24" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="2749" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1357" result="Passed" start-time="2026-12-06 19:17:36Z" end-time="2026-12-06 19:18:51Z" duration="75.445738" total="24" passed="24" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="66108" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="2750" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1357" result="Passed" start-time="2026-12-06 19:17:36Z" end-time="2026-12-06 19:18:51Z" duration="75.441599" total="24" passed="24" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2751" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1357" result="Passed" start-time="2026-12-06 19:17:36Z" end-time="2026-12-06 19:18:51Z" duration="75.437535" total="24" passed="24" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2752" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1357" result="Passed" start-time="2026-12-06 19:17:36Z" end-time="2026-12-06 19:18:51Z" duration="75.425389" total="24" passed="24" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2662" name="ZTmpMeasure2Tests" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" testcasecount="24" result="Passed" start-time="2026-12-06 19:17:36Z" end-time="2026-12-06 19:18:51Z" duration="75.408528" total="24" passed="24" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="2687" name="Measure" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" testcasecount="24" result="Passed" start-time="2026-12-06 19:17:36Z" end-time="2026-12-06 19:18:51Z" duration="75.406826" total="24" passed="24" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2663" name="Measure(SE-375x667,Fondista,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(SE-375x667,Fondista,True)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="2106211269" result="Passed" start-time="2026-12-06 19:17:36Z" end-time="2026-12-06 19:17:41Z" duration="4.796927" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2664" name="Measure(SE-375x667,Fondista,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(SE-375x667,Fondista,False)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="1438357653" result="Passed" start-time="2026-12-06 19:17:41Z" end-time="2026-12-06 19:17:44Z" duration="3.704093" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2665" name="Measure(SE-375x667,Definidor,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(SE-375x667,Definidor,True)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="247211007" result="Passed" start-time="2026-12-06 19:17:44Z" end-time="2026-12-06 19:17:47Z" duration="2.115543" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2666" name="Measure(SE-375x667,Definidor,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(SE-375x667,Definidor,False)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="1033189068" result="Passed" start-time="2026-12-06 19:17:47Z" end-time="2026-12-06 19:17:49Z" duration="2.316593" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2667" name="Measure(SE-375x667,Completo,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(SE-375x667,Completo,True)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="1064339013" result="Passed" start-time="2026-12-06 19:17:49Z" end-time="2026-12-06 19:17:52Z" duration="3.230868" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2668" name="Measure(SE-375x667,Completo,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(SE-375x667,Completo,False)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="104287384" result="Passed" start-time="2026-12-06 19:17:52Z" end-time="2026-12-06 19:17:55Z" duration="3.077796" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2669" name="Measure(Mini-375x812,Fondista,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(Mini-375x812,Fondista,True)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="1147601048" result="Passed" start-time="2026-12-06 19:17:55Z" end-time="2026-12-06 19:17:58Z" duration="2.891548" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2670" name="Measure(Mini-375x812,Fondista,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(Mini-375x812,Fondista,False)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="267413203" result="Passed" start-time="2026-12-06 19:17:58Z" end-time="2026-12-06 19:18:02Z" duration="4.184726" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2671" name="Measure(Mini-375x812,Definidor,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(Mini-375x812,Definidor,True)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="1648595821" result="Passed" start-time="2026-12-06 19:18:02Z" end-time="2026-12-06 19:18:05Z" duration="3.054350" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2672" name="Measure(Mini-375x812,Definidor,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(Mini-375x812,Definidor,False)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="1025632983" result="Passed" start-time="2026-12-06 19:18:05Z" end-time="2026-12-06 19:18:08Z" duration="2.411176" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2673" name="Measure(Mini-375x812,Completo,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(Mini-375x812,Completo,True)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="1766117897" result="Passed" start-time="2026-12-06 19:18:08Z" end-time="2026-12-06 19:18:10Z" duration="2.288082" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2674" name="Measure(Mini-375x812,Completo,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(Mini-375x812,Completo,False)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="1839251205" result="Passed" start-time="2026-12-06 19:18:10Z" end-time="2026-12-06 19:18:15Z" duration="4.640947" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2675" name="Measure(Pro-402x874,Fondista,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(Pro-402x874,Fondista,True)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="371316396" result="Passed" start-time="2026-12-06 19:18:15Z" end-time="2026-12-06 19:18:18Z" duration="3.779179" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2676" name="Measure(Pro-402x874,Fondista,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(Pro-402x874,Fondista,False)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="208224065" result="Passed" start-time="2026-12-06 19:18:18Z" end-time="2026-12-06 19:18:22Z" duration="3.716383" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2677" name="Measure(Pro-402x874,Definidor,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(Pro-402x874,Definidor,True)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="1770717893" result="Passed" start-time="2026-12-06 19:18:22Z" end-time="2026-12-06 19:18:25Z" duration="2.508716" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2678" name="Measure(Pro-402x874,Definidor,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(Pro-402x874,Definidor,False)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="1347117744" result="Passed" start-time="2026-12-06 19:18:25Z" end-time="2026-12-06 19:18:27Z" duration="2.334385" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2679" name="Measure(Pro-402x874,Completo,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(Pro-402x874,Completo,True)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="1602960932" result="Passed" start-time="2026-12-06 19:18:27Z" end-time="2026-12-06 19:18:30Z" duration="3.122786" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2680" name="Measure(Pro-402x874,Completo,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(Pro-402x874,Completo,False)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="985622319" result="Passed" start-time="2026-12-06 19:18:30Z" end-time="2026-12-06 19:18:33Z" duration="2.960689" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2681" name="Measure(ProMax-430x932,Fondista,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(ProMax-430x932,Fondista,True)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="898139347" result="Passed" start-time="2026-12-06 19:18:33Z" end-time="2026-12-06 19:18:37Z" duration="3.581480" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2682" name="Measure(ProMax-430x932,Fondista,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(ProMax-430x932,Fondista,False)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="332417367" result="Passed" start-time="2026-12-06 19:18:37Z" end-time="2026-12-06 19:18:40Z" duration="3.393839" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2683" name="Measure(ProMax-430x932,Definidor,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(ProMax-430x932,Definidor,True)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="663674345" result="Passed" start-time="2026-12-06 19:18:40Z" end-time="2026-12-06 19:18:43Z" duration="2.653419" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2684" name="Measure(ProMax-430x932,Definidor,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(ProMax-430x932,Definidor,False)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="720381892" result="Passed" start-time="2026-12-06 19:18:43Z" end-time="2026-12-06 19:18:45Z" duration="2.323047" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2685" name="Measure(ProMax-430x932,Completo,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(ProMax-430x932,Completo,True)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="2066557754" result="Passed" start-time="2026-12-06 19:18:45Z" end-time="2026-12-06 19:18:49Z" duration="3.609801" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2686" name="Measure(ProMax-430x932,Completo,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests.Measure(ProMax-430x932,Completo,False)" methodname="Measure" classname="SquashClash.Runtime.Tests.ZTmpMeasure2Tests" runstate="Runnable" seed="2069975059" result="Passed" start-time="2026-12-06 19:18:49Z" end-time="2026-12-06 19:18:51Z" duration="2.703218" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+2c417d5* prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,812 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="52" result="Failed(Child)" total="52" passed="32" failed="20" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-06 18:14:56Z" end-time="2026-12-06 18:17:15Z" duration="138.3464363">
+  <test-suite type="TestSuite" id="2793" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1498" result="Failed" site="Child" start-time="2026-12-06 18:14:56Z" end-time="2026-12-06 18:17:15Z" duration="138.346436" total="52" passed="32" failed="20" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2782" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1383" result="Failed" site="Child" start-time="2026-12-06 18:14:56Z" end-time="2026-12-06 18:17:15Z" duration="138.339148" total="52" passed="32" failed="20" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="51281" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2783" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1383" result="Failed" site="Child" start-time="2026-12-06 18:14:56Z" end-time="2026-12-06 18:17:15Z" duration="138.334958" total="52" passed="32" failed="20" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2784" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1383" result="Failed" site="Child" start-time="2026-12-06 18:14:56Z" end-time="2026-12-06 18:17:15Z" duration="138.330860" total="52" passed="32" failed="20" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2785" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1383" result="Failed" site="Child" start-time="2026-12-06 18:14:56Z" end-time="2026-12-06 18:17:15Z" duration="138.319363" total="52" passed="32" failed="20" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2660" name="ZTmpMeasureTests" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" testcasecount="52" result="Failed" site="Child" start-time="2026-12-06 18:14:56Z" end-time="2026-12-06 18:17:15Z" duration="138.298023" total="52" passed="32" failed="20" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="ParameterizedMethod" id="2682" name="BothBodies_AreClearOfTheCard" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" testcasecount="12" result="Failed" site="Child" start-time="2026-12-06 18:14:56Z" end-time="2026-12-06 18:15:33Z" duration="36.162999" total="12" passed="0" failed="12" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2670" name="BothBodies_AreClearOfTheCard(SE-375x667,Fondista)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard(SE-375x667,Fondista)" methodname="BothBodies_AreClearOfTheCard" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1202756578" result="Failed" start-time="2026-12-06 18:14:56Z" end-time="2026-12-06 18:15:01Z" duration="4.338586" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  SE-375x667 Fondista (b3) longest + four records human body (x:205.00, y:420.60, width:33.54, height:53.65) crosses the card (x:17.13, y:454.95, width:393.88, height:298.55)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00108] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2671" name="BothBodies_AreClearOfTheCard(SE-375x667,Definidor)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard(SE-375x667,Definidor)" methodname="BothBodies_AreClearOfTheCard" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="612258347" result="Failed" start-time="2026-12-06 18:15:01Z" end-time="2026-12-06 18:15:03Z" duration="1.942311" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  SE-375x667 Definidor (b3) longest + four records human body (x:211.34, y:420.61, width:27.81, height:53.64) crosses the card (x:17.13, y:454.95, width:393.88, height:298.55)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00108] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2672" name="BothBodies_AreClearOfTheCard(SE-375x667,Completo)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard(SE-375x667,Completo)" methodname="BothBodies_AreClearOfTheCard" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1237999937" result="Failed" start-time="2026-12-06 18:15:03Z" end-time="2026-12-06 18:15:05Z" duration="2.662111" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  SE-375x667 Completo (b3) longest + four records human body (x:204.99, y:420.63, width:33.54, height:53.62) crosses the card (x:17.13, y:454.95, width:393.88, height:298.55)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00108] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2673" name="BothBodies_AreClearOfTheCard(Mini-375x812,Fondista)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard(Mini-375x812,Fondista)" methodname="BothBodies_AreClearOfTheCard" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1033745475" result="Failed" start-time="2026-12-06 18:15:05Z" end-time="2026-12-06 18:15:08Z" duration="2.729709" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Mini-375x812 Fondista (b2) longest + one record line rival body (x:156.66, y:471.49, width:43.70, height:66.83) crosses the card (x:15.60, y:536.49, width:358.70, height:263.74)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x000cc] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:110
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2674" name="BothBodies_AreClearOfTheCard(Mini-375x812,Definidor)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard(Mini-375x812,Definidor)" methodname="BothBodies_AreClearOfTheCard" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1788284165" result="Failed" start-time="2026-12-06 18:15:08Z" end-time="2026-12-06 18:15:11Z" duration="2.832543" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Mini-375x812 Definidor (b3) longest + four records human body (x:184.89, y:466.30, width:37.19, height:59.48) crosses the card (x:15.60, y:505.30, width:358.70, height:294.93)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00108] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2675" name="BothBodies_AreClearOfTheCard(Mini-375x812,Completo)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard(Mini-375x812,Completo)" methodname="BothBodies_AreClearOfTheCard" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1226296083" result="Failed" start-time="2026-12-06 18:15:11Z" end-time="2026-12-06 18:15:14Z" duration="2.879891" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Mini-375x812 Completo (b3) longest + four records human body (x:184.89, y:466.31, width:37.19, height:59.48) crosses the card (x:15.60, y:505.30, width:358.70, height:294.93)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00108] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2676" name="BothBodies_AreClearOfTheCard(Pro-402x874,Fondista)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard(Pro-402x874,Fondista)" methodname="BothBodies_AreClearOfTheCard" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1300910393" result="Failed" start-time="2026-12-06 18:15:14Z" end-time="2026-12-06 18:15:17Z" duration="3.527886" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Pro-402x874 Fondista (b3) longest + four records human body (x:193.85, y:467.20, width:33.42, height:59.65) crosses the card (x:15.49, y:513.31, width:358.13, height:291.66)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00108] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2677" name="BothBodies_AreClearOfTheCard(Pro-402x874,Definidor)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard(Pro-402x874,Definidor)" methodname="BothBodies_AreClearOfTheCard" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="698612641" result="Failed" start-time="2026-12-06 18:15:17Z" end-time="2026-12-06 18:15:20Z" duration="2.197225" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Pro-402x874 Definidor (b3) longest + four records human body (x:184.48, y:467.25, width:37.26, height:59.60) crosses the card (x:15.49, y:513.31, width:358.13, height:291.66)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00108] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2678" name="BothBodies_AreClearOfTheCard(Pro-402x874,Completo)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard(Pro-402x874,Completo)" methodname="BothBodies_AreClearOfTheCard" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1235504425" result="Failed" start-time="2026-12-06 18:15:20Z" end-time="2026-12-06 18:15:23Z" duration="3.133576" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Pro-402x874 Completo (b3) longest + four records human body (x:193.82, y:466.87, width:33.44, height:59.98) crosses the card (x:15.49, y:513.31, width:358.13, height:291.66)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00108] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2679" name="BothBodies_AreClearOfTheCard(ProMax-430x932,Fondista)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard(ProMax-430x932,Fondista)" methodname="BothBodies_AreClearOfTheCard" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="420801748" result="Failed" start-time="2026-12-06 18:15:23Z" end-time="2026-12-06 18:15:27Z" duration="4.131322" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  ProMax-430x932 Fondista (b3) longest + four records human body (x:191.84, y:466.59, width:30.80, height:59.45) crosses the card (x:15.71, y:511.74, width:358.28, height:293.94)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00108] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2680" name="BothBodies_AreClearOfTheCard(ProMax-430x932,Definidor)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard(ProMax-430x932,Definidor)" methodname="BothBodies_AreClearOfTheCard" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="897561171" result="Failed" start-time="2026-12-06 18:15:27Z" end-time="2026-12-06 18:15:29Z" duration="1.901991" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  ProMax-430x932 Definidor (b3) longest + four records human body (x:194.21, y:466.06, width:33.35, height:59.98) crosses the card (x:15.71, y:511.74, width:358.28, height:293.94)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00108] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2681" name="BothBodies_AreClearOfTheCard(ProMax-430x932,Completo)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard(ProMax-430x932,Completo)" methodname="BothBodies_AreClearOfTheCard" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="34225131" result="Failed" start-time="2026-12-06 18:15:29Z" end-time="2026-12-06 18:15:33Z" duration="3.881124" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  ProMax-430x932 Completo (b3) longest + four records human body (x:191.83, y:466.53, width:30.85, height:59.51) crosses the card (x:15.71, y:511.74, width:358.28, height:293.94)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard>d__20.MoveNext () [0x00108] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:111
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2695" name="BothBodies_AreClearOfTheCard_InDev" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard_InDev" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" testcasecount="12" result="Failed" site="Child" start-time="2026-12-06 18:15:33Z" end-time="2026-12-06 18:16:08Z" duration="35.080699" total="12" passed="8" failed="4" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2683" name="BothBodies_AreClearOfTheCard_InDev(SE-375x667,Fondista)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard_InDev(SE-375x667,Fondista)" methodname="BothBodies_AreClearOfTheCard_InDev" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1294291740" result="Failed" start-time="2026-12-06 18:15:33Z" end-time="2026-12-06 18:15:36Z" duration="3.175743" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  SE-375x667 Fondista dev (b2) human body (x:213.43, y:420.56, width:30.09, height:53.69) crosses the card (x:17.13, y:455.53, width:393.88, height:267.72)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard_InDev>d__21.MoveNext () [0x0012d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:122
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2684" name="BothBodies_AreClearOfTheCard_InDev(SE-375x667,Definidor)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard_InDev(SE-375x667,Definidor)" methodname="BothBodies_AreClearOfTheCard_InDev" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1182181296" result="Failed" start-time="2026-12-06 18:15:36Z" end-time="2026-12-06 18:15:38Z" duration="2.361312" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  SE-375x667 Definidor dev (b2) human body (x:205.00, y:420.60, width:33.55, height:53.65) crosses the card (x:17.13, y:455.53, width:393.88, height:267.72)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard_InDev>d__21.MoveNext () [0x0012d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:122
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2685" name="BothBodies_AreClearOfTheCard_InDev(SE-375x667,Completo)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard_InDev(SE-375x667,Completo)" methodname="BothBodies_AreClearOfTheCard_InDev" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="172824156" result="Failed" start-time="2026-12-06 18:15:38Z" end-time="2026-12-06 18:15:41Z" duration="3.208192" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  SE-375x667 Completo dev (b2) human body (x:205.00, y:420.60, width:33.55, height:53.65) crosses the card (x:17.13, y:455.53, width:393.88, height:267.72)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard_InDev>d__21.MoveNext () [0x0012d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:122
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2686" name="BothBodies_AreClearOfTheCard_InDev(Mini-375x812,Fondista)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard_InDev(Mini-375x812,Fondista)" methodname="BothBodies_AreClearOfTheCard_InDev" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="2124375712" result="Failed" start-time="2026-12-06 18:15:41Z" end-time="2026-12-06 18:15:45Z" duration="3.723094" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Mini-375x812 Fondista dev (b2) rival body (x:160.93, y:477.46, width:32.18, height:60.86) crosses the card (x:15.60, y:536.49, width:358.70, height:263.74)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests.AssertBodiesClear (System.String context) [0x00087] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:85
+at SquashClash.Runtime.Tests.ZTmpMeasureTests+<BothBodies_AreClearOfTheCard_InDev>d__21.MoveNext () [0x0012d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:122
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2687" name="BothBodies_AreClearOfTheCard_InDev(Mini-375x812,Definidor)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard_InDev(Mini-375x812,Definidor)" methodname="BothBodies_AreClearOfTheCard_InDev" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1623773129" result="Passed" start-time="2026-12-06 18:15:45Z" end-time="2026-12-06 18:15:47Z" duration="1.994488" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2688" name="BothBodies_AreClearOfTheCard_InDev(Mini-375x812,Completo)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard_InDev(Mini-375x812,Completo)" methodname="BothBodies_AreClearOfTheCard_InDev" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1951269148" result="Passed" start-time="2026-12-06 18:15:47Z" end-time="2026-12-06 18:15:50Z" duration="2.711681" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2689" name="BothBodies_AreClearOfTheCard_InDev(Pro-402x874,Fondista)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard_InDev(Pro-402x874,Fondista)" methodname="BothBodies_AreClearOfTheCard_InDev" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="673517172" result="Passed" start-time="2026-12-06 18:15:50Z" end-time="2026-12-06 18:15:53Z" duration="3.268581" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2690" name="BothBodies_AreClearOfTheCard_InDev(Pro-402x874,Definidor)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard_InDev(Pro-402x874,Definidor)" methodname="BothBodies_AreClearOfTheCard_InDev" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="11033917" result="Passed" start-time="2026-12-06 18:15:53Z" end-time="2026-12-06 18:15:55Z" duration="2.242463" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2691" name="BothBodies_AreClearOfTheCard_InDev(Pro-402x874,Completo)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard_InDev(Pro-402x874,Completo)" methodname="BothBodies_AreClearOfTheCard_InDev" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="2056943026" result="Passed" start-time="2026-12-06 18:15:55Z" end-time="2026-12-06 18:15:58Z" duration="2.994134" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2692" name="BothBodies_AreClearOfTheCard_InDev(ProMax-430x932,Fondista)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard_InDev(ProMax-430x932,Fondista)" methodname="BothBodies_AreClearOfTheCard_InDev" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="818320849" result="Passed" start-time="2026-12-06 18:15:58Z" end-time="2026-12-06 18:16:02Z" duration="3.441035" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2693" name="BothBodies_AreClearOfTheCard_InDev(ProMax-430x932,Definidor)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard_InDev(ProMax-430x932,Definidor)" methodname="BothBodies_AreClearOfTheCard_InDev" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="708127960" result="Passed" start-time="2026-12-06 18:16:02Z" end-time="2026-12-06 18:16:04Z" duration="2.511058" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2694" name="BothBodies_AreClearOfTheCard_InDev(ProMax-430x932,Completo)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.BothBodies_AreClearOfTheCard_InDev(ProMax-430x932,Completo)" methodname="BothBodies_AreClearOfTheCard_InDev" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1900605279" result="Passed" start-time="2026-12-06 18:16:04Z" end-time="2026-12-06 18:16:08Z" duration="3.433207" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2669" name="Card_SitsAtTheSafeBottom" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.Card_SitsAtTheSafeBottom" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-06 18:16:08Z" end-time="2026-12-06 18:16:30Z" duration="22.174466" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2661" name="Card_SitsAtTheSafeBottom(SE-375x667,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.Card_SitsAtTheSafeBottom(SE-375x667,True)" methodname="Card_SitsAtTheSafeBottom" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1904262332" result="Passed" start-time="2026-12-06 18:16:08Z" end-time="2026-12-06 18:16:11Z" duration="3.011106" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2662" name="Card_SitsAtTheSafeBottom(SE-375x667,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.Card_SitsAtTheSafeBottom(SE-375x667,False)" methodname="Card_SitsAtTheSafeBottom" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1175229370" result="Passed" start-time="2026-12-06 18:16:11Z" end-time="2026-12-06 18:16:14Z" duration="3.103155" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2663" name="Card_SitsAtTheSafeBottom(Mini-375x812,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.Card_SitsAtTheSafeBottom(Mini-375x812,True)" methodname="Card_SitsAtTheSafeBottom" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1129771729" result="Passed" start-time="2026-12-06 18:16:14Z" end-time="2026-12-06 18:16:17Z" duration="2.969684" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2664" name="Card_SitsAtTheSafeBottom(Mini-375x812,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.Card_SitsAtTheSafeBottom(Mini-375x812,False)" methodname="Card_SitsAtTheSafeBottom" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="307328761" result="Passed" start-time="2026-12-06 18:16:17Z" end-time="2026-12-06 18:16:19Z" duration="2.155980" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2665" name="Card_SitsAtTheSafeBottom(Pro-402x874,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.Card_SitsAtTheSafeBottom(Pro-402x874,True)" methodname="Card_SitsAtTheSafeBottom" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="823453482" result="Passed" start-time="2026-12-06 18:16:19Z" end-time="2026-12-06 18:16:23Z" duration="3.729099" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2666" name="Card_SitsAtTheSafeBottom(Pro-402x874,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.Card_SitsAtTheSafeBottom(Pro-402x874,False)" methodname="Card_SitsAtTheSafeBottom" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1608267621" result="Passed" start-time="2026-12-06 18:16:23Z" end-time="2026-12-06 18:16:25Z" duration="2.316258" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2667" name="Card_SitsAtTheSafeBottom(ProMax-430x932,True)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.Card_SitsAtTheSafeBottom(ProMax-430x932,True)" methodname="Card_SitsAtTheSafeBottom" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="531411162" result="Passed" start-time="2026-12-06 18:16:25Z" end-time="2026-12-06 18:16:27Z" duration="2.413531" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2668" name="Card_SitsAtTheSafeBottom(ProMax-430x932,False)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.Card_SitsAtTheSafeBottom(ProMax-430x932,False)" methodname="Card_SitsAtTheSafeBottom" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1626291272" result="Passed" start-time="2026-12-06 18:16:27Z" end-time="2026-12-06 18:16:30Z" duration="2.459332" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2705" name="EverythingFits_InThePlayerView" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.EverythingFits_InThePlayerView" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-06 18:16:30Z" end-time="2026-12-06 18:16:41Z" duration="11.433321" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2701" name="EverythingFits_InThePlayerView(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.EverythingFits_InThePlayerView(SE-375x667)" methodname="EverythingFits_InThePlayerView" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="773423177" result="Passed" start-time="2026-12-06 18:16:30Z" end-time="2026-12-06 18:16:34Z" duration="3.823632" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2702" name="EverythingFits_InThePlayerView(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.EverythingFits_InThePlayerView(Mini-375x812)" methodname="EverythingFits_InThePlayerView" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1533356456" result="Passed" start-time="2026-12-06 18:16:34Z" end-time="2026-12-06 18:16:37Z" duration="3.469886" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2703" name="EverythingFits_InThePlayerView(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.EverythingFits_InThePlayerView(Pro-402x874)" methodname="EverythingFits_InThePlayerView" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1742770113" result="Passed" start-time="2026-12-06 18:16:37Z" end-time="2026-12-06 18:16:39Z" duration="2.133548" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2704" name="EverythingFits_InThePlayerView(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.EverythingFits_InThePlayerView(ProMax-430x932)" methodname="EverythingFits_InThePlayerView" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1826063279" result="Passed" start-time="2026-12-06 18:16:39Z" end-time="2026-12-06 18:16:41Z" duration="1.990622" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2710" name="NoButtonHidesUnderTheDevToggle" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.NoButtonHidesUnderTheDevToggle" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-06 18:16:41Z" end-time="2026-12-06 18:16:53Z" duration="11.447080" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2706" name="NoButtonHidesUnderTheDevToggle(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.NoButtonHidesUnderTheDevToggle(SE-375x667)" methodname="NoButtonHidesUnderTheDevToggle" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="189213150" result="Passed" start-time="2026-12-06 18:16:41Z" end-time="2026-12-06 18:16:44Z" duration="2.568828" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2707" name="NoButtonHidesUnderTheDevToggle(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.NoButtonHidesUnderTheDevToggle(Mini-375x812)" methodname="NoButtonHidesUnderTheDevToggle" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1284128019" result="Passed" start-time="2026-12-06 18:16:44Z" end-time="2026-12-06 18:16:46Z" duration="2.190148" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2708" name="NoButtonHidesUnderTheDevToggle(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.NoButtonHidesUnderTheDevToggle(Pro-402x874)" methodname="NoButtonHidesUnderTheDevToggle" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1025332800" result="Passed" start-time="2026-12-06 18:16:46Z" end-time="2026-12-06 18:16:48Z" duration="1.933726" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2709" name="NoButtonHidesUnderTheDevToggle(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.NoButtonHidesUnderTheDevToggle(ProMax-430x932)" methodname="NoButtonHidesUnderTheDevToggle" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1842180300" result="Passed" start-time="2026-12-06 18:16:48Z" end-time="2026-12-06 18:16:53Z" duration="4.738325" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2720" name="OneTap_FromTheFirstFrame" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.OneTap_FromTheFirstFrame" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-06 18:16:53Z" end-time="2026-12-06 18:17:02Z" duration="9.649054" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2716" name="OneTap_FromTheFirstFrame(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.OneTap_FromTheFirstFrame(SE-375x667)" methodname="OneTap_FromTheFirstFrame" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="2059533494" result="Passed" start-time="2026-12-06 18:16:53Z" end-time="2026-12-06 18:16:55Z" duration="2.236562" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2717" name="OneTap_FromTheFirstFrame(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.OneTap_FromTheFirstFrame(Mini-375x812)" methodname="OneTap_FromTheFirstFrame" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1050587781" result="Passed" start-time="2026-12-06 18:16:55Z" end-time="2026-12-06 18:16:58Z" duration="2.596413" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2718" name="OneTap_FromTheFirstFrame(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.OneTap_FromTheFirstFrame(Pro-402x874)" methodname="OneTap_FromTheFirstFrame" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="2077575746" result="Passed" start-time="2026-12-06 18:16:58Z" end-time="2026-12-06 18:17:00Z" duration="2.280448" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2719" name="OneTap_FromTheFirstFrame(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.OneTap_FromTheFirstFrame(ProMax-430x932)" methodname="OneTap_FromTheFirstFrame" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="866929632" result="Passed" start-time="2026-12-06 18:17:00Z" end-time="2026-12-06 18:17:02Z" duration="2.521657" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2715" name="PauseCard_IsUntouched" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.PauseCard_IsUntouched" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-06 18:17:02Z" end-time="2026-12-06 18:17:04Z" duration="1.707104" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2711" name="PauseCard_IsUntouched(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.PauseCard_IsUntouched(SE-375x667)" methodname="PauseCard_IsUntouched" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1931398554" result="Passed" start-time="2026-12-06 18:17:02Z" end-time="2026-12-06 18:17:03Z" duration="0.425635" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2712" name="PauseCard_IsUntouched(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.PauseCard_IsUntouched(Mini-375x812)" methodname="PauseCard_IsUntouched" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1710040617" result="Passed" start-time="2026-12-06 18:17:03Z" end-time="2026-12-06 18:17:03Z" duration="0.430002" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2713" name="PauseCard_IsUntouched(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.PauseCard_IsUntouched(Pro-402x874)" methodname="PauseCard_IsUntouched" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1733857258" result="Passed" start-time="2026-12-06 18:17:03Z" end-time="2026-12-06 18:17:04Z" duration="0.414910" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2714" name="PauseCard_IsUntouched(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.PauseCard_IsUntouched(ProMax-430x932)" methodname="PauseCard_IsUntouched" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1150421486" result="Passed" start-time="2026-12-06 18:17:04Z" end-time="2026-12-06 18:17:04Z" duration="0.420731" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2700" name="WorstCase_LeavesTorsoHeadAndRacketClear" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.WorstCase_LeavesTorsoHeadAndRacketClear" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-06 18:17:04Z" end-time="2026-12-06 18:17:15Z" duration="10.641429" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2696" name="WorstCase_LeavesTorsoHeadAndRacketClear(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.WorstCase_LeavesTorsoHeadAndRacketClear(SE-375x667)" methodname="WorstCase_LeavesTorsoHeadAndRacketClear" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="2120495168" result="Failed" start-time="2026-12-06 18:17:04Z" end-time="2026-12-06 18:17:06Z" duration="2.259807" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  SE-375x667 human Torso (x:220.89, y:429.93, width:14.65, height:27.94) is under the card (x:17.13, y:454.95, width:393.88, height:298.55)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests+<WorstCase_LeavesTorsoHeadAndRacketClear>d__22.MoveNext () [0x000eb] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:135
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2697" name="WorstCase_LeavesTorsoHeadAndRacketClear(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.WorstCase_LeavesTorsoHeadAndRacketClear(Mini-375x812)" methodname="WorstCase_LeavesTorsoHeadAndRacketClear" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1014625146" result="Failed" start-time="2026-12-06 18:17:06Z" end-time="2026-12-06 18:17:09Z" duration="2.743175" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Mini-375x812 human Torso (x:202.51, y:476.54, width:16.25, height:31.12) is under the card (x:15.60, y:489.70, width:358.70, height:310.53)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests+<WorstCase_LeavesTorsoHeadAndRacketClear>d__22.MoveNext () [0x000eb] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:135
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2698" name="WorstCase_LeavesTorsoHeadAndRacketClear(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.WorstCase_LeavesTorsoHeadAndRacketClear(Pro-402x874)" methodname="WorstCase_LeavesTorsoHeadAndRacketClear" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="1762127173" result="Failed" start-time="2026-12-06 18:17:09Z" end-time="2026-12-06 18:17:12Z" duration="3.253089" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Pro-402x874 human Torso (x:200.22, y:477.62, width:16.13, height:31.02) is under the card (x:15.49, y:498.15, width:358.13, height:306.83)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests+<WorstCase_LeavesTorsoHeadAndRacketClear>d__22.MoveNext () [0x000eb] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:135
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2699" name="WorstCase_LeavesTorsoHeadAndRacketClear(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZTmpMeasureTests.WorstCase_LeavesTorsoHeadAndRacketClear(ProMax-430x932)" methodname="WorstCase_LeavesTorsoHeadAndRacketClear" classname="SquashClash.Runtime.Tests.ZTmpMeasureTests" runstate="Runnable" seed="701285391" result="Failed" start-time="2026-12-06 18:17:12Z" end-time="2026-12-06 18:17:15Z" duration="2.369144" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  ProMax-430x932 human Torso (x:200.68, y:476.89, width:15.90, height:30.93) is under the card (x:15.71, y:496.34, width:358.28, height:309.34)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZTmpMeasureTests+<WorstCase_LeavesTorsoHeadAndRacketClear>d__22.MoveNext () [0x000eb] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZTmpMeasureTests.cs:135
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

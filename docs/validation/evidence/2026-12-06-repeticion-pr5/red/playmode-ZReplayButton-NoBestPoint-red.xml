@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-06 18:10:37Z" end-time="2026-12-06 18:10:39Z" duration="1.6611806">
+  <test-suite type="TestSuite" id="2732" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1446" result="Failed" site="Child" start-time="2026-12-06 18:10:37Z" end-time="2026-12-06 18:10:39Z" duration="1.661181" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2721" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1331" result="Failed" site="Child" start-time="2026-12-06 18:10:37Z" end-time="2026-12-06 18:10:39Z" duration="1.654199" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="49944" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2722" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1331" result="Failed" site="Child" start-time="2026-12-06 18:10:37Z" end-time="2026-12-06 18:10:39Z" duration="1.650258" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2723" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1331" result="Failed" site="Child" start-time="2026-12-06 18:10:37Z" end-time="2026-12-06 18:10:39Z" duration="1.646571" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2724" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1331" result="Failed" site="Child" start-time="2026-12-06 18:10:37Z" end-time="2026-12-06 18:10:39Z" duration="1.636785" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2304" name="ZReplayButtonTests" fullname="SquashClash.Runtime.Tests.ZReplayButtonTests" classname="SquashClash.Runtime.Tests.ZReplayButtonTests" runstate="Runnable" testcasecount="30" result="Failed" site="Child" start-time="2026-12-06 18:10:37Z" end-time="2026-12-06 18:10:39Z" duration="1.617515" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2323" name="Button_IsHidden_WithoutABestPoint" fullname="SquashClash.Runtime.Tests.ZReplayButtonTests.Button_IsHidden_WithoutABestPoint" methodname="Button_IsHidden_WithoutABestPoint" classname="SquashClash.Runtime.Tests.ZReplayButtonTests" runstate="Runnable" seed="14885784" result="Failed" start-time="2026-12-06 18:10:37Z" end-time="2026-12-06 18:10:39Z" duration="1.612900" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element match-result-replay
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Find (System.String name) [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:98
+at SquashClash.Runtime.Tests.ZReplayButtonTests.get_ButtonShown () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZReplayButtonTests.cs:76
+at SquashClash.Runtime.Tests.ZReplayButtonTests+<Button_IsHidden_WithoutABestPoint>d__35.MoveNext () [0x0006c] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr5/Assets/SquashClash/Tests/PlayMode/ZReplayButtonTests.cs:138
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

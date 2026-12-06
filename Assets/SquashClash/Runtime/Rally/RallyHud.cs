@@ -131,6 +131,7 @@ namespace SquashClash.Runtime.Rally
             result=new VisualElement{name="match-result",pickingMode=PickingMode.Ignore};result.AddToClassList("sc-result-layer");result.AddToClassList("sc-result-layer--compact");result.style.display=DisplayStyle.None;top.Add(result);
             var card=new VisualElement{name="match-result-card"};card.AddToClassList("sc-result-card");card.AddToClassList("sc-result-card--compact");card.AddToClassList("sc-wall");result.Add(card);resultCard=card;
             app.GetComponent<SafeAreaLayout>()?.Fit(result,float.NaN,0);
+            BuildReplayRow(result); // outside the card: a pill hung under the header (RallyHud.Replay.cs)
             // Compact card (spec 2026-12-02): kicker over title on the left, the score on the right, in one row.
             var head=new VisualElement{name="match-result-head",pickingMode=PickingMode.Ignore};head.AddToClassList("sc-result-head");card.Add(head);
             var headText=new VisualElement{pickingMode=PickingMode.Ignore};headText.AddToClassList("sc-result-head-text");head.Add(headText);
@@ -168,6 +169,7 @@ namespace SquashClash.Runtime.Rally
             next=Add(nextLayer,"rally-next","Seguir",()=>rally.SkipWait());
             BuildServeGuide(top);
             BuildVsPlate(top);
+            BuildReplayLayer(top);
             // The header grows and shrinks with its buttons ("Seguir" is not one of them, it has its own bottom layer): follow it.
             header=parent;parent.RegisterCallback<GeometryChangedEvent>(_=>PlaceBanner());
             Refresh();
@@ -336,7 +338,7 @@ namespace SquashClash.Runtime.Rally
                 Hints.ReportGuide(visible);
             }
         }
-        private void OnDestroy(){Hints?.Dispose();if(strokesController!=null)strokesController.ShotResolved-=OnStrokeResolved;if(rally!=null){rally.PointEnded-=OnStrokePointEnded;rally.PointEnded-=OnVsPointEnded;}if(app!=null&&app.Host!=null)app.Host.Launched-=OnVsHostLaunched;}
+        private void OnDestroy(){UnhookReplay();Hints?.Dispose();if(strokesController!=null)strokesController.ShotResolved-=OnStrokeResolved;if(rally!=null){rally.PointEnded-=OnStrokePointEnded;rally.PointEnded-=OnVsPointEnded;}if(app!=null&&app.Host!=null)app.Host.Launched-=OnVsHostLaunched;}
         // The tally belongs to one MatchScore of an active mode: a new match, a rematch or leaving the mode starts it over (StopMode keeps Match, so Active counts).
         private void SyncStrokes(){var current=rally.Active?rally.Match:null;if(!ReferenceEquals(strokesMatch,current)){strokesMatch=current;Strokes.Reset();pointSummary.Reset();}}
         // Same gate as RallyDirector.OnResolved (the player's reception in a match). Controller state is read inside the callback.
@@ -447,15 +449,24 @@ namespace SquashClash.Runtime.Rally
         }
         // The compact result card sits 8 u over the safe floor; with the DEV toggle showing it rises to 4 u over the toggle (spec 2026-12-02, 3.1).
         private VisualElement devToggle;
-        private void PlaceResultFloor()
+        private void PlaceResultFloor()=>PlaceFloor(result);
+        // The same floor for the result layer and the replay layer (the replay's controls take the card's place).
+        private void PlaceFloor(VisualElement layer)
         {
-            if(result==null||float.IsNaN(result.worldBound.yMax))return;
-            if(devToggle==null)devToggle=result.parent?.Q("dev-toggle");
+            if(layer==null||float.IsNaN(layer.worldBound.yMax))return;
+            if(devToggle==null)devToggle=layer.parent?.Q("dev-toggle");
             // Fit() keeps the safe inset in this padding, so the 8 u go on top of it.
             float pad=Mathf.Ceil(serveGuideSafeArea.Bottom-.05f)+8;
-            if(devToggle!=null&&devToggle.resolvedStyle.display!=DisplayStyle.None&&devToggle.resolvedStyle.visibility==Visibility.Visible&&!float.IsNaN(devToggle.worldBound.yMin))
-                pad=Mathf.Max(pad,result.worldBound.yMax-devToggle.worldBound.yMin+4);
-            if(!Mathf.Approximately(pad,result.style.paddingBottom.value.value)){result.style.paddingBottom=pad;}
+            // Only the toggle at the foot counts: with the DEV panel open it moves to the top right, and taking it for the floor would lift the layer's content to the top.
+            if(devToggle!=null&&devToggle.resolvedStyle.display!=DisplayStyle.None&&devToggle.resolvedStyle.visibility==Visibility.Visible&&!float.IsNaN(devToggle.worldBound.yMin)
+                &&devToggle.worldBound.yMin>layer.worldBound.center.y)
+                pad=Mathf.Max(pad,layer.worldBound.yMax-devToggle.worldBound.yMin+4);
+            // The DEV bar (visible with the DEV panel open or while an experiment runs) is a floor too, as it is for «Seguir» (PlaceNext).
+            if(devBar==null)devBar=layer.parent?.Q("dev-bar");
+            if(devBar!=null&&devBar.resolvedStyle.display!=DisplayStyle.None&&devBar.resolvedStyle.visibility==Visibility.Visible&&!float.IsNaN(devBar.worldBound.yMin)
+                &&devBar.worldBound.yMin>layer.worldBound.center.y)
+                pad=Mathf.Max(pad,layer.worldBound.yMax-devBar.worldBound.yMin+4);
+            if(!Mathf.Approximately(pad,layer.style.paddingBottom.value.value)){layer.style.paddingBottom=pad;}
         }
         private void PlaceBanner()
         {
@@ -500,6 +511,7 @@ namespace SquashClash.Runtime.Rally
                 servePulse=Mathf.Max(0,servePulse-dt);float scale=1+1.4f*Mathf.Sin(Mathf.PI*(1-servePulse/ServePulseSeconds));
                 var dot=serveShown==1?humanServe:rivalServe;dot.style.scale=new Scale(new Vector3(scale,scale,1));
             }
+            TickReplay(dt);
             if(resultAge>=0&&resultAge<ResultInSeconds)
             {
                 resultAge=Mathf.Min(ResultInSeconds,resultAge+dt);float k=Ease(resultAge/ResultInSeconds),scale=.88f+.12f*k;
@@ -600,7 +612,7 @@ namespace SquashClash.Runtime.Rally
             int over=active&&rally.Phase==RallyPhase.MatchOver&&rally.Match!=null&&rally.Match.Winner.HasValue?(rally.Match.Winner.Value==PlayerId.Human?1:2):0;
             if(over!=resultShown)
             {
-                resultShown=over;result.style.display=over!=0?DisplayStyle.Flex:DisplayStyle.None;
+                resultShown=over;result.style.display=over!=0&&!replayOpen?DisplayStyle.Flex:DisplayStyle.None;
                 if(over!=0)
                 {
                     // The card and its scrim start under the header, whose buttons stay usable.
@@ -651,6 +663,7 @@ namespace SquashClash.Runtime.Rally
             RefreshServeGuide(showServeGuide);
             ReportHints();
             RefreshEnergy(active);
+            RefreshReplay();
             if(!active)
             {
                 shown=null;phase=(RallyPhase)(-1);scoreHuman=scoreRival=-1;

@@ -26,6 +26,8 @@ namespace SquashClash.Runtime.App
         public bool Greeting {get;private set;}
         public float TurnWeight {get;private set;}
         public float RacketWeight {get;private set;}
+        // The whole greeting has been played (the replay button of the result card waits for it, spec 2026-12-04-repeticion-mejor-punto 8.7).
+        public bool Finished=>Greeting&&elapsed>=Seconds-1e-6;
 
         private CharacterView figure,opponent;private AppBootstrap app;private RallyDirector rally;
         private Transform head,racket,shadow;private Transform[] turned;
