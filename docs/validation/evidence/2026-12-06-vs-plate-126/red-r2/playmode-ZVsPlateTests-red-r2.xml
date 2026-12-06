@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="16" result="Failed(Child)" total="16" passed="13" failed="3" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-06 16:49:14Z" end-time="2026-12-06 16:49:35Z" duration="21.0688963">
+  <test-suite type="TestSuite" id="2666" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1386" result="Failed" site="Child" start-time="2026-12-06 16:49:14Z" end-time="2026-12-06 16:49:35Z" duration="21.068896" total="16" passed="13" failed="3" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2655" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-vs-plate/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1271" result="Failed" site="Child" start-time="2026-12-06 16:49:14Z" end-time="2026-12-06 16:49:35Z" duration="21.061645" total="16" passed="13" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="18319" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2656" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1271" result="Failed" site="Child" start-time="2026-12-06 16:49:14Z" end-time="2026-12-06 16:49:35Z" duration="21.057487" total="16" passed="13" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2657" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1271" result="Failed" site="Child" start-time="2026-12-06 16:49:14Z" end-time="2026-12-06 16:49:35Z" duration="21.053402" total="16" passed="13" failed="3" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2658" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1271" result="Failed" site="Child" start-time="2026-12-06 16:49:14Z" end-time="2026-12-06 16:49:35Z" duration="21.049238" total="16" passed="13" failed="3" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2636" name="ZVsPlateTests" fullname="SquashClash.Runtime.Tests.ZVsPlateTests" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" testcasecount="16" result="Failed" site="Child" start-time="2026-12-06 16:49:14Z" end-time="2026-12-06 16:49:35Z" duration="21.036341" total="16" passed="13" failed="3" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2637" name="C1_VisibleInFirstRivalReceptionFrame_WithTuVsRivalAndStyle" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C1_VisibleInFirstRivalReceptionFrame_WithTuVsRivalAndStyle" methodname="C1_VisibleInFirstRivalReceptionFrame_WithTuVsRivalAndStyle" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="1553405031" result="Passed" start-time="2026-12-06 16:49:14Z" end-time="2026-12-06 16:49:16Z" duration="1.497371" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2638" name="C2_AddsNoTime_SameFirstLaunchSameLaunchesSameElapsedSamePointResults_OnVsOff" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C2_AddsNoTime_SameFirstLaunchSameLaunchesSameElapsedSamePointResults_OnVsOff" methodname="C2_AddsNoTime_SameFirstLaunchSameLaunchesSameElapsedSamePointResults_OnVsOff" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="291443353" result="Passed" start-time="2026-12-06 16:49:16Z" end-time="2026-12-06 16:49:30Z" duration="14.608564" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2639" name="C3_ClosesInOneFrame_WhenClockAdvances1500ms" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C3_ClosesInOneFrame_WhenClockAdvances1500ms" methodname="C3_ClosesInOneFrame_WhenClockAdvances1500ms" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="1208393043" result="Passed" start-time="2026-12-06 16:49:30Z" end-time="2026-12-06 16:49:31Z" duration="0.373441" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2640" name="C3b_ClosesInTheSameFrame_WhenHumanReceptionStarts" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C3b_ClosesInTheSameFrame_WhenHumanReceptionStarts" methodname="C3b_ClosesInTheSameFrame_WhenHumanReceptionStarts" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="749859911" result="Passed" start-time="2026-12-06 16:49:31Z" end-time="2026-12-06 16:49:31Z" duration="0.348202" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2641" name="C3c_HudRunsBeforeDirector_FirstTouchOfHumanReceptionOpensTheGesture" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C3c_HudRunsBeforeDirector_FirstTouchOfHumanReceptionOpensTheGesture" methodname="C3c_HudRunsBeforeDirector_FirstTouchOfHumanReceptionOpensTheGesture" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="239554129" result="Failed" start-time="2026-12-06 16:49:31Z" end-time="2026-12-06 16:49:32Z" duration="0.384223" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  with the HUD first, the plate is already closed in the frame the phase changed
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZVsPlateTests+<C3c_HudRunsBeforeDirector_FirstTouchOfHumanReceptionOpensTheGesture>d__29.MoveNext () [0x00155] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-vs-plate/Assets/SquashClash/Tests/PlayMode/ZVsPlateTests.cs:179
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2644" name="C3d_PlateHidden_InTheFrameHumanReceptionStarts_InBothOrders_ReasonIsPhase" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C3d_PlateHidden_InTheFrameHumanReceptionStarts_InBothOrders_ReasonIsPhase" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-06 16:49:32Z" end-time="2026-12-06 16:49:32Z" duration="0.727302" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2642" name="C3d_PlateHidden_InTheFrameHumanReceptionStarts_InBothOrders_ReasonIsPhase(False)" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C3d_PlateHidden_InTheFrameHumanReceptionStarts_InBothOrders_ReasonIsPhase(False)" methodname="C3d_PlateHidden_InTheFrameHumanReceptionStarts_InBothOrders_ReasonIsPhase" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="1635654852" result="Passed" start-time="2026-12-06 16:49:32Z" end-time="2026-12-06 16:49:32Z" duration="0.362259" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2643" name="C3d_PlateHidden_InTheFrameHumanReceptionStarts_InBothOrders_ReasonIsPhase(True)" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C3d_PlateHidden_InTheFrameHumanReceptionStarts_InBothOrders_ReasonIsPhase(True)" methodname="C3d_PlateHidden_InTheFrameHumanReceptionStarts_InBothOrders_ReasonIsPhase" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="1263920058" result="Failed" start-time="2026-12-06 16:49:32Z" end-time="2026-12-06 16:49:32Z" duration="0.348300" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  hidden in that very frame (hudFirst=True)
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZVsPlateTests+<C3d_PlateHidden_InTheFrameHumanReceptionStarts_InBothOrders_ReasonIsPhase>d__30.MoveNext () [0x000cc] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-vs-plate/Assets/SquashClash/Tests/PlayMode/ZVsPlateTests.cs:196
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2645" name="C4_TapSuppressesGesture_UntilRelease_ThenNewBeganOpensGesture" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C4_TapSuppressesGesture_UntilRelease_ThenNewBeganOpensGesture" methodname="C4_TapSuppressesGesture_UntilRelease_ThenNewBeganOpensGesture" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="158188046" result="Failed" start-time="2026-12-06 16:49:32Z" end-time="2026-12-06 16:49:33Z" duration="0.334747" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the Began closed the plate in its own frame
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZVsPlateTests+<C4_TapSuppressesGesture_UntilRelease_ThenNewBeganOpensGesture>d__31.MoveNext () [0x00140] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-vs-plate/Assets/SquashClash/Tests/PlayMode/ZVsPlateTests.cs:215
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2646" name="C5_PauseTap_PausesHidesAndLogsPause" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C5_PauseTap_PausesHidesAndLogsPause" methodname="C5_PauseTap_PausesHidesAndLogsPause" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="1743444050" result="Passed" start-time="2026-12-06 16:49:33Z" end-time="2026-12-06 16:49:33Z" duration="0.339749" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2647" name="C6_NotShown_OnRematch" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C6_NotShown_OnRematch" methodname="C6_NotShown_OnRematch" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="796900826" result="Passed" start-time="2026-12-06 16:49:33Z" end-time="2026-12-06 16:49:33Z" duration="0.339008" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2648" name="C6b_NotShown_OnDevMatch" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C6b_NotShown_OnDevMatch" methodname="C6b_NotShown_OnDevMatch" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="1176193693" result="Passed" start-time="2026-12-06 16:49:33Z" end-time="2026-12-06 16:49:34Z" duration="0.339249" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2649" name="C6c_NotShown_InPractice" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C6c_NotShown_InPractice" methodname="C6c_NotShown_InPractice" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="134932124" result="Passed" start-time="2026-12-06 16:49:34Z" end-time="2026-12-06 16:49:34Z" duration="0.349407" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2654" name="C7_Metrics_OneShownAndOneCloseLine_PerReason" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C7_Metrics_OneShownAndOneCloseLine_PerReason" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-06 16:49:34Z" end-time="2026-12-06 16:49:35Z" duration="1.381738" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2650" name="C7_Metrics_OneShownAndOneCloseLine_PerReason(&quot;tapped&quot;)" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C7_Metrics_OneShownAndOneCloseLine_PerReason(&quot;tapped&quot;)" methodname="C7_Metrics_OneShownAndOneCloseLine_PerReason" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="1812267078" result="Passed" start-time="2026-12-06 16:49:34Z" end-time="2026-12-06 16:49:34Z" duration="0.338011" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2651" name="C7_Metrics_OneShownAndOneCloseLine_PerReason(&quot;timeout&quot;)" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C7_Metrics_OneShownAndOneCloseLine_PerReason(&quot;timeout&quot;)" methodname="C7_Metrics_OneShownAndOneCloseLine_PerReason" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="1732494104" result="Passed" start-time="2026-12-06 16:49:34Z" end-time="2026-12-06 16:49:35Z" duration="0.338563" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2652" name="C7_Metrics_OneShownAndOneCloseLine_PerReason(&quot;phase&quot;)" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C7_Metrics_OneShownAndOneCloseLine_PerReason(&quot;phase&quot;)" methodname="C7_Metrics_OneShownAndOneCloseLine_PerReason" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="8220097" result="Passed" start-time="2026-12-06 16:49:35Z" end-time="2026-12-06 16:49:35Z" duration="0.347112" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2653" name="C7_Metrics_OneShownAndOneCloseLine_PerReason(&quot;pause&quot;)" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C7_Metrics_OneShownAndOneCloseLine_PerReason(&quot;pause&quot;)" methodname="C7_Metrics_OneShownAndOneCloseLine_PerReason" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="1292017457" result="Passed" start-time="2026-12-06 16:49:35Z" end-time="2026-12-06 16:49:35Z" duration="0.341835" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+159825d prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

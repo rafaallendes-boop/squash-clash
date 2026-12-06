@@ -13,12 +13,14 @@ namespace SquashClash.Runtime.Rally
     // Feel pass: between points the winner's digit pulses and a short banner over the front wall says who won, why, and
     // who serves next; the result card names the outcome and the last point. All of it is driven by Tick, which waits
     // while the game is paused, and none of it changes the pause between points (that is Core's).
-    public sealed class RallyHud : MonoBehaviour
+    public sealed partial class RallyHud : MonoBehaviour
     {
         // Result card extras (view only). DEV switch, default on; off is the card as it was. Not remembered.
         public static bool ExtendedCardOn=true;
         // Referee call between points (spec 2026-11-26). DEV switch, default on. Not remembered.
         public static bool RefereeOn=true;
+        // Front 4 «vs» plate: DEV switch, default on. Not remembered. Off, the match starts as it does today.
+        public static bool VsPlateOn=true;
         // The call on screen (RefereeCall.Call), "" when the card is hidden.
         public string RefereeShown {get;private set;}="";
         private VisualElement referee;private Label refereeTin,refereeMatchBall,refereeScore;
@@ -91,6 +93,7 @@ namespace SquashClash.Runtime.Rally
         {
             this.app=app;this.rally=rally;Hints=new FirstMatchHints(app,rally,app.GetComponent<SquashClash.Runtime.Shot.ShotController>());
             strokesController=app.GetComponent<SquashClash.Runtime.Shot.ShotController>();if(strokesController!=null)strokesController.ShotResolved+=OnStrokeResolved;rally.PointEnded+=OnStrokePointEnded;
+            rally.PointEnded+=OnVsPointEnded;if(app.Host!=null)app.Host.Launched+=OnVsHostLaunched;
             // Art pass: palette and type scale live in one style sheet; the elements and their names are the same.
             var sheet=Resources.Load<StyleSheet>("Visual/Hud");
             var top=parent.parent??parent;if(sheet!=null)top.styleSheets.Add(sheet);
@@ -164,6 +167,7 @@ namespace SquashClash.Runtime.Rally
             nextLayer=new VisualElement{name="rally-next-layer",pickingMode=PickingMode.Ignore};nextLayer.AddToClassList("sc-next-layer");top.Add(nextLayer);
             next=Add(nextLayer,"rally-next","Seguir",()=>rally.SkipWait());
             BuildServeGuide(top);
+            BuildVsPlate(top);
             // The header grows and shrinks with its buttons ("Seguir" is not one of them, it has its own bottom layer): follow it.
             header=parent;parent.RegisterCallback<GeometryChangedEvent>(_=>PlaceBanner());
             Refresh();
@@ -332,7 +336,7 @@ namespace SquashClash.Runtime.Rally
                 Hints.ReportGuide(visible);
             }
         }
-        private void OnDestroy(){Hints?.Dispose();if(strokesController!=null)strokesController.ShotResolved-=OnStrokeResolved;if(rally!=null)rally.PointEnded-=OnStrokePointEnded;}
+        private void OnDestroy(){Hints?.Dispose();if(strokesController!=null)strokesController.ShotResolved-=OnStrokeResolved;if(rally!=null){rally.PointEnded-=OnStrokePointEnded;rally.PointEnded-=OnVsPointEnded;}if(app!=null&&app.Host!=null)app.Host.Launched-=OnVsHostLaunched;}
         // The tally belongs to one MatchScore of an active mode: a new match, a rematch or leaving the mode starts it over (StopMode keeps Match, so Active counts).
         private void SyncStrokes(){var current=rally.Active?rally.Match:null;if(!ReferenceEquals(strokesMatch,current)){strokesMatch=current;Strokes.Reset();pointSummary.Reset();}}
         // Same gate as RallyDirector.OnResolved (the player's reception in a match). Controller state is read inside the callback.
@@ -641,6 +645,7 @@ namespace SquashClash.Runtime.Rally
             bool showServeGuide = rally.HumanServePause;
             banner.style.display = point >= 0 && !showServeGuide ? DisplayStyle.Flex : DisplayStyle.None;
             RefreshReferee(active);
+            RefreshVsPlate();
             Hints.Observe();
             RefreshHints(point >= 0 && !showServeGuide, showServeGuide);
             RefreshServeGuide(showServeGuide);

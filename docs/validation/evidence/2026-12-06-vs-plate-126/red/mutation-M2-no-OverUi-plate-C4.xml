@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-06 16:21:56Z" end-time="2026-12-06 16:21:57Z" duration="1.3351057">
+  <test-suite type="TestSuite" id="2663" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1384" result="Failed" site="Child" start-time="2026-12-06 16:21:56Z" end-time="2026-12-06 16:21:57Z" duration="1.335106" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2652" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-vs-plate/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1269" result="Failed" site="Child" start-time="2026-12-06 16:21:56Z" end-time="2026-12-06 16:21:57Z" duration="1.326892" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="5876" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2653" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1269" result="Failed" site="Child" start-time="2026-12-06 16:21:56Z" end-time="2026-12-06 16:21:57Z" duration="1.321891" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2654" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1269" result="Failed" site="Child" start-time="2026-12-06 16:21:56Z" end-time="2026-12-06 16:21:57Z" duration="1.310786" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2655" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1269" result="Failed" site="Child" start-time="2026-12-06 16:21:56Z" end-time="2026-12-06 16:21:57Z" duration="1.294089" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2636" name="ZVsPlateTests" fullname="SquashClash.Runtime.Tests.ZVsPlateTests" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" testcasecount="14" result="Failed" site="Child" start-time="2026-12-06 16:21:56Z" end-time="2026-12-06 16:21:57Z" duration="1.286062" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2642" name="C4_TapSuppressesGesture_UntilRelease_ThenNewBeganOpensGesture" fullname="SquashClash.Runtime.Tests.ZVsPlateTests.C4_TapSuppressesGesture_UntilRelease_ThenNewBeganOpensGesture" methodname="C4_TapSuppressesGesture_UntilRelease_ThenNewBeganOpensGesture" classname="SquashClash.Runtime.Tests.ZVsPlateTests" runstate="Runnable" seed="1357557951" result="Failed" start-time="2026-12-06 16:21:56Z" end-time="2026-12-06 16:21:57Z" duration="1.281768" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  no sample of that finger opens a gesture or an attempt
+  Expected: <empty>
+  But was:  < Began, Moved, Moved, Ended >
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZVsPlateTests+<C4_TapSuppressesGesture_UntilRelease_ThenNewBeganOpensGesture>d__30.MoveNext () [0x00240] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-vs-plate/Assets/SquashClash/Tests/PlayMode/ZVsPlateTests.cs:202
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+92a1c13 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
