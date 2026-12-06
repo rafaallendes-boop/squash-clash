@@ -93,6 +93,7 @@ namespace SquashClash.Runtime.Rally
         {
             this.app=app;this.rally=rally;Hints=new FirstMatchHints(app,rally,app.GetComponent<SquashClash.Runtime.Shot.ShotController>());
             strokesController=app.GetComponent<SquashClash.Runtime.Shot.ShotController>();if(strokesController!=null)strokesController.ShotResolved+=OnStrokeResolved;rally.PointEnded+=OnStrokePointEnded;
+            rally.PointEnded+=OnVsPointEnded;if(app.Host!=null)app.Host.Launched+=OnVsHostLaunched;
             // Art pass: palette and type scale live in one style sheet; the elements and their names are the same.
             var sheet=Resources.Load<StyleSheet>("Visual/Hud");
             var top=parent.parent??parent;if(sheet!=null)top.styleSheets.Add(sheet);
@@ -335,7 +336,7 @@ namespace SquashClash.Runtime.Rally
                 Hints.ReportGuide(visible);
             }
         }
-        private void OnDestroy(){Hints?.Dispose();if(strokesController!=null)strokesController.ShotResolved-=OnStrokeResolved;if(rally!=null)rally.PointEnded-=OnStrokePointEnded;}
+        private void OnDestroy(){Hints?.Dispose();if(strokesController!=null)strokesController.ShotResolved-=OnStrokeResolved;if(rally!=null){rally.PointEnded-=OnStrokePointEnded;rally.PointEnded-=OnVsPointEnded;}if(app!=null&&app.Host!=null)app.Host.Launched-=OnVsHostLaunched;}
         // The tally belongs to one MatchScore of an active mode: a new match, a rematch or leaving the mode starts it over (StopMode keeps Match, so Active counts).
         private void SyncStrokes(){var current=rally.Active?rally.Match:null;if(!ReferenceEquals(strokesMatch,current)){strokesMatch=current;Strokes.Reset();pointSummary.Reset();}}
         // Same gate as RallyDirector.OnResolved (the player's reception in a match). Controller state is read inside the callback.

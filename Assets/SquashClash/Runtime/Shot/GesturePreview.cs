@@ -67,7 +67,11 @@ namespace SquashClash.Runtime.Shot
             if(root.panel==null)return false;
             var panelPoint=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(point.x,Screen.height-point.y));
             for(var picked=root.panel.Pick(panelPoint);picked!=null;picked=picked.parent)
-                if(picked.name=="dev-bar"||picked.name=="dev-toggle"||picked.name=="dev-panel"||picked.name=="resume-overlay"||picked.name=="vs-plate-layer"&&VsPlateBlocks()||picked is Button)return true;
+            {
+                // The «vs» plate closes in the frame of this Began, from here, without waiting for the panel to deliver the touch (spec §3.4).
+                if(picked.name=="vs-plate-layer"&&VsPlateBlocks()){hud?.CloseVsPlateByTouch();return true;}
+                if(picked.name=="dev-bar"||picked.name=="dev-toggle"||picked.name=="dev-panel"||picked.name=="resume-overlay"||picked is Button)return true;
+            }
             return false;
         }
         // The «vs» plate blocks the gesture only while it is valid for the current phase (a stale plate, one frame late, does not).

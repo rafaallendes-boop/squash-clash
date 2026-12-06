@@ -174,11 +174,11 @@ namespace SquashClash.Runtime.Tests
             touch=InputSystem.AddDevice<Touchscreen>();
             yield return Play();
             Assert.That(PlateShown,Is.True);
+            var at=FrontWallPoint();
             for(int i=0;i<5000&&rally.Phase==RallyPhase.RivalReception;i++)StepSimHudFirst();
             Assert.That(rally.Phase,Is.EqualTo(RallyPhase.HumanReception));
             Assert.That(hud.VsPlateVisible,Is.False,"with the HUD first, the plate is already closed in the frame the phase changed");
             AssertOneShownAndOneClose("phase");
-            var at=FrontWallPoint();
             Send(UnityEngine.InputSystem.TouchPhase.Began,at);
             Assert.That(filtered,Is.Empty,"the first touch of HumanReception is not filtered by a plate whose phase is over");
             Assert.That(received,Is.EqualTo(new[]{TouchPhaseKind.Began}));
