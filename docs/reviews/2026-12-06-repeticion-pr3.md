@@ -84,3 +84,11 @@ Resultado en `~/sc-briefs/2026-12-06-re-revision-repeticion-pr3-resultado.md`; s
 **Observaciones no bloqueantes de Codex, registradas sin cambio:** `IncludeAutopilot` estática en editor/DEV con riesgo residual si una interrupción deja el test sin teardown (la fixture la reinicia al entrar y salir); la detección del piloto es por muestreo (cada cuadro y al empezar cada punto) y no certifica cambios entre muestras; el tope de 40 s se aplica al tiempo guardado (con tirones puede abarcar más tiempo de pared); sigue abierta la elegibilidad de un rally sin ganador en el fallback «rally más largo» (§3 sin regla expresa).
 
 **(a):** historial completo en `.../green4/README.md`. Pasó en GREEN 4 y falló en RED 3; sin cambios en el arnés ni la comparación.
+
+## Ronda 4: ronda 3 de Codex sobre `fb4afd8` (CAMBIOS SOLICITADOS, 1 bloqueante)
+
+Resultado en `~/sc-briefs/2026-12-06-re-revision2-repeticion-pr3-resultado.md`; seguimiento en `~/sc-briefs/2026-12-06-repeticion-pr3-cambios3.md`. RED 4 (`0391705`) en `.../red4/`; GREEN 5 en `.../green5/`; gates en `.../gates4/`.
+
+1. **Contacto fuera del plazo de 1 s (bloqueante): atendido.** `ContactRaised` llega en `Update`, antes de que `LateUpdate` cierre la cola, y el host puede seguir simulando tras `PointEnded`. `OnContact` aplica ahora el mismo corte que `Capture`: con la cola abierta y `Now()-tailEndAt > 1 s` el contacto no se guarda (`EventCount` no crece). Test (RED por aserción, esperado 11, fue 12): `AContact_InsideTheTail_IsRecorded_ButNotOnePastTheOneSecondDeadline_EvenBeforeLateUpdate`, con control positivo (un contacto a 0,4 s del evento sí se guarda). Entrega el evento invocando el delegado del host por reflexión, como lo hace `BallSimulationHost.cs:103`, con `ReplayRecorder.Now` inyectado.
+2. **Precondición del test del tirón (no bloqueante): atendido** solo agregando aserciones: la fase es `PointOver` o `MatchOver` y hay exactamente un evento `PointEnd` grabado.
+3. **(a):** falló en RED 4 y en GREEN 5 (mismo índice 231 y misma firma; en GREEN 5 el par de valores aparece invertido). Sin cambios en el arnés ni la comparación.

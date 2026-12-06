@@ -93,6 +93,8 @@ namespace SquashClash.Runtime.Visual
         private void OnContact(ContactEvent contact)
         {
             if(!Recording||contact.Persistent)return;
+            // ContactRaised comes in Update, before this frame's LateUpdate has closed the tail: the same one-second cut as Capture applies here.
+            if(tailOpen&&Now()-tailEndAt>TailSeconds)return;
             Current.AddContact((int)contact.Surface,Mathf.Abs(Vector3.Dot(contact.ApproachVelocity,contact.Normal)));
         }
         // Same gate as RallyDirector.OnResolved and RallyHud.OnStrokeResolved (the player's reception in a match); controller state is read inside the callback.
