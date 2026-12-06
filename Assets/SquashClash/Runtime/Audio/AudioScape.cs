@@ -27,7 +27,7 @@ namespace SquashClash.Runtime.Audio
         private static readonly string[] ClipNames={"scape-bounce-floor","scape-bounce-wall","scape-front-wall","scape-rival-step","scape-rival-racket","scape-point-won","scape-point-lost","scape-ui-click","scape-bounce-glass","scape-rival-breath-1","scape-rival-breath-2","scape-rival-breath-3","scape-squeak"};
         // Source volume at full power; the softest contact plays at 60 % of it.
         // Set against the quietest contact clip (impact-valid, peak 0.29 at full volume): each sound at its loudest
-        // peaks at no more than half of that (front wall 0.14, floor 0.12, rival racket 0.11, walls 0.10, steps 0.06).
+        // peaks at no more than half of that (front wall 0.14, squeak 0.132, floor 0.12, rival racket 0.11, walls 0.10, steps 0.06).
         private static readonly float[] BaseVolume={.18f,.21f,.20f,.16f,.33f,.32f,.30f,.30f,.19f,.10f,.10f,.10f,.17f};
         private static readonly string[] ClickPrefixes={"menu-","tutorial-","pause-","match-result-","rally-"};
         // DEV switch (default on): the back-wall glass has its own "toc"; off, it sounds like the side walls again. Not remembered.
