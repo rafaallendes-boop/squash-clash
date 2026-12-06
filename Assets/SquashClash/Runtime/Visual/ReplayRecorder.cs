@@ -1,3 +1,4 @@
+using System;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
 using SquashClash.Core.Simulation;
@@ -29,9 +30,11 @@ namespace SquashClash.Runtime.Visual
 #else
         private const bool IncludeAutopilot=false;
 #endif
+        // Real time source (unscaled), replaceable by tests as PointEndFreeze.Now is. Not used yet in this commit: the tail still counts frame deltas.
+        public static Func<double> Now=()=>Time.unscaledTimeAsDouble;
         public static void Reset()
         {
-            Enabled=true;
+            Enabled=true;Now=()=>Time.unscaledTimeAsDouble;
 #if UNITY_EDITOR || SQUASH_DEV
             IncludeAutopilot=false;
 #endif

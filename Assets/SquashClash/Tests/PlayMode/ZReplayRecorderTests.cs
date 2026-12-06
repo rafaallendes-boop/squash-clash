@@ -45,17 +45,21 @@ namespace SquashClash.Runtime.Tests
             poses=new[]{app.Players.Human.GetComponentInChildren<PointReactionPose>(true),app.Players.Rival.GetComponentInChildren<PointReactionPose>(true)};
             swingView=UnityEngine.Object.FindFirstObjectByType<SwingView>();Assert.That(swingView,Is.Not.Null);
             foreach(var v in views)v.enabled=false;
-            PointEndFreeze.Reset();now=1000;PointEndFreeze.Now=()=>now;acc=0;
+            PointEndFreeze.Reset();now=1000;PointEndFreeze.Now=()=>now;ReplayRecorder.Now=()=>now;acc=0;
         }
         [UnityTearDown] public IEnumerator Cleanup(){ReplayRecorder.Reset();PointEndFreeze.Reset();RivalServeRitual.Reset();PointReactionPose.Enabled=true;ClearPrefs();return PlayModeTestWorld.ClearApp();}
 
         // ---- harness ----
         // One host step and the draw that follows it. True when the recorder captured a frame on it.
-        private bool Step()
+        private void SimStep()
         {
             app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();if(app.Scape!=null)app.Scape.Tick((float)StepReal);swingView.Tick(StepReal);now+=StepReal;
             if(!PointEndFreeze.Active)ball.transform.position=app.Host.RenderPosition; // what BallView.LateUpdate does
             for(int k=0;k<2;k++){if(!PointEndFreeze.Active)views[k].Animate(app.Clock.Paused?0:(float)StepReal);poses[k].Apply();}
+        }
+        private bool Step()
+        {
+            SimStep();
             acc+=(float)StepReal;
             if(acc<Frame)return false;
             rec.Capture(acc);acc=0;return true;
@@ -445,20 +449,67 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Until(()=>rally.Phase==RallyPhase.PointOver||rally.Phase==RallyPhase.MatchOver,2000000),Is.True,"a point ended");
             Assert.That(rec.Recording,Is.True,"inside its tail");
             var point=rec.Current;Assert.That(point,Is.Not.Null);
-            rec.Tick(.9f); // a long frame, still inside the second: it is recorded (its stored delta is capped, its real time is not)
+            now+=.9;rec.Tick(.9f); // a long frame, still inside the second: it is recorded (its stored delta is capped, its real time is not)
             Assert.That(rec.Recording,Is.True,"0.9 s after the end is still inside the tail");int frames=point.Count;
-            rec.Tick(.3f); // 1.2 s after the end: outside what spec 2 records, and the game is running
+            now+=.3;rec.Tick(.3f); // 1.2 s after the end: outside what spec 2 records, and the game is running
             Assert.That(rec.Recording,Is.False,"the tail closes at one real second");
             Assert.That(point.Count,Is.EqualTo(frames),"no frame is recorded past one real second after PointEnded");
-            rec.Tick(.016f);Assert.That(point.Count,Is.EqualTo(frames),"and nothing more once it is closed");
+            now+=.016;rec.Tick(.016f);Assert.That(point.Count,Is.EqualTo(frames),"and nothing more once it is closed");
         }
         [UnityTest] public IEnumerator TheTail_ClosesOnABigJumpRightAfterTheEnd()
         {
             yield return Boot();StartMatchHuman();
             Assert.That(Until(()=>rally.Phase==RallyPhase.PointOver||rally.Phase==RallyPhase.MatchOver,2000000),Is.True);
             Assert.That(rec.Recording,Is.True);var point=rec.Current;int frames=point.Count;
-            rec.Tick(1.2f); // 1.2 s of real time pass before the next frame
+            now+=1.2;rec.Tick(1.2f); // 1.2 s of real time pass before the next frame
             Assert.That(rec.Recording,Is.False,"a 1.2 s jump closes the tail");Assert.That(point.Count,Is.EqualTo(frames),"the frame after 1.2 s is not recorded");
+        }
+        // ---- round 3 of the review of #158, blocker 1: Demo touched AFTER the match ended must not erase a legitimate replay ----
+        private void StepCaptures(int n){int got=0,guard=0;while(got<n&&++guard<10000)if(Step())got++;}
+        private void FinishAHumanMatch(){Assert.That(Until(()=>rally.Phase==RallyPhase.MatchOver),Is.True,"the match ended");StepSeconds(3);}
+        [UnityTest] public IEnumerator Demo_SwitchedOnAfterTheMatchEnded_KeepsTheReplayOfAHumanMatch()
+        {
+            yield return Boot();StartMatchHuman();FinishAHumanMatch();
+            Assert.That(rec.Tally.HasSelection,Is.True,"the finished human match has a selection");Assert.That(Frames(rec.Best),Is.GreaterThan(30),"and its buffer");
+            int frames=rec.Best.Count,point=rec.Tally.PointNumber;float duration=rec.Best.Duration;
+            rally.Autopilot=true; // the Demo button, still on the result screen: the autopilot could not have played this match
+            StepCaptures(10);
+            Assert.That(rec.Tally.HasSelection,Is.True,"the selection of a match already closed is kept");Assert.That(rec.Tally.PointNumber,Is.EqualTo(point));
+            Assert.That(rec.Best.Count,Is.EqualTo(frames),"its frames are kept");Assert.That(rec.Best.Duration,Is.EqualTo(duration),"as they were");
+            rally.Autopilot=false;StepCaptures(10);
+            Assert.That(rec.Tally.HasSelection,Is.True,"and switching it off again changes nothing");Assert.That(rec.Best.Count,Is.EqualTo(frames));
+        }
+        [UnityTest] public IEnumerator AfterAHumanMatchEnded_ARematchAndANewMatch_FollowTheNewStateOfDemo()
+        {
+            yield return Boot();StartMatchHuman();FinishAHumanMatch();
+            Assert.That(rec.Tally.HasSelection,Is.True);
+            rally.Autopilot=true;StepCaptures(5);Assert.That(rec.Tally.HasSelection,Is.True,"the closed match keeps its replay");
+            rally.Rematch();AssertNothingKept("a rematch with Demo on: the pilot plays it, so it leaves nothing");
+            rally.Autopilot=false;Assert.That(rally.StartMatch(),Is.True);
+            Assert.That(rec.Recording,Is.True,"not vacuous: a new match with Demo off is recorded");
+        }
+
+        // ---- blocker 2: the one second after PointEnded is measured from the event in real time ----
+        [UnityTest] public IEnumerator TheTail_ClosesWhenOneRealSecondPassesDuringAPause_AndNothingIsRecordedAfterwards()
+        {
+            yield return Boot();StartMatchHuman();
+            Assert.That(Until(()=>rally.Phase==RallyPhase.PointOver||rally.Phase==RallyPhase.MatchOver,2000000),Is.True,"a point ended");
+            Assert.That(rec.Recording,Is.True,"inside its tail");var point=rec.Current;int frames=point.Count;
+            app.Clock.Paused=true; // the header's pause
+            now+=2;rec.Tick(.016f); // two real seconds pass paused
+            Assert.That(rec.Recording,Is.False,"the tail does not stay open through a pause: it closed one real second after the event");
+            app.Clock.Paused=false;now+=.016;rec.Tick(.016f);
+            Assert.That(point.Count,Is.EqualTo(frames),"the first frame after the pause is more than one second after the event: not recorded");
+        }
+        [UnityTest] public IEnumerator TheTail_IsNotChargedTheFrameDeltaThatPrecedesTheEvent()
+        {
+            yield return Boot();StartMatchHuman();
+            int guard=0;while(rally.Phase!=RallyPhase.PointOver&&rally.Phase!=RallyPhase.MatchOver&&++guard<2000000)SimStep(); // PointEnded fires inside Update, before this frame's LateUpdate
+            Assert.That(rally.Phase,Is.Not.EqualTo(RallyPhase.HumanReception),"the point just ended");Assert.That(rec.Recording,Is.True,"its tail is open");
+            var point=rec.Current;int frames=point.Count;
+            rec.Tick(1.2f); // this frame took 1.2 s in all, but the event is in its beginning: the frame is inside the second after the event
+            Assert.That(rec.Recording,Is.True,"a hitch before the event does not close the tail in the same frame");
+            Assert.That(point.Count,Is.EqualTo(frames+1),"and the reaction frame is recorded");
         }
         [UnityTest] public IEnumerator TheSwitch_StopsRecording()
         {
