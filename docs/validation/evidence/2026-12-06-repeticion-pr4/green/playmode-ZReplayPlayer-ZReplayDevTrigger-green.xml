@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="18" result="Passed" total="18" passed="18" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-06 15:18:50Z" end-time="2026-12-06 15:18:56Z" duration="5.8265362">
+  <test-suite type="TestSuite" id="2648" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1371" result="Passed" start-time="2026-12-06 15:18:50Z" end-time="2026-12-06 15:18:56Z" duration="5.826536" total="18" passed="18" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="2637" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr4/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1256" result="Passed" start-time="2026-12-06 15:18:50Z" end-time="2026-12-06 15:18:56Z" duration="5.818383" total="18" passed="18" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="72082" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="2638" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1256" result="Passed" start-time="2026-12-06 15:18:50Z" end-time="2026-12-06 15:18:56Z" duration="5.814664" total="18" passed="18" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2639" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1256" result="Passed" start-time="2026-12-06 15:18:50Z" end-time="2026-12-06 15:18:56Z" duration="5.809370" total="18" passed="18" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2640" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1256" result="Passed" start-time="2026-12-06 15:18:50Z" end-time="2026-12-06 15:18:56Z" duration="5.798722" total="18" passed="18" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2286" name="ZReplayDevTriggerTests" fullname="SquashClash.Runtime.Tests.ZReplayDevTriggerTests" classname="SquashClash.Runtime.Tests.ZReplayDevTriggerTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-06 15:18:50Z" end-time="2026-12-06 15:18:52Z" duration="1.681765" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2288" name="DevPanel_HasTheReplayControls_AndTheyDriveThePlayer" fullname="SquashClash.Runtime.Tests.ZReplayDevTriggerTests.DevPanel_HasTheReplayControls_AndTheyDriveThePlayer" methodname="DevPanel_HasTheReplayControls_AndTheyDriveThePlayer" classname="SquashClash.Runtime.Tests.ZReplayDevTriggerTests" runstate="Runnable" seed="43432570" result="Passed" start-time="2026-12-06 15:18:50Z" end-time="2026-12-06 15:18:51Z" duration="1.343768" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2287" name="TheDevTrigger_LivesOnlyInTheDevAssembly_WhichProductionDoesNotCompile" fullname="SquashClash.Runtime.Tests.ZReplayDevTriggerTests.TheDevTrigger_LivesOnlyInTheDevAssembly_WhichProductionDoesNotCompile" methodname="TheDevTrigger_LivesOnlyInTheDevAssembly_WhichProductionDoesNotCompile" classname="SquashClash.Runtime.Tests.ZReplayDevTriggerTests" runstate="Runnable" seed="399844348" result="Passed" start-time="2026-12-06 15:18:51Z" end-time="2026-12-06 15:18:52Z" duration="0.333429" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="2289" name="ZReplayPlayerTests" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-06 15:18:52Z" end-time="2026-12-06 15:18:56Z" duration="4.087868" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2304" name="AHitch_DoesNotSkipTheReplay" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.AHitch_DoesNotSkipTheReplay" methodname="AHitch_DoesNotSkipTheReplay" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="49935887" result="Passed" start-time="2026-12-06 15:18:52Z" end-time="2026-12-06 15:18:52Z" duration="0.234961" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2303" name="APausedClock_HoldsTheHead" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.APausedClock_HoldsTheHead" methodname="APausedClock_HoldsTheHead" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="1390525930" result="Passed" start-time="2026-12-06 15:18:52Z" end-time="2026-12-06 15:18:52Z" duration="0.221942" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2295" name="BallView_HidingReasons_AreIndependent" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.BallView_HidingReasons_AreIndependent" methodname="BallView_HidingReasons_AreIndependent" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="1534267497" result="Passed" start-time="2026-12-06 15:18:52Z" end-time="2026-12-06 15:18:52Z" duration="0.229300" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2302" name="Contacts_Sound_ThroughTheScape_OnceEach_AtAnySpeed" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.Contacts_Sound_ThroughTheScape_OnceEach_AtAnySpeed" methodname="Contacts_Sound_ThroughTheScape_OnceEach_AtAnySpeed" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="58088876" result="Passed" start-time="2026-12-06 15:18:52Z" end-time="2026-12-06 15:18:53Z" duration="0.229190" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2298" name="HalfSpeed_LastsTwiceAsLong" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.HalfSpeed_LastsTwiceAsLong" methodname="HalfSpeed_LastsTwiceAsLong" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="29948697" result="Passed" start-time="2026-12-06 15:18:53Z" end-time="2026-12-06 15:18:53Z" duration="0.230334" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2292" name="LiveViews_AreHiddenWhilePlaying_AndRestoredWhenItEnds" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.LiveViews_AreHiddenWhilePlaying_AndRestoredWhenItEnds" methodname="LiveViews_AreHiddenWhilePlaying_AndRestoredWhenItEnds" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="959694897" result="Passed" start-time="2026-12-06 15:18:53Z" end-time="2026-12-06 15:18:53Z" duration="0.226951" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2293" name="LiveViews_AreRestoredWhenCut" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.LiveViews_AreRestoredWhenCut" methodname="LiveViews_AreRestoredWhenCut" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="551265686" result="Passed" start-time="2026-12-06 15:18:53Z" end-time="2026-12-06 15:18:53Z" duration="0.229024" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2305" name="Play_IsRefused_WhileAPointIsBeingRecorded_AndANewPointCutsIt" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.Play_IsRefused_WhileAPointIsBeingRecorded_AndANewPointCutsIt" methodname="Play_IsRefused_WhileAPointIsBeingRecorded_AndANewPointCutsIt" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="600350655" result="Passed" start-time="2026-12-06 15:18:53Z" end-time="2026-12-06 15:18:54Z" duration="0.323311" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2291" name="PlayBest_ShowsTheFramesTheRecorderKept" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.PlayBest_ShowsTheFramesTheRecorderKept" methodname="PlayBest_ShowsTheFramesTheRecorderKept" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="846569211" result="Passed" start-time="2026-12-06 15:18:54Z" end-time="2026-12-06 15:18:54Z" duration="0.301031" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2296" name="Players_SetHidden_HidesTheFigures_AndKeepsTheCapsuleOff" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.Players_SetHidden_HidesTheFigures_AndKeepsTheCapsuleOff" methodname="Players_SetHidden_HidesTheFigures_AndKeepsTheCapsuleOff" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="1445040916" result="Passed" start-time="2026-12-06 15:18:54Z" end-time="2026-12-06 15:18:54Z" duration="0.233798" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2297" name="Playing_ChangesNeitherThePhase_NorTheMatch_NorTheLaunch_NorTheBall_NorTheMetrics" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.Playing_ChangesNeitherThePhase_NorTheMatch_NorTheLaunch_NorTheBall_NorTheMetrics" methodname="Playing_ChangesNeitherThePhase_NorTheMatch_NorTheLaunch_NorTheBall_NorTheMetrics" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="812531307" result="Passed" start-time="2026-12-06 15:18:54Z" end-time="2026-12-06 15:18:54Z" duration="0.295664" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2299" name="SetSpeed_ChangesTheSpeedInTheMiddle_WithoutJumpingTheHead" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.SetSpeed_ChangesTheSpeedInTheMiddle_WithoutJumpingTheHead" methodname="SetSpeed_ChangesTheSpeedInTheMiddle_WithoutJumpingTheHead" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="151221143" result="Passed" start-time="2026-12-06 15:18:54Z" end-time="2026-12-06 15:18:55Z" duration="0.232532" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2290" name="Stage_Frame_K_IsTheRecorded_Frame_K" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.Stage_Frame_K_IsTheRecorded_Frame_K" methodname="Stage_Frame_K_IsTheRecorded_Frame_K" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="463421054" result="Passed" start-time="2026-12-06 15:18:55Z" end-time="2026-12-06 15:18:55Z" duration="0.232437" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2300" name="Stage_HasNoColliders_NorGameComponents" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.Stage_HasNoColliders_NorGameComponents" methodname="Stage_HasNoColliders_NorGameComponents" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="1194921179" result="Passed" start-time="2026-12-06 15:18:55Z" end-time="2026-12-06 15:18:55Z" duration="0.226198" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2301" name="Stage_LeavesNoLooseMeshesNorMaterials" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.Stage_LeavesNoLooseMeshesNorMaterials" methodname="Stage_LeavesNoLooseMeshesNorMaterials" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="584556188" result="Passed" start-time="2026-12-06 15:18:55Z" end-time="2026-12-06 15:18:55Z" duration="0.396082" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2294" name="TheServeRitual_AndTheReplay_DoNotUndoEachOther" fullname="SquashClash.Runtime.Tests.ZReplayPlayerTests.TheServeRitual_AndTheReplay_DoNotUndoEachOther" methodname="TheServeRitual_AndTheReplay_DoNotUndoEachOther" classname="SquashClash.Runtime.Tests.ZReplayPlayerTests" runstate="Runnable" seed="537637043" result="Passed" start-time="2026-12-06 15:18:55Z" end-time="2026-12-06 15:18:56Z" duration="0.225365" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

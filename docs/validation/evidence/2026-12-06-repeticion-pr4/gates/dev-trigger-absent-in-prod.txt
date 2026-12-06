@@ -1,0 +1,7 @@
+# Disparo DEV en los exports de check-release (build 1467)
+== dev: archivos de Builds/iOS-dev/Il2CppOutputProject/Source que nombran ReplayDevSection:        7
+== prod: archivos de Builds/iOS-prod/Il2CppOutputProject/Source que nombran ReplayDevSection:        0
+
+RELEASE-CHECK: dev modules=g_SquashClash_Core_CodeGenModule,g_SquashClash_DevPanel_CodeGenModule,g_SquashClash_Runtime_CodeGenModule
+RELEASE-CHECK: prod modules=g_SquashClash_Core_CodeGenModule,g_SquashClash_Runtime_CodeGenModule
+RELEASE-CHECK: OK

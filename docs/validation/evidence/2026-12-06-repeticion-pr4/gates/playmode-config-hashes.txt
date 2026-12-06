@@ -1,0 +1,8 @@
+# config= hashes del log de PlayMode (Logs/playmode.log)
+1031 config=207da8f2c636
+   1 config=767d11f3bc2c
+# apariciones de 767d11f3bc2c (AGENTS §6 atribuye la única que hay a DevPanelViewTests; el log no nombra el test, no se verificó aquí):
+1
+# errores CS en los logs de EditMode y PlayMode:
+Logs/playmode.log:0
+Logs/editmode.log:0

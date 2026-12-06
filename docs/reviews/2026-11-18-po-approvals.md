@@ -197,3 +197,12 @@ El PO (Rafael, 6 dic 12:44 Chile, vía SC-Lead) dijo, textual:
    - Resultado: #105 fusionada el 6 dic 12:47 Chile, merge commit `6ef35308ba926e2e89bcce9a6fc877778f0b2826`, padres `65aea8141ea270ac7334b3a6616d6ec2fd2f9d49` y `968126f13260510b4d2c482d9db5ebb1b4d35975`. #104, #101 y #81 cerradas el 6 dic 12:48 Chile, con un comentario que cita esta decisión. Las ramas se conservan: `feat/vs-plate` (`2f9ec7422c94c2ebdce8dae44aee36385f511aaa`), `feat/rival-short-i2i3` (`38a087a9f71ffb12c5ac7c3ae5deff5abae0656e`) y `claude/g1-a2-d1` (`315be3b5e45d541419c177b4ebbcb5c3bf50670a`). También se conserva `docs/recepcion-saque` (`968126f13260510b4d2c482d9db5ebb1b4d35975`).
 
 Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fuera de AGENTS §8.
+
+## 6 dic 2026 — Interpretación del criterio de métricas de la repetición PR 4 (§5.4) — decisión de SC-Lead, no del PO
+
+**Esto NO es una aprobación literal del PO.** Es una decisión de SC-Lead (13:19, 6 dic), tomada bajo una delegación que SC-Lead reportó. SC-PM no verificó esa cita.
+
+- **Qué se decidió:** SC-Lead eligió la opción (a) de la pregunta abierta del hallazgo 4 de la revisión de #159. El criterio «reproducir no cambia las líneas de métricas» se aplica a la reproducción misma; los botones DEV de repetición siguen pasando por `DevControlLog` y escriben sus dos líneas `dev-control`.
+- **Delegación citada por SC-Lead:** Rafael, 12:56, textual según SC-Lead: «anda avanzado y tomando decisiones por mí hoy. Te doy mi consentimiento». SC-PM no la verificó.
+- **Alcance:** el texto del criterio en §5.4 de `docs/superpowers/specs/2026-12-04-repeticion-mejor-punto.md` no cambia; una nota bajo el punto 4 de §5 aclara lo anterior. Evidencia: el test existente `FromTheDevButtons_TheOnlyMetricsAreTheTwoDevControlLinesOfEachClick` (cada clic agrega exactamente dos líneas `dev-control`; reproducir o cortar no agrega ninguna) y los de aislamiento sobre la API.
+- **Límites:** no autoriza cambios de código, umbrales ni criterios, ni fusiones ni instalaciones fuera de AGENTS §2 y §8.

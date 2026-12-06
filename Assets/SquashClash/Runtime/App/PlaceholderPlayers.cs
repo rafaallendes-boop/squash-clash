@@ -19,6 +19,15 @@ namespace SquashClash.Runtime.App
             if (rival != null) rival.transform.localPosition = new Vector3(rivalXZ.x, 0.9f, rivalXZ.y);
         }
 
+        // Hides or shows the two drawn figures (the best-point replay draws its own copies meanwhile). The reference capsule is never drawn and stays off.
+        public void SetHidden(bool hidden){HideFigure(human,hidden);HideFigure(rival,hidden);}
+        private static void HideFigure(GameObject player,bool hidden)
+        {
+            if(player==null)return;
+            var capsule=player.GetComponent<MeshRenderer>();
+            foreach(var r in player.GetComponentsInChildren<Renderer>(true))if(r!=capsule)r.forceRenderingOff=hidden;
+        }
+
         public void Apply(ParamSet p)
         {
             if (capsule == null) capsule = Capsule();

@@ -10,6 +10,14 @@ namespace SquashClash.Runtime.Visual
     {
         private RallyDirector rally;private BallView ballView;private Transform halo;private UnityEngine.Camera view;
         public bool Showing {get;private set;}
+        // The best-point replay draws its own ball: while it plays the ritual keeps its state (Showing, the live ball hidden behind it) but draws nothing.
+        public bool Suppressed
+        {
+            get=>suppressed;
+            set{suppressed=value;Draw();}
+        }
+        private bool suppressed;
+        private void Draw(){bool draw=Showing&&!suppressed;if(Ball!=null&&Ball.gameObject.activeSelf!=draw)Ball.gameObject.SetActive(draw);}
         public Transform Ball {get;private set;}
         public void Initialize(AppBootstrap app,RallyDirector rally,BallView ballView,LegibilityAids aids)
         {
@@ -33,9 +41,9 @@ namespace SquashClash.Runtime.Visual
         {
             if(rally==null||PointEndFreeze.Active)return;
             Showing=rally.RivalServeRitualBall(out var p);
-            if(Ball.gameObject.activeSelf!=Showing)Ball.gameObject.SetActive(Showing);
-            ballView.SetHidden(Showing);
-            if(!Showing)return;
+            Draw();
+            ballView.SetHidden(BallHideReason.ServeRitual,Showing);
+            if(!Showing)return; // while suppressed it still follows the ritual, so that it is in place when the replay lets go
             Ball.position=p;Ball.localScale=ballView.transform.lossyScale;
             if(halo!=null){if(view==null)view=UnityEngine.Camera.main;if(view!=null)halo.rotation=view.transform.rotation;}
         }
