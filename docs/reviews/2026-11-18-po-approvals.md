@@ -185,3 +185,15 @@ El PO (Rafael, 6 dic, vía SC-Lead) respondió así sobre la prueba (a) de `ZRep
    - El ruido queda documentado en AGENTS.md §6 y en [el informe de la repetición](2026-12-06-repeticion-pr3.md#ruido-conocido-de-la-prueba-a): como diferencia observada (≈1,4e-11 ms en `DeltaMs`) y con el redondeo del reloj real del arnés heredado como **hipótesis**, no como causa demostrada.
 
 Nada de esto cambia umbrales, criterios ni hashes, ni autoriza otras fusiones o instalaciones fuera de AGENTS §2 y §8.
+
+## 6 dic 2026 — Fusión de #105, cierre de #104, #101 y #81, y arreglo de #126
+
+El PO (Rafael, 6 dic 12:44 Chile, vía SC-Lead) dijo, textual:
+
+1. **12:44** — «Arreglen #126 y fusíonenla».
+   - Alcance: arreglar y fusionar [#126](https://github.com/rafaallendes-boop/squash-clash/pull/126). Esta cita no cambia criterios, umbrales ni tests de su spec. La fusión sigue AGENTS §2 (revisión aprobada, puertas verdes, `--match-head-commit`).
+2. **12:44** — «Sí, fusionen #105 y cierren #104, #101 y #81 dejando las ramas».
+   - Alcance: fusionar [#105](https://github.com/rafaallendes-boop/squash-clash/pull/105) (solo documentación: diagnóstico de la recepción del saque) con las reglas de fusión de AGENTS §2 (`--match-head-commit`, segundo padre = head aprobado). Cerrar [#104](https://github.com/rafaallendes-boop/squash-clash/pull/104), [#101](https://github.com/rafaallendes-boop/squash-clash/pull/101) y [#81](https://github.com/rafaallendes-boop/squash-clash/pull/81) **sin borrar las ramas**.
+   - Resultado: #105 fusionada el 6 dic 12:47 Chile, merge commit `6ef35308ba926e2e89bcce9a6fc877778f0b2826`, padres `65aea8141ea270ac7334b3a6616d6ec2fd2f9d49` y `968126f13260510b4d2c482d9db5ebb1b4d35975`. #104, #101 y #81 cerradas el 6 dic 12:48 Chile, con un comentario que cita esta decisión. Las ramas se conservan: `feat/vs-plate` (`2f9ec7422c94c2ebdce8dae44aee36385f511aaa`), `feat/rival-short-i2i3` (`38a087a9f71ffb12c5ac7c3ae5deff5abae0656e`) y `claude/g1-a2-d1` (`315be3b5e45d541419c177b4ebbcb5c3bf50670a`). También se conserva `docs/recepcion-saque` (`968126f13260510b4d2c482d9db5ebb1b4d35975`).
+
+Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fuera de AGENTS §8.
