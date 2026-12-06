@@ -56,6 +56,27 @@ Condensado el 18 nov 2026. Solo lo vigente. Original byte a byte en [docs/histor
 
 ## 6. Estado actual (5 dic 2026)
 
+- **`main` en `d57d52a`** (merge de [#152](https://github.com/rafaallendes-boop/squash-clash/pull/152), 5 dic). 1.er padre `d5d9857`, 2.º padre `8888018`; el árbol es idéntico al head. Entre `e4f3785` y `d5d9857` están dos fusiones solo de documentación:
+  - `6d82338` #150, el registro de #149 que sigue abajo;
+  - `d5d9857` #151, las decisiones del PO para TestFlight y `BUNDLE_ID` en `scripts/release.env.example`.
+  - **#152, «Entrena tu golpe» PR 4, récord por tanda.** Pedido del PO del 5 dic: «utiliza todo el límite semanal que quede».
+    - Qué hace: guarda el mayor número de «Perfecto» de cada tanda terminada (`sc.records.drill.<id>.perfect`, en `AllKeys()`). La tarjeta de fin muestra «¡Nuevo récord! …» o «Tu récord: …», y «Tus récords» suma la fila «Entrena tu golpe». `.sc-records-value` baja el margen inferior de 16 a 8 px para que la pantalla quepa en el SE.
+    - Adenda: `docs/superpowers/specs/2026-12-05-entrena-tu-golpe-pr4.md`. El PO la aprobó con Q1–Q4 (i), registrado en `docs/reviews/2026-11-18-po-approvals.md`. No se editó ningún test existente.
+    - Implementó Claude (Sonnet). Revisó un subagente Claude Opus en solo lectura, así que la revisión **no es independiente** (§2). Veredicto: «Aprobar con observaciones», todas atendidas en `c3b8d67`.
+    - Puertas sobre `c3b8d67`; lo posterior es solo documentación:
+      - EditMode 1216/1216;
+      - PlayMode 1214/1214 (`config=207da8f2c636`; la única aparición de `767d11f3bc2c` es la de `DevPanelViewTests`, como arriba);
+      - check-release OK (build 1420);
+      - AutoQA mvp PASS 18/0/0/0, nivel 1 (run `20261206T021851Z-c3b8d67-v-7366`).
+    - Sin cambios en `RallyParams`, presets, física ni los hashes de §5. [Informe](docs/reviews/2026-12-05-entrena-tu-golpe-pr4.md). Falta observarlo en el iPhone.
+    - Worktree `SC-entrena-pr4` retirado sin force. Sus ignorados se guardaron en `Logs/archive-entrena-pr4-20261205` del clon principal (86 archivos, inventario idéntico), menos `Library/` y `Builds/`, que son caché regenerable y se borraron dentro de la limpieza autorizada por el PO.
+  - **Segunda limpieza de disco del 5 dic, autorizada por el PO** (eligió cada punto). Quedaron 75 GB libres:
+    - se borraron `Builds/DerivedData-dev` del clon principal, la caché del actualizador de VS Code y la caché de npm;
+    - se retiraron sin force los worktrees de Codex `codex/player-mobility-dev` y `codex/player-selection-v1`, ya fusionados como #137 y #136. Sus `Logs/`, `UserSettings/`, `BuildInfo.json` y `device.env` quedaron en `Logs/archive-codex-{player-mobility-dev,player-selection-v1}-20261205`; sus `Library/` y `Builds/` se borraron, y sus ramas siguen en GitHub. `codex/sl56-return-rule`, que no está fusionada, no se tocó;
+    - se borraron las imágenes VM de la app de Claude (no estaban en uso) y el disco `Docker.raw` de Docker Desktop, que no estaba corriendo;
+    - se borraron los `Logs/` de `Logs/archive-s2-m24-20261105` (medición del 5 nov); su inventario se conserva.
+  - Página de privacidad y soporte publicada en GitHub Pages desde la rama `gh-pages`: https://rafaallendes-boop.github.io/squash-clash/ (decisión del PO del 5 dic, #151).
+- Registro de #149 (sin cambios):
 - **`main` en `e4f3785`** (merge de [#149](https://github.com/rafaallendes-boop/squash-clash/pull/149), 5 dic; 1.er padre `94ebcd8`, 2.º padre `44bee0a`, árbol idéntico al head). Antes, `94ebcd8` #148 (solo AGENTS: el registro de #136, #137 y #144 que sigue abajo).
   - **#149, «Entrena tu golpe» PR 3:**
     - qué agrega: el contador «Pelota k de N» en la barra de tanda, el resumen por categoría en la tarjeta de fin y la línea aditiva `drill-run` en `UserMetrics`, también para las tandas cortadas y para `quit`;
