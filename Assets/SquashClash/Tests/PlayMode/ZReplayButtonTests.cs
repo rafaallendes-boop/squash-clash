@@ -5,12 +5,16 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using SquashClash.Core.Rally;
+using SquashClash.Core.Shot;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Audio;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
+using SquashClash.Runtime.Input;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Tests
@@ -30,11 +34,12 @@ namespace SquashClash.Runtime.Tests
         [Serializable] private sealed class MatchPayload {public string matchId;}
         [Serializable] private sealed class SessionPayload {public string action;}
         [Serializable] private sealed class ReplayPayload {public string matchId,kind;public int point,shots;public bool opened,skipped,slow;}
-        private ReplayRecorder rec;private ReplayPlayer player;private MusicPlayer music;private RacketGreetingPose[] poses;private CharacterView[] views;private SwingView swingView;
+        private Touchscreen touch;private ReplayRecorder rec;private ReplayPlayer player;private MusicPlayer music;private RacketGreetingPose[] poses;private CharacterView[] views;private SwingView swingView;
         private double now;private float acc;private int pointsWithWinner;
         [UnityTearDown] public IEnumerator Cleanup()
         {
             if(player!=null)player.Cut();
+            if(touch!=null){InputSystem.RemoveDevice(touch);touch=null;}
             ReplayRecorder.Reset();PointEndFreeze.Reset();RacketGreetingPose.Enabled=true;
             return Shutdown();
         }
@@ -80,7 +85,9 @@ namespace SquashClash.Runtime.Tests
             yield return Settle();
         }
         // The racket greeting, by hand: it begins on the first Apply and lasts RacketGreetingPose.Seconds.
-        private void Greet(float seconds){foreach(var pose in poses)pose.Apply(seconds);Refresh();}
+        // CharacterView redraws the pose every frame and the greeting turns THAT pose, so each reading starts from a fresh drawing: otherwise consecutive
+        // applications pile their turn up on one another (round 3 of the cross review).
+        private void Greet(float seconds){foreach(var view in views)view.Animate(0f);foreach(var pose in poses)pose.Apply(seconds);Refresh();}
         private void FinishTheGreeting(){Greet(0f);Greet((float)RacketGreetingPose.Seconds+.1f);}
         private Button ReplayButton=>Find<Button>("match-result-replay");
         private Button Slow=>Find<Button>("match-replay-slow");
@@ -193,13 +200,16 @@ namespace SquashClash.Runtime.Tests
             var card=Find("match-result-card");var row=Find("match-result-replay-row");
             Assert.That(ButtonShown,Is.True,where+": not vacuous: the pill shows");
             Assert.That(card.Q("match-result-replay-row"),Is.Null,where+": no replay element inside the card");
+            // main's tree of the card, by name and in order (RallyHud.cs of main): the card holds exactly this and nothing else that is named.
+            Assert.That(card.Query<VisualElement>().Where(e=>e!=card&&!string.IsNullOrEmpty(e.name)).ToList().Select(e=>e.name).ToArray(),Is.EqualTo(new[]{"match-result-head","match-result-kicker","match-result-title","match-result-score","match-result-last","match-result-summary","match-result-duration","match-result-longest","match-result-highlight","match-result-record","match-result-rematch","match-result-menu","match-result-leave"}),where+": the card is main's tree");
             Assert.That(card.Query<VisualElement>().Where(e=>e.name!=null&&e.name.StartsWith("match-result-replay")).ToList().Count,Is.EqualTo(0),where+": the card holds nothing of the replay");
             foreach(var content in new[]{("",""),(Longest,""),(Longest,FourRecords)})
             {
                 yield return Content(content.Item1,content.Item2);
                 var withPill=card.worldBound;
-                row.style.display=DisplayStyle.None;yield return Settle();var without=card.worldBound;row.style.display=DisplayStyle.Flex;
-                // the pill's own refresh may reset the display; what matters is that the card is the same rectangle either way
+                row.style.display=DisplayStyle.None;yield return Settle();var without=card.worldBound;
+                Assert.That(row.resolvedStyle.display,Is.EqualTo(DisplayStyle.None),where+": not vacuous: the pill stays hidden on the second reading");
+                row.style.display=DisplayStyle.Flex;yield return Settle();
                 Assert.That(withPill.height,Is.EqualTo(without.height).Within(.01f),where+": the card has the same height with the pill");
                 Assert.That(withPill.yMin,Is.EqualTo(without.yMin).Within(.01f),where+": and the same place");
             }
@@ -212,8 +222,17 @@ namespace SquashClash.Runtime.Tests
             var states=new[]{("none","",""),("golpe",Longest,""),("record","",OneRecord),("golpe+record",Longest,OneRecord),("golpe+4records",Longest,FourRecords),("golpe+5records",Longest,FiveRecords)};
             foreach(var moment in new[]{"greeting not started","racket up","greeting over"})
             {
-                if(moment=="racket up"){Greet(0f);Greet(.6f);}
-                if(moment=="greeting over")FinishTheGreeting();
+                if(moment=="greeting not started")foreach(var pose in poses)Assert.That(pose.Greeting,Is.False,where+": not vacuous: nobody greets yet");
+                if(moment=="racket up")
+                {
+                    Greet(0f);Greet(.6f);
+                    foreach(var pose in poses){Assert.That(pose.Greeting,Is.True,where+": the greeting runs");Assert.That(pose.RacketWeight,Is.GreaterThan(.99f),where+": not vacuous: the racket is fully up");}
+                }
+                if(moment=="greeting over")
+                {
+                    FinishTheGreeting();
+                    foreach(var pose in poses){Assert.That(pose.Finished,Is.True,where+": the greeting is over");Assert.That(pose.TurnWeight,Is.GreaterThan(.99f),where+": the figures stay turned");}
+                }
                 foreach(var (name,highlight,record) in states)
                 {
                     yield return Content(highlight,record);
@@ -392,6 +411,105 @@ namespace SquashClash.Runtime.Tests
             for(int i=0;i<120;i++)scape.Tick(Frame);
             Assert.That(Contacts,Is.GreaterThan(contacts),"not vacuous: the ball's contacts sound in the replay");
             Assert.That(Jingles,Is.EqualTo(jingles),"no point jingle in the replay, with the scape running during it and after it");
+        }
+
+        // ---- round 3 of the cross review of #161 ----
+        private Vector2 ScreenPointOf(VisualElement element,float fx=.5f,float fy=.5f)
+        {
+            var b=element.worldBound;var all=root.worldBound;
+            return new Vector2((b.xMin+b.width*fx)/all.width*Screen.width,Screen.height-(b.yMin+b.height*fy)/all.height*Screen.height);
+        }
+        private void SendTouch(UnityEngine.InputSystem.TouchPhase phase,Vector2 position,int id)
+        {InputSystem.QueueStateEvent(touch,new TouchState{touchId=id,phase=phase,position=position},Math.Max(now,app.Host.ObservedRealTime));InputSystem.Update();}
+        // A real finger (Touchscreen, the real adapter, the panel's real picking) on the pill never starts a gesture: not on the label, not on the background
+        // between the label and the button, not on the button. A free point of the court is the positive control.
+        [UnityTest] public IEnumerator AFingerOnThePill_NeverStartsAGesture_OnTheLabelTheBackgroundOrTheButton()
+        {
+            yield return OpenResult(Phones[2],false,true);FinishTheGreeting();yield return Settle();
+            var input=app.GetComponent<TouchInputAdapter>();input.InputAreaOverride=new Rect(0,0,5000,5000);
+            var received=new List<TouchPhaseKind>();var filtered=new List<(TouchPhaseKind,string)>();
+            input.SampleReceived+=sample=>received.Add(sample.Phase);input.SampleFiltered+=(sample,why)=>filtered.Add((sample.Phase,why));
+            touch=InputSystem.AddDevice<Touchscreen>();
+            var row=Find("match-result-replay-row");
+            var spots=new[]{("label",ScreenPointOf(Find("match-result-replay-kind"),.5f,.5f)),("point label",ScreenPointOf(Find("match-result-replay-point"),.3f,.5f)),("background",ScreenPointOf(row,.02f,.5f)),("background edge",ScreenPointOf(row,.5f,.04f)),("button",ScreenPointOf(Find("match-result-replay")))};
+            int id=7;
+            foreach(var (what,at) in spots)
+            {
+                var panelPoint=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(at.x,Screen.height-at.y));
+                var picked=root.panel.Pick(panelPoint);
+                Assert.That(picked,Is.Not.Null,what+": the panel picks something under the finger");
+                bool inPill=false;for(var e=picked;e!=null;e=e.parent)if(e==row)inPill=true;
+                Assert.That(inPill,Is.True,what+": not vacuous: the finger is on the pill (picked "+picked.name+")");
+                int before=received.Count,filteredBefore=filtered.Count;
+                SendTouch(UnityEngine.InputSystem.TouchPhase.Began,at,id);SendTouch(UnityEngine.InputSystem.TouchPhase.Ended,at,id);id++;
+                Assert.That(received.Count,Is.EqualTo(before),what+": no sample reaches the gesture");
+                Assert.That(filtered.Count,Is.GreaterThan(filteredBefore),what+": the touch was filtered");Assert.That(filtered.Last().Item2,Is.EqualTo("suppressed-ui-or-contact"),what);
+            }
+            // Positive control: a point of the court, no UI on it, is let through (so the zeros above are the filter's doing and not a dead input).
+            var free=(Vector2)UnityEngine.Camera.main.WorldToScreenPoint(new Vector3(3.2f,2.2f,0));
+            var freePicked=root.panel.Pick(RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(free.x,Screen.height-free.y)));
+            Assert.That(freePicked==null||freePicked.name==""||!(freePicked is Button),Is.True,"not vacuous: the control point has no button");
+            int beforeFree=received.Count;
+            SendTouch(UnityEngine.InputSystem.TouchPhase.Began,free,id);SendTouch(UnityEngine.InputSystem.TouchPhase.Ended,free,id);
+            Assert.That(received.Count,Is.GreaterThan(beforeFree),"control: a free point does reach the gesture ("+string.Join(",",filtered.Select(f=>f.Item2).Distinct())+")");
+        }
+
+        // The result and the replay layers keep their controls clear of each other and of the DEV controls in the dynamic states of the DEV HUD.
+        private void AssertClear(string what,params string[] names)
+        {
+            var toggle=Find("dev-toggle");var bar=Find("dev-bar");
+            foreach(var name in names)
+            {
+                var e=Find(name);Assert.That(Shown(e),Is.True,what+": "+name+" shows");
+                if(Shown(toggle))Assert.That(e.worldBound.Overlaps(toggle.worldBound),Is.False,what+": "+name+" is under dev-toggle "+toggle.worldBound);
+                if(Shown(bar))Assert.That(e.worldBound.Overlaps(bar.worldBound),Is.False,what+": "+name+" is under dev-bar "+bar.worldBound);
+                var pickedAt=root.panel.Pick(e.worldBound.center);
+                bool own=false;for(var p=pickedAt;p!=null;p=p.parent)if(p==e)own=true;
+                Assert.That(own,Is.True,what+": the finger on "+name+" picks it (picked "+(pickedAt==null?"nothing":pickedAt.name)+")");
+            }
+        }
+        [UnityTest] public IEnumerator DevPanelOpen_ThePillTheCardAndTheLayer_FitAndAreClearOfTheDevControls([ValueSource(nameof(Phones))] PhoneScreen screen)
+        {
+            yield return OpenResult(screen,false,false);FinishTheGreeting();yield return Settle();
+            string where=phone+" DEV panel open";
+            var view=UnityEngine.Object.FindFirstObjectByType<SquashClash.DevPanel.DevPanelView>();Assert.That(view,Is.Not.Null);
+            view.Toggle();yield return Settle();Assert.That(view.IsOpen,Is.True,"not vacuous: the panel is open");
+            Assert.That(Shown(Find("dev-bar")),Is.True,"not vacuous: the bar shows with the panel open");
+            AssertFits("match-result",where);AssertClear(where+" result","match-result-replay","match-result-rematch");
+            Assert.That(Find("match-result-replay-row").worldBound.yMin,Is.GreaterThanOrEqualTo(Find("boot-header").worldBound.yMax-.5f),where+": the pill is under the header");
+            yield return OpenTheReplay();
+            AssertFits("match-replay",where+" replay");AssertClear(where+" replay","match-replay-slow","match-replay-skip");
+            Assert.That(Find("match-replay-tag").worldBound.yMin,Is.GreaterThanOrEqualTo(Find("boot-header").worldBound.yMax-.5f),where+": the tag is under the header");
+            Click("match-replay-skip");yield return Settle();
+            AssertFits("match-result",where+" back");AssertClear(where+" back","match-result-replay","match-result-rematch");
+        }
+        // «Pausa» → «Reanudar», and a header whose height changes with the result or the replay already open: the anchors follow the header, and what the
+        // player reads and touches stays where the layers can be reached.
+        [UnityTest] public IEnumerator PauseAndResume_LeaveTheResultAsItWas()
+        {
+            yield return OpenResult(Phones[2],false,false);FinishTheGreeting();yield return Settle();
+            var before=Snapshot();
+            Click("rally-pause");yield return Settle();Assert.That(app.Clock.Paused,Is.True,"not vacuous: it is paused");
+            Assert.That(Find<Button>("rally-pause").text,Is.EqualTo("Reanudar"));
+            Click("rally-pause");yield return Settle();Assert.That(app.Clock.Paused,Is.False);
+            Assert.That(Snapshot(),Is.EqualTo(before),"the result is exactly as it was");
+            AssertFits("match-result","after pause and resume");
+        }
+        [UnityTest] public IEnumerator AHeaderThatGrows_WithTheResultOrTheReplayOpen_DoesNotCoverThePillOrTheTag([ValueSource(nameof(Phones))] PhoneScreen screen)
+        {
+            yield return OpenResult(screen,false,true);FinishTheGreeting();yield return Settle();
+            string where=phone.ToString();
+            var header=Find("boot-header");float small=header.worldBound.yMax;
+            app.DevTools=true;Find("dev-toggle").style.display=DisplayStyle.Flex;yield return Settle();
+            Assert.That(header.worldBound.yMax,Is.GreaterThan(small+1f),"not vacuous: the header grew ("+small+" to "+header.worldBound.yMax+")");
+            Assert.That(Find("match-result-replay-row").worldBound.yMin,Is.GreaterThanOrEqualTo(header.worldBound.yMax-.5f),where+": the pill follows the header down");
+            AssertClear(where+" result, header grown","match-result-replay");
+            yield return OpenTheReplay();
+            app.DevTools=false;yield return Settle();
+            app.DevTools=true;yield return Settle();
+            Assert.That(Find("match-replay-tag").worldBound.yMin,Is.GreaterThanOrEqualTo(header.worldBound.yMax-.5f),where+": the tag follows the header (replay open)");
+            Click("match-replay-skip");yield return Settle();
+            Assert.That(Find("match-result-replay-row").worldBound.yMin,Is.GreaterThanOrEqualTo(header.worldBound.yMax-.5f),where+": back from «Saltar», the pill is under the header");
         }
 
         // ---- (7) one «replay» line per replay; the other lines do not change ----
