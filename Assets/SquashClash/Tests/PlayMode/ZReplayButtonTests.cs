@@ -1,0 +1,302 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using SquashClash.Core.Rally;
+using SquashClash.Runtime.App;
+using SquashClash.Runtime.Audio;
+using SquashClash.Runtime.Rally;
+using SquashClash.Runtime.Visual;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+namespace SquashClash.Runtime.Tests
+{
+    // Best-point replay, PR 5 (spec 2026-12-04-repeticion-mejor-punto, 4, 5.5 and 8): the «Ver repetición» button on the result card and the layer shown while
+    // it plays. The criteria 1 to 7 of the brief are the tests below, in that order. A match the human plays without touching the screen is not the autopilot,
+    // so the recorder takes it with no test seam and the human wins nothing: its best point is the longest rally. The loop is driven by hand (the recorder, the
+    // player and the greeting poses are disabled and ticked from here), as ZReplayRecorderTests and ZReplayPlayerTests do.
+    public sealed class ZReplayButtonTests : ZDeviceFixture
+    {
+        private const float Frame=1f/60f;
+        private const string Longest="Golpe del partido: 99 dos paredes ganadores";
+        private const string FourRecords="¡Nuevo récord! Rally más largo: 23 golpes · Mejor racha: 1 victoria · Mayor diferencia: 7 puntos · Victoria más rápida: 4:12";
+        [Serializable] private sealed class Line {public string kind,payload;}
+        [Serializable] private sealed class ReplayPayload {public string matchId,kind;public int point,shots;public bool opened,skipped,slow;}
+        private ReplayRecorder rec;private ReplayPlayer player;private MusicPlayer music;private RacketGreetingPose[] poses;
+        private double now;private float acc;
+        [UnityTearDown] public IEnumerator Cleanup()
+        {
+            if(player!=null)player.Cut();
+            ReplayRecorder.Reset();PointEndFreeze.Reset();RacketGreetingPose.Enabled=true;
+            return Shutdown();
+        }
+        private IEnumerator Settle(){Refresh();yield return null;yield return null;Refresh();yield return null;}
+
+        // ---- harness ----
+        private void StepMatch()
+        {
+            app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();scape.Tick((float)StepReal);Refresh();now+=StepReal;
+            acc+=(float)StepReal;if(acc>=Frame){rec.Capture(acc);acc=0;}
+        }
+        private bool Until(Func<bool> done,double maxSeconds=1500)
+        {
+            int limit=(int)(maxSeconds/StepReal);
+            for(int i=0;i<limit;i++){if(done())return true;StepMatch();}
+            return done();
+        }
+        // A match to MatchOver, both bodies waiting and the recorder's tail closed. The greeting has NOT started: its poses are driven from the tests.
+        private IEnumerator OpenResult(PhoneScreen screen,bool autopilot,bool playerView,bool recorderOn=true)
+        {
+            ReplayRecorder.Reset();ReplayRecorder.Enabled=recorderOn;
+            yield return Boot(screen,true);rally.SetNewServe(false);
+            PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);
+            rec=app.GetComponent<ReplayRecorder>();player=app.GetComponent<ReplayPlayer>();music=app.Music;
+            rec.enabled=false;player.enabled=false;now=1000;acc=0;ReplayRecorder.Now=()=>now;PointEndFreeze.Reset();PointEndFreeze.Now=()=>now;
+            poses=new[]{app.Players.Human.GetComponentInChildren<RacketGreetingPose>(true),app.Players.Rival.GetComponentInChildren<RacketGreetingPose>(true)};
+            foreach(var pose in poses)pose.enabled=false;
+            rally.Autopilot=autopilot;rally.AutopilotTimingSigmaMs=30;rally.Seed=9;rally.StyleOverride=null;
+            Click("menu-play");yield return Settle();
+            Assert.That(rally.Match,Is.Not.Null,"the match must start");
+            Assert.That(Until(()=>rally.Phase==RallyPhase.MatchOver),Is.True,"the match must finish");
+            Assert.That(Until(()=>rally.Human.Phase==BodyPhase.Waiting&&rally.Rival.Phase==BodyPhase.Waiting,30),Is.True,"both bodies end up waiting");
+            Assert.That(Until(()=>!rec.Recording,5),Is.True,"the last point's tail is closed");
+            hud.Tick(RallyHud.ResultInSeconds);
+            if(playerView){app.DevTools=false;Find("dev-toggle").style.display=DisplayStyle.None;}
+            yield return Settle();
+        }
+        // The racket greeting, by hand: it begins on the first Apply and lasts RacketGreetingPose.Seconds.
+        private void Greet(float seconds){foreach(var pose in poses)pose.Apply(seconds);Refresh();}
+        private void FinishTheGreeting(){Greet(0f);Greet((float)RacketGreetingPose.Seconds+.1f);}
+        private Button ReplayButton=>Find<Button>("match-result-replay");
+        private Button Slow=>Find<Button>("match-replay-slow");
+        private Button Skip=>Find<Button>("match-replay-skip");
+        private bool ButtonShown=>Shown(Find("match-result-replay"));
+        private IEnumerator OpenTheReplay()
+        {
+            Assert.That(ReplayButton.enabledSelf,Is.True,"the button is ready");
+            Click("match-result-replay");yield return Settle();
+            Assert.That(player.Playing,Is.True,"the replay plays");
+        }
+        private void WatchToTheEnd(){for(int i=0;i<6000&&player.Playing;i++){player.Tick(Frame);Refresh();}Assert.That(player.Playing,Is.False,"the replay ended");}
+        // What the card is, element by element: names, kinds, classes, texts, whether each is shown and enabled, and where it sits.
+        private List<string> Snapshot()
+        {
+            var all=new List<string>{"layer "+Find("match-result").resolvedStyle.display};
+            foreach(var e in Find("match-result").Query<VisualElement>().ToList())
+                all.Add(e.name+"|"+e.GetType().Name+"|"+string.Join(" ",e.GetClasses())+"|"+((e as TextElement)?.text??"")+"|"+e.resolvedStyle.display+"|"+e.enabledSelf+"|"+Math.Round(e.worldBound.x,1)+","+Math.Round(e.worldBound.y,1)+","+Math.Round(e.worldBound.width,1)+","+Math.Round(e.worldBound.height,1));
+            return all;
+        }
+        private IEnumerator Content(string highlight,string record)
+        {
+            var h=Find<Label>("match-result-highlight");var r=Find<Label>("match-result-record");
+            h.text=highlight;h.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
+            r.text=record;r.style.display=record.Length>0?DisplayStyle.Flex:DisplayStyle.None;
+            yield return Settle();
+        }
+        private Line[] ReadLines()=>File.ReadAllLines(app.Metrics.CurrentFilePath).Select(JsonUtility.FromJson<Line>).ToArray();
+        private static bool UserLine(Line line)=>line.kind!="frames"&&line.kind!="replay";
+        private ReplayPayload[] ReplayLines()=>ReadLines().Where(l=>l.kind=="replay").Select(l=>JsonUtility.FromJson<ReplayPayload>(l.payload)).ToArray();
+
+        // ---- (1) AssertFits with the button and with the layer, on every phone of ZDeviceFixture, DEV row included ----
+        [UnityTest] public IEnumerator Card_WithTheButton_Fits([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(true,false)] bool playerView)
+        {
+            yield return OpenResult(screen,false,playerView);
+            string where=phone+(playerView?" player":" dev");
+            Assert.That(ButtonShown,Is.True,where+": the replay button shows");
+            AssertFits("match-result",where+" greeting not over");
+            FinishTheGreeting();yield return Settle();
+            AssertFits("match-result",where+" greeting over");
+            yield return Content(Longest,FourRecords);
+            AssertFits("match-result",where+" longest + four records");
+            Assert.That(Find("match-result-replay").worldBound.height,Is.GreaterThanOrEqualTo(44f),where+": finger sized");
+            var toggle=Find("dev-toggle");
+            if(!playerView)Assert.That(Shown(toggle),Is.True,"DEV row shows");
+            if(Shown(toggle))Assert.That(Find("match-result-replay").worldBound.Overlaps(toggle.worldBound),Is.False,where+": not under dev-toggle");
+        }
+        [UnityTest] public IEnumerator Layer_Fits([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(true,false)] bool playerView)
+        {
+            yield return OpenResult(screen,false,playerView);FinishTheGreeting();yield return Settle();
+            yield return OpenTheReplay();
+            string where=phone+(playerView?" player":" dev");
+            AssertFits("match-replay",where+" 1x");
+            Click("match-replay-slow");yield return Settle();
+            AssertFits("match-replay",where+" slow motion on");
+            var toggle=Find("dev-toggle");
+            if(Shown(toggle))foreach(var button in new[]{Slow,Skip})Assert.That(button.worldBound.Overlaps(toggle.worldBound),Is.False,where+": "+button.name+" is not under dev-toggle");
+            Assert.That(Shown(Find("match-result")),Is.False,where+": the card is out of the way while the replay plays");
+        }
+
+        // ---- (2) hidden without a best point, shown with one, «Rally más largo» when it applies ----
+        [UnityTest] public IEnumerator Button_IsHidden_WithoutABestPoint()
+        {
+            // The recorder's DEV switch is off: nothing is recorded, so there is no best point.
+            yield return OpenResult(Phones[2],false,true,false);
+            Assert.That(rec.Tally.HasSelection,Is.False,"not vacuous: there is no best point");
+            Assert.That(ButtonShown,Is.False,"no best point, no button");
+            Assert.That(Find("match-result-replay-row").resolvedStyle.display,Is.EqualTo(DisplayStyle.None),"and no empty row");
+        }
+        [UnityTest] public IEnumerator Button_IsShown_WithABestPoint_AndSaysRallyMasLargo_WhenTheHumanWonNothing()
+        {
+            yield return OpenResult(Phones[2],false,true);
+            Assert.That(rec.Tally.HasSelection,Is.True,"not vacuous: the match has a best point");Assert.That(rec.Tally.Kind,Is.EqualTo(BestPointKind.LongestRally),"the human won nothing");
+            Assert.That(ButtonShown,Is.True,"best point, button");
+            Assert.That(ReplayButton.text,Is.EqualTo("Ver repetición"));
+            Assert.That(Find<Label>("match-result-replay-kind").text,Is.EqualTo("Rally más largo"));
+            Assert.That(Find<Label>("match-result-replay-point").text,Is.EqualTo("Punto "+rec.Tally.PointNumber+" · "+RallyHud.StrokesText(rec.Tally.Shots)));
+            // Its own line, under «Golpe del partido» and the record line, over the buttons.
+            var card=Find("match-result-card");var row=Find("match-result-replay-row");
+            Assert.That(row.parent,Is.SameAs(card),"a line of its own, a direct child of the card");
+            Assert.That(card.IndexOf(row),Is.GreaterThan(card.IndexOf(Find("match-result-record"))),"under the record line, and so under «Golpe del partido»");
+            Assert.That(row.worldBound.yMin,Is.GreaterThanOrEqualTo(Find("match-result-highlight").worldBound.yMax-.5f));
+            Assert.That(row.worldBound.yMax,Is.LessThanOrEqualTo(Find("match-result-rematch").worldBound.yMin+.5f));
+        }
+        [UnityTest] public IEnumerator TheLabel_IsMejorPunto_WhenTheBestPointIsOneTheHumanWon()
+        {
+            yield return OpenResult(Phones[2],false,true);
+            // The tally is the recorder's own public tally: the point the human won becomes the selection (the buffer stays the one that was recorded).
+            rec.Tally.Reset();Assert.That(rec.Tally.OnPointEnded(true,12),Is.True);
+            Assert.That(rec.Tally.Kind,Is.EqualTo(BestPointKind.HumanWon));
+            yield return Settle();
+            Assert.That(Find<Label>("match-result-replay-kind").text,Is.EqualTo("Mejor punto"));
+            Assert.That(Find<Label>("match-result-replay-point").text,Is.EqualTo("Punto 1 · 12 golpes"));
+        }
+
+        // ---- (3) «Saltar» gives the card back intact ----
+        [UnityTest] public IEnumerator Skip_GivesTheCardBackIntact_AndSoDoesTheEnd()
+        {
+            yield return OpenResult(Phones[2],false,true);FinishTheGreeting();yield return Content(Longest,FourRecords);
+            var before=Snapshot();var rectBefore=Find("match-result-card").worldBound;
+            Assert.That(before.Count,Is.GreaterThan(10),"not vacuous: the snapshot has the card's elements");
+            yield return OpenTheReplay();
+            Assert.That(Shown(Find("match-replay")),Is.True);Assert.That(Shown(Find("match-result")),Is.False,"the card gives way to the layer");
+            Click("match-replay-skip");yield return Settle();
+            Assert.That(player.Playing,Is.False,"skipped");Assert.That(Shown(Find("match-replay")),Is.False,"the layer is gone");Assert.That(Shown(Find("match-result")),Is.True,"the card is back");
+            Assert.That(Snapshot(),Is.EqualTo(before),"the same elements, texts, classes, state and place");
+            Assert.That(Find("match-result-card").resolvedStyle.opacity,Is.EqualTo(1f).Within(.001f));
+            Assert.That(rally.Phase,Is.EqualTo(RallyPhase.MatchOver),"the match is still over");
+            // And once more, to the end this time.
+            yield return OpenTheReplay();WatchToTheEnd();yield return Settle();
+            Assert.That(Shown(Find("match-replay")),Is.False);Assert.That(Snapshot(),Is.EqualTo(before),"also after watching it to the end");
+        }
+        [UnityTest] public IEnumerator ARematchUnderTheReplay_CutsIt_AndTheCardDoesNotComeBack()
+        {
+            yield return OpenResult(Phones[2],false,true);FinishTheGreeting();yield return Settle();
+            yield return OpenTheReplay();
+            rally.Rematch();yield return Settle();
+            Assert.That(player.Playing,Is.False,"a new point cuts the replay");Assert.That(Shown(Find("match-replay")),Is.False);
+            Assert.That(rally.Phase,Is.Not.EqualTo(RallyPhase.MatchOver));Assert.That(Shown(Find("match-result")),Is.False,"the match is not over any more: no card");
+            Assert.That(ReplayLines().Length,Is.EqualTo(1));Assert.That(ReplayLines()[0].skipped,Is.True,"cut counts as not seen to the end");
+        }
+
+        // ---- (4) disabled until the greeting ends; hidden with the autopilot and the Demo ----
+        [UnityTest] public IEnumerator Button_IsDisabled_UntilTheRacketGreetingEnds()
+        {
+            yield return OpenResult(Phones[2],false,true);
+            Assert.That(ButtonShown,Is.True,"it shows from the start");Assert.That(ReplayButton.enabledSelf,Is.False,"but the greeting has not begun");
+            Greet(0f);Assert.That(poses[0].Greeting,Is.True,"not vacuous: the greeting began");Assert.That(ReplayButton.enabledSelf,Is.False,"it is under way");
+            Greet(.6f);Assert.That(poses[0].Greeting,Is.True);Assert.That(ReplayButton.enabledSelf,Is.False,"half way");
+            Click("match-result-replay");Refresh();Assert.That(player.Playing,Is.False,"a tap on the disabled button does nothing");Assert.That(ReplayLines().Length,Is.EqualTo(0));
+            Greet((float)RacketGreetingPose.Seconds);Assert.That(ReplayButton.enabledSelf,Is.True,"the greeting is over");
+            Click("match-result-replay");yield return Settle();Assert.That(player.Playing,Is.True,"now it opens");
+        }
+        [UnityTest] public IEnumerator Button_IsEnabled_WhenTheGreetingIsSwitchedOff()
+        {
+            RacketGreetingPose.Enabled=false;
+            yield return OpenResult(Phones[2],false,true);Refresh();
+            Assert.That(poses[0].Greeting,Is.False,"not vacuous: there is no greeting to wait for");
+            Assert.That(ReplayButton.enabledSelf,Is.True,"nothing to wait for");
+        }
+        [UnityTest] public IEnumerator Button_IsHidden_WithTheAutopilotAndTheDemo()
+        {
+            // A Demo match: the recorder keeps nothing and the HUD remembers the autopilot (spec 8.6).
+            yield return OpenResult(Phones[2],true,true);FinishTheGreeting();yield return Settle();
+            Assert.That(rally.Autopilot,Is.True);Assert.That(ButtonShown,Is.False,"the autopilot's match has no replay button");
+        }
+        [UnityTest] public IEnumerator Button_IsHidden_WhenTheDemoIsSwitchedOnOverTheResult()
+        {
+            yield return OpenResult(Phones[2],false,true);FinishTheGreeting();yield return Settle();
+            Assert.That(ButtonShown,Is.True,"not vacuous: it shows before");
+            rally.Autopilot=true;yield return Settle();
+            Assert.That(ButtonShown,Is.False,"Demo: no button");
+        }
+
+        // ---- (5) «Cámara lenta» switches 1x and 0.5x ----
+        [UnityTest] public IEnumerator SlowMotion_Alternates_OneAndHalfSpeed_DuringTheReplay()
+        {
+            yield return OpenResult(Phones[2],false,true);FinishTheGreeting();yield return Settle();
+            yield return OpenTheReplay();
+            Assert.That(player.Speed,Is.EqualTo(ReplayPlayer.NormalSpeed),"it starts at 1x");Assert.That(Slow.text,Is.EqualTo("Cámara lenta"));Assert.That(Slow.ClassListContains("sc-replay-slow--on"),Is.False);
+            Click("match-replay-slow");yield return Settle();
+            Assert.That(player.Speed,Is.EqualTo(ReplayPlayer.SlowSpeed),"on: 0.5x");Assert.That(Slow.ClassListContains("sc-replay-slow--on"),Is.True,"and it shows");Assert.That(player.Playing,Is.True);
+            Click("match-replay-slow");yield return Settle();
+            Assert.That(player.Speed,Is.EqualTo(ReplayPlayer.NormalSpeed),"off: back to 1x");Assert.That(Slow.ClassListContains("sc-replay-slow--on"),Is.False);
+            Click("match-replay-slow");yield return Settle();
+            Click("match-replay-skip");yield return Settle();
+            yield return OpenTheReplay();
+            Assert.That(player.Speed,Is.EqualTo(ReplayPlayer.NormalSpeed),"a new replay starts at 1x, whatever the last one used");Assert.That(Slow.ClassListContains("sc-replay-slow--on"),Is.False);
+        }
+        [UnityTest] public IEnumerator TheLayer_SaysWhichPointItIs()
+        {
+            yield return OpenResult(Phones[2],false,true);FinishTheGreeting();yield return Settle();
+            int point=rec.Tally.PointNumber,shots=rec.Tally.Shots;
+            yield return OpenTheReplay();
+            Assert.That(Find<Label>("match-replay-title").text,Is.EqualTo("REPETICIÓN · Punto "+point+" · "+RallyHud.StrokesText(shots)));
+        }
+
+        // ---- (6) the music goes down while it plays and comes back; the end jingle does not sound again ----
+        private float Settled(){for(int i=0;i<40;i++)music.Tick(.1f);return music.Volume(MusicTrack.Match);}
+        private int Jingles=>scape.Requests(ScapeSound.PointWon)+scape.Requests(ScapeSound.PointLost);
+        private int Contacts=>scape.Requests(ScapeSound.BounceFloor)+scape.Requests(ScapeSound.BounceWall)+scape.Requests(ScapeSound.FrontWall)+scape.Requests(ScapeSound.BounceGlass);
+        [UnityTest] public IEnumerator Music_GoesDownWhileTheReplayPlays_AndComesBack_WhenSkippedOrEnded()
+        {
+            yield return OpenResult(Phones[2],false,true);FinishTheGreeting();yield return Settle();
+            float full=Settled();
+            Assert.That(music.Sounding(MusicTrack.Match),Is.True,"not vacuous: the match music is playing under the result");Assert.That(full,Is.GreaterThan(0f));
+            yield return OpenTheReplay();
+            float ducked=Settled();
+            Assert.That(ducked,Is.GreaterThan(0f),"lower, not silent");Assert.That(ducked,Is.LessThanOrEqualTo(full*.5f),"clearly lower while it plays");
+            Click("match-replay-skip");yield return Settle();
+            Assert.That(Settled(),Is.EqualTo(full).Within(1e-3f),"back to where it was when it is skipped");
+            yield return OpenTheReplay();Assert.That(Settled(),Is.LessThanOrEqualTo(full*.5f),"lower again");
+            WatchToTheEnd();yield return Settle();
+            Assert.That(Settled(),Is.EqualTo(full).Within(1e-3f),"back to where it was when it ends");
+        }
+        [UnityTest] public IEnumerator TheEndJingle_DoesNotSoundAgain_ButTheContactsDo()
+        {
+            yield return OpenResult(Phones[2],false,true);FinishTheGreeting();yield return Settle();
+            int jingles=Jingles,contacts=Contacts;
+            yield return OpenTheReplay();WatchToTheEnd();yield return Settle();
+            Assert.That(Contacts,Is.GreaterThan(contacts),"not vacuous: the ball's contacts sound in the replay");
+            Assert.That(Jingles,Is.EqualTo(jingles),"no point jingle in the replay");
+        }
+
+        // ---- (7) one «replay» line per replay; the other lines do not change ----
+        [UnityTest] public IEnumerator OneReplayLine_PerReplay_OpenedSkippedOrSeen_AndSlowMotion_AndNothingElseChanges()
+        {
+            yield return OpenResult(Phones[2],false,true);FinishTheGreeting();yield return Settle();
+            var before=ReadLines().Where(UserLine).Select(l=>l.kind+"|"+l.payload).ToList();
+            Assert.That(before.Count,Is.GreaterThan(3),"not vacuous: the match left lines");Assert.That(ReplayLines().Length,Is.EqualTo(0));
+            int point=rec.Tally.PointNumber,shots=rec.Tally.Shots;
+            // 1: opened and skipped, no slow motion.
+            yield return OpenTheReplay();Assert.That(ReplayLines().Length,Is.EqualTo(0),"the line is written when the replay ends, not when it opens");
+            Click("match-replay-skip");yield return Settle();
+            var one=ReplayLines();Assert.That(one.Length,Is.EqualTo(1));
+            Assert.That((one[0].opened,one[0].skipped,one[0].slow),Is.EqualTo((true,true,false)));Assert.That((one[0].kind,one[0].point,one[0].shots),Is.EqualTo(("longest",point,shots)));
+            Assert.That(string.IsNullOrEmpty(one[0].matchId),Is.False);
+            // 2: opened, slow motion used, seen to the end.
+            yield return OpenTheReplay();Click("match-replay-slow");yield return Settle();WatchToTheEnd();yield return Settle();
+            var two=ReplayLines();Assert.That(two.Length,Is.EqualTo(2),"one line per replay");
+            Assert.That((two[1].opened,two[1].skipped,two[1].slow),Is.EqualTo((true,false,true)));Assert.That(two[1].matchId,Is.EqualTo(two[0].matchId));
+            // 3: slow motion switched on and off again still counts as used.
+            yield return OpenTheReplay();Click("match-replay-slow");Click("match-replay-slow");Click("match-replay-skip");yield return Settle();
+            Assert.That(ReplayLines()[2].slow,Is.True,"slow motion was used");Assert.That(ReplayLines()[2].skipped,Is.True);
+            // The other lines are the same ones, in the same order, with the same fields; the buttons of the replay add no menu line either.
+            var after=ReadLines();
+            Assert.That(after.Where(UserLine).Select(l=>l.kind+"|"+l.payload).ToList(),Is.EqualTo(before),"no existing line changed, moved or was added");
+            Assert.That(after.Count(l=>l.kind=="replay"),Is.EqualTo(3));
+        }
+    }
+}

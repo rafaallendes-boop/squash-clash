@@ -77,6 +77,8 @@ namespace SquashClash.Core.Diagnostics
         // First-match hints (spec front 2, sections 1.4 and 1.5). Additive lines: the current ones do not change. «where» is empty for a retired hint.
         public void Hint(string id,string action,string where)=>Emit("hint",new HintLine{matchId=matchId,id=id,action=action,where=where??""});
         public void ServeChoice(bool chosen,string kind,bool hintSeen)=>Emit("serve-choice",new ServeChoiceLine{matchId=matchId,chosen=chosen,kind=kind,hintSeen=hintSeen});
+        // RED skeleton (PR 5): compiles, writes nothing.
+        public void Replay(string kind,int point,int shots,bool skipped,bool slow){}
         // One line per closed point inside an open match; nothing without a match. Observation only: the game never reads it.
         public void PointEnd(string winner,string cause,string striker,string bounce,string reception)
         {
