@@ -212,6 +212,98 @@ namespace SquashClash.Runtime.Tests
             foreach(var r in LiveFigureRenderers())Assert.That(r.forceRenderingOff,Is.False,"the figures are back");
             ball.SetHidden(BallHideReason.ServeRitual,false);AssertLiveViews(false,"the ritual is over too");
         }
+        // ---- review of #159, round 1 ----
+        // Finding 1: the component goes (the scene does not) while it plays: the live views and the shadow come back.
+        [UnityTest] public IEnumerator DestroyingThePlayer_WhileItPlays_GivesTheLiveViewsBack()
+        {
+            yield return Boot();
+            var aids=app.GetComponent<LegibilityAids>();Assert.That(aids,Is.Not.Null);
+            Assert.That(aids.StandIn?.Invoke().HasValue??false,Is.False,"control: no stand-in for the shadow before");
+            Assert.That(player.Play(MakeBuffer(60)),Is.True);player.Tick(Frame);
+            AssertLiveViews(true,"control: hidden while it plays");Assert.That(aids.StandIn().HasValue,Is.True,"control: the shadow follows the copy while it plays");
+            Assert.That(GameObject.Find("Replay stage"),Is.Not.Null,"control: the stage exists");
+            UnityEngine.Object.Destroy(player);yield return null;
+            Assert.That(app,Is.Not.Null,"the scene is alive");
+            AssertLiveViews(false,"the component is gone, the live views are back");
+            Assert.That(aids.StandIn?.Invoke().HasValue??false,Is.False,"and the shadow is the live ball's again");
+            Assert.That(GameObject.Find("Replay stage"),Is.Null,"and the stage is gone");
+        }
+        // Finding 2: with the rival's serve ritual on, the replay shows one ball, its own; the ritual comes back as it was when the replay ends or is cut.
+        private IEnumerable<string> BallsDrawn(RivalServeRitualView ritual)
+        {
+            var live=ball.GetComponent<MeshRenderer>();if(live.gameObject.activeInHierarchy&&live.enabled&&!live.forceRenderingOff)yield return "live ball";
+            var liveHalo=ball.transform.Find("Halo")?.GetComponent<MeshRenderer>();if(liveHalo!=null&&liveHalo.gameObject.activeInHierarchy&&!liveHalo.forceRenderingOff)yield return "live halo";
+            if(ritual.Ball.gameObject.activeInHierarchy)yield return "ritual ball";
+            var ritualHalo=ritual.Ball.Find("Halo");if(ritualHalo!=null&&ritualHalo.gameObject.activeInHierarchy)yield return "ritual halo";
+        }
+        [UnityTest] public IEnumerator WithTheServeRitualOn_TheReplayShowsNoSecondBall_AndTheRitualComesBack()
+        {
+            yield return Boot();
+            var ritual=UnityEngine.Object.FindFirstObjectByType<RivalServeRitualView>();Assert.That(ritual,Is.Not.Null);
+            RecordABestPoint();
+            Assert.That(Until(()=>{ritual.Refresh();return ritual.Showing&&!rec.Recording&&rec.Best!=null&&rec.Best.Count>30;}),Is.True,"the rival's ritual is on in the pause, and the recorder is idle");
+            void AssertRitualAsItWas(string why)
+            {
+                Assert.That(ritual.Showing,Is.True,why+": the ritual itself goes on");
+                Assert.That(BallsDrawn(ritual).ToArray(),Is.EqualTo(new[]{"ritual ball","ritual halo"}),why+": only the ritual's ball and halo are drawn");
+                Assert.That(ball.Hidden,Is.True,why+": the live ball hides behind the ritual's");
+            }
+            AssertRitualAsItWas("control, before the replay");
+            for(int round=0;round<2;round++)
+            {
+                Assert.That(player.PlayBest(),Is.True,"round "+round);
+                for(int i=0;i<5;i++)
+                {
+                    player.Tick(Frame);ritual.Refresh();
+                    Assert.That(ritual.Showing,Is.True,"round "+round+": control, the ritual is still showing");
+                    Assert.That(BallsDrawn(ritual).ToArray(),Is.Empty,"round "+round+", frame "+i+": the live ball and the ritual's ball and halo are not drawn during the replay");
+                    Assert.That(player.Stage.BallShown,Is.True,"round "+round+": the replay's own ball is the one drawn");
+                }
+                if(round==0)player.Cut();else TickSeconds(60f);
+                Assert.That(player.Playing,Is.False,"round "+round);
+                AssertRitualAsItWas("round "+round+", after the replay "+(round==0?"was cut":"ended"));
+            }
+        }
+        // Finding 3: the last frame is drawn before the stage goes.
+        [UnityTest] public IEnumerator TheLastFrame_IsDrawn_BeforeTheStageGoes()
+        {
+            yield return Boot();
+            var buffer=MakeBuffer(60);bool ended=false,completed=false;player.Ended+=c=>{ended=true;completed=c;};
+            Assert.That(player.Play(buffer),Is.True);
+            int g=0;while(player.Head<player.Duration&&g++<1000){Assert.That(player.Playing,Is.True);player.Tick(Frame);}
+            Assert.That(player.Head,Is.EqualTo(player.Duration),"the head reached the end");
+            Assert.That(player.Playing,Is.True,"it has not ended in the same frame that drew the last frame");
+            Assert.That(player.Stage,Is.Not.Null);Assert.That(player.Stage.Root.gameObject.activeInHierarchy,Is.True,"the stage is still there to be rendered");
+            AssertStageShowsFrame(player.Stage,59,"the last frame, on a visible stage");AssertLiveViews(true,"the live views are still hidden meanwhile");Assert.That(ended,Is.False);
+            player.Tick(Frame);
+            Assert.That(player.Playing,Is.False,"and the next frame ends it");Assert.That(ended,Is.True);Assert.That(completed,Is.True,"seen to the end");AssertLiveViews(false,"views back");
+            Assert.That(player.Stage,Is.Null);
+        }
+        // Finding 5: Demo switched on under an open replay makes the recorder forget the point: the replay is cut, it does not freeze on a stale pose.
+        [UnityTest] public IEnumerator DemoSwitchedOnUnderAnOpenReplay_CutsIt()
+        {
+            yield return Boot();
+            RecordABestPoint();
+            bool ended=false,completed=true;player.Ended+=c=>{ended=true;completed=c;};
+            Assert.That(player.PlayBest(),Is.True);player.Tick(Frame);player.Tick(Frame);AssertLiveViews(true,"control: playing");
+            rally.Autopilot=true;rec.Capture(Frame); // the recorder watches the pilot at every frame
+            Assert.That(rec.Best.Count,Is.EqualTo(0),"control: the recorder forgot the point, as AGENTS and spec 8.6 want");
+            player.Tick(Frame);
+            Assert.That(player.Playing,Is.False,"the replay of a point that no longer exists is cut");Assert.That(ended,Is.True);Assert.That(completed,Is.False);
+            Assert.That(player.Stage,Is.Null);AssertLiveViews(false,"and the live views are back");
+        }
+        // The checklist of the review: a mode that changes, and a rematch, under an open replay.
+        [UnityTest] public IEnumerator AModeChange_AndARematch_CutAnOpenReplay()
+        {
+            yield return Boot();
+            RecordABestPoint();
+            Assert.That(player.PlayBest(),Is.True);player.Tick(Frame);AssertLiveViews(true,"control: playing");
+            rally.StopMode();Assert.That(player.Playing,Is.False,"StopMode cuts it");AssertLiveViews(false,"StopMode: views back");
+            RecordABestPoint();
+            Assert.That(player.PlayBest(),Is.True);player.Tick(Frame);AssertLiveViews(true,"control: playing again");
+            rally.Rematch();Assert.That(player.Playing,Is.False,"a rematch cuts it");AssertLiveViews(false,"rematch: views back");
+        }
+
         [UnityTest] public IEnumerator BallView_HidingReasons_AreIndependent()
         {
             yield return Boot();
@@ -239,7 +331,7 @@ namespace SquashClash.Runtime.Tests
             yield return Boot();
             RecordABestPoint();
             var cam=UnityEngine.Camera.main;Assert.That(cam,Is.Not.Null);
-            var phase=rally.Phase;var match=rally.Match;long launch=app.Host.LaunchId;long step=app.Host.Current.Step;var pos=app.Host.Current.Position;var render=app.Host.RenderPosition;
+            var phase=rally.Phase;var match=rally.Match;long launch=app.Host.LaunchId;var current=app.Host.Current;var render=app.Host.RenderPosition;
             int humanPts=rally.HumanPoints,rivalPts=rally.RivalPoints;var best=rec.Best;int bestFrames=best.Count;int point=rec.Tally.PointNumber;
             var camPos=cam.transform.position;var camRot=cam.transform.rotation;var metrics=File.ReadAllLines(app.Metrics.CurrentFilePath);
             Assert.That(match,Is.Not.Null,"a match is on");
@@ -250,7 +342,7 @@ namespace SquashClash.Runtime.Tests
             void AssertSame()
             {
                 Assert.That(rally.Phase,Is.EqualTo(phase),"Phase");Assert.That(rally.Match,Is.SameAs(match),"Match");Assert.That(app.Host.LaunchId,Is.EqualTo(launch),"LaunchId");
-                Assert.That(app.Host.Current.Step,Is.EqualTo(step),"host.Current.Step");Assert.That(app.Host.Current.Position,Is.EqualTo(pos),"host.Current.Position");
+                Assert.That(app.Host.Current.Step,Is.EqualTo(current.Step),"host.Current.Step");Assert.That(app.Host.Current.Position,Is.EqualTo(current.Position),"host.Current.Position");Assert.That(app.Host.Current.Velocity,Is.EqualTo(current.Velocity),"host.Current.Velocity");
                 Assert.That(app.Host.RenderPosition,Is.EqualTo(render),"host.RenderPosition");
                 Assert.That(rally.HumanPoints,Is.EqualTo(humanPts));Assert.That(rally.RivalPoints,Is.EqualTo(rivalPts));
                 Assert.That(rec.Best,Is.SameAs(best),"the recorder keeps its best point");Assert.That(best.Count,Is.EqualTo(bestFrames),"and does not touch it");Assert.That(rec.Tally.PointNumber,Is.EqualTo(point));
