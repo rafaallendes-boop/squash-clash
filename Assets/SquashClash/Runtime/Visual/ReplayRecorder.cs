@@ -51,10 +51,12 @@ namespace SquashClash.Runtime.Visual
             if(controller!=null)controller.ShotResolved-=OnStroke;
             if(app!=null&&app.Host!=null)app.Host.ContactRaised-=OnContact;
         }
-        private void LateUpdate()
+        private void LateUpdate()=>Tick(Time.unscaledDeltaTime);
+        // What LateUpdate does with the real time since the last frame (public so a test can feed it a frame jump).
+        public void Tick(float unscaledDeltaTime)
         {
             // Unity does not clamp the unscaled delta: a long hitch (the app in the background) must not shift the whole ring out of its window.
-            Capture(Mathf.Min(Time.unscaledDeltaTime,MaxFrameSeconds));
+            Capture(Mathf.Min(unscaledDeltaTime,MaxFrameSeconds));
         }
 
         // ---- rally events ----

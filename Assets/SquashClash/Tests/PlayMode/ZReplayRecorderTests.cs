@@ -103,6 +103,11 @@ namespace SquashClash.Runtime.Tests
             }
         }
         // Every piece, the root, the trail and the ball move with k, so a field the recorder forgets to write shows as the previous occupant of its slot.
+        // distinctTrail: the trail flag and alpha follow periods (7 and 13) that do not divide CapacityFrames, so the frame k and the frame k-Capacity that used
+        // the same slot never share both of them (with the default pattern, periods 2 and 10, they do: review of #158, finding 4).
+        private bool distinctTrail;
+        private static bool TrailFlag(int k,bool distinct)=>distinct?k%7<3:k%2==0;
+        private static float TrailAlphaOf(int k,bool distinct)=>distinct?k%13/13f:k%10/10f;
         private void Mutate(int k)
         {
             ball.transform.position=new Vector3(k*.01f%6,k*.02f%3,-k*.003f%9);ball.SetHidden(k%3==0);
@@ -116,7 +121,7 @@ namespace SquashClash.Runtime.Tests
                     c.localPosition=new Vector3(k*.01f%2+p,p*.1f,fig+k*.003f%1);c.localRotation=Quaternion.Euler(k*.5f%360+p,p*3,fig*11);c.localScale=new Vector3(1+k%7*.1f,1+p*.01f,1+fig*.1f+k%5*.02f);
                 }
                 var trail=TrailOf(fig);
-                trail.enabled=k%2==0;trail.endColor=new Color(1,1,1,k%10/10f);
+                trail.enabled=TrailFlag(k,distinctTrail);trail.endColor=new Color(1,1,1,TrailAlphaOf(k,distinctTrail));
                 for(int t=0;t<ReplayBuffer.TrailPoints;t++)trailTmp[t]=new Vector3(k*.01f%4+t,t*.2f+fig,k*.004f%3);
                 trail.SetPositions(trailTmp);
             }
@@ -203,6 +208,25 @@ namespace SquashClash.Runtime.Tests
             Assert.That(rec.Current.Sample(rec.Current.Duration,pose),Is.True);AssertLive(pose,"newest frame after the wrap");
             Mutate(total);rec.Capture(Frame);
             Assert.That(rec.Current.Sample(rec.Current.Duration,pose),Is.True);AssertLive(pose,"the next frame, in a slot that held another one");
+        }
+
+        // Review of #158, finding 4: the trail flag and alpha of a reused slot must be the live ones, not the previous occupant's.
+        [UnityTest] public IEnumerator RecordedTrailFlagAndAlpha_AfterTheRingWrapped_AreTheLiveOnes_NotTheSlotsPreviousOccupant()
+        {
+            yield return Boot();ReplayRecorder.IncludeAutopilot=true;StartMatchAuto();distinctTrail=true;
+            Assert.That(rec.Recording,Is.True);Assert.That(rec.Current,Is.Not.Null);
+            int capacity=rec.Current.Capacity,total=capacity+300;var pose=new ReplayPose();int differing=0;
+            for(int k=0;k<total;k++)
+            {
+                Mutate(k);rec.Capture(Frame);
+                if(k<capacity+100)continue; // from the slots' second use on, every frame is compared
+                Assert.That(rec.Current.Sample(rec.Current.Duration,pose),Is.True);
+                // LineRenderer keeps the alpha in 8 bits, so the live value is what it reports, not the formula; AssertLive compares the trail flag and alpha (and the rest) with it.
+                for(int fig=0;fig<ReplayBuffer.Figures;fig++)Assert.That(TrailOf(fig).enabled,Is.EqualTo(TrailFlag(k,true)),"frame "+k+": the live trail flag is the pattern's");
+                AssertLive(pose,"frame "+k);
+                if(TrailAlphaOf(k,true)!=TrailAlphaOf(k-capacity,true)||TrailFlag(k,true)!=TrailFlag(k-capacity,true))differing++;
+            }
+            Assert.That(differing,Is.EqualTo(200),"not vacuous: in every frame compared, the slot's previous occupant had a different flag or alpha");
         }
 
         // ---- (a) isolation ----
@@ -369,14 +393,72 @@ namespace SquashClash.Runtime.Tests
             Assert.That(rec.Recording,Is.True,"not vacuous: the same recorder does record a match");
             StepSeconds(2);Assert.That(Frames(rec.Current),Is.GreaterThan(30),"not vacuous: frames of the match");
         }
-        [UnityTest] public IEnumerator TheAutopilotAndDemo_AreNotRecorded_UntilTheyAreSwitchedOff()
+        // Spec 7.6 and 8.6, review of #158 finding 1: a match the autopilot (Demo) played any part of leaves no recording and no selection, as the HUD
+        // remembers it (autopilotSeen). The autopilot is read at every frame, so the button in the middle of a match counts.
+        private void AssertNothingKept(string why)
+        {
+            Assert.That(rec.Recording,Is.False,why+": not recording");Assert.That(rec.Tally.HasSelection,Is.False,why+": no selection");
+            Assert.That(Frames(rec.Current),Is.EqualTo(0),why+": no frames in Current");Assert.That(Frames(rec.Best),Is.EqualTo(0),why+": no frames in Best");
+        }
+        [UnityTest] public IEnumerator TheAutopilotAndDemo_AreNotRecorded_FromTheStartOfAMatch()
         {
             yield return Boot();StartMatchAuto();
             Assert.That(rec.Recording,Is.False,"spec 8.6: the autopilot does not record");
-            Assert.That(Until(()=>rally.PointsPlayed>=2),Is.True);
-            Assert.That(rec.Tally.HasSelection,Is.False);Assert.That(Frames(rec.Current),Is.EqualTo(0));Assert.That(Frames(rec.Best),Is.EqualTo(0));
+            Assert.That(Until(()=>rally.PointsPlayed>=2),Is.True);AssertNothingKept("autopilot from the start");
+            Assert.That(Until(()=>rally.Phase==RallyPhase.MatchOver),Is.True);StepSeconds(3);AssertNothingKept("autopilot to the end");
+            rally.Autopilot=false;Assert.That(rally.StartMatch(),Is.True);
+            Assert.That(rec.Recording,Is.True,"not vacuous: a new match with the autopilot off is recorded");
+        }
+        [UnityTest] public IEnumerator Demo_SwitchedOnDuringAHumanPoint_DropsThatPoint_AndTheMatchLeavesNoSelection()
+        {
+            yield return Boot();StartMatchHuman();
+            Assert.That(Until(()=>rec.Recording&&Frames(rec.Current)>30,200000),Is.True,"a human point is being recorded");
+            Assert.That(rec.Tally.HasSelection,Is.False,"mid first point");
+            rally.Autopilot=true; // the Demo button
+            int guard=0;while(!Step()&&++guard<100){}
+            AssertNothingKept("Demo switched on mid-point");
+            Assert.That(Until(()=>rally.Phase==RallyPhase.MatchOver),Is.True);StepSeconds(3);AssertNothingKept("Demo to the end of the match");
+        }
+        [UnityTest] public IEnumerator Demo_SwitchedOnAfterAPointWasKept_DropsTheSelection()
+        {
+            yield return Boot();StartMatchHuman();StepUntilBestIsKept();
+            rally.Autopilot=true;
+            int guard=0;while(!Step()&&++guard<100){}
+            AssertNothingKept("Demo switched on after a point was kept");
+            Assert.That(Until(()=>rally.Phase==RallyPhase.MatchOver),Is.True);StepSeconds(3);AssertNothingKept("Demo to the end of the match");
+        }
+        [UnityTest] public IEnumerator Demo_SwitchedOff_InAMatchStartedWithIt_DoesNotEnableRecording()
+        {
+            yield return Boot();StartMatchAuto();
+            Assert.That(Until(()=>rally.PointsPlayed>=2),Is.True);AssertNothingKept("autopilot");
             rally.Autopilot=false;
-            Assert.That(Until(()=>rec.Recording,200000),Is.True,"not vacuous: with the autopilot off, the next point is recorded");
+            Assert.That(Until(()=>rally.Phase==RallyPhase.MatchOver),Is.True,"the match goes on, the human playing");StepSeconds(3);
+            AssertNothingKept("autopilot switched off in a match that used it");
+            Assert.That(rally.PointsPlayed,Is.GreaterThan(2),"not vacuous: points were played after the switch-off");
+            rally.Rematch(); // a new match, as for the HUD (it forgets what the autopilot did when the score starts over)
+            Assert.That(rec.Recording,Is.True,"not vacuous: a rematch with the autopilot off is recorded");
+        }
+        // ---- finding 2 of the review of #158: the tail is one REAL second after PointEnded, whatever the frame delta the ring stores ----
+        [UnityTest] public IEnumerator TheTail_NeverRecordsPastOneRealSecond_EvenAfterAFrameJump()
+        {
+            yield return Boot();StartMatchHuman();
+            Assert.That(Until(()=>rally.Phase==RallyPhase.PointOver||rally.Phase==RallyPhase.MatchOver,2000000),Is.True,"a point ended");
+            Assert.That(rec.Recording,Is.True,"inside its tail");
+            var point=rec.Current;Assert.That(point,Is.Not.Null);
+            rec.Tick(.9f); // a long frame, still inside the second: it is recorded (its stored delta is capped, its real time is not)
+            Assert.That(rec.Recording,Is.True,"0.9 s after the end is still inside the tail");int frames=point.Count;
+            rec.Tick(.3f); // 1.2 s after the end: outside what spec 2 records, and the game is running
+            Assert.That(rec.Recording,Is.False,"the tail closes at one real second");
+            Assert.That(point.Count,Is.EqualTo(frames),"no frame is recorded past one real second after PointEnded");
+            rec.Tick(.016f);Assert.That(point.Count,Is.EqualTo(frames),"and nothing more once it is closed");
+        }
+        [UnityTest] public IEnumerator TheTail_ClosesOnABigJumpRightAfterTheEnd()
+        {
+            yield return Boot();StartMatchHuman();
+            Assert.That(Until(()=>rally.Phase==RallyPhase.PointOver||rally.Phase==RallyPhase.MatchOver,2000000),Is.True);
+            Assert.That(rec.Recording,Is.True);var point=rec.Current;int frames=point.Count;
+            rec.Tick(1.2f); // 1.2 s of real time pass before the next frame
+            Assert.That(rec.Recording,Is.False,"a 1.2 s jump closes the tail");Assert.That(point.Count,Is.EqualTo(frames),"the frame after 1.2 s is not recorded");
         }
         [UnityTest] public IEnumerator TheSwitch_StopsRecording()
         {
