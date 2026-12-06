@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
 using SquashClash.Runtime.App;
@@ -32,7 +33,7 @@ namespace SquashClash.Runtime.Menu
         private ShotDrillMode drillMode;
         private ShotController shotController;
         private VisualElement drills,drillEnd,drillBar,drillEndSummary;
-        private Label drillDetail,drillError,drillBarName,drillBarCount,drillEndTitle,drillEndText;
+        private Label drillDetail,drillError,drillBarName,drillBarCount,drillEndTitle,drillEndText,drillEndRecord;
         private Button menuDrill;
         private Button[] drillItems;
         private int selectedDrill;
@@ -160,7 +161,7 @@ namespace SquashClash.Runtime.Menu
         }
         // Personal records (20 nov): "Tus récords", a plain list of the player's own bests (PersonalRecords), one tap from the menu.
         private Label recordRally,recordStreak,recordWins,recordMargin,recordFastest;
-        private Label recordPointStreak;
+        private Label recordPointStreak,recordDrills;
         private void BuildRecords()
         {
             records=new VisualElement{name="records-layer"};records.AddToClassList("sc-menu-layer");records.AddToClassList("sc-credits");records.AddToClassList("sc-wall");records.style.display=DisplayStyle.None;root.Add(records);
@@ -172,6 +173,7 @@ namespace SquashClash.Runtime.Menu
             recordPointStreak=Stat(body,"records-point-streak","Racha de puntos");
             recordWins=Stat(body,"records-wins","Victorias por nivel");recordMargin=Stat(body,"records-margin","Mayor diferencia en una victoria");
             recordFastest=Stat(body,"records-fastest","Victoria más rápida");
+            recordDrills=Stat(body,"records-drills","Entrena tu golpe");
             var back=Add(records,"records-back","Volver",CloseRecords);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
             records.Add(Decor("records-tin","sc-menu-tin"));
         }
@@ -238,6 +240,9 @@ namespace SquashClash.Runtime.Menu
             drillEndText=Text("","sc-result-note");
             drillEndText.name="drill-end-text";
             card.Add(drillEndText);
+            drillEndRecord=Text("","sc-result-record");
+            drillEndRecord.name="drill-end-record";
+            card.Add(drillEndRecord);
             drillEndSummary=new VisualElement {name="drill-end-summary"};
             drillEndSummary.AddToClassList("sc-drill-summary");
             card.Add(drillEndSummary);
@@ -263,6 +268,18 @@ namespace SquashClash.Runtime.Menu
             recordWins.text=wins>0?"Fácil "+PersonalRecords.Wins(AiLevel.Easy)+" · Media "+PersonalRecords.Wins(AiLevel.Medium)+" · Difícil "+PersonalRecords.Wins(AiLevel.Hard):"—";
             recordMargin.text=margin>0?PersonalRecords.PointsText(margin):"—";
             recordFastest.text=fastest>0?RallyHud.DurationText(fastest):"—";
+            recordDrills.text=DrillRecordsText();
+        }
+        // «Drive 9 de 12 · Volea —», or a single dash when no drill was ever finished.
+        private static string DrillRecordsText()
+        {
+            var parts=new List<string>();bool any=false;
+            foreach(var drill in ShotDrills.All)
+            {
+                var best=PersonalRecords.DrillBest(drill.Id);any|=best.HasValue;
+                parts.Add(drill.Name+" "+(best.HasValue?best.Value+" de "+drill.Launches.Count:"—"));
+            }
+            return any?string.Join(" · ",parts):"—";
         }
         public void OpenRecords()
         {
@@ -698,11 +715,20 @@ namespace SquashClash.Runtime.Menu
             drillEndTitle.text=run.Drill.Name;
             drillEndText.text=$"{run.Played} pelotas jugadas.";
             BuildDrillSummary(run);
+            ShowDrillRecord(run);
             drillSession=false;
             app.Clock.Paused=true;
             Screen=FirstRunScreen.DrillEnd;
             app.UserEvents?.Menu("drill-end","open");
             Refresh();
+        }
+        // Applied once, when the end card of a finished run opens; cut runs never get here.
+        private void ShowDrillRecord(ShotDrillRun run)
+        {
+            drillEndRecord.style.display=PersonalRecords.Enabled?DisplayStyle.Flex:DisplayStyle.None;
+            if(!PersonalRecords.Enabled)return;
+            var (broken,best)=PersonalRecords.ApplyDrill(run.Drill.Id,run.Count(ShotDrillVerdict.Perfect));
+            drillEndRecord.text=(broken?"¡Nuevo récord! ":"Tu récord: ")+PersonalRecords.PerfectsText(best);
         }
         // Rebuilt once, when the end card opens: the rows come from the pure core summary.
         private void BuildDrillSummary(ShotDrillRun run)
