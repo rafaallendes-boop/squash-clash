@@ -11,7 +11,7 @@
 - Los 3 tests que pasan en RED lo hacen porque el esqueleto devuelve valores por defecto que coinciden (conjunto vacío, contadores en cero, cero asignaciones). **Corrección tras la revisión:** no todos los criterios de §5 punto 2 tuvieron un test en RED. La prueba de cero asignaciones (`Append_AllocatesNothing_InSteadyState`) pasó en RED: es una guarda, no una prueba que fallara antes de implementar. Las demás tienen al menos un test que falla.
 - Solo se guardan los XML y este archivo; ningún `.log` se versiona.
 
-## Segunda ronda (revisión de Opus, observaciones L1, L2, L4, N1 y N5)
+## Segunda ronda (revisión de Opus, observaciones L1, L2, L4, N1 y N4)
 
 Archivo `editmode-ReplayBuffer-review-red.xml`: `ReplayBuffer` 23 tests, 19 pasan, 4 fallan, sobre el commit de pruebas (antes de las correcciones). Fallan por aserción o por tipo de excepción esperado: `Constructor_RejectsOutOfRangeArguments` (L4), `Setters_RejectIndicesOutOfRange` (L2; antes salía `IndexOutOfRangeException` o no salía nada), `EventTime_OnAnEmptyBuffer_IsZero` (N4) y `AllocationCounter_SeesADeliberateAllocation_PositiveControl` (L1).
 
