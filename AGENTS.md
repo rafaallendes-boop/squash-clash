@@ -56,6 +56,23 @@ Condensado el 18 nov 2026. Solo lo vigente. Original byte a byte en [docs/histor
 
 ## 6. Estado actual (5 dic 2026)
 
+- **`main` en `e4f3785`** (merge de [#149](https://github.com/rafaallendes-boop/squash-clash/pull/149), 5 dic; 1.er padre `94ebcd8`, 2.º padre `44bee0a`, árbol idéntico al head). Antes, `94ebcd8` #148 (solo AGENTS: el registro de #136, #137 y #144 que sigue abajo).
+  - **#149, «Entrena tu golpe» PR 3:**
+    - qué agrega: el contador «Pelota k de N» en la barra de tanda, el resumen por categoría en la tarjeta de fin y la línea aditiva `drill-run` en `UserMetrics`, también para las tandas cortadas y para `quit`;
+    - pedido del PO del 5 dic: «Entrena PR 3»;
+    - adenda `docs/superpowers/specs/2026-12-05-entrena-tu-golpe-pr3.md`, aprobada por el PO el 5 dic con Q1–Q4 en la opción (i), registrada en `docs/reviews/2026-11-18-po-approvals.md`;
+    - Q1 autoriza el único cambio a un test existente: `ZShotDrillMenuTests.cs:563` (`Take(3)`), con la cita «Autorizo :562-564»;
+    - `UpdateDrill`, para que la línea `quit` lleve los totales, es una decisión del líder técnico tomada después de la aprobación y anotada en la adenda;
+    - implementó Claude (Sonnet) y revisó un subagente Claude Opus en solo lectura: la revisión **no es independiente** (§2). Veredicto: «Aprobar con observaciones», atendidas salvo dos menores que constan en el informe.
+  - **Puertas sobre `8403f30`:**
+    - EditMode 1216/1216 y PlayMode 1192/1192 (`config=207da8f2c636`; la única aparición de `767d11f3bc2c` es la de `DevPanelViewTests` de arriba);
+    - check-release OK (build 1406);
+    - AutoQA mvp PASS 18/0/0/0 nivel 1 (run `20261206T000110Z-8403f30-v-29498`) y `--suite volley` PASS 18/0/0/0 nivel 1 (run `20261206T000128Z-8403f30-volley-9393`);
+    - lo posterior a `8403f30` es solo documentación.
+  - Sin cambios en `RallyParams`, presets, física ni los hashes de §5. [Informe](docs/reviews/2026-12-05-entrena-tu-golpe-pr3.md). Falta observarlo en el iPhone; el PR 4 (récord por tanda) sigue sin empezar.
+  - Worktree `SC-entrena-pr3` retirado sin force; sus ignorados quedaron en `Logs/archive-entrena-pr3-20261205` del clon principal, con inventario idéntico (30.501 archivos).
+  - **Limpieza de disco del 5 dic, a pedido del PO** («libera el espacio del Mac con lo que ya se podría eliminar»): se borraron solo `Library/` y `Builds/`, que son caché regenerable de Unity y builds, de `Logs/archive-{entrena-pr2,pantalla-limpia}-20261204`, de `Logs/archive-{entrena-pr3,merge-136,merge-137,resumen-144}-20261205` y del worktree `SC-store`. Sus `Logs/`, la evidencia y los demás ignorados se conservan. Se liberaron unos 22 GB.
+- Registro del 5 dic, antes de #149 (sin cambios):
 - **`main` en `8e90d07`** (merge de #144, 5 dic). Pedido del PO del 5 dic: «Fusiona 136 y 137 como evidencia»; luego eligió «arranca con 144». Las tres PR se pusieron al día con `main` sin conflictos. Las revisó un subagente Claude Opus en solo lectura: para #136 y #137, que implementó Astra, la revisión es independiente; para #144, que implementó Claude, **no es independiente** (§2). Entre `b74cdb8` y `a56f835` está `b0c4860` #147 (solo AGENTS: el registro del 4 dic que sigue más abajo). Puertas en el Mac del PO con el lock de Unity; las tres dan `config=207da8f2c636`, y la única aparición de `767d11f3bc2c` es de `DevPanelViewTests.PresetsSaveVisibleRecoverOnBootExportImportAndRejectReservedName`, un test ya presente en `main`. AutoQA no aplica: ninguna toca timing, gesto ni contrato. Ninguna cambia `RallyParams`, presets, física ni los hashes de §5.
   - `a56f835` [#136](https://github.com/rafaallendes-boop/squash-clash/pull/136) (1.er padre `b0c4860`, 2.º padre `031d8f4`): laboratorio de selección de jugador y atributos V1 (Astra). Sobre `031d8f4`: EditMode 1187/1187, PlayMode 1150/1150, check-release OK (build 1369). Revisión del 4 dic: «Aprobar con observaciones». Las observaciones abiertas están en un comentario de la PR; entre ellas, 4 clases de runtime que nada usa entran al binario iOS.
   - `64cbcb5` [#137](https://github.com/rafaallendes-boop/squash-clash/pull/137) (1.er padre `a56f835`, 2.º padre `0f039ae`; la base pasó de la rama de #136 a `main`): experimento DEV de movilidad (Astra). `RallySim.ForMobilityTrial` solo existe con `UNITY_EDITOR || SQUASH_DEV`. Sobre `0f039ae`: EditMode 1189/1189, PlayMode 1151/1151, check-release OK (build 1376). La revisión del 4 dic recomendaba «no fusionar por ahora, conservar como evidencia». El PO la fusionó como evidencia. Las observaciones abiertas están en un comentario de la PR: el efecto casi no se nota, `ZDevMobilityLiveTests` queda en la regresión, y `measure-player-mobility.sh` sobrescribe `Builds/iOS-dev`.
