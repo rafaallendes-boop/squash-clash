@@ -95,9 +95,11 @@ Resultado en `~/sc-briefs/2026-12-06-re-revision2-repeticion-pr3-resultado.md`; 
 
 ## Ruido conocido de la prueba (a)
 
-`Simulation_Starts_Ends_AndMetrics_AreIdentical_WithTheRecorderOnAndOff` (a, aislamiento del grabador encendido/apagado) tiene ruido conocido de 1 ulp en `DeltaMs` (≈1,4e-11 ms) **en corridas filtradas**. No es del grabador: viene del origen de reloj real del arnés heredado (`ZPointReactionPoseTests`, `Host.LaunchRealTime`, `ZPointReactionPoseTests.cs:364-444`), que Codex señaló como causa.
+`Simulation_Starts_Ends_AndMetrics_AreIdentical_WithTheRecorderOnAndOff` (a, aislamiento del grabador encendido/apagado) muestra una **diferencia observada** de ≈1,4e-11 ms en `DeltaMs` **en corridas filtradas**: 1 ulp de un double en el rango 64–128 s convertido a ms (`1,4210854715202004e-11`); en los dos pares observados son 4000 y 2000 ulps de `DeltaMs`.
 
-- **Firma:** 653 líneas de métricas; difiere una, en el índice 339, con `28.37042684636515` frente a `28.37042684637936`. En otras corridas el índice es 231 (`−37.175340912682489` frente a `−37.175340912668278`) y los valores de apagado/encendido aparecen intercambiados (p. ej. en GREEN 5 respecto de RED 4).
+**Hipótesis, no causa demostrada.** La que mejor explica la firma, respaldada por la evidencia y por Codex, es el redondeo del reloj real del arnés heredado (`ZPointReactionPoseTests`, `Host.LaunchRealTime`, `ZPointReactionPoseTests.cs:364-444`). Codex reprodujo la firma con un ejemplo numérico, sin reconstruir el lanzamiento observado. Tampoco se descartó el grabador: su trabajo síncrono podría desplazar la hora de pared que lee el host en un lanzamiento posterior (ver «Falló (a) en GREEN 2» más arriba y `docs/validation/evidence/2026-12-06-repeticion-pr3/green/README.md`).
+
+- **Firma:** dos listas de 653 líneas de métricas; los XML muestran el **primer índice distinto** (no que las demás líneas coincidan): el 339, con `28.37042684636515` frente a `28.37042684637936`. En otras corridas el índice es 231 (`−37.175340912682489` frente a `−37.175340912668278`) y los valores de apagado/encendido aparecen intercambiados (p. ej. en GREEN 5 respecto de RED 4).
 - **Historial de las corridas de (a)** (detalle en `docs/validation/evidence/2026-12-06-repeticion-pr3/`):
 
 | Corrida | (a) |
@@ -110,4 +112,4 @@ Resultado en `~/sc-briefs/2026-12-06-re-revision2-repeticion-pr3-resultado.md`; 
 
 - **El bloque de (a) es idéntico byte a byte** al de `1b503d6` (comprobado sobre el método de test): ni la prueba ni su comparación cambiaron en ninguna ronda.
 - **Decisión del PO (6 dic, 12:00):** «No toquen producción; dejen documentado el ruido de la prueba (a)». No se toca producción ni el arnés; se descartó la costura propuesta (`ReadRealTime` en `BallSimulationHost`). Registro literal en [`docs/reviews/2026-11-18-po-approvals.md`](2026-11-18-po-approvals.md) (entrada del 6 dic).
-- **Regla de lectura:** si (a) falla en un gate completo, es una falla: no se declara verde ni se reintenta para obtener Pass. En corridas filtradas se informa tal cual.
+- **Regla de lectura:** si (a) falla en un PlayMode completo, cuenta como fallo: no se declara verde ni se repite para obtener Pass. En corridas filtradas se informa tal cual.
