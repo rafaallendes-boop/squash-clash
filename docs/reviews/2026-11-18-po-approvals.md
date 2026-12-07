@@ -230,3 +230,10 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 - **Qué se decidió:** fusionar [#162](https://github.com/rafaallendes-boop/squash-clash/pull/162), que solo documenta lo ocurrido con #161 (el reintento de EditMode autorizado por Rafael, su resultado y el sha del merge) en AGENTS §6, en la evidencia `gates3/` y en este registro.
 - **Delegación citada por SC-Lead:** Rafael, 6 dic 12:56, textual según SC-Lead: «anda avanzado y tomando decisiones por mí hoy. Te doy mi consentimiento». SC-Lead también citó, como contexto del día, la frase de Rafael del 6 dic 18:15: «La idea es dejar todo crrrado» (esa cita ya está registrada arriba como sí literal para el reintento de EditMode, no como un sí sobre #162).
 - **Alcance:** no cambia reglas, umbrales, tolerancias ni criterios de AGENTS. No autoriza reintentos de puertas en general ni instalaciones fuera de AGENTS §2 y §8.
+
+## 7 dic 2026 — «Jugar sin escalas» (spec #164, P1–P7) y fusión de #163 — sí literal de Rafael, retransmitido por SC-Lead
+
+- **Pregunta** (en el chat de SC-Lead, `t358s1410`; el contenido exacto de la pregunta es el que SC-Lead retransmitió a SC-PM, que no vio el chat): dos cosas en una. (1) Aprobar la spec [#164](https://github.com/rafaallendes-boop/squash-clash/pull/164) «Jugar sin escalas» con sus siete preguntas P1–P7 (spec §8, cada una con su recomendación). (2) Fusionar [#163](https://github.com/rafaallendes-boop/squash-clash/pull/163), que solo registra en AGENTS §6 la instalación de la build 1523.
+- **Respuesta literal de Rafael** (7 dic, 12:54 Chile, retransmitida por SC-Lead): «si».
+- **Alcance:** según SC-Lead, ese «si» responde a las dos cosas: la aprobación de la spec #164 con P1–P7 y la fusión de #163. **No** autoriza fusionar la implementación de #164 (eso exige un sí explícito aparte, AGENTS §2), ni cambios a la spec, umbrales o criterios (hoy no hay delegación; cualquier cambio va a Rafael), ni nuevas instalaciones en el iPhone. Es la única cita de Rafael registrada aquí para este paso; SC-PM no vio el chat original.
+- **Resultado:** ver el merge de #163 en el registro de AGENTS §6 y el seguimiento de #164.
