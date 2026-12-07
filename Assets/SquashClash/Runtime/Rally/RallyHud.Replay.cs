@@ -101,7 +101,7 @@ namespace SquashClash.Runtime.Rally
             if(!ready)return;
             var tally=replayRecorder.Tally;
             string kind=tally.Kind==BestPointKind.LongestRally?"longest":"best";int point=tally.PointNumber,shots=tally.Shots;
-            if(!replayPlayer.PlayBest(ReplayPlayer.NormalSpeed))return;
+            if(!replayPlayer.PlayBest(ReplayPlayer.NormalSpeed,autoSlow:true))return;
             replayOpen=true;replaySlow=false;replaySlowButton.RemoveFromClassList("sc-replay-slow--on");
             // The metrics keep the match this replay was opened on, whatever the match id becomes before it ends.
             app.UserEvents?.BeginReplay(kind,point,shots);
