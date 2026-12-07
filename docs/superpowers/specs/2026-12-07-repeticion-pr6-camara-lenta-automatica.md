@@ -1,6 +1,6 @@
-# Repetición PR 6 (SP-54): cámara lenta automática en el golpe final — spec (borrador, ronda 2)
+# Repetición PR 6 (SP-54): cámara lenta automática en el golpe final — spec (aprobada por Rafael el 7 dic, ronda 2)
 
-7 dic 2026. Base `main` `bece243` (`bece243c6f231ec6bac5434f17d6f278237f5ea2`). Estado: **borrador, pendiente del sí literal de Rafael** (§9). Hoy no hay delegación: ningún número ni criterio de esta spec está aprobado. Los números nuevos y las decisiones de producto están planteados como preguntas sí/no con recomendación. Diseño de Claude (Opus); la revisión de Claude no es independiente (AGENTS §2). Solo documentación: sin código, tests ni scripts.
+7 dic 2026. Base `main` `bece243` (`bece243c6f231ec6bac5434f17d6f278237f5ea2`). Estado: **aprobada por Rafael el 7 dic, 14:57 Chile**, literal «Sí, apruebo la spec #166 con P1–P13» (vía SC-Lead; [registro](../../reviews/2026-11-18-po-approvals.md)). Eso autoriza empezar el RED con las recomendaciones de §9; **la fusión de #166 queda pendiente de un sí aparte**. Hoy no hay delegación: cambiar un número, un criterio o la spec exige parar y consultar. Los números nuevos y las decisiones de producto se plantearon como preguntas sí/no con recomendación (§9). Diseño de Claude (Opus); la revisión de Claude no es independiente (AGENTS §2). Solo documentación: sin código, tests ni scripts.
 
 Ronda 2: incorpora la revisión cruzada de Codex (`gpt-6.2-sol`, solo lectura, «CAMBIOS SOLICITADOS» sobre `a723a54`). Los seis hallazgos se verificaron contra el código y se aceptan; el detalle está en §12.
 
@@ -177,7 +177,7 @@ Física, `RallyParams`, presets, umbrales, hashes de §5, `BallSimulationHost`, 
 
 ## 9. Preguntas para Rafael (sí/no, con recomendación)
 
-Ninguna está aprobada. El RED del PR 6 empieza solo con el sí literal de Rafael a la spec y a estas respuestas.
+**Aprobadas por Rafael el 7 dic, 14:57 Chile, con la cita «Sí, apruebo la spec #166 con P1–P13» (vía SC-Lead), todas con la recomendación de la tabla.** La fusión de #166 sigue pendiente de un sí aparte. El texto de la tabla queda como estaba cuando se preguntó; no se cambió ningún criterio.
 
 | # | Pregunta | Recomendación |
 |---|---|---|
