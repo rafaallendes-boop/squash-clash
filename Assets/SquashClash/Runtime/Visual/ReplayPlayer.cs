@@ -51,7 +51,13 @@ namespace SquashClash.Runtime.Visual
 
         // Plays buffer from its start. False, and nothing touched, when there is nothing to play, the speed is not 1x or 0.5x, a point is being recorded,
         // or the stage cannot be made. A replay already playing is cut first.
-        public bool Play(ReplayBuffer buffer,float speed=NormalSpeed)
+        // autoSlow (PR 6): NEUTRAL in the RED commit, ignored. Same for EffectiveSpeed, AutoSlowActive, SlowFrom and SlowTo below.
+        public const float AutoSlowBefore=.5f,AutoSlowMaxAfter=2f;
+        public float EffectiveSpeed=>Speed;
+        public bool AutoSlowActive=>false;
+        public float SlowFrom=>float.NaN;
+        public float SlowTo=>float.NaN;
+        public bool Play(ReplayBuffer buffer,float speed=NormalSpeed,bool autoSlow=false)
         {
             if(app==null||buffer==null||buffer.Count<2||!ValidSpeed(speed))return false;
             if(recorder!=null&&recorder.Recording)return false;
@@ -66,7 +72,7 @@ namespace SquashClash.Runtime.Visual
             return true;
         }
         // The best point the recorder kept.
-        public bool PlayBest(float speed=NormalSpeed)=>recorder!=null&&Play(recorder.Best,speed);
+        public bool PlayBest(float speed=NormalSpeed,bool autoSlow=false)=>recorder!=null&&Play(recorder.Best,speed,autoSlow);
         public bool SetSpeed(float speed)
         {
             if(!Playing||!ValidSpeed(speed))return false;
