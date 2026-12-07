@@ -7,7 +7,7 @@ Base: head `003aa10b01e1b93f6a340464cb3a3525277a423a` más el commit de tests `7
 Nota de la corrida: un primer intento de la orden terminó con `total=0` antes de abrir Unity («Falta scripts/device.env»); no es una corrida de tests. Se copió `device.env` sin cambios desde el clon principal (AGENTS §3; no se leyó ni se versiona) y se corrió una sola vez.
 
 ## Las 17 fallas son por aserción
-- 14 por `missing element menu-difficulty` (`Find` de NUnit: «Expected: not null But was: null»), incluidas las 4 de layout C9 (una por teléfono) y las de C2, C3 (×4), C4 (×3), C10, C11 y C13.
+- 15 por `missing element menu-difficulty` (`Find` de NUnit: «Expected: not null But was: null»), incluidas las 4 de layout C9 (una por teléfono) y las de C2, C3 (×4), C4 (×3), C10, C11 y C13.
 - `Menu_NoLongerAsksForALevel_…`: «menu-levels is gone — Expected: null But was: <VisualElement menu-levels …>» (C5).
 - `OpenDifficulty_DoesNothing_OutsideTheMenu`: «FirstRunFlow.OpenDifficulty() is missing» (C8).
 

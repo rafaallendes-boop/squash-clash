@@ -2,7 +2,7 @@
 
 7 dic 2026. SP-53, plan del 7 dic, ítem 3. Base `main` `bece39c` (`bece39c78a6b03cf63cbabf3bb534a74b5d5cdef`). Solo front/UI del menú de inicio.
 
-**Estado: BORRADOR. Nada de esta spec está aprobado.** Rafael autorizó partir el plan (7 dic 8:35, vía SC-Lead: «Sí, parte con ese plan en ese orden»). Eso no aprueba esta spec, sus criterios ni sus preguntas. Hoy no hay delegación (encargo de SC-PM del 7 dic; ver §7). RED e implementación empiezan solo con el **sí literal de Rafael** a esta spec y a las preguntas de §8, registrado en `docs/reviews/2026-11-18-po-approvals.md`. Fusionar #164 es otra decisión, aparte (§7).
+**Estado: APROBADA por Rafael el 7 dic 2026, 12:54 Chile** (respuesta literal «si», vía SC-Lead), con C1–C13 y P1–P7; registro en §10 y en `docs/reviews/2026-11-18-po-approvals.md`. Ese sí autoriza empezar RED; no cambia ningún criterio. **La fusión de #164 sigue pendiente de un sí aparte de Rafael** (§7, §10); hoy no hay delegación (encargo de SC-PM del 7 dic). Antes de ese sí, Rafael solo había autorizado partir el plan (7 dic 8:35, vía SC-Lead: «Sí, parte con ese plan en ese orden»), lo que no aprobaba esta spec.
 
 **Revisión 2 (7 dic).** Incorpora los 6 hallazgos de la revisión de Codex (`gpt-6.2-sol` high, solo lectura) sobre `9d67469`, que pidió cambios: (1) prefijo de clic `difficulty-` en `AudioScape` (§4, §6.2, C13); (2) alcance de C4; (3) C11 en el test nuevo, la captura en P6 y fuera del gate ordinario (§6.2, §9); (4) C9 medible; (5) métricas condicionadas a P7 y aprobación de la spec separada de la fusión (§4, §7); (6) flujo de §1–2 corregido. No se rechazó ninguno.
 
@@ -71,7 +71,7 @@ Unidades: **u** son unidades del panel de UI Toolkit (lo que el USS llama `px`).
 - La pausa: no tendrá selector de nivel. Un partido en curso no cambia de nivel.
 - En este PR no se implementa código, no se fusiona y no se instala nada en el iPhone.
 
-## 4. Diseño propuesto (pendiente de P1–P7)
+## 4. Diseño propuesto (P1–P7 aprobadas el 7 dic, 12:54)
 
 Las decisiones de arquitectura las toma Claude (AGENTS §2). Lo que es de producto queda en §8.
 
@@ -101,7 +101,7 @@ Las decisiones de arquitectura las toma Claude (AGENTS §2). Lo que es de produc
   Si P7 es no, el diseño de métricas vuelve a esta spec antes de RED: todo botón hecho con `Add` escribe un toque, así que la pantalla necesita algún nombre.
 - **No cambia:** `Play` (ni su compuerta `Screen==Menu` y `rally.CanStart`), `StartMatch`, `FinishTutorial` (ni su nueva comprobación de `CanStart`), `Initialize` (salvo construir la capa), la clave y el default.
 
-## 5. Criterios de aceptación (propuesta; no aprobados)
+## 5. Criterios de aceptación (aprobados el 7 dic, 12:54)
 
 Se verifican en PlayMode. Los de layout (C9) se verifican en los cuatro perfiles de teléfono de `ZDeviceFixture.Phones`, cada uno con `app.DevTools` encendido y apagado. Eso es lo que PlayMode puede alternar en una misma corrida; los perfiles de compilación dev (`SQUASH_DEV`) y prod se verifican en la puerta de release (`scripts/check-release.sh`), no en PlayMode.
 
@@ -199,11 +199,11 @@ Instalación según AGENTS §8: SC-PM coordina con Rafael una ventana antes de l
 ## 7. Reglas de AGENTS.md que aplican
 
 - AGENTS es ley. No se modifican specs, escenarios, umbrales, tolerancias, oráculos ni criterios para que algo pase (§3). Cambiar criterios es exclusivo del PO (§7).
-- Solo esta spec, en la rama `docs/jugar-sin-escalas`, con un PR docs-only (#164).
-- **Dos decisiones distintas de Rafael**, y ninguna está dada:
-  1. **El sí a la spec**: a sus criterios C1–C13 y a P1–P7 (§8). Cambiar criterios es exclusivo del PO (AGENTS §7). Con este sí, registrado literal, empieza RED.
+- Esta spec y su implementación van en la rama `docs/jugar-sin-escalas`, en una sola PR (#164): nació docs-only y, con el sí del 7 dic 12:54, la implementación entra en la misma PR.
+- **Dos decisiones distintas de Rafael**; la primera está dada (§10) y la segunda sigue pendiente:
+  1. **El sí a la spec** (dado el 7 dic, 12:54, registrado en §10): a sus criterios C1–C13 y a P1–P7 (§8). Cambiar criterios es exclusivo del PO (AGENTS §7). Con este sí, registrado literal, empieza RED.
   2. **La autorización para fusionar #164.** El sí a la spec no autoriza la fusión. AGENTS §2 permite fusionar sin pedir un «sí» cada vez cuando hay revisión aprobada y puertas en verde, pero **para #164 no basta**: el encargo de SC-PM del 7 dic establece que hoy no hay delegación y que #164 no se fusiona sin el **sí literal de Rafael** a la fusión. Esa es la fuente de la excepción. Las dos decisiones pueden llegar en el mismo mensaje, pero cada una tiene que constar explícitamente.
-- Implementación, cuando haya sí:
+- Implementación (con el sí del 7 dic, 12:54):
   - Claude implementa con Sonnet y `/frontend-design`, y su revisión no es independiente. Codex hace la revisión cruzada en solo lectura (§2).
   - Un incremento = una rama y una PR, con commits pequeños.
   - Ante un defecto o una sorpresa, se registra y se para.
@@ -213,7 +213,7 @@ Instalación según AGENTS §8: SC-PM coordina con Rafael una ventana antes de l
 - Código, identificadores y commits en inglés; documentación en español; textos de la app en español neutro, con tuteo.
 - Fusión, cuando corresponda (§2): head local y remoto exactos, árboles limpios, merge commit con el head aprobado como segundo padre y `--match-head-commit`.
 
-## 8. Preguntas sí/no para Rafael (ninguna aprobada)
+## 8. Preguntas sí/no para Rafael (P1–P7 aprobadas el 7 dic, 12:54)
 
 | # | Pregunta | Recomendación |
 |---|---|---|
