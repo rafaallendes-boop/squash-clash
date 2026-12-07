@@ -1,0 +1,3 @@
+RESULT: total=20 passed=20 failed=0 skipped=0
+XML: /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Logs/playmode-results.xml
+LOG: /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Logs/playmode.log

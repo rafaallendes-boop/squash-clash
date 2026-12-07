@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="9" result="Passed" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.108504">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1329" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.108504" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2503" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1270" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.095495" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="85955" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2504" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1270" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.087608" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2505" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1270" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.070069" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2506" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1270" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.065386" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="2511" name="Rally" fullname="SquashClash.Core.Tests.Rally" runstate="Runnable" testcasecount="411" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.057256" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="2218" name="ReplaySlowWindowTests" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.054499" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2227" name="AllocationCounter_SeesADeliberateAllocation_PositiveControl" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.AllocationCounter_SeesADeliberateAllocation_PositiveControl" methodname="AllocationCounter_SeesADeliberateAllocation_PositiveControl" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="1596725731" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.027721" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2219" name="Anchor_IsTheLastHumanStrokeBeforeThePointEnd_EvenWithARivalSwingAfterIt" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.Anchor_IsTheLastHumanStrokeBeforeThePointEnd_EvenWithARivalSwingAfterIt" methodname="Anchor_IsTheLastHumanStrokeBeforeThePointEnd_EvenWithARivalSwingAfterIt" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="371097265" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.000785" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2226" name="Find_AllocatesNothing" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.Find_AllocatesNothing" methodname="Find_AllocatesNothing" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="1848752380" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.020062" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2221" name="From_NeverBelowZero" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.From_NeverBelowZero" methodname="From_NeverBelowZero" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="564383614" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.000117" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2225" name="NoWindow_Cases" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.NoWindow_Cases" methodname="NoWindow_Cases" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="2006189507" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.000403" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2220" name="Order_IsByIndex_WhenTheTimesAreEqual" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.Order_IsByIndex_WhenTheTimesAreEqual" methodname="Order_IsByIndex_WhenTheTimesAreEqual" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="855591125" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.000157" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2224" name="To_IsDuration_WhenThePointEndIsOnTheLastFrameAndTheCapIsBeyond" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.To_IsDuration_WhenThePointEndIsOnTheLastFrameAndTheCapIsBeyond" methodname="To_IsDuration_WhenThePointEndIsOnTheLastFrameAndTheCapIsBeyond" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="1790161587" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.000102" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2223" name="To_IsTheCap_WhenThePointEndComesLater" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.To_IsTheCap_WhenThePointEndComesLater" methodname="To_IsTheCap_WhenThePointEndComesLater" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="1943227832" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.000067" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2222" name="To_IsThePointEnd_WhenItComesFirst" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.To_IsThePointEnd_WhenItComesFirst" methodname="To_IsThePointEnd_WhenItComesFirst" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="1074556770" result="Passed" start-time="2026-12-07 18:37:18Z" end-time="2026-12-07 18:37:18Z" duration="0.000064" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
