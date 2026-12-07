@@ -10,7 +10,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
 {
-    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd}
+    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty}
     // First run: what a player with no context sees between launching the app and playing a match. A start menu
     // (title, Jugar, difficulty, how to play, build label) laid over the court with the game paused. It adds no
     // mechanic: Jugar is RallyDirector.StartMatch at the chosen AiLevel, exactly what the "Partido" button does.
@@ -29,12 +29,12 @@ namespace SquashClash.Runtime.Menu
         public static void ResetOpenAtBoot()=>openAtBoot=null;
         private static readonly string[] LevelNames={"easy","medium","hard"},LevelTexts={"Fácil","Media","Difícil"};
         private AppBootstrap app;private RallyDirector rally;private RallyHud hud;
-        private VisualElement root,menu,header,pause,credits,records;private Button play,practice,menuSound,pauseSound,menuMusic,pauseMusic,menuHand;private readonly Button[] levels=new Button[3];
+        private VisualElement root,menu,header,pause,credits,records,difficulty;private Button play,practice,menuSound,pauseSound,menuMusic,pauseMusic,menuHand;private readonly Button[] levels=new Button[3];
         private ShotDrillMode drillMode;
         private ShotController shotController;
         private VisualElement drills,drillEnd,drillBar,drillEndSummary;
         private Label drillDetail,drillError,drillBarName,drillBarCount,drillEndTitle,drillEndText,drillEndRecord;
-        private Button menuDrill;
+        private Button menuDrill,menuDifficulty;
         private Button[] drillItems;
         private int selectedDrill;
         private bool drillSession, drillStartFailed, drillWaiting;
@@ -88,7 +88,7 @@ namespace SquashClash.Runtime.Menu
             Level=savedLevel>=(int)AiLevel.Easy&&savedLevel<=(int)AiLevel.Hard?(AiLevel)savedLevel:AiLevel.Medium;
             root=app.GetComponent<UIDocument>().rootVisualElement;
             header=root.Q("boot-header");
-            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();SelectLevel(Level);hud.MenuRequested+=OpenMenu;
+            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();SelectLevel(Level);hud.MenuRequested+=OpenMenu;
             rally.ModeChanged+=OnDrillRallyModeChanged;
             // Device robustness: the layers cover the whole screen; what they show stays inside the safe area.
             safeArea=app.GetComponent<SafeAreaLayout>();
@@ -97,6 +97,7 @@ namespace SquashClash.Runtime.Menu
                 safeArea.Fit(menu,MenuTop,MenuBottom);safeArea.Fit(tutorial,MenuTop,MenuBottom);safeArea.Fit(credits,MenuTop,MenuBottom);safeArea.Fit(records,MenuTop,MenuBottom);safeArea.Fit(pause,float.NaN,0);
                 safeArea.Fit(drills,MenuTop,MenuBottom);
                 safeArea.Fit(drillEnd,MenuTop,MenuBottom);
+                safeArea.Fit(difficulty,MenuTop,MenuBottom);
                 safeArea.Changed+=PlaceBuild;PlaceBuild();
             }
             Refresh();
@@ -118,16 +119,12 @@ namespace SquashClash.Runtime.Menu
             hero.Add(Text("Apunta, carga y suelta.","sc-menu-tagline"));
             menu.Add(Decor("menu-rule","sc-menu-rule"));menu.Add(Decor("menu-tin","sc-menu-tin"));
             var controls=Row(menu,"menu-controls","sc-menu-controls");
-            controls.Add(Text("Nivel del rival","sc-menu-label"));
-            var row=Row(controls,"menu-levels","sc-level-row");
-            for(int i=0;i<levels.Length;i++)
-            {
-                var level=(AiLevel)i;levels[i]=Add(row,"menu-level-"+LevelNames[i],LevelTexts[i],()=>SelectLevel(level));levels[i].AddToClassList("sc-level");
-                if(i>0)levels[i].AddToClassList("sc-level--divided");
-            }
             play=Add(controls,"menu-play","Jugar",Play);play.AddToClassList("sc-button--primary");play.AddToClassList("sc-menu-play");
             menuDrill=Add(controls,"menu-drill","Entrena tu golpe",OpenDrills);
             menuDrill.AddToClassList("sc-menu-drill");
+            // The level is chosen on a screen of its own (Jugar uses the saved one): the entry says which one is saved.
+            menuDifficulty=Add(controls,"menu-difficulty","Dificultad",OpenDifficulty);
+            menuDifficulty.AddToClassList("sc-menu-drill");
             var links=Row(controls,"menu-links","sc-menu-links");
             var howto=Add(links,"menu-howto","¿Cómo se juega?",()=>OpenTutorial(false));howto.AddToClassList("sc-menu-link");howto.AddToClassList("sc-menu-link--first");howto.AddToClassList("sc-menu-link--wide");
             var recordsLink=Add(links,"menu-records","Récords",OpenRecords);recordsLink.AddToClassList("sc-menu-link");recordsLink.AddToClassList("sc-menu-link--first");
@@ -158,6 +155,34 @@ namespace SquashClash.Runtime.Menu
             Named(body,"credits-audio","Los efectos y la música se compusieron y generaron con código para Squash Clash en 2026, sin grabaciones, samples ni bibliotecas de sonido externas.","sc-credits-text");
             var back=Add(credits,"credits-back","Volver",CloseCredits);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
             credits.Add(Decor("credits-tin","sc-menu-tin"));
+        }
+        // Difficulty (7 Dec, SP-53): the rival's level, one tap from the menu. Tapping a level marks and saves it; the screen stays open until Volver.
+        private void BuildDifficulty()
+        {
+            difficulty=new VisualElement{name="difficulty-layer"};difficulty.AddToClassList("sc-menu-layer");difficulty.AddToClassList("sc-credits");difficulty.AddToClassList("sc-wall");difficulty.style.display=DisplayStyle.None;root.Add(difficulty);
+            difficulty.Add(Decor("difficulty-outline","sc-menu-outline"));
+            var title=Text("Dificultad","sc-credits-title");title.name="difficulty-title";difficulty.Add(title);
+            difficulty.Add(Decor("difficulty-rule","sc-menu-rule"));
+            var body=Row(difficulty,"difficulty-body","sc-credits-body");
+            Named(body,"difficulty-lead","Elige el nivel del rival.","sc-credits-lead");
+            var row=Row(body,"difficulty-levels","sc-level-row");
+            for(int i=0;i<levels.Length;i++)
+            {
+                var level=(AiLevel)i;levels[i]=Add(row,"difficulty-level-"+LevelNames[i],LevelTexts[i],()=>SelectLevel(level));levels[i].AddToClassList("sc-level");
+                if(i>0)levels[i].AddToClassList("sc-level--divided");
+            }
+            var back=Add(difficulty,"difficulty-back","Volver",CloseDifficulty);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
+            difficulty.Add(Decor("difficulty-tin","sc-menu-tin"));
+        }
+        public void OpenDifficulty()
+        {
+            if(app==null||Screen!=FirstRunScreen.Menu)return;
+            Screen=FirstRunScreen.Difficulty;app.UserEvents?.Menu("difficulty","open");Refresh();
+        }
+        public void CloseDifficulty()
+        {
+            if(Screen!=FirstRunScreen.Difficulty)return;
+            Screen=FirstRunScreen.Menu;app.UserEvents?.Menu("menu","open");Refresh();
         }
         // Personal records (20 nov): "Tus récords", a plain list of the player's own bests (PersonalRecords), one tap from the menu.
         private Label recordRally,recordStreak,recordWins,recordMargin,recordFastest;
@@ -508,6 +533,7 @@ namespace SquashClash.Runtime.Menu
             FirstRunScreen.Records=>"records",
             FirstRunScreen.Drills=>"drills",
             FirstRunScreen.DrillEnd=>"drill-end",
+            FirstRunScreen.Difficulty=>"difficulty",
             _=>drillSession?"drill":PauseVisible?"pause":"game"
         };
         private void ShowStep()
@@ -602,6 +628,7 @@ namespace SquashClash.Runtime.Menu
             Level=level;
             PlayerPrefs.SetInt(LevelKey,(int)level);PlayerPrefs.Save();
             for(int i=0;i<levels.Length;i++)if(levels[i]!=null)levels[i].EnableInClassList("sc-level--selected",i==(int)level);
+            if(menuDifficulty!=null)menuDifficulty.text="Dificultad: "+LevelTexts[(int)level];
         }
         // Jugar: a match against the chosen level, through the same call as the "Partido" button.
         public void Play()
@@ -768,6 +795,7 @@ namespace SquashClash.Runtime.Menu
             records.style.display=Screen==FirstRunScreen.Records?DisplayStyle.Flex:DisplayStyle.None;
             drills.style.display=Screen==FirstRunScreen.Drills?DisplayStyle.Flex:DisplayStyle.None;
             drillEnd.style.display=Screen==FirstRunScreen.DrillEnd?DisplayStyle.Flex:DisplayStyle.None;
+            difficulty.style.display=Screen==FirstRunScreen.Difficulty?DisplayStyle.Flex:DisplayStyle.None;
             drillError.style.display=drillStartFailed?DisplayStyle.Flex:DisplayStyle.None;
             drillBar.style.display=showDrillBar?DisplayStyle.Flex:DisplayStyle.None;
             if(cut)drillBarName.text="Tanda cortada";
@@ -791,7 +819,7 @@ namespace SquashClash.Runtime.Menu
             if(rally!=null)rally.ModeChanged-=OnDrillRallyModeChanged;
             if(safeArea!=null)safeArea.Changed-=PlaceBuild;
             menu?.RemoveFromHierarchy();tutorial?.RemoveFromHierarchy();credits?.RemoveFromHierarchy();records?.RemoveFromHierarchy();pause?.RemoveFromHierarchy();
-            drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();
+            drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();
         }
     }
 }
