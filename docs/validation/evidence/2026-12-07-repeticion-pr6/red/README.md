@@ -9,7 +9,7 @@
 EditMode: total 9, **6 fallan** (todos por aserción: «a window is found: Expected True But was False»), 3 pasan.
 PlayMode: total 16, **12 fallan** (todos por aserción, ningún error de compilación ni excepción), 4 pasan.
 
-**Fallan por aserción (N, 18):** a1 `Anchor_IsTheLastHumanStrokeBeforeThePointEnd_…`; a2 `Order_IsByIndex_WhenTheTimesAreEqual`; a3 `From_NeverBelowZero`, `To_IsThePointEnd_WhenItComesFirst`, `To_IsTheCap_WhenThePointEndComesLater`, `To_IsDuration_WhenThePointEndIsOnTheLastFrame…`; b1 `Speed_IsHalf_InsideTheWindow_AndNormalOutside`, `EffectiveSpeed_FollowsTheHead`; b2 `RealDuration_IsDurationPlusTheWindow_…` (4,983 s en vez de 5,983 s); b3 `AFrame_ThatCrossesTheEdgeOfTheWindow_IsSplit`; b4 `Button_BeforeTheWindow_…`, `Button_InsideTheWindow_…`, `SecondTouch_GivesNormalSpeed_…`, `ANewReplay_StartsWithTheAutomaticOneActive`; b13b `RealMatch_BestPoint_HasAWindow_AnchoredOnTheHumansLastAppliedStroke`. Tres de ellos (b6, b7, b8) son guardas con precondición N, abajo.
+**Fallan por aserción (N, 15 tests: 6 de EditMode y 9 de PlayMode):** a1 `Anchor_IsTheLastHumanStrokeBeforeThePointEnd_…`; a2 `Order_IsByIndex_WhenTheTimesAreEqual`; a3 `From_NeverBelowZero`, `To_IsThePointEnd_WhenItComesFirst`, `To_IsTheCap_WhenThePointEndComesLater`, `To_IsDuration_WhenThePointEndIsOnTheLastFrame…`; b1 `Speed_IsHalf_InsideTheWindow_AndNormalOutside`, `EffectiveSpeed_FollowsTheHead`; b2 `RealDuration_IsDurationPlusTheWindow_…` (4,983 s en vez de 5,983 s); b3 `AFrame_ThatCrossesTheEdgeOfTheWindow_IsSplit`; b4 `Button_BeforeTheWindow_…`, `Button_InsideTheWindow_…`, `SecondTouch_GivesNormalSpeed_…`, `ANewReplay_StartsWithTheAutomaticOneActive`; b13b `RealMatch_BestPoint_HasAWindow_AnchoredOnTheHumansLastAppliedStroke`.
 
 **Fallan por la precondición N de una guarda (b6, b7, b8):** `PlayingWithTheWindowActive_…` (b6), `Contacts_InsideTheWindow_…` (b7), `APausedClock_InsideTheWindow_…` (b8): «precondition: the window is active». Por construcción, no las vuelve RED (spec §6).
 
@@ -17,7 +17,7 @@ PlayMode: total 16, **12 fallan** (todos por aserción, ningún error de compila
 
 **b13a pasa en el RED** (`RealMatch_LongestRally_HasNoWindow_AndLastsItsDuration`): la spec la marca N, pero con los cuerpos neutros «sin ventana y dura Duration» ya se cumple, así que no puede fallar por aserción. Se declara como lo que es en el RED (no aporta RED); en el GREEN sigue pasando.
 
-**Recuento de las N de la spec que son RED:** a1, a2, a3, b1, b2, b3, b4 (4 tests), b13b = 12 tests PlayMode/EditMode N… en total 6 EditMode + 7 PlayMode N con fallo propio = 13 por aserción propia, más 3 guardas con precondición N que fallan en la precondición (b6, b7, b8): 12 PlayMode fallidos = 9 N + 3 guardas. Total fallidos 18.
+**Recuento:** 18 fallidos = 15 N que fallan por su propia aserción (6 EditMode: a1, a2, a3 ×4; 9 PlayMode: b1 ×2, b2, b3, b4 ×4, b13b) + 3 guardas con precondición N (b6, b7, b8). 7 pasan: 6 guardas (a4, a5 ×2, b5 ×2, b9) y b13a.
 
 ## No escrito: b10, b11, b12 (P13)
 
