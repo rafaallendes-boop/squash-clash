@@ -237,6 +237,7 @@ Además, el sí a la spec cubre los textos nuevos de §4: «Dificultad», «Difi
 
 ## 10. Registro de aprobación
 
-Pendiente. Falta el sí literal de Rafael a la spec y a P1–P7, y, aparte, su sí literal a fusionar #164 (§7). Cuando llegue cada uno, se anota aquí con la fecha, la hora y la cita, y en `docs/reviews/2026-11-18-po-approvals.md`.
+- **Sí de Rafael a la spec** (7 dic 2026, 12:54 Chile, retransmitido por SC-Lead): respuesta literal «si», a la aprobación de esta spec con C1–C13 y P1–P7. Registrado en `docs/reviews/2026-11-18-po-approvals.md` (entrada del 7 dic). Con él empieza RED. Es un registro; no cambia ningún criterio.
+- **Fusión de #164: pendiente.** Ese «si» no autoriza fusionar la implementación; falta un sí aparte de Rafael a la fusión (§7). Hoy no hay delegación.
 
 Revisiones: Codex `gpt-6.2-sol` high, solo lectura, sobre `9d67469`: CAMBIOS SOLICITADOS, 6 hallazgos, todos incorporados en la revisión 2 (informe fuera del repositorio: `/Users/rafaallendes/sc-briefs/2026-12-07-jugar-sin-escalas-codex-review.md`).
