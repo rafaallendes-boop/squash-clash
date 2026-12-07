@@ -21,7 +21,7 @@ namespace SquashClash.Runtime.Tests
         private Payload[] Events(string kind)=>Lines().Where(r=>r.kind==kind).Select(r=>JsonUtility.FromJson<Payload>(r.payload)).ToArray();
         [UnityTest] public IEnumerator FullMatch_WritesOnePointEndPerClosedPoint_BeforeMatchEnd()
         {
-            Click("menu-level-hard");Handedness.Left=true;rally.Autopilot=true;rally.AutopilotTimingSigmaMs=30;rally.Seed=9;
+            Click("menu-difficulty");Click("difficulty-level-hard");Click("difficulty-back");Handedness.Left=true;rally.Autopilot=true;rally.AutopilotTimingSigmaMs=30;rally.Seed=9;
             Click("menu-play");for(int i=0;i<6;i++)Click("tutorial-next");Refresh();yield return null;
             var start=Events("match-start").Last();
             Assert.That(Drive(()=>rally.Phase==RallyPhase.MatchOver,1500),Is.True);Refresh();
