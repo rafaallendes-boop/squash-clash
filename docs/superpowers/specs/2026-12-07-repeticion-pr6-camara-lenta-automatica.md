@@ -1,6 +1,6 @@
 # Repetición PR 6 (SP-54): cámara lenta automática en el golpe final — spec (aprobada por Rafael el 7 dic, ronda 2)
 
-7 dic 2026. Base `main` `bece243` (`bece243c6f231ec6bac5434f17d6f278237f5ea2`). Estado: **aprobada por Rafael el 7 dic, 14:57 Chile**, literal «Sí, apruebo la spec #166 con P1–P13» (vía SC-Lead; [registro](../../reviews/2026-11-18-po-approvals.md)). Eso autoriza empezar el RED con las recomendaciones de §9; **la fusión de #166 queda pendiente de un sí aparte**. Hoy no hay delegación: cambiar un número, un criterio o la spec exige parar y consultar. Los números nuevos y las decisiones de producto se plantearon como preguntas sí/no con recomendación (§9). Diseño de Claude (Opus); la revisión de Claude no es independiente (AGENTS §2). Solo documentación: sin código, tests ni scripts.
+7 dic 2026. Base `main` `bece243` (`bece243c6f231ec6bac5434f17d6f278237f5ea2`). Estado: **aprobada por Rafael el 7 dic, 14:57 Chile**, literal «Sí, apruebo la spec #166 con P1–P13» (vía SC-Lead; [registro](../../reviews/2026-11-18-po-approvals.md)). Eso autoriza empezar el RED con las recomendaciones de §9; **la fusión de #166 queda pendiente de un sí aparte**. Hoy no hay delegación: cambiar un número, un criterio o la spec exige parar y consultar. Los números nuevos y las decisiones de producto se plantearon como preguntas sí/no con recomendación (§9). Diseño de Claude (Opus); la revisión de Claude no es independiente (AGENTS §2). La PR #166 lleva la spec y la implementación (código solo de vista y tests nuevos; sin scripts).
 
 Ronda 2: incorpora la revisión cruzada de Codex (`gpt-6.2-sol`, solo lectura, «CAMBIOS SOLICITADOS» sobre `a723a54`). Los seis hallazgos se verificaron contra el código y se aceptan; el detalle está en §12.
 
@@ -200,7 +200,7 @@ Física, `RallyParams`, presets, umbrales, hashes de §5, `BallSimulationHost`, 
 
 ## 10. Reglas de AGENTS que aplican
 
-- §2: un incremento = una rama y una PR; esta PR es solo documentación y **no se fusiona** sin la decisión que corresponda. Implementa Claude con Sonnet; revisión cruzada de Codex en solo lectura; la revisión de Claude no es independiente y se declara. Ante un defecto o sorpresa: registrar y detenerse.
+- §2: un incremento = una rama y una PR; la PR #166 lleva la spec y la implementación (spec aprobada por Rafael el 7 dic, 14:57; el código se revisa aparte) y **no se fusiona** sin la decisión que corresponda. Implementa Claude con Sonnet; revisión cruzada de Codex en solo lectura; la revisión de Claude no es independiente y se declara. Ante un defecto o sorpresa: registrar y detenerse.
 - §3: no se cambian spec, escenarios, umbrales ni criterios para hacer pasar resultados. TDD con `scripts/test.sh` (RED por aserción guardado, luego GREEN; las guardas se declaran como tales); cero tests, XML viejo o errores CS no son éxito. Un solo Unity a la vez. Código e identificadores en inglés y documentación en español. Sin abstracciones fuera de la necesidad inmediata.
 - §4: no toca zonas protegidas (timing, contrato, reloj; física P2, solver, `DefaultPreset.json`, SimulationKey).
 - §5: los hashes no cambian; el informe lo declara.
