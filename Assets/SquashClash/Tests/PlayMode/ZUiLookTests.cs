@@ -32,12 +32,15 @@ namespace SquashClash.Runtime.Tests
             yield return Boot(true);yield return null;
             var expected=new Dictionary<string,string>
             {
-                {"menu-title","Rubik-BoldItalic"},{"menu-play","Rubik-BoldItalic"},{"menu-howto","Rubik-Bold"},{"menu-level-easy","Rubik-Bold"},
+                {"menu-title","Rubik-BoldItalic"},{"menu-play","Rubik-BoldItalic"},{"menu-howto","Rubik-Bold"},
                 {"menu-build","Rubik-Regular"},{"tutorial-title","Rubik-BoldItalic"},{"tutorial-body","Rubik-Regular"},
                 {"pause-title","Rubik-BoldItalic"},{"pause-continue","Rubik-Bold"},{"match-result-title","Rubik-BoldItalic"},{"match-result-score","Rubik-BoldItalic"},
                 {"rally-banner-title","Rubik-BoldItalic"},{"rally-score-human","Rubik-BoldItalic"},{"rally-pause","Rubik-Bold"},{"shot-note","Rubik-BoldItalic"}
             };
             foreach(var pair in expected)Assert.That(FontName(Find(pair.Key)),Is.EqualTo(pair.Value),pair.Key);
+            // The level buttons live on the difficulty screen (SP-53): measured with it open, same font as before.
+            Click("menu-difficulty");yield return null;
+            Assert.That(FontName(Find("difficulty-level-easy")),Is.EqualTo("Rubik-Bold"),"difficulty-level-easy");
         }
         // Front 4, criterion C8: the «vs» plate speaks in Rubik Bold Italic, and its centre line is the court's red (--line).
         [UnityTest] public IEnumerator VsPlate_UsesRubikBoldItalic_AndTheCourtLineColour()

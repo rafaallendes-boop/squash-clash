@@ -31,13 +31,13 @@ namespace SquashClash.Runtime.Tests
             yield return Boot(true);
             foreach(var name in new[]{"easy","hard","medium"})
             {
-                Click("menu-level-"+name);
+                Click("menu-difficulty");Click("difficulty-level-"+name);Click("difficulty-back");
                 var selected=flow.Level;
                 Assert.That(PlayerPrefs.GetInt("sc.firstRun.level",-1),Is.EqualTo((int)selected),"selection is saved");
                 int saved=PlayerPrefs.GetInt("sc.firstRun.level",-1);
                 yield return Shutdown();yield return Boot(true,saved);
                 Assert.That(flow.Level,Is.EqualTo(selected),"a new flow reads the saved choice");
-                Assert.That(Find<Button>("menu-level-"+name).ClassListContains("sc-level--selected"),Is.True);
+                Assert.That(Find<Button>("difficulty-level-"+name).ClassListContains("sc-level--selected"),Is.True);
                 MarkTutorialSeen();Click("menu-play");Refresh();yield return null;
                 Assert.That(rally.Level,Is.EqualTo(selected),"Jugar uses the restored level");
                 flow.OpenMenu();Refresh();
@@ -52,7 +52,7 @@ namespace SquashClash.Runtime.Tests
                 yield return Boot(true,invalid);
                 booted=true;
                 Assert.That(flow.Level,Is.EqualTo(AiLevel.Medium));
-                Assert.That(Find<Button>("menu-level-medium").ClassListContains("sc-level--selected"),Is.True);
+                Assert.That(Find<Button>("difficulty-level-medium").ClassListContains("sc-level--selected"),Is.True);
             }
         }
         [UnityTest] public IEnumerator NormalLaunch_OpensTheMenu_WithTheGamePausedAndNoMatch()
@@ -66,9 +66,10 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find<Button>("menu-howto").text,Is.EqualTo("¿Cómo se juega?"));
             Assert.That(Find<Label>("menu-build").text,Is.EqualTo("v"+app.Build.Label));
             Assert.That(flow.Level,Is.EqualTo(AiLevel.Medium));
-            Assert.That(Find<Button>("menu-level-medium").ClassListContains("sc-level--selected"),Is.True);
-            Assert.That(Find<Button>("menu-level-easy").ClassListContains("sc-level--selected"),Is.False);
-            Assert.That(Find<Button>("menu-level-hard").ClassListContains("sc-level--selected"),Is.False);
+            Assert.That(Find<Button>("difficulty-level-medium").ClassListContains("sc-level--selected"),Is.True);
+            Assert.That(Find<Button>("difficulty-level-easy").ClassListContains("sc-level--selected"),Is.False);
+            Assert.That(Find<Button>("difficulty-level-hard").ClassListContains("sc-level--selected"),Is.False);
+            Assert.That(Find<Button>("menu-difficulty").text,Is.EqualTo("Dificultad: Media"));
         }
         [UnityTest] public IEnumerator BatchLaunch_KeepsTheOldBoot_SoAutomationIsUntouched()
         {
@@ -83,28 +84,29 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator Play_StartsAMatchAgainstTheChosenLevel_AndTheMenuIsGone()
         {
             MarkTutorialSeen();yield return Boot(true);MarkTutorialSeen();
-            Click("menu-level-hard");Refresh();
+            Click("menu-difficulty");Click("difficulty-level-hard");Click("difficulty-back");Refresh();
             Assert.That(flow.Level,Is.EqualTo(AiLevel.Hard));
-            Assert.That(Find<Button>("menu-level-hard").ClassListContains("sc-level--selected"),Is.True);
-            Assert.That(Find<Button>("menu-level-medium").ClassListContains("sc-level--selected"),Is.False);
+            Assert.That(Find<Button>("difficulty-level-hard").ClassListContains("sc-level--selected"),Is.True);
+            Assert.That(Find<Button>("difficulty-level-medium").ClassListContains("sc-level--selected"),Is.False);
             Click("menu-play");Refresh();yield return null;
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None));
             Assert.That(rally.Active,Is.True);Assert.That(rally.Match,Is.Not.Null,"Jugar starts a match, not an open rally");
             Assert.That(rally.Level,Is.EqualTo(AiLevel.Hard));Assert.That(app.Clock.Paused,Is.False);
             Assert.That(Shown(Find("menu-layer")),Is.False);
             // During play no first-run element is on screen, so none can take a touch.
-            foreach(var name in new[]{"menu-layer","menu-play","menu-howto","menu-level-easy"})Assert.That(Shown(Find(name)),Is.False,name);
+            foreach(var name in new[]{"menu-layer","menu-play","menu-howto","menu-difficulty","difficulty-level-easy"})Assert.That(Shown(Find(name)),Is.False,name);
             long step=app.Host.Current.Step;Drive(()=>false,.2);Assert.That(app.Host.Current.Step,Is.GreaterThan(step),"the match is running");
         }
         [UnityTest] public IEnumerator EachLevelButton_SelectsItsLevel()
         {
             yield return Boot(true);
-            Click("menu-level-easy");Assert.That(flow.Level,Is.EqualTo(AiLevel.Easy));
-            Click("menu-level-hard");Assert.That(flow.Level,Is.EqualTo(AiLevel.Hard));
-            Click("menu-level-medium");Assert.That(flow.Level,Is.EqualTo(AiLevel.Medium));
-            Assert.That(Find<Button>("menu-level-easy").text,Is.EqualTo("Fácil"));
-            Assert.That(Find<Button>("menu-level-medium").text,Is.EqualTo("Media"));
-            Assert.That(Find<Button>("menu-level-hard").text,Is.EqualTo("Difícil"));
+            Click("menu-difficulty");
+            Click("difficulty-level-easy");Assert.That(flow.Level,Is.EqualTo(AiLevel.Easy));
+            Click("difficulty-level-hard");Assert.That(flow.Level,Is.EqualTo(AiLevel.Hard));
+            Click("difficulty-level-medium");Assert.That(flow.Level,Is.EqualTo(AiLevel.Medium));
+            Assert.That(Find<Button>("difficulty-level-easy").text,Is.EqualTo("Fácil"));
+            Assert.That(Find<Button>("difficulty-level-medium").text,Is.EqualTo("Media"));
+            Assert.That(Find<Button>("difficulty-level-hard").text,Is.EqualTo("Difícil"));
         }
         [UnityTest] public IEnumerator OpenMenu_DuringAMatch_StopsItAndPauses()
         {
@@ -168,7 +170,7 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(e.worldBound.xMin,Is.GreaterThanOrEqualTo(root.worldBound.xMin-.5f),e.name);Assert.That(e.worldBound.xMax,Is.LessThanOrEqualTo(root.worldBound.xMax+.5f),e.name);
                 Assert.That(e.worldBound.yMin,Is.GreaterThanOrEqualTo(root.worldBound.yMin-.5f),e.name);Assert.That(e.worldBound.yMax,Is.LessThanOrEqualTo(root.worldBound.yMax+.5f),e.name);
             }
-            foreach(var name in new[]{"menu-play","menu-howto","menu-level-easy","menu-level-medium","menu-level-hard"})
+            foreach(var name in new[]{"menu-play","menu-howto","menu-difficulty"})
                 Assert.That(Find(name).worldBound.height,Is.GreaterThanOrEqualTo(44),name+" is at least 44 pt tall");
         }
         // Menu redesign (19 nov): the credits a published game owes, one tap from the menu. The Rubik line is the font's own

@@ -92,7 +92,7 @@ namespace SquashClash.Runtime.Tests
             rally.AutopilotTimingSigmaMs = 30;
             rally.Seed = 9;
             rally.StyleOverride = style;
-            Click("menu-level-medium");
+            Click("menu-difficulty");Click("difficulty-level-medium");Click("difficulty-back");
             Click("menu-play");
             yield return Settle();
             Assert.That(rally.Match, Is.Not.Null, "the Demo match starts");
