@@ -13,12 +13,15 @@ namespace SquashClash.Core.Rally
         {
             from=float.NaN;to=float.NaN;
             if(buffer==null||buffer.Count==0)return false;
-            int end=-1;
-            for(int i=0;i<buffer.EventCount;i++)if(buffer.EventKind(i)==ReplayEventKind.PointEnd){end=i;break;}
-            if(end<0)return false;
-            int anchor=-1;
-            for(int i=0;i<end;i++)if(buffer.EventKind(i)==ReplayEventKind.HumanStroke)anchor=i;
-            if(anchor<0)return false;
+            // One pass (spec 5.1): keep the last HumanStroke seen until the first PointEnd.
+            int end=-1,anchor=-1;
+            for(int i=0;i<buffer.EventCount;i++)
+            {
+                var kind=buffer.EventKind(i);
+                if(kind==ReplayEventKind.PointEnd){end=i;break;}
+                if(kind==ReplayEventKind.HumanStroke)anchor=i;
+            }
+            if(end<0||anchor<0)return false;
             float at=buffer.EventTime(anchor);
             float start=at-before>0f?at-before:0f;
             float stop=buffer.EventTime(end);
