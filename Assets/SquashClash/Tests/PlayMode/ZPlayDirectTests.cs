@@ -73,14 +73,20 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(rally.Match,Is.Not.Null,context);Assert.That(rally.Level,Is.EqualTo(AiLevel.Medium),context);
             }
         }
+        // A saved level that is never the one a case chooses, so the choice has to change something to pass.
+        private static int OtherThan(int level)=>(level+1)%3;
         // C3. Open the screen, choose, come back, play.
         [UnityTest] public IEnumerator DifficultyScreen_ChooseComeBackAndPlay([Values(0,2,1)] int level)
         {
-            yield return BootAt(null);
+            int initial=OtherThan(level);
+            yield return BootAt(initial);
+            Assert.That(flow.Level,Is.EqualTo((AiLevel)initial),"starts at a level other than the one chosen");
+            Assert.That(EntryText,Is.EqualTo(EntryTextOf(initial)));
             OpenDifficultyScreen();yield return null;
             Assert.That(ScreenName,Is.EqualTo("Difficulty"));
             Assert.That(Shown(Find("difficulty-layer")),Is.True);Assert.That(Shown(Find("menu-layer")),Is.False);
             Assert.That(app.Clock.Paused,Is.True,"nothing plays behind the screen");Assert.That(rally.Active,Is.False);
+            Assert.That(Find<Button>("difficulty-level-"+LevelNames[initial]).ClassListContains("sc-level--selected"),Is.True,"the saved level is marked on opening");
             Choose(level);
             Assert.That(flow.Level,Is.EqualTo((AiLevel)level));
             Assert.That(PlayerPrefs.GetInt("sc.firstRun.level",-1),Is.EqualTo(level),"the choice is saved");
@@ -91,7 +97,9 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Menu));Assert.That(Shown(Find("menu-layer")),Is.True);
             Assert.That(EntryText,Is.EqualTo(EntryTextOf(level)));
             Click("menu-play");Refresh();yield return null;
-            Assert.That(rally.Level,Is.EqualTo((AiLevel)level));
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None));
+            Assert.That(rally.Match,Is.Not.Null,"Jugar starts a match");
+            Assert.That(rally.Level,Is.EqualTo((AiLevel)level),"the match runs at the chosen level, not the one the app started with");
         }
         [UnityTest] public IEnumerator DifficultyScreen_SaysWhatItIs_AndOffersTheThreeLevels()
         {
@@ -109,7 +117,9 @@ namespace SquashClash.Runtime.Tests
         // C4. Write, and restore with the value re-injected (it does not prove survival of a real app close; that is the iPhone step).
         [UnityTest] public IEnumerator Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue([Values(0,1,2)] int level)
         {
-            yield return BootAt(null);
+            int initial=OtherThan(level);
+            yield return BootAt(initial);
+            Assert.That(PlayerPrefs.GetInt("sc.firstRun.level",-1),Is.EqualTo(initial),"starts at a saved level other than the one chosen");
             OpenDifficultyScreen();Choose(level);
             int written=PlayerPrefs.GetInt("sc.firstRun.level",-1);
             Assert.That(written,Is.EqualTo(level),"written before Shutdown");
@@ -121,7 +131,9 @@ namespace SquashClash.Runtime.Tests
             for(int i=0;i<3;i++)
                 Assert.That(Find<Button>("difficulty-level-"+LevelNames[i]).ClassListContains("sc-level--selected"),Is.EqualTo(i==level),LevelNames[i]);
             Back();Click("menu-play");Refresh();yield return null;
-            Assert.That(rally.Level,Is.EqualTo((AiLevel)level));
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None));
+            Assert.That(rally.Match,Is.Not.Null,"Jugar starts a match");
+            Assert.That(rally.Level,Is.EqualTo((AiLevel)level),"the match runs at the restored level");
         }
         // C5. The menu no longer asks for a level.
         [UnityTest] public IEnumerator Menu_NoLongerAsksForALevel_AndTheEntryIsNotBetweenTheTitleAndJugar()
@@ -147,6 +159,14 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None));Assert.That(rally.Match,Is.Not.Null);
             Assert.That(rally.Level,Is.EqualTo(AiLevel.Hard));
         }
+        // The difficulty layer hangs from the root: its own inline display and what is drawn must both say hidden.
+        private IEnumerator AssertDifficultyLayerHidden(string context)
+        {
+            Refresh();yield return null;
+            var layer=Find("difficulty-layer");
+            Assert.That(layer.style.display.value,Is.EqualTo(DisplayStyle.None),"difficulty-layer display, "+context);
+            Assert.That(Shown(layer),Is.False,"difficulty-layer shown, "+context);
+        }
         // C8. Only from the menu.
         [UnityTest] public IEnumerator OpenDifficulty_DoesNothing_OutsideTheMenu()
         {
@@ -159,35 +179,48 @@ namespace SquashClash.Runtime.Tests
             }
             SetScreen(FirstRunScreen.Menu);
             CallFlow("CloseDifficulty");Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Menu),"CloseDifficulty from the menu does nothing");
+            yield return AssertDifficultyLayerHidden("on the menu");
+            OpenDifficultyScreen();yield return null;
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Difficulty));Assert.That(Shown(Find("difficulty-layer")),Is.True,"the layer is visible while the screen is open");
+            Back();yield return null;
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Menu));
+            yield return AssertDifficultyLayerHidden("after Volver");
             Click("menu-play");Refresh();yield return null;
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None));Assert.That(rally.Level,Is.EqualTo(AiLevel.Hard));
             CallFlow("OpenDifficulty");Refresh();
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None),"not during a match");Assert.That(rally.Level,Is.EqualTo(AiLevel.Hard),"the match keeps its level");
+            yield return AssertDifficultyLayerHidden("during a match");
             Click("rally-pause");Refresh();yield return null;
             Assert.That(flow.PauseVisible,Is.True);
             CallFlow("OpenDifficulty");Refresh();
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None),"not from the pause card");Assert.That(rally.Level,Is.EqualTo(AiLevel.Hard));
+            Assert.That(flow.PauseVisible,Is.True,"the pause card stays up");
+            yield return AssertDifficultyLayerHidden("in the pause card");
             var pause=Find("pause-layer");
             Assert.That(pause.Query<VisualElement>().ToList().Any(e=>e.name!=null&&e.name.StartsWith("difficulty-")),Is.False,"the pause card has no level control");
             Assert.That(pause.Query<Button>().ToList().Any(b=>LevelTexts.Contains(b.text)),Is.False,"the pause card has no Fácil / Media / Difícil button");
         }
         // C10. The screen writes into the existing «menu» line, with no new line class.
-        private List<(string screen,string action)> MenuLines()=>
-            File.ReadAllLines(app.Metrics.CurrentFilePath).Select(JsonUtility.FromJson<Line>).Where(r=>r.kind=="menu")
-                .Select(r=>JsonUtility.FromJson<Payload>(r.payload)).Select(p=>(p.screen,p.action)).ToList();
+        // Every line a tap adds is compared whole and in order: kind, screen and action (screen and action are null for kinds that carry neither).
+        private List<(string kind,string screen,string action)> Lines()=>
+            File.ReadAllLines(app.Metrics.CurrentFilePath).Select(JsonUtility.FromJson<Line>).Select(r=>
+            {
+                var p=string.IsNullOrEmpty(r.payload)?null:JsonUtility.FromJson<Payload>(r.payload);
+                return (r.kind,p?.screen,p?.action);
+            }).ToList();
         private HashSet<string> Kinds()=>new HashSet<string>(File.ReadAllLines(app.Metrics.CurrentFilePath).Select(JsonUtility.FromJson<Line>).Select(r=>r.kind));
         [UnityTest] public IEnumerator Metrics_AreTheTableOfTheSpec_WithNoNewLineClass()
         {
             yield return BootAt(null);
-            var kindsBefore=Kinds();int n=MenuLines().Count;
+            var kindsBefore=Kinds();int n=Lines().Count;
             Click("menu-difficulty");Refresh();
-            Assert.That(MenuLines().Skip(n).ToArray(),Is.EqualTo(new[]{("menu","menu-difficulty"),("difficulty","open")}),"entering");
-            n=MenuLines().Count;
+            Assert.That(Lines().Skip(n).ToArray(),Is.EqualTo(new[]{("menu","menu","menu-difficulty"),("menu","difficulty","open")}),"entering");
+            n=Lines().Count;
             Click("difficulty-level-hard");Refresh();
-            Assert.That(MenuLines().Skip(n).ToArray(),Is.EqualTo(new[]{("difficulty","difficulty-level-hard")}),"choosing writes only the tap");
-            n=MenuLines().Count;
+            Assert.That(Lines().Skip(n).ToArray(),Is.EqualTo(new[]{("menu","difficulty","difficulty-level-hard")}),"choosing writes only the tap");
+            n=Lines().Count;
             Click("difficulty-back");Refresh();
-            Assert.That(MenuLines().Skip(n).ToArray(),Is.EqualTo(new[]{("difficulty","difficulty-back"),("menu","open")}),"leaving");
+            Assert.That(Lines().Skip(n).ToArray(),Is.EqualTo(new[]{("menu","difficulty","difficulty-back"),("menu","menu","open")}),"leaving");
             Click("menu-play");Refresh();yield return null;
             var kindsAfter=Kinds();kindsAfter.ExceptWith(kindsBefore);
             Assert.That(kindsAfter.Except(new[]{"match-start","rally-point","pause","match-end"}).ToArray(),Is.Empty,"no line class beyond the ones a match already writes");
