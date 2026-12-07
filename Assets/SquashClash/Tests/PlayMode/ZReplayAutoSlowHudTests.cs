@@ -5,6 +5,7 @@ using NUnit.Framework;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Rally;
+using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
 using UnityEngine.TestTools;
