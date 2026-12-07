@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="9" result="Failed(Child)" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.0498715">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1329" result="Failed" site="Child" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.049872" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2503" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1270" result="Failed" site="Child" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.042334" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="71230" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2504" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1270" result="Failed" site="Child" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.039802" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2505" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1270" result="Failed" site="Child" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.037402" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2506" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1270" result="Failed" site="Child" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.035116" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="2511" name="Rally" fullname="SquashClash.Core.Tests.Rally" runstate="Runnable" testcasecount="411" result="Failed" site="Child" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.027761" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="2218" name="ReplaySlowWindowTests" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" testcasecount="9" result="Failed" site="Child" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.024159" total="9" passed="3" failed="6" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2227" name="AllocationCounter_SeesADeliberateAllocation_PositiveControl" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.AllocationCounter_SeesADeliberateAllocation_PositiveControl" methodname="AllocationCounter_SeesADeliberateAllocation_PositiveControl" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="383515095" result="Passed" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.007748" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2219" name="Anchor_IsTheLastHumanStrokeBeforeThePointEnd_EvenWithARivalSwingAfterIt" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.Anchor_IsTheLastHumanStrokeBeforeThePointEnd_EvenWithARivalSwingAfterIt" methodname="Anchor_IsTheLastHumanStrokeBeforeThePointEnd_EvenWithARivalSwingAfterIt" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="1889404958" result="Failed" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.007843" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  anchor at 5.0 s, not the stroke at 2.0 s and not the rival swing at 5.5 s: a window is found
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.AssertWindow (SquashClash.Core.Rally.ReplayBuffer b, System.Single from, System.Single to, System.String why) [0x00014] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/EditMode/Rally/ReplaySlowWindowTests.cs:45
+at SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.Anchor_IsTheLastHumanStrokeBeforeThePointEnd_EvenWithARivalSwingAfterIt () [0x0008a] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/EditMode/Rally/ReplaySlowWindowTests.cs:55
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="2226" name="Find_AllocatesNothing" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.Find_AllocatesNothing" methodname="Find_AllocatesNothing" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="1770360316" result="Passed" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.000642" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2221" name="From_NeverBelowZero" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.From_NeverBelowZero" methodname="From_NeverBelowZero" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="1687101080" result="Failed" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.000238" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  from is clamped to 0: a window is found
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.AssertWindow (SquashClash.Core.Rally.ReplayBuffer b, System.Single from, System.Single to, System.String why) [0x00014] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/EditMode/Rally/ReplaySlowWindowTests.cs:45
+at SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.From_NeverBelowZero () [0x00029] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/EditMode/Rally/ReplaySlowWindowTests.cs:74
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="2225" name="NoWindow_Cases" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.NoWindow_Cases" methodname="NoWindow_Cases" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="1623144813" result="Passed" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.000506" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2220" name="Order_IsByIndex_WhenTheTimesAreEqual" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.Order_IsByIndex_WhenTheTimesAreEqual" methodname="Order_IsByIndex_WhenTheTimesAreEqual" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="145443872" result="Failed" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.000302" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  a stroke after the end by index is not the anchor: a window is found
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.AssertWindow (SquashClash.Core.Rally.ReplayBuffer b, System.Single from, System.Single to, System.String why) [0x00014] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/EditMode/Rally/ReplaySlowWindowTests.cs:45
+at SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.Order_IsByIndex_WhenTheTimesAreEqual () [0x00071] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/EditMode/Rally/ReplaySlowWindowTests.cs:64
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="2224" name="To_IsDuration_WhenThePointEndIsOnTheLastFrameAndTheCapIsBeyond" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.To_IsDuration_WhenThePointEndIsOnTheLastFrameAndTheCapIsBeyond" methodname="To_IsDuration_WhenThePointEndIsOnTheLastFrameAndTheCapIsBeyond" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="843381166" result="Failed" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.000191" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Duration, which is also the time of the end on the last frame: a window is found
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.AssertWindow (SquashClash.Core.Rally.ReplayBuffer b, System.Single from, System.Single to, System.String why) [0x00014] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/EditMode/Rally/ReplaySlowWindowTests.cs:45
+at SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.To_IsDuration_WhenThePointEndIsOnTheLastFrameAndTheCapIsBeyond () [0x00055] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/EditMode/Rally/ReplaySlowWindowTests.cs:90
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="2223" name="To_IsTheCap_WhenThePointEndComesLater" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.To_IsTheCap_WhenThePointEndComesLater" methodname="To_IsTheCap_WhenThePointEndComesLater" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="1741257537" result="Failed" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.000142" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  the cap (anchor + 2.0 s) is before the end: a window is found
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.AssertWindow (SquashClash.Core.Rally.ReplayBuffer b, System.Single from, System.Single to, System.String why) [0x00014] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/EditMode/Rally/ReplaySlowWindowTests.cs:45
+at SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.To_IsTheCap_WhenThePointEndComesLater () [0x0002a] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/EditMode/Rally/ReplaySlowWindowTests.cs:84
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="2222" name="To_IsThePointEnd_WhenItComesFirst" fullname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.To_IsThePointEnd_WhenItComesFirst" methodname="To_IsThePointEnd_WhenItComesFirst" classname="SquashClash.Core.Tests.Rally.ReplaySlowWindowTests" runstate="Runnable" seed="1131489295" result="Failed" start-time="2026-12-07 18:07:25Z" end-time="2026-12-07 18:07:25Z" duration="0.000130" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  the end is before the cap: a window is found
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.AssertWindow (SquashClash.Core.Rally.ReplayBuffer b, System.Single from, System.Single to, System.String why) [0x00014] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/EditMode/Rally/ReplaySlowWindowTests.cs:45
+at SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.To_IsThePointEnd_WhenItComesFirst () [0x0002a] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/EditMode/Rally/ReplaySlowWindowTests.cs:79
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
