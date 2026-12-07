@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="21" result="Failed(Child)" total="21" passed="4" failed="17" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-07 16:00:49Z" end-time="2026-12-07 16:00:58Z" duration="8.5723076">
+  <test-suite type="TestSuite" id="2791" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1495" result="Failed" site="Child" start-time="2026-12-07 16:00:49Z" end-time="2026-12-07 16:00:58Z" duration="8.572308" total="21" passed="4" failed="17" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2780" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1380" result="Failed" site="Child" start-time="2026-12-07 16:00:49Z" end-time="2026-12-07 16:00:58Z" duration="8.565651" total="21" passed="4" failed="17" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="20132" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2781" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1380" result="Failed" site="Child" start-time="2026-12-07 16:00:49Z" end-time="2026-12-07 16:00:58Z" duration="8.562508" total="21" passed="4" failed="17" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2782" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1380" result="Failed" site="Child" start-time="2026-12-07 16:00:49Z" end-time="2026-12-07 16:00:58Z" duration="8.559658" total="21" passed="4" failed="17" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2783" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1380" result="Failed" site="Child" start-time="2026-12-07 16:00:49Z" end-time="2026-12-07 16:00:58Z" duration="8.556787" total="21" passed="4" failed="17" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2113" name="ZPlayDirectLayoutTests" fullname="SquashClash.Runtime.Tests.ZPlayDirectLayoutTests" classname="SquashClash.Runtime.Tests.ZPlayDirectLayoutTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-07 16:00:49Z" end-time="2026-12-07 16:00:52Z" duration="2.668769" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="ParameterizedMethod" id="2118" name="EntryAndScreen_FitReadAndRespondToAFinger" fullname="SquashClash.Runtime.Tests.ZPlayDirectLayoutTests.EntryAndScreen_FitReadAndRespondToAFinger" classname="SquashClash.Runtime.Tests.ZPlayDirectLayoutTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-07 16:00:49Z" end-time="2026-12-07 16:00:52Z" duration="2.667320" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2114" name="EntryAndScreen_FitReadAndRespondToAFinger(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZPlayDirectLayoutTests.EntryAndScreen_FitReadAndRespondToAFinger(SE-375x667)" methodname="EntryAndScreen_FitReadAndRespondToAFinger" classname="SquashClash.Runtime.Tests.ZPlayDirectLayoutTests" runstate="Runnable" seed="441528646" result="Failed" start-time="2026-12-07 16:00:49Z" end-time="2026-12-07 16:00:51Z" duration="1.493791" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPlayDirectLayoutTests+<EntryAndScreen_FitReadAndRespondToAFinger>d__5.MoveNext () [0x000e1] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:240
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2115" name="EntryAndScreen_FitReadAndRespondToAFinger(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZPlayDirectLayoutTests.EntryAndScreen_FitReadAndRespondToAFinger(Mini-375x812)" methodname="EntryAndScreen_FitReadAndRespondToAFinger" classname="SquashClash.Runtime.Tests.ZPlayDirectLayoutTests" runstate="Runnable" seed="1189339159" result="Failed" start-time="2026-12-07 16:00:51Z" end-time="2026-12-07 16:00:51Z" duration="0.405534" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPlayDirectLayoutTests+<EntryAndScreen_FitReadAndRespondToAFinger>d__5.MoveNext () [0x000e1] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:240
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2116" name="EntryAndScreen_FitReadAndRespondToAFinger(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZPlayDirectLayoutTests.EntryAndScreen_FitReadAndRespondToAFinger(Pro-402x874)" methodname="EntryAndScreen_FitReadAndRespondToAFinger" classname="SquashClash.Runtime.Tests.ZPlayDirectLayoutTests" runstate="Runnable" seed="1344729167" result="Failed" start-time="2026-12-07 16:00:51Z" end-time="2026-12-07 16:00:51Z" duration="0.382565" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPlayDirectLayoutTests+<EntryAndScreen_FitReadAndRespondToAFinger>d__5.MoveNext () [0x000e1] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:240
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2117" name="EntryAndScreen_FitReadAndRespondToAFinger(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZPlayDirectLayoutTests.EntryAndScreen_FitReadAndRespondToAFinger(ProMax-430x932)" methodname="EntryAndScreen_FitReadAndRespondToAFinger" classname="SquashClash.Runtime.Tests.ZPlayDirectLayoutTests" runstate="Runnable" seed="1176915837" result="Failed" start-time="2026-12-07 16:00:51Z" end-time="2026-12-07 16:00:52Z" duration="0.381501" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZPlayDirectLayoutTests+<EntryAndScreen_FitReadAndRespondToAFinger>d__5.MoveNext () [0x000e1] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:240
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="2092" name="ZPlayDirectTests" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" testcasecount="17" result="Failed" site="Child" start-time="2026-12-07 16:00:52Z" end-time="2026-12-07 16:00:58Z" duration="5.881216" total="17" passed="4" failed="13" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="ParameterizedMethod" id="2101" name="DifficultyScreen_ChooseComeBackAndPlay" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.DifficultyScreen_ChooseComeBackAndPlay" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-07 16:00:52Z" end-time="2026-12-07 16:00:53Z" duration="1.048636" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2098" name="DifficultyScreen_ChooseComeBackAndPlay(0)" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.DifficultyScreen_ChooseComeBackAndPlay(0)" methodname="DifficultyScreen_ChooseComeBackAndPlay" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="2115563875" result="Failed" start-time="2026-12-07 16:00:52Z" end-time="2026-12-07 16:00:52Z" duration="0.334776" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZPlayDirectTests.OpenDifficultyScreen () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:40
+at SquashClash.Runtime.Tests.ZPlayDirectTests+<DifficultyScreen_ChooseComeBackAndPlay>d__20.MoveNext () [0x00056] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:80
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2099" name="DifficultyScreen_ChooseComeBackAndPlay(2)" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.DifficultyScreen_ChooseComeBackAndPlay(2)" methodname="DifficultyScreen_ChooseComeBackAndPlay" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="1759138988" result="Failed" start-time="2026-12-07 16:00:52Z" end-time="2026-12-07 16:00:52Z" duration="0.340819" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZPlayDirectTests.OpenDifficultyScreen () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:40
+at SquashClash.Runtime.Tests.ZPlayDirectTests+<DifficultyScreen_ChooseComeBackAndPlay>d__20.MoveNext () [0x00056] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:80
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2100" name="DifficultyScreen_ChooseComeBackAndPlay(1)" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.DifficultyScreen_ChooseComeBackAndPlay(1)" methodname="DifficultyScreen_ChooseComeBackAndPlay" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="1776475374" result="Failed" start-time="2026-12-07 16:00:52Z" end-time="2026-12-07 16:00:53Z" duration="0.356153" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZPlayDirectTests.OpenDifficultyScreen () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:40
+at SquashClash.Runtime.Tests.ZPlayDirectTests+<DifficultyScreen_ChooseComeBackAndPlay>d__20.MoveNext () [0x00056] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:80
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2102" name="DifficultyScreen_SaysWhatItIs_AndOffersTheThreeLevels" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.DifficultyScreen_SaysWhatItIs_AndOffersTheThreeLevels" methodname="DifficultyScreen_SaysWhatItIs_AndOffersTheThreeLevels" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="269449334" result="Failed" start-time="2026-12-07 16:00:53Z" end-time="2026-12-07 16:00:53Z" duration="0.343440" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZPlayDirectTests.get_EntryText () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:27
+at SquashClash.Runtime.Tests.ZPlayDirectTests+<DifficultyScreen_SaysWhatItIs_AndOffersTheThreeLevels>d__21.MoveNext () [0x0004e] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:99
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2106" name="Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-07 16:00:53Z" end-time="2026-12-07 16:00:54Z" duration="1.043860" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2103" name="Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue(0)" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue(0)" methodname="Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="753701398" result="Failed" start-time="2026-12-07 16:00:53Z" end-time="2026-12-07 16:00:54Z" duration="0.364851" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZPlayDirectTests.OpenDifficultyScreen () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:40
+at SquashClash.Runtime.Tests.ZPlayDirectTests+<Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue>d__22.MoveNext () [0x00052] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:113
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2104" name="Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue(1)" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue(1)" methodname="Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="1928020419" result="Failed" start-time="2026-12-07 16:00:54Z" end-time="2026-12-07 16:00:54Z" duration="0.332033" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZPlayDirectTests.OpenDifficultyScreen () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:40
+at SquashClash.Runtime.Tests.ZPlayDirectTests+<Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue>d__22.MoveNext () [0x00052] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:113
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2105" name="Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue(2)" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue(2)" methodname="Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="535099919" result="Failed" start-time="2026-12-07 16:00:54Z" end-time="2026-12-07 16:00:54Z" duration="0.330968" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZPlayDirectTests.OpenDifficultyScreen () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:40
+at SquashClash.Runtime.Tests.ZPlayDirectTests+<Level_IsWrittenOnTheScreen_AndRestoredWithTheInjectedValue>d__22.MoveNext () [0x00052] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:113
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2107" name="Menu_NoLongerAsksForALevel_AndTheEntryIsNotBetweenTheTitleAndJugar" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.Menu_NoLongerAsksForALevel_AndTheEntryIsNotBetweenTheTitleAndJugar" methodname="Menu_NoLongerAsksForALevel_AndTheEntryIsNotBetweenTheTitleAndJugar" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="843593290" result="Failed" start-time="2026-12-07 16:00:54Z" end-time="2026-12-07 16:00:54Z" duration="0.329769" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  menu-levels is gone
+  Expected: null
+  But was:  <VisualElement menu-levels (x:0.00, y:36.14, width:341.35, height:51.94) world rect: (x:23.88, y:439.43, width:341.35, height:51.94)>
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPlayDirectTests+<Menu_NoLongerAsksForALevel_AndTheEntryIsNotBetweenTheTitleAndJugar>d__23.MoveNext () [0x00043] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:130
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2110" name="Metrics_AreTheTableOfTheSpec_WithNoNewLineClass" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.Metrics_AreTheTableOfTheSpec_WithNoNewLineClass" methodname="Metrics_AreTheTableOfTheSpec_WithNoNewLineClass" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="1390182312" result="Failed" start-time="2026-12-07 16:00:54Z" end-time="2026-12-07 16:00:55Z" duration="0.330624" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZPlayDirectTests+<Metrics_AreTheTableOfTheSpec_WithNoNewLineClass>d__28.MoveNext () [0x00066] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:183
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2112" name="NewButtons_Click_ExactlyOnce" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.NewButtons_Click_ExactlyOnce" methodname="NewButtons_Click_ExactlyOnce" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="1218047091" result="Failed" start-time="2026-12-07 16:00:55Z" end-time="2026-12-07 16:00:55Z" duration="0.327539" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZPlayDirectTests+<NewButtons_Click_ExactlyOnce>d__30.MoveNext () [0x0005b] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:213
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2109" name="OpenDifficulty_DoesNothing_OutsideTheMenu" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.OpenDifficulty_DoesNothing_OutsideTheMenu" methodname="OpenDifficulty_DoesNothing_OutsideTheMenu" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="1117907927" result="Failed" start-time="2026-12-07 16:00:55Z" end-time="2026-12-07 16:00:55Z" duration="0.337936" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  FirstRunFlow.OpenDifficulty() is missing
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZPlayDirectTests.CallFlow (System.String method) [0x00019] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:34
+at SquashClash.Runtime.Tests.ZPlayDirectTests+<OpenDifficulty_DoesNothing_OutsideTheMenu>d__25.MoveNext () [0x0007d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:157
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2096" name="Play_StartsTheMatchAtTheSavedLevel_WithOneTap" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.Play_StartsTheMatchAtTheSavedLevel_WithOneTap" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-07 16:00:55Z" end-time="2026-12-07 16:00:57Z" duration="1.078702" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="2093" name="Play_StartsTheMatchAtTheSavedLevel_WithOneTap(0)" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.Play_StartsTheMatchAtTheSavedLevel_WithOneTap(0)" methodname="Play_StartsTheMatchAtTheSavedLevel_WithOneTap" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="117250273" result="Passed" start-time="2026-12-07 16:00:56Z" end-time="2026-12-07 16:00:56Z" duration="0.366362" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2094" name="Play_StartsTheMatchAtTheSavedLevel_WithOneTap(1)" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.Play_StartsTheMatchAtTheSavedLevel_WithOneTap(1)" methodname="Play_StartsTheMatchAtTheSavedLevel_WithOneTap" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="913908997" result="Passed" start-time="2026-12-07 16:00:56Z" end-time="2026-12-07 16:00:56Z" duration="0.348318" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2095" name="Play_StartsTheMatchAtTheSavedLevel_WithOneTap(2)" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.Play_StartsTheMatchAtTheSavedLevel_WithOneTap(2)" methodname="Play_StartsTheMatchAtTheSavedLevel_WithOneTap" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="268125620" result="Passed" start-time="2026-12-07 16:00:56Z" end-time="2026-12-07 16:00:57Z" duration="0.348043" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2097" name="Play_WithoutAValidSavedLevel_StartsAtMedium" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.Play_WithoutAValidSavedLevel_StartsAtMedium" methodname="Play_WithoutAValidSavedLevel_StartsAtMedium" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="1131640640" result="Failed" start-time="2026-12-07 16:00:57Z" end-time="2026-12-07 16:00:57Z" duration="0.331690" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZPlayDirectTests.get_EntryText () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:27
+at SquashClash.Runtime.Tests.ZPlayDirectTests+<Play_WithoutAValidSavedLevel_StartsAtMedium>d__19.MoveNext () [0x00123] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:71
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2111" name="Refresh_AllocatesNothing_WhileTheDifficultyScreenIsOpen" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.Refresh_AllocatesNothing_WhileTheDifficultyScreenIsOpen" methodname="Refresh_AllocatesNothing_WhileTheDifficultyScreenIsOpen" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="1002991477" result="Failed" start-time="2026-12-07 16:00:57Z" end-time="2026-12-07 16:00:57Z" duration="0.332440" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element menu-difficulty
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZFirstRunFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:82
+at SquashClash.Runtime.Tests.ZFirstRunFixture.Click (System.String name) [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZFirstRunFixture.cs:85
+at SquashClash.Runtime.Tests.ZPlayDirectTests.OpenDifficultyScreen () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:40
+at SquashClash.Runtime.Tests.ZPlayDirectTests+<Refresh_AllocatesNothing_WhileTheDifficultyScreenIsOpen>d__29.MoveNext () [0x0004e] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-jugar-directo/Assets/SquashClash/Tests/PlayMode/ZPlayDirectTests.cs:201
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2108" name="Tutorial_StillGuardsTheFirstJugar_AndThenStartsAtTheSavedLevel" fullname="SquashClash.Runtime.Tests.ZPlayDirectTests.Tutorial_StillGuardsTheFirstJugar_AndThenStartsAtTheSavedLevel" methodname="Tutorial_StillGuardsTheFirstJugar_AndThenStartsAtTheSavedLevel" classname="SquashClash.Runtime.Tests.ZPlayDirectTests" runstate="Runnable" seed="1517490544" result="Passed" start-time="2026-12-07 16:00:57Z" end-time="2026-12-07 16:00:58Z" duration="0.360808" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
