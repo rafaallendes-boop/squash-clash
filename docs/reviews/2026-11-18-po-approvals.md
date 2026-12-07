@@ -237,3 +237,10 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 - **Respuesta literal de Rafael** (7 dic, 12:54 Chile, retransmitida por SC-Lead): «si».
 - **Alcance:** según SC-Lead, ese «si» responde a las dos cosas: la aprobación de la spec #164 con P1–P7 y la fusión de #163. **No** autoriza fusionar la implementación de #164 (eso exige un sí explícito aparte, AGENTS §2), ni cambios a la spec, umbrales o criterios (hoy no hay delegación; cualquier cambio va a Rafael), ni nuevas instalaciones en el iPhone. Es la única cita de Rafael registrada aquí para este paso; SC-PM no vio el chat original.
 - **Resultado:** ver el merge de #163 en el registro de AGENTS §6 y el seguimiento de #164.
+
+## 7 dic 2026 — Fusión de #164 («Jugar sin escalas», SP-53) e instalación — sí literal de Rafael, retransmitido por SC-Lead
+
+- **Pregunta** (tal como SC-Lead la retransmitió a SC-PM): «¿Fusiono #164 (head ba9a1a4) e instalo la build en tu iPhone cuando lo conectes?».
+- **Respuesta literal de Rafael** (7 dic, 14:25 Chile, retransmitida por SC-Lead): «Sí, fusiona #164 e instala cuando conecte el iPhone».
+- **Alcance:** fusionar [#164](https://github.com/rafaallendes-boop/squash-clash/pull/164) con el head probado `ba9a1a48531d619f16b261427d4f0dce2088c2ce`, y abrir la ventana §8 de instalación cuando Rafael conecte y desbloquee el iPhone. No cambia la spec, umbrales ni criterios (hoy no hay delegación) y no autoriza instalar con el iPhone sin conectar.
+- **Resultado:** #164 fusionada el 7 dic (14:27 Chile) con el merge `bece243c6f231ec6bac5434f17d6f278237f5ea2`; primer padre `b7ffd4f2ae891e3e63a567a4c877da204727df1e`, segundo padre `ba9a1a48531d619f16b261427d4f0dce2088c2ce` (el head aprobado y probado). Puertas sobre ese head: EditMode 1261/1261, PlayMode 1380/1380, check-release OK (build 1538); AutoQA mvp no aplica. Evidencia en `docs/validation/evidence/2026-12-07-jugar-sin-escalas/gates/`. Instalación: ver el registro de AGENTS §6 cuando ocurra (al cierre de este registro, esperando el iPhone conectado y desbloqueado).
