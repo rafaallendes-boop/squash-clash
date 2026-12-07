@@ -56,7 +56,12 @@ namespace SquashClash.Runtime.Tests
         private enum K {Stroke,End,Contact,SoftContact}
         private static ReplayBuffer Make(int frames,params (int frame,K kind)[] events)
         {
-            var b=new ReplayBuffer(frames+8,40f,64);int e=0;
+            var b=new ReplayBuffer(frames+8,40f,64);Fill(b,frames,events);return b;
+        }
+        // Writes the synthetic point into b (empty or not: it is cleared first), so a test can also fill a buffer that already exists, such as the recorder's own.
+        private static void Fill(ReplayBuffer b,int frames,params (int frame,K kind)[] events)
+        {
+            b.Clear();int e=0;
             for(int k=0;k<frames;k++)
             {
                 b.Append(Frame,new Vector3(1+k*.01f,.5f,3+k*.02f),false);
@@ -79,7 +84,6 @@ namespace SquashClash.Runtime.Tests
                 }
             }
             Assert.That(e,Is.EqualTo(events.Length),"fixture: every event sits on a frame that exists");
-            return b;
         }
         // 300 frames (about 4.98 s); the human's last stroke at frame 120 (2.0 s) and the point end at frame 150 (2.5 s): the window is about [1.5 s, 2.5 s).
         private static ReplayBuffer Standard()=>Make(300,(120,K.Stroke),(150,K.End));
@@ -287,6 +291,8 @@ namespace SquashClash.Runtime.Tests
         }
 
         // ---- b7 (G, precondition N): contacts sound once each, the soft one never, with one inside the window ----
+        // Round 3 (finding 4): the count is taken in the frame that crosses each event (+1 for an audible contact, +0 for the soft one) and must be 0 between events, so an omitted
+        // contact cannot be hidden by a duplicated one. The expected crossings are computed from the buffer's own events by index, not through the player.
         [UnityTest] public IEnumerator Contacts_InsideTheWindow_SoundOnce_AndTheSoftOneNever()
         {
             yield return Boot();
@@ -295,12 +301,28 @@ namespace SquashClash.Runtime.Tests
             var buffer=Make(300,(60,K.Contact),(120,K.Stroke),(130,K.Contact),(135,K.SoftContact),(150,K.End),(200,K.Contact));
             Expected(buffer,out float from,out float to);
             Assert.That(buffer.EventTime(2),Is.InRange(from,to-1e-4f),"fixture: an audible contact sits inside the window");Assert.That(buffer.EventSpeed(3),Is.LessThan(AudioScape.QuietSpeed),"fixture: the soft contact is below QuietSpeed");
-            int before=scape.Requests(ScapeSound.BounceFloor);
             Assert.That(player.Play(buffer,ReplayPlayer.NormalSpeed,true),Is.True);
             Assert.That(player.AutoSlowActive,Is.True,"precondition: the window is active");
             Assert.That(player.SlowFrom,Is.LessThanOrEqualTo(buffer.EventTime(2)),"precondition: the contact is in [SlowFrom, SlowTo)");Assert.That(player.SlowTo,Is.GreaterThan(buffer.EventTime(2)));
-            TickSeconds(30f);Assert.That(player.Playing,Is.False);
-            Assert.That(scape.Requests(ScapeSound.BounceFloor)-before,Is.EqualTo(3),"each audible contact asks the scape exactly once and the soft one never");
+            int audibleTotal=0,crossedAudible=0,crossedSoft=0,g=0;int total0=scape.Requests(ScapeSound.BounceFloor);bool audibleCrossedInsideWindow=false;
+            while(player.Playing&&g++<20000)
+            {
+                float h0=player.Head;int r0=scape.Requests(ScapeSound.BounceFloor);
+                player.Tick(Frame);float h1=player.Head;int dr=scape.Requests(ScapeSound.BounceFloor)-r0;
+                int expected=0;
+                for(int i=0;i<buffer.EventCount;i++)
+                {
+                    if(buffer.EventKind(i)!=ReplayEventKind.Contact)continue;
+                    float at=buffer.EventTime(i);bool crosses=at>h0&&at<=h1;
+                    if(crosses&&buffer.EventSpeed(i)>=AudioScape.QuietSpeed){expected++;crossedAudible++;if(at>=from&&at<to)audibleCrossedInsideWindow=true;}
+                    else if(crosses)crossedSoft++;
+                }
+                Assert.That(dr,Is.EqualTo(expected),"requests in the frame "+h0.ToString("F4")+" -> "+h1.ToString("F4")+": +1 for each audible contact it crosses, +0 for the soft one, 0 between events");
+            }
+            for(int i=0;i<buffer.EventCount;i++)if(buffer.EventKind(i)==ReplayEventKind.Contact&&buffer.EventSpeed(i)>=AudioScape.QuietSpeed)audibleTotal++;
+            Assert.That(player.Playing,Is.False);Assert.That(audibleTotal,Is.EqualTo(3),"fixture: three audible contacts");Assert.That(crossedAudible,Is.EqualTo(3),"not vacuous: the three audible contacts were crossed");Assert.That(crossedSoft,Is.EqualTo(1),"not vacuous: the soft one was crossed");
+            Assert.That(audibleCrossedInsideWindow,Is.True,"not vacuous: an audible contact was crossed inside the window");
+            Assert.That(scape.Requests(ScapeSound.BounceFloor)-total0,Is.EqualTo(3),"each audible contact asks the scape exactly once and the soft one never");
         }
 
         // ---- b8 (G, precondition N): a paused clock inside the window holds the head ----
@@ -317,53 +339,87 @@ namespace SquashClash.Runtime.Tests
         }
 
         // ---- b9 (G): no garbage per Tick, inside and outside the window (GC.GetTotalMemory(false) with a positive control, as #154 and a5) ----
+        // Round 3 (finding 5): the window must be active and the measured stretches must really be the ones that run at 1x and at 0.5x. The advance is checked WITHOUT Assert inside the
+        // measured loop (an assertion allocates): the largest deviation is kept in a float and judged afterwards, with the inherited 1e-4 tolerance.
         [UnityTest] public IEnumerator Tick_AllocatesNothing_InsideAndOutsideTheWindow()
         {
             yield return Boot();
             var buffer=Make(1200,(200,K.Contact),(300,K.Stroke),(420,K.End));  // 20 s; window about [4.5 s, 7.0 s)
             Expected(buffer,out float from,out float to);
             Assert.That(player.Play(buffer,ReplayPlayer.NormalSpeed,true),Is.True);
+            Assert.That(player.AutoSlowActive,Is.True,"precondition: the window is active, so the stretches below really are the 1x and the 0.5x ones");
             for(int i=0;i<60;i++)player.Tick(Frame); // warm-up
             long c0=GC.GetTotalMemory(true);var junk=new byte[4*1024*1024];long c1=GC.GetTotalMemory(false);GC.KeepAlive(junk);
             Assert.That(c1-c0,Is.GreaterThanOrEqualTo(3*1024*1024),"control: the counter sees a 4 MB allocation");
             junk=null;GC.GetTotalMemory(true);
-            long b0=GC.GetTotalMemory(false);int outside=0;
-            for(int i=0;i<60&&player.Head<from-.05f;i++){player.Tick(Frame);outside++;}
+            long b0=GC.GetTotalMemory(false);int outside=0;float devOutside=0f;
+            for(int i=0;i<60&&player.Head<from-.05f;i++){float h0=player.Head;player.Tick(Frame);float d=player.Head-h0-Frame;if(d<0f)d=-d;if(d>devOutside)devOutside=d;outside++;}
             long b1=GC.GetTotalMemory(false);
-            TickUntilHead(from+.05f);long b2=GC.GetTotalMemory(false);int inside=0;
-            for(int i=0;i<120&&player.Head<to-.05f;i++){player.Tick(Frame);inside++;}
+            TickUntilHead(from+.05f);long b2=GC.GetTotalMemory(false);int inside=0;float devInside=0f;
+            for(int i=0;i<120&&player.Head<to-.05f;i++){float h0=player.Head;player.Tick(Frame);float d=player.Head-h0-Frame*.5f;if(d<0f)d=-d;if(d>devInside)devInside=d;inside++;}
             long b3=GC.GetTotalMemory(false);
             Assert.That(outside,Is.GreaterThan(30),"not vacuous: frames outside");Assert.That(inside,Is.GreaterThan(60),"not vacuous: frames inside the window");
+            Assert.That(devOutside,Is.LessThanOrEqualTo(Advance),"the stretch measured before the window advances Frame per Tick");Assert.That(devInside,Is.LessThanOrEqualTo(Advance),"the stretch measured inside the window advances Frame*0.5 per Tick");
+            Assert.That(player.AutoSlowActive,Is.True,"and the window was still active at the end");
             Assert.That(b1-b0,Is.EqualTo(0L),"no allocation per Tick before the window");Assert.That(b3-b2,Is.EqualTo(0L),"no allocation per Tick inside the window");
         }
         private void TickSeconds(float seconds){int n=Mathf.CeilToInt(seconds/Frame);for(int i=0;i<n&&player.Playing;i++)player.Tick(Frame);}
 
+        // ---- P1b, discriminating case (round 3, finding 2): a "Rally más largo" selection whose buffer DOES admit a window ----
+        // b13a (seed 9) only shows that a longest rally has no window because its point has no HumanStroke: it would stay green if PlayBest did not look at the kind. Here the recorder's own
+        // selection is made a longest rally through BestPoint's public API (Reset, then a point the human did not win), and the recorder's own Best buffer is filled with a point that has a
+        // final stroke. Play(buffer, 1x, true) must find the window; PlayBest(1x, true) must not use it. No seam: only public members of the game and of the buffer.
+        [UnityTest] public IEnumerator PlayBest_OnALongestRally_IgnoresAWindowThatPlayFindsInTheSameBuffer()
+        {
+            yield return Boot();
+            RecordABestPoint();
+            rec.Tally.Reset();Assert.That(rec.Tally.OnPointEnded(false,12),Is.True);
+            Assert.That(rec.Tally.Kind,Is.EqualTo(BestPointKind.LongestRally),"precondition: the recorder's selection is a longest rally");
+            var best=rec.Best;Fill(best,300,(120,K.Stroke),(150,K.End));AssertHasAFinalStroke(best);Expected(best,out float from,out float to);
+            Assert.That(player.Play(best,ReplayPlayer.NormalSpeed,true),Is.True);
+            Assert.That(player.AutoSlowActive,Is.True,"precondition: the same buffer, asked directly, has a window");Assert.That(player.SlowFrom,Is.EqualTo(from).Within(Advance));Assert.That(player.SlowTo,Is.EqualTo(to).Within(Advance));
+            player.Cut();
+            Assert.That(player.PlayBest(ReplayPlayer.NormalSpeed,true),Is.True);
+            Assert.That(player.AutoSlowActive,Is.False,"PlayBest only activates the window for a HumanWon selection");Assert.That(float.IsNaN(player.SlowFrom)&&float.IsNaN(player.SlowTo),Is.True);
+            int n=AssertAdvanceUntil(best.Duration-.2f,1f,"1x all the way, the buffer's would-be window included");Assert.That(n,Is.GreaterThan(100),"not vacuous: frames checked");Assert.That(player.Head,Is.GreaterThan(to),"it went past where the window would end");
+            // Contrast: the same selection as a point the human won does activate it.
+            player.Cut();rec.Tally.Reset();Assert.That(rec.Tally.OnPointEnded(true,12),Is.True);Assert.That(rec.Tally.Kind,Is.EqualTo(BestPointKind.HumanWon));
+            Assert.That(player.PlayBest(ReplayPlayer.NormalSpeed,true),Is.True);Assert.That(player.AutoSlowActive,Is.True,"with a HumanWon selection the same buffer gets its window");
+        }
+
         // ---- b13b (N): a real match with a best point of the human, the anchor checked against an independent observer ----
+        // Round 3 (finding 1). The observer sees the match through the game's own events (PointEnded, ShotResolved) and keeps its OWN clock of the recorder's frames: it adds, in the same float
+        // arithmetic, the seconds the recorder stores for each frame it appends (Step counts a frame when the recorder is still recording after Capture). Every applied stroke of the human
+        // and the point end are stamped with that absolute clock, independent of the buffer's events and of the head the ring has moved to.
         private sealed class Seen
         {
-            public int Number,Applied;public bool HumanWon;public float Seconds;public float LastStrokeAt=float.NaN;
+            public int Number,Applied;public bool HumanWon;public float Seconds;
+            public readonly List<float> StrokeAt=new List<float>();public float EndAt=float.NaN;
         }
         private sealed class Observer
         {
             public readonly List<Seen> Points=new List<Seen>();
             private Seen cur=new Seen();private float seconds;private readonly RallyDirector rally;private readonly ShotController controller;
+            private float clock;private int frames;
             public bool LastRivalSwingWasContact;public readonly List<bool> RivalContactAtEnd=new List<bool>();
             public Observer(RallyDirector rally,ShotController controller)
             {
                 this.rally=rally;this.controller=controller;
-                rally.RallyStarted+=()=>seconds=0;rally.PointEnded+=OnEnd;controller.ShotResolved+=OnStroke;rally.RivalSwing+=(side,contact)=>LastRivalSwingWasContact=contact;
+                rally.RallyStarted+=()=>{seconds=0;frames=0;clock=0f;};rally.PointEnded+=OnEnd;controller.ShotResolved+=OnStroke;rally.RivalSwing+=(side,contact)=>LastRivalSwingWasContact=contact;
             }
             public void Tick(double dt){if(rally.Active&&rally.Phase!=RallyPhase.PointOver&&rally.Phase!=RallyPhase.MatchOver)seconds+=(float)dt;}
+            // One frame appended by the recorder, with the seconds it stores for it (the first frame of a point is the origin).
+            public void OnFrame(float stored){if(frames==0)clock=0f;else clock+=stored>0f?stored:0f;frames++;}
             private void OnStroke(ShotRecord record)
             {
                 if(!(rally.Active&&rally.Match!=null&&rally.Phase==RallyPhase.HumanReception))return;
                 bool applied=record.Applied&&(record.Result==nameof(ShotResult.Perfect)||record.Result==nameof(ShotResult.Valid));
-                if(applied){cur.Applied++;cur.LastStrokeAt=seconds;}
+                if(applied){cur.Applied++;cur.StrokeAt.Add(clock);}
             }
             private void OnEnd(PointResult result)
             {
                 if(rally.Match==null)return;
-                cur.Number=Points.Count+1;cur.HumanWon=result.Winner==PlayerId.Human;cur.Seconds=seconds;RivalContactAtEnd.Add(LastRivalSwingWasContact);
+                cur.Number=Points.Count+1;cur.HumanWon=result.Winner==PlayerId.Human;cur.Seconds=seconds;cur.EndAt=clock;RivalContactAtEnd.Add(LastRivalSwingWasContact);
                 Points.Add(cur);cur=new Seen();LastRivalSwingWasContact=false;
             }
         }
@@ -375,19 +431,23 @@ namespace SquashClash.Runtime.Tests
             if(player.Playing)player.Tick((float)StepReal);
         }
         private Observer obs;
-        private bool Step(){SimStep();acc+=(float)StepReal;if(acc<Frame)return false;rec.Capture(acc);acc=0;return true;}
+        private bool Step(){SimStep();acc+=(float)StepReal;if(acc<Frame)return false;rec.Capture(acc);if(rec.Recording&&!app.Clock.Paused)obs?.OnFrame(Mathf.Min(acc,ReplayRecorder.MaxFrameSeconds));acc=0;return true;}
         private bool Until(Func<bool> done,int guard=2000000){for(int i=0;i<guard;i++){if(done())return true;Step();}return done();}
         private void StepSeconds(double seconds){int n=(int)(seconds/StepReal);for(int i=0;i<n;i++)Step();}
         // The same real match as ZReplayRecorderTests.BestPoint_IsTheOneAnIndependentObserverPicks_WhenTheHumanWinsPoints: the autopilot plays the human and the recorder takes it
-        // with its own existing switch (ReplayRecorder.IncludeAutopilot). No seam is added to the game.
-        private void RecordAutopilotBestPoint(out Observer observer)
+        // with its own existing switch (ReplayRecorder.IncludeAutopilot). No seam is added to the game. The seed is the only parameter that varies (see b13b).
+        private void PlayAutopilotMatch(int seed,out Observer observer)
         {
             ReplayRecorder.Enabled=true;ReplayRecorder.IncludeAutopilot=true;
             observer=obs=new Observer(rally,controller);
-            rally.Autopilot=true;rally.AutopilotTimingSigmaMs=25;rally.Level=AiLevel.Easy;rally.Seed=3;rally.AutoRestart=true;rally.RandomStyles=false;rally.StyleOverride=RivalStyleId.Fondista;
+            rally.Autopilot=true;rally.AutopilotTimingSigmaMs=25;rally.Level=AiLevel.Easy;rally.Seed=seed;rally.AutoRestart=true;rally.RandomStyles=false;rally.StyleOverride=RivalStyleId.Fondista;
             Assert.That(rally.StartMatch(),Is.True);
             Assert.That(Until(()=>rally.Phase==RallyPhase.MatchOver),Is.True,"the match ended");StepSeconds(3);
             Assert.That(rec.Recording,Is.False,"the recorder is idle");Assert.That(rec.Tally.HasSelection,Is.True,"a best point was chosen");
+        }
+        private void RecordAutopilotBestPoint(out Observer observer)
+        {
+            PlayAutopilotMatch(3,out observer);
             Assert.That(rec.Tally.Kind,Is.EqualTo(BestPointKind.HumanWon),"P13: the harness gets a real best point the human won ('Mejor punto')");
         }
         // A human match with no touch: the best point is the longest rally (no stroke of the human).
@@ -397,6 +457,13 @@ namespace SquashClash.Runtime.Tests
             Assert.That(rally.StartMatch(),Is.True);
             Assert.That(Until(()=>rec.Tally.HasSelection&&!rec.Recording&&rec.Best!=null&&rec.Best.Count>30),Is.True,"a best point was recorded and closed");
         }
+        // LIMIT (round 3, finding 1; P13 and AGENTS section 3): the spec asks for the HumanStroke count of the buffer to coincide with the strokes the observer saw. That holds only for a point the
+        // buffer keeps whole, and this harness does not produce one: scanning seeds 3..20 of the same scenario (autopilot, Easy, Fondista; evidence in red3/) every chosen "Mejor punto" lasts
+        // 42 to 163 s, more than the 40 s the buffer keeps, because the pick favors long rallies (most Perfects). Getting a short one would need another scenario (level, style or pilot), which is not
+        // approved and is not invented here. So the scenario stays (seed 3) and the test says plainly which case it is in:
+        //   - if the buffer kept the whole point (nothing dropped): the exact equality of the spec, stroke by stroke;
+        //   - otherwise (seed 3 today): the buffer's strokes must be EXACTLY the observer's strokes that fall inside what the buffer kept, computed from the observer's own clock, and the distance
+        //     from the last stroke to the point end must match the observer's. A lost last stroke (anchoring the penultimate) fails here. This does NOT prove the spec's count on a whole point.
         [UnityTest] public IEnumerator RealMatch_BestPoint_HasAWindow_AnchoredOnTheHumansLastAppliedStroke()
         {
             yield return Boot();
@@ -404,17 +471,34 @@ namespace SquashClash.Runtime.Tests
             var best=rec.Best;var chosen=observer.Points[rec.Tally.PointNumber-1];
             Assert.That(chosen.HumanWon,Is.True,"the observer saw the human win the chosen point");Assert.That(chosen.Applied,Is.GreaterThan(0),"and at least one applied stroke in it");
             int iEnd=-1;for(int i=0;i<best.EventCount&&iEnd<0;i++)if(best.EventKind(i)==ReplayEventKind.PointEnd)iEnd=i;
-            int strokes=0,iAnchor=-1;for(int i=0;i<iEnd;i++)if(best.EventKind(i)==ReplayEventKind.HumanStroke){strokes++;iAnchor=i;}
-            bool truncated=chosen.Seconds+Mathf.Min(1f,(float)rally.WaitBetweenPoints)>ReplayRecorder.MaxSeconds-1f;
-            if(!truncated)Assert.That(strokes,Is.EqualTo(chosen.Applied),"the HumanStroke events of the buffer are the applied strokes the observer saw in that point");
-            else Assert.That(strokes,Is.InRange(1,chosen.Applied),"the point is near the 40 s the buffer keeps: at most the observed strokes");
-            Assert.That(iAnchor,Is.GreaterThanOrEqualTo(0));
+            Assert.That(iEnd,Is.GreaterThanOrEqualTo(0),"the buffer has the point end");
+            var strokes=new List<float>();int iAnchor=-1;for(int i=0;i<iEnd;i++)if(best.EventKind(i)==ReplayEventKind.HumanStroke){strokes.Add(best.EventTime(i));iAnchor=i;}
+            Assert.That(iAnchor,Is.GreaterThanOrEqualTo(0),"the buffer has a stroke before the end");
+            // Where the ring's head sits on the observer's clock: the end is EventTime(iEnd) after it.
+            float headAt=chosen.EndAt-best.EventTime(iEnd);bool whole=headAt<=Advance;
+            int kept=0;for(int j=0;j<chosen.StrokeAt.Count;j++)if(chosen.StrokeAt[j]-headAt>-Advance)kept++;
+            TestContext.Out.WriteLine("[b13b] seed 3, point "+chosen.Number+": "+chosen.Seconds.ToString("F1")+" s, held whole: "+whole+"; observer strokes "+chosen.Applied+", kept by the buffer "+kept+", HumanStroke events before the end "+strokes.Count);
+            if(whole)
+            {
+                Assert.That(strokes.Count,Is.EqualTo(chosen.Applied),"whole point: the HumanStroke events are exactly the applied strokes the observer saw");
+                for(int j=0;j<strokes.Count;j++)Assert.That(strokes[j],Is.EqualTo(chosen.StrokeAt[j]).Within(Advance),"whole point: stroke "+j+" on its recorded frame");
+            }
+            else
+            {
+                Assert.That(strokes.Count,Is.EqualTo(kept),"truncated point: the buffer holds exactly the observer's strokes that fall inside what it kept");
+                for(int j=0;j<strokes.Count;j++)Assert.That(strokes[j],Is.EqualTo(chosen.StrokeAt[chosen.Applied-strokes.Count+j]-headAt).Within(Advance),"truncated point: kept stroke "+j+" is the observer's stroke "+(chosen.Applied-strokes.Count+j));
+                if(kept<chosen.Applied)Assert.That(chosen.StrokeAt[chosen.Applied-kept-1]-headAt,Is.LessThan(0f),"and the first stroke left out is before the buffer's oldest frame");
+            }
+            // The anchor is the observer's LAST applied stroke: same distance to the point end (a lost last stroke would anchor the penultimate one, seconds earlier).
+            float last=chosen.StrokeAt[chosen.StrokeAt.Count-1];
+            Assert.That(best.EventTime(iEnd)-best.EventTime(iAnchor),Is.EqualTo(chosen.EndAt-last).Within(Advance),"anchor to point end matches the observer's last stroke to point end");
             Assert.That(player.PlayBest(ReplayPlayer.NormalSpeed,true),Is.True);
             Assert.That(player.AutoSlowActive,Is.True,"a real 'Mejor punto' has a window");
-            Expected(best,out float from,out float to);float w=to-from;
-            Assert.That(player.SlowFrom,Is.EqualTo(from).Within(Advance));Assert.That(player.SlowTo,Is.EqualTo(to).Within(Advance));Assert.That(w,Is.GreaterThan(0f));
-            // Observations (not criteria): w, anchor to point end, and the offset between the anchor and the frame where the drawn ball changes direction the most.
+            // The window from the anchor and the end already checked against the observer above (the anchor is the observer's last stroke, the end is the point end).
             float anchor=best.EventTime(iAnchor),end=best.EventTime(iEnd);
+            float from=Mathf.Max(0f,anchor-ReplayPlayer.AutoSlowBefore),to=Mathf.Min(end,Mathf.Min(anchor+ReplayPlayer.AutoSlowMaxAfter,best.Duration));float w=to-from;
+            Assert.That(player.SlowFrom,Is.EqualTo(from).Within(Advance));Assert.That(player.SlowTo,Is.EqualTo(to).Within(Advance));Assert.That(w,Is.GreaterThan(0f));
+            // Observations (not criteria): w, anchor to point end, and the offset between the anchor and the frame where the drawn ball changes direction the most (+-1 s around the anchor; the method does not say which contact causes the turn).
             var pose=new ReplayPose();Vector3 prev=Vector3.zero,vPrev=Vector3.zero;float bestAngle=-1,turnAt=float.NaN;bool have=false,haveV=false;
             for(float t=Mathf.Max(0f,anchor-1f);t<=Mathf.Min(best.Duration,anchor+1f);t+=Frame)
             {
@@ -422,7 +506,7 @@ namespace SquashClash.Runtime.Tests
                 if(have){var v=pose.Ball-prev;if(haveV&&v.sqrMagnitude>1e-10f&&vPrev.sqrMagnitude>1e-10f){float a=Vector3.Angle(vPrev,v);if(a>bestAngle){bestAngle=a;turnAt=t;}}vPrev=v;haveV=true;}
                 prev=pose.Ball;have=true;
             }
-            TestContext.Out.WriteLine("[b13b] point "+chosen.Number+": applied strokes "+chosen.Applied+", HumanStroke events before the end "+strokes+" (truncated="+truncated+"); w="+w.ToString("F3")+" s; anchor->PointEnd="+(end-anchor).ToString("F3")+" s; anchor at "+anchor.ToString("F3")+" s; ball turn (max angle "+bestAngle.ToString("F1")+" deg) at "+turnAt.ToString("F3")+" s, offset "+(turnAt-anchor).ToString("F3")+" s");
+            TestContext.Out.WriteLine("[b13b] point "+chosen.Number+": applied strokes "+chosen.Applied+", HumanStroke events before the end "+strokes.Count+"; w="+w.ToString("F3")+" s; anchor->PointEnd="+(end-anchor).ToString("F3")+" s; anchor at "+anchor.ToString("F3")+" s; ball turn (max angle "+bestAngle.ToString("F1")+" deg) at "+turnAt.ToString("F3")+" s, offset "+(turnAt-anchor).ToString("F3")+" s");
             int n=0;while(player.Head<player.Duration&&n++<20000)player.Tick(Frame);
             Assert.That(n*Frame,Is.EqualTo(best.Duration+w).Within(Duration15),"in the real point too: real time = Duration + w");
         }

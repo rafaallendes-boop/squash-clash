@@ -67,7 +67,10 @@ namespace SquashClash.Core.Tests.Rally
             AssertWindow(before,4f-Before,4f,"a stroke before the end by index, with the same time, is the anchor");
         }
 
-        // a3 (N). from never below 0; to is the smallest of the point end, anchor + 2.0 and Duration, one case each (Duration ties with the end on the last frame).
+        // a3 (N). from never below 0; to is the smallest of the point end, anchor + 2.0 and Duration, one case each.
+        // Round 3 (finding 5), a limit of the Duration case: through ReplayBuffer's own API an event is stamped with the time of the newest frame, so a PointEnd can never be later than Duration
+        // (PointEnd <= Duration is an invariant of the buffer). That case therefore ties the end with Duration on the last frame: it checks the value, but it cannot tell the Duration clamp
+        // from the point-end clamp, and the clamp in Find that uses Duration is not discriminated in isolation by any test.
         [Test] public void From_NeverBelowZero()
         {
             var b=Make(41,(1,K.Stroke),(4,K.End));  // anchor 0.25 s: 0.25 - 0.5 < 0
@@ -105,7 +108,8 @@ namespace SquashClash.Core.Tests.Rally
 
         // a5 (G). Find allocates nothing; the counter is GC.GetTotalMemory(false) with a positive control (GetAllocatedBytesForCurrentThread reads 0 in the EditMode, as in #154).
         // The event ring is full (512 events, the recorder's capacity) and has wrapped: the worst case of the scan.
-        private static long Window(bool leak)
+        // Round 3 (finding 5): the measured loop must walk the branch that DOES find a window (the one that reads the anchor and clamps), so it also returns how many calls found one.
+        private static long Window(bool leak,out int found)
         {
             var b=new ReplayBuffer(1500,40f,512);
             for(int k=0;k<1400;k++)
@@ -114,23 +118,24 @@ namespace SquashClash.Core.Tests.Rally
                 if(k%3==0)b.AddContact(0,6f);if(k%7==0)b.AddHumanStroke(true,false,false);if(k%11==0)b.AddRivalSwing();if(k==1399)b.AddPointEnd();
             }
             for(int i=0;i<10;i++)ReplaySlowWindow.Find(b,Before,MaxAfter,out _,out _);
-            long before=GC.GetTotalMemory(false);int found=0;
+            long before=GC.GetTotalMemory(false);found=0;
             for(int i=0;i<20000;i++)
             {
                 if(ReplaySlowWindow.Find(b,Before,MaxAfter,out float f,out float t)&&t>f)found++;
                 if(leak&&i==10000){for(int j=0;j<256;j++){var junk=new byte[16384];GC.KeepAlive(junk);}}
             }
             long after=GC.GetTotalMemory(false);
-            GC.KeepAlive(found);
             return after-before;
         }
         [Test] public void Find_AllocatesNothing()
         {
-            Assert.That(Window(false),Is.EqualTo(0L),"Find allocates nothing once warm");
+            long grown=Window(false,out int found);
+            Assert.That(found,Is.EqualTo(20000),"not vacuous: every measured call went through the branch that finds a window");
+            Assert.That(grown,Is.EqualTo(0L),"Find allocates nothing once warm");
         }
         [Test] public void AllocationCounter_SeesADeliberateAllocation_PositiveControl()
         {
-            Assert.That(Window(true),Is.GreaterThan(0L),"the same window reads above zero when something allocates");
+            Assert.That(Window(true,out int found),Is.GreaterThan(0L),"the same window reads above zero when something allocates");Assert.That(found,Is.EqualTo(20000));
         }
     }
 }

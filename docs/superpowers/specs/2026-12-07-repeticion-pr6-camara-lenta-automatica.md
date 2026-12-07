@@ -209,7 +209,7 @@ Física, `RallyParams`, presets, umbrales, hashes de §5, `BallSimulationHost`, 
 
 ## 11. Cierre del PR 6 (cuando se implemente)
 
-- Una rama `feat/repeticion-pr6` y una PR con los commits chicos: RED guardado (XML y salida, con la lista de qué es N y qué es G), GREEN y documentación.
+- Una rama (`docs/repeticion-pr6-spec`, la de la PR #166; **corrección editorial del 7 dic**: este punto decía `feat/repeticion-pr6`, y la rama local y remota de la PR nunca fue esa) y una PR con los commits chicos: RED guardado (XML y salida, con la lista de qué es N y qué es G), GREEN y documentación.
 - Informe de una página en `docs/reviews/2026-12-XX-repeticion-pr6.md`: qué cambió; puertas con recuentos; las observaciones de b13a y b13b; hashes de §5 sin cambio; revisión de Codex y su veredicto; lo que queda para el iPhone (§7).
 - Evidencia en `docs/validation/evidence/<fecha>-repeticion-pr6/`.
 - Brief de cierre para SC-PM: link de la PR, SHA completo del head probado, puertas, veredicto de la revisión y observaciones abiertas. La fusión sigue §2.

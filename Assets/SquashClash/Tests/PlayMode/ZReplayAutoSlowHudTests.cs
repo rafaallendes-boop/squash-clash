@@ -21,6 +21,9 @@ namespace SquashClash.Runtime.Tests
     // b10, b11 and b12 need a "Mejor punto" with a stroke of the human, and the HUD hides the replay button for the autopilot (spec original 8.6), so they use REFLECTION (decision of SC-PM,
     // 7 Dec, path (a); no seam is added to the game, P13): the autopilot plays the human in a real match (ReplayRecorder.IncludeAutopilot, the same existing switch b13b uses), and
     // when the match is over the test sets rally.Autopilot=false and clears the private field RallyHud.autopilotSeen by reflection (OpenPilotResult). From there the HUD is the real one.
+    // Limit of that harness (round 3): clearing the field is what lets the button appear, so these tests cannot show how the HUD behaves in a match the autopilot played. That exclusion is guarded
+    // twice: here, with the button still hidden when the pilot is off and the field is still true (OpenPilotResult), and by the existing ZReplayButtonTests. The consultation P13 asks for
+    // (reflection is not a seam in the code, but it is a way around the HUD's own rule) is a decision of SC-PM that Rafael has not been asked about.
     public sealed class ZReplayAutoSlowHudTests : ZDeviceFixture
     {
         private const float Frame=1f/60f;
@@ -117,9 +120,15 @@ namespace SquashClash.Runtime.Tests
             // The reflection: from here on the HUD sees a match nobody piloted. autopilotSeen is private and only the HUD writes it; nothing in production is changed for this.
             Assert.That(AutopilotSeen,Is.Not.Null,"RallyHud.autopilotSeen exists (the reflection must not be vacuous)");
             Assert.That((bool)AutopilotSeen.GetValue(hud),Is.True,"not vacuous: the HUD had remembered the autopilot");
-            rally.Autopilot=false;AutopilotSeen.SetValue(hud,false);
+            // Round 3 (finding 3): with the pilot off and the field still true the HUD must keep hiding the replay. Only then is the field cleared.
+            rally.Autopilot=false;
             hud.Tick(RallyHud.ResultInSeconds);app.DevTools=false;Find("dev-toggle").style.display=DisplayStyle.None;
             yield return Settle();FinishTheGreeting();yield return Settle();
+            Assert.That(Find("match-result-replay-row").resolvedStyle.display,Is.EqualTo(DisplayStyle.None),"autopilot off but autopilotSeen still true: the replay row stays hidden");
+            Assert.That(Shown(Find("match-result-replay")),Is.False,"and so does the button");
+            AutopilotSeen.SetValue(hud,false);
+            yield return Settle();
+            Assert.That(Find("match-result-replay-row").resolvedStyle.display,Is.Not.EqualTo(DisplayStyle.None),"with the field cleared the row shows");
             Assert.That(Find<Button>("match-result-replay").enabledSelf,Is.True,"the HUD offers the replay of the best point");
         }
         private float Step1(){float h0=player.Head;player.Tick(Frame);scape.Tick(Frame);Refresh();return player.Head-h0;}
@@ -147,7 +156,11 @@ namespace SquashClash.Runtime.Tests
             yield return OpenTheReplay();
             Assert.That(Slow.ClassListContains("sc-replay-slow--on"),Is.False,"5. a new replay starts with the button off");Assert.That(player.AutoSlowActive,Is.True,"5. and the automatic one acting again");
             Assert.That(player.SlowFrom,Is.EqualTo(from).Within(1e-4f));
-            Click("match-replay-slow");yield return Settle();TickUntilHead(from+.2f);Assert.That(player.Head,Is.LessThan(to),"inside the window");
+            // Round 3 (finding 3): before touching the button, the automatic one acts again, measured with Head, with the button still off.
+            TickUntilHead(from+.2f);Assert.That(player.Head,Is.InRange(from,to-.3f),"5. inside the window of the new replay");
+            Assert.That(Step1(),Is.EqualTo(Frame*ReplayPlayer.SlowSpeed).Within(1e-4f),"5. the automatic one takes the head at half speed, untouched");
+            Assert.That(Slow.ClassListContains("sc-replay-slow--on"),Is.False,"5. and the button is still off while it does");Assert.That(player.Speed,Is.EqualTo(ReplayPlayer.NormalSpeed));
+            Click("match-replay-slow");yield return Settle();Assert.That(player.Head,Is.LessThan(to),"inside the window");
             Assert.That(Step1(),Is.EqualTo(Frame*ReplayPlayer.SlowSpeed).Within(1e-4f),"2. inside the window at half speed (first touch, before it)");
             Click("match-replay-slow");yield return Settle();
             Assert.That(Step1(),Is.EqualTo(Frame*ReplayPlayer.NormalSpeed).Within(1e-4f),"3. second touch inside the window: normal speed even there");
@@ -166,25 +179,39 @@ namespace SquashClash.Runtime.Tests
             TickUntilHead(to+.1f);Assert.That(player.Head,Is.GreaterThanOrEqualTo(to),"precondition: the head crossed the window");
             Assert.That(ReplayLines().Length,Is.EqualTo(0),"without touching the button there is no line before the close");
             WatchToTheEnd();yield return Settle();
-            var lines=ReplayLines();Assert.That(lines.Length,Is.EqualTo(1),"the close adds exactly one line");
-            Assert.That((lines[0].opened,lines[0].skipped,lines[0].slow),Is.EqualTo((true,false,false)),"seen to the end, button never touched: slow=false although the automatic one acted");
-            Assert.That(lines[0].kind,Is.EqualTo("best"));Assert.That(lines[0].point,Is.EqualTo(rec.Tally.PointNumber));Assert.That(lines[0].shots,Is.EqualTo(rec.Tally.Shots));
+            var raw=ReadLines().Where(l=>l.kind=="replay").ToArray();Assert.That(raw.Length,Is.EqualTo(1),"the close adds exactly one line");
+            // Round 3 (finding 4): the whole payload, with its seven keys in their order, and the match id the line points at (the last match-start of the metrics).
+            var all=ReadLines();int start=Array.FindLastIndex(all,l=>l.kind=="match-start");Assert.That(start,Is.GreaterThanOrEqualTo(0),"precondition: the metrics hold the match's start line");
+            string matchId=JsonUtility.FromJson<ReplayPayload>(all[start].payload).matchId;Assert.That(matchId,Is.Not.Empty);
+            string expected="{\"matchId\":\""+matchId+"\",\"kind\":\"best\",\"point\":"+rec.Tally.PointNumber+",\"shots\":"+rec.Tally.Shots+",\"opened\":true,\"skipped\":false,\"slow\":false}";
+            Assert.That(raw[0].payload,Is.EqualTo(expected),"seen to the end, button never touched: the same seven keys as today, slow=false although the automatic one acted");
             yield return OpenTheReplay();Click("match-replay-slow");yield return Settle();WatchToTheEnd();yield return Settle();
-            lines=ReplayLines();Assert.That(lines.Length,Is.EqualTo(2));Assert.That(lines[1].slow,Is.True,"touching the button: slow=true");
+            raw=ReadLines().Where(l=>l.kind=="replay").ToArray();Assert.That(raw.Length,Is.EqualTo(2));
+            Assert.That(raw[1].payload,Is.EqualTo(expected.Replace("\"slow\":false","\"slow\":true")),"touching the button: slow=true, nothing else changes");
         }
 
-        // b12 (G, precondition N): the music. Same precondition as b11.
+        // b12 (G, precondition N): the music. Same precondition as b11. Round 3 (finding 4): measured before the window too, and with the music and the head moving together across both edges, so
+        // a dip that only lasts a few frames would show; the settled values are read with the head still, as before.
+        private float lowest,highest;
+        private void TickBoth(){player.Tick(Frame);scape.Tick(Frame);music.Tick(Frame);Refresh();float v=music.Volume(MusicTrack.Match);if(v<lowest)lowest=v;if(v>highest)highest=v;}
+        private void BothUntilHead(float head){int g=0;while(player.Playing&&player.Head<head&&g++<20000)TickBoth();}
         [UnityTest] public IEnumerator Music_StaysAtTheReplayDuck_AcrossTheWindow_AndComesBack()
         {
             yield return OpenPilotResult();
             float full=Settled();Assert.That(music.Sounding(MusicTrack.Match),Is.True,"not vacuous: the match music is playing under the result");Assert.That(full,Is.GreaterThan(0f));
             yield return OpenTheReplay();
             float from=player.SlowFrom,to=player.SlowTo;Assert.That(float.IsNaN(from)||float.IsNaN(to),Is.False,"precondition: the replay of the HUD has a window");
-            TickUntilHead(from+.1f);Assert.That(Step1(),Is.EqualTo(Frame*ReplayPlayer.SlowSpeed).Within(1e-4f),"precondition: inside the window at half speed");
+            float duck=full*MusicPlayer.ReplayDuck;
+            float beforeWindow=Settled();Assert.That(beforeWindow,Is.EqualTo(duck).Within(1e-3f),"before the window, with the head still, the music is already at ReplayDuck");
+            lowest=float.MaxValue;highest=float.MinValue;
+            BothUntilHead(from-.3f);Assert.That(player.Head,Is.LessThan(from),"the head is just before the window");
+            BothUntilHead(from+.1f);
+            float h0=player.Head;TickBoth();Assert.That(player.Head-h0,Is.EqualTo(Frame*ReplayPlayer.SlowSpeed).Within(1e-4f),"precondition: inside the window at half speed");
             float inside=Settled();
-            TickUntilHead(to+.1f);Assert.That(player.Head,Is.GreaterThanOrEqualTo(to),"precondition: the head crossed the window");
+            BothUntilHead(to+.1f);Assert.That(player.Head,Is.GreaterThanOrEqualTo(to),"precondition: the head crossed the window");
+            Assert.That(lowest,Is.GreaterThanOrEqualTo(duck-1e-3f),"no dip below ReplayDuck while the music and the head cross both edges");Assert.That(highest,Is.LessThanOrEqualTo(duck+1e-3f),"and no rise either");
             float after=Settled();
-            Assert.That(inside,Is.EqualTo(full*MusicPlayer.ReplayDuck).Within(1e-3f),"inside the window the music is at ReplayDuck");
+            Assert.That(inside,Is.EqualTo(duck).Within(1e-3f),"inside the window the music is at ReplayDuck");
             Assert.That(after,Is.EqualTo(inside).Within(1e-3f),"crossing the window does not lower it further");
             WatchToTheEnd();yield return Settle();
             Assert.That(Settled(),Is.EqualTo(full).Within(1e-3f),"back to where it was when the replay ends");

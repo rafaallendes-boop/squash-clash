@@ -1,3 +1,5 @@
+> **EVIDENCIA HISTÓRICA** (ronda 1). Corresponde al head `42a34a8`, antes del cableado del HUD y de las rondas de arreglo. Evidencia posterior, sin reemplazar esta: [`../red2/`](../red2/README.md) y [`../green2/`](../green2/README.md) (b10–b12, cableado del HUD, `8da7263`) y [`../red3/`](../red3/README.md) y [`../green3/`](../green3/README.md) (ronda de arreglo tras la revisión de Codex de la implementación). Lo de abajo se conserva tal como estaba; su observación de b13b (`truncated=True`, rango 1..N) quedó superada por `green3`.
+
 # GREEN de la repetición PR 6 (cámara lenta automática, spec #166)
 
 - Head probado: `42a34a892dcdf65d6054281847d43958c2019716` (árbol limpio; `scripts/device.env` copiado sin leer, ignorado, borrado al terminar). RED en `cee40d8` (evidencia en `../red/`).

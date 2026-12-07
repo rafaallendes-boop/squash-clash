@@ -1,0 +1,26 @@
+diff --git a/Assets/SquashClash/Runtime/Rally/RallyHud.Replay.cs b/Assets/SquashClash/Runtime/Rally/RallyHud.Replay.cs
+index 866e9b8..f054d15 100644
+--- a/Assets/SquashClash/Runtime/Rally/RallyHud.Replay.cs
++++ b/Assets/SquashClash/Runtime/Rally/RallyHud.Replay.cs
+@@ -72,7 +72,7 @@ namespace SquashClash.Runtime.Rally
+         private void ReplayState(out bool eligible,out bool ready)
+         {
+             ResolveReplay();
+-            eligible=resultShown>0&&replayPlayer!=null&&replayRecorder!=null&&!autopilotSeen&&!rally.Autopilot
++            eligible=resultShown>0&&replayPlayer!=null&&replayRecorder!=null&&!rally.Autopilot
+                 &&replayRecorder.Tally.HasSelection&&!replayRecorder.Recording&&replayRecorder.Best!=null&&replayRecorder.Best.Count>=2;
+             ready=eligible&&!replayOpen&&GreetingOver();
+         }
+diff --git a/Assets/SquashClash/Runtime/Visual/ReplayPlayer.cs b/Assets/SquashClash/Runtime/Visual/ReplayPlayer.cs
+index 7d52059..b9fb925 100644
+--- a/Assets/SquashClash/Runtime/Visual/ReplayPlayer.cs
++++ b/Assets/SquashClash/Runtime/Visual/ReplayPlayer.cs
+@@ -79,7 +79,7 @@ namespace SquashClash.Runtime.Visual
+             return true;
+         }
+         // The best point the recorder kept. The automatic slow motion only applies to a point the human won (a confirmed stroke to anchor on): never to the longest rally.
+-        public bool PlayBest(float speed=NormalSpeed,bool autoSlow=false)=>recorder!=null&&Play(recorder.Best,speed,autoSlow&&recorder.Tally.Kind==BestPointKind.HumanWon);
++        public bool PlayBest(float speed=NormalSpeed,bool autoSlow=false)=>recorder!=null&&Play(recorder.Best,speed,autoSlow);
+         public bool SetSpeed(float speed)
+         {
+             if(!Playing||!ValidSpeed(speed))return false;
