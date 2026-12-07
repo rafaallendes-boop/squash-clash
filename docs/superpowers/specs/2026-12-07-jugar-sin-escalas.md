@@ -69,7 +69,7 @@ Unidades: **u** son unidades del panel de UI Toolkit (lo que el USS llama `px`).
 - El tutorial: su contenido y su compuerta no cambian (P2).
 - Clases nuevas de línea de métricas (ver P7).
 - La pausa: no tendrá selector de nivel. Un partido en curso no cambia de nivel.
-- En este PR no se implementa código, no se fusiona y no se instala nada en el iPhone.
+- #164 lleva la spec y su implementación (§7). No se fusiona sin el sí aparte de Rafael y no se instala nada en el iPhone.
 
 ## 4. Diseño propuesto (P1–P7 aprobadas el 7 dic, 12:54)
 
@@ -199,7 +199,7 @@ Instalación según AGENTS §8: SC-PM coordina con Rafael una ventana antes de l
 ## 7. Reglas de AGENTS.md que aplican
 
 - AGENTS es ley. No se modifican specs, escenarios, umbrales, tolerancias, oráculos ni criterios para que algo pase (§3). Cambiar criterios es exclusivo del PO (§7).
-- Esta spec y su implementación van en la rama `docs/jugar-sin-escalas`, en una sola PR (#164): nació docs-only y, con el sí del 7 dic 12:54, la implementación entra en la misma PR.
+- Esta spec y su implementación van en la rama `docs/jugar-sin-escalas`, en una sola PR (#164): nació con solo la spec y, con el sí del 7 dic 12:54, la implementación entró en la misma PR. #164 no se fusiona sin el sí aparte de Rafael.
 - **Dos decisiones distintas de Rafael**; la primera está dada (§10) y la segunda sigue pendiente:
   1. **El sí a la spec** (dado el 7 dic, 12:54, registrado en §10): a sus criterios C1–C13 y a P1–P7 (§8). Cambiar criterios es exclusivo del PO (AGENTS §7). Con este sí, registrado literal, empieza RED.
   2. **La autorización para fusionar #164.** El sí a la spec no autoriza la fusión. AGENTS §2 permite fusionar sin pedir un «sí» cada vez cuando hay revisión aprobada y puertas en verde, pero **para #164 no basta**: el encargo de SC-PM del 7 dic establece que hoy no hay delegación y que #164 no se fusiona sin el **sí literal de Rafael** a la fusión. Esa es la fuente de la excepción. Las dos decisiones pueden llegar en el mismo mensaje, pero cada una tiene que constar explícitamente.
