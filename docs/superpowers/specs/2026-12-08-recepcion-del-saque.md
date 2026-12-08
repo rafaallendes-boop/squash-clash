@@ -4,7 +4,7 @@
 
 **Origen.** Ítem 3 del plan del 8 dic, según el brief de SC-PM: ««Recepción del saque» como una tanda nueva dentro de Entrena tu golpe, reusando las tandas, el contador y el récord. Es pulir, no un modo nuevo. Va con spec y RED. No cambia física, timing ni el margen de 25 ms. Las decisiones de la spec las toma SC-Lead hoy.» Delegación de Rafael, 8 dic 11:02, literal según el brief: «Hoy puedes tomar decisiones por mi». Las decisiones de §9 quedan registradas como **DELEGADAS a SC-Lead**. La aceptación de First Rally y First Match sigue siendo de Rafael (AGENTS §7).
 
-**Estado: ronda 2.** P1–P9 decididas por SC-Lead (**DELEGADAS**, 8 dic 11:20; §9 y §10). Esta ronda atiende los 5 bloqueantes y los 2 no bloqueantes de la revisión de Codex sobre `95c94e4` (CAMBIOS SOLICITADOS); queda pendiente que Codex revise esta ronda. La implementación no empieza hasta entonces.
+**Estado: ronda 3.** P1–P9 decididas por SC-Lead (**DELEGADAS**, 8 dic 11:20; §9 y §10). La ronda 2 atendió la revisión de Codex sobre `95c94e4`. Esta ronda atiende los 4 hallazgos que la revisión de Codex sobre `1eed723` (CAMBIOS SOLICITADOS) dejó abiertos: el 1 (rechazo y excepción, §3.3 y (f)), el 2 (la tarjeta de fin desde el selector, (e)), el 3 (el cansancio del arnés, §4) y el 7 (P4 y P9 sin falsos positivos, (e) y (f)), más el no bloqueante 6 (la descripción del orden de P4, §3.2 y §9). Ninguna decisión de P1–P9 cambia. Queda pendiente que Codex revise esta ronda; la implementación no empieza hasta entonces.
 
 **Relación con la spec del modo.** Esta es la tanda que la spec de «Entrena tu golpe» dejó para su PR 5 (`docs/superpowers/specs/2026-12-01-entrena-tu-golpe.md`, §10, P2 (i) aprobada el 1 dic): «con el saque real del rival (`ServePlanner`) y el mismo margen que en partido». No cambia esa spec ni las adendas del PR 2, PR 3 y PR 4. La única excepción a la spec del modo es el orden de P4 (§9), decidida por SC-Lead y registrada como tal.
 
@@ -145,19 +145,33 @@ La tanda, según P4 (D) (§9), es `new ShotDrill("serve", "Recepción", Kind.Ser
 4. izquierda globo;
 5. a 8. la misma secuencia una vez más.
 
-Nunca vienen dos saques iguales seguidos (tampoco entre la 4.ª y la 5.ª: izquierda globo y derecha globo) y cada uno sale dos veces. Es determinista. A unos 5–7 s por pelota (estimado, sin medir), la tanda dura menos de un minuto.
+En índices de §3.1: `0, 3, 2, 1, 0, 3, 2, 1`. Lo que vale es esa lista y esa secuencia; sus propiedades, verificadas sobre ella:
+- el cuadro alterna en cada pelota (derecha, izquierda, derecha, izquierda…);
+- el tipo **no** alterna: sigue globo, rápido, rápido, globo, así que hay dos rápidos seguidos (2.ª y 3.ª, 6.ª y 7.ª) y dos globos seguidos (4.ª y 5.ª, de cuadros distintos);
+- nunca vienen dos saques iguales (mismo cuadro y mismo tipo) seguidos, y cada uno de los cuatro sale dos veces.
+
+Es determinista. A unos 5–7 s por pelota (estimado, sin medir), la tanda dura menos de un minuto.
 
 ### 3.3 Lanzamiento y relanzamiento
 
 **Principio: la tanda solo reconoce los lanzamientos que ella misma autoriza.** Hay exactamente dos: el de `Begin` y el avance automático entre pelotas. Todo lo demás es ajeno y corta la tanda con `foreign-launch`, como hoy.
 
-**El gancho.** `PracticeMode` gana un único gancho opcional, `LaunchOverride` (`Func<bool>`), que **solo** se consulta en el avance automático de `Tick` (`PracticeMode.cs:71`): si existe y devuelve `true`, ese avance no llama a `app.LaunchCurrent()`. `TryLaunchCurrent` y `LaunchCurrent` **no** lo consultan. Lo pone `ShotDrillMode` solo durante una tanda `Serve` y lo quita en `Stop()`, en `CutRun`, al terminar la última pelota y en `OnDestroy`. Sin tanda `Serve` vale `null` y la rama original queda intacta, así que la práctica DEV, Drive, Volea y AutoQA siguen bit a bit iguales.
+**El gancho.** `PracticeMode` gana un único gancho opcional, `LaunchOverride` (`Func<bool>`), que **solo** se consulta en el avance automático de `Tick` (`PracticeMode.cs:71`): si existe y devuelve `true`, ese avance no llama a `app.LaunchCurrent()`. `waiting=0` se pone **antes** de consultar el gancho, en el mismo punto que hoy, para que una excepción del gancho no deje la espera cumplida y el cuadro siguiente no reintente de inmediato. `TryLaunchCurrent` y `LaunchCurrent` **no** lo consultan. Lo pone `ShotDrillMode` solo durante una tanda `Serve` y lo quita en `Stop()`, en `CutRun`, al terminar la última pelota y en `OnDestroy`. Sin tanda `Serve` vale `null` y la rama original queda intacta, así que la práctica DEV, Drive, Volea y AutoQA siguen bit a bit iguales.
 
 **El lanzamiento propio** (`ShotDrillMode.LaunchServe`, privado), en este orden:
-1. Prepara todo sin efectos: la configuración efectiva, el `RallyContext`, `ServeDrillBalls.Build` y la configuración del lanzamiento, `config.With(human.x/z = BodyAtContact).With(rival.x/z = cuadro)`. Si la configuración no es P2 o la práctica está apagada, no lanza, corta con `foreign-launch` y devuelve `false` (el avance sigue entonces la ruta original con la receta ya restaurada, igual que hoy). Una excepción en este paso no deja nada pendiente.
+1. Prepara todo sin efectos: la configuración efectiva, el `RallyContext`, la pelota con la costura `BuildServe` (por defecto `ServeDrillBalls.Build`, ver más abajo) y la configuración del lanzamiento, `config.With(human.x/z = BodyAtContact).With(rival.x/z = cuadro)`. Si la configuración no es P2 o la práctica está apagada, no lanza, corta con `foreign-launch` y devuelve `false` (el avance sigue entonces la ruta original con la receta ya restaurada, igual que hoy).
 2. Pone los valores del siguiente lanzamiento con los setters públicos que ya existen: `controller.SetNextReceptionBody(recorrido)`, `SetNextReceptionServe(true)` y `SetNextServeReceptionEarlyMs(margen)`. No se cambia código de `ShotController`. Sin `SetNextVolley`, la recepción ofrece solo el bote (P2 (i)).
-3. Enciende la marca propia `launchingServe` (como el `launching` del director, `RallyDirector.cs:330-332`) y llama a `app.Host.Launch(cfgLanzamiento, pelota, StepHz*10, SecondFloorBounce)`, como `RallyDirector.cs:327-331`. La marca se apaga en un `finally`.
-4. **Si el host rechaza el lanzamiento** (cualquier excepción de `Host.Launch`), `LaunchServe` deja los tres valores pendientes en su valor neutro, que es el que dejan tras consumirse (`SetNextReceptionBody(null)`, `SetNextReceptionServe(false)`, `SetNextServeReceptionEarlyMs(0)`; `ShotController.cs:134-138`), llama a `Stop()` (que escribe la línea `drill-run` con `stopped` y quita el gancho) y relanza la excepción, como `Begin` hace hoy (`ShotDrillMode.cs:63-67`). Así ningún valor de saque llega a un lanzamiento posterior. Dejar los valores en neutro es inocuo aunque el controlador ya los haya consumido.
+3. Enciende la marca propia `launchingServe` (como el `launching` del director, `RallyDirector.cs:330-332`) y llama a la costura `HostLaunch` (por defecto `app.Host.Launch`) con `(cfgLanzamiento, pelota, StepHz*10, SecondFloorBounce)`, como `RallyDirector.cs:327-331`. La marca se apaga en un `finally`.
+4. **Cualquier excepción de los pasos 1 a 3 se trata igual**: la de `ServeDrillBalls.Build` (por ejemplo `InvalidOperationException` de `ServePlanner.Typed` con una configuración DEV de física o cancha que invalide el saque, `Core/Rally/ServePlanner.cs:67`), la de la configuración o el contexto, y el rechazo del host (cualquier excepción de `Host.Launch`). En un único `catch` que envuelve los tres pasos, en este orden:
+   1. deja **los tres** valores pendientes en su valor neutro, que es el que dejan tras consumirse: `SetNextReceptionBody(null)`, `SetNextReceptionServe(false)` y `SetNextServeReceptionEarlyMs(0)` (`ShotController.cs:134-138`). Se hace siempre, aunque la excepción haya llegado antes del paso 2: es inocuo, y también lo es si el controlador ya los consumió;
+   2. llama a `Stop()`, que con la tanda activa escribe la línea `drill-run` con `stopped`, deja `Current` en `null` (la tanda ya no está activa) y quita el gancho;
+   3. relanza la excepción, como `Begin` hace hoy (`ShotDrillMode.cs:63-67`).
+
+   Así ningún valor de saque llega a un lanzamiento posterior y la tanda no queda activa.
+
+**La excepción en el avance.** Si ocurre en el avance automático, sale del gancho y de `PracticeMode.Tick` (no se traga). Como `waiting` ya volvió a 0 y `Stop()` quitó el gancho, **`Tick` no vuelve a intentar el saque**: ni en ese cuadro ni en los siguientes se llama otra vez a `LaunchServe` ni a `BuildServe`. Desde ahí la práctica sigue la ruta original con la receta restaurada, igual que después de cualquier corte («Tanda cortada»): pasado `practice.repeatSeconds`, relanza la receta de `practice.launch` sin valores de saque. Al empezar, la misma excepción sale de `Begin` (y de `StartDrill`, como hoy con Drive y Volea).
+
+**Costuras para las pruebas.** `ShotDrillMode` expone dos delegados mínimos, como `PointEndFreeze.Now` o `TouchInputAdapter.ReadRealTime`: `HostLaunch` (por defecto `app.Host.Launch`) y `BuildServe` (`Func<RallyContext, int, ServeDrillBall>`, por defecto `ServeDrillBalls.Build`). Producción no los cambia; el test los reemplaza y los restaura en el `TearDown`. Así se provoca el rechazo y la excepción de `Build` sin tocar el host ni depender de una configuración DEV frágil.
 
 **Quién llama a `LaunchServe`:** `Begin`, para la primera pelota (para `Kind.Serve` no escribe `practice.launch` ni llama a `app.LaunchCurrent()`), y el gancho, para cada avance.
 
@@ -199,11 +213,13 @@ Como la tanda `serve` no escribe `practice.launch`, un lanzamiento ajeno usa la 
 
 ## 4. Criterios de aceptación
 
-Salvo que se diga otra cosa, los tests son de PlayMode sobre `ZFirstRunFixture`, con la trampa del PR 2: llamar a `practice.Tick` a mano, sin ceder cuadros a mitad de una cuenta. Los textos se comparan literales, con el nombre «Recepción» de P5.
+Salvo que se diga otra cosa, los tests son de PlayMode sobre `ZFirstRunFixture`, con la trampa del PR 2: llamar a `practice.Tick` a mano, sin ceder cuadros a mitad de una cuenta. **Cada llamada a mano a `practice.Tick` va detrás de `practice.isActiveAndEnabled`**, como `CloseBall` de `ZShotDrillMenuTests.cs:502`: el ciclo del test (el «ciclo normal») es `Cycle(dt)` = `app.Host.Advance(dt)`; `practice.Tick(dt)` solo si `practice.isActiveAndEnabled`; `flow.TickDrillEnd(dt)`. Así un componente apagado no avanza, igual que Unity no llama a su `Update`. Los textos se comparan literales, con el nombre «Recepción» de P5.
 
-**Alcance de la paridad con el partido (para (a) y (c)).** Se afirma solo para el saque tipado con «Saque nuevo» encendido (`new RallyParams()`), energía llena, la misma configuración efectiva por defecto (`DefaultPreset.json`, cansancio y su factor sin efecto con energía llena) y la misma fábrica P2 (`AnalyticBallSimulationFactory(UnityEngine.Physics.bounceThreshold)`). Con interruptores DEV del director cambiados no se afirma nada.
+**Alcance de la paridad con el partido (para (a) y (c)).** Se afirma solo para el saque tipado con «Saque nuevo» encendido (`new RallyParams()`), energía llena, la misma configuración efectiva por defecto (`DefaultPreset.json`, cansancio encendido y su factor sin efecto con energía llena) y la misma fábrica P2 (`AnalyticBallSimulationFactory(UnityEngine.Physics.bounceThreshold)`). Con interruptores DEV del director cambiados no se afirma nada.
 
-**Referencia independiente.** La referencia de (a) y (c) se calcula en el test a partir de las entradas del director, con las llamadas de `RallyDirector.cs:268-277` y `:300-331` escritas en el test. **No** usa `ServeDrillBalls` ni `ShotDrillMode` como oráculo:
+**El cansancio del arnés.** `ZFirstRunFixture` apaga `fatigue.enabled` al arrancar (`Tests/PlayMode/ZFirstRunFixture.cs:55`), y el preset por defecto lo enciende (`Runtime/Resources/DefaultPreset.json:7`). Por eso el `SetUp` de las pruebas nuevas de PlayMode (`ZServeDrillTests`), después de `Boot`, restaura el valor del preset: `app.Tuning.Set("fatigue.enabled", app.Tuning.Defaults.Get("fatigue.enabled"))`. Precondición afirmada: ese valor es 1 y `app.Tuning.Applied.GetBool("fatigue.enabled")` es `true` antes del primer `Begin`. No se edita `ZFirstRunFixture` ni ningún test existente. Además, la referencia y la tanda tienen que partir de la misma configuración efectiva: el test toma `cfg = EffectiveConfig.From(app.Tuning.ApplyPending())` justo antes de `Begin`, arma con ella la referencia y, en cada lanzamiento de la tanda, afirma que `app.Host.ActiveConfig.Hash` es igual al hash de `refCfg.Source.With("rival.x", box.x).With("rival.z", box.y)` del saque esperado (`box` = `ServePlanner.BoxPosition(ctx, cuadro)`) y que `app.Host.ActiveConfig.Source.GetBool("fatigue.enabled")` es `true`. Como los dos lados salen de la misma fuente, una tanda que leyera otra configuración (por ejemplo, sin el cansancio restaurado o con los parámetros del director) da otro hash.
+
+**Referencia independiente.** La referencia de (a) y (c) se calcula en el test a partir de las entradas del director, con las llamadas de `RallyDirector.cs:268-277` y `:300-331` escritas en el test. **No** usa `ServeDrillBalls` ni `ShotDrillMode` como oráculo. `cfg` es, en (a) (EditMode), la configuración efectiva de los defaults de `DefaultPreset.json`, con el cansancio encendido; en PlayMode, la que se toma justo antes de `Begin` con el cansancio del preset restaurado (ver «El cansancio del arnés»):
 1. `ctx = new RallyContext(cfg, new RallyParams(), new AnalyticBallSimulationFactory(Physics.bounceThreshold))`, con precondiciones `ctx.ServeKindOn` y `FatigueEffects.For(ctx.Fatigue.Factor(100), ctx.Fatigue)` con `ExtraSteps` 0 y `MovementFactor` 1;
 2. `ball = ctx.Serve(box, type)`; `rules = ctx.NewRules()`, `rules.BeginServe(Rival, box)`;
 3. `body = new PlayerBody(Human, ServePlanner.ReceiverPosition(ctx, box), ctx.Move)`; `delay = ctx.Steps(ctx.Params.ReactionS)`; `t = ctx.Predict(ball)`; `plan = ReceptionPlanner.Plan(ctx, t, rules, body, delay, 1)`;
@@ -229,28 +245,47 @@ Salvo que se diga otra cosa, los tests son de PlayMode sobre `ZFirstRunFixture`,
   - `ShotDrillSummary.Rows` de `serve` no tiene `afterbounce`.
 - **(c) Plan y veredicto = partido (PlayMode).** Con host, controlador y tanda avanzados a mano con pasos deterministas (como `ZServeReceptionMarginTests.cs:35-39`), para cada pelota de la tanda, justo después de su lanzamiento:
   - `controller.ServeReception` es `true`, `controller.ServeReceptionEarlyMs` es 25 y `controller.Volley.Exists` es `false`;
+  - la configuración efectiva del lanzamiento es la de la referencia, con el cansancio del preset restaurado (ver «El cansancio del arnés»);
   - `controller.Plan.Exists` es `true`, y `Plan.KIn`, `Plan.TStarStep` y `Plan.KOut` son iguales a los del plan fijo de referencia para ese saque;
   - **latencia controlada:** la orden sintética lleva el tiempo del evento igual al tiempo observado del host en el paso de la suelta (sin retraso de entrada), y la suelta se calcula sobre el plan **presentado** (`controller.Plan`): `release = K-in_real − 0,0125 + timing.latencyCompMs/1000`, con `K-in_real` de `ClockMap.TrySimToReal(Plan.KIn)`. Esa suelta da `Valid` + `EarlyGeometry`, no `Failed` `before-k-in`;
   - control del límite: cada saque sale dos veces en la tanda; en su primera aparición se usa la suelta anterior, y en la segunda, `release = K-in_real − 0,0375 + timing.latencyCompMs/1000`, que da `Failed` `before-k-in`: el margen es 25 ms, no más. Cada pelota recibe una sola orden.
 
   El test no fija `legal.minHeight` ni juega contra un estilo: usa la configuración por defecto y no ajusta la suelta al bote observado.
 - **(d) La leyenda.** En una pelota de la tanda, `ReceptionCaptionView.IsShown` está encendida mientras se ve el anillo blanco; en Drive y Volea no se enciende nunca.
-- **(e) Una tanda real, en orden.**
-  - `Begin(serve)` lanza los 8 saques en el orden de P4 (cuadro y tipo de cada uno, leídos de la posición inicial de la pelota y de `rival.x/z` del lanzamiento);
+- **(e) Una tanda real, desde el selector y en orden.**
+  - **Arranque por el selector**, como el helper `Start(id)` de `ZShotDrillMenuTests.cs:467-473`: `flow.OpenDrills()`, toque en `drills-item-serve` y toque en `drills-start`. Se afirma que `drillMode.Active` es `true` y que la barra de tanda está visible con el nombre «Recepción» (eso exige `drillSession` encendida, `FirstRunFlow.cs:693` y `:784`). **No** se llama a `Begin(serve)` directamente en esta prueba: con `Begin` solo, `drillSession` queda apagada y `TickDrillEnd` sale de inmediato (`FirstRunFlow.cs:725`), así que la tarjeta de fin nunca se probaría.
+  - **El orden de P4, sin falsos positivos.** En cada lanzamiento (capturado en `Launched`), la posición **y** la velocidad iniciales de la pelota (`app.Host.Current` leído dentro del manejador de `Launched`, que es el estado inicial: `BallSimulationHost.cs:70-71`) son iguales, campo por campo, a las de `ctx.Serve(cuadro, tipo)` de la referencia independiente para el saque esperado en ese lugar de la secuencia `0, 3, 2, 1, 0, 3, 2, 1`, y `rival.x/z` del lanzamiento es `ServePlanner.BoxPosition(ctx, cuadro)`. La posición sola no basta, porque el globo y el rápido del mismo cuadro salen del mismo punto. Precondición discriminante, afirmada antes de la tanda: las velocidades iniciales de los cuatro saques de la referencia son distintas dos a dos;
   - cada `LaunchId` cuenta una sola vez;
   - con órdenes sintéticas que den `Perfect`, `Valid` y `Failed`, y una pelota sin orden, los conteos son los de `Classify`;
-  - tras la octava pelota, y después de `observeMaxSeconds + repeatSeconds` de `practice.Tick`, `LaunchId` no cambia y `EndReason` es `finished`;
   - el contador va de «Pelota 1 de 8» a «Pelota 8 de 8»;
-  - **tarjeta de fin:** se avanza `FirstRunFlow.TickDrillEnd` hasta cumplir la observación y `practice.repeatSeconds` (`FirstRunFlow.cs:723-749`); entonces la pantalla es `DrillEnd`, el título es «Recepción», el texto es «8 pelotas jugadas.», las filas son las del resumen (sin «Después del bote») y el récord es el de P7.
+  - **sin novena pelota:** tras resolverse la octava, `app.Practice.enabled` es `false` (lo apaga `ShotDrillMode.cs:117-118`) y `EndReason` es `finished`. Desde ahí el test **no** llama a `practice.Tick` directamente: avanza con `Cycle(dt)` (ver el comienzo de §4), con dt que sumen al menos `observeMaxSeconds + repeatSeconds` + 0,1 s, y además cede cuadros (`yield return null`) para que corra el `Update` de los componentes encendidos. `LaunchId` no cambia y no se llama a `LaunchServe`;
+  - **tarjeta de fin:** con ese mismo `Cycle`, `TickDrillEnd` cumple la observación y `practice.repeatSeconds` (`FirstRunFlow.cs:723-749`); entonces la pantalla es `DrillEnd`, el título es «Recepción», el texto es «8 pelotas jugadas.», las filas son las del resumen (sin «Después del bote») y el récord es el de P7. Sigue sin haber novena pelota.
 - **(f) Cortes, rechazo y restauración.**
   - «Salir» a mitad, `rally.StartMatch()` y un `Host.Launch` directo dan `stopped`, `rally` y `foreign-launch`;
   - **cada punto DEV** de §3.3 a mitad de la tanda («Lanzar» con `app.LaunchCurrent()`, «Repetir» con `app.ReplayCurrent()` y «Aplicar y relanzar» con el botón `apply-relaunch` del panel) da `foreign-launch`, y el lanzamiento resultante es la receta de `practice.launch` con `ServeReception` `false` y `ServeReceptionEarlyMs` 0;
-  - **rechazo del host:** si el host rechaza un lanzamiento de la tanda antes de emitir `Launched`, la excepción sale de `Begin` (o del avance), `EndReason` es `stopped`, `LaunchOverride` es `null`, y el siguiente lanzamiento neutral (`app.LaunchCurrent()`) tiene `ServeReception` `false`, `ServeReceptionEarlyMs` 0 y ninguna leyenda. Para provocar el rechazo sin tocar el host, `ShotDrillMode` expone una costura mínima, `HostLaunch` (un delegado que por defecto es `app.Host.Launch`), como `PointEndFreeze.Now` o `TouchInputAdapter.ReadRealTime`; el test la reemplaza por una que lanza `ArgumentOutOfRangeException` y la restaura en el `TearDown`;
+  - **rechazo del host**, en la primera pelota (sale de `Begin`) y en un avance (sale de `practice.Tick`, llamado con `isActiveAndEnabled` encendido, dentro de `Assert.Throws`). El test reemplaza `HostLaunch` por un delegado que lanza `ArgumentOutOfRangeException` (lo que lanza el host al validar, `BallSimulationHost.cs:45-55`) **después** de que `LaunchServe` haya puesto los tres valores (paso 2), y lo restaura antes del lanzamiento neutral. Se afirma:
+    - la excepción sale; `drillMode.Active` es `false`, `Current` es `null`, `EndReason` es `stopped` y `LaunchOverride` es `null`;
+    - el siguiente lanzamiento neutral (`app.LaunchCurrent()`) no hereda **ninguno** de los tres valores, con una aserción propia para cada uno, de modo que olvidar cualquiera de las tres limpiezas haga fallar la prueba por su aserción:
+      - **marca de saque:** `controller.ServeReception` es `false` y `ReceptionCaptionView.IsShown` no se enciende;
+      - **margen:** `controller.ServeReceptionEarlyMs` es 0;
+      - **cuerpo:** la referencia causal del lanzamiento neutral usa su propio cuerpo fijo. Cuando el plan presentado queda mapeado y `controller.CausalReference` existe (`ShotController.cs:162-165`), para cada paso de la trayectoria `CausalReference.BodyAt(step)` es igual, campo por campo, a `controller.Plan.Body` (el cuerpo fijo de la configuración del lanzamiento; `CausalQuality.cs:173`). Precondición discriminante, afirmada en el test: el recorrido del cuerpo del saque rechazado, tomado de la referencia independiente para ese saque (el `body` del paso 3, movido con `MoveTo` como en `RallyDirector.cs:300-308`, que parte de `ServePlanner.ReceiverPosition(ctx, cuadro)`), evaluado en los pasos de la trayectoria neutral, difiere de `controller.Plan.Body` en al menos uno de ellos; así, un recorrido filtrado daría otro cuerpo y la aserción fallaría;
+  - **excepción de `ServeDrillBalls.Build` en el avance:** con la costura `BuildServe` reemplazada por un delegado que lanza `InvalidOperationException` (el tipo de `ServePlanner.cs:67`) a partir de la segunda pelota, la excepción sale de `practice.Tick` (dentro de `Assert.Throws`). Se afirma:
+    - `drillMode.Active` es `false`, `EndReason` es `stopped`, `LaunchOverride` es `null` y hay una sola línea `drill-run`, con `stopped` y `played` 1;
+    - el delegado se llamó **una sola vez**: siguiendo con `Cycle(dt)` durante al menos `2 × repeatSeconds`, el contador de llamadas no sube (`Tick` no reintenta el saque);
+    - el lanzamiento que sigue, si lo hay, es la receta de `practice.launch` con `ServeReception` `false`, `ServeReceptionEarlyMs` 0 y el cuerpo fijo de la receta, con las mismas tres aserciones del rechazo;
+    - el mismo delegado en la primera pelota hace salir la excepción de `Begin`, con el mismo estado final;
+  - **comprobación de que las aserciones de fuga detectan cada fuga** (experimento, no regresión): en la implementación, una vez por cada limpieza del paso 4.1 de §3.3, se quita solo esa línea y se corre solo la prueba de rechazo; tiene que fallar **por la aserción de ese valor**. Las tres corridas se registran en la evidencia `fugas/` (ver «RED») con el nombre de la aserción que falló; esos cambios no se commitean;
   - en todos los casos, una sola línea `drill-run` con `drill="serve"`;
   - después de cada corte, `LaunchOverride` es `null`, `practice.launch` sigue en el valor previo y «Práctica (dev)» relanza su receta;
   - **transición a práctica neutral:** tras una tanda `serve` terminada y tras una cortada, `rally.StartMode()` y su lanzamiento dan `ServeReceptionEarlyMs` 0, `ServeReception` `false`, y la suelta de K-in − 12,5 ms da `Failed` `before-k-in`, como `ZServeReceptionMarginTests.cs:92-98`;
   - **transición a partido:** tras una tanda `serve` terminada, `rally.StartMatch()` da margen 0 en el saque propio y 25 en el del rival (mismas aserciones que `ZServeReceptionMarginTests.cs:42-51`, en un test nuevo). El test existente sigue en verde sin editar;
-  - **P9:** con `rally.SetNewServe(false)` antes de `Begin(serve)`, la tanda lanza los mismos cuatro saques tipados, en el mismo orden.
+  - **P9:** `rally.SetNewServe(false)` solo programa el cambio (`pendingNewServe`, `RallyDirector.cs:188-196`); se aplica al empezar un punto (`RallyDirector.cs:250`). Por eso la prueba:
+    1. llama a `rally.SetNewServe(false)` y empieza un punto (`rally.StartMatch()`) para que el cambio se aplique;
+    2. vuelve a la práctica con `rally.StopMode()` y afirma `rally.Params.ServeKindOn == 0` **antes** de iniciar `serve` (el cambio sigue aplicado en el director);
+    3. afirma, como precondición discriminante, que con esos parámetros del director `new RallyContext(cfg, rally.Params, fábrica).Serve(cuadro, tipo)` da, en cada cuadro, una velocidad inicial distinta de la del saque tipado de la referencia (el saque automático de `RallyContext.cs:107`);
+    4. inicia `serve` y afirma que los 8 lanzamientos son los saques tipados de la referencia con `new RallyParams()`, en el orden de P4, con posición **y** velocidad iniciales, como en (e).
+
+    Así, una tanda que leyera por error los parámetros activos del director daría el saque automático y fallaría en el paso 4.
 - **(g) Inerte sin tanda de saque.**
   - Sin `Begin(serve)`, `LaunchOverride` es `null` en todo momento;
   - la secuencia de `LaunchId` y `practice.launch` de la práctica DEV y de Drive y Volea es la misma de hoy;
@@ -277,7 +312,7 @@ El primer commit trae los tests nuevos, las líneas aprobadas en P6 y un esquele
 - `ServeDrillBall` existe; `ServeDrillBalls.Build` devuelve `default(ServeDrillBall)` para cualquier índice (sin validar ni lanzar);
 - `ShotDrill` tiene `Kind` y el constructor con `Kind`, pero no valida los índices de `Serve` contra la tabla;
 - `serve` no está en el catálogo;
-- `PracticeMode.LaunchOverride` existe y nadie lo pone; `ShotDrillMode.HostLaunch` existe y apunta a `app.Host.Launch`.
+- `PracticeMode.LaunchOverride` existe y nadie lo pone; `ShotDrillMode.HostLaunch` existe y apunta a `app.Host.Launch`; `ShotDrillMode.BuildServe` existe y apunta a `ServeDrillBalls.Build`.
 
 Reglas para que cada test falle **por aserción**:
 - los tests buscan `serve` con `FirstOrDefault`/`SingleOrDefault` y afirman primero `Is.Not.Null` (como `ShotDrillTests.cs:64-65`); nunca `Single` ni `First` sobre el catálogo;
@@ -288,6 +323,8 @@ Reglas para que cada test falle **por aserción**:
 Luego `./scripts/test.sh editmode ServeDrill`, `./scripts/test.sh editmode ShotDrill` y `./scripts/test.sh playmode ServeDrill` tienen que fallar **por aserción**, con más de cero tests y 0 errores CS. El XML de RED se revisa: si algún test falla con una excepción no esperada en vez de una aserción, el RED no vale y se corrige el test antes de implementar.
 
 (g), (j) y las guardas pasan desde el inicio y se declaran como **guarda**. La evidencia va en `docs/validation/evidence/2026-12-08-recepcion-del-saque/red/` y lleva solo `README.md` y XML, **nunca `.log`**. Solo después se implementa.
+
+La comprobación de fugas de (f) (una corrida por cada limpieza quitada, con la implementación ya hecha) va aparte, en `docs/validation/evidence/2026-12-08-recepcion-del-saque/fugas/`, también solo con `README.md` y XML. Es un experimento separado de la regresión (AGENTS §3): los cambios temporales no se commitean y, al terminar, el árbol vuelve al head que se prueba.
 
 ## 5. Puertas, Mac e iPhone
 
@@ -309,14 +346,14 @@ Las dos AutoQA son obligatorias por la spec del modo (§10, PR 5: «`mvp` + `vol
   1. ¿Se lee el botón «Recepción» del selector sin apretar a los otros dos?
   2. Juega la tanda completa: ¿los saques se sienten como los del partido? ¿molesta que tu jugador ya esté parado donde golpea (P1)?
   3. ¿Se entiende la leyenda «Anillo blanco: espera el bote y golpea.»?
-  4. ¿El globo se siente más fácil que el rápido? ¿Ayuda que se alternen (P4)?
+  4. ¿El globo se siente más fácil que el rápido? ¿Ayuda que vengan mezclados, sin dos saques iguales seguidos (P4)?
   5. Después de una o dos tandas, juega un partido: ¿la recepción del saque del rival se siente distinta?
 
 ## 6. Archivos que tocará la implementación
 
 - Nuevos: `Core/Shot/ServeDrillBalls.cs` y tests `Tests/EditMode/Shot/ServeDrillBallsTests.cs`, `Tests/PlayMode/ZServeDrillTests.cs` y `Tests/PlayMode/ZServeDrillLayoutTests.cs` (+ `.meta`).
 - `Core/Shot/ShotDrills.cs`: `Kind`, el constructor con `Kind` y la tanda `serve`.
-- `Runtime/Shot/ShotDrillMode.cs`: el camino `Serve` (`LaunchServe`, la marca `launchingServe`, la limpieza del rechazo y la costura `HostLaunch`).
+- `Runtime/Shot/ShotDrillMode.cs`: el camino `Serve` (`LaunchServe`, la marca `launchingServe`, la limpieza ante cualquier excepción del lanzamiento y las costuras `HostLaunch` y `BuildServe`).
 - `Runtime/Shot/PracticeMode.cs`: solo `LaunchOverride` y su consulta en el avance automático de `Tick`.
 - `Core/Shot/ShotDrillSummary.cs`: solo si hace falta para que `serve` no muestre `afterbounce`; hoy ya no lo muestra, porque solo `volley` lo hace.
 - `Runtime/Menu/FirstRunFlow.cs`: el texto del detalle de `serve`.
@@ -356,7 +393,7 @@ Es una sola PR de implementación: Core, el camino de la tanda, el texto del sel
 
 ## 9. Preguntas de producto (decididas por SC-Lead, DELEGADAS)
 
-Todas quedaron decididas por SC-Lead el 8 dic a las 11:20, con la delegación de Rafael de las 11:02 («Hoy puedes tomar decisiones por mi»). Son **DELEGADAS a SC-Lead**, no un sí literal del PO. Las opciones y recomendaciones se conservan como se escribieron en la ronda 1, salvo la lista de líneas de P6, que se corrigió con las líneas exactas (hallazgo 5 de Codex).
+Todas quedaron decididas por SC-Lead el 8 dic a las 11:20, con la delegación de Rafael de las 11:02 («Hoy puedes tomar decisiones por mi»). Son **DELEGADAS a SC-Lead**, no un sí literal del PO. Las opciones y recomendaciones se conservan como se escribieron en la ronda 1, salvo la lista de líneas de P6, que se corrigió con las líneas exactas (hallazgo 5 de Codex de la ronda 1), y la descripción del orden de P4, que la ronda 3 precisa sin cambiar el orden (hallazgo 6 de Codex de la ronda 2).
 
 **P1. ¿Cómo se ve la recepción en la tanda?**
 - (i) Es el saque real, lanzado como una pelota de práctica: la misma pelota, el mismo plan de bote, la misma leyenda y el mismo margen. Tu jugador aparece **quieto donde golpeará**, no corre desde el fondo. El rival no hace el ritual ni devuelve.
@@ -383,7 +420,8 @@ Todas quedaron decididas por SC-Lead el 8 dic a las 11:20, con la delegación de
 - (B) 12 pelotas, tres de cada uno, en el mismo orden.
 - (C) 8 pelotas en orden al azar.
 - **Recomendación: (A).** Va del globo al rápido: en la simulación, el globo se devolvió más que el rápido en la simulación (93,5 % frente a 86,6 %; en el iPhone del 23 nov fue al revés, 1 de 5 frente a 3 de 8, con muy pocos casos). Cubre los cuatro saques y dura menos de un minuto. El orden fijo permite comparar récords, igual que P3 de la spec del modo.
-- **Decisión: EXCEPCIÓN de SC-Lead, opción (D), que no estaba entre las propuestas. DELEGADA a SC-Lead (8 dic 11:20).** 8 pelotas, 2 de cada tipo, en un orden fijo que alterna cuadro y tipo, de modo que nunca vengan dos saques iguales seguidos: **derecha globo, izquierda rápido, derecha rápido, izquierda globo**, y esa secuencia se repite una vez. Es determinista. En índices de §3.1: `0, 3, 2, 1, 0, 3, 2, 1`.
+- **Decisión: EXCEPCIÓN de SC-Lead, opción (D), que no estaba entre las propuestas. DELEGADA a SC-Lead (8 dic 11:20).** 8 pelotas, 2 de cada saque, en un orden fijo y determinista, sin dos saques iguales seguidos: **derecha globo, izquierda rápido, derecha rápido, izquierda globo**, y esa secuencia se repite una vez. En índices de §3.1: `0, 3, 2, 1, 0, 3, 2, 1`.
+  - *Precisión de la ronda 3 (hallazgo 6 de Codex; el orden no cambia):* la ronda 2 resumía este orden como «2 de cada tipo, en un orden fijo que alterna cuadro y tipo». Es impreciso: cada uno de los cuatro saques sale 2 veces (4 globos y 4 rápidos), y el cuadro alterna en cada pelota, pero el tipo sigue globo, rápido, rápido, globo, con dos rápidos seguidos y dos globos seguidos (de cuadros distintos). Lo que vale es la lista y la secuencia de índices de arriba (§3.2). El registro del 8 dic 11:20 (`docs/reviews/2026-11-18-po-approvals.md`) conserva el resumen tal como se transmitió; esta ronda no lo edita.
   - Respecto de la spec del modo (P3: «fijo, dos seguidas por receta»), conserva el orden fijo y determinista y se aparta de «dos seguidas». Es la excepción que SC-Lead eleva y decide con la delegación (hallazgo 7 de Codex: «conservar el orden fijo aprobado o elevar el cambio»).
 
 **P5. ¿Cómo se llama en el selector?**
@@ -443,11 +481,11 @@ Todas quedaron decididas por SC-Lead el 8 dic a las 11:20, con la delegación de
 | P1 | (i) saque real lanzado como pelota de práctica, figura quieta |
 | P2 | (i) solo el bote; la volea sobre el saque queda para una v2 |
 | P3 | (i) margen de 25 ms por el setter existente |
-| P4 | **excepción (D)**: derecha globo, izquierda rápido, derecha rápido, izquierda globo, dos veces |
+| P4 | **excepción (D)**: derecha globo, izquierda rápido, derecha rápido, izquierda globo, dos veces (índices `0, 3, 2, 1, 0, 3, 2, 1`) |
 | P5 | (i) «Recepción»; (ii) «Saque» solo si no cabe en el SE |
 | P6 | (i) solo las líneas exactas de §9 |
 | P7 | (i) mayor número de «Perfecto» |
 | P8 | (i) rival quieto en el cuadro |
 | P9 | (i) la tanda siempre usa el saque nuevo |
 
-Estas decisiones no aceptan ninguna etapa ni autorizan la fusión o la instalación: eso sigue AGENTS §2 y §8. Pendiente: la revisión de Codex de esta ronda 2.
+Estas decisiones no aceptan ninguna etapa ni autorizan la fusión o la instalación: eso sigue AGENTS §2 y §8. Pendiente: la revisión de Codex de esta ronda 3.
