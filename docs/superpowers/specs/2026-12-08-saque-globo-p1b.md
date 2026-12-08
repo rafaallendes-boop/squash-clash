@@ -59,7 +59,7 @@ Qué se prueba en cada tramo se mide con un ayudante que sigue la traza de `ctx.
 
 ## 7. Hashes esperados
 
-- **Cambian:** RallyParams `249979628e7c` (`RivalAiTests.cs:63`), con «Saque nuevo» apagado `45faf866376c` (`:62`), la proyección sin `HumanServeEarlyMs` `d39cb1b9f9c9` (`ServeReceptionMarginTests.cs:14`) y la histórica apagada `c1c3beb5e744` (`RivalAiTests.cs:61`). Los valores nuevos salen de correr las pruebas, se declaran en el PR y se anotan en AGENTS §5.
+- **Cambian:** RallyParams `249979628e7c` (`RivalAiTests.cs:63`), con «Saque nuevo» apagado `45faf866376c` (`:62`), la proyección sin `HumanServeEarlyMs` `d39cb1b9f9c9` (`ServeReceptionMarginTests.cs:14`) y la histórica apagada `c1c3beb5e744` (`RivalAiTests.cs:61`). Valores medidos en Unity: RallyParams `eca759185bb6`, apagado `43694933a26e`, sin `HumanServeEarlyMs` `c52abd67f633`, histórica apagada `2651908ca0f1`; anotados en AGENTS §5 y en el PR.
 - **No cambian:** defaults `207da8f2c636`, SimulationKey `166a96e319c7`, P0 `7a5972dacf1e`, las proyecciones sin `ServeKind*` (`b2311f168c30` y las anteriores) y P0-calib-1.
 
 ## 8. Puertas
