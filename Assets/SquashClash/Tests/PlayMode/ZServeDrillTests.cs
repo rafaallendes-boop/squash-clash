@@ -573,12 +573,10 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Mode.EndReason, Is.EqualTo("stopped"));
             Assert.That(app.Practice.LaunchOverride, Is.Null);
             Assert.That(app.Practice.isActiveAndEnabled, Is.True);
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None), "the run was on the court when the advance failed");
             Mode.HostLaunch = originalHost;
-            yield return Settle();
-            Assert.That(Find<Label>("drill-bar-name").text, Is.EqualTo("Tanda cortada"));
-            Assert.That(Shown(Find("drill-bar-count")), Is.False);
-            Assert.That(Shown(Find("drill-exit")), Is.True);
 
+            // §4 (f): from the exception on, no frame is yielded: only Cycle gives time to the recovery.
             long id0 = app.Host.LaunchId;
             int launchesBefore = launches.Count, builtBefore = built.Count;
             for (double elapsed = 0; elapsed < wait - .1 - 1e-9; elapsed += .05)
@@ -605,13 +603,15 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None));
             Assert.That(DrillLines().Count(line => line.drill == "serve"), Is.EqualTo(1));
             Assert.That(DrillLines().Single(line => line.drill == "serve").reason, Is.EqualTo("stopped"));
+            Assert.That(DrillLines().Single(line => line.drill == "serve").played, Is.EqualTo(1), "one ball was played before the failure");
         }
 
         // P10 (a), the cases of the serve drill: «Empezar» and «Repetir», each with a host rejection and a BuildServe exception.
         [UnityTest]
         public IEnumerator StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser([Values("start", "repeat")] string entry, [Values(false, true)] bool buildThrows)
         {
-            PrepareConfig();
+            var config = PrepareConfig();
+            var references = MakeReferences(config);
             app.DevTools = false;
             int serveIndex = ShotDrills.All.ToList().FindIndex(drill => drill.Id == "serve");
             Assert.That(serveIndex, Is.GreaterThanOrEqualTo(0), "the catalog has the serve drill");
@@ -659,8 +659,7 @@ namespace SquashClash.Runtime.Tests
             Mode.BuildServe = originalBuild;
             app.Clock.Paused = false;
             app.LaunchCurrent();
-            Assert.That(controller.ServeReception, Is.False);
-            Assert.That(controller.ServeReceptionEarlyMs, Is.Zero);
+            AssertNeutralLaunch(references[Sequence[0]], config);
             app.Clock.Paused = true;
 
             Click("drills-back");
@@ -808,6 +807,82 @@ namespace SquashClash.Runtime.Tests
             Assert.That(RecordsRow(), Does.EndWith(" · Recepción 8 de 8"));
             PlayerPrefs.SetInt(PersonalRecords.DrillKey("serve"), 5);
             Assert.That(RecordsRow(), Is.EqualTo("Drive — · Volea — · Recepción 5 de 8"));
+        }
+
+        // A whole run of the drill by the harness: balls 1..8 with the given order, then the end card, settled.
+        private IEnumerator PlayWholeRun(Func<int, Order> order)
+        {
+            int baseline = launches.Count - 1; // the first ball of the run is launched when it begins
+            for (int position = 0; position < 8; position++)
+            {
+                WaitForLaunch(baseline + position + 1);
+                Play(order(position));
+                Assert.That(Mode.Current.Played, Is.EqualTo(position + 1));
+            }
+            Assert.That(Mode.Current.Finished, Is.True);
+            for (double elapsed = 0; elapsed < Observe + Repeat + .6 && flow.Screen != FirstRunScreen.DrillEnd; elapsed += .05)
+            {
+                Cycle(.05);
+                yield return null;
+            }
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.DrillEnd));
+            yield return Settle();
+        }
+
+        [UnityTest]
+        public IEnumerator Records_ARepeatWithFewerPerfectsKeepsTheRecord()
+        {
+            PrepareConfig();
+            StartBySelector();
+            yield return PlayWholeRun(position => position < 3 ? Order.Perfect : Order.None);
+            int first = Mode.Current.Count(ShotDrillVerdict.Perfect);
+            Assert.That(first, Is.GreaterThan(1));
+            Assert.That(Find<Label>("drill-end-record").text, Is.EqualTo("¡Nuevo récord! " + PersonalRecords.PerfectsText(first)));
+            Assert.That(PersonalRecords.DrillBest("serve"), Is.EqualTo(first));
+
+            Click("drill-end-repeat");
+            Assert.That(Mode.Active, Is.True);
+            yield return PlayWholeRun(position => position < 1 ? Order.Perfect : Order.None);
+            int second = Mode.Current.Count(ShotDrillVerdict.Perfect);
+            Assert.That(second, Is.LessThan(first));
+            Assert.That(Find<Label>("drill-end-record").text, Is.EqualTo("Tu récord: " + PersonalRecords.PerfectsText(first)));
+            Assert.That(PersonalRecords.DrillBest("serve"), Is.EqualTo(first), "a worse run keeps the record");
+        }
+
+        [UnityTest]
+        public IEnumerator Records_TheSwitchOffWritesNothing_InAServeRun()
+        {
+            PrepareConfig();
+            PersonalRecords.Enabled = false;
+            StartBySelector();
+            yield return PlayWholeRun(position => position < 3 ? Order.Perfect : Order.None);
+            Assert.That(Mode.Current.Count(ShotDrillVerdict.Perfect), Is.GreaterThan(0));
+            Assert.That(Find("drill-end-record").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+            Assert.That(PlayerPrefs.HasKey(PersonalRecords.DrillKey("serve")), Is.False, "the switch off writes no key");
+            Assert.That(PersonalRecords.DrillBest("serve"), Is.Null);
+        }
+
+        [TestCase("exit")]
+        [TestCase("rally")]
+        [TestCase("foreign-launch")]
+        public void Records_ACutServeRunCreatesNoKey(string how)
+        {
+            PrepareConfig();
+            app.DevTools = true;
+            StartBySelector();
+            WaitForLaunch(1);
+            Play(Order.Perfect);
+            CloseBall();
+            Assert.That(Mode.Current.Count(ShotDrillVerdict.Perfect), Is.EqualTo(1));
+            if (how == "exit")
+                Click("drill-exit");
+            else if (how == "rally")
+                Assert.That(rally.StartMatch(), Is.True);
+            else
+                app.Host.Launch(EffectiveConfig.From(app.Tuning.ApplyPending()));
+            Assert.That(Mode.Active, Is.False);
+            Assert.That(PlayerPrefs.HasKey(PersonalRecords.DrillKey("serve")), Is.False, "a cut run does not set a record");
+            Assert.That(PersonalRecords.DrillBest("serve"), Is.Null);
         }
 
         [Test]
