@@ -1,0 +1,9 @@
+receiver	style	beforeContact	beforeServes	beforePct	afterContact	afterServes	afterPct	deltaPp
+Human	Fondista	647	653	99.08	646	656	98.48	-0.61
+Human	Definidor	627	637	98.43	643	645	99.69	+1.26
+Human	Completo	643	646	99.54	663	670	98.96	-0.58
+Human	all	1917	1936	99.02	1952	1971	99.04	+0.02
+Rival	Fondista	481	481	100.00	502	502	100.00	+0.00
+Rival	Definidor	526	526	100.00	520	520	100.00	+0.00
+Rival	Completo	450	450	100.00	475	475	100.00	+0.00
+Rival	all	1457	1457	100.00	1497	1497	100.00	+0.00
