@@ -17,3 +17,5 @@
 
 - **Pasan hoy y no cuentan como RED:** `Lob_IsLegal_AboveTheServiceLine_AndLandsInTheServiceQuarter` (guarda de legalidad), `Lob_IsHighOnTheFrontWall_TouchesTheSideWall_AndBouncesInTheBackQuarter` (con el mínimo M3 z ≥ 7,5 en lugar de ≥ 9) y `Drive_IsLowAndFast_WithoutTheSideWall` (sin el criterio de `:50`), más las 13 pruebas anteriores de `ServeTests`.
 - **Dato adicional:** las cifras de Unity del globo viejo coinciden con `r2.tsv` §2 (der.: lateral z 7,7113, vidrio a 0,145 m de altura, piso z 9,6308, segundo bote z 8,5367; izq.: lateral z 7,4794, piso z 9,5486, vidrio a 0,151 m, segundo bote z 8,6010) y la altura por la T da 3,046 m (der.) y 2,847 m (izq.), frente a los 3,05 m del diagnóstico.
+
+**Nota de la ronda 2:** la prueba `Lob_P1b_MatchesTheReplicaOfTheDiagnosis` que aparece arriba como RED (2 de las 6 fallas) vivía entonces en `ServeTests`; después se movió a un experimento explícito (`../replica/`). Este RED sigue siendo la corrida original, sin cambios; las 4 fallas restantes son las guardas de D2 que siguen en la regresión.
