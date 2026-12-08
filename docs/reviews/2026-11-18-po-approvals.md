@@ -265,3 +265,20 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 - **Alcance:** fusionar [#166](https://github.com/rafaallendes-boop/squash-clash/pull/166) (Repetición PR 6, cámara lenta automática; head aprobado y probado `4bd089133d8f66d71d42759b04a7175d36b3b9c0`) y [#167](https://github.com/rafaallendes-boop/squash-clash/pull/167) (registro de documentación; head `ff87ab8d689d5f0e89abc52dcc7406aace772853`), e instalar en el iPhone una build del main resultante (AGENTS §8). No cambia la spec, umbrales ni criterios.
 - **Resultado de las fusiones:** #166 → merge `ca09e393a6d25aa207d236f9730222514c77cac3` (1.er padre `da55571`, 2.º padre `4bd0891`). #167 → merge `923a48e33e10240a390f22cb3a7f287de61ce5c1` (1.er padre `ca09e39`, 2.º padre `ff87ab8`). main = `923a48e`.
 - **Instalación:** ver `sc-briefs/2026-12-07-install-da55571-resultado.md` y el resultado de la instalación de `923a48e`.
+
+## 8 dic 2026, 11:20 — «Recepción del saque» (SP-57, #170): P1–P9 — decisión de SC-Lead, DELEGADA
+
+**Esto NO es una aprobación literal del PO.** Son decisiones de SC-Lead (8 dic, 11:20), **DELEGADAS a SC-Lead** por Rafael, 8 dic 11:02, literal según el brief de SC-PM: «Hoy puedes tomar decisiones por mi». SC-PM transmitió las decisiones en la adenda de la ronda 2 de la spec.
+
+- **Qué se decidió** sobre la spec `docs/superpowers/specs/2026-12-08-recepcion-del-saque.md` (§9 y §10):
+  - **P1 (i):** el saque real, lanzado como una pelota de práctica, con el jugador quieto donde golpeará;
+  - **P2 (i):** solo el bote; la volea sobre el saque queda para una v2;
+  - **P3 (i):** el margen de 25 ms del partido, por el setter que ya existe;
+  - **P4, excepción (D):** 8 pelotas, 2 de cada tipo, en un orden fijo que alterna cuadro y tipo, sin dos saques iguales seguidos: derecha globo, izquierda rápido, derecha rápido, izquierda globo, y esa secuencia se repite una vez. Determinista. Se aparta de «dos seguidas» de P3 de la spec del modo (`2026-12-01-entrena-tu-golpe.md`) y conserva el orden fijo;
+  - **P5 (i):** «Recepción»; (ii) «Saque» solo si no cabe en el SE;
+  - **P6 (i):** solo las líneas exactas `ShotDrillTests.cs:18`, `ZShotDrillMenuTests.cs:96` y `:100`, `ZDrillRecordsTests.cs:239`, `:241`, `:243` y `:253`, y `ZDrillRecordsLayoutTests.cs:64`, sin cambiar lo que afirma ningún otro test;
+  - **P7 (i):** el récord es el mayor número de «Perfecto»;
+  - **P8 (i):** el rival quieto en el cuadro de saque;
+  - **P9 (i):** con «Saque nuevo» apagado en DEV, la tanda siempre usa el saque nuevo (los cuatro saques tipados).
+- **Alcance:** la spec en la rama `sc/recepcion-saque` (PR [#170](https://github.com/rafaallendes-boop/squash-clash/pull/170)), ronda 2. No cambia umbrales ni criterios aprobados de otras specs, ni el margen de 25 ms, `RallyParams`, presets ni los hashes de AGENTS §5. No acepta etapas ni autoriza fusiones o instalaciones fuera de AGENTS §2 y §8. La implementación espera la revisión de Codex de la ronda 2.
+- **No se duplica aquí** el sí de Rafael de las 11:01 («Sí, fusiona #168»): lo registra la rama `sc/rombo-repeticion` (SP-56).
