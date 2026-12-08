@@ -7,7 +7,7 @@
 | Archivo | Qué es | SHA-256 |
 |---|---|---|
 | `lobsim.py` | Réplica en Python de P2-Analytic (`Core/Simulation/AnalyticBallSimulation.cs`) y de `ServePlanner.Typed`/`BoxPosition`. Desechable; no es código del producto ni lo usa el juego. | `2f2a26bd…242c` |
-| `lobgrid.py` | Barrido de miras del frontis (x 0,5–5,9 y altura 1,9–4,5, cada 0,1 m) y velocidad horizontal (8–22 m/s, cada 0,5) desde los dos cuadros, con las reglas del saque aproximadas con margen. | `bf7158d1…d050` |
+| `lobgrid.py` | Barrido de miras del frontis (x 0,5–5,9 y altura 1,9–4,5, cada 0,1 m) y velocidad horizontal (ensaya 8–22 m/s, cada 0,5; ningún saque de 8 a 10 m/s pasa el filtro, así que los admitidos van de 10,5 a 22 m/s) desde los dos cuadros, con las reglas del saque aproximadas con margen. | `bf7158d1…d050` |
 | `grid.tsv` | Salida de `lobgrid.py`: los 15.008 saques legales (7.504 por cuadro) con bote, toque del vidrio y segundo bote. | `c6c1e292…5d26` |
 | `cases.py` / `cases.tsv` | Trazas completas de contactos de los saques de hoy, de las tres propuestas y del control. | `c53a086a…b08c` / `b34301d6…47e6` |
 | `r2.py` / `r2.tsv` | Ronda 2 (revisión de Codex): estadísticas del barrido (206 y 127, con mínimo, mediana y máximo de la velocidad normal al vidrio), traza por cuadro del globo de hoy con el origen actual y el anterior a #124, P1 frente a P1b (13,0 m/s), paso más cercano al restador y robustez con corte estricto ≤ 0,500 m. | `7b1a4fd0…ad62` / `f1ad5190…c296` |
@@ -31,6 +31,6 @@ Reproducir (sin Unity), desde esta carpeta: `python3 -I lobgrid.py > grid.tsv`, 
   - No sustituye a `ServePlanner.Forecast`: toda propuesta se vuelve a validar en Unity.
 - **Definición de «sale del vidrio»:** 9,75 − z del segundo bote. Si la pelota no toca el vidrio antes del segundo bote, el campo `glass` vale 0.
 - Ningún archivo de producto, preset, RallyParams, prueba ni script de `scripts/` se tocó. No se corrió Unity, así que no se tomó el lock.
-- **Alcance de la réplica (ronda 2).** Los primeros botes coinciden con Unity al milímetro en los controles registrados. Las alturas y velocidades al vidrio y los segundos botes son solo de Python: se confirman en Unity con el control del §4 del informe. El barrido vale dentro de su rango y su resolución (mira cada 0,1 m, velocidad cada 0,5 m/s, 10,5–22 m/s); no es una regla universal.
+- **Alcance de la réplica (ronda 2).** Los primeros botes coinciden con Unity al milímetro en los controles registrados. Las alturas y velocidades al vidrio y los segundos botes son solo de Python: se confirman en Unity con el control del §4 del informe. El barrido vale dentro de su rango y su resolución (mira cada 0,1 m, velocidad cada 0,5 m/s; ensaya 8–22 m/s y los admitidos van de 10,5 a 22 m/s); no es una regla universal.
 - **Control adicional (ronda 2):** con las miras y el origen del diseño del 20 nov (anteriores a #124), la réplica da botes en z 9,712 / 9,320, los mismos 9,71 / 9,32 de `docs/superpowers/specs/2026-11-20-serve-design.md:137`.
 - `r2.py`, función `closest`: distancia horizontal aproximada (±2 cm) al centro del restador (`ServePlanner.ReceiverPosition`) mientras la pelota va bajo 1,82 m, hasta el primer bote.

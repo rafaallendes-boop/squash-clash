@@ -48,7 +48,7 @@ Pedido: Rafael (llamada 11:39, relatada por SC-Lead) dice que el saque globo sie
 
 ### 1.4. Hasta dónde llega el barrido
 
-`grid.tsv` tiene 15.008 saques legales, 7.504 por cuadro. Barre la mira del frontis x 0,5–5,9 e y 1,9–4,5, cada 0,1 m, y la velocidad horizontal 10,5–22 m/s, cada 0,5. Las reglas del saque van aproximadas con margen (`lobgrid.judge`). **Las conclusiones valen dentro de ese rango y esa resolución.** No prueban una regla universal de la física.
+`grid.tsv` tiene 15.008 saques legales, 7.504 por cuadro. Barre la mira del frontis x 0,5–5,9 e y 1,9–4,5, cada 0,1 m, y la velocidad horizontal cada 0,5 m/s: el script ensaya desde 8 m/s (`lobgrid.py`), pero ningún saque entre 8 y 10 m/s pasa el filtro, así que los admitidos van de 10,5 a 22 m/s. Las reglas del saque van aproximadas con margen (`lobgrid.judge`). **Las conclusiones valen dentro de ese rango y esa resolución.** No prueban una regla universal de la física.
 
 - **6.014** saques del barrido botan en z ≥ 8,0, y **los 6.014** tocan el vidrio antes del segundo bote.
 - 2.550 botan en z ≥ 9: 1.212 tocan el vidrio antes de botar, y ninguno sale menos de 0,62 m.
@@ -146,11 +146,13 @@ Razones:
    - El criterio nuevo del drive ya pasa hoy y no cuenta como RED.
    - Si se elige P1, que toca el vidrio después del bote, la aserción «sin vidrio antes del primer bote» se mantiene igual.
 2. **Control de la réplica en Unity:** una prueba explícita, fuera de la regresión, que imprima `ctx.Predict` de los cuatro globos elegidos y los compare con `r2.tsv` / `cases.tsv`:
-   - **orden de los contactos**, que debe ser idéntico (frontis, lateral, piso, vidrio, piso);
+   - **orden de los contactos**, idéntico al esperado **según la propuesta elegida**, en los dos cuadros:
+     - **P1b:** frontis → lateral → piso → piso, con **cero contactos con el vidrio** hasta el segundo bote, en ambos cuadros (`r2.tsv` §3, filas 13.0);
+     - **P1** (y P2 o P3 si se llegara a ellas): frontis → lateral → piso → vidrio → piso, con el vidrio **después** del primer bote (`cases.tsv`);
    - **posiciones** de cada contacto: ≤ 0,01 m;
-   - **velocidad normal al vidrio**: ≤ 0,05 m/s;
+   - **velocidad normal al vidrio**: ≤ 0,05 m/s, **solo cuando se espera contacto con el vidrio** (P1, P2, P3). Para P1b no hay velocidad que comparar: se exige la ausencia de contacto;
    - **tiempo** de cada contacto: ≤ 1 paso (1/120 s).
-   - Si algo queda fuera de tolerancia, se para y se reporta antes de seguir.
+   - Si algo queda fuera de tolerancia, se para y se reporta antes de seguir. Con P1b, una traza sin vidrio hasta el segundo bote es la esperada y no obliga a detenerse; sí obliga cualquier contacto con el vidrio antes del segundo bote.
 3. **GREEN:** `ServeTests`, `ServePositionsTests` (bote ≥ 0,3 m dentro del cuarto y sin pasar por la cápsula del restador) y `Forecast` legal en los dos cuadros.
 4. **Medición antes y después**, con umbrales que SC-Lead fija antes de medir:
    - recepción del humano y del rival con `ServePositionsExperiment` (mismas semillas, 100 partidos por estilo);
@@ -177,3 +179,10 @@ Razones:
 | 3. P1 frente a su variante sin vidrio | Correcto: bote z 7,652 a 0,217 m, segundo bote a 0,301 m, sin vidrio | Columna P1b. Se explicita la elección entre las dos. La recomendación pasa a P1b, con P1 de respaldo y la razón |
 | 4. Verificación incompleta | Correcto. `autoqa.sh` corre solo `v` por defecto. La cita del diseño está en `:82`, no en `:69` | RED con segundo bote ≤ 0,5 m en los dos cuadros y sin vidrio antes del bote. Se nota que el drive no es RED. El control en Unity compara orden y velocidad normal con tolerancias. Se agregaron N2, las suites `t3` y `volley`, el mínimo z 7,5 de M3 y la prueba en el iPhone sin devolver |
 | 5. Conteo de campos (no bloqueante) | Correcto | P1 = 5, P2 = 5 y P3 = 6. Además corregí la robustez: P1 da 18/26 y P2 19/26 (antes 19/26 y 20/27) |
+
+## Ronda 3: qué cambió por hallazgo
+
+| Hallazgo de Codex (r2) | Verificación | Cambio |
+|---|---|---|
+| 4. El control de Unity fijaba el orden de P1 (bloqueante) | Correcto: en `r2.tsv` §3 (13,0 m/s) los dos cuadros dan frontis, lateral, piso (z 7,652), piso (z 9,449), sin vidrio | §4.2 da el orden esperado por propuesta: P1b sin vidrio hasta el segundo bote en ambos cuadros; P1 con el vidrio después del primer bote. La tolerancia de 0,05 m/s solo aplica cuando se espera vidrio. Una traza correcta de P1b ya no obliga a detenerse |
+| 1. Rango de velocidades del barrido (precisión menor) | Correcto: `lobgrid.py` ensaya desde 8 m/s y la menor velocidad en `grid.tsv` es 10,5 m/s | §1.4 y el README lo aclaran. Las cifras no cambian |
