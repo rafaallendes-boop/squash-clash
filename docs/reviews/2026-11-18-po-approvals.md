@@ -297,3 +297,11 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 
 - **Cambio de plan (SC-Lead, 11:39 Chile):** #169 no se instala por sí solo. Hoy hay una sola build grande al final, con todo lo fusionado junto. No es un sí literal de Rafael.
 - **Efecto:** la instalación de #169 queda cubierta por esa build final.
+
+## 8 dic 2026 — SP-58: fusión de #171 y saque globo P1b (D1 y D2) — decisiones DELEGADAS a SC-Lead, NO son un sí literal de Rafael
+
+- **Delegación** (8 dic, 11:40 Chile, literal de Rafael a SC-Lead): «hoy día tú puedes tomar todas las decisiones, eh, por mí, y y así podemos avanzar de manera más expedita». Bajo ella SC-Lead decidió el 8 dic, 12:08. **Rafael no dijo estas decisiones con sus palabras: son decisiones de SC-Lead bajo una delegación que SC-Lead reportó y que Claude no verificó.**
+- **D1 (fusión de #171):** SC-Lead decide fusionar #171. Ya la fusionó SC-PM: merge `ff40473d8693aa09b1aed85ac13dbbc653259fbb`, 2.º padre `10ea7d827643aa39508978d0d8d4bd68718b43fb`. #172 (diagnóstico) también está fusionado: `4c4a3cc6c86f985c64c34ade6383ec87b3898554`, 2.º padre `b6c963b7770ef0268e4bbc56c8f58d18af29ad2d`.
+- **D2 (P1b, con criterios):** implementar el saque globo P1b: mismas miras que P1 a 13,0 m/s, derecho (3,60; 4,40; 13,0) e izquierdo (2,80; 4,40; 13,0). Orden de respaldo fijado antes de medir: **P1b → P1 (13,5 m/s) → P2**; solo se pasa a la siguiente si la opción falla los criterios nuevos en Unity (EditMode), con la evidencia guardada.
+- **Criterios nuevos** (reemplazan `ServeTests.cs:40` y `:50`; redacción exacta de SC-Lead): «el segundo bote queda a ≤ 0,5 m de la pared de fondo en los dos cuadros de saque, y la pelota no toca el vidrio antes del segundo bote». Más una guarda de legalidad (el saque queda sobre la línea de saque y cae dentro del cuadro de servicio) y el mínimo M3 (bote z ≥ 7,5).
+- **Alcance:** solo campos `ServeKindLob*` de `RallyParams`, sus hashes y las pruebas que los fijan. Prohibido: defaults `207da8f2c636`, SimulationKey `166a96e319c7`, el margen de 25 ms, la física general, `DefaultPreset.json` y `BallSimulationHost`. No autoriza fusionar ni instalar. Spec: `docs/superpowers/specs/2026-12-08-saque-globo-p1b.md`.
