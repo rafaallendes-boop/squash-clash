@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Failed(Child)" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-08 23:25:40Z" end-time="2026-12-08 23:25:42Z" duration="2.2142714">
+  <test-suite type="TestSuite" id="2872" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1561" result="Failed" site="Child" start-time="2026-12-08 23:25:40Z" end-time="2026-12-08 23:25:42Z" duration="2.214271" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2861" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1446" result="Failed" site="Child" start-time="2026-12-08 23:25:40Z" end-time="2026-12-08 23:25:42Z" duration="2.201273" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="10903" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2862" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1446" result="Failed" site="Child" start-time="2026-12-08 23:25:40Z" end-time="2026-12-08 23:25:42Z" duration="2.193282" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2863" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1446" result="Failed" site="Child" start-time="2026-12-08 23:25:40Z" end-time="2026-12-08 23:25:42Z" duration="2.175927" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2864" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1446" result="Failed" site="Child" start-time="2026-12-08 23:25:40Z" end-time="2026-12-08 23:25:42Z" duration="2.147756" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2600" name="ZServeDrillTests" fullname="SquashClash.Runtime.Tests.ZServeDrillTests" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" testcasecount="23" result="Failed" site="Child" start-time="2026-12-08 23:25:40Z" end-time="2026-12-08 23:25:42Z" duration="2.134711" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="ParameterizedMethod" id="2614" name="Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-08 23:25:40Z" end-time="2026-12-08 23:25:42Z" duration="2.131788" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2612" name="Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch(False)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch(False)" methodname="Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="46628543" result="Failed" start-time="2026-12-08 23:25:40Z" end-time="2026-12-08 23:25:42Z" duration="1.769932" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  margin leaked
+  Expected: 0
+  But was:  25.0d
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.AssertNeutralLaunch (SquashClash.Runtime.Tests.ZServeDrillTests+Reference rejected, SquashClash.Core.Config.EffectiveConfig config) [0x00049] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:509
+at SquashClash.Runtime.Tests.ZServeDrillTests.Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch (System.Boolean buildThrows) [0x0011d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:546
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2613" name="Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch(True)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch(True)" methodname="Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="947062601" result="Passed" start-time="2026-12-08 23:25:42Z" end-time="2026-12-08 23:25:42Z" duration="0.356392" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="13" result="Passed" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.0659703">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1350" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.065970" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2529" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1289" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.059679" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="6756" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2530" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1289" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.056486" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2531" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1289" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.053425" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2532" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1289" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.050439" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="2536" name="Shot" fullname="SquashClash.Core.Tests.Shot" runstate="Runnable" testcasecount="486" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.046606" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1664" name="ServeDrillBallsTests" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.044213" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="ParameterizedMethod" id="1679" name="AServeDrillRejectsAnIndexOutsideTheTable" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.AServeDrillRejectsAnIndexOutsideTheTable" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.006105" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1677" name="AServeDrillRejectsAnIndexOutsideTheTable(4)" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.AServeDrillRejectsAnIndexOutsideTheTable(4)" methodname="AServeDrillRejectsAnIndexOutsideTheTable" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" seed="1254135669" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.004395" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1678" name="AServeDrillRejectsAnIndexOutsideTheTable(-1)" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.AServeDrillRejectsAnIndexOutsideTheTable(-1)" methodname="AServeDrillRejectsAnIndexOutsideTheTable" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" seed="550927909" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.000029" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="1669" name="Build_IsTheServeOfTheMatch" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.Build_IsTheServeOfTheMatch" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.027002" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1665" name="Build_IsTheServeOfTheMatch(0)" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.Build_IsTheServeOfTheMatch(0)" methodname="Build_IsTheServeOfTheMatch" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" seed="898751918" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.019761" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1666" name="Build_IsTheServeOfTheMatch(1)" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.Build_IsTheServeOfTheMatch(1)" methodname="Build_IsTheServeOfTheMatch" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" seed="1171248024" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.003433" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1667" name="Build_IsTheServeOfTheMatch(2)" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.Build_IsTheServeOfTheMatch(2)" methodname="Build_IsTheServeOfTheMatch" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" seed="124972247" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.001676" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1668" name="Build_IsTheServeOfTheMatch(3)" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.Build_IsTheServeOfTheMatch(3)" methodname="Build_IsTheServeOfTheMatch" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" seed="128226290" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.001849" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="1674" name="Build_RejectsAnIndexOutsideTheTable" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.Build_RejectsAnIndexOutsideTheTable" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.003613" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1672" name="Build_RejectsAnIndexOutsideTheTable(-1)" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.Build_RejectsAnIndexOutsideTheTable(-1)" methodname="Build_RejectsAnIndexOutsideTheTable" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" seed="1135026852" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.001776" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1673" name="Build_RejectsAnIndexOutsideTheTable(4)" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.Build_RejectsAnIndexOutsideTheTable(4)" methodname="Build_RejectsAnIndexOutsideTheTable" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" seed="417368079" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.001616" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1675" name="Catalog_HasTheServeDrillLast" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.Catalog_HasTheServeDrillLast" methodname="Catalog_HasTheServeDrillLast" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" seed="1479734630" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.001296" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1676" name="Catalog_KeepsDriveAndVolleyAsPractice" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.Catalog_KeepsDriveAndVolleyAsPractice" methodname="Catalog_KeepsDriveAndVolleyAsPractice" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" seed="147802335" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.000113" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1671" name="Table_HasTheFourServes" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.Table_HasTheFourServes" methodname="Table_HasTheFourServes" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" seed="1497771844" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.000102" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1670" name="TheFourServesAreLegal" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.TheFourServesAreLegal" methodname="TheFourServesAreLegal" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" seed="1344938705" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.001874" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1680" name="TheServeSummaryHasNoAfterBounceRow" fullname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests.TheServeSummaryHasNoAfterBounceRow" methodname="TheServeSummaryHasNoAfterBounceRow" classname="SquashClash.Core.Tests.Shot.ServeDrillBallsTests" runstate="Runnable" seed="966199347" result="Passed" start-time="2026-12-08 23:22:43Z" end-time="2026-12-08 23:22:43Z" duration="0.000905" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
