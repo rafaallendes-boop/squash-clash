@@ -4,12 +4,18 @@
 
 **Origen.** Ítem 3 del plan del 8 dic, según el brief de SC-PM: ««Recepción del saque» como una tanda nueva dentro de Entrena tu golpe, reusando las tandas, el contador y el récord. Es pulir, no un modo nuevo. Va con spec y RED. No cambia física, timing ni el margen de 25 ms. Las decisiones de la spec las toma SC-Lead hoy.» Delegación de Rafael, 8 dic 11:02, literal según el brief: «Hoy puedes tomar decisiones por mi». Las decisiones de §9 quedan registradas como **DELEGADAS a SC-Lead**. La aceptación de First Rally y First Match sigue siendo de Rafael (AGENTS §7).
 
-**Estado: ronda 5.** P1–P9 decididas por SC-Lead (**DELEGADAS**, 8 dic 11:20; §9 y §10). La ronda 2 atendió la revisión de Codex sobre `95c94e4`; la ronda 3, la revisión sobre `1eed723`; la ronda 4, la revisión sobre `bb21005`. Esta ronda atiende la revisión de Codex sobre `9c584f4` (CAMBIOS SOLICITADOS):
+**Estado: ronda 6.** Paso rutinario de spec autorizado por SC-PM, que no cambia el diseño ni P1–P10: atiende la revisión de Codex sobre `7ea2c58` (CAMBIOS SOLICITADOS), hallazgos 9 (parcial) y 10 (nuevo), los dos sobre la evidencia RED de P10 (§4, «RED»):
+- el RED pasa a dos etapas en orden: RED-1 (catálogo y criterios nuevos, con esqueleto) y RED-2 (P10, con `serve` seleccionable, una tanda que puede terminar y las costuras `HostLaunch`, `BuildServe` y `LaunchPractice` alcanzables, todavía sin el `catch` de `StartDrill`); el `catch` va en un commit propio después;
+- en las tres tandas, con «Empezar» y «Repetir», el XML de RED-2 (`./scripts/test.sh playmode StartFailure`) muestra que `Assert.Throws` pasó y que la aserción que falla es `Screen == Drills`;
+- los cinco tests que contienen las líneas de P6 quedan fuera de las guardas verdes de RED-1: están en rojo por la línea de P6 y pasan a verde en RED-2;
+- (k) figura explícitamente en las puertas de §5.
+
+**Ronda 5.** P1–P9 decididas por SC-Lead (**DELEGADAS**, 8 dic 11:20; §9 y §10). La ronda 2 atendió la revisión de Codex sobre `95c94e4`; la ronda 3, la revisión sobre `1eed723`; la ronda 4, la revisión sobre `bb21005`. La ronda 5 atendió la revisión de Codex sobre `9c584f4` (CAMBIOS SOLICITADOS):
 - hallazgo 1 (recuperación: identificar la pelota que salió): en `Launched` del lanzamiento de la recuperación, la posición y la velocidad iniciales se comparan con `PracticeLaunchDefinitions.At(cfg, recetaPrevia).Initial`, como (e) hace para P4 ((f), «recuperación», paso 3);
 - hallazgo 9 (fallo de la primera pelota sin salida en prod): **opción (a)**, `StartDrill` vuelve al selector con el aviso existente `drills-error` y «Volver» disponible, en cualquier tanda, al «Empezar» y al «Repetir» (§3.3, (f), (k) y §6). Cambia levemente Drive y Volea, solo en ese caso de fallo. Recomendada por SC-PM y **decidida por SC-Lead, DELEGADA (8 dic ~11:57)**, con tres condiciones: RED del fallo en Drive, Volea y Recepción; el camino normal de Drive y Volea sin cambios, con sus tests actuales en verde y sin editar; y nadie atascado en prod (P10, §9 y §10; registro en `docs/reviews/2026-11-18-po-approvals.md`);
 - no bloqueantes: la frase de §4 sobre el hash de configuración ya no lo atribuye a los parámetros del director (`EffectiveConfig.Hash` viene de `Source`), y las pruebas llaman a `ReceptionCaptionView.Tick()` antes de leer `IsShown` ((f)).
 
-Ninguna decisión de P1–P9 cambia, ni el orden de P4. P10 es una decisión adicional. Queda pendiente que Codex revise esta ronda; la implementación no empieza hasta entonces.
+Ninguna decisión de P1–P9 cambia, ni el orden de P4. P10 es una decisión adicional. Queda pendiente que Codex revise la ronda 6; la implementación no empieza hasta entonces.
 
 **Relación con la spec del modo.** Esta es la tanda que la spec de «Entrena tu golpe» dejó para su PR 5 (`docs/superpowers/specs/2026-12-01-entrena-tu-golpe.md`, §10, P2 (i) aprobada el 1 dic): «con el saque real del rival (`ServePlanner`) y el mismo margen que en partido». No cambia esa spec ni las adendas del PR 2, PR 3 y PR 4. La única excepción a la spec del modo es el orden de P4 (§9), decidida por SC-Lead y registrada como tal.
 
@@ -382,13 +388,31 @@ Como los dos lados salen de la misma fuente que la referencia, una tanda que ley
 
 ### RED
 
+*Ronda 6 (hallazgos 9, parcial, y 10 de la revisión de Codex sobre `7ea2c58`).* El RED va en **dos etapas, en este orden**: RED-1 acredita el catálogo y los criterios nuevos con un esqueleto; RED-2 acredita P10 con todo lo demás ya implementado y **sin** el `catch` de `StartDrill`. Un fallo por ausencia de `serve` en el catálogo acredita el criterio de catálogo, no P10. No cambia el diseño, ni P1–P10, ni los criterios: solo el orden y el contenido de la evidencia RED.
+
+**Orden de los commits de la implementación:**
+1. **RED-1** (primer commit): los tests nuevos, las líneas aprobadas en P6 y el esqueleto de abajo.
+2. **Implementación sin el `catch` de P10** (uno o más commits): todo §3 y §6 salvo el `try`/`catch` de `StartDrill`. Desde RED-1 no se edita ningún test, salvo para corregir uno que haya fallado de una forma que invalida el RED (en RED-1 o en RED-2, según las reglas de abajo), sin cambiar lo que afirma. Su último commit es el head de **RED-2**.
+3. **Evidencia de RED-2**: un commit solo de `docs/validation/` con el README y los XML de RED-2, que citan el SHA del head de RED-2.
+4. **Verde de P10**: un commit que **solo** agrega el `try`/`catch` de `StartDrill` (§3.3, «Al empezar») en `Runtime/Menu/FirstRunFlow.cs`. Así el diff entre RED-2 y el verde de P10 es exactamente el `catch`.
+
+**Nombres de las pruebas de P10.** Son de P10 todos los tests de `ZDrillStartFailureTests` ((k)) y los cuatro casos de (f) «fallo en la primera pelota de `serve`, visto por el jugador», que en `ZServeDrillTests` se nombran con el prefijo `StartFailure_`. El filtro `StartFailure` (Unity aplica `-testFilter` como expresión regular sobre el nombre completo) los selecciona a todos y a nada más: `ZDrillStartFailureTests` contiene `StartFailure` en el nombre de la clase, y ningún test existente lo contiene (se verifica en el XML: el número de casos es el esperado). En cada uno de esos tests, en este orden:
+1. `var ex = Assert.Throws<T>(() => flow.StartDrill())`, con `T` el tipo que lanza el delegado;
+2. inmediatamente, `Debug.Log($"[P10] throws-ok {ex.GetType().Name} drill={id} entry={start|repeat} profile={prod|dev}")`. La línea queda en el `<output>` de ese caso del XML (el XML de PlayMode de Unity guarda ahí los `Debug.Log` de cada test, como `docs/validation/evidence/2026-12-07-repeticion-pr6/red/playmode-results.xml`);
+3. `flow.Refresh()`;
+4. la **primera** aserción es `Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Drills), "P10 screen")`; las demás aserciones de (f) y (k) van después.
+
+Todo lo anterior al paso 1 (llegar al selector con la tanda elegida, o terminar una tanda hasta `DrillEnd`, y reemplazar la costura) son precondiciones afirmadas, que tienen que pasar antes de `StartDrill`.
+
+#### RED-1: catálogo y criterios nuevos, con esqueleto
+
 El primer commit trae los tests nuevos, las líneas aprobadas en P6 y un esqueleto que compila y **no lanza excepciones** en el camino de los tests:
 - `ServeDrillBall` existe; `ServeDrillBalls.Build` devuelve `default(ServeDrillBall)` para cualquier índice (sin validar ni lanzar);
 - `ShotDrill` tiene `Kind` y el constructor con `Kind`, pero no valida los índices de `Serve` contra la tabla;
 - `serve` no está en el catálogo;
 - `PracticeMode.LaunchOverride` existe y nadie lo pone; `ShotDrillMode.HostLaunch` existe y apunta a `app.Host.Launch`; `ShotDrillMode.BuildServe` existe y apunta a `ServeDrillBalls.Build`;
 - `ShotDrillMode.LaunchPractice` existe, apunta a `app.LaunchCurrent` y `Begin` ya la usa en el lugar de la llamada de hoy (es inerte: el camino normal de Drive y Volea es el mismo, y las guardas lo comprueban desde el RED);
-- `StartDrill` **sin** el `try`/`catch` de P10: en (k), `Assert.Throws` pasa y la prueba falla por aserción en `flow.Screen` (`None` en vez de `Drills`).
+- `StartDrill` **sin** el `try`/`catch` de P10, igual que en `main`.
 
 Reglas para que cada test falle **por aserción**:
 - los tests buscan `serve` con `FirstOrDefault`/`SingleOrDefault` y afirman primero `Is.Not.Null` (como `ShotDrillTests.cs:64-65`); nunca `Single` ni `First` sobre el catálogo;
@@ -396,20 +420,60 @@ Reglas para que cada test falle **por aserción**:
 - los casos de excepción esperada usan `Assert.Throws`, que falla por aserción si el esqueleto no lanza;
 - los PlayMode que arrancan con `Begin(serve)` afirman `Is.True` sobre su resultado antes de seguir; los que arrancan por el selector afirman `drillMode.Active` después del toque en «Empezar». Los casos de fallo al empezar afirman la excepción con `Assert.Throws`.
 
-Luego `./scripts/test.sh editmode ServeDrill`, `./scripts/test.sh editmode ShotDrill`, `./scripts/test.sh playmode ServeDrill` y `./scripts/test.sh playmode DrillStartFailure` tienen que fallar **por aserción**, con más de cero tests y 0 errores CS. El XML de RED se revisa: si algún test falla con una excepción no esperada en vez de una aserción, el RED no vale y se corrige el test antes de implementar.
+Corridas de RED-1, cada una con más de cero tests y 0 errores CS, y todas tienen que fallar **por aserción**: `./scripts/test.sh editmode ServeDrill`, `./scripts/test.sh editmode ShotDrill`, `./scripts/test.sh playmode ServeDrill` y `./scripts/test.sh playmode StartFailure`. El XML de RED se revisa: si algún test falla con una excepción no esperada en vez de una aserción, el RED no vale y se corrige el test antes de implementar.
 
-(g), (j), la condición 2 de (k) (los tests actuales de Drive y Volea) y las guardas pasan desde el inicio y se declaran como **guarda**. El RED de (k) incluye los casos de Drive y Volea, no solo los de `serve` (condición 1 de P10). La evidencia va en `docs/validation/evidence/2026-12-08-recepcion-del-saque/red/` y lleva solo `README.md` y XML, **nunca `.log`**. Solo después se implementa.
+Lo que acredita RED-1 en las pruebas de P10: en `drive` y `volley`, ya debe verse la firma de RED-2 (abajo). En `serve`, los casos fallan en la precondición `Is.Not.Null` del catálogo: eso acredita el catálogo, **no** P10, y el README lo dice así.
+
+**Guardas verdes de RED-1** (pasan desde el inicio y se declaran como **guarda**): (g), (j) y la condición 2 de (k) (los tests actuales de Drive y Volea), **excepto** los tests que contienen las líneas de P6. Esas líneas ya esperan el tercer elemento, así que en RED-1 están **en rojo, por la aserción de la línea de P6**, y quedan **fuera** de la lista de guardas. Son exactamente estos cinco métodos (todos sus casos, en dev y prod y en los cuatro teléfonos cuando el test los recorre):
+- `ShotDrillTests.CatalogUsesOnlyTheApprovedRecipesInOrder` (`Tests/EditMode/Shot/ShotDrillTests.cs:18`);
+- `ZShotDrillMenuTests.Chooser_ListsTheCatalog_AndVolverComesBack` (`:96` y `:100`);
+- `ZDrillRecordsTests.RecordsScreen_ShowsTheDrillRow` (`:239`, `:241` y `:243`);
+- `ZDrillRecordsTests.RecordsScreen_ShowsARecordSetByARun` (`:253`);
+- `ZDrillRecordsLayoutTests.RecordsScreen_FitsWithAndWithoutDrillRecords` (`:64`).
+
+El README de RED-1 los lista como «rojo esperado de P6» con la línea donde falló cada uno, que tiene que ser una de las de P6. Pasan a verde en RED-2 (abajo). Si alguno falla en otra línea, o pasa en RED-1, se para.
+
+#### RED-2: P10, con todo lo demás implementado y sin el `catch`
+
+Sobre el head de RED-2, `serve` ya es seleccionable en el catálogo, una tanda `serve` puede terminar hasta la tarjeta de fin (y por eso «Repetir» se puede preparar), y el rechazo inyectado es alcanzable por las tres costuras: `HostLaunch` y `BuildServe` en Recepción, `LaunchPractice` en Drive y Volea. Solo falta el `try`/`catch` de `StartDrill`.
+
+Corrida que acredita P10: **`./scripts/test.sh playmode StartFailure`**. Tiene que fallar, con más de cero tests y 0 errores CS, y fallan **exactamente** las pruebas de P10:
+- (k), en `drive`, `volley` y `serve`, con «Empezar» y con «Repetir», en prod, y el caso dev de cada tanda;
+- (f), los cuatro casos de `serve` (`StartFailure_*`: rechazo del host y excepción de `BuildServe`, con «Empezar» y con «Repetir»).
+
+En **cada** uno de esos casos, el XML tiene que mostrar las dos cosas:
+- **`Assert.Throws` pasó:** el `<output>` del caso contiene la línea `[P10] throws-ok <tipo>` del paso 2, con el tipo que lanza el delegado (`ArgumentOutOfRangeException` o `InvalidOperationException`), y el `drill`, la `entry` y el `profile` del caso;
+- **la aserción que falla es `Screen == Drills`:** el `<failure>` tiene el mensaje «P10 screen» con «Expected: Drills» y «But was: None», y su traza apunta a la línea de esa aserción en el test.
+
+Si algún caso de P10 falla de otra forma (otra aserción, `NotImplementedException`, una excepción no esperada, la ausencia de `serve` en el catálogo o una precondición), o si pasa, RED-2 no vale: se para y se registra, sin implementar el `catch`. Si un test necesita corrección, se corrige y RED-2 se repite sobre el head nuevo.
+
+Además, sobre el mismo head de RED-2, para mostrar que «el resto ya está presente»:
+- `./scripts/test.sh playmode ServeDrill`: fallan solo los `StartFailure_*` de `ZServeDrillTests`, con la misma firma; todo lo demás, en verde;
+- `./scripts/test.sh editmode ServeDrill` y `./scripts/test.sh editmode ShotDrill`: en verde, incluido `CatalogUsesOnlyTheApprovedRecipesInOrder` (P6);
+- `./scripts/test.sh playmode ShotDrill` y `./scripts/test.sh playmode DrillRecords`: en verde, incluidos los cuatro métodos de PlayMode de P6 y la rama de `false` de (k), condición 2.
+
+Si cualquier otro test falla en RED-2, es un defecto: se registra y se para.
+
+Después del commit del `catch` (paso 4 del orden), `./scripts/test.sh playmode StartFailure` tiene que dar todo en verde; eso, y las puertas de §5, cierran P10.
+
+#### Evidencia
+
+Va en `docs/validation/evidence/2026-12-08-recepcion-del-saque/red/` y lleva solo `README.md` y XML, **nunca `.log`**:
+- `red/README.md`: un único README para las dos etapas, con el SHA de cada una, cada corrida (modo y filtro), su `RESULT:` y, por cada test que falló, el nombre, el mensaje y la línea; en RED-2, además, la línea `[P10] throws-ok` de cada caso de P10;
+- `red/red1/` y `red/red2/`: un XML por corrida, llamado `<modo>-<filtro>-results.xml` (por ejemplo `red/red2/playmode-StartFailure-results.xml`). `scripts/test.sh` escribe siempre `Logs/<modo>-results.xml`, así que se copia justo después de cada corrida, antes de la siguiente.
+
+Solo después de RED-1 se implementa, y solo después de RED-2 se agrega el `catch`.
 
 La comprobación de fugas de (f) (una corrida por cada limpieza quitada, con la implementación ya hecha) va aparte, en `docs/validation/evidence/2026-12-08-recepcion-del-saque/fugas/`, también solo con `README.md` y XML. Es un experimento separado de la regresión (AGENTS §3): los cambios temporales no se commitean y, al terminar, el árbol vuelve al head que se prueba.
 
 ## 5. Puertas, Mac e iPhone
 
-**En el Mac del PO**, todo de (a) a (j), con las puertas oficiales, un Unity a la vez y el lock:
+**En el Mac del PO**, todos los criterios de §4: (a) a (i), (j) y **(k)** (el fallo al empezar en las tres tandas, P10; `ZDrillStartFailureTests` y los `StartFailure_*` de `ZServeDrillTests`, que corren dentro de la puerta completa de PlayMode), con las puertas oficiales, un Unity a la vez y el lock:
 
 | Puerta | Qué tiene que dar |
 |---|---|
 | `./scripts/test.sh editmode` | todo en verde |
-| `./scripts/test.sh playmode` | todo en verde en el Mac del PO |
+| `./scripts/test.sh playmode` | todo en verde en el Mac del PO, incluido (k) |
 | `./scripts/check-release.sh` | OK, dev y prod |
 | `./scripts/autoqa.sh mvp` | **obligatoria**: PASS con 18 PASS, 0 FAIL, 0 INCONCLUSIVE, 0 NOT_EVALUATED, el canario en FAIL esperado (`scripts/autoqa.sh:179-180`) y nivel 1 |
 | `./scripts/autoqa.sh mvp --suite volley` | **obligatoria**, con las mismas condiciones |
@@ -575,4 +639,4 @@ Todas quedaron decididas por SC-Lead el 8 dic a las 11:20, con la delegación de
 | P9 | (i) la tanda siempre usa el saque nuevo |
 | P10 | (a) si falla la primera pelota, `StartDrill` vuelve al selector con `drills-error` y «Volver»; con RED en las tres tandas, el camino normal de Drive y Volea sin cambios y nadie atascado en prod (**DELEGADA a SC-Lead, 8 dic ~11:57**) |
 
-P10 se decidió aparte, el 8 dic hacia las 11:57, con la misma delegación (§9). Estas decisiones no aceptan ninguna etapa ni autorizan la fusión o la instalación: eso sigue AGENTS §2 y §8. Pendiente: la revisión de Codex de esta ronda 5.
+P10 se decidió aparte, el 8 dic hacia las 11:57, con la misma delegación (§9). Estas decisiones no aceptan ninguna etapa ni autorizan la fusión o la instalación: eso sigue AGENTS §2 y §8. La ronda 6 (§4, «RED», y §5) no cambia ninguna decisión. Pendiente: la revisión de Codex de esta ronda 6.
