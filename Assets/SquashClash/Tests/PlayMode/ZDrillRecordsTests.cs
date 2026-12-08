@@ -236,11 +236,11 @@ namespace SquashClash.Runtime.Tests
         {
             AssertRow("—");
             PlayerPrefs.SetInt(PersonalRecords.DrillKey("drive"), 9);
-            AssertRow("Drive 9 de 12 · Volea —");
+            AssertRow("Drive 9 de 12 · Volea — · Recepción —");
             PlayerPrefs.SetInt(PersonalRecords.DrillKey("volley"), 6);
-            AssertRow("Drive 9 de 12 · Volea 6 de 8");
+            AssertRow("Drive 9 de 12 · Volea 6 de 8 · Recepción —");
             PlayerPrefs.DeleteKey(PersonalRecords.DrillKey("drive"));
-            AssertRow("Drive — · Volea 6 de 8");
+            AssertRow("Drive — · Volea 6 de 8 · Recepción —");
         }
 
         [Test]
@@ -250,7 +250,7 @@ namespace SquashClash.Runtime.Tests
             PlayRun(i => i < 2 ? "perfect" : "none");
             ShowEndCard();
             Click("drill-end-menu");
-            AssertRow("Drive — · Volea 1 de " + ShotDrills.All.First(drill => drill.Id == "volley").Launches.Count);
+            AssertRow("Drive — · Volea 1 de " + ShotDrills.All.First(drill => drill.Id == "volley").Launches.Count + " · Recepción —");
         }
 
         private void AssertRow(string expected)

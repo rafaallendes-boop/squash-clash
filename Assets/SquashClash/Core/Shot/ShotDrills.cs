@@ -7,21 +7,32 @@ namespace SquashClash.Core.Shot
     {
         public string Id { get; }
         public string Name { get; }
+        public ShotDrillKind Kind { get; }
+        // Practice: indices of PracticeLaunchDefinitions. Serve: indices of ServeDrillBalls.
         public IReadOnlyList<int> Launches { get; }
 
         public ShotDrill(string id, string name, params int[] launches)
+            : this(id, name, ShotDrillKind.Practice, launches)
+        {
+        }
+
+        public ShotDrill(string id, string name, ShotDrillKind kind, params int[] launches)
         {
             if (launches == null)
                 throw new ArgumentNullException(nameof(launches));
-            foreach (int launch in launches)
-                if (launch < 0 || launch > PracticeLaunchDefinitions.VolleyIndex)
-                    throw new ArgumentOutOfRangeException(nameof(launches), launch, "Unknown practice recipe.");
+            if (kind == ShotDrillKind.Practice)
+                foreach (int launch in launches)
+                    if (launch < 0 || launch > PracticeLaunchDefinitions.VolleyIndex)
+                        throw new ArgumentOutOfRangeException(nameof(launches), launch, "Unknown practice recipe.");
 
             Id = id;
+            Kind = kind;
             Name = name;
             Launches = Array.AsReadOnly((int[])launches.Clone());
         }
     }
+
+    public enum ShotDrillKind { Practice, Serve }
 
     public enum ShotDrillVerdict { Perfect, ValidEarly, ValidLate, Early, Late, NoSwing, AfterBounce, Other }
 

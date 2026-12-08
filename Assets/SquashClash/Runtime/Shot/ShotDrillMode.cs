@@ -1,4 +1,7 @@
+using System;
 using SquashClash.Core.Config;
+using SquashClash.Core.Rally;
+using SquashClash.Core.Simulation;
 using SquashClash.Core.Shot;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Ball;
@@ -21,6 +24,11 @@ namespace SquashClash.Runtime.Shot
         private long? pendingLaunchId;
         private bool disabledPractice;
 
+        // Test seams, like PointEndFreeze.Now: production never replaces them.
+        public Action<EffectiveConfig, BallState, int, StopCondition> HostLaunch { get; set; }
+        public Func<RallyContext, int, ServeDrillBall> BuildServe { get; set; } = ServeDrillBalls.Build;
+        public Action LaunchPractice { get; set; }
+
         public ShotDrillRun Current { get; private set; }
         public bool Active => Current != null && !Current.Finished;
         public string EndReason { get; private set; } = "";
@@ -35,6 +43,8 @@ namespace SquashClash.Runtime.Shot
             this.controller = controller;
             this.practice = practice;
             this.rally = rally;
+            HostLaunch = host.Launch;
+            LaunchPractice = app.LaunchCurrent;
             host.Launched += OnLaunched;
             controller.ShotResolved += OnShotResolved;
             rally.ModeChanged += OnRallyModeChanged;
@@ -58,7 +68,7 @@ namespace SquashClash.Runtime.Shot
             try
             {
                 tuning.Set(LaunchKey, Current.NextLaunch);
-                app.LaunchCurrent();
+                LaunchPractice();
             }
             catch
             {

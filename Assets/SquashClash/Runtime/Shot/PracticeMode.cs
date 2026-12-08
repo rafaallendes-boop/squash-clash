@@ -14,6 +14,8 @@ namespace SquashClash.Runtime.Shot
         private double waiting;
         private int selected=-1;
         public PracticePhase Phase {get;private set;}
+        // Set only by a serve drill: asked in the automatic advance of Tick; true means the drill launched the next ball itself.
+        public Func<bool> LaunchOverride {get;set;}
         public bool Enabled=>app?.Host.ActiveConfig?.Source.GetBool("practice.enabled")??false;
         public void Initialize(AppBootstrap app,ShotController controller)
         {

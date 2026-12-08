@@ -15,7 +15,7 @@ namespace SquashClash.Core.Tests.Shot
         [Test]
         public void CatalogUsesOnlyTheApprovedRecipesInOrder()
         {
-            Assert.That(ShotDrills.All.Select(drill => drill.Id), Is.EquivalentTo(new[] { "drive", "volley" }));
+            Assert.That(ShotDrills.All.Select(drill => drill.Id), Is.EquivalentTo(new[] { "drive", "volley", "serve" }));
             var drills = ShotDrills.All.ToDictionary(drill => drill.Id);
             Assert.That(drills["drive"].Name, Is.EqualTo("Drive"));
             Assert.That(drills["volley"].Name, Is.EqualTo("Volea"));
