@@ -692,7 +692,17 @@ namespace SquashClash.Runtime.Menu
             Screen=FirstRunScreen.None;
             app.Clock.Paused=false;
             var drill=ShotDrills.All[selectedDrill];
-            drillSession=drillMode!=null&&drillMode.Begin(drill);
+            bool begun;
+            try{begun=drillMode!=null&&drillMode.Begin(drill);}
+            catch
+            {
+                // P10 (a): a failed first ball goes back to the chooser, like a refused one, and the error is not swallowed.
+                drillSession=false;drillStartFailed=true;
+                if(repeating&&drillMode!=null)drillMode.Stop();
+                app.Clock.Paused=true;Screen=FirstRunScreen.Drills;Refresh();
+                throw;
+            }
+            drillSession=begun;
             drillStartFailed=!drillSession;
             if(drillSession)
             {
