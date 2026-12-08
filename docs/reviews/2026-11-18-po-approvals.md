@@ -265,3 +265,15 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 - **Alcance:** fusionar [#166](https://github.com/rafaallendes-boop/squash-clash/pull/166) (Repetición PR 6, cámara lenta automática; head aprobado y probado `4bd089133d8f66d71d42759b04a7175d36b3b9c0`) y [#167](https://github.com/rafaallendes-boop/squash-clash/pull/167) (registro de documentación; head `ff87ab8d689d5f0e89abc52dcc7406aace772853`), e instalar en el iPhone una build del main resultante (AGENTS §8). No cambia la spec, umbrales ni criterios.
 - **Resultado de las fusiones:** #166 → merge `ca09e393a6d25aa207d236f9730222514c77cac3` (1.er padre `da55571`, 2.º padre `4bd0891`). #167 → merge `923a48e33e10240a390f22cb3a7f287de61ce5c1` (1.er padre `ca09e39`, 2.º padre `ff87ab8`). main = `923a48e`.
 - **Instalación:** ver `sc-briefs/2026-12-07-install-da55571-resultado.md` y el resultado de la instalación de `923a48e`.
+
+## 8 dic 2026, 11:01 — Fusión de #168 — sí literal de Rafael, retransmitido por SC-Lead
+
+- **Respuesta literal de Rafael** (8 dic, 11:01 Chile, widget `t367s1459`, retransmitida por SC-Lead): «Sí, fusiona #168».
+- **Alcance:** solo la fusión de [#168](https://github.com/rafaallendes-boop/squash-clash/pull/168) (registro de documentación del sí del 7 dic, 22:09). No autoriza instalar ni cambia ninguna spec, umbral o criterio.
+
+## 8 dic 2026 — Criterio de SP-56 (el rombo del objetivo durante la repetición) — decisión DELEGADA a SC-Lead, NO es un sí literal de Rafael
+
+- **Reporte de Rafael** (7 dic, 22:14 Chile, build `da55571`): «La repetición final del punto quedó con el rombo amarillo al final pegado».
+- **Delegación** (8 dic, 11:02 Chile, literal de Rafael, retransmitido por SC-Lead): «Hoy puedes tomar decisiones por mi». Bajo ella, SC-Lead aprobó el criterio el 8 dic. **Rafael no dijo este criterio con sus palabras: es una decisión de SC-Lead bajo una delegación que SC-Lead reportó y que SC-PM no verificó.**
+- **Criterio aprobado por SC-Lead:** «durante la repetición no se ve el marcador del objetivo del juego en vivo, y al salir vuelve a como estaba».
+- **Alcance:** solo vista (`AimReticleView` y `ReplayPlayer`); spec `docs/superpowers/specs/2026-12-08-rombo-repeticion.md`. No toca física, timing, `RallyParams`, presets ni los hashes de AGENTS §5. No autoriza fusionar el PR ni instalar.
