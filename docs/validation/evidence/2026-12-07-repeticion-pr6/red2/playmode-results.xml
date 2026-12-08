@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Failed(Child)" total="4" passed="1" failed="3" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-07 18:16:13Z" end-time="2026-12-07 18:16:21Z" duration="8.1705462">
+  <test-suite type="TestSuite" id="2812" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1514" result="Failed" site="Child" start-time="2026-12-07 18:16:13Z" end-time="2026-12-07 18:16:21Z" duration="8.170546" total="4" passed="1" failed="3" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2801" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1399" result="Failed" site="Child" start-time="2026-12-07 18:16:13Z" end-time="2026-12-07 18:16:21Z" duration="8.163431" total="4" passed="1" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="76506" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2802" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1399" result="Failed" site="Child" start-time="2026-12-07 18:16:13Z" end-time="2026-12-07 18:16:21Z" duration="8.159531" total="4" passed="1" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2803" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1399" result="Failed" site="Child" start-time="2026-12-07 18:16:13Z" end-time="2026-12-07 18:16:21Z" duration="8.155909" total="4" passed="1" failed="3" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2804" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1399" result="Failed" site="Child" start-time="2026-12-07 18:16:13Z" end-time="2026-12-07 18:16:21Z" duration="8.152260" total="4" passed="1" failed="3" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2331" name="ZReplayAutoSlowHudTests" fullname="SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests" classname="SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-07 18:16:13Z" end-time="2026-12-07 18:16:21Z" duration="8.136343" total="4" passed="1" failed="3" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2334" name="Metric_SlowIsOnlyTheButton_AndTheCloseAddsExactlyOneLine" fullname="SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests.Metric_SlowIsOnlyTheButton_AndTheCloseAddsExactlyOneLine" methodname="Metric_SlowIsOnlyTheButton_AndTheCloseAddsExactlyOneLine" classname="SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests" runstate="Runnable" seed="125441362" result="Failed" start-time="2026-12-07 18:16:13Z" end-time="2026-12-07 18:16:16Z" duration="3.395570" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  precondition: the replay of the HUD has a window
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests+<Metric_SlowIsOnlyTheButton_AndTheCloseAddsExactlyOneLine>d__33.MoveNext () [0x000ab] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/PlayMode/ZReplayAutoSlowHudTests.cs:164
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2335" name="Music_StaysAtTheReplayDuck_AcrossTheWindow_AndComesBack" fullname="SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests.Music_StaysAtTheReplayDuck_AcrossTheWindow_AndComesBack" methodname="Music_StaysAtTheReplayDuck_AcrossTheWindow_AndComesBack" classname="SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests" runstate="Runnable" seed="1949444897" result="Failed" start-time="2026-12-07 18:16:16Z" end-time="2026-12-07 18:16:18Z" duration="1.920286" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  precondition: the replay of the HUD has a window
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests+<Music_StaysAtTheReplayDuck_AcrossTheWindow_AndComesBack>d__34.MoveNext () [0x000c3] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/PlayMode/ZReplayAutoSlowHudTests.cs:182
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2332" name="RealMatch_LongestRally_HasNoWindow_AndLastsItsDuration" fullname="SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests.RealMatch_LongestRally_HasNoWindow_AndLastsItsDuration" methodname="RealMatch_LongestRally_HasNoWindow_AndLastsItsDuration" classname="SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests" runstate="Runnable" seed="872758890" result="Passed" start-time="2026-12-07 18:16:18Z" end-time="2026-12-07 18:16:19Z" duration="0.897109" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+[b13a] chosen point 1: Winner=Rival, shots 1, last rival swing was a contact: True
+]]></output>
+              </test-case>
+              <test-case id="2333" name="Sequence_OfTheSlowButton_AgainstTheAutomaticOne" fullname="SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests.Sequence_OfTheSlowButton_AgainstTheAutomaticOne" methodname="Sequence_OfTheSlowButton_AgainstTheAutomaticOne" classname="SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests" runstate="Runnable" seed="2047840811" result="Failed" start-time="2026-12-07 18:16:19Z" end-time="2026-12-07 18:16:21Z" duration="1.908833" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  1. opens with the automatic one active (a real 'Mejor punto' has a window)
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests+<Sequence_OfTheSlowButton_AgainstTheAutomaticOne>d__32.MoveNext () [0x00079] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Assets/SquashClash/Tests/PlayMode/ZReplayAutoSlowHudTests.cs:136
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

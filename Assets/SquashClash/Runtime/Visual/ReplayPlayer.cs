@@ -16,8 +16,17 @@ namespace SquashClash.Runtime.Visual
     public sealed class ReplayPlayer : MonoBehaviour
     {
         public const float NormalSpeed=1f,SlowSpeed=.5f;
+        // The automatic slow motion starts this many recorded seconds before the human's final stroke and lasts at most this many after it (spec P3, P4b).
+        public const float AutoSlowBefore=.5f,AutoSlowMaxAfter=2f;
         public bool Playing {get;private set;}
+        // The speed the player chose (1x unless SetSpeed or Play said otherwise); the automatic slow motion does not change it, see EffectiveSpeed.
         public float Speed {get;private set;}=NormalSpeed;
+        // The automatic slow motion is on for this replay: there is a window and SetSpeed has not been used. SlowFrom and SlowTo (recorded seconds, NaN without a window) bound it.
+        public bool AutoSlowActive {get;private set;}
+        public float SlowFrom=>slowFrom;
+        public float SlowTo=>slowTo;
+        // The speed the head runs at right now.
+        public float EffectiveSpeed=>AutoSlowActive&&Head>=slowFrom&&Head<slowTo?SlowSpeed:Speed;
         // Seconds from the oldest frame of the buffer, the axis of ReplayBuffer.Sample, and the length of what is playing.
         public float Head {get;private set;}
         public float Duration {get;private set;}
@@ -26,7 +35,7 @@ namespace SquashClash.Runtime.Visual
         public event Action<bool> Ended;
         private AppBootstrap app;private RallyDirector rally;private ReplayRecorder recorder;private BallView ball;private PlaceholderPlayers players;
         private LegibilityAids aids;private Func<Vector3?> previousStandIn,ownStandIn;private RivalServeRitualView ritual;
-        private ReplayBuffer buffer;private readonly ReplayPose pose=new ReplayPose();private float eventsDone;private bool atEnd;
+        private ReplayBuffer buffer;private readonly ReplayPose pose=new ReplayPose();private float eventsDone;private bool atEnd;private float slowFrom=float.NaN,slowTo=float.NaN;
         public void Initialize(AppBootstrap app,RallyDirector rally,ReplayRecorder recorder,BallView ball,PlaceholderPlayers players,LegibilityAids aids)
         {
             if(this.app!=null)return;
@@ -49,9 +58,11 @@ namespace SquashClash.Runtime.Visual
         private void OnModeChanged(bool active)=>Cut();
         private void Update()=>Tick(Time.unscaledDeltaTime);
 
-        // Plays buffer from its start. False, and nothing touched, when there is nothing to play, the speed is not 1x or 0.5x, a point is being recorded,
-        // or the stage cannot be made. A replay already playing is cut first.
-        public bool Play(ReplayBuffer buffer,float speed=NormalSpeed)
+        // Plays buffer from its start. autoSlow (PR 6, spec 2026-12-07-repeticion-pr6-camara-lenta-automatica): run the window of the human's final stroke at SlowSpeed
+        // (ReplaySlowWindow), unless the speed is chosen with SetSpeed. With the default (false) it plays exactly as before: the DEV buttons and the old tests do not change.
+        // False, and nothing touched, when there is nothing to play, the speed is not 1x or 0.5x, a point is being recorded, or the stage cannot be made.
+        // A replay already playing is cut first.
+        public bool Play(ReplayBuffer buffer,float speed=NormalSpeed,bool autoSlow=false)
         {
             if(app==null||buffer==null||buffer.Count<2||!ValidSpeed(speed))return false;
             if(recorder!=null&&recorder.Recording)return false;
@@ -59,18 +70,21 @@ namespace SquashClash.Runtime.Visual
             var stage=ReplayStage.TryCreate(ball,players);
             if(stage==null)return false;
             Stage=stage;this.buffer=buffer;Speed=speed;Duration=buffer.Duration;Head=0f;eventsDone=-1f;atEnd=false;Playing=true;
+            AutoSlowActive=autoSlow&&ReplaySlowWindow.Find(buffer,AutoSlowBefore,AutoSlowMaxAfter,out slowFrom,out slowTo);
+            if(!AutoSlowActive){slowFrom=float.NaN;slowTo=float.NaN;}
             ball.SetHidden(BallHideReason.Replay,true);players.SetHidden(true);
             // The rival's serve ritual may be on (the pause outlasts the one second the recorder keeps after the point): it draws no second ball meanwhile.
             ritual=app.GetComponent<RivalServeRitualView>();if(ritual!=null)ritual.Suppressed=true;
             Show();
             return true;
         }
-        // The best point the recorder kept.
-        public bool PlayBest(float speed=NormalSpeed)=>recorder!=null&&Play(recorder.Best,speed);
+        // The best point the recorder kept. The automatic slow motion only applies to a point the human won (a confirmed stroke to anchor on): never to the longest rally.
+        public bool PlayBest(float speed=NormalSpeed,bool autoSlow=false)=>recorder!=null&&Play(recorder.Best,speed,autoSlow&&recorder.Tally.Kind==BestPointKind.HumanWon);
         public bool SetSpeed(float speed)
         {
             if(!Playing||!ValidSpeed(speed))return false;
-            Speed=speed;return true;
+            Speed=speed;AutoSlowActive=false; // the player's choice wins for the rest of this replay
+            return true;
         }
         private static bool ValidSpeed(float speed)=>speed==NormalSpeed||speed==SlowSpeed;
         // Stops it and gives the live views back. Harmless when nothing is playing.
@@ -87,9 +101,28 @@ namespace SquashClash.Runtime.Visual
             // The last frame was drawn on the previous Update and has been rendered: now the stage can go.
             if(atEnd){End(true);return;}
             // The recorder keeps at most MaxFrameSeconds of a frame, so a hitch (the app was in the background) skips no more than that.
-            Head+=Mathf.Clamp(unscaledDeltaTime,0f,ReplayRecorder.MaxFrameSeconds)*Speed;
+            Head=Advanced(Head,Mathf.Clamp(unscaledDeltaTime,0f,ReplayRecorder.MaxFrameSeconds));
             if(Head>=Duration){Head=Duration;atEnd=true;}
             Show();
+        }
+        // The head after real seconds of playing. A frame that crosses an edge of the automatic window is split there, each part at its own speed, so the real time to
+        // the end is Duration plus the window's length whatever the frame is. Window = [from, to): the speed is SlowSpeed from `from` and back to Speed at `to`.
+        private float Advanced(float head,float real)
+        {
+            if(!AutoSlowActive)return head+real*Speed;
+            if(head<slowFrom)
+            {
+                float need=(slowFrom-head)/Speed;
+                if(real<=need)return head+real*Speed;
+                real-=need;head=slowFrom;
+            }
+            if(head<slowTo)
+            {
+                float need=(slowTo-head)/SlowSpeed;
+                if(real<=need)return head+real*SlowSpeed;
+                real-=need;head=slowTo;
+            }
+            return head+real*Speed;
         }
         private void Show()
         {
@@ -113,7 +146,7 @@ namespace SquashClash.Runtime.Visual
         // Gives back everything Play took: the live views, the ritual's drawing and the stage.
         private void Restore()
         {
-            Playing=false;atEnd=false;
+            Playing=false;atEnd=false;AutoSlowActive=false;slowFrom=float.NaN;slowTo=float.NaN;
             if(ball!=null)ball.SetHidden(BallHideReason.Replay,false);
             if(players!=null)players.SetHidden(false);
             if(Stage!=null){Stage.Dispose();Stage=null;}

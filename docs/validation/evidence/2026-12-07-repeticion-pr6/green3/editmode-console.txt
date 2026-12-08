@@ -1,0 +1,3 @@
+RESULT: total=9 passed=9 failed=0 skipped=0
+XML: /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Logs/editmode-results.xml
+LOG: /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Logs/editmode.log

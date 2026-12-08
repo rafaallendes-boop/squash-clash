@@ -1,0 +1,4 @@
+FAIL: Hay tests fallidos; consultar XML y log.
+RESULT: total=20 passed=15 failed=5 skipped=0
+XML: /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Logs/playmode-results.xml
+LOG: /Users/rafaallendes/orca/workspaces/squash-clash/sc-repeticion-pr6/Logs/playmode.log
