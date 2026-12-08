@@ -285,3 +285,15 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 - **Decisión de SC-Lead (delegada):** «Fusiona #169 solo si el head sigue siendo bb63dc5 y las puertas siguen en verde, e instálalo con el §8 y el chequeo byte a byte cuando el iPhone esté desbloqueado. Las observaciones de Codex sobre el origen de cada corrida en los README van en el PR de docs del registro, sin mover el head de código.» **No es un sí literal de Rafael.**
 - **Condiciones comprobadas:** head de [#169](https://github.com/rafaallendes-boop/squash-clash/pull/169) `bb63dc5f65a7a557c861df6b8e4ba4aeb83e5721` (sin cambios); puertas corridas una vez sobre ese head: EditMode 1270/1270, PlayMode 1402/1402, check-release OK. Revisión de Codex: APROBADO CON OBSERVACIONES.
 - **Resultado de la fusión:** #169 → merge `796b780fe50e78e235dff0a0691624eccbfa1ff3` (1.er padre `5dfdbef`, 2.º padre `bb63dc5`). main = `796b780`.
+
+
+## 8 dic 2026, 11:40 — Delegación ampliada — sí literal de Rafael a SC-Lead
+
+- **Respuesta literal de Rafael** (8 dic, 11:40 Chile, en su chat con SC-Lead): «hoy día tú puedes tomar todas las decisiones, eh, por mí, y y así podemos avanzar de manera más expedita».
+- **Alcance (según SC-Lead):** hoy SC-Lead también decide presets, `RallyParams`, hashes, criterios, umbrales y repeticiones de puertas. Toda decisión bajo esta delegación se registra como **DELEGADA a SC-Lead**, no como sí literal de Rafael.
+- **Sigue siendo de Rafael:** la aceptación de First Rally y First Match.
+
+## 8 dic 2026, 11:39 — Cambio de plan: una sola build al final del día — decisión de SC-Lead (delegada)
+
+- **Cambio de plan (SC-Lead, 11:39 Chile):** #169 no se instala por sí solo. Hoy hay una sola build grande al final, con todo lo fusionado junto. No es un sí literal de Rafael.
+- **Efecto:** la instalación de #169 queda cubierta por esa build final.
