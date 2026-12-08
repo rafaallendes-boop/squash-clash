@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-08 23:38:12Z" end-time="2026-12-08 23:38:14Z" duration="2.1136141">
+  <test-suite type="TestSuite" id="2878" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1566" result="Failed" site="Child" start-time="2026-12-08 23:38:12Z" end-time="2026-12-08 23:38:14Z" duration="2.113614" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2867" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1451" result="Failed" site="Child" start-time="2026-12-08 23:38:12Z" end-time="2026-12-08 23:38:14Z" duration="2.106137" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="15670" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2868" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1451" result="Failed" site="Child" start-time="2026-12-08 23:38:12Z" end-time="2026-12-08 23:38:14Z" duration="2.101751" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2869" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1451" result="Failed" site="Child" start-time="2026-12-08 23:38:12Z" end-time="2026-12-08 23:38:14Z" duration="2.089741" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2870" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1451" result="Failed" site="Child" start-time="2026-12-08 23:38:12Z" end-time="2026-12-08 23:38:14Z" duration="2.074763" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2600" name="ZServeDrillTests" fullname="SquashClash.Runtime.Tests.ZServeDrillTests" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" testcasecount="28" result="Failed" site="Child" start-time="2026-12-08 23:38:12Z" end-time="2026-12-08 23:38:14Z" duration="2.067249" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="ParameterizedMethod" id="2633" name="Records_ACutServeRunCreatesNoKey" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Records_ACutServeRunCreatesNoKey" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-08 23:38:12Z" end-time="2026-12-08 23:38:14Z" duration="2.065228" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2630" name="Records_ACutServeRunCreatesNoKey(&quot;exit&quot;)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Records_ACutServeRunCreatesNoKey(&quot;exit&quot;)" methodname="Records_ACutServeRunCreatesNoKey" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="1649663262" result="Failed" start-time="2026-12-08 23:38:12Z" end-time="2026-12-08 23:38:13Z" duration="1.419824" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  a cut run does not set a record
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.Records_ACutServeRunCreatesNoKey (System.String how) [0x000c7] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:884
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2631" name="Records_ACutServeRunCreatesNoKey(&quot;rally&quot;)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Records_ACutServeRunCreatesNoKey(&quot;rally&quot;)" methodname="Records_ACutServeRunCreatesNoKey" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="1471709754" result="Failed" start-time="2026-12-08 23:38:13Z" end-time="2026-12-08 23:38:14Z" duration="0.299835" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  a cut run does not set a record
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.Records_ACutServeRunCreatesNoKey (System.String how) [0x000c7] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:884
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2632" name="Records_ACutServeRunCreatesNoKey(&quot;foreign-launch&quot;)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Records_ACutServeRunCreatesNoKey(&quot;foreign-launch&quot;)" methodname="Records_ACutServeRunCreatesNoKey" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="2047303668" result="Failed" start-time="2026-12-08 23:38:14Z" end-time="2026-12-08 23:38:14Z" duration="0.341602" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  a cut run does not set a record
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.Records_ACutServeRunCreatesNoKey (System.String how) [0x000c7] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:884
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

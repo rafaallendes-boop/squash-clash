@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-08 23:38:00Z" end-time="2026-12-08 23:38:03Z" duration="2.1397447">
+  <test-suite type="TestSuite" id="2878" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1566" result="Failed" site="Child" start-time="2026-12-08 23:38:00Z" end-time="2026-12-08 23:38:03Z" duration="2.139745" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2867" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1451" result="Failed" site="Child" start-time="2026-12-08 23:38:00Z" end-time="2026-12-08 23:38:03Z" duration="2.131446" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="15576" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2868" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1451" result="Failed" site="Child" start-time="2026-12-08 23:38:00Z" end-time="2026-12-08 23:38:03Z" duration="2.126739" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2869" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1451" result="Failed" site="Child" start-time="2026-12-08 23:38:00Z" end-time="2026-12-08 23:38:03Z" duration="2.113984" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2870" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1451" result="Failed" site="Child" start-time="2026-12-08 23:38:00Z" end-time="2026-12-08 23:38:03Z" duration="2.098185" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2600" name="ZServeDrillTests" fullname="SquashClash.Runtime.Tests.ZServeDrillTests" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" testcasecount="28" result="Failed" site="Child" start-time="2026-12-08 23:38:00Z" end-time="2026-12-08 23:38:03Z" duration="2.090076" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2629" name="Records_TheSwitchOffWritesNothing_InAServeRun" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Records_TheSwitchOffWritesNothing_InAServeRun" methodname="Records_TheSwitchOffWritesNothing_InAServeRun" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="1898312773" result="Failed" start-time="2026-12-08 23:38:00Z" end-time="2026-12-08 23:38:03Z" duration="2.085072" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the switch off writes no key
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests+<Records_TheSwitchOffWritesNothing_InAServeRun>d__68.MoveNext () [0x000b2] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:861
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

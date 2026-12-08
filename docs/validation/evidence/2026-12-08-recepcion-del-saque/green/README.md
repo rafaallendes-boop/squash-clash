@@ -12,3 +12,14 @@ Head: `ea497267a78874227bdf95b113f759ea46caa1ca` («feat: SP-57 P10 try/catch in
 | `./scripts/test.sh playmode DrillRecords` | total=22 passed=22 failed=0 skipped=0 | `playmode-DrillRecords-results.xml` |
 
 Los atributos `skipped` e `inconclusive` de los seis XML son 0. Los 13 casos de P10 que fallaban en RED-2 en la aserción «P10 screen» (Drive, Volea y Recepción; «Empezar» y «Repetir») pasan ahora. **No** son las puertas finales: EditMode y PlayMode completos, check-release y AutoQA los corre SC-PM.
+
+## Ronda de correcciones r1 (Codex sobre `dd1ed74`)
+
+Head: `1a5071014186c74885cfba4988960e94a8310db3` («test: SP-57 r1…»). Solo cambió `ZServeDrillTests.cs` (el código de producción es el de `ea49726`), así que se repitieron una sola vez los dos filtros afectados y sus XML reemplazan a los anteriores en esta carpeta (los de `ea49726` siguen en el historial de git); los otros cuatro XML siguen siendo los de `ea49726`. 8 dic 2026, 20:38–20:39 Chile, con el lock.
+
+| Corrida | RESULT | XML |
+|---|---|---|
+| `./scripts/test.sh playmode ServeDrill` | total=40 passed=40 failed=0 skipped=0 | `playmode-ServeDrill-results.xml` |
+| `./scripts/test.sh playmode StartFailure` | total=13 passed=13 failed=0 skipped=0 | `playmode-StartFailure-results.xml` |
+
+`playmode ServeDrill` pasa de 35 a 40 casos: `Records_ARepeatWithFewerPerfectsKeepsTheRecord`, `Records_TheSwitchOffWritesNothing_InAServeRun` y `Records_ACutServeRunCreatesNoKey` (exit, rally, foreign-launch). Antes de esta corrida, la misma suite dio 40/40 una vez sobre el árbol sin commitear (primer chequeo de compilación; no se repitió nada para obtener Pass).
