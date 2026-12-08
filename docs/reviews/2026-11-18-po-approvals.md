@@ -282,3 +282,15 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
   - **P9 (i):** con «Saque nuevo» apagado en DEV, la tanda siempre usa el saque nuevo (los cuatro saques tipados).
 - **Alcance:** la spec en la rama `sc/recepcion-saque` (PR [#170](https://github.com/rafaallendes-boop/squash-clash/pull/170)), ronda 2. No cambia umbrales ni criterios aprobados de otras specs, ni el margen de 25 ms, `RallyParams`, presets ni los hashes de AGENTS §5. No acepta etapas ni autoriza fusiones o instalaciones fuera de AGENTS §2 y §8. La implementación espera la revisión de Codex de la ronda 2.
 - **No se duplica aquí** el sí de Rafael de las 11:01 («Sí, fusiona #168»): lo registra la rama `sc/rombo-repeticion` (SP-56).
+
+## 8 dic 2026, ~11:57 — SP-57 (#170): fallo de la primera pelota, opción (a) — decisión de SC-Lead, DELEGADA
+
+**Esto NO es una aprobación literal del PO.** Es una decisión de SC-Lead, **DELEGADA a SC-Lead** por Rafael, 8 dic 11:02 («Hoy puedes tomar decisiones por mi»). SC-PM la recibió hacia las 11:57 (hora de Chile); SC-Lead la retransmitió con la referencia «Rafael 8 dic 11:40». Atiende el hallazgo 9 de la revisión de Codex sobre `9c584f4` (si falla la primera pelota, el jugador queda en la cancha sin salida en prod).
+
+- **Decisión:** opción (a), recomendada por SC-PM, arreglada en el `StartDrill` compartido. Si falla la primera pelota, al «Empezar» o al «Repetir» de cualquier tanda, el jugador vuelve al selector con el aviso existente (`drills-error`) y «Volver» disponible. No se agrega texto de juego. Queda en la spec `docs/superpowers/specs/2026-12-08-recepcion-del-saque.md` como P10 (§3.3, §4 (f) y (k), §6, §9 y §10).
+- **Condiciones:**
+  1. un RED para ese caso de fallo en Drive, Volea y Recepción (tests nuevos);
+  2. el camino normal de Drive y Volea no cambia: se comprueba con sus tests actuales en verde y sin editarlos (fuera de las líneas de P6);
+  3. nadie puede quedar atascado en prod (criterio explícito y verificable).
+- **Alcance:** cambia levemente Drive y Volea, solo en ese caso de fallo. No cambia P1–P9, umbrales, criterios aprobados de otras specs, el margen de 25 ms, `RallyParams`, presets ni los hashes de AGENTS §5. No acepta etapas ni autoriza fusiones o instalaciones fuera de AGENTS §2 y §8. La implementación espera la revisión de Codex de la ronda 5.
+- **No se duplica aquí** el sí de Rafael de las 11:01 («Sí, fusiona #168»).
