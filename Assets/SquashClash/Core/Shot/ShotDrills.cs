@@ -20,10 +20,10 @@ namespace SquashClash.Core.Shot
         {
             if (launches == null)
                 throw new ArgumentNullException(nameof(launches));
-            if (kind == ShotDrillKind.Practice)
-                foreach (int launch in launches)
-                    if (launch < 0 || launch > PracticeLaunchDefinitions.VolleyIndex)
-                        throw new ArgumentOutOfRangeException(nameof(launches), launch, "Unknown practice recipe.");
+            int limit = kind == ShotDrillKind.Serve ? ServeDrillBalls.Count - 1 : PracticeLaunchDefinitions.VolleyIndex;
+            foreach (int launch in launches)
+                if (launch < 0 || launch > limit)
+                    throw new ArgumentOutOfRangeException(nameof(launches), launch, kind == ShotDrillKind.Serve ? "Unknown serve." : "Unknown practice recipe.");
 
             Id = id;
             Kind = kind;
@@ -42,6 +42,7 @@ namespace SquashClash.Core.Shot
         {
             new ShotDrill("drive", "Drive", 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5),
             new ShotDrill("volley", "Volea", 6, 6, 6, 6, 6, 6, 6, 6),
+            new ShotDrill("serve", "Recepción", ShotDrillKind.Serve, 0, 3, 2, 1, 0, 3, 2, 1),
         });
 
         public static ShotDrillVerdict Classify(ShotRecord record, bool afterBounce = false)

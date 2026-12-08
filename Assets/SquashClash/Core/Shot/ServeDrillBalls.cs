@@ -38,11 +38,43 @@ namespace SquashClash.Core.Shot
     {
         public const int Count = 4;
 
-        // RED-1 skeleton: no table and no build yet.
-        public static ServiceBox BoxOf(int index) => default;
+        // 0 right lob, 1 left lob, 2 right drive, 3 left drive.
+        public static ServiceBox BoxOf(int index)
+        {
+            Check(index);
+            return index % 2 == 0 ? ServiceBox.Right : ServiceBox.Left;
+        }
 
-        public static ServeType TypeOf(int index) => default;
+        public static ServeType TypeOf(int index)
+        {
+            Check(index);
+            return index < 2 ? ServeType.Lob : ServeType.Drive;
+        }
 
-        public static ServeDrillBall Build(RallyContext context, int index) => default;
+        private static void Check(int index)
+        {
+            if (index < 0 || index >= Count)
+                throw new ArgumentOutOfRangeException(nameof(index), index, "Unknown serve of the drill.");
+        }
+
+        // The same calls the director makes for a serve of the rival (RallyDirector.BeginPoint and LaunchToHuman), with full energy.
+        public static ServeDrillBall Build(RallyContext context, int index)
+        {
+            if (context == null)
+                throw new ArgumentNullException(nameof(context));
+            var box = BoxOf(index);
+            var type = TypeOf(index);
+            var ball = context.Serve(box, type);
+            var rules = context.NewRules();
+            rules.BeginServe(PlayerId.Rival, box);
+            var body = new PlayerBody(PlayerId.Human, ServePlanner.ReceiverPosition(context, box), context.Move);
+            int delay = context.Steps(context.Params.ReactionS);
+            var trajectory = context.Predict(ball);
+            var plan = ReceptionPlanner.Plan(context, trajectory, rules, body, delay, 1);
+            body.MoveTo(plan.Stance, delay, BodyPhase.Approaching, BodyPhase.Set);
+            var path = body.PositionsAfter(trajectory.States.Count);
+            return new ServeDrillBall(box, type, ball, rules, plan, plan.BodyAtContact, path,
+                context.ServeReceptionEarlyMs(PlayerId.Human, rules), ServePlanner.BoxPosition(context, box));
+        }
     }
 }

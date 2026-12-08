@@ -23,6 +23,7 @@ namespace SquashClash.Runtime.Shot
         private int previousRecipe;
         private long? pendingLaunchId;
         private bool disabledPractice;
+        private bool launchingServe;
 
         // Test seams, like PointEndFreeze.Now: production never replaces them.
         public Action<EffectiveConfig, BallState, int, StopCondition> HostLaunch { get; set; }
@@ -67,8 +68,16 @@ namespace SquashClash.Runtime.Shot
             app.UserEvents?.BeginDrill(drill.Id, drill.Launches.Count);
             try
             {
-                tuning.Set(LaunchKey, Current.NextLaunch);
-                LaunchPractice();
+                if (drill.Kind == ShotDrillKind.Serve)
+                {
+                    practice.LaunchOverride = AdvanceServe;
+                    LaunchServe();
+                }
+                else
+                {
+                    tuning.Set(LaunchKey, Current.NextLaunch);
+                    LaunchPractice();
+                }
             }
             catch
             {
@@ -78,8 +87,56 @@ namespace SquashClash.Runtime.Shot
             return Active;
         }
 
+        // The automatic advance of PracticeMode: the drill launches its own next serve.
+        private bool AdvanceServe() => Active && Current.Drill.Kind == ShotDrillKind.Serve && LaunchServe();
+
+        // The serve of the rival, launched as the director launches it (same plan, caption and margin). Any failure leaves nothing pending.
+        private bool LaunchServe()
+        {
+            try
+            {
+                var config = EffectiveConfig.From(app.Tuning.ApplyPending());
+                if (!config.Source.GetBool("practice.enabled") || config.Backend != AnalyticBackend)
+                {
+                    CutRun("foreign-launch");
+                    return false;
+                }
+
+                var context = new RallyContext(config, new RallyParams(), new AnalyticBallSimulationFactory(UnityEngine.Physics.bounceThreshold));
+                var serve = BuildServe(context, Current.NextLaunch);
+                var launchConfig = EffectiveConfig.From(config.Source
+                    .With("human.x", serve.BodyAtContact.x).With("human.z", serve.BodyAtContact.y)
+                    .With("rival.x", serve.RivalPosition.x).With("rival.z", serve.RivalPosition.y));
+                var path = serve.BodyPath;
+                long first = serve.Ball.Step;
+                controller.SetNextReceptionBody(step => context.FrameAt(path[(int)(step - first)]));
+                controller.SetNextReceptionServe(true);
+                controller.SetNextServeReceptionEarlyMs(serve.EarlyMs);
+                launchingServe = true;
+                try
+                {
+                    HostLaunch(launchConfig, serve.Ball, context.StepHz * 10, StopCondition.SecondFloorBounce);
+                }
+                finally
+                {
+                    launchingServe = false;
+                }
+                return true;
+            }
+            catch
+            {
+                controller.SetNextReceptionBody(null);
+                controller.SetNextReceptionServe(false);
+                controller.SetNextServeReceptionEarlyMs(0);
+                Stop();
+                throw;
+            }
+        }
+
         public void Stop()
         {
+            if (practice != null)
+                practice.LaunchOverride = null;
             if (Active)
                 CutRun("stopped");
             else
@@ -94,6 +151,17 @@ namespace SquashClash.Runtime.Shot
         {
             if (!Active)
                 return;
+
+            if (Current.Drill.Kind == ShotDrillKind.Serve)
+            {
+                if (!launchingServe || !config.Source.GetBool("practice.enabled") || config.Backend != AnalyticBackend)
+                {
+                    CutRun("foreign-launch");
+                    return;
+                }
+                pendingLaunchId = host.LaunchId;
+                return;
+            }
 
             if (config.Source.GetInt(LaunchKey) != Current.NextLaunch ||
                 !config.Source.GetBool("practice.enabled") || config.Backend != AnalyticBackend)
@@ -111,14 +179,16 @@ namespace SquashClash.Runtime.Shot
                 return;
 
             pendingLaunchId = null;
-            bool afterBounce = Current.NextLaunch == PracticeLaunchDefinitions.VolleyIndex &&
+            bool afterBounce = Current.Drill.Kind == ShotDrillKind.Practice && Current.NextLaunch == PracticeLaunchDefinitions.VolleyIndex &&
                 controller.LastOpportunity == Opportunity.Bounce;
             Current.Record(ShotDrills.Classify(record, afterBounce));
             Report(Current, null);
 
+            bool serve = Current.Drill.Kind == ShotDrillKind.Serve;
             if (!Current.Finished)
             {
-                app.Tuning.Set(LaunchKey, Current.NextLaunch);
+                if (!serve)
+                    app.Tuning.Set(LaunchKey, Current.NextLaunch);
                 return;
             }
 
@@ -126,7 +196,9 @@ namespace SquashClash.Runtime.Shot
             WriteMetric("finished");
             disabledPractice = practice.enabled;
             practice.enabled = false;
-            app.Tuning.Set(LaunchKey, previousRecipe);
+            practice.LaunchOverride = null;
+            if (!serve)
+                app.Tuning.Set(LaunchKey, previousRecipe);
         }
 
         private void OnRallyModeChanged(bool active)
@@ -138,10 +210,14 @@ namespace SquashClash.Runtime.Shot
         private void CutRun(string reason)
         {
             WriteMetric(reason);
+            bool serve = Current.Drill.Kind == ShotDrillKind.Serve;
             Current = null;
             pendingLaunchId = null;
             EndReason = reason;
-            app.Tuning.Set(LaunchKey, previousRecipe);
+            if (practice != null)
+                practice.LaunchOverride = null;
+            if (!serve)
+                app.Tuning.Set(LaunchKey, previousRecipe);
         }
 
         // Totals are read here, before CutRun drops Current.
@@ -165,6 +241,8 @@ namespace SquashClash.Runtime.Shot
 
         private void OnDestroy()
         {
+            if (practice != null)
+                practice.LaunchOverride = null;
             if (host != null)
                 host.Launched -= OnLaunched;
             if (controller != null)
