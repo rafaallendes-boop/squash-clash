@@ -496,6 +496,15 @@ namespace SquashClash.Runtime.Tests
             Assert.That(DrillLines().Count(line => line.drill == "serve"), Is.EqualTo(1));
         }
 
+        // «Tanda cortada», the counter hidden and «Salir» visible, read from the styles that flow.Refresh() sets (no layout pass needed).
+        private void AssertCutBar(string at)
+        {
+            Assert.That(Find("drill-bar").style.display.value, Is.EqualTo(DisplayStyle.Flex), at + ": the bar is on");
+            Assert.That(Find<Label>("drill-bar-name").text, Is.EqualTo("Tanda cortada"), at);
+            Assert.That(Find("drill-bar-count").style.display.value, Is.EqualTo(DisplayStyle.None), at + ": the counter is hidden");
+            Assert.That(Find("drill-exit").style.display.value, Is.Not.EqualTo(DisplayStyle.None), at + ": «Salir» is visible");
+        }
+
         private static void Reject(EffectiveConfig config, BallState ball, int horizon, StopCondition stop) =>
             throw new ArgumentOutOfRangeException("rejected by the test");
 
@@ -579,6 +588,13 @@ namespace SquashClash.Runtime.Tests
             // §4 (f): from the exception on, no frame is yielded: only Cycle gives time to the recovery.
             long id0 = app.Host.LaunchId;
             int launchesBefore = launches.Count, builtBefore = built.Count;
+            // Control point 1 (§4 (f) step 5): what the player sees right after the exception. flow.Refresh() reads the state and the styles are
+            // set synchronously, so no frame is yielded (PracticeMode.Update would add real time to the wait) and the reference stays valid.
+            flow.Refresh();
+            AssertCutBar("right after the exception");
+            Assert.That(app.Host.LaunchId, Is.EqualTo(id0), "reading the bar launches nothing");
+            Assert.That(launches.Count, Is.EqualTo(launchesBefore));
+            Assert.That(built.Count, Is.EqualTo(builtBefore));
             for (double elapsed = 0; elapsed < wait - .1 - 1e-9; elapsed += .05)
             {
                 Cycle(.05);
@@ -596,6 +612,10 @@ namespace SquashClash.Runtime.Tests
             AssertNeutralLaunch(references[Sequence[1]], config);
             Assert.That(app.Practice.LaunchOverride, Is.Null);
             Assert.That(built.Count, Is.EqualTo(builtBefore));
+            // Control point 2 (§4 (f) step 5): the same bar when the neutral launch happens.
+            flow.Refresh();
+            AssertCutBar("at the neutral launch");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None), "no end card");
             yield return Settle();
             Assert.That(Find<Label>("drill-bar-name").text, Is.EqualTo("Tanda cortada"));
             Assert.That(Shown(Find("drill-bar-count")), Is.False);
