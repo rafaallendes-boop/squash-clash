@@ -258,3 +258,10 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 - **Respuestas literales de Rafael** (7 dic, 21:35 Chile, retransmitidas por SC-Lead): (1) «Sí, acepto que b13b se pruebe sobre el tramo retenido». (2) «Sí, acepto reflexión en b10–b12». (3) «Sí, corre las puertas una vez sobre 4bd0891».
 - **Alcance:** (1) y (2) aceptan la evidencia y el método de los tests nuevos de #166 en el head `4bd089133d8f66d71d42759b04a7175d36b3b9c0`; no cambian la spec aprobada ni sus criterios. (3) autoriza **una sola** corrida de las puertas (EditMode, PlayMode, check-release) sobre ese head. Nada de esto autoriza fusionar #166, ni esta PR de documentación, ni instalar (hoy no hay delegación).
 - **Resultado:** ver el comentario de resultados en #166 y el checkpoint de la PR 6.
+
+## 7 dic 2026, 22:09 — Fusión de #166 y #167 e instalación de la cámara lenta — sí literal de Rafael, retransmitido por SC-Lead
+
+- **Respuesta literal de Rafael** (7 dic, 22:09 Chile, widget `t363s1441`, retransmitida por SC-Lead): «Sí, fusiona #166 y #167 e instala la cámara lenta».
+- **Alcance:** fusionar [#166](https://github.com/rafaallendes-boop/squash-clash/pull/166) (Repetición PR 6, cámara lenta automática; head aprobado y probado `4bd089133d8f66d71d42759b04a7175d36b3b9c0`) y [#167](https://github.com/rafaallendes-boop/squash-clash/pull/167) (registro de documentación; head `ff87ab8d689d5f0e89abc52dcc7406aace772853`), e instalar en el iPhone una build del main resultante (AGENTS §8). No cambia la spec, umbrales ni criterios.
+- **Resultado de las fusiones:** #166 → merge `ca09e393a6d25aa207d236f9730222514c77cac3` (1.er padre `da55571`, 2.º padre `4bd0891`). #167 → merge `923a48e33e10240a390f22cb3a7f287de61ce5c1` (1.er padre `ca09e39`, 2.º padre `ff87ab8`). main = `923a48e`.
+- **Instalación:** ver `sc-briefs/2026-12-07-install-da55571-resultado.md` y el resultado de la instalación de `923a48e`.
