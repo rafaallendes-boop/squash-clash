@@ -118,6 +118,15 @@ namespace SquashClash.Runtime.Tests
             Mode.LaunchPractice = originalPractice;
         }
 
+        private IEnumerator Settle()
+        {
+            Refresh();
+            yield return null;
+            yield return null;
+            Refresh();
+            yield return null;
+        }
+
         private void AssertNobodyIsStuck()
         {
             bool bar = Shown(Find("drill-bar")) && Shown(Find("drill-exit")) && Find<Button>("drill-exit").enabledInHierarchy;
@@ -126,17 +135,20 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow.Screen == FirstRunScreen.None && !bar, Is.False, "never the court without a drill bar");
         }
 
-        [TestCase("drive", "start", false)]
-        [TestCase("volley", "start", false)]
-        [TestCase("serve", "start", false)]
-        [TestCase("drive", "repeat", false)]
-        [TestCase("volley", "repeat", false)]
-        [TestCase("serve", "repeat", false)]
-        [TestCase("drive", "start", true)]
-        [TestCase("volley", "start", true)]
-        [TestCase("serve", "start", true)]
-        public void FirstBallFailure_GoesBackToTheChooser(string id, string entry, bool dev)
+        // «Empezar» and «Repetir» in prod, and «Empezar» in dev, for each drill (a [UnityTest] cannot take [TestCase]).
+        private static readonly string[] Cases =
         {
+            "drive start prod", "volley start prod", "serve start prod",
+            "drive repeat prod", "volley repeat prod", "serve repeat prod",
+            "drive start dev", "volley start dev", "serve start dev"
+        };
+
+        [UnityTest]
+        public IEnumerator FirstBallFailure_GoesBackToTheChooser([ValueSource(nameof(Cases))] string spec)
+        {
+            string[] parts = spec.Split(' ');
+            string id = parts[0], entry = parts[1];
+            bool dev = parts[2] == "dev";
             app.DevTools = dev;
             int index = IndexOf(id);
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "the catalog has " + id);
@@ -153,7 +165,7 @@ namespace SquashClash.Runtime.Tests
 
             var thrown = Assert.Throws<ArgumentOutOfRangeException>(() => flow.StartDrill());
             Debug.Log($"[P10] throws-ok {thrown.GetType().Name} drill={id} entry={entry} profile={(dev ? "dev" : "prod")}");
-            flow.Refresh();
+            yield return Settle();
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Drills), "P10 screen");
             Assert.That(app.Clock.Paused, Is.True);
             Assert.That(Mode.Active, Is.False);
@@ -180,7 +192,7 @@ namespace SquashClash.Runtime.Tests
             Restore();
             flow.SelectDrill(index);
             flow.StartDrill();
-            flow.Refresh();
+            yield return Settle();
             Assert.That(Mode.Active, Is.True, "and it can be retried");
             Assert.That(Shown(Find("drills-error")), Is.False);
             AssertNobodyIsStuck();

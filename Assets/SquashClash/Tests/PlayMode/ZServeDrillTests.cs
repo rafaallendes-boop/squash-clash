@@ -61,6 +61,15 @@ namespace SquashClash.Runtime.Tests
         private readonly List<Seen> launches = new List<Seen>();
         private readonly List<(string hash, int index)> built = new List<(string, int)>();
 
+        private IEnumerator Settle()
+        {
+            Refresh();
+            yield return null;
+            yield return null;
+            Refresh();
+            yield return null;
+        }
+
         private ShotDrillMode Mode => app.ShotDrill;
         private double Repeat => app.Tuning.Applied.Get("practice.repeatSeconds");
         private double Observe => app.Host.ActiveConfig.Source.Get("practice.observeMaxSeconds");
@@ -345,7 +354,7 @@ namespace SquashClash.Runtime.Tests
             AssertDiscriminant(references);
             StartBySelector();
             Assert.That(Mode.Active, Is.True);
-            Refresh();
+            yield return Settle();
             Assert.That(Shown(Find("drill-bar")), Is.True);
             Assert.That(Find<Label>("drill-bar-name").text, Is.EqualTo("Recepción"));
             var orders = new[] { Order.Perfect, Order.EarlyValid, Order.Limit, Order.None, Order.Perfect, Order.EarlyValid, Order.Limit, Order.None };
@@ -537,9 +546,8 @@ namespace SquashClash.Runtime.Tests
             AssertNeutralLaunch(references[Sequence[0]], config);
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack(bool buildThrows)
+        [UnityTest]
+        public IEnumerator Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack([Values(false, true)] bool buildThrows)
         {
             var config = PrepareConfig();
             var references = MakeReferences(config);
@@ -566,7 +574,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(app.Practice.LaunchOverride, Is.Null);
             Assert.That(app.Practice.isActiveAndEnabled, Is.True);
             Mode.HostLaunch = originalHost;
-            Refresh();
+            yield return Settle();
             Assert.That(Find<Label>("drill-bar-name").text, Is.EqualTo("Tanda cortada"));
             Assert.That(Shown(Find("drill-bar-count")), Is.False);
             Assert.That(Shown(Find("drill-exit")), Is.True);
@@ -590,7 +598,7 @@ namespace SquashClash.Runtime.Tests
             AssertNeutralLaunch(references[Sequence[1]], config);
             Assert.That(app.Practice.LaunchOverride, Is.Null);
             Assert.That(built.Count, Is.EqualTo(builtBefore));
-            Refresh();
+            yield return Settle();
             Assert.That(Find<Label>("drill-bar-name").text, Is.EqualTo("Tanda cortada"));
             Assert.That(Shown(Find("drill-bar-count")), Is.False);
             Assert.That(Shown(Find("drill-exit")), Is.True);
@@ -600,11 +608,8 @@ namespace SquashClash.Runtime.Tests
         }
 
         // P10 (a), the cases of the serve drill: «Empezar» and «Repetir», each with a host rejection and a BuildServe exception.
-        [TestCase("start", false)]
-        [TestCase("start", true)]
-        [TestCase("repeat", false)]
-        [TestCase("repeat", true)]
-        public void StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser(string entry, bool buildThrows)
+        [UnityTest]
+        public IEnumerator StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser([Values("start", "repeat")] string entry, [Values(false, true)] bool buildThrows)
         {
             PrepareConfig();
             app.DevTools = false;
@@ -632,7 +637,7 @@ namespace SquashClash.Runtime.Tests
                 ? (Exception)Assert.Throws<InvalidOperationException>(() => flow.StartDrill())
                 : Assert.Throws<ArgumentOutOfRangeException>(() => flow.StartDrill());
             Debug.Log($"[P10] throws-ok {thrown.GetType().Name} drill=serve entry={(entry == "repeat" ? "repeat" : "start")} profile=prod");
-            flow.Refresh();
+            yield return Settle();
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Drills), "P10 screen");
             Assert.That(app.Clock.Paused, Is.True);
             Assert.That(Mode.Active, Is.False);
@@ -663,7 +668,7 @@ namespace SquashClash.Runtime.Tests
             flow.OpenDrills();
             flow.SelectDrill(serveIndex);
             flow.StartDrill();
-            flow.Refresh();
+            yield return Settle();
             Assert.That(Mode.Active, Is.True, "and it can be retried");
             Assert.That(Shown(Find("drills-error")), Is.False);
         }
