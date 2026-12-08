@@ -8,7 +8,8 @@
 - el RED pasa a dos etapas en orden: RED-1 (catálogo y criterios nuevos, con esqueleto) y RED-2 (P10, con `serve` seleccionable, una tanda que puede terminar y las costuras `HostLaunch`, `BuildServe` y `LaunchPractice` alcanzables, todavía sin el `catch` de `StartDrill`); el `catch` va en un commit propio después;
 - en las tres tandas, con «Empezar» y «Repetir», el XML de RED-2 (`./scripts/test.sh playmode StartFailure`) muestra que `Assert.Throws` pasó y que la aserción que falla es `Screen == Drills`;
 - los cinco tests que contienen las líneas de P6 quedan fuera de las guardas verdes de RED-1: están en rojo por la línea de P6 y pasan a verde en RED-2;
-- (k) figura explícitamente en las puertas de §5.
+- (k) figura explícitamente en las puertas de §5;
+- **adenda P1b** (SC-Lead, **DELEGADA**, 8 dic 12:08, transmitida por SC-PM): el saque globo cambia a P1b en otra rama, que se fusiona a `main` antes de la implementación. La implementación parte de una rama actualizada con ese `main` (que incluye P1b y #171), y los esperados de los saques globo se calculan desde los `RallyParams` de ese `main`, nunca con números del globo antiguo (§1, «Base de la implementación»). Esta ronda no toca `RallyParams`, presets ni los hashes de AGENTS §5.
 
 **Ronda 5.** P1–P9 decididas por SC-Lead (**DELEGADAS**, 8 dic 11:20; §9 y §10). La ronda 2 atendió la revisión de Codex sobre `95c94e4`; la ronda 3, la revisión sobre `1eed723`; la ronda 4, la revisión sobre `bb21005`. La ronda 5 atendió la revisión de Codex sobre `9c584f4` (CAMBIOS SOLICITADOS):
 - hallazgo 1 (recuperación: identificar la pelota que salió): en `Launched` del lanzamiento de la recuperación, la posición y la velocidad iniciales se comparan con `PracticeLaunchDefinitions.At(cfg, recetaPrevia).Initial`, como (e) hace para P4 ((f), «recuperación», paso 3);
@@ -19,7 +20,14 @@ Ninguna decisión de P1–P9 cambia, ni el orden de P4. P10 es una decisión adi
 
 **Relación con la spec del modo.** Esta es la tanda que la spec de «Entrena tu golpe» dejó para su PR 5 (`docs/superpowers/specs/2026-12-01-entrena-tu-golpe.md`, §10, P2 (i) aprobada el 1 dic): «con el saque real del rival (`ServePlanner`) y el mismo margen que en partido». No cambia esa spec ni las adendas del PR 2, PR 3 y PR 4. La única excepción a la spec del modo es el orden de P4 (§9), decidida por SC-Lead y registrada como tal.
 
-Las citas `archivo:línea` son sobre `5dfdbef` y cuelgan de `Assets/SquashClash/`. No hay plan en `docs/superpowers/plans/` para este ítem: los planes que hay ahí son los de First Ball y First Shot. El plan del día es el que cita el brief.
+Las citas `archivo:línea` son sobre `5dfdbef` y cuelgan de `Assets/SquashClash/`.
+
+**Base de la implementación (adenda P1b de la ronda 6; SC-Lead, DELEGADA, 8 dic 12:08).** El saque globo pasa a P1b (miras y velocidades nuevas en `RallyParams.ServeKindLob*`, y con ellas hashes nuevos de `RallyParams`) en otra rama, que se fusiona a `main` antes de implementar esta spec. Por eso:
+- **la implementación parte de una rama actualizada con el `main` que ya incluye P1b (y #171)**, no de `5dfdbef`. Las citas `archivo:línea` de esta spec se vuelven a comprobar sobre esa base; si una de las líneas exactas de P6 cambió de contenido (no solo de número), se para y se pregunta;
+- **los valores esperados de los saques globo** (índices 0, derecha globo, y 1, izquierda globo) **no se fijan con los números del globo antiguo**: se calculan en el test desde los `RallyParams` vigentes en ese `main`, leídos de la fuente (`new RallyParams()`, con `ctx.Serve(cuadro, tipo)`, como ya dice la referencia independiente de §4), sin literales. Lo mismo vale para los saques rápidos. Esta spec no tiene literales de miras ni velocidades de ningún saque;
+- **el hash de `RallyParams`** que se comprueba en (j) es el vigente en AGENTS §5 de ese `main` (ya con P1b), no `249979628e7c`; igual para los demás hashes de §5. Esta PR no los cambia;
+- los porcentajes de la simulación citados en la recomendación de P4 (93,5 % frente a 86,6 %) son del globo antiguo: se conservan como historial de la recomendación y no fijan ningún esperado;
+- esta spec **no** toca `RallyParams`, presets ni los hashes de AGENTS §5. Nada más cambia: diseño, P1–P10 y el orden de P4. No hay plan en `docs/superpowers/plans/` para este ítem: los planes que hay ahí son los de First Ball y First Shot. El plan del día es el que cita el brief.
 
 ## 1. Contexto
 
@@ -382,7 +390,7 @@ Como los dos lados salen de la misma fuente que la referencia, una tanda que ley
   - **condición 2, el camino normal de Drive y Volea no cambia:** se comprueba con los tests actuales de Drive y Volea (`ZShotDrillMenuTests`, `ZShotDrillSummaryTests`, `ZShotDrillMenuLayoutTests`, `ZShotDrillSummaryLayoutTests`, `ZDrillRecordsTests`, `ZDrillRecordsLayoutTests` y `ShotDrillTests`) en verde **sin editarlos**, salvo las líneas exactas de P6, y con (g). La rama de `false` (`Empezar_RejectedStaysOnTheChooser` y `End_Buttons` con `repeat-rejected`) sigue en verde sin editar.
 - **(j) Nada más cambia.**
   - el diff solo toca los archivos de §6;
-  - EditMode existente en verde: `RallyParams` `249979628e7c`, defaults `207da8f2c636` y SimulationKey `166a96e319c7` sin cambios;
+  - EditMode existente en verde: los hashes de `RallyParams`, defaults y SimulationKey son los vigentes en AGENTS §5 del `main` de partida, que ya incluye P1b (§1, «Base de la implementación»), y esta PR no los cambia. Sobre `5dfdbef` eran `RallyParams` `249979628e7c`, defaults `207da8f2c636` y SimulationKey `166a96e319c7`; el de `RallyParams` cambia con P1b y no se usa como esperado;
   - los tests existentes en verde sin editar, salvo las líneas exactas de P6;
   - `Refresh` sigue sin asignar memoria: guardas `ZShotDrillMenuTests` y `ZShotDrillSummaryTests`.
 
@@ -639,4 +647,4 @@ Todas quedaron decididas por SC-Lead el 8 dic a las 11:20, con la delegación de
 | P9 | (i) la tanda siempre usa el saque nuevo |
 | P10 | (a) si falla la primera pelota, `StartDrill` vuelve al selector con `drills-error` y «Volver»; con RED en las tres tandas, el camino normal de Drive y Volea sin cambios y nadie atascado en prod (**DELEGADA a SC-Lead, 8 dic ~11:57**) |
 
-P10 se decidió aparte, el 8 dic hacia las 11:57, con la misma delegación (§9). Estas decisiones no aceptan ninguna etapa ni autorizan la fusión o la instalación: eso sigue AGENTS §2 y §8. La ronda 6 (§4, «RED», y §5) no cambia ninguna decisión. Pendiente: la revisión de Codex de esta ronda 6.
+P10 se decidió aparte, el 8 dic hacia las 11:57, con la misma delegación (§9). Estas decisiones no aceptan ninguna etapa ni autorizan la fusión o la instalación: eso sigue AGENTS §2 y §8. La ronda 6 (§4, «RED», §5 y la adenda P1b de §1, «Base de la implementación») no cambia ninguna decisión de P1–P10. Pendiente: la revisión de Codex de esta ronda 6.
