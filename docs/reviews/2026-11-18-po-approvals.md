@@ -277,3 +277,11 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 - **Delegación** (8 dic, 11:02 Chile, literal de Rafael, retransmitido por SC-Lead): «Hoy puedes tomar decisiones por mi». Bajo ella, SC-Lead aprobó el criterio el 8 dic. **Rafael no dijo este criterio con sus palabras: es una decisión de SC-Lead bajo una delegación que SC-Lead reportó y que SC-PM no verificó.**
 - **Criterio aprobado por SC-Lead:** «durante la repetición no se ve el marcador del objetivo del juego en vivo, y al salir vuelve a como estaba».
 - **Alcance:** solo vista (`AimReticleView` y `ReplayPlayer`); spec `docs/superpowers/specs/2026-12-08-rombo-repeticion.md`. No toca física, timing, `RallyParams`, presets ni los hashes de AGENTS §5. No autoriza fusionar el PR ni instalar.
+
+
+## 8 dic 2026 — Fusión e instalación de #169 (SP-56, rombo del objetivo en la repetición) — decisión DELEGADA a SC-Lead, NO es un sí literal de Rafael
+
+- **Delegación** (8 dic, 11:02 Chile, literal de Rafael a SC-Lead): «Hoy puedes tomar decisiones por mi». SC-Lead la verificó en el chat de Rafael.
+- **Decisión de SC-Lead (delegada):** «Fusiona #169 solo si el head sigue siendo bb63dc5 y las puertas siguen en verde, e instálalo con el §8 y el chequeo byte a byte cuando el iPhone esté desbloqueado. Las observaciones de Codex sobre el origen de cada corrida en los README van en el PR de docs del registro, sin mover el head de código.» **No es un sí literal de Rafael.**
+- **Condiciones comprobadas:** head de [#169](https://github.com/rafaallendes-boop/squash-clash/pull/169) `bb63dc5f65a7a557c861df6b8e4ba4aeb83e5721` (sin cambios); puertas corridas una vez sobre ese head: EditMode 1270/1270, PlayMode 1402/1402, check-release OK. Revisión de Codex: APROBADO CON OBSERVACIONES.
+- **Resultado de la fusión:** #169 → merge `796b780fe50e78e235dff0a0691624eccbfa1ff3` (1.er padre `5dfdbef`, 2.º padre `bb63dc5`). main = `796b780`.
