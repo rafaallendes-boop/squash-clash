@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using SquashClash.Core.Court;
@@ -25,29 +26,63 @@ namespace SquashClash.Core.Tests.Rally
             }
             return f;
         }
+        // Every non-persistent contact of the serve up to its second floor bounce (Predict stops there), in order.
+        private static List<ContactEvent> Contacts(RallyContext ctx,BallState serve)
+            =>ctx.Predict(serve).Contacts.Where(c=>!c.Persistent).ToList();
         private static bool Same(BallState a,BallState b)=>a.Position==b.Position&&a.Velocity==b.Velocity&&a.Step==b.Step;
 
         [Test] public void NewServeIsEnabledByDefault()
             => Assert.That(new RallyParams().ServeKindOn, Is.EqualTo(1d));
 
         [TestCase(ServiceBox.Right)][TestCase(ServiceBox.Left)]
-        public void Lob_IsHighOnTheFrontWall_TouchesTheSideWall_AndDiesInTheBackCorner(ServiceBox box)
+        public void Lob_IsHighOnTheFrontWall_TouchesTheSideWall_AndBouncesInTheBackQuarter(ServiceBox box)
         {
             var ctx=Context(true);var serve=ctx.Serve(box,ServeType.Lob);
             Assert.That(ServePlanner.Forecast(ctx,serve,box,out _),Is.True,"a legal serve");
             var f=Fly(ctx,serve);
             Assert.That(f.FrontY,Is.GreaterThanOrEqualTo(3.4f));Assert.That(f.SideBefore,Is.True,"side wall between the front wall and the bounce");
-            Assert.That(f.BounceZ,Is.GreaterThanOrEqualTo(9f),"bounces in the back corner");
+            Assert.That(f.BounceZ,Is.GreaterThanOrEqualTo(7.5f),"bounces in the back of the court (M3 minimum, serve-design 3)");
             float wall=box==ServiceBox.Right?ctx.Court.Width-f.BounceX:f.BounceX;Assert.That(wall,Is.LessThan(.5f),"next to the receiver's side wall");
         }
+        // SP-58 criteria (decision of SC-Lead, 8 dic, delegated by Rafael): the second bounce ends within 0.5 m of the back wall in both
+        // boxes, and the ball does not touch the glass before the second bounce (the stretch between the first and the second bounce counts).
         [TestCase(ServiceBox.Right)][TestCase(ServiceBox.Left)]
-        public void Drive_IsLowAndFast_WithoutTheSideWall_AndLandsShorterThanTheLob(ServiceBox box)
+        public void Lob_SecondBounceEndsWithinHalfAMeterOfTheBackWall(ServiceBox box)
+        {
+            var ctx=Context(true);var floor=Contacts(ctx,ctx.Serve(box,ServeType.Lob)).Where(c=>c.Surface==SurfaceId.Floor).ToList();
+            Assert.That(floor.Count,Is.GreaterThanOrEqualTo(2),"the serve bounces twice");
+            Assert.That(ctx.Court.Length-floor[1].Point.z,Is.LessThanOrEqualTo(.5f),"second bounce, distance to the back wall");
+        }
+        [TestCase(ServiceBox.Right)][TestCase(ServiceBox.Left)]
+        public void Lob_DoesNotTouchTheGlassBeforeTheSecondBounce(ServiceBox box)
+        {
+            var ctx=Context(true);int floors=0;var glass=new List<string>();
+            foreach(var c in Contacts(ctx,ctx.Serve(box,ServeType.Lob)))
+            {
+                if(c.Surface==SurfaceId.Floor){if(++floors>=2)break;}
+                else if(c.Surface==SurfaceId.BackWall)glass.Add("after floor bounce "+floors+" at z "+c.Point.z.ToString("0.000")+" height "+c.Point.y.ToString("0.000"));
+            }
+            Assert.That(glass,Is.Empty,"back wall contacts before the second bounce");
+        }
+        // Legality guard: the serve strikes the front wall above the service line (and below the out line) and lands in the service quarter.
+        [TestCase(ServiceBox.Right)][TestCase(ServiceBox.Left)]
+        public void Lob_IsLegal_AboveTheServiceLine_AndLandsInTheServiceQuarter(ServiceBox box)
+        {
+            var ctx=Context(true);var serve=ctx.Serve(box,ServeType.Lob);var court=ctx.Court;
+            Assert.That(ServePlanner.Forecast(ctx,serve,box,out var bounce),Is.True,"the serve rules accept it");
+            var contacts=Contacts(ctx,serve);var front=contacts.First(c=>c.Surface==SurfaceId.FrontWall);
+            Assert.That(front.Point.y,Is.GreaterThan(court.ServiceLower),"above the service line");Assert.That(front.Point.y,Is.LessThan(court.FrontOutLower),"below the out line");
+            float mid=court.Width*.5f;Assert.That(box==ServiceBox.Right?bounce.x>mid:bounce.x<mid,Is.True,"past the half-court line, in the opposite quarter");
+            Assert.That(bounce.z,Is.GreaterThan(court.Length-court.ShortLineNearBackEdgeFromBack),"behind the short line");
+        }
+        [TestCase(ServiceBox.Right)][TestCase(ServiceBox.Left)]
+        public void Drive_IsLowAndFast_WithoutTheSideWall(ServiceBox box)
         {
             var ctx=Context(true);var drive=ctx.Serve(box,ServeType.Drive);var lob=ctx.Serve(box,ServeType.Lob);
             Assert.That(ServePlanner.Forecast(ctx,drive,box,out _),Is.True,"a legal serve");
-            var d=Fly(ctx,drive);var l=Fly(ctx,lob);
+            var d=Fly(ctx,drive);
             Assert.That(d.FrontY,Is.LessThanOrEqualTo(2.6f));Assert.That(d.SideBefore,Is.False);
-            Assert.That(d.BounceZ,Is.LessThan(l.BounceZ-.4f),"two landing zones");
+            // SP-58: the former «drive bounces 0.4 m shorter than the lob» (:50) is dropped, the lob now bounces before the drive.
             float hd=new Vector2(drive.Velocity.x,drive.Velocity.z).magnitude,hl=new Vector2(lob.Velocity.x,lob.Velocity.z).magnitude;
             Assert.That(hd,Is.GreaterThan(hl),"the drive is the faster one");
         }
