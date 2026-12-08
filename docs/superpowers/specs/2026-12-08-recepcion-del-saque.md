@@ -4,7 +4,11 @@
 
 **Origen.** Ítem 3 del plan del 8 dic, según el brief de SC-PM: ««Recepción del saque» como una tanda nueva dentro de Entrena tu golpe, reusando las tandas, el contador y el récord. Es pulir, no un modo nuevo. Va con spec y RED. No cambia física, timing ni el margen de 25 ms. Las decisiones de la spec las toma SC-Lead hoy.» Delegación de Rafael, 8 dic 11:02, literal según el brief: «Hoy puedes tomar decisiones por mi». Las decisiones de §9 quedan registradas como **DELEGADAS a SC-Lead**. La aceptación de First Rally y First Match sigue siendo de Rafael (AGENTS §7).
 
-**Estado: ronda 6.** Paso rutinario de spec autorizado por SC-PM, que no cambia el diseño ni P1–P10: atiende la revisión de Codex sobre `7ea2c58` (CAMBIOS SOLICITADOS), hallazgos 9 (parcial) y 10 (nuevo), los dos sobre la evidencia RED de P10 (§4, «RED»):
+**Estado: ronda 7.** Paso rutinario de spec autorizado por SC-PM, que no cambia el diseño ni P1–P10 ni los criterios: atiende la revisión de Codex sobre `844ea18` (CAMBIOS SOLICITADOS), hallazgo 10 (parcial), sobre la evidencia de RED-1 (§4, «RED-1»):
+- las corridas de RED-1 suman `./scripts/test.sh playmode ShotDrill` y `./scripts/test.sh playmode DrillRecords`, como ya hace RED-2, para guardar antes de implementar el XML de los fallos por aserción de los cuatro métodos de PlayMode de P6;
+- regla de traza para los dos métodos que usan `AssertRow`: el README y el XML de RED-1 identifican la aserción del helper en `ZDrillRecordsTests.cs:263` y la llamada autorizada de P6 en `:239` o `:253`.
+
+**Ronda 6.** Paso rutinario de spec autorizado por SC-PM, que no cambia el diseño ni P1–P10: atiende la revisión de Codex sobre `7ea2c58` (CAMBIOS SOLICITADOS), hallazgos 9 (parcial) y 10 (nuevo), los dos sobre la evidencia RED de P10 (§4, «RED»):
 - el RED pasa a dos etapas en orden: RED-1 (catálogo y criterios nuevos, con esqueleto) y RED-2 (P10, con `serve` seleccionable, una tanda que puede terminar y las costuras `HostLaunch`, `BuildServe` y `LaunchPractice` alcanzables, todavía sin el `catch` de `StartDrill`); el `catch` va en un commit propio después;
 - en las tres tandas, con «Empezar» y «Repetir», el XML de RED-2 (`./scripts/test.sh playmode StartFailure`) muestra que `Assert.Throws` pasó y que la aserción que falla es `Screen == Drills`;
 - los cinco tests que contienen las líneas de P6 quedan fuera de las guardas verdes de RED-1: están en rojo por la línea de P6 y pasan a verde en RED-2;
@@ -16,7 +20,7 @@
 - hallazgo 9 (fallo de la primera pelota sin salida en prod): **opción (a)**, `StartDrill` vuelve al selector con el aviso existente `drills-error` y «Volver» disponible, en cualquier tanda, al «Empezar» y al «Repetir» (§3.3, (f), (k) y §6). Cambia levemente Drive y Volea, solo en ese caso de fallo. Recomendada por SC-PM y **decidida por SC-Lead, DELEGADA (8 dic ~11:57)**, con tres condiciones: RED del fallo en Drive, Volea y Recepción; el camino normal de Drive y Volea sin cambios, con sus tests actuales en verde y sin editar; y nadie atascado en prod (P10, §9 y §10; registro en `docs/reviews/2026-11-18-po-approvals.md`);
 - no bloqueantes: la frase de §4 sobre el hash de configuración ya no lo atribuye a los parámetros del director (`EffectiveConfig.Hash` viene de `Source`), y las pruebas llaman a `ReceptionCaptionView.Tick()` antes de leer `IsShown` ((f)).
 
-Ninguna decisión de P1–P9 cambia, ni el orden de P4. P10 es una decisión adicional. Queda pendiente que Codex revise la ronda 6; la implementación no empieza hasta entonces.
+Ninguna decisión de P1–P9 cambia, ni el orden de P4. P10 es una decisión adicional. Queda pendiente que Codex revise la ronda 7; la implementación no empieza hasta entonces.
 
 **Relación con la spec del modo.** Esta es la tanda que la spec de «Entrena tu golpe» dejó para su PR 5 (`docs/superpowers/specs/2026-12-01-entrena-tu-golpe.md`, §10, P2 (i) aprobada el 1 dic): «con el saque real del rival (`ServePlanner`) y el mismo margen que en partido». No cambia esa spec ni las adendas del PR 2, PR 3 y PR 4. La única excepción a la spec del modo es el orden de P4 (§9), decidida por SC-Lead y registrada como tal.
 
@@ -428,7 +432,7 @@ Reglas para que cada test falle **por aserción**:
 - los casos de excepción esperada usan `Assert.Throws`, que falla por aserción si el esqueleto no lanza;
 - los PlayMode que arrancan con `Begin(serve)` afirman `Is.True` sobre su resultado antes de seguir; los que arrancan por el selector afirman `drillMode.Active` después del toque en «Empezar». Los casos de fallo al empezar afirman la excepción con `Assert.Throws`.
 
-Corridas de RED-1, cada una con más de cero tests y 0 errores CS, y todas tienen que fallar **por aserción**: `./scripts/test.sh editmode ServeDrill`, `./scripts/test.sh editmode ShotDrill`, `./scripts/test.sh playmode ServeDrill` y `./scripts/test.sh playmode StartFailure`. El XML de RED se revisa: si algún test falla con una excepción no esperada en vez de una aserción, el RED no vale y se corrige el test antes de implementar.
+Corridas de RED-1, cada una con más de cero tests y 0 errores CS, y todas tienen que fallar **por aserción**: `./scripts/test.sh editmode ServeDrill`, `./scripts/test.sh editmode ShotDrill`, `./scripts/test.sh playmode ServeDrill`, `./scripts/test.sh playmode StartFailure`, `./scripts/test.sh playmode ShotDrill` y `./scripts/test.sh playmode DrillRecords` (*ronda 7, hallazgo 10 de Codex sobre `844ea18`:* las dos últimas, como en RED-2, guardan el XML de los fallos por aserción de los cuatro métodos de PlayMode de P6 antes de implementar). En `playmode ShotDrill` y `playmode DrillRecords` fallan exactamente los métodos de P6 que cada filtro selecciona (`Chooser_ListsTheCatalog_AndVolverComesBack` en la primera; `RecordsScreen_ShowsTheDrillRow`, `RecordsScreen_ShowsARecordSetByARun` y `RecordsScreen_FitsWithAndWithoutDrillRecords` en la segunda); los demás tests de esas corridas son guardas de RED-1 (abajo) y tienen que pasar. El XML de RED se revisa: si algún test falla con una excepción no esperada en vez de una aserción, el RED no vale y se corrige el test antes de implementar.
 
 Lo que acredita RED-1 en las pruebas de P10: en `drive` y `volley`, ya debe verse la firma de RED-2 (abajo). En `serve`, los casos fallan en la precondición `Is.Not.Null` del catálogo: eso acredita el catálogo, **no** P10, y el README lo dice así.
 
@@ -440,6 +444,8 @@ Lo que acredita RED-1 en las pruebas de P10: en `drive` y `volley`, ya debe vers
 - `ZDrillRecordsLayoutTests.RecordsScreen_FitsWithAndWithoutDrillRecords` (`:64`).
 
 El README de RED-1 los lista como «rojo esperado de P6» con la línea donde falló cada uno, que tiene que ser una de las de P6. Pasan a verde en RED-2 (abajo). Si alguno falla en otra línea, o pasa en RED-1, se para.
+
+*Regla de traza de `AssertRow` (ronda 7, hallazgo 10 de Codex sobre `844ea18`).* `RecordsScreen_ShowsTheDrillRow` y `RecordsScreen_ShowsARecordSetByARun` comparan el texto en el helper `AssertRow`, así que la aserción que falla no está en la línea de P6 sino en el helper. Para esos dos métodos, el README y el XML de `red/red1/playmode-DrillRecords-results.xml` tienen que identificar **las dos** líneas: la aserción del helper, `Assert.That(value.text, Is.EqualTo(expected))` en `ZDrillRecordsTests.cs:263`, y, en la misma traza, la llamada autorizada de P6 que la invocó: `:239` en `RecordsScreen_ShowsTheDrillRow` (la primera llamada con el texto nuevo; `:237` sigue esperando «—» y pasa) y `:253` en `RecordsScreen_ShowsARecordSetByARun`. Si la traza apunta a otra aserción del helper (`:258`, `:260` u otra) o a otra llamada, el rojo no es el de P6: se para.
 
 #### RED-2: P10, con todo lo demás implementado y sin el `catch`
 
@@ -647,4 +653,4 @@ Todas quedaron decididas por SC-Lead el 8 dic a las 11:20, con la delegación de
 | P9 | (i) la tanda siempre usa el saque nuevo |
 | P10 | (a) si falla la primera pelota, `StartDrill` vuelve al selector con `drills-error` y «Volver»; con RED en las tres tandas, el camino normal de Drive y Volea sin cambios y nadie atascado en prod (**DELEGADA a SC-Lead, 8 dic ~11:57**) |
 
-P10 se decidió aparte, el 8 dic hacia las 11:57, con la misma delegación (§9). Estas decisiones no aceptan ninguna etapa ni autorizan la fusión o la instalación: eso sigue AGENTS §2 y §8. La ronda 6 (§4, «RED», §5 y la adenda P1b de §1, «Base de la implementación») no cambia ninguna decisión de P1–P10. Pendiente: la revisión de Codex de esta ronda 6.
+P10 se decidió aparte, el 8 dic hacia las 11:57, con la misma delegación (§9). Estas decisiones no aceptan ninguna etapa ni autorizan la fusión o la instalación: eso sigue AGENTS §2 y §8. La ronda 6 (§4, «RED», §5 y la adenda P1b de §1, «Base de la implementación») no cambia ninguna decisión de P1–P10. La ronda 7 (§4, «RED-1»: corridas `playmode ShotDrill` y `playmode DrillRecords`, y regla de traza de `AssertRow`) tampoco. Pendiente: la revisión de Codex de esta ronda 7.
