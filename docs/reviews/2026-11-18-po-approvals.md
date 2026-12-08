@@ -251,3 +251,10 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 - **Respuestas literales de Rafael** (7 dic, 14:57 Chile, retransmitidas por SC-Lead): (1) «Sí, apruebo la spec #166 con P1–P13». (2) «Sí, fusiona #165».
 - **Alcance de (1):** la spec de #166 en su head `e9ca0e810f84b465156e0b64fa72b57e32e87d0c`, con las recomendaciones de P1a a P13 tal como están escritas (entre ellas: 0,5×, inicio 0,5 s antes del último golpe tuyo aplicado, tope de 2,0 s, sin cambios en la línea `replay`, el botón manual manda). Autoriza empezar RED. **No** autoriza fusionar la implementación de #166 (eso exige un sí explícito aparte, AGENTS §2), ni cambiar la spec, umbrales o criterios (hoy no hay delegación), ni instalar fuera de AGENTS §8.
 - **Alcance de (2):** solo la fusión de #165 (documentación).
+
+## 7 dic 2026 — Repetición PR 6 (#166): b13b sobre el tramo retenido, reflexión en b10–b12 y corrida de las puertas — sí literales de Rafael, retransmitidos por SC-Lead
+
+- **Preguntas** (widget `t362s1432`; el texto es el que SC-Lead retransmitió a SC-PM, que no vio el widget): (1) aceptar que b13b se pruebe sobre el tramo retenido del punto; (2) aceptar que b10–b12 usen reflexión sobre `autopilotSeen`, sin costura en producción; (3) correr las puertas una vez sobre `4bd0891`.
+- **Respuestas literales de Rafael** (7 dic, 21:35 Chile, retransmitidas por SC-Lead): (1) «Sí, acepto que b13b se pruebe sobre el tramo retenido». (2) «Sí, acepto reflexión en b10–b12». (3) «Sí, corre las puertas una vez sobre 4bd0891».
+- **Alcance:** (1) y (2) aceptan la evidencia y el método de los tests nuevos de #166 en el head `4bd089133d8f66d71d42759b04a7175d36b3b9c0`; no cambian la spec aprobada ni sus criterios. (3) autoriza **una sola** corrida de las puertas (EditMode, PlayMode, check-release) sobre ese head. Nada de esto autoriza fusionar #166, ni esta PR de documentación, ni instalar (hoy no hay delegación).
+- **Resultado:** ver el comentario de resultados en #166 y el checkpoint de la PR 6.
