@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-08 15:23:37Z" end-time="2026-12-08 15:23:37Z" duration="0.0341079">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1337" result="Passed" start-time="2026-12-08 15:23:37Z" end-time="2026-12-08 15:23:37Z" duration="0.034108" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2619" name="SquashClash.EditMode.Experiments.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-saque-globo-p1b/Library/ScriptAssemblies/SquashClash.EditMode.Experiments.dll" runstate="Runnable" testcasecount="61" result="Passed" start-time="2026-12-08 15:23:37Z" end-time="2026-12-08 15:23:37Z" duration="0.025487" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="7344" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2620" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="61" result="Passed" start-time="2026-12-08 15:23:37Z" end-time="2026-12-08 15:23:37Z" duration="0.025089" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2621" name="Experiments" fullname="SquashClash.Experiments" runstate="Runnable" testcasecount="61" result="Passed" start-time="2026-12-08 15:23:37Z" end-time="2026-12-08 15:23:37Z" duration="0.024775" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2622" name="EditMode" fullname="SquashClash.Experiments.EditMode" runstate="Runnable" testcasecount="61" result="Passed" start-time="2026-12-08 15:23:37Z" end-time="2026-12-08 15:23:37Z" duration="0.024448" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2588" name="ServeP1bReplicaControl" fullname="SquashClash.Experiments.EditMode.ServeP1bReplicaControl" classname="SquashClash.Experiments.EditMode.ServeP1bReplicaControl" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-08 15:23:37Z" end-time="2026-12-08 15:23:37Z" duration="0.023261" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="2591" name="Lob_P1b_MatchesTheReplicaOfTheDiagnosis" fullname="SquashClash.Experiments.EditMode.ServeP1bReplicaControl.Lob_P1b_MatchesTheReplicaOfTheDiagnosis" classname="SquashClash.Experiments.EditMode.ServeP1bReplicaControl" runstate="Explicit" testcasecount="2" result="Passed" start-time="2026-12-08 15:23:37Z" end-time="2026-12-08 15:23:37Z" duration="0.022157" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="Category" value="Experiments" />
+                  <property name="Timeout" value="600000" />
+                </properties>
+                <test-case id="2589" name="Lob_P1b_MatchesTheReplicaOfTheDiagnosis(Right)" fullname="SquashClash.Experiments.EditMode.ServeP1bReplicaControl.Lob_P1b_MatchesTheReplicaOfTheDiagnosis(Right)" methodname="Lob_P1b_MatchesTheReplicaOfTheDiagnosis" classname="SquashClash.Experiments.EditMode.ServeP1bReplicaControl" runstate="Runnable" seed="966029190" result="Passed" start-time="2026-12-08 15:23:37Z" end-time="2026-12-08 15:23:37Z" duration="0.018553" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Right Unity: 59 FrontWall (3.6000,4.4000,0.0000); 186 LeftWall (6.4000,1.1459,6.8395); 202 Floor (6.1825,0.0000,7.6516); 300 Floor (5.7455,0.0000,9.4488)
+Right first bounce z 7.6516; second bounce z 9.4488, 0.3012 m from the back wall; glass contacts 0
+Right height over the T (z 5.49): 2.653 m; contact order FrontWall > LeftWall > Floor > Floor
+]]></output>
+                </test-case>
+                <test-case id="2590" name="Lob_P1b_MatchesTheReplicaOfTheDiagnosis(Left)" fullname="SquashClash.Experiments.EditMode.ServeP1bReplicaControl.Lob_P1b_MatchesTheReplicaOfTheDiagnosis(Left)" methodname="Lob_P1b_MatchesTheReplicaOfTheDiagnosis" classname="SquashClash.Experiments.EditMode.ServeP1bReplicaControl" runstate="Runnable" seed="1663486810" result="Passed" start-time="2026-12-08 15:23:37Z" end-time="2026-12-08 15:23:37Z" duration="0.000543" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Left Unity: 59 FrontWall (2.8000,4.4000,0.0000); 186 RightWall (0.0000,1.1460,6.8395); 202 Floor (0.2175,0.0000,7.6516); 300 Floor (0.6545,0.0000,9.4487)
+Left first bounce z 7.6516; second bounce z 9.4487, 0.3013 m from the back wall; glass contacts 0
+Left height over the T (z 5.49): 2.653 m; contact order FrontWall > RightWall > Floor > Floor
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

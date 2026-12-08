@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-08 16:34:01Z" end-time="2026-12-08 16:52:54Z" duration="1132.9494837">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1329" result="Passed" start-time="2026-12-08 16:34:01Z" end-time="2026-12-08 16:52:54Z" duration="1132.949484" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2606" name="SquashClash.EditMode.Experiments.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/tmp-base-p1b/Library/ScriptAssemblies/SquashClash.EditMode.Experiments.dll" runstate="Runnable" testcasecount="59" result="Passed" start-time="2026-12-08 16:34:01Z" end-time="2026-12-08 16:52:54Z" duration="1132.939854" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="26590" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2607" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="59" result="Passed" start-time="2026-12-08 16:34:01Z" end-time="2026-12-08 16:52:54Z" duration="1132.939463" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2608" name="Experiments" fullname="SquashClash.Experiments" runstate="Runnable" testcasecount="59" result="Passed" start-time="2026-12-08 16:34:01Z" end-time="2026-12-08 16:52:54Z" duration="1132.939124" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2609" name="EditMode" fullname="SquashClash.Experiments.EditMode" runstate="Runnable" testcasecount="59" result="Passed" start-time="2026-12-08 16:34:01Z" end-time="2026-12-08 16:52:54Z" duration="1132.938775" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2563" name="RivalStylesCalibrationExperiment" fullname="SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment" classname="SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-08 16:34:01Z" end-time="2026-12-08 16:52:54Z" duration="1132.937299" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2566" name="ConfirmPerStyleNewServe" fullname="SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment.ConfirmPerStyleNewServe" methodname="ConfirmPerStyleNewServe" classname="SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment" runstate="Explicit" seed="1839815951" result="Passed" start-time="2026-12-08 16:34:01Z" end-time="2026-12-08 16:52:54Z" duration="1132.922182" asserts="0">
+                <properties>
+                  <property name="Category" value="Experiments" />
+                  <property name="Timeout" value="14400000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

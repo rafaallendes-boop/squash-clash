@@ -1,0 +1,13 @@
+file	style	type	beforeContact	beforeN	beforePct	afterContact	afterN	afterPct	deltaPp
+points.tsv	Fondista	*	1269	1276	99.45	1290	1309	98.55	-0.90
+points.tsv	Fondista	Lob	988	988	100.00	998	1008	99.01	-0.99
+points.tsv	Fondista	Drive	281	288	97.57	292	301	97.01	-0.56
+points.tsv	Definidor	*	1278	1307	97.78	1271	1289	98.60	+0.82
+points.tsv	Definidor	Lob	322	322	100.00	323	323	100.00	+0.00
+points.tsv	Definidor	Drive	956	985	97.06	948	966	98.14	+1.08
+points.tsv	Completo	*	1279	1282	99.77	1266	1269	99.76	-0.00
+points.tsv	Completo	Lob	642	642	100.00	630	630	100.00	+0.00
+points.tsv	Completo	Drive	637	640	99.53	636	639	99.53	-0.00
+points.tsv	ALL	*	3826	3865	98.99	3827	3867	98.97	-0.03
+points.tsv	ALL	Lob	1952	1952	100.00	1951	1961	99.49	-0.51
+points.tsv	ALL	Drive	1874	1913	97.96	1876	1906	98.43	+0.46

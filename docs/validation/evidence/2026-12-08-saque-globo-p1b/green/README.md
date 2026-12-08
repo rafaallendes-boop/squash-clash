@@ -1,0 +1,13 @@
+# Verde de SP-58 P1b (ronda 2)
+
+8 dic 2026. Código final con P1b (`ServeKindLob*`: der. (3,60; 4,40; 13,0), izq. (2,80; 4,40; 13,0)) y los hashes nuevos fijados en las pruebas. **Esta es la corrida posterior al cambio de estructura de la ronda 2** (el control de la réplica salió de `ServeTests` y pasó a un experimento explícito, ver `../replica/`); no es un reintento para obtener Pass. Reemplaza al XML verde de la ronda 1 (74/74, cinco clases con el control dentro de `ServeTests`).
+
+- Comando (una sola vez, con el lock de Unity, 12:23:44–12:24:00 Chile): `scripts/test.sh editmode "SquashClash.Core.Tests.Rally.ServeTests;…ServePositionsTests;…ServeReceptionMarginTests;…RivalAiTests;…FatigueArmRallyTests"`.
+- Resultado: **total=72 passed=72 failed=0 skipped=0**. XML: `editmode-results-green.xml` (SHA-256 `b242c80dcfcdfdb74db9552dbb8fa9a5812f9e5921345d4eb7d21ae6256c1c35`).
+- **Cobertura del 72/72 (contada en el XML): 5 clases, ninguna más:** `ServeTests` 20, `ServePositionsTests` 20, `ServeReceptionMarginTests` 14, `RivalAiTests` 13, `FatigueArmRallyTests` 5. Los 2 casos menos que en la ronda 1 (22 → 20 en `ServeTests`) son el control de la réplica, ahora en el experimento.
+- **No cubre `MatchTests.cs`:** `ServePlayTests`, `MatchScoreTests` y `ServeRulesTests` no están en esta corrida (la ronda 1 las nombró por error al nombrar el archivo). Quedan cubiertas solo por la puerta de EditMode completo que corre SC-PM, junto con `BoastRivalTests` y las demás.
+- **P1b cumple los criterios en la primera opción** (no se pasa a P1): segundo bote a 0,3012 / 0,3013 m del fondo y cero contactos con el vidrio hasta el segundo bote, en los dos cuadros (guardas `Lob_SecondBounceEndsWithinHalfAMeterOfTheBackWall` y `Lob_DoesNotTouchTheGlassBeforeTheSecondBounce`).
+- **Corridas previas, declaradas (ronda 1):** (1) la misma lista con P1b y los hashes viejos: 72 de 74 pasan, fallan las 2 de hash (`RivalAiTests.RallyParams_ProjectionWithoutStyleFields_IsTheCurrentHash` y `ServeReceptionMarginTests.DefaultMargin_…`), como se esperaba; (2) una prueba desechable (no commiteada) que imprimió los cuatro hashes nuevos de una vez.
+- **Hashes (medidos en Unity):** RallyParams `eca759185bb6` (antes `249979628e7c`); con «Saque nuevo» apagado `43694933a26e` (antes `45faf866376c`); proyección sin `HumanServeEarlyMs` `c52abd67f633` (antes `d39cb1b9f9c9`); histórica apagada `2651908ca0f1` (antes `c1c3beb5e744`). Sin cambio: sin `ServeKind*` `b2311f168c30`.
+- Unity frente a Python: ver `../replica/README.md`.
+- No se corrieron las puertas completas (EditMode completo, PlayMode, check-release, AutoQA): las corre SC-PM.

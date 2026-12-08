@@ -1,0 +1,529 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="72" result="Passed" total="72" passed="72" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-08 15:23:51Z" end-time="2026-12-08 15:23:59Z" duration="8.1677289">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1337" result="Passed" start-time="2026-12-08 15:23:51Z" end-time="2026-12-08 15:23:59Z" duration="8.167729" total="72" passed="72" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2512" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-saque-globo-p1b/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1276" result="Passed" start-time="2026-12-08 15:23:51Z" end-time="2026-12-08 15:23:59Z" duration="8.159984" total="72" passed="72" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="7481" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2513" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1276" result="Passed" start-time="2026-12-08 15:23:51Z" end-time="2026-12-08 15:23:59Z" duration="8.157010" total="72" passed="72" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2514" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1276" result="Passed" start-time="2026-12-08 15:23:51Z" end-time="2026-12-08 15:23:59Z" duration="8.154080" total="72" passed="72" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2515" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1276" result="Passed" start-time="2026-12-08 15:23:51Z" end-time="2026-12-08 15:23:59Z" duration="8.151205" total="72" passed="72" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="2520" name="Rally" fullname="SquashClash.Core.Tests.Rally" runstate="Runnable" testcasecount="417" result="Passed" start-time="2026-12-08 15:23:51Z" end-time="2026-12-08 15:23:59Z" duration="8.105319" total="72" passed="72" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1914" name="FatigueArmRallyTests" fullname="SquashClash.Core.Tests.Rally.FatigueArmRallyTests" classname="SquashClash.Core.Tests.Rally.FatigueArmRallyTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-08 15:23:51Z" end-time="2026-12-08 15:23:53Z" duration="1.664155" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1919" name="A1_EnabledWithZeroArm_ReplaysTheFrozenF1AdjustedSignatures" fullname="SquashClash.Core.Tests.Rally.FatigueArmRallyTests.A1_EnabledWithZeroArm_ReplaysTheFrozenF1AdjustedSignatures" methodname="A1_EnabledWithZeroArm_ReplaysTheFrozenF1AdjustedSignatures" classname="SquashClash.Core.Tests.Rally.FatigueArmRallyTests" runstate="Runnable" seed="1624297904" result="Passed" start-time="2026-12-08 15:23:51Z" end-time="2026-12-08 15:23:52Z" duration="1.215049" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1918" name="A6_AllActive_TwoRunsAreIdentical_AndTheArmIsExercised" fullname="SquashClash.Core.Tests.Rally.FatigueArmRallyTests.A6_AllActive_TwoRunsAreIdentical_AndTheArmIsExercised" methodname="A6_AllActive_TwoRunsAreIdentical_AndTheArmIsExercised" classname="SquashClash.Core.Tests.Rally.FatigueArmRallyTests" runstate="Runnable" seed="211085108" result="Passed" start-time="2026-12-08 15:23:52Z" end-time="2026-12-08 15:23:52Z" duration="0.373795" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1915" name="A7_ChangingOnlyTheReceiversEnergy_LeavesTheStrikeUntouched" fullname="SquashClash.Core.Tests.Rally.FatigueArmRallyTests.A7_ChangingOnlyTheReceiversEnergy_LeavesTheStrikeUntouched" methodname="A7_ChangingOnlyTheReceiversEnergy_LeavesTheStrikeUntouched" classname="SquashClash.Core.Tests.Rally.FatigueArmRallyTests" runstate="Runnable" seed="405234938" result="Passed" start-time="2026-12-08 15:23:52Z" end-time="2026-12-08 15:23:52Z" duration="0.045854" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1916" name="A7_ChangingOnlyTheStrikersEnergy_AddsTheFatigueVector_AtThatPlayersFactor" fullname="SquashClash.Core.Tests.Rally.FatigueArmRallyTests.A7_ChangingOnlyTheStrikersEnergy_AddsTheFatigueVector_AtThatPlayersFactor" methodname="A7_ChangingOnlyTheStrikersEnergy_AddsTheFatigueVector_AtThatPlayersFactor" classname="SquashClash.Core.Tests.Rally.FatigueArmRallyTests" runstate="Runnable" seed="716976050" result="Passed" start-time="2026-12-08 15:23:52Z" end-time="2026-12-08 15:23:52Z" duration="0.010770" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1917" name="A7_TheRivalStrikesWithItsOwnFactor" fullname="SquashClash.Core.Tests.Rally.FatigueArmRallyTests.A7_TheRivalStrikesWithItsOwnFactor" methodname="A7_TheRivalStrikesWithItsOwnFactor" classname="SquashClash.Core.Tests.Rally.FatigueArmRallyTests" runstate="Runnable" seed="1757012417" result="Passed" start-time="2026-12-08 15:23:52Z" end-time="2026-12-08 15:23:52Z" duration="0.013545" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="2228" name="RivalAiTests" fullname="SquashClash.Core.Tests.Rally.RivalAiTests" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-08 15:23:53Z" end-time="2026-12-08 15:23:58Z" duration="5.606978" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2236" name="Completo_AttacksTheShortBall_AndDefendsTheDeepOne" fullname="SquashClash.Core.Tests.Rally.RivalAiTests.Completo_AttacksTheShortBall_AndDefendsTheDeepOne" methodname="Completo_AttacksTheShortBall_AndDefendsTheDeepOne" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" seed="682805038" result="Passed" start-time="2026-12-08 15:23:53Z" end-time="2026-12-08 15:23:53Z" duration="0.343210" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2239" name="Difficulty_PerStyle_ScalesTheFiveNoises_AndKeepsTheTemperature" fullname="SquashClash.Core.Tests.Rally.RivalAiTests.Difficulty_PerStyle_ScalesTheFiveNoises_AndKeepsTheTemperature" methodname="Difficulty_PerStyle_ScalesTheFiveNoises_AndKeepsTheTemperature" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" seed="1009944806" result="Passed" start-time="2026-12-08 15:23:53Z" end-time="2026-12-08 15:23:53Z" duration="0.001392" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="2233" name="Fondista_WithoutVolley_DecidesExactlyLikeFondoAi" fullname="SquashClash.Core.Tests.Rally.RivalAiTests.Fondista_WithoutVolley_DecidesExactlyLikeFondoAi" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-08 15:23:53Z" end-time="2026-12-08 15:23:53Z" duration="0.320498" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2230" name="Fondista_WithoutVolley_DecidesExactlyLikeFondoAi(Easy)" fullname="SquashClash.Core.Tests.Rally.RivalAiTests.Fondista_WithoutVolley_DecidesExactlyLikeFondoAi(Easy)" methodname="Fondista_WithoutVolley_DecidesExactlyLikeFondoAi" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" seed="1331755539" result="Passed" start-time="2026-12-08 15:23:53Z" end-time="2026-12-08 15:23:53Z" duration="0.077009" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2231" name="Fondista_WithoutVolley_DecidesExactlyLikeFondoAi(Medium)" fullname="SquashClash.Core.Tests.Rally.RivalAiTests.Fondista_WithoutVolley_DecidesExactlyLikeFondoAi(Medium)" methodname="Fondista_WithoutVolley_DecidesExactlyLikeFondoAi" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" seed="767851825" result="Passed" start-time="2026-12-08 15:23:53Z" end-time="2026-12-08 15:23:53Z" duration="0.129656" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2232" name="Fondista_WithoutVolley_DecidesExactlyLikeFondoAi(Hard)" fullname="SquashClash.Core.Tests.Rally.RivalAiTests.Fondista_WithoutVolley_DecidesExactlyLikeFondoAi(Hard)" methodname="Fondista_WithoutVolley_DecidesExactlyLikeFondoAi" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" seed="2025080974" result="Passed" start-time="2026-12-08 15:23:53Z" end-time="2026-12-08 15:23:53Z" duration="0.112979" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="2234" name="Fondista_WithVolleyAndCoverOff_ReplaysTheFrozenRallySimSignatures" fullname="SquashClash.Core.Tests.Rally.RivalAiTests.Fondista_WithVolleyAndCoverOff_ReplaysTheFrozenRallySimSignatures" methodname="Fondista_WithVolleyAndCoverOff_ReplaysTheFrozenRallySimSignatures" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" seed="1274194625" result="Passed" start-time="2026-12-08 15:23:53Z" end-time="2026-12-08 15:23:54Z" duration="0.682613" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2241" name="InformationContract_RivalAiHoldsNothingPrivate" fullname="SquashClash.Core.Tests.Rally.RivalAiTests.InformationContract_RivalAiHoldsNothingPrivate" methodname="InformationContract_RivalAiHoldsNothingPrivate" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" seed="620731203" result="Passed" start-time="2026-12-08 15:23:54Z" end-time="2026-12-08 15:23:54Z" duration="0.000773" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2229" name="RallyParams_ProjectionWithoutStyleFields_IsTheCurrentHash" fullname="SquashClash.Core.Tests.Rally.RivalAiTests.RallyParams_ProjectionWithoutStyleFields_IsTheCurrentHash" methodname="RallyParams_ProjectionWithoutStyleFields_IsTheCurrentHash" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" seed="411708515" result="Passed" start-time="2026-12-08 15:23:54Z" end-time="2026-12-08 15:23:54Z" duration="0.001750" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[STYLE_RALLYPARAMS_HASH=eca759185bb6
+]]></output>
+                </test-case>
+                <test-case id="2242" name="RallySim_WithStyles_IsDeterministic_RivalWaitsAtItsW_AndTheDefinidorVolleys" fullname="SquashClash.Core.Tests.Rally.RivalAiTests.RallySim_WithStyles_IsDeterministic_RivalWaitsAtItsW_AndTheDefinidorVolleys" methodname="RallySim_WithStyles_IsDeterministic_RivalWaitsAtItsW_AndTheDefinidorVolleys" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" seed="1180509972" result="Passed" start-time="2026-12-08 15:23:54Z" end-time="2026-12-08 15:23:56Z" duration="2.344854" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[RIVAL_VOLLEY_DIAG receptions/offered/aimed=704/122/88
+]]></output>
+                </test-case>
+                <test-case id="2238" name="Recovery_AfterAnOwnShortShot_FollowsTheStyle_AndAfterALongOne_IsTheStyleWait" fullname="SquashClash.Core.Tests.Rally.RivalAiTests.Recovery_AfterAnOwnShortShot_FollowsTheStyle_AndAfterALongOne_IsTheStyleWait" methodname="Recovery_AfterAnOwnShortShot_FollowsTheStyle_AndAfterALongOne_IsTheStyleWait" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" seed="123714405" result="Passed" start-time="2026-12-08 15:23:56Z" end-time="2026-12-08 15:23:56Z" duration="0.001962" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2240" name="StyleFromSeed_IsDeterministic_AndCoversTheThreeStyles" fullname="SquashClash.Core.Tests.Rally.RivalAiTests.StyleFromSeed_IsDeterministic_AndCoversTheThreeStyles" methodname="StyleFromSeed_IsDeterministic_AndCoversTheThreeStyles" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" seed="2134580547" result="Passed" start-time="2026-12-08 15:23:56Z" end-time="2026-12-08 15:23:56Z" duration="0.001490" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2235" name="Styles_AreRecognizable_FromTheSameMidCourtBall" fullname="SquashClash.Core.Tests.Rally.RivalAiTests.Styles_AreRecognizable_FromTheSameMidCourtBall" methodname="Styles_AreRecognizable_FromTheSameMidCourtBall" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" seed="2086449097" result="Passed" start-time="2026-12-08 15:23:56Z" end-time="2026-12-08 15:23:57Z" duration="0.901820" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2237" name="Volley_OnlyWithAnOpportunity_MoreForTheDefinidor_AndNeverWhenSwitchedOff" fullname="SquashClash.Core.Tests.Rally.RivalAiTests.Volley_OnlyWithAnOpportunity_MoreForTheDefinidor_AndNeverWhenSwitchedOff" methodname="Volley_OnlyWithAnOpportunity_MoreForTheDefinidor_AndNeverWhenSwitchedOff" classname="SquashClash.Core.Tests.Rally.RivalAiTests" runstate="Runnable" seed="1011215312" result="Passed" start-time="2026-12-08 15:23:57Z" end-time="2026-12-08 15:23:58Z" duration="1.003818" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="2259" name="ServePositionsTests" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.103554" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="ParameterizedMethod" id="2284" name="CrossCourtServe_DoesNotGoThroughTheReceiver" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.CrossCourtServe_DoesNotGoThroughTheReceiver" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.009854" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2278" name="CrossCourtServe_DoesNotGoThroughTheReceiver(Right,Auto)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.CrossCourtServe_DoesNotGoThroughTheReceiver(Right,Auto)" methodname="CrossCourtServe_DoesNotGoThroughTheReceiver" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="1080412180" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.003997" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2279" name="CrossCourtServe_DoesNotGoThroughTheReceiver(Left,Auto)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.CrossCourtServe_DoesNotGoThroughTheReceiver(Left,Auto)" methodname="CrossCourtServe_DoesNotGoThroughTheReceiver" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="1111637132" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.002724" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2280" name="CrossCourtServe_DoesNotGoThroughTheReceiver(Right,Lob)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.CrossCourtServe_DoesNotGoThroughTheReceiver(Right,Lob)" methodname="CrossCourtServe_DoesNotGoThroughTheReceiver" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="13330839" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000516" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2281" name="CrossCourtServe_DoesNotGoThroughTheReceiver(Left,Lob)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.CrossCourtServe_DoesNotGoThroughTheReceiver(Left,Lob)" methodname="CrossCourtServe_DoesNotGoThroughTheReceiver" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="1019983753" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000502" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2282" name="CrossCourtServe_DoesNotGoThroughTheReceiver(Right,Drive)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.CrossCourtServe_DoesNotGoThroughTheReceiver(Right,Drive)" methodname="CrossCourtServe_DoesNotGoThroughTheReceiver" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="2125900913" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000494" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2283" name="CrossCourtServe_DoesNotGoThroughTheReceiver(Left,Drive)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.CrossCourtServe_DoesNotGoThroughTheReceiver(Left,Drive)" methodname="CrossCourtServe_DoesNotGoThroughTheReceiver" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="1325534228" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000505" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="2277" name="EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.008105" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2271" name="EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter(Right,Auto)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter(Right,Auto)" methodname="EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="321980016" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.002814" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2272" name="EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter(Left,Auto)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter(Left,Auto)" methodname="EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="371587220" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.002920" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2273" name="EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter(Right,Lob)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter(Right,Lob)" methodname="EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="925438607" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000473" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2274" name="EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter(Left,Lob)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter(Left,Lob)" methodname="EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="1696952469" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000418" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2275" name="EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter(Right,Drive)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter(Right,Drive)" methodname="EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="337319807" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000404" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2276" name="EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter(Left,Drive)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter(Left,Drive)" methodname="EveryServe_FromTheServerPosition_BouncesWellInsideTheQuarter" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="786129154" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000407" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="2270" name="PlayPoint_TheReceiverStartsTheServeReceptionFromItsPosition" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.PlayPoint_TheReceiverStartsTheServeReceptionFromItsPosition" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.077440" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2266" name="PlayPoint_TheReceiverStartsTheServeReceptionFromItsPosition(Human,Right)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.PlayPoint_TheReceiverStartsTheServeReceptionFromItsPosition(Human,Right)" methodname="PlayPoint_TheReceiverStartsTheServeReceptionFromItsPosition" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="2042769571" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.027324" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2267" name="PlayPoint_TheReceiverStartsTheServeReceptionFromItsPosition(Human,Left)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.PlayPoint_TheReceiverStartsTheServeReceptionFromItsPosition(Human,Left)" methodname="PlayPoint_TheReceiverStartsTheServeReceptionFromItsPosition" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="1438225590" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.026823" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2268" name="PlayPoint_TheReceiverStartsTheServeReceptionFromItsPosition(Rival,Right)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.PlayPoint_TheReceiverStartsTheServeReceptionFromItsPosition(Rival,Right)" methodname="PlayPoint_TheReceiverStartsTheServeReceptionFromItsPosition" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="1287646254" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.012583" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2269" name="PlayPoint_TheReceiverStartsTheServeReceptionFromItsPosition(Rival,Left)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.PlayPoint_TheReceiverStartsTheServeReceptionFromItsPosition(Rival,Left)" methodname="PlayPoint_TheReceiverStartsTheServeReceptionFromItsPosition" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="719025198" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.010150" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="2265" name="Receiver_StandsInTheOppositeBackQuarter" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.Receiver_StandsInTheOppositeBackQuarter" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.001435" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2263" name="Receiver_StandsInTheOppositeBackQuarter(Right,4.8f,7.65f)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.Receiver_StandsInTheOppositeBackQuarter(Right,4.8f,7.65f)" methodname="Receiver_StandsInTheOppositeBackQuarter" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="1625854935" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000631" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2264" name="Receiver_StandsInTheOppositeBackQuarter(Left,1.6f,7.65f)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.Receiver_StandsInTheOppositeBackQuarter(Left,1.6f,7.65f)" methodname="Receiver_StandsInTheOppositeBackQuarter" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="1368361767" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000453" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="2262" name="Server_StandsAtTheFrontOfItsBox_NearTheInnerCorner" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.Server_StandsAtTheFrontOfItsBox_NearTheInnerCorner" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.001168" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2260" name="Server_StandsAtTheFrontOfItsBox_NearTheInnerCorner(Right,0.9f,5.79f)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.Server_StandsAtTheFrontOfItsBox_NearTheInnerCorner(Right,0.9f,5.79f)" methodname="Server_StandsAtTheFrontOfItsBox_NearTheInnerCorner" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="789326997" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000504" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2261" name="Server_StandsAtTheFrontOfItsBox_NearTheInnerCorner(Left,5.5f,5.79f)" fullname="SquashClash.Core.Tests.Rally.ServePositionsTests.Server_StandsAtTheFrontOfItsBox_NearTheInnerCorner(Left,5.5f,5.79f)" methodname="Server_StandsAtTheFrontOfItsBox_NearTheInnerCorner" classname="SquashClash.Core.Tests.Rally.ServePositionsTests" runstate="Runnable" seed="130038121" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000445" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+              <test-suite type="TestFixture" id="2285" name="ServeReceptionMarginTests" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.029336" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="ParameterizedMethod" id="2294" name="Context_RejectsAnInvalidMargin" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Context_RejectsAnInvalidMargin" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.002483" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2290" name="Context_RejectsAnInvalidMargin(-1.0d)" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Context_RejectsAnInvalidMargin(-1.0d)" methodname="Context_RejectsAnInvalidMargin" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" seed="1992342197" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000855" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2291" name="Context_RejectsAnInvalidMargin(51.0d)" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Context_RejectsAnInvalidMargin(51.0d)" methodname="Context_RejectsAnInvalidMargin" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" seed="615804054" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000367" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2292" name="Context_RejectsAnInvalidMargin(double.NaN)" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Context_RejectsAnInvalidMargin(double.NaN)" methodname="Context_RejectsAnInvalidMargin" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" seed="669422151" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000374" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2293" name="Context_RejectsAnInvalidMargin(double.PositiveInfinity)" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Context_RejectsAnInvalidMargin(double.PositiveInfinity)" methodname="Context_RejectsAnInvalidMargin" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" seed="1737106623" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000350" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="2289" name="Context_SnapshotsMargin_AndGrantsItOnlyToTheHumanAtTheRivalServeLaunch" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Context_SnapshotsMargin_AndGrantsItOnlyToTheHumanAtTheRivalServeLaunch" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.001209" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2287" name="Context_SnapshotsMargin_AndGrantsItOnlyToTheHumanAtTheRivalServeLaunch(25.0d)" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Context_SnapshotsMargin_AndGrantsItOnlyToTheHumanAtTheRivalServeLaunch(25.0d)" methodname="Context_SnapshotsMargin_AndGrantsItOnlyToTheHumanAtTheRivalServeLaunch" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" seed="118958620" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000554" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2288" name="Context_SnapshotsMargin_AndGrantsItOnlyToTheHumanAtTheRivalServeLaunch(50.0d)" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Context_SnapshotsMargin_AndGrantsItOnlyToTheHumanAtTheRivalServeLaunch(50.0d)" methodname="Context_SnapshotsMargin_AndGrantsItOnlyToTheHumanAtTheRivalServeLaunch" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" seed="1171697384" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000373" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="2286" name="DefaultMargin_IsChosenValue_AndItsProjectionPreservesEveryPriorParameter" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.DefaultMargin_IsChosenValue_AndItsProjectionPreservesEveryPriorParameter" methodname="DefaultMargin_IsChosenValue_AndItsProjectionPreservesEveryPriorParameter" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" seed="35849098" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000640" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2303" name="Sim_HumanEarlyRallyReturn_HasNoAllowance" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Sim_HumanEarlyRallyReturn_HasNoAllowance" methodname="Sim_HumanEarlyRallyReturn_HasNoAllowance" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" seed="1673160549" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.003871" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="2298" name="Sim_HumanEarlyReturnOfServe_UsesTheBoundedAllowance" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Sim_HumanEarlyReturnOfServe_UsesTheBoundedAllowance" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.013659" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2295" name="Sim_HumanEarlyReturnOfServe_UsesTheBoundedAllowance(0.0d,Air)" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Sim_HumanEarlyReturnOfServe_UsesTheBoundedAllowance(0.0d,Air)" methodname="Sim_HumanEarlyReturnOfServe_UsesTheBoundedAllowance" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" seed="1887716975" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.004345" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2296" name="Sim_HumanEarlyReturnOfServe_UsesTheBoundedAllowance(25.0d,Contact)" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Sim_HumanEarlyReturnOfServe_UsesTheBoundedAllowance(25.0d,Contact)" methodname="Sim_HumanEarlyReturnOfServe_UsesTheBoundedAllowance" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" seed="1672721892" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.004559" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2297" name="Sim_HumanEarlyReturnOfServe_UsesTheBoundedAllowance(50.0d,Contact)" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Sim_HumanEarlyReturnOfServe_UsesTheBoundedAllowance(50.0d,Contact)" methodname="Sim_HumanEarlyReturnOfServe_UsesTheBoundedAllowance" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" seed="2019931573" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.004311" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="2302" name="Sim_RivalEarlyReturnOfTheHumanServe_IsStillAir" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Sim_RivalEarlyReturnOfTheHumanServe_IsStillAir" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.006475" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2299" name="Sim_RivalEarlyReturnOfTheHumanServe_IsStillAir(0.0d)" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Sim_RivalEarlyReturnOfTheHumanServe_IsStillAir(0.0d)" methodname="Sim_RivalEarlyReturnOfTheHumanServe_IsStillAir" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" seed="1319507885" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.002086" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2300" name="Sim_RivalEarlyReturnOfTheHumanServe_IsStillAir(25.0d)" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Sim_RivalEarlyReturnOfTheHumanServe_IsStillAir(25.0d)" methodname="Sim_RivalEarlyReturnOfTheHumanServe_IsStillAir" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" seed="1705544039" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.002010" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2301" name="Sim_RivalEarlyReturnOfTheHumanServe_IsStillAir(50.0d)" fullname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests.Sim_RivalEarlyReturnOfTheHumanServe_IsStillAir(50.0d)" methodname="Sim_RivalEarlyReturnOfTheHumanServe_IsStillAir" classname="SquashClash.Core.Tests.Rally.ServeReceptionMarginTests" runstate="Runnable" seed="2140140646" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.001951" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+              <test-suite type="TestFixture" id="2304" name="ServeTests" fullname="SquashClash.Core.Tests.Rally.ServeTests" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:59Z" duration="0.686406" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="ParameterizedMethod" id="2320" name="Drive_IsLowAndFast_WithoutTheSideWall" fullname="SquashClash.Core.Tests.Rally.ServeTests.Drive_IsLowAndFast_WithoutTheSideWall" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.001270" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2318" name="Drive_IsLowAndFast_WithoutTheSideWall(Right)" fullname="SquashClash.Core.Tests.Rally.ServeTests.Drive_IsLowAndFast_WithoutTheSideWall(Right)" methodname="Drive_IsLowAndFast_WithoutTheSideWall" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="1623019547" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000720" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2319" name="Drive_IsLowAndFast_WithoutTheSideWall(Left)" fullname="SquashClash.Core.Tests.Rally.ServeTests.Drive_IsLowAndFast_WithoutTheSideWall(Left)" methodname="Drive_IsLowAndFast_WithoutTheSideWall" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="2036717012" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000428" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="2321" name="HumanServePauseDefaultsToThreeSeconds" fullname="SquashClash.Core.Tests.Rally.ServeTests.HumanServePauseDefaultsToThreeSeconds" methodname="HumanServePauseDefaultsToThreeSeconds" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="1815612002" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000385" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="2314" name="Lob_DoesNotTouchTheGlassBeforeTheSecondBounce" fullname="SquashClash.Core.Tests.Rally.ServeTests.Lob_DoesNotTouchTheGlassBeforeTheSecondBounce" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.001636" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2312" name="Lob_DoesNotTouchTheGlassBeforeTheSecondBounce(Right)" fullname="SquashClash.Core.Tests.Rally.ServeTests.Lob_DoesNotTouchTheGlassBeforeTheSecondBounce(Right)" methodname="Lob_DoesNotTouchTheGlassBeforeTheSecondBounce" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="744624568" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.001080" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2313" name="Lob_DoesNotTouchTheGlassBeforeTheSecondBounce(Left)" fullname="SquashClash.Core.Tests.Rally.ServeTests.Lob_DoesNotTouchTheGlassBeforeTheSecondBounce(Left)" methodname="Lob_DoesNotTouchTheGlassBeforeTheSecondBounce" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="1074238454" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000436" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="2308" name="Lob_IsHighOnTheFrontWall_TouchesTheSideWall_AndBouncesInTheBackQuarter" fullname="SquashClash.Core.Tests.Rally.ServeTests.Lob_IsHighOnTheFrontWall_TouchesTheSideWall_AndBouncesInTheBackQuarter" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.001118" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2306" name="Lob_IsHighOnTheFrontWall_TouchesTheSideWall_AndBouncesInTheBackQuarter(Right)" fullname="SquashClash.Core.Tests.Rally.ServeTests.Lob_IsHighOnTheFrontWall_TouchesTheSideWall_AndBouncesInTheBackQuarter(Right)" methodname="Lob_IsHighOnTheFrontWall_TouchesTheSideWall_AndBouncesInTheBackQuarter" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="878233464" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000542" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2307" name="Lob_IsHighOnTheFrontWall_TouchesTheSideWall_AndBouncesInTheBackQuarter(Left)" fullname="SquashClash.Core.Tests.Rally.ServeTests.Lob_IsHighOnTheFrontWall_TouchesTheSideWall_AndBouncesInTheBackQuarter(Left)" methodname="Lob_IsHighOnTheFrontWall_TouchesTheSideWall_AndBouncesInTheBackQuarter" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="3828434" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000443" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="2317" name="Lob_IsLegal_AboveTheServiceLine_AndLandsInTheServiceQuarter" fullname="SquashClash.Core.Tests.Rally.ServeTests.Lob_IsLegal_AboveTheServiceLine_AndLandsInTheServiceQuarter" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.001123" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2315" name="Lob_IsLegal_AboveTheServiceLine_AndLandsInTheServiceQuarter(Right)" fullname="SquashClash.Core.Tests.Rally.ServeTests.Lob_IsLegal_AboveTheServiceLine_AndLandsInTheServiceQuarter(Right)" methodname="Lob_IsLegal_AboveTheServiceLine_AndLandsInTheServiceQuarter" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="795473033" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000578" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2316" name="Lob_IsLegal_AboveTheServiceLine_AndLandsInTheServiceQuarter(Left)" fullname="SquashClash.Core.Tests.Rally.ServeTests.Lob_IsLegal_AboveTheServiceLine_AndLandsInTheServiceQuarter(Left)" methodname="Lob_IsLegal_AboveTheServiceLine_AndLandsInTheServiceQuarter" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="580799533" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000424" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="2311" name="Lob_SecondBounceEndsWithinHalfAMeterOfTheBackWall" fullname="SquashClash.Core.Tests.Rally.ServeTests.Lob_SecondBounceEndsWithinHalfAMeterOfTheBackWall" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.001011" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2309" name="Lob_SecondBounceEndsWithinHalfAMeterOfTheBackWall(Right)" fullname="SquashClash.Core.Tests.Rally.ServeTests.Lob_SecondBounceEndsWithinHalfAMeterOfTheBackWall(Right)" methodname="Lob_SecondBounceEndsWithinHalfAMeterOfTheBackWall" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="1711216401" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000492" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2310" name="Lob_SecondBounceEndsWithinHalfAMeterOfTheBackWall(Left)" fullname="SquashClash.Core.Tests.Rally.ServeTests.Lob_SecondBounceEndsWithinHalfAMeterOfTheBackWall(Left)" methodname="Lob_SecondBounceEndsWithinHalfAMeterOfTheBackWall" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="2065557612" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000412" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="2305" name="NewServeIsEnabledByDefault" fullname="SquashClash.Core.Tests.Rally.ServeTests.NewServeIsEnabledByDefault" methodname="NewServeIsEnabledByDefault" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="1498948472" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.000035" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2322" name="Off_EveryKindIsTodaysAutomaticServe_AndNothingIsChosen" fullname="SquashClash.Core.Tests.Rally.ServeTests.Off_EveryKindIsTodaysAutomaticServe_AndNothingIsChosen" methodname="Off_EveryKindIsTodaysAutomaticServe_AndNothingIsChosen" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="1108332737" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.005048" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2323" name="On_TheServerBrainChooses_AndABrainWithoutAChoiceServesTheLob" fullname="SquashClash.Core.Tests.Rally.ServeTests.On_TheServerBrainChooses_AndABrainWithoutAChoiceServesTheLob" methodname="On_TheServerBrainChooses_AndABrainWithoutAChoiceServesTheLob" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="874035260" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:58Z" duration="0.002677" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2330" name="RallySim_Off_EveryServeIsAuto" fullname="SquashClash.Core.Tests.Rally.ServeTests.RallySim_Off_EveryServeIsAuto" methodname="RallySim_Off_EveryServeIsAuto" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="802869687" result="Passed" start-time="2026-12-08 15:23:58Z" end-time="2026-12-08 15:23:59Z" duration="0.346386" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2329" name="RallySim_On_RecordsEachServeKind_AndTheBotServesTheLob" fullname="SquashClash.Core.Tests.Rally.ServeTests.RallySim_On_RecordsEachServeKind_AndTheBotServesTheLob" methodname="RallySim_On_RecordsEachServeKind_AndTheBotServesTheLob" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="24087519" result="Passed" start-time="2026-12-08 15:23:59Z" end-time="2026-12-08 15:23:59Z" duration="0.303141" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="2327" name="Rival_DriveShare_FollowsItsStyle" fullname="SquashClash.Core.Tests.Rally.ServeTests.Rival_DriveShare_FollowsItsStyle" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-08 15:23:59Z" end-time="2026-12-08 15:23:59Z" duration="0.020860" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2324" name="Rival_DriveShare_FollowsItsStyle(Fondista,0.25d)" fullname="SquashClash.Core.Tests.Rally.ServeTests.Rival_DriveShare_FollowsItsStyle(Fondista,0.25d)" methodname="Rival_DriveShare_FollowsItsStyle" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="1977478579" result="Passed" start-time="2026-12-08 15:23:59Z" end-time="2026-12-08 15:23:59Z" duration="0.007011" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2325" name="Rival_DriveShare_FollowsItsStyle(Completo,0.5d)" fullname="SquashClash.Core.Tests.Rally.ServeTests.Rival_DriveShare_FollowsItsStyle(Completo,0.5d)" methodname="Rival_DriveShare_FollowsItsStyle" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="541675617" result="Passed" start-time="2026-12-08 15:23:59Z" end-time="2026-12-08 15:23:59Z" duration="0.007291" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2326" name="Rival_DriveShare_FollowsItsStyle(Definidor,0.75d)" fullname="SquashClash.Core.Tests.Rally.ServeTests.Rival_DriveShare_FollowsItsStyle(Definidor,0.75d)" methodname="Rival_DriveShare_FollowsItsStyle" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="835035616" result="Passed" start-time="2026-12-08 15:23:59Z" end-time="2026-12-08 15:23:59Z" duration="0.006001" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="2328" name="Rival_ServeChoice_UsesItsOwnStream_SoItsStrokeDrawsNeverChange" fullname="SquashClash.Core.Tests.Rally.ServeTests.Rival_ServeChoice_UsesItsOwnStream_SoItsStrokeDrawsNeverChange" methodname="Rival_ServeChoice_UsesItsOwnStream_SoItsStrokeDrawsNeverChange" classname="SquashClash.Core.Tests.Rally.ServeTests" runstate="Runnable" seed="1352888303" result="Passed" start-time="2026-12-08 15:23:59Z" end-time="2026-12-08 15:23:59Z" duration="0.000897" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
