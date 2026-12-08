@@ -4,6 +4,7 @@ using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Ball;
 using SquashClash.Runtime.Rally;
+using SquashClash.Runtime.Shot;
 using UnityEngine;
 namespace SquashClash.Runtime.Visual
 {
@@ -34,7 +35,7 @@ namespace SquashClash.Runtime.Visual
         // True: it was seen to the end. False: it was cut (Cut, a point that begins, the mode that changes).
         public event Action<bool> Ended;
         private AppBootstrap app;private RallyDirector rally;private ReplayRecorder recorder;private BallView ball;private PlaceholderPlayers players;
-        private LegibilityAids aids;private Func<Vector3?> previousStandIn,ownStandIn;private RivalServeRitualView ritual;
+        private AimReticleView reticle;private LegibilityAids aids;private Func<Vector3?> previousStandIn,ownStandIn;private RivalServeRitualView ritual;
         private ReplayBuffer buffer;private readonly ReplayPose pose=new ReplayPose();private float eventsDone;private bool atEnd;private float slowFrom=float.NaN,slowTo=float.NaN;
         public void Initialize(AppBootstrap app,RallyDirector rally,ReplayRecorder recorder,BallView ball,PlaceholderPlayers players,LegibilityAids aids)
         {
@@ -73,6 +74,8 @@ namespace SquashClash.Runtime.Visual
             AutoSlowActive=autoSlow&&ReplaySlowWindow.Find(buffer,AutoSlowBefore,AutoSlowMaxAfter,out slowFrom,out slowTo);
             if(!AutoSlowActive){slowFrom=float.NaN;slowTo=float.NaN;}
             ball.SetHidden(BallHideReason.Replay,true);players.SetHidden(true);
+            // The live game's target marker (the frozen diamond of the last stroke) stays on after the point: it is not drawn over the copy (SP-56).
+            reticle=app.GetComponentInChildren<AimReticleView>(true);if(reticle!=null)reticle.SetHidden(true);
             // The rival's serve ritual may be on (the pause outlasts the one second the recorder keeps after the point): it draws no second ball meanwhile.
             ritual=app.GetComponent<RivalServeRitualView>();if(ritual!=null)ritual.Suppressed=true;
             Show();
@@ -149,6 +152,7 @@ namespace SquashClash.Runtime.Visual
             Playing=false;atEnd=false;AutoSlowActive=false;slowFrom=float.NaN;slowTo=float.NaN;
             if(ball!=null)ball.SetHidden(BallHideReason.Replay,false);
             if(players!=null)players.SetHidden(false);
+            if(reticle!=null){reticle.SetHidden(false);reticle=null;}
             if(Stage!=null){Stage.Dispose();Stage=null;}
             buffer=null;
             if(ritual!=null){ritual.Suppressed=false;ritual=null;}

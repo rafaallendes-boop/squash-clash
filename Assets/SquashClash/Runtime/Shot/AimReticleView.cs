@@ -14,6 +14,14 @@ namespace SquashClash.Runtime.Shot
         private readonly List<LineId> touched=new List<LineId>(2);
         private LineRenderer feasible;
         public bool FeasibleVisible=>feasible!=null&&feasible.enabled;
+        // View-only: the best-point replay hides the marker while it plays (SP-56) without touching the object's on/off, which the game keeps deciding.
+        public bool Hidden {get;private set;}
+        public void SetHidden(bool hidden)
+        {
+            Hidden=hidden;
+            if(line!=null)line.forceRenderingOff=hidden;
+            if(feasible!=null)feasible.forceRenderingOff=hidden;
+        }
         public Vector2 FeasibleAim {get;private set;}
         public void ShowFeasible(Vector2 target,bool visible)
         {
@@ -24,7 +32,7 @@ namespace SquashClash.Runtime.Shot
                 var go=new GameObject("First Shot feasible aim");go.transform.SetParent(transform,false);feasible=go.AddComponent<LineRenderer>();
                 feasible.useWorldSpace=true;feasible.loop=false;feasible.positionCount=4;feasible.widthMultiplier=.035f;
                 feasible.sharedMaterial=material;feasible.startColor=feasible.endColor=Color.white;
-                feasible.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;feasible.receiveShadows=false;
+                feasible.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;feasible.receiveShadows=false;feasible.forceRenderingOff=Hidden;
             }
             feasible.enabled=true;
             feasible.SetPosition(0,new Vector3(target.x-.12f,target.y,.035f));feasible.SetPosition(1,new Vector3(target.x+.12f,target.y,.035f));
@@ -40,7 +48,7 @@ namespace SquashClash.Runtime.Shot
         {
             if(line!=null)return;
             line=gameObject.AddComponent<LineRenderer>();line.useWorldSpace=false;line.widthMultiplier=StrokeMeters;
-            line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;line.receiveShadows=false;
+            line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;line.receiveShadows=false;line.forceRenderingOff=Hidden;
             material=new Material(Resources.Load<Shader>("Legibility"));material.SetColor("_BaseColor",Color.white);line.sharedMaterial=material;
         }
         // The frozen ring lies on the side wall at the aimed point; the boast's front-wall point is the feasible cross (ShowFeasible).
