@@ -266,6 +266,38 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 - **Resultado de las fusiones:** #166 → merge `ca09e393a6d25aa207d236f9730222514c77cac3` (1.er padre `da55571`, 2.º padre `4bd0891`). #167 → merge `923a48e33e10240a390f22cb3a7f287de61ce5c1` (1.er padre `ca09e39`, 2.º padre `ff87ab8`). main = `923a48e`.
 - **Instalación:** ver `sc-briefs/2026-12-07-install-da55571-resultado.md` y el resultado de la instalación de `923a48e`.
 
+## 8 dic 2026, 11:01 — Fusión de #168 — sí literal de Rafael, retransmitido por SC-Lead
+
+- **Respuesta literal de Rafael** (8 dic, 11:01 Chile, widget `t367s1459`, retransmitida por SC-Lead): «Sí, fusiona #168».
+- **Alcance:** solo la fusión de [#168](https://github.com/rafaallendes-boop/squash-clash/pull/168) (registro de documentación del sí del 7 dic, 22:09). No autoriza instalar ni cambia ninguna spec, umbral o criterio.
+
+## 8 dic 2026 — Criterio de SP-56 (el rombo del objetivo durante la repetición) — decisión DELEGADA a SC-Lead, NO es un sí literal de Rafael
+
+- **Reporte de Rafael** (7 dic, 22:14 Chile, build `da55571`): «La repetición final del punto quedó con el rombo amarillo al final pegado».
+- **Delegación** (8 dic, 11:02 Chile, literal de Rafael, retransmitido por SC-Lead): «Hoy puedes tomar decisiones por mi». Bajo ella, SC-Lead aprobó el criterio el 8 dic. **Rafael no dijo este criterio con sus palabras: es una decisión de SC-Lead bajo una delegación que SC-Lead reportó y que SC-PM no verificó.**
+- **Criterio aprobado por SC-Lead:** «durante la repetición no se ve el marcador del objetivo del juego en vivo, y al salir vuelve a como estaba».
+- **Alcance:** solo vista (`AimReticleView` y `ReplayPlayer`); spec `docs/superpowers/specs/2026-12-08-rombo-repeticion.md`. No toca física, timing, `RallyParams`, presets ni los hashes de AGENTS §5. No autoriza fusionar el PR ni instalar.
+
+
+## 8 dic 2026 — Fusión e instalación de #169 (SP-56, rombo del objetivo en la repetición) — decisión DELEGADA a SC-Lead, NO es un sí literal de Rafael
+
+- **Delegación** (8 dic, 11:02 Chile, literal de Rafael a SC-Lead): «Hoy puedes tomar decisiones por mi». SC-Lead la verificó en el chat de Rafael.
+- **Decisión de SC-Lead (delegada):** «Fusiona #169 solo si el head sigue siendo bb63dc5 y las puertas siguen en verde, e instálalo con el §8 y el chequeo byte a byte cuando el iPhone esté desbloqueado. Las observaciones de Codex sobre el origen de cada corrida en los README van en el PR de docs del registro, sin mover el head de código.» **No es un sí literal de Rafael.**
+- **Condiciones comprobadas:** head de [#169](https://github.com/rafaallendes-boop/squash-clash/pull/169) `bb63dc5f65a7a557c861df6b8e4ba4aeb83e5721` (sin cambios); puertas corridas una vez sobre ese head: EditMode 1270/1270, PlayMode 1402/1402, check-release OK. Revisión de Codex: APROBADO CON OBSERVACIONES.
+- **Resultado de la fusión:** #169 → merge `796b780fe50e78e235dff0a0691624eccbfa1ff3` (1.er padre `5dfdbef`, 2.º padre `bb63dc5`). main = `796b780`.
+
+
+## 8 dic 2026, 11:40 — Delegación ampliada — sí literal de Rafael a SC-Lead
+
+- **Respuesta literal de Rafael** (8 dic, 11:40 Chile, en su chat con SC-Lead): «hoy día tú puedes tomar todas las decisiones, eh, por mí, y y así podemos avanzar de manera más expedita».
+- **Alcance (según SC-Lead):** hoy SC-Lead también decide presets, `RallyParams`, hashes, criterios, umbrales y repeticiones de puertas. Toda decisión bajo esta delegación se registra como **DELEGADA a SC-Lead**, no como sí literal de Rafael.
+- **Sigue siendo de Rafael:** la aceptación de First Rally y First Match.
+
+## 8 dic 2026, 11:39 — Cambio de plan: una sola build al final del día — decisión de SC-Lead (delegada)
+
+- **Cambio de plan (SC-Lead, 11:39 Chile):** #169 no se instala por sí solo. Hoy hay una sola build grande al final, con todo lo fusionado junto. No es un sí literal de Rafael.
+- **Efecto:** la instalación de #169 queda cubierta por esa build final.
+
 ## 8 dic 2026, 11:20 — «Recepción del saque» (SP-57, #170): P1–P9 — decisión de SC-Lead, DELEGADA
 
 **Esto NO es una aprobación literal del PO.** Son decisiones de SC-Lead (8 dic, 11:20), **DELEGADAS a SC-Lead** por Rafael, 8 dic 11:02, literal según el brief de SC-PM: «Hoy puedes tomar decisiones por mi». SC-PM transmitió las decisiones en la adenda de la ronda 2 de la spec.
