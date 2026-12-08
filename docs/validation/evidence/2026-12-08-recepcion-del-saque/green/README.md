@@ -23,3 +23,13 @@ Head: `1a5071014186c74885cfba4988960e94a8310db3` («test: SP-57 r1…»). Solo c
 | `./scripts/test.sh playmode StartFailure` | total=13 passed=13 failed=0 skipped=0 | `playmode-StartFailure-results.xml` |
 
 `playmode ServeDrill` pasa de 35 a 40 casos: `Records_ARepeatWithFewerPerfectsKeepsTheRecord`, `Records_TheSwitchOffWritesNothing_InAServeRun` y `Records_ACutServeRunCreatesNoKey` (exit, rally, foreign-launch). Antes de esta corrida, la misma suite dio 40/40 una vez sobre el árbol sin commitear (primer chequeo de compilación; no se repitió nada para obtener Pass).
+
+## Ronda de correcciones r2 (Codex sobre `a96e083`)
+
+Head del test: `1e4908a6b54adb398e6e1d035366448d60d2ff29`. Cambio único: la prueba de recuperación `Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack` comprueba «Tanda cortada», el contador oculto y «Salir» visible en los dos puntos de §4 (f), paso 5: justo tras la excepción (sin ceder cuadros antes de capturar `LaunchId` y contadores, y verificando que no cambiaron) y al producirse el lanzamiento neutral. Las lecturas salen de los estilos que fija `flow.Refresh()`. El código de producción es el de `ea49726`. Una sola corrida, con el lock, 8 dic 2026, 20:46–20:47 Chile; se hizo sobre el árbol con ese test, que se commiteó justo después sin cambios (el XML reemplaza al de la ronda r1).
+
+| Corrida | RESULT | XML |
+|---|---|---|
+| `./scripts/test.sh playmode ServeDrill` | total=40 passed=40 failed=0 skipped=0 | `playmode-ServeDrill-results.xml` |
+
+`playmode StartFailure` no se corrió de nuevo: el filtro no cambió de archivo ni de código (su XML sigue siendo el de r1, 13/13).

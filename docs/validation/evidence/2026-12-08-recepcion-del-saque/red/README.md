@@ -66,7 +66,7 @@ Head de RED-2: `2f9033181994e0cf039d088588b0140dbff0f72f` (último commit de imp
 
 ## Detalle por caso (generado de los XML guardados)
 
-Cada fila sale del XML de su corrida; el mensaje está compactado en una línea y la línea es la primera de la traza dentro de `Tests/`. Los casos que pasan en una corrida se listan por nombre como guardas.
+Cada fila sale del XML de su corrida; el mensaje se copia **completo**, compactado en una línea, y la línea es la primera de la traza dentro de `Tests/`. Los casos que pasan en una corrida se listan por nombre como guardas.
 
 ### RED-1
 
@@ -122,7 +122,7 @@ Pasan (guardas): `AfterBounce_AppearsOnlyInTheVolleyDrill`, `Drive_ShowsTheFiveM
 | `RealRun_FromTheSelector_PlaysTheOrderOfP4_AndEndsWithTheCard` | the catalog has the serve drill Expected: not null But was: null | `Tests/PlayMode/ZServeDrillTests.cs:178` |
 | `Reception_IsTheMatchsPlanAndVerdict_ForEveryBall` | the catalog has the serve drill Expected: not null But was: null | `Tests/PlayMode/ZServeDrillTests.cs:178` |
 | `Records_RowShowsTheServeDrill` | Expected: String ending with " · Recepción —" But was: "Drive 9 de 12 · Volea —" | `Tests/PlayMode/ZServeDrillTests.cs:797` |
-| `Records_TheServeKeyIsOneOfTheStoredKeys` | Expected: collection containing "sc.records.drill.serve.perfect" But was: < "sc.records.longestRally", "sc.records.bestStreak", "sc.records.streak", "sc.records.bestMargin", "sc.records.fastestWin", "sc.records.wins.easy", "sc.records.wins. | `Tests/PlayMode/ZServeDrillTests.cs:812` |
+| `Records_TheServeKeyIsOneOfTheStoredKeys` | Expected: collection containing "sc.records.drill.serve.perfect" But was: < "sc.records.longestRally", "sc.records.bestStreak", "sc.records.streak", "sc.records.bestMargin", "sc.records.fastestWin", "sc.records.wins.easy", "sc.records.wins.medium", "sc.records.wins.hard", "sc.records.bestPointStreak", "sc.records.drill.drive.perfect", "sc.records.drill.volley.perfect" > | `Tests/PlayMode/ZServeDrillTests.cs:812` |
 | `Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack(False)` | the catalog has the serve drill Expected: not null But was: null | `Tests/PlayMode/ZServeDrillTests.cs:178` |
 | `Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack(True)` | the catalog has the serve drill Expected: not null But was: null | `Tests/PlayMode/ZServeDrillTests.cs:178` |
 | `Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch(False)` | Expected: not null But was: null | `Tests/PlayMode/ZServeDrillTests.cs:522` |
@@ -165,10 +165,10 @@ Pasan: 85 casos (ver el XML).
 
 | Caso | Mensaje | Línea |
 |---|---|---|
-| `RecordsScreen_FitsWithAndWithoutDrillRecords(SE-375x667)` | SE-375x667 prod with drill records Expected string length 48 but was 29. Strings differ at index 29. Expected: "Drive 12 de 12 · Volea 8 de 8 · Recepción 8 de 8" But was: "Drive 12 de 12 · Volea 8 de 8" ------------------------------------- | `Tests/PlayMode/ZDrillRecordsLayoutTests.cs:64` |
-| `RecordsScreen_FitsWithAndWithoutDrillRecords(Mini-375x812)` | Mini-375x812 prod with drill records Expected string length 48 but was 29. Strings differ at index 29. Expected: "Drive 12 de 12 · Volea 8 de 8 · Recepción 8 de 8" But was: "Drive 12 de 12 · Volea 8 de 8" ----------------------------------- | `Tests/PlayMode/ZDrillRecordsLayoutTests.cs:64` |
-| `RecordsScreen_FitsWithAndWithoutDrillRecords(Pro-402x874)` | Pro-402x874 prod with drill records Expected string length 48 but was 29. Strings differ at index 29. Expected: "Drive 12 de 12 · Volea 8 de 8 · Recepción 8 de 8" But was: "Drive 12 de 12 · Volea 8 de 8" ------------------------------------ | `Tests/PlayMode/ZDrillRecordsLayoutTests.cs:64` |
-| `RecordsScreen_FitsWithAndWithoutDrillRecords(ProMax-430x932)` | ProMax-430x932 prod with drill records Expected string length 48 but was 29. Strings differ at index 29. Expected: "Drive 12 de 12 · Volea 8 de 8 · Recepción 8 de 8" But was: "Drive 12 de 12 · Volea 8 de 8" --------------------------------- | `Tests/PlayMode/ZDrillRecordsLayoutTests.cs:64` |
+| `RecordsScreen_FitsWithAndWithoutDrillRecords(SE-375x667)` | SE-375x667 prod with drill records Expected string length 48 but was 29. Strings differ at index 29. Expected: "Drive 12 de 12 · Volea 8 de 8 · Recepción 8 de 8" But was: "Drive 12 de 12 · Volea 8 de 8" ----------------------------------------^ | `Tests/PlayMode/ZDrillRecordsLayoutTests.cs:64` |
+| `RecordsScreen_FitsWithAndWithoutDrillRecords(Mini-375x812)` | Mini-375x812 prod with drill records Expected string length 48 but was 29. Strings differ at index 29. Expected: "Drive 12 de 12 · Volea 8 de 8 · Recepción 8 de 8" But was: "Drive 12 de 12 · Volea 8 de 8" ----------------------------------------^ | `Tests/PlayMode/ZDrillRecordsLayoutTests.cs:64` |
+| `RecordsScreen_FitsWithAndWithoutDrillRecords(Pro-402x874)` | Pro-402x874 prod with drill records Expected string length 48 but was 29. Strings differ at index 29. Expected: "Drive 12 de 12 · Volea 8 de 8 · Recepción 8 de 8" But was: "Drive 12 de 12 · Volea 8 de 8" ----------------------------------------^ | `Tests/PlayMode/ZDrillRecordsLayoutTests.cs:64` |
+| `RecordsScreen_FitsWithAndWithoutDrillRecords(ProMax-430x932)` | ProMax-430x932 prod with drill records Expected string length 48 but was 29. Strings differ at index 29. Expected: "Drive 12 de 12 · Volea 8 de 8 · Recepción 8 de 8" But was: "Drive 12 de 12 · Volea 8 de 8" ----------------------------------------^ | `Tests/PlayMode/ZDrillRecordsLayoutTests.cs:64` |
 | `RecordsScreen_ShowsARecordSetByARun` | Expected string length 36 but was 22. Strings differ at index 22. Expected: "Drive — · Volea 1 de 8 · Recepción —" But was: "Drive — · Volea 1 de 8" ---------------------------------^ | `Tests/PlayMode/ZDrillRecordsTests.cs:263` |
 | `RecordsScreen_ShowsTheDrillRow` | Expected string length 37 but was 23. Strings differ at index 23. Expected: "Drive 9 de 12 · Volea — · Recepción —" But was: "Drive 9 de 12 · Volea —" ----------------------------------^ | `Tests/PlayMode/ZDrillRecordsTests.cs:263` |
 
