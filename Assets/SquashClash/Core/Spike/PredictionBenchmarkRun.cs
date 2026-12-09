@@ -1,8 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using SquashClash.Core.Court;
 using SquashClash.Core.Simulation;
+
+[assembly: InternalsVisibleTo("SquashClash.Core.Tests")]
+
 namespace SquashClash.Core.Spike
 {
     public sealed class PredictionBenchmarkRun
@@ -10,6 +14,7 @@ namespace SquashClash.Core.Spike
         private readonly CourtDimensions court;
         private readonly PhysicsScenario scenario;
         private readonly int warmup, runs;
+        private readonly Func<double> sampleElapsedMilliseconds;
         private readonly List<double> samples = new List<double>();
         private IBallSimulation simulation;
         private int count;
@@ -21,6 +26,13 @@ namespace SquashClash.Core.Spike
             court = d; this.warmup = warmup; this.runs = runs;
             scenario = PhysicsScenarios.Fixed(d, p)[0]; simulation = f.Create(p, d);
         }
+
+        internal PredictionBenchmarkRun(IBallSimulationFactory f, PhysicsParams p, CourtDimensions d,
+            Func<double> sampleElapsedMilliseconds) : this(f, p, d)
+        {
+            this.sampleElapsedMilliseconds = sampleElapsedMilliseconds;
+        }
+
         public bool Step(double budgetMs)
         {
             if (finished) return true;
@@ -37,7 +49,8 @@ namespace SquashClash.Core.Spike
                     if (!PhysicsMeasures.AllFinite(trajectory, out _)) throw new InvalidOperationException("Nonfinite benchmark trajectory.");
                     int bounces = 0; foreach (var c in trajectory.Contacts) if (c.Surface == SurfaceId.Floor && !c.Persistent) bounces++;
                     if (bounces < 2) throw new InvalidOperationException("S1 benchmark did not reach second floor bounce.");
-                    if (count++ >= warmup) samples.Add(watch.Elapsed.TotalMilliseconds);
+                    if (count++ >= warmup)
+                        samples.Add(sampleElapsedMilliseconds?.Invoke() ?? watch.Elapsed.TotalMilliseconds);
                     if (samples.Count == runs) { finished = true; Release(); return true; }
                 } while (budget.Elapsed.TotalMilliseconds < budgetMs);
                 return false;
