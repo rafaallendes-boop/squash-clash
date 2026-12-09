@@ -334,3 +334,12 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
   3. nadie puede quedar atascado en prod (criterio explícito y verificable).
 - **Alcance:** cambia levemente Drive y Volea, solo en ese caso de fallo. No cambia P1–P9, umbrales, criterios aprobados de otras specs, el margen de 25 ms, `RallyParams`, presets ni los hashes de AGENTS §5. No acepta etapas ni autoriza fusiones o instalaciones fuera de AGENTS §2 y §8. La implementación espera la revisión de Codex de la ronda 5.
 - **No se duplica aquí** el sí de Rafael de las 11:01 («Sí, fusiona #168»).
+
+## 8 dic 2026, 21:19 — SP-57 (#170): margen de la fila de «Tus récords» y fusión — decisiones de SC-Lead, DELEGADAS
+
+**Esto NO es una aprobación literal del PO.** Son decisiones de SC-Lead, **DELEGADAS a SC-Lead** por Rafael, 8 dic 11:40 («hoy día tú puedes tomar todas las decisiones, eh, por mí»). SC-Lead las dio el 8 dic a las 21:19 (hora de Chile), para usarlas antes de medianoche. SC-PM las transmitió en su brief de las 21:20.
+
+- **Q1:** sí. `.sc-records-value` pasa de `margin-bottom` 8 px a 4 px en `Hud.uss`, en todas las filas de «Tus récords». El nombre «Recepción» se queda (no se aplica P5 (ii)).
+- **Q2:** sí, fusionar #170 en el head `3a5ff8d94bd06790439e11ea8c72466853bf9ff8`, siempre que ese head solo agregue evidencia sobre el head probado `1e214b1b8fa6827cb386339d0846bb5d6ebaa0ef` y valgan las puertas corridas sobre `1e214b1`: EditMode 1289/1289, PlayMode 1451/1451, check-release OK, AutoQA mvp PASS 102/102 y AutoQA mvp `--suite volley` PASS 102/102.
+- **Revisión de código de Codex, ronda 3:** APROBADO, salvo el hallazgo 1 (`Hud.uss`), que resuelve Q1.
+- **Alcance:** no acepta etapas ni autoriza builds ni instalaciones: esas esperan mañana el sí propio de Rafael (§8 de AGENTS).
