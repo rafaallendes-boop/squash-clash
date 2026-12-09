@@ -343,3 +343,22 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 - **Q2:** sí, fusionar #170 en el head `3a5ff8d94bd06790439e11ea8c72466853bf9ff8`, siempre que ese head solo agregue evidencia sobre el head probado `1e214b1b8fa6827cb386339d0846bb5d6ebaa0ef` y valgan las puertas corridas sobre `1e214b1`: EditMode 1289/1289, PlayMode 1451/1451, check-release OK, AutoQA mvp PASS 102/102 y AutoQA mvp `--suite volley` PASS 102/102.
 - **Revisión de código de Codex, ronda 3:** APROBADO, salvo el hallazgo 1 (`Hud.uss`), que resuelve Q1.
 - **Alcance:** no acepta etapas ni autoriza builds ni instalaciones: esas esperan mañana el sí propio de Rafael (§8 de AGENTS).
+
+## 9 dic 2026, 10:08 — Renovar el perfil y reinstalar la 1606, fusión de #175 y fusión de #174 con tope de 60 s — SÍ LITERALES de Rafael
+
+**Estos SÍ son sí literales de Rafael**, no decisiones delegadas: hoy no hay delegación vigente. Rafael los respondió él mismo en un formulario (widget) el 9 dic a las 10:08 (hora de Chile). SC-PM los registra tal como los recibió.
+
+- **Texto literal de Rafael:**
+  1. «Sí, renueva el perfil ahora (opción B) y reinstala la 1606»
+  2. «Sí, fusiona #175»
+  3. «Sí, fusiona #174 y acepto el tope de 60 s»
+- **Resultado del sí 2 (#175, «docs: AGENTS registra build 1606, P1b en main y firma 9 dic»):** fusionada el 9 dic a las 10:10:56 (hora de Chile) en `3aeb9fe45d2d0322d11edc73a6e665209a6b0cea`, con `--match-head-commit`. 1.er padre `08f17eb9004296276e28fadfed7bc104ee80d6b9`; 2.º padre `356aa061b93ff3b9479a716004f05597ff3433da`, el head aprobado por Codex r3 (APROBADO). Solo documentación. (Shas verificados con `git log --first-parent` y `gh pr view 175`.)
+- **Resultado del sí 3 (#174, «docs: propuesta repetición más larga que 40 s»):** fusionada el 9 dic a las 10:12:29 (hora de Chile) en `ba3b782d57f17616d8d71ce8333d2c456fa27ea2`. 1.er padre `3aeb9fe`; 2.º padre `ed83a7709d209e318d4c5cf334c145c0f1805298`, el head con Codex r2 en «APROBADO CON OBSERVACIONES». Solo documentación (`docs/superpowers/specs/2026-12-09-repeticion-buffer-largo-propuesta.md`).
+- **Alcance del sí 3:** acepta el tope de 60 s **para la propuesta** (su pregunta 1, opción A: `CapacityFrames` 3750). **No autoriza implementar el código del búfer:** eso sería una PR aparte, todavía sin aprobar. La propuesta condiciona el tope de 60 s a una **medición previa en el iPhone antes de fusionar** (ocupación y pérdidas de eventos por punto, CPU de captura y de reproducción, y pico de memoria al reservar los dos búferes; §3 A y §4). Esa medición requiere una ventana §8 y el sí de Rafael a la pregunta 2 de la propuesta; el sí del formulario no responde esa pregunta. Quedan sin respuesta las preguntas 2 a 6 (medición en el iPhone, opción D, campo nuevo en la línea `replay` con cambio del criterio b11, guarda de `CapacityFrames`, opciones B, C2 y D). No cambia umbrales ni criterios aprobados, `RallyParams`, presets ni los hashes de AGENTS §5.
+- **Resultado del sí 1 (renovar el perfil con la opción B y reinstalar la 1606): NO COMPLETADO.**
+  - El 9 dic a las 10:13 se movió el perfil `f343a7d7-d336-45f9-8cdd-ffee7f83b242` a un respaldo y se corrió `scripts/build-ios.sh dev` sobre `08f17eb`.
+  - A las 10:14 `xcodebuild` falló con «No Accounts: Add a new account in Accounts settings» y «No profiles for 'cl.rafaallendes.squashclash' were found».
+  - Se detuvo sin reintentar. El perfil se repuso intacto (mismo sha1).
+  - **No se reinstaló la 1606.** Además, el iPhone estaba bloqueado (`passcodeRequired: true`) a las 10:13.
+  - La renovación y la reinstalación quedan **pendientes** de que Rafael inicie sesión con su Apple ID en Xcode (Settings › Accounts), conforme a AGENTS §8. El perfil vigente `f343a7d7` vence el 11 dic 11:58 (hora de Chile); después la app instalada deja de abrir hasta reinstalar con un perfil nuevo.
+- **Qué no hace este registro:** no acepta etapas ni autoriza otras fusiones, builds o instalaciones fuera de AGENTS §2 y §8. El sí 1 no se da por cumplido.
