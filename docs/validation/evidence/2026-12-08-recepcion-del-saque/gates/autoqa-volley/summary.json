@@ -1,0 +1,136 @@
+{
+  "schema": "autoqa-summary/1",
+  "runId": "20261209T001558Z-1e214b1-volley-6280",
+  "gitHash": "1e214b1b8fa6827cb386339d0846bb5d6ebaa0ef",
+  "dirty": false,
+  "command": "scripts/autoqa.sh mvp --suite volley",
+  "startedAt": "2026-12-09T00:16:09.4753800Z",
+  "finishedAt": "2026-12-09T00:16:15.1344750Z",
+  "gate": "PASS",
+  "counts": {
+    "PASS": 18,
+    "FAIL": 0,
+    "INCONCLUSIVE": 0,
+    "NOT_EVALUATED": 0
+  },
+  "canary": {
+    "expectedFail": true,
+    "observed": "FAIL"
+  },
+  "determinism": {
+    "VOL-AIR-EARLY220-VL1": {
+      "identical": true
+    },
+    "VOL-GAP-AIR260-VL1": {
+      "identical": true
+    },
+    "VOL-GAP-LATE97-VL1": {
+      "identical": true
+    },
+    "VOL-LETPASS-BOUNCE455-VL1": {
+      "identical": true
+    },
+    "VOL-PERFECT-EARLY14-VL1": {
+      "identical": true
+    },
+    "VOL-VALID-EARLY100-VL1": {
+      "identical": true
+    }
+  },
+  "integrity": {
+    "hashesVerified": true,
+    "presetsUnchanged": true,
+    "guardPassed": true,
+    "evidenceSha256Ok": true
+  },
+  "executionError": null,
+  "artifacts": {
+    "attemptsSha256": "0b258432c23820b70e0ba8f5751ea3232c80bae154c389e948ee4c1dbf21797c",
+    "reportSha256": "ade5a05b937e7e1ebb84f2af5219209d8be71a1e5605870e00929d50db1d48ce",
+    "gameMetrics": [
+      {
+        "path": "game-metrics/VOL-PERFECT-EARLY14-VL1-1.jsonl",
+        "sha256": "7cad531d37c115e020334db35b342783a3cb02684dabc5429271995186d73307"
+      },
+      {
+        "path": "game-metrics/VOL-PERFECT-EARLY14-VL1-2.jsonl",
+        "sha256": "de14a2c0eb1bac091f08727a0cea9520a9b14925c7931232a03fe63a7c1236eb"
+      },
+      {
+        "path": "game-metrics/VOL-PERFECT-EARLY14-VL1-3.jsonl",
+        "sha256": "c4c6caa0b6ce775550d4f7491ee9d5bd03b1871af5bd7603df9f07998bee8f8e"
+      },
+      {
+        "path": "game-metrics/VOL-VALID-EARLY100-VL1-1.jsonl",
+        "sha256": "0ac4cdc035dd274f6905228679deedea02ac72505fbd86c2f2f06c71726a27ce"
+      },
+      {
+        "path": "game-metrics/VOL-VALID-EARLY100-VL1-2.jsonl",
+        "sha256": "2d0b04fb25aed60434f4eaf81ffd7e6bd595d53d7c1fd676df086e1d9c32cf35"
+      },
+      {
+        "path": "game-metrics/VOL-VALID-EARLY100-VL1-3.jsonl",
+        "sha256": "c36abec58773268605589077e2cadff975897225ba52e502de7087f07e315d97"
+      },
+      {
+        "path": "game-metrics/VOL-AIR-EARLY220-VL1-1.jsonl",
+        "sha256": "1640b87cb968a9f3299a869bf3ad4d4f4201ca6722d55912bdb6760451f71c9d"
+      },
+      {
+        "path": "game-metrics/VOL-AIR-EARLY220-VL1-2.jsonl",
+        "sha256": "57eb092b115a1769e28e3f3b0480f915691a31f07605b1326ffed6bcc7779f76"
+      },
+      {
+        "path": "game-metrics/VOL-AIR-EARLY220-VL1-3.jsonl",
+        "sha256": "58a3fefad530937a0cdf3a60eb9b508466a227bea01b2eea5f53459aaaed6735"
+      },
+      {
+        "path": "game-metrics/VOL-GAP-LATE97-VL1-1.jsonl",
+        "sha256": "bb51f48caaba3bb927d23d043122d528feaaae4b21dc6b6ee8c64d2b13552fea"
+      },
+      {
+        "path": "game-metrics/VOL-GAP-LATE97-VL1-2.jsonl",
+        "sha256": "491e1109d26b6abb22e977ec02df8bce30aca2b8e859672b0805bfb88dc0ce5d"
+      },
+      {
+        "path": "game-metrics/VOL-GAP-LATE97-VL1-3.jsonl",
+        "sha256": "6213eb26aa2407a0eabccdd315b1e003b1601bb23c22c2f3a6c1526c0cc2b936"
+      },
+      {
+        "path": "game-metrics/VOL-GAP-AIR260-VL1-1.jsonl",
+        "sha256": "e6a93b2779eca400ef8cf13cf731ccdd957cc102656cc025aafd12403f58287d"
+      },
+      {
+        "path": "game-metrics/VOL-GAP-AIR260-VL1-2.jsonl",
+        "sha256": "a9e693677be88cdb07d9c992d26c7caf810148c80168e15a62057b25b26236ba"
+      },
+      {
+        "path": "game-metrics/VOL-GAP-AIR260-VL1-3.jsonl",
+        "sha256": "819c6c90a7670a5992d23208585561498754d2fd633945c5be3a4a86235c67f9"
+      },
+      {
+        "path": "game-metrics/VOL-LETPASS-BOUNCE455-VL1-1.jsonl",
+        "sha256": "4fb21a0b539decc0f66b0c075344d664bc9c36bbd0aff88c231cfb5456fb59b3"
+      },
+      {
+        "path": "game-metrics/VOL-LETPASS-BOUNCE455-VL1-2.jsonl",
+        "sha256": "e8fb9bdb2c74d84d61184d374cae6ea9ee4dfd4bdc7761da1adb48f66c6684ee"
+      },
+      {
+        "path": "game-metrics/VOL-LETPASS-BOUNCE455-VL1-3.jsonl",
+        "sha256": "51ceff8e6bd89af55cdb51c6f535567165fb655ccd0a0312a4c84a9faff96799"
+      },
+      {
+        "path": "game-metrics/VOL-CANARY-WRONG-EXPECTATION-1.jsonl",
+        "sha256": "11d2f2246aa100c13eb69a005209d14fcef32b59e65afcda63bf748d3172901d"
+      }
+    ],
+    "restoration": {
+      "path": "restoration.json",
+      "sha256": "64f41d574ba2d7036d0465681d56a25a79c518c74cbdeec0c73b9210acafe199"
+    }
+  },
+  "escalationLevel": 1,
+  "escalationReasons": [],
+  "exitCode": 0
+}

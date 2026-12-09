@@ -305,3 +305,41 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
 - **D2 (P1b, con criterios):** implementar el saque globo P1b: mismas miras que P1 a 13,0 m/s, derecho (3,60; 4,40; 13,0) e izquierdo (2,80; 4,40; 13,0). Orden de respaldo fijado antes de medir: **P1b → P1 (13,5 m/s) → P2**; solo se pasa a la siguiente si la opción falla los criterios nuevos en Unity (EditMode), con la evidencia guardada.
 - **Criterios nuevos** (reemplazan `ServeTests.cs:40` y `:50`; redacción exacta de SC-Lead): «el segundo bote queda a ≤ 0,5 m de la pared de fondo en los dos cuadros de saque, y la pelota no toca el vidrio antes del segundo bote». Más una guarda de legalidad (el saque queda sobre la línea de saque y cae dentro del cuadro de servicio) y el mínimo M3 (bote z ≥ 7,5).
 - **Alcance:** solo campos `ServeKindLob*` de `RallyParams`, sus hashes y las pruebas que los fijan. Prohibido: defaults `207da8f2c636`, SimulationKey `166a96e319c7`, el margen de 25 ms, la física general, `DefaultPreset.json` y `BallSimulationHost`. No autoriza fusionar ni instalar. Spec: `docs/superpowers/specs/2026-12-08-saque-globo-p1b.md`.
+
+## 8 dic 2026, 11:20 — «Recepción del saque» (SP-57, #170): P1–P9 — decisión de SC-Lead, DELEGADA
+
+**Esto NO es una aprobación literal del PO.** Son decisiones de SC-Lead (8 dic, 11:20), **DELEGADAS a SC-Lead** por Rafael, 8 dic 11:02, literal según el brief de SC-PM: «Hoy puedes tomar decisiones por mi». SC-PM transmitió las decisiones en la adenda de la ronda 2 de la spec.
+
+- **Qué se decidió** sobre la spec `docs/superpowers/specs/2026-12-08-recepcion-del-saque.md` (§9 y §10):
+  - **P1 (i):** el saque real, lanzado como una pelota de práctica, con el jugador quieto donde golpeará;
+  - **P2 (i):** solo el bote; la volea sobre el saque queda para una v2;
+  - **P3 (i):** el margen de 25 ms del partido, por el setter que ya existe;
+  - **P4, excepción (D):** 8 pelotas, 2 de cada tipo, en un orden fijo que alterna cuadro y tipo, sin dos saques iguales seguidos: derecha globo, izquierda rápido, derecha rápido, izquierda globo, y esa secuencia se repite una vez. Determinista. Se aparta de «dos seguidas» de P3 de la spec del modo (`2026-12-01-entrena-tu-golpe.md`) y conserva el orden fijo;
+  - **P5 (i):** «Recepción»; (ii) «Saque» solo si no cabe en el SE;
+  - **P6 (i):** solo las líneas exactas `ShotDrillTests.cs:18`, `ZShotDrillMenuTests.cs:96` y `:100`, `ZDrillRecordsTests.cs:239`, `:241`, `:243` y `:253`, y `ZDrillRecordsLayoutTests.cs:64`, sin cambiar lo que afirma ningún otro test;
+  - **P7 (i):** el récord es el mayor número de «Perfecto»;
+  - **P8 (i):** el rival quieto en el cuadro de saque;
+  - **P9 (i):** con «Saque nuevo» apagado en DEV, la tanda siempre usa el saque nuevo (los cuatro saques tipados).
+- **Alcance:** la spec en la rama `sc/recepcion-saque` (PR [#170](https://github.com/rafaallendes-boop/squash-clash/pull/170)), ronda 2. No cambia umbrales ni criterios aprobados de otras specs, ni el margen de 25 ms, `RallyParams`, presets ni los hashes de AGENTS §5. No acepta etapas ni autoriza fusiones o instalaciones fuera de AGENTS §2 y §8. La implementación espera la revisión de Codex de la ronda 2.
+- **No se duplica aquí** el sí de Rafael de las 11:01 («Sí, fusiona #168»): lo registra la rama `sc/rombo-repeticion` (SP-56).
+
+## 8 dic 2026, ~11:57 — SP-57 (#170): fallo de la primera pelota, opción (a) — decisión de SC-Lead, DELEGADA
+
+**Esto NO es una aprobación literal del PO.** Es una decisión de SC-Lead, **DELEGADA a SC-Lead** por Rafael, 8 dic 11:02 («Hoy puedes tomar decisiones por mi»). SC-PM la recibió hacia las 11:57 (hora de Chile); SC-Lead la retransmitió con la referencia «Rafael 8 dic 11:40». Atiende el hallazgo 9 de la revisión de Codex sobre `9c584f4` (si falla la primera pelota, el jugador queda en la cancha sin salida en prod).
+
+- **Decisión:** opción (a), recomendada por SC-PM, arreglada en el `StartDrill` compartido. Si falla la primera pelota, al «Empezar» o al «Repetir» de cualquier tanda, el jugador vuelve al selector con el aviso existente (`drills-error`) y «Volver» disponible. No se agrega texto de juego. Queda en la spec `docs/superpowers/specs/2026-12-08-recepcion-del-saque.md` como P10 (§3.3, §4 (f) y (k), §6, §9 y §10).
+- **Condiciones:**
+  1. un RED para ese caso de fallo en Drive, Volea y Recepción (tests nuevos);
+  2. el camino normal de Drive y Volea no cambia: se comprueba con sus tests actuales en verde y sin editarlos (fuera de las líneas de P6);
+  3. nadie puede quedar atascado en prod (criterio explícito y verificable).
+- **Alcance:** cambia levemente Drive y Volea, solo en ese caso de fallo. No cambia P1–P9, umbrales, criterios aprobados de otras specs, el margen de 25 ms, `RallyParams`, presets ni los hashes de AGENTS §5. No acepta etapas ni autoriza fusiones o instalaciones fuera de AGENTS §2 y §8. La implementación espera la revisión de Codex de la ronda 5.
+- **No se duplica aquí** el sí de Rafael de las 11:01 («Sí, fusiona #168»).
+
+## 8 dic 2026, 21:19 — SP-57 (#170): margen de la fila de «Tus récords» y fusión — decisiones de SC-Lead, DELEGADAS
+
+**Esto NO es una aprobación literal del PO.** Son decisiones de SC-Lead, **DELEGADAS a SC-Lead** por Rafael, 8 dic 11:40 («hoy día tú puedes tomar todas las decisiones, eh, por mí»). SC-Lead las dio el 8 dic a las 21:19 (hora de Chile), para usarlas antes de medianoche. SC-PM las transmitió en su brief de las 21:20.
+
+- **Q1:** sí. `.sc-records-value` pasa de `margin-bottom` 8 px a 4 px en `Hud.uss`, en todas las filas de «Tus récords». El nombre «Recepción» se queda (no se aplica P5 (ii)).
+- **Q2:** sí, fusionar #170 en el head `3a5ff8d94bd06790439e11ea8c72466853bf9ff8`, siempre que ese head solo agregue evidencia sobre el head probado `1e214b1b8fa6827cb386339d0846bb5d6ebaa0ef` y valgan las puertas corridas sobre `1e214b1`: EditMode 1289/1289, PlayMode 1451/1451, check-release OK, AutoQA mvp PASS 102/102 y AutoQA mvp `--suite volley` PASS 102/102.
+- **Revisión de código de Codex, ronda 3:** APROBADO, salvo el hallazgo 1 (`Hud.uss`), que resuelve Q1.
+- **Alcance:** no acepta etapas ni autoriza builds ni instalaciones: esas esperan mañana el sí propio de Rafael (§8 de AGENTS).

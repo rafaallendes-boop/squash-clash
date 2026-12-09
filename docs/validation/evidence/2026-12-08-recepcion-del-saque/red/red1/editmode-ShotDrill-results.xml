@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="33" result="Failed(Child)" total="33" passed="32" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.044738">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1350" result="Failed" site="Child" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.044738" total="33" passed="32" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2529" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1289" result="Failed" site="Child" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.038780" total="33" passed="32" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="83495" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2530" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1289" result="Failed" site="Child" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.035570" total="33" passed="32" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2531" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1289" result="Failed" site="Child" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.032275" total="33" passed="32" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2532" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1289" result="Failed" site="Child" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.029131" total="33" passed="32" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="2536" name="Shot" fullname="SquashClash.Core.Tests.Shot" runstate="Runnable" testcasecount="486" result="Failed" site="Child" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.024898" total="33" passed="32" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="1688" name="ShotDrillSummaryTests" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.014399" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1692" name="AfterBounce_AppearsOnlyInTheVolleyDrill" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.AfterBounce_AppearsOnlyInTheVolleyDrill" methodname="AfterBounce_AppearsOnlyInTheVolleyDrill" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" seed="1949645913" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.007223" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1689" name="Drive_ShowsTheFiveMainRows_InOrder_WithTheApprovedLabels" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.Drive_ShowsTheFiveMainRows_InOrder_WithTheApprovedLabels" methodname="Drive_ShowsTheFiveMainRows_InOrder_WithTheApprovedLabels" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" seed="837203105" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000648" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1691" name="MainRows_AreShownEvenAtZero" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.MainRows_AreShownEvenAtZero" methodname="MainRows_AreShownEvenAtZero" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" seed="1035568104" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000143" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1693" name="Other_AppearsOnlyWhenGreaterThanZero_AndGoesLast" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.Other_AppearsOnlyWhenGreaterThanZero_AndGoesLast" methodname="Other_AppearsOnlyWhenGreaterThanZero_AndGoesLast" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" seed="2046151477" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000308" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1690" name="Valid_IsTheSumOfEarlyAndLate_AndTheSplitSaysBoth" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.Valid_IsTheSumOfEarlyAndLate_AndTheSplitSaysBoth" methodname="Valid_IsTheSumOfEarlyAndLate_AndTheSplitSaysBoth" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" seed="41486021" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000249" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1696" name="VisibleRows_SumToPlayed" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.VisibleRows_SumToPlayed" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.001244" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1694" name="VisibleRows_SumToPlayed(&quot;drive&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.VisibleRows_SumToPlayed(&quot;drive&quot;)" methodname="VisibleRows_SumToPlayed" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" seed="1767921172" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000611" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1695" name="VisibleRows_SumToPlayed(&quot;volley&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests.VisibleRows_SumToPlayed(&quot;volley&quot;)" methodname="VisibleRows_SumToPlayed" classname="SquashClash.Core.Tests.Shot.ShotDrillSummaryTests" runstate="Runnable" seed="919551231" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000026" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+              <test-suite type="TestFixture" id="1697" name="ShotDrillTests" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" testcasecount="26" result="Failed" site="Child" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.008000" total="26" passed="25" failed="1" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-suite type="ParameterizedMethod" id="1715" name="ARunAdvancesEveryCategoryUntilTheLastRecipe" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ARunAdvancesEveryCategoryUntilTheLastRecipe" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.002364" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1713" name="ARunAdvancesEveryCategoryUntilTheLastRecipe(&quot;drive&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ARunAdvancesEveryCategoryUntilTheLastRecipe(&quot;drive&quot;)" methodname="ARunAdvancesEveryCategoryUntilTheLastRecipe" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="1273781839" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.002121" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1714" name="ARunAdvancesEveryCategoryUntilTheLastRecipe(&quot;volley&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ARunAdvancesEveryCategoryUntilTheLastRecipe(&quot;volley&quot;)" methodname="ARunAdvancesEveryCategoryUntilTheLastRecipe" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="929298114" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000108" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1698" name="CatalogUsesOnlyTheApprovedRecipesInOrder" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.CatalogUsesOnlyTheApprovedRecipesInOrder" methodname="CatalogUsesOnlyTheApprovedRecipesInOrder" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="2049792259" result="Failed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.002357" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: equivalent to < "drive", "volley", "serve" >
+  But was:  < "drive", "volley" >
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Shot.ShotDrillTests.CatalogUsesOnlyTheApprovedRecipesInOrder () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/EditMode/Shot/ShotDrillTests.cs:18
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1711" name="ClassificationMatchesTheGameText" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ClassificationMatchesTheGameText" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.001386" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1699" name="ClassificationMatchesTheGameText(Perfect,None,0.0d,Perfect,&quot;Perfecto&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ClassificationMatchesTheGameText(Perfect,None,0.0d,Perfect,&quot;Perfecto&quot;)" methodname="ClassificationMatchesTheGameText" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="601254355" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000214" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1700" name="ClassificationMatchesTheGameText(Valid,None,-0.1d,ValidEarly,&quot;Adelantado&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ClassificationMatchesTheGameText(Valid,None,-0.1d,ValidEarly,&quot;Adelantado&quot;)" methodname="ClassificationMatchesTheGameText" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="702350403" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000056" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1701" name="ClassificationMatchesTheGameText(Valid,None,0.0d,ValidLate,&quot;Atrasado&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ClassificationMatchesTheGameText(Valid,None,0.0d,ValidLate,&quot;Atrasado&quot;)" methodname="ClassificationMatchesTheGameText" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="2039989099" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000053" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1702" name="ClassificationMatchesTheGameText(Valid,None,0.1d,ValidLate,&quot;Atrasado&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ClassificationMatchesTheGameText(Valid,None,0.1d,ValidLate,&quot;Atrasado&quot;)" methodname="ClassificationMatchesTheGameText" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="287672480" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000052" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1703" name="ClassificationMatchesTheGameText(Failed,Air,0.0d,Early,&quot;¡Temprano!&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ClassificationMatchesTheGameText(Failed,Air,0.0d,Early,&quot;¡Temprano!&quot;)" methodname="ClassificationMatchesTheGameText" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="282648594" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000053" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1704" name="ClassificationMatchesTheGameText(Failed,Late,0.0d,Late,&quot;¡Tarde!&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ClassificationMatchesTheGameText(Failed,Late,0.0d,Late,&quot;¡Tarde!&quot;)" methodname="ClassificationMatchesTheGameText" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="2070065886" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000051" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1705" name="ClassificationMatchesTheGameText(Failed,None,0.0d,Late,&quot;¡Tarde!&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ClassificationMatchesTheGameText(Failed,None,0.0d,Late,&quot;¡Tarde!&quot;)" methodname="ClassificationMatchesTheGameText" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="178639196" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000051" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1706" name="ClassificationMatchesTheGameText(NoOrder,None,0.0d,NoSwing,&quot;Sin golpe&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ClassificationMatchesTheGameText(NoOrder,None,0.0d,NoSwing,&quot;Sin golpe&quot;)" methodname="ClassificationMatchesTheGameText" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="1581013838" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000053" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1707" name="ClassificationMatchesTheGameText(Unreachable,None,0.0d,Other,&quot;No llega&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ClassificationMatchesTheGameText(Unreachable,None,0.0d,Other,&quot;No llega&quot;)" methodname="ClassificationMatchesTheGameText" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="218961228" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000051" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1708" name="ClassificationMatchesTheGameText(NotEvaluable,None,0.0d,Other,&quot;No evaluable&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ClassificationMatchesTheGameText(NotEvaluable,None,0.0d,Other,&quot;No evaluable&quot;)" methodname="ClassificationMatchesTheGameText" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="976106258" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000051" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1709" name="ClassificationMatchesTheGameText(SystemFault,None,0.0d,Other,&quot;Fallo del sistema&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ClassificationMatchesTheGameText(SystemFault,None,0.0d,Other,&quot;Fallo del sistema&quot;)" methodname="ClassificationMatchesTheGameText" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="917109334" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000051" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1710" name="ClassificationMatchesTheGameText(AttemptConsumed,None,0.0d,Other,&quot;Fallo del sistema&quot;)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.ClassificationMatchesTheGameText(AttemptConsumed,None,0.0d,Other,&quot;Fallo del sistema&quot;)" methodname="ClassificationMatchesTheGameText" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="1295691080" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000051" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1712" name="EveryShotResultHasADefinedCategory" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.EveryShotResultHasADefinedCategory" methodname="EveryShotResultHasADefinedCategory" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="1419335283" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000222" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1727" name="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000634" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1720" name="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce(Failed,Air,Early)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce(Failed,Air,Early)" methodname="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="1112951502" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000090" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1721" name="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce(Failed,Late,Late)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce(Failed,Late,Late)" methodname="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="356448431" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000037" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1722" name="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce(NoOrder,None,NoSwing)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce(NoOrder,None,NoSwing)" methodname="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="1534138717" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000034" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1723" name="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce(SystemFault,None,Other)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce(SystemFault,None,Other)" methodname="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="184027039" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000035" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1724" name="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce(Unreachable,None,Other)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce(Unreachable,None,Other)" methodname="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="1477247420" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000035" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1725" name="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce(NotEvaluable,None,Other)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce(NotEvaluable,None,Other)" methodname="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="261815134" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000035" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1726" name="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce(AttemptConsumed,None,Other)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce(AttemptConsumed,None,Other)" methodname="FailedNoOrderAndOtherKeepTheirCategoryAfterTheBounce" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="1167419812" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000036" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="1719" name="VolleyCountsGoodShotsAfterTheBounceSeparately" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.VolleyCountsGoodShotsAfterTheBounceSeparately" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000530" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1716" name="VolleyCountsGoodShotsAfterTheBounceSeparately(Perfect,0.0d,Perfect)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.VolleyCountsGoodShotsAfterTheBounceSeparately(Perfect,0.0d,Perfect)" methodname="VolleyCountsGoodShotsAfterTheBounceSeparately" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="1964007121" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000233" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1717" name="VolleyCountsGoodShotsAfterTheBounceSeparately(Valid,-0.1d,ValidEarly)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.VolleyCountsGoodShotsAfterTheBounceSeparately(Valid,-0.1d,ValidEarly)" methodname="VolleyCountsGoodShotsAfterTheBounceSeparately" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="1501422193" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000052" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1718" name="VolleyCountsGoodShotsAfterTheBounceSeparately(Valid,0.1d,ValidLate)" fullname="SquashClash.Core.Tests.Shot.ShotDrillTests.VolleyCountsGoodShotsAfterTheBounceSeparately(Valid,0.1d,ValidLate)" methodname="VolleyCountsGoodShotsAfterTheBounceSeparately" classname="SquashClash.Core.Tests.Shot.ShotDrillTests" runstate="Runnable" seed="1869036022" result="Passed" start-time="2026-12-08 23:10:18Z" end-time="2026-12-08 23:10:18Z" duration="0.000048" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,748 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="35" result="Failed(Child)" total="35" passed="3" failed="32" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-08 23:10:28Z" end-time="2026-12-08 23:10:42Z" duration="14.3517017">
+  <test-suite type="TestSuite" id="2872" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1561" result="Failed" site="Child" start-time="2026-12-08 23:10:28Z" end-time="2026-12-08 23:10:42Z" duration="14.351702" total="35" passed="3" failed="32" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2861" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1446" result="Failed" site="Child" start-time="2026-12-08 23:10:28Z" end-time="2026-12-08 23:10:42Z" duration="14.343086" total="35" passed="3" failed="32" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="85231" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2862" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1446" result="Failed" site="Child" start-time="2026-12-08 23:10:28Z" end-time="2026-12-08 23:10:42Z" duration="14.338557" total="35" passed="3" failed="32" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2863" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1446" result="Failed" site="Child" start-time="2026-12-08 23:10:28Z" end-time="2026-12-08 23:10:42Z" duration="14.333688" total="35" passed="3" failed="32" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2864" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1446" result="Failed" site="Child" start-time="2026-12-08 23:10:28Z" end-time="2026-12-08 23:10:42Z" duration="14.322646" total="35" passed="3" failed="32" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2584" name="ZServeDrillLayoutTests" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" testcasecount="12" result="Failed" site="Child" start-time="2026-12-08 23:10:28Z" end-time="2026-12-08 23:10:35Z" duration="7.098226" total="12" passed="0" failed="12" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="ParameterizedMethod" id="2589" name="Chooser_FitsThreeButtons_AndTheServeDetail" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.Chooser_FitsThreeButtons_AndTheServeDetail" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-08 23:10:28Z" end-time="2026-12-08 23:10:32Z" duration="3.590124" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2585" name="Chooser_FitsThreeButtons_AndTheServeDetail(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.Chooser_FitsThreeButtons_AndTheServeDetail(SE-375x667)" methodname="Chooser_FitsThreeButtons_AndTheServeDetail" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" seed="1115703539" result="Failed" start-time="2026-12-08 23:10:28Z" end-time="2026-12-08 23:10:30Z" duration="2.074348" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  SE-375x667 prod
+  Expected is <System.String[3]>, actual is <System.Linq.Enumerable+SelectListIterator`2[UnityEngine.UIElements.Button,System.String]>
+  Values differ at index [2]
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillLayoutTests+<Chooser_FitsThreeButtons_AndTheServeDetail>d__4.MoveNext () [0x000f1] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillLayoutTests.cs:46
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2586" name="Chooser_FitsThreeButtons_AndTheServeDetail(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.Chooser_FitsThreeButtons_AndTheServeDetail(Mini-375x812)" methodname="Chooser_FitsThreeButtons_AndTheServeDetail" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" seed="1885142303" result="Failed" start-time="2026-12-08 23:10:30Z" end-time="2026-12-08 23:10:31Z" duration="0.641228" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Mini-375x812 prod
+  Expected is <System.String[3]>, actual is <System.Linq.Enumerable+SelectListIterator`2[UnityEngine.UIElements.Button,System.String]>
+  Values differ at index [2]
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillLayoutTests+<Chooser_FitsThreeButtons_AndTheServeDetail>d__4.MoveNext () [0x000f1] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillLayoutTests.cs:46
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2587" name="Chooser_FitsThreeButtons_AndTheServeDetail(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.Chooser_FitsThreeButtons_AndTheServeDetail(Pro-402x874)" methodname="Chooser_FitsThreeButtons_AndTheServeDetail" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" seed="877390155" result="Failed" start-time="2026-12-08 23:10:31Z" end-time="2026-12-08 23:10:31Z" duration="0.433253" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Pro-402x874 prod
+  Expected is <System.String[3]>, actual is <System.Linq.Enumerable+SelectListIterator`2[UnityEngine.UIElements.Button,System.String]>
+  Values differ at index [2]
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillLayoutTests+<Chooser_FitsThreeButtons_AndTheServeDetail>d__4.MoveNext () [0x000f1] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillLayoutTests.cs:46
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2588" name="Chooser_FitsThreeButtons_AndTheServeDetail(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.Chooser_FitsThreeButtons_AndTheServeDetail(ProMax-430x932)" methodname="Chooser_FitsThreeButtons_AndTheServeDetail" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" seed="592163512" result="Failed" start-time="2026-12-08 23:10:31Z" end-time="2026-12-08 23:10:32Z" duration="0.435446" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  ProMax-430x932 prod
+  Expected is <System.String[3]>, actual is <System.Linq.Enumerable+SelectListIterator`2[UnityEngine.UIElements.Button,System.String]>
+  Values differ at index [2]
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillLayoutTests+<Chooser_FitsThreeButtons_AndTheServeDetail>d__4.MoveNext () [0x000f1] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillLayoutTests.cs:46
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2594" name="EndCard_OfTheServeDrill_Fits" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.EndCard_OfTheServeDrill_Fits" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-08 23:10:32Z" end-time="2026-12-08 23:10:33Z" duration="1.747656" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2590" name="EndCard_OfTheServeDrill_Fits(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.EndCard_OfTheServeDrill_Fits(SE-375x667)" methodname="EndCard_OfTheServeDrill_Fits" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" seed="853207675" result="Failed" start-time="2026-12-08 23:10:32Z" end-time="2026-12-08 23:10:32Z" duration="0.432604" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element drills-item-serve
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZServeDrillLayoutTests+<EndCard_OfTheServeDrill_Fits>d__5.MoveNext () [0x000d7] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillLayoutTests.cs:68
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2591" name="EndCard_OfTheServeDrill_Fits(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.EndCard_OfTheServeDrill_Fits(Mini-375x812)" methodname="EndCard_OfTheServeDrill_Fits" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" seed="2061414748" result="Failed" start-time="2026-12-08 23:10:32Z" end-time="2026-12-08 23:10:33Z" duration="0.433270" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element drills-item-serve
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZServeDrillLayoutTests+<EndCard_OfTheServeDrill_Fits>d__5.MoveNext () [0x000d7] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillLayoutTests.cs:68
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2592" name="EndCard_OfTheServeDrill_Fits(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.EndCard_OfTheServeDrill_Fits(Pro-402x874)" methodname="EndCard_OfTheServeDrill_Fits" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" seed="1454084946" result="Failed" start-time="2026-12-08 23:10:33Z" end-time="2026-12-08 23:10:33Z" duration="0.432325" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element drills-item-serve
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZServeDrillLayoutTests+<EndCard_OfTheServeDrill_Fits>d__5.MoveNext () [0x000d7] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillLayoutTests.cs:68
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2593" name="EndCard_OfTheServeDrill_Fits(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.EndCard_OfTheServeDrill_Fits(ProMax-430x932)" methodname="EndCard_OfTheServeDrill_Fits" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" seed="1496216443" result="Failed" start-time="2026-12-08 23:10:33Z" end-time="2026-12-08 23:10:33Z" duration="0.434134" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  missing element drills-item-serve
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZDeviceFixture.Click (System.String name) [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:99
+at SquashClash.Runtime.Tests.ZServeDrillLayoutTests+<EndCard_OfTheServeDrill_Fits>d__5.MoveNext () [0x000d7] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillLayoutTests.cs:68
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2599" name="Records_FitWithTheThreeDrills" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.Records_FitWithTheThreeDrills" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-08 23:10:33Z" end-time="2026-12-08 23:10:35Z" duration="1.758810" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2595" name="Records_FitWithTheThreeDrills(SE-375x667)" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.Records_FitWithTheThreeDrills(SE-375x667)" methodname="Records_FitWithTheThreeDrills" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" seed="789716462" result="Failed" start-time="2026-12-08 23:10:33Z" end-time="2026-12-08 23:10:34Z" duration="0.431840" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  SE-375x667 prod
+  Expected string length 48 but was 29. Strings differ at index 29.
+  Expected: "Drive 12 de 12 · Volea 8 de 8 · Recepción 8 de 8"
+  But was:  "Drive 12 de 12 · Volea 8 de 8"
+  ----------------------------------------^
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillLayoutTests+<Records_FitWithTheThreeDrills>d__6.MoveNext () [0x0012a] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillLayoutTests.cs:105
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2596" name="Records_FitWithTheThreeDrills(Mini-375x812)" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.Records_FitWithTheThreeDrills(Mini-375x812)" methodname="Records_FitWithTheThreeDrills" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" seed="2088139571" result="Failed" start-time="2026-12-08 23:10:34Z" end-time="2026-12-08 23:10:34Z" duration="0.435993" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Mini-375x812 prod
+  Expected string length 48 but was 29. Strings differ at index 29.
+  Expected: "Drive 12 de 12 · Volea 8 de 8 · Recepción 8 de 8"
+  But was:  "Drive 12 de 12 · Volea 8 de 8"
+  ----------------------------------------^
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillLayoutTests+<Records_FitWithTheThreeDrills>d__6.MoveNext () [0x0012a] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillLayoutTests.cs:105
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2597" name="Records_FitWithTheThreeDrills(Pro-402x874)" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.Records_FitWithTheThreeDrills(Pro-402x874)" methodname="Records_FitWithTheThreeDrills" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" seed="1426697687" result="Failed" start-time="2026-12-08 23:10:34Z" end-time="2026-12-08 23:10:35Z" duration="0.434260" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Pro-402x874 prod
+  Expected string length 48 but was 29. Strings differ at index 29.
+  Expected: "Drive 12 de 12 · Volea 8 de 8 · Recepción 8 de 8"
+  But was:  "Drive 12 de 12 · Volea 8 de 8"
+  ----------------------------------------^
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillLayoutTests+<Records_FitWithTheThreeDrills>d__6.MoveNext () [0x0012a] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillLayoutTests.cs:105
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2598" name="Records_FitWithTheThreeDrills(ProMax-430x932)" fullname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests.Records_FitWithTheThreeDrills(ProMax-430x932)" methodname="Records_FitWithTheThreeDrills" classname="SquashClash.Runtime.Tests.ZServeDrillLayoutTests" runstate="Runnable" seed="674918560" result="Failed" start-time="2026-12-08 23:10:35Z" end-time="2026-12-08 23:10:35Z" duration="0.441023" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  ProMax-430x932 prod
+  Expected string length 48 but was 29. Strings differ at index 29.
+  Expected: "Drive 12 de 12 · Volea 8 de 8 · Recepción 8 de 8"
+  But was:  "Drive 12 de 12 · Volea 8 de 8"
+  ----------------------------------------^
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillLayoutTests+<Records_FitWithTheThreeDrills>d__6.MoveNext () [0x0012a] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillLayoutTests.cs:105
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="2600" name="ZServeDrillTests" fullname="SquashClash.Runtime.Tests.ZServeDrillTests" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" testcasecount="23" result="Failed" site="Child" start-time="2026-12-08 23:10:35Z" end-time="2026-12-08 23:10:42Z" duration="7.201209" total="23" passed="3" failed="20" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2624" name="AfterAServeDrill_TheMatchKeepsItsOwnAllowances" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.AfterAServeDrill_TheMatchKeepsItsOwnAllowances" methodname="AfterAServeDrill_TheMatchKeepsItsOwnAllowances" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="635926249" result="Failed" start-time="2026-12-08 23:10:35Z" end-time="2026-12-08 23:10:35Z" duration="0.308702" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the catalog has the serve drill
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartBySelector () [0x00041] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:178
+at SquashClash.Runtime.Tests.ZServeDrillTests.AfterAServeDrill_TheMatchKeepsItsOwnAllowances () [0x00007] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:708
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2623" name="AfterAServeDrill_TheNeutralPracticeHasNoAllowance" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.AfterAServeDrill_TheNeutralPracticeHasNoAllowance" methodname="AfterAServeDrill_TheNeutralPracticeHasNoAllowance" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="953785826" result="Failed" start-time="2026-12-08 23:10:35Z" end-time="2026-12-08 23:10:36Z" duration="0.309409" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the catalog has the serve drill
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartBySelector () [0x00041] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:178
+at SquashClash.Runtime.Tests.ZServeDrillTests.AfterAServeDrill_TheNeutralPracticeHasNoAllowance () [0x0001c] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:679
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2605" name="Caption_NeverShowsInDriveOrVolley" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Caption_NeverShowsInDriveOrVolley" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-08 23:10:36Z" end-time="2026-12-08 23:10:36Z" duration="0.637489" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2603" name="Caption_NeverShowsInDriveOrVolley(&quot;drive&quot;)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Caption_NeverShowsInDriveOrVolley(&quot;drive&quot;)" methodname="Caption_NeverShowsInDriveOrVolley" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="377211642" result="Passed" start-time="2026-12-08 23:10:36Z" end-time="2026-12-08 23:10:36Z" duration="0.307179" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2604" name="Caption_NeverShowsInDriveOrVolley(&quot;volley&quot;)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Caption_NeverShowsInDriveOrVolley(&quot;volley&quot;)" methodname="Caption_NeverShowsInDriveOrVolley" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="1779336046" result="Passed" start-time="2026-12-08 23:10:36Z" end-time="2026-12-08 23:10:36Z" duration="0.314515" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2602" name="Caption_ShowsOnTheWhiteRing_InTheServeDrill" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Caption_ShowsOnTheWhiteRing_InTheServeDrill" methodname="Caption_ShowsOnTheWhiteRing_InTheServeDrill" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="103530025" result="Failed" start-time="2026-12-08 23:10:36Z" end-time="2026-12-08 23:10:37Z" duration="0.312941" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the catalog has the serve drill
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartBySelector () [0x00041] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:178
+at SquashClash.Runtime.Tests.ZServeDrillTests.Caption_ShowsOnTheWhiteRing_InTheServeDrill () [0x00007] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:301
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2607" name="Cuts_ExitMatchAndDirectLaunch_EndTheRun" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Cuts_ExitMatchAndDirectLaunch_EndTheRun" methodname="Cuts_ExitMatchAndDirectLaunch_EndTheRun" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="1070993216" result="Failed" start-time="2026-12-08 23:10:37Z" end-time="2026-12-08 23:10:37Z" duration="0.334358" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the catalog has the serve drill
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartBySelector () [0x00041] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:178
+at SquashClash.Runtime.Tests.ZServeDrillTests.Cuts_ExitMatchAndDirectLaunch_EndTheRun () [0x00007] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:444
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2611" name="DevEntryPoints_AreForeign_AndLaunchTheRecipe" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.DevEntryPoints_AreForeign_AndLaunchTheRecipe" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-08 23:10:37Z" end-time="2026-12-08 23:10:38Z" duration="0.941967" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2608" name="DevEntryPoints_AreForeign_AndLaunchTheRecipe(&quot;launch&quot;)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.DevEntryPoints_AreForeign_AndLaunchTheRecipe(&quot;launch&quot;)" methodname="DevEntryPoints_AreForeign_AndLaunchTheRecipe" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="1377067843" result="Failed" start-time="2026-12-08 23:10:37Z" end-time="2026-12-08 23:10:37Z" duration="0.313952" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  the catalog has the serve drill
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartBySelector () [0x00041] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:178
+at SquashClash.Runtime.Tests.ZServeDrillTests.DevEntryPoints_AreForeign_AndLaunchTheRecipe (System.String how) [0x00013] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:470
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2609" name="DevEntryPoints_AreForeign_AndLaunchTheRecipe(&quot;replay&quot;)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.DevEntryPoints_AreForeign_AndLaunchTheRecipe(&quot;replay&quot;)" methodname="DevEntryPoints_AreForeign_AndLaunchTheRecipe" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="2103043606" result="Failed" start-time="2026-12-08 23:10:37Z" end-time="2026-12-08 23:10:38Z" duration="0.305381" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  the catalog has the serve drill
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartBySelector () [0x00041] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:178
+at SquashClash.Runtime.Tests.ZServeDrillTests.DevEntryPoints_AreForeign_AndLaunchTheRecipe (System.String how) [0x00013] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:470
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2610" name="DevEntryPoints_AreForeign_AndLaunchTheRecipe(&quot;apply-relaunch&quot;)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.DevEntryPoints_AreForeign_AndLaunchTheRecipe(&quot;apply-relaunch&quot;)" methodname="DevEntryPoints_AreForeign_AndLaunchTheRecipe" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="40354757" result="Failed" start-time="2026-12-08 23:10:38Z" end-time="2026-12-08 23:10:38Z" duration="0.306610" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  the catalog has the serve drill
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartBySelector () [0x00041] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:178
+at SquashClash.Runtime.Tests.ZServeDrillTests.DevEntryPoints_AreForeign_AndLaunchTheRecipe (System.String how) [0x00013] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:470
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2606" name="RealRun_FromTheSelector_PlaysTheOrderOfP4_AndEndsWithTheCard" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.RealRun_FromTheSelector_PlaysTheOrderOfP4_AndEndsWithTheCard" methodname="RealRun_FromTheSelector_PlaysTheOrderOfP4_AndEndsWithTheCard" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="795357084" result="Failed" start-time="2026-12-08 23:10:38Z" end-time="2026-12-08 23:10:38Z" duration="0.345584" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the catalog has the serve drill
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartBySelector () [0x00041] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:178
+at SquashClash.Runtime.Tests.ZServeDrillTests+<RealRun_FromTheSelector_PlaysTheOrderOfP4_AndEndsWithTheCard>d__47.MoveNext () [0x00035] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:346
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2601" name="Reception_IsTheMatchsPlanAndVerdict_ForEveryBall" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Reception_IsTheMatchsPlanAndVerdict_ForEveryBall" methodname="Reception_IsTheMatchsPlanAndVerdict_ForEveryBall" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="714768874" result="Failed" start-time="2026-12-08 23:10:38Z" end-time="2026-12-08 23:10:39Z" duration="0.299439" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the catalog has the serve drill
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartBySelector () [0x00041] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:178
+at SquashClash.Runtime.Tests.ZServeDrillTests.Reception_IsTheMatchsPlanAndVerdict_ForEveryBall () [0x0000e] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:274
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2627" name="Records_RowShowsTheServeDrill" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Records_RowShowsTheServeDrill" methodname="Records_RowShowsTheServeDrill" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="1612681155" result="Failed" start-time="2026-12-08 23:10:39Z" end-time="2026-12-08 23:10:39Z" duration="0.297205" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: String ending with " · Recepción —"
+  But was:  "Drive 9 de 12 · Volea —"
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.Records_RowShowsTheServeDrill () [0x00026] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:797
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2628" name="Records_TheServeKeyIsOneOfTheStoredKeys" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Records_TheServeKeyIsOneOfTheStoredKeys" methodname="Records_TheServeKeyIsOneOfTheStoredKeys" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="569985410" result="Failed" start-time="2026-12-08 23:10:39Z" end-time="2026-12-08 23:10:39Z" duration="0.298838" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: collection containing "sc.records.drill.serve.perfect"
+  But was:  < "sc.records.longestRally", "sc.records.bestStreak", "sc.records.streak", "sc.records.bestMargin", "sc.records.fastestWin", "sc.records.wins.easy", "sc.records.wins.medium", "sc.records.wins.hard", "sc.records.bestPointStreak", "sc.records.drill.drive.perfect", "sc.records.drill.volley.perfect" >
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.Records_TheServeKeyIsOneOfTheStoredKeys () [0x00019] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:812
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2617" name="Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-08 23:10:39Z" end-time="2026-12-08 23:10:40Z" duration="0.614230" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2615" name="Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack(False)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack(False)" methodname="Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="616910856" result="Failed" start-time="2026-12-08 23:10:39Z" end-time="2026-12-08 23:10:40Z" duration="0.291589" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  the catalog has the serve drill
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartBySelector () [0x00041] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:178
+at SquashClash.Runtime.Tests.ZServeDrillTests.Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack (System.Boolean buildThrows) [0x0008c] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:549
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2616" name="Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack(True)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack(True)" methodname="Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="810390885" result="Failed" start-time="2026-12-08 23:10:40Z" end-time="2026-12-08 23:10:40Z" duration="0.306845" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  the catalog has the serve drill
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartBySelector () [0x00041] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:178
+at SquashClash.Runtime.Tests.ZServeDrillTests.Rejection_InAnAdvance_ThrowsAndTheRecipeComesBack (System.Boolean buildThrows) [0x0008c] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:549
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2614" name="Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-08 23:10:40Z" end-time="2026-12-08 23:10:41Z" duration="0.619071" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2612" name="Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch(False)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch(False)" methodname="Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="448683149" result="Failed" start-time="2026-12-08 23:10:40Z" end-time="2026-12-08 23:10:40Z" duration="0.303162" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch (System.Boolean buildThrows) [0x0001f] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:522
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2613" name="Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch(True)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch(True)" methodname="Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="609494944" result="Failed" start-time="2026-12-08 23:10:40Z" end-time="2026-12-08 23:10:41Z" duration="0.300529" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.Rejection_OnTheFirstBall_LeavesNothingForTheNextLaunch (System.Boolean buildThrows) [0x0001f] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:522
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="2622" name="StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-08 23:10:41Z" end-time="2026-12-08 23:10:42Z" duration="1.230996" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2618" name="StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser(&quot;start&quot;,False)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser(&quot;start&quot;,False)" methodname="StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="1377551387" result="Failed" start-time="2026-12-08 23:10:41Z" end-time="2026-12-08 23:10:41Z" duration="0.297470" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  the catalog has the serve drill
+  Expected: greater than or equal to 0
+  But was:  -1
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser (System.String entry, System.Boolean buildThrows) [0x00042] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:612
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2619" name="StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser(&quot;start&quot;,True)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser(&quot;start&quot;,True)" methodname="StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="1274332000" result="Failed" start-time="2026-12-08 23:10:41Z" end-time="2026-12-08 23:10:41Z" duration="0.313237" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  the catalog has the serve drill
+  Expected: greater than or equal to 0
+  But was:  -1
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser (System.String entry, System.Boolean buildThrows) [0x00042] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:612
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2620" name="StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser(&quot;repeat&quot;,False)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser(&quot;repeat&quot;,False)" methodname="StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="660115247" result="Failed" start-time="2026-12-08 23:10:41Z" end-time="2026-12-08 23:10:41Z" duration="0.303537" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  the catalog has the serve drill
+  Expected: greater than or equal to 0
+  But was:  -1
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser (System.String entry, System.Boolean buildThrows) [0x00042] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:612
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+                <test-case id="2621" name="StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser(&quot;repeat&quot;,True)" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser(&quot;repeat&quot;,True)" methodname="StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="1090613866" result="Failed" start-time="2026-12-08 23:10:41Z" end-time="2026-12-08 23:10:42Z" duration="0.300973" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  the catalog has the serve drill
+  Expected: greater than or equal to 0
+  But was:  -1
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartFailure_OnTheFirstBallOfServe_GoesBackToTheChooser (System.String entry, System.Boolean buildThrows) [0x00042] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:612
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2625" name="TheDrillAlwaysUsesTheTypedServes_EvenWithTheNewServeOff" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.TheDrillAlwaysUsesTheTypedServes_EvenWithTheNewServeOff" methodname="TheDrillAlwaysUsesTheTypedServes_EvenWithTheNewServeOff" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="2033042798" result="Failed" start-time="2026-12-08 23:10:42Z" end-time="2026-12-08 23:10:42Z" duration="0.320552" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the catalog has the serve drill
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZServeDrillTests.StartBySelector () [0x00041] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:178
+at SquashClash.Runtime.Tests.ZServeDrillTests.TheDrillAlwaysUsesTheTypedServes_EvenWithTheNewServeOff () [0x000f4] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Assets/SquashClash/Tests/PlayMode/ZServeDrillTests.cs:746
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2626" name="WithoutAServeDrill_TheHookIsNeverSet" fullname="SquashClash.Runtime.Tests.ZServeDrillTests.WithoutAServeDrill_TheHookIsNeverSet" methodname="WithoutAServeDrill_TheHookIsNeverSet" classname="SquashClash.Runtime.Tests.ZServeDrillTests" runstate="Runnable" seed="1595521915" result="Passed" start-time="2026-12-08 23:10:42Z" end-time="2026-12-08 23:10:42Z" duration="0.313742" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

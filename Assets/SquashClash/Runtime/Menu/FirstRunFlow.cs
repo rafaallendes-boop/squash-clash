@@ -678,7 +678,9 @@ namespace SquashClash.Runtime.Menu
             for(int i=0;i<drillItems.Length;i++)
                 drillItems[i].EnableInClassList("sc-level--selected",i==index);
             var drill=ShotDrills.All[index];
-            drillDetail.text=drill.Id=="volley"
+            drillDetail.text=drill.Id=="serve"
+                ?$"{drill.Launches.Count} saques del rival, globo y rápido, desde los dos cuadros. Espera el bote."
+                :drill.Id=="volley"
                 ?$"{drill.Launches.Count} pelotas altas. Pégales antes del bote."
                 :$"{drill.Launches.Count} pelotas: desde la T, desde el fondo y adelante.";
         }
@@ -690,7 +692,17 @@ namespace SquashClash.Runtime.Menu
             Screen=FirstRunScreen.None;
             app.Clock.Paused=false;
             var drill=ShotDrills.All[selectedDrill];
-            drillSession=drillMode!=null&&drillMode.Begin(drill);
+            bool begun;
+            try{begun=drillMode!=null&&drillMode.Begin(drill);}
+            catch
+            {
+                // P10 (a): a failed first ball goes back to the chooser, like a refused one, and the error is not swallowed.
+                drillSession=false;drillStartFailed=true;
+                if(repeating&&drillMode!=null)drillMode.Stop();
+                app.Clock.Paused=true;Screen=FirstRunScreen.Drills;Refresh();
+                throw;
+            }
+            drillSession=begun;
             drillStartFailed=!drillSession;
             if(drillSession)
             {
@@ -782,7 +794,7 @@ namespace SquashClash.Runtime.Menu
             bool dev=app.DevTools,can=rally.CanStart;
             bool paused=PauseVisible;
             bool showDrillBar=drillSession&&Screen==FirstRunScreen.None&&!rally.Active;
-            bool cut=showDrillBar&&drillMode!=null&&drillMode.EndReason=="foreign-launch";
+            bool cut=showDrillBar&&drillMode!=null&&(drillMode.EndReason=="foreign-launch"||drillMode.EndReason=="stopped");
             // The ball shown in the counter: 1..N while the run is on the court, 0 when it is cut or absent.
             var current=showDrillBar&&!cut&&drillMode!=null?drillMode.Current:null;
             int ball=current==null?0:System.Math.Min(current.Played+1,current.Drill.Launches.Count);

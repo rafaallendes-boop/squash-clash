@@ -14,6 +14,8 @@ namespace SquashClash.Runtime.Shot
         private double waiting;
         private int selected=-1;
         public PracticePhase Phase {get;private set;}
+        // Set only by a serve drill: asked in the automatic advance of Tick; true means the drill launched the next ball itself.
+        public Func<bool> LaunchOverride {get;set;}
         public bool Enabled=>app?.Host.ActiveConfig?.Source.GetBool("practice.enabled")??false;
         public void Initialize(AppBootstrap app,ShotController controller)
         {
@@ -68,7 +70,7 @@ namespace SquashClash.Runtime.Shot
             }
             if(Phase!=PracticePhase.Waiting||app.Clock.Paused||!app.DevHasInputFocus)return;
             waiting+=realSeconds;
-            if(waiting>=app.Tuning.Applied.Get("practice.repeatSeconds")){waiting=0;app.LaunchCurrent();}
+            if(waiting>=app.Tuning.Applied.Get("practice.repeatSeconds")){waiting=0;if(LaunchOverride!=null&&LaunchOverride())return;app.LaunchCurrent();}
         }
         private void Update()=>Tick(Time.unscaledDeltaTime);
         private void OnDestroy(){if(app!=null)app.Host.Launched-=OnLaunch;if(controller!=null)controller.ShotResolved-=OnResolved;}

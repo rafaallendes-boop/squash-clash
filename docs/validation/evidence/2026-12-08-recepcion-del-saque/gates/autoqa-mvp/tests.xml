@@ -1,0 +1,842 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="102" result="Passed" total="102" passed="102" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:57Z" duration="10.406656">
+  <test-suite type="TestSuite" id="2878" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1566" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:57Z" duration="10.406656" total="102" passed="102" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1125" name="SquashClash.AutoQA.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Library/ScriptAssemblies/SquashClash.AutoQA.dll" runstate="Runnable" testcasecount="102" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:57Z" duration="10.400618" total="102" passed="102" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="25862" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1126" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="102" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:57Z" duration="10.400362" total="102" passed="102" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1127" name="AutoQA" fullname="SquashClash.AutoQA" runstate="Runnable" testcasecount="102" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:57Z" duration="10.400090" total="102" passed="102" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1001" name="AutoQADeterminismTests" fullname="SquashClash.AutoQA.AutoQADeterminismTests" classname="SquashClash.AutoQA.AutoQADeterminismTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:46Z" duration="0.014476" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1003" name="GeometryOrFeedbackDifference_IsExact" fullname="SquashClash.AutoQA.AutoQADeterminismTests.GeometryOrFeedbackDifference_IsExact" methodname="GeometryOrFeedbackDifference_IsExact" classname="SquashClash.AutoQA.AutoQADeterminismTests" runstate="Runnable" seed="91354329" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:46Z" duration="0.004277" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1007" name="NaNCannotCompareEqual" fullname="SquashClash.AutoQA.AutoQADeterminismTests.NaNCannotCompareEqual" methodname="NaNCannotCompareEqual" classname="SquashClash.AutoQA.AutoQADeterminismTests" runstate="Runnable" seed="810425446" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:46Z" duration="0.000056" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1006" name="RelativeTimes_UseOnlyPredeclaredTolerance" fullname="SquashClash.AutoQA.AutoQADeterminismTests.RelativeTimes_UseOnlyPredeclaredTolerance" classname="SquashClash.AutoQA.AutoQADeterminismTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:46Z" duration="0.002568" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1004" name="RelativeTimes_UseOnlyPredeclaredTolerance(1E-07.0d,True)" fullname="SquashClash.AutoQA.AutoQADeterminismTests.RelativeTimes_UseOnlyPredeclaredTolerance(1E-07.0d,True)" methodname="RelativeTimes_UseOnlyPredeclaredTolerance" classname="SquashClash.AutoQA.AutoQADeterminismTests" runstate="Runnable" seed="964431185" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:46Z" duration="0.001820" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1005" name="RelativeTimes_UseOnlyPredeclaredTolerance(2E-06.0d,False)" fullname="SquashClash.AutoQA.AutoQADeterminismTests.RelativeTimes_UseOnlyPredeclaredTolerance(2E-06.0d,False)" methodname="RelativeTimes_UseOnlyPredeclaredTolerance" classname="SquashClash.AutoQA.AutoQADeterminismTests" runstate="Runnable" seed="2050188492" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:46Z" duration="0.000027" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1008" name="SchemaShapeCannotChange" fullname="SquashClash.AutoQA.AutoQADeterminismTests.SchemaShapeCannotChange" methodname="SchemaShapeCannotChange" classname="SquashClash.AutoQA.AutoQADeterminismTests" runstate="Runnable" seed="64780828" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:46Z" duration="0.000058" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1002" name="SemanticScheduledDifference_IsNeverExcluded" fullname="SquashClash.AutoQA.AutoQADeterminismTests.SemanticScheduledDifference_IsNeverExcluded" methodname="SemanticScheduledDifference_IsNeverExcluded" classname="SquashClash.AutoQA.AutoQADeterminismTests" runstate="Runnable" seed="1901756307" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:46Z" duration="0.000041" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1009" name="UnknownRecordField_FailsClosed" fullname="SquashClash.AutoQA.AutoQADeterminismTests.UnknownRecordField_FailsClosed" methodname="UnknownRecordField_FailsClosed" classname="SquashClash.AutoQA.AutoQADeterminismTests" runstate="Runnable" seed="2070359793" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:46Z" duration="0.003465" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1010" name="AutoQADriverTests" fullname="SquashClash.AutoQA.AutoQADriverTests" classname="SquashClash.AutoQA.AutoQADriverTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:48Z" duration="1.708684" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1011" name="Driver_RoutesRealGesture" fullname="SquashClash.AutoQA.AutoQADriverTests.Driver_RoutesRealGesture" methodname="Driver_RoutesRealGesture" classname="SquashClash.AutoQA.AutoQADriverTests" runstate="Runnable" seed="464430164" result="Passed" start-time="2026-12-09 00:15:46Z" end-time="2026-12-09 00:15:48Z" duration="1.708277" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1012" name="AutoQAFlowTests" fullname="SquashClash.AutoQA.AutoQAFlowTests" classname="SquashClash.AutoQA.AutoQAFlowTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.049815" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="1023" name="RegressionOrDeterminismStop_StillChecksCanaryAndUsesLevelTwo" fullname="SquashClash.AutoQA.AutoQAFlowTests.RegressionOrDeterminismStop_StillChecksCanaryAndUsesLevelTwo" classname="SquashClash.AutoQA.AutoQAFlowTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.019513" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1021" name="RegressionOrDeterminismStop_StillChecksCanaryAndUsesLevelTwo(&quot;FAIL&quot;,True)" fullname="SquashClash.AutoQA.AutoQAFlowTests.RegressionOrDeterminismStop_StillChecksCanaryAndUsesLevelTwo(&quot;FAIL&quot;,True)" methodname="RegressionOrDeterminismStop_StillChecksCanaryAndUsesLevelTwo" classname="SquashClash.AutoQA.AutoQAFlowTests" runstate="Runnable" seed="348330630" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.001382" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1022" name="RegressionOrDeterminismStop_StillChecksCanaryAndUsesLevelTwo(&quot;PASS&quot;,False)" fullname="SquashClash.AutoQA.AutoQAFlowTests.RegressionOrDeterminismStop_StillChecksCanaryAndUsesLevelTwo(&quot;PASS&quot;,False)" methodname="RegressionOrDeterminismStop_StillChecksCanaryAndUsesLevelTwo" classname="SquashClash.AutoQA.AutoQAFlowTests" runstate="Runnable" seed="2068486669" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000052" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1020" name="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable" fullname="SquashClash.AutoQA.AutoQAFlowTests.StopPolicy_RetainsCanaryOnlyWhenStateIsReliable" classname="SquashClash.AutoQA.AutoQAFlowTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.015805" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1013" name="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable(False,False,True,null,True)" fullname="SquashClash.AutoQA.AutoQAFlowTests.StopPolicy_RetainsCanaryOnlyWhenStateIsReliable(False,False,True,null,True)" methodname="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable" classname="SquashClash.AutoQA.AutoQAFlowTests" runstate="Runnable" seed="1377563451" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000257" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1014" name="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable(False,True,True,null,True)" fullname="SquashClash.AutoQA.AutoQAFlowTests.StopPolicy_RetainsCanaryOnlyWhenStateIsReliable(False,True,True,null,True)" methodname="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable" classname="SquashClash.AutoQA.AutoQAFlowTests" runstate="Runnable" seed="841349919" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000039" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1015" name="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable(True,False,True,null,False)" fullname="SquashClash.AutoQA.AutoQAFlowTests.StopPolicy_RetainsCanaryOnlyWhenStateIsReliable(True,False,True,null,False)" methodname="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable" classname="SquashClash.AutoQA.AutoQAFlowTests" runstate="Runnable" seed="374881053" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000037" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1016" name="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable(True,True,True,null,True)" fullname="SquashClash.AutoQA.AutoQAFlowTests.StopPolicy_RetainsCanaryOnlyWhenStateIsReliable(True,True,True,null,True)" methodname="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable" classname="SquashClash.AutoQA.AutoQAFlowTests" runstate="Runnable" seed="1231772755" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000028" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1017" name="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable(True,True,False,null,False)" fullname="SquashClash.AutoQA.AutoQAFlowTests.StopPolicy_RetainsCanaryOnlyWhenStateIsReliable(True,True,False,null,False)" methodname="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable" classname="SquashClash.AutoQA.AutoQAFlowTests" runstate="Runnable" seed="1881460064" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000032" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1018" name="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable(True,True,True,&quot;execution&quot;,False)" fullname="SquashClash.AutoQA.AutoQAFlowTests.StopPolicy_RetainsCanaryOnlyWhenStateIsReliable(True,True,True,&quot;execution&quot;,False)" methodname="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable" classname="SquashClash.AutoQA.AutoQAFlowTests" runstate="Runnable" seed="490112960" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000032" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1019" name="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable(True,False,True,&quot;execution&quot;,False)" fullname="SquashClash.AutoQA.AutoQAFlowTests.StopPolicy_RetainsCanaryOnlyWhenStateIsReliable(True,False,True,&quot;execution&quot;,False)" methodname="StopPolicy_RetainsCanaryOnlyWhenStateIsReliable" classname="SquashClash.AutoQA.AutoQAFlowTests" runstate="Runnable" seed="49287877" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000027" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestFixture" id="1024" name="AutoQAGuardTests" fullname="SquashClash.AutoQA.AutoQAGuardTests" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.079950" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1042" name="AllowedPreparationAndUiQuery_AreAccepted" fullname="SquashClash.AutoQA.AutoQAGuardTests.AllowedPreparationAndUiQuery_AreAccepted" methodname="AllowedPreparationAndUiQuery_AreAccepted" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="912986650" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.002779" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1025" name="AutoQASources_RespectAuthorityContract" fullname="SquashClash.AutoQA.AutoQAGuardTests.AutoQASources_RespectAuthorityContract" methodname="AutoQASources_RespectAuthorityContract" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="1543072326" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.024239" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1041" name="ExplicitVPin_IsAllowed" fullname="SquashClash.AutoQA.AutoQAGuardTests.ExplicitVPin_IsAllowed" methodname="ExplicitVPin_IsAllowed" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="163398902" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000481" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1034" name="ProhibitedSource_IsRejected" fullname="SquashClash.AutoQA.AutoQAGuardTests.ProhibitedSource_IsRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.005091" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1026" name="ProhibitedSource_IsRejected(&quot;c.Enqueue(default);&quot;)" fullname="SquashClash.AutoQA.AutoQAGuardTests.ProhibitedSource_IsRejected(&quot;c.Enqueue(default);&quot;)" methodname="ProhibitedSource_IsRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="1886520691" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000558" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1027" name="ProhibitedSource_IsRejected(&quot;h.ApplyShot(1,2,default);&quot;)" fullname="SquashClash.AutoQA.AutoQAGuardTests.ProhibitedSource_IsRejected(&quot;h.ApplyShot(1,2,default);&quot;)" methodname="ProhibitedSource_IsRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="301973658" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000334" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1028" name="ProhibitedSource_IsRejected(&quot;h.ScheduleShot(1,2,null);&quot;)" fullname="SquashClash.AutoQA.AutoQAGuardTests.ProhibitedSource_IsRejected(&quot;h.ScheduleShot(1,2,null);&quot;)" methodname="ProhibitedSource_IsRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="1958119885" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000304" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1029" name="ProhibitedSource_IsRejected(&quot;app.Tuning.Set(key,1);&quot;)" fullname="SquashClash.AutoQA.AutoQAGuardTests.ProhibitedSource_IsRejected(&quot;app.Tuning.Set(key,1);&quot;)" methodname="ProhibitedSource_IsRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="2139634398" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000334" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1030" name="ProhibitedSource_IsRejected(&quot;app.Tuning.Set(\&quot;human.z\&quot;,1);&quot;)" fullname="SquashClash.AutoQA.AutoQAGuardTests.ProhibitedSource_IsRejected(&quot;app.Tuning.Set(\&quot;human.z\&quot;,1);&quot;)" methodname="ProhibitedSource_IsRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="1187837448" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000336" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1031" name="ProhibitedSource_IsRejected(&quot;input.UiBlocker = p=&gt;false;&quot;)" fullname="SquashClash.AutoQA.AutoQAGuardTests.ProhibitedSource_IsRejected(&quot;input.UiBlocker = p=&gt;false;&quot;)" methodname="ProhibitedSource_IsRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="1912159406" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000304" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1032" name="ProhibitedSource_IsRejected(&quot;typeof(X).GetMethod(\&quot;x\&quot;);&quot;)" fullname="SquashClash.AutoQA.AutoQAGuardTests.ProhibitedSource_IsRejected(&quot;typeof(X).GetMethod(\&quot;x\&quot;);&quot;)" methodname="ProhibitedSource_IsRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="946506657" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000316" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1033" name="ProhibitedSource_IsRejected(&quot;app.Clock.Paused=true;&quot;)" fullname="SquashClash.AutoQA.AutoQAGuardTests.ProhibitedSource_IsRejected(&quot;app.Clock.Paused=true;&quot;)" methodname="ProhibitedSource_IsRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="501556546" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000316" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1037" name="RecordWrites_AreRejected" fullname="SquashClash.AutoQA.AutoQAGuardTests.RecordWrites_AreRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.014820" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1035" name="RecordWrites_AreRejected(&quot;record.Result = \&quot;Perfect\&quot;;&quot;)" fullname="SquashClash.AutoQA.AutoQAGuardTests.RecordWrites_AreRejected(&quot;record.Result = \&quot;Perfect\&quot;;&quot;)" methodname="RecordWrites_AreRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="1425706550" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000529" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1036" name="RecordWrites_AreRejected(&quot;controller.LastRecord.Applied = true;&quot;)" fullname="SquashClash.AutoQA.AutoQAGuardTests.RecordWrites_AreRejected(&quot;controller.LastRecord.Applied = true;&quot;)" methodname="RecordWrites_AreRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="1311701089" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000321" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1040" name="TimingChangesExceptExplicitV_AreRejected" fullname="SquashClash.AutoQA.AutoQAGuardTests.TimingChangesExceptExplicitV_AreRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.016298" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1038" name="TimingChangesExceptExplicitV_AreRejected(&quot;app.Tuning.Set(\&quot;timing.validLimit\&quot;,0);&quot;)" fullname="SquashClash.AutoQA.AutoQAGuardTests.TimingChangesExceptExplicitV_AreRejected(&quot;app.Tuning.Set(\&quot;timing.validLimit\&quot;,0);&quot;)" methodname="TimingChangesExceptExplicitV_AreRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="1436508674" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000559" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1039" name="TimingChangesExceptExplicitV_AreRejected(&quot;app.Tuning.Set(\&quot;timing.validLimit\&quot;,value);&quot;)" fullname="SquashClash.AutoQA.AutoQAGuardTests.TimingChangesExceptExplicitV_AreRejected(&quot;app.Tuning.Set(\&quot;timing.validLimit\&quot;,value);&quot;)" methodname="TimingChangesExceptExplicitV_AreRejected" classname="SquashClash.AutoQA.AutoQAGuardTests" runstate="Runnable" seed="1388060420" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000359" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestFixture" id="1043" name="AutoQAOracleTests" fullname="SquashClash.AutoQA.AutoQAOracleTests" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.086663" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="1064" name="ClosureTable" fullname="SquashClash.AutoQA.AutoQAOracleTests.ClosureTable" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.024155" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1057" name="ClosureTable(True,False,False,False,0,0,300,&quot;Rejected&quot;)" fullname="SquashClash.AutoQA.AutoQAOracleTests.ClosureTable(True,False,False,False,0,0,300,&quot;Rejected&quot;)" methodname="ClosureTable" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="1129592229" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.001349" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1058" name="ClosureTable(False,True,False,False,0,0,300,&quot;InvalidAim&quot;)" fullname="SquashClash.AutoQA.AutoQAOracleTests.ClosureTable(False,True,False,False,0,0,300,&quot;InvalidAim&quot;)" methodname="ClosureTable" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="1016019341" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000869" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1059" name="ClosureTable(False,False,True,False,0,0,300,&quot;SystemCanceled&quot;)" fullname="SquashClash.AutoQA.AutoQAOracleTests.ClosureTable(False,False,True,False,0,0,300,&quot;SystemCanceled&quot;)" methodname="ClosureTable" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="2006667671" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000810" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1060" name="ClosureTable(False,False,False,False,0,0,100,&quot;Tap&quot;)" fullname="SquashClash.AutoQA.AutoQAOracleTests.ClosureTable(False,False,False,False,0,0,100,&quot;Tap&quot;)" methodname="ClosureTable" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="1717460737" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000816" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1061" name="ClosureTable(False,False,False,False,0,0,300,&quot;AbandonedNoPull&quot;)" fullname="SquashClash.AutoQA.AutoQAOracleTests.ClosureTable(False,False,False,False,0,0,300,&quot;AbandonedNoPull&quot;)" methodname="ClosureTable" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="1990652340" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000778" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1062" name="ClosureTable(False,False,False,True,0,10,300,&quot;CanceledReturnToDeadZone&quot;)" fullname="SquashClash.AutoQA.AutoQAOracleTests.ClosureTable(False,False,False,True,0,10,300,&quot;CanceledReturnToDeadZone&quot;)" methodname="ClosureTable" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="1899388919" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.001331" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1063" name="ClosureTable(False,False,False,True,18.5f,18.5f,300,&quot;Swing&quot;)" fullname="SquashClash.AutoQA.AutoQAOracleTests.ClosureTable(False,False,False,True,18.5f,18.5f,300,&quot;Swing&quot;)" methodname="ClosureTable" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="527528521" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000920" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1056" name="Margin_AllExternalBoundariesAndInternalOneMs" fullname="SquashClash.AutoQA.AutoQAOracleTests.Margin_AllExternalBoundariesAndInternalOneMs" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.015980" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1049" name="Margin_AllExternalBoundariesAndInternalOneMs(0,-268.143726d,6.086025d,False)" fullname="SquashClash.AutoQA.AutoQAOracleTests.Margin_AllExternalBoundariesAndInternalOneMs(0,-268.143726d,6.086025d,False)" methodname="Margin_AllExternalBoundariesAndInternalOneMs" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="1561468670" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.001921" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1050" name="Margin_AllExternalBoundariesAndInternalOneMs(-70,-268.143726d,6.086025d,True)" fullname="SquashClash.AutoQA.AutoQAOracleTests.Margin_AllExternalBoundariesAndInternalOneMs(-70,-268.143726d,6.086025d,True)" methodname="Margin_AllExternalBoundariesAndInternalOneMs" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="1631862519" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000868" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1051" name="Margin_AllExternalBoundariesAndInternalOneMs(170,-268.143726d,6.086025d,True)" fullname="SquashClash.AutoQA.AutoQAOracleTests.Margin_AllExternalBoundariesAndInternalOneMs(170,-268.143726d,6.086025d,True)" methodname="Margin_AllExternalBoundariesAndInternalOneMs" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="2052168523" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000811" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1052" name="Margin_AllExternalBoundariesAndInternalOneMs(-10,-239.529058d,245.883248d,True)" fullname="SquashClash.AutoQA.AutoQAOracleTests.Margin_AllExternalBoundariesAndInternalOneMs(-10,-239.529058d,245.883248d,True)" methodname="Margin_AllExternalBoundariesAndInternalOneMs" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="2140309386" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000783" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1053" name="Margin_AllExternalBoundariesAndInternalOneMs(10,-239.529058d,245.883248d,True)" fullname="SquashClash.AutoQA.AutoQAOracleTests.Margin_AllExternalBoundariesAndInternalOneMs(10,-239.529058d,245.883248d,True)" methodname="Margin_AllExternalBoundariesAndInternalOneMs" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="784146500" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000761" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1054" name="Margin_AllExternalBoundariesAndInternalOneMs(-39,-239.529058d,245.883248d,False)" fullname="SquashClash.AutoQA.AutoQAOracleTests.Margin_AllExternalBoundariesAndInternalOneMs(-39,-239.529058d,245.883248d,False)" methodname="Margin_AllExternalBoundariesAndInternalOneMs" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="712264772" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000761" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1055" name="Margin_AllExternalBoundariesAndInternalOneMs(-0.5d,-239.529058d,245.883248d,False)" fullname="SquashClash.AutoQA.AutoQAOracleTests.Margin_AllExternalBoundariesAndInternalOneMs(-0.5d,-239.529058d,245.883248d,False)" methodname="Margin_AllExternalBoundariesAndInternalOneMs" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="2083447957" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000758" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1067" name="NonSwing_DoesNotConsumeOrPresent" fullname="SquashClash.AutoQA.AutoQAOracleTests.NonSwing_DoesNotConsumeOrPresent" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.012678" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1065" name="NonSwing_DoesNotConsumeOrPresent(&quot;nopull&quot;,&quot;AbandonedNoPull&quot;)" fullname="SquashClash.AutoQA.AutoQAOracleTests.NonSwing_DoesNotConsumeOrPresent(&quot;nopull&quot;,&quot;AbandonedNoPull&quot;)" methodname="NonSwing_DoesNotConsumeOrPresent" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="2129354521" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.001615" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1066" name="NonSwing_DoesNotConsumeOrPresent(&quot;rejected&quot;,&quot;Rejected&quot;)" fullname="SquashClash.AutoQA.AutoQAOracleTests.NonSwing_DoesNotConsumeOrPresent(&quot;rejected&quot;,&quot;Rejected&quot;)" methodname="NonSwing_DoesNotConsumeOrPresent" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="909043937" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000858" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1048" name="TimingTable_ComesFromConfig" fullname="SquashClash.AutoQA.AutoQAOracleTests.TimingTable_ComesFromConfig" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.017902" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1044" name="TimingTable_ComesFromConfig(-10,&quot;Perfect&quot;,True,True)" fullname="SquashClash.AutoQA.AutoQAOracleTests.TimingTable_ComesFromConfig(-10,&quot;Perfect&quot;,True,True)" methodname="TimingTable_ComesFromConfig" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="1402758506" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.001543" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1045" name="TimingTable_ComesFromConfig(10,&quot;Perfect&quot;,True,False)" fullname="SquashClash.AutoQA.AutoQAOracleTests.TimingTable_ComesFromConfig(10,&quot;Perfect&quot;,True,False)" methodname="TimingTable_ComesFromConfig" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="1134263414" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000909" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1046" name="TimingTable_ComesFromConfig(-70,&quot;Valid&quot;,True,False)" fullname="SquashClash.AutoQA.AutoQAOracleTests.TimingTable_ComesFromConfig(-70,&quot;Valid&quot;,True,False)" methodname="TimingTable_ComesFromConfig" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="1823438887" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000787" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1047" name="TimingTable_ComesFromConfig(170,&quot;Failed&quot;,False,False)" fullname="SquashClash.AutoQA.AutoQAOracleTests.TimingTable_ComesFromConfig(170,&quot;Failed&quot;,False,False)" methodname="TimingTable_ComesFromConfig" classname="SquashClash.AutoQA.AutoQAOracleTests" runstate="Runnable" seed="862612043" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:48Z" duration="0.000766" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestFixture" id="1068" name="AutoQAPocTests" fullname="SquashClash.AutoQA.AutoQAPocTests" classname="SquashClash.AutoQA.AutoQAPocTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:51Z" duration="2.722510" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1069" name="Early10_ReachesRealPresentation" fullname="SquashClash.AutoQA.AutoQAPocTests.Early10_ReachesRealPresentation" methodname="Early10_ReachesRealPresentation" classname="SquashClash.AutoQA.AutoQAPocTests" runstate="Runnable" seed="912905120" result="Passed" start-time="2026-12-09 00:15:48Z" end-time="2026-12-09 00:15:50Z" duration="1.905683" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+EXPECTED SL1=207da8f2c636 SL5=d09119d6321b
+SL5 kInDeltaMs=-239.52905759928456 kOutDeltaMs=245.88324768866164
+POC observed={"f_r":0.0,"AidLevel":0,"AidCutoffPlanVersion":0,"AidCutoff":false,"Solved":true,"AidCutoffTarget":0.0,"CuePhase":"InAssist","Schema":1,"Version":2,"Seed":0,"PlanVersion":1,"Pending":0,"O2Count":0,"FingerId":101,"StepsResimulated":0,"ObsoleteEffects":0,"LaunchId":3,"ContactStep":113,"TStarStep":113,"AttemptId":"5480dade0dcb4d858f65e0fc78256c0e","PredecessorId":"","GestureOutcome":"Swing","Reason":"applied","Result":"Perfect","Fail":"None","LaunchHash":"d09119d6321b","GestureHash":"d09119d6321b","Preset":"Default","FileHash":"a181a729aaad5f8418eb883baaa177e3266d1327bf6e9fe6f3a95f42dd8cb8fa","Build":"0.1.0+1e214b1 prod","Side":"Drive","HasJumpPixels":true,"HasRelease":true,"Scheduled":true,"EarlyGeometry":false,"UsedNeighborLegalStep":false,"QuantizationAboveThirdOfA":false,"ValidLimitOn":false,"EarlySoft":false,"Applied":true,"SpeedRaised":false,"TargetLowered":true,"BeganAtReal":4.739595993785979,"ReleaseEventAtReal":5.039595993785978,"ReleaseCorrectedAtReal":5.039595993785978,"InputReceivedAtReal":5.049595993785978,"ProcessingAtReal":5.049595993785973,"PlanPresentedAtReal":3.6012940030680289,"TargetContactAtReal":5.049595993785978,"DeltaMs":-9.999999999999787,"QuantizationErrorMsSigned":0.0,"OrderAgeMs":9.999999999994458,"ProjectionObservedAt":4.74190368609367,"LockObservedAt":4.74190368609367,"KInSteps":94.3167335072558,"KOutSteps":132.17889331971566,"AssistMs":40.0,"ValidMs":100.0,"LatencyCompMs":0.0,"PlannerCostMs":0.1337,"SolverCostMs":4.3125,"ReconstructionCostMs":0.0032,"PredictionCostMs":0.0795,"ReconciliationCostMs":0.0125,"Power":0.5000000596046448,"AimX":3.200000047683716,"AimY":2.2000017166137697,"ContactX":2.5999999046325685,"ContactY":0.1720542311668396,"ContactZ":1.1979354619979859,"TargetUsedX":2.871875047683716,"TargetUsedY":1.0666671991348267,"Speed":12.338082313537598,"PaceDistanceM":2.420764923095703,"PaceGamma":1.7953855991363526,"RequestedSpeedLinear":17.000001907348634,"RequestedSpeed":12.338082313537598,"VelocityX":2.1623265743255617,"VelocityY":7.731916427612305,"VelocityZ":-9.368569374084473,"JumpMeters":0.013594877906143666,"JumpPixels":0.5345507264137268,"JumpBallDiameters":0.33987194299697878}
+[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+EXPECTED SL1=207da8f2c636 SL5=d09119d6321b
+SL5 kInDeltaMs=-239.52905759928544 kOutDeltaMs=245.88324768866076
+POC observed={"f_r":0.0,"AidLevel":0,"AidCutoffPlanVersion":0,"AidCutoff":false,"Solved":true,"AidCutoffTarget":0.0,"CuePhase":"InAssist","Schema":1,"Version":2,"Seed":0,"PlanVersion":1,"Pending":0,"O2Count":0,"FingerId":101,"StepsResimulated":0,"ObsoleteEffects":0,"LaunchId":3,"ContactStep":113,"TStarStep":113,"AttemptId":"648c37ae7e1842cb99dc1cf33431a5f3","PredecessorId":"","GestureOutcome":"Swing","Reason":"applied","Result":"Perfect","Fail":"None","LaunchHash":"d09119d6321b","GestureHash":"d09119d6321b","Preset":"Default","FileHash":"a181a729aaad5f8418eb883baaa177e3266d1327bf6e9fe6f3a95f42dd8cb8fa","Build":"0.1.0+1e214b1 prod","Side":"Drive","HasJumpPixels":true,"HasRelease":true,"Scheduled":true,"EarlyGeometry":false,"UsedNeighborLegalStep":false,"QuantizationAboveThirdOfA":false,"ValidLimitOn":false,"EarlySoft":false,"Applied":true,"SpeedRaised":false,"TargetLowered":true,"BeganAtReal":5.282653910785978,"ReleaseEventAtReal":5.582653910785979,"ReleaseCorrectedAtReal":5.582653910785979,"InputReceivedAtReal":5.5926539107859789,"ProcessingAtReal":5.592653910785973,"PlanPresentedAtReal":4.1443327950680299,"TargetContactAtReal":5.5926539107859789,"DeltaMs":-9.999999999999787,"QuantizationErrorMsSigned":0.0,"OrderAgeMs":9.999999999994458,"ProjectionObservedAt":5.28496160309367,"LockObservedAt":5.28496160309367,"KInSteps":94.3167335072558,"KOutSteps":132.17889331971566,"AssistMs":40.0,"ValidMs":100.0,"LatencyCompMs":0.0,"PlannerCostMs":0.138,"SolverCostMs":4.2326,"ReconstructionCostMs":0.0027,"PredictionCostMs":0.0796,"ReconciliationCostMs":0.0138,"Power":0.5000000596046448,"AimX":3.200000047683716,"AimY":2.2000017166137697,"ContactX":2.5999999046325685,"ContactY":0.1720542311668396,"ContactZ":1.1979354619979859,"TargetUsedX":2.871875047683716,"TargetUsedY":1.0666671991348267,"Speed":12.338082313537598,"PaceDistanceM":2.420764923095703,"PaceGamma":1.7953855991363526,"RequestedSpeedLinear":17.000001907348634,"RequestedSpeed":12.338082313537598,"VelocityX":2.1623265743255617,"VelocityY":7.731916427612305,"VelocityZ":-9.368569374084473,"JumpMeters":0.013594877906143666,"JumpPixels":0.5345507264137268,"JumpBallDiameters":0.33987194299697878}
+[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+EXPECTED SL1=207da8f2c636 SL5=d09119d6321b
+SL5 kInDeltaMs=-239.52905759928456 kOutDeltaMs=245.88324768866164
+POC observed={"f_r":0.0,"AidLevel":0,"AidCutoffPlanVersion":0,"AidCutoff":false,"Solved":true,"AidCutoffTarget":0.0,"CuePhase":"InAssist","Schema":1,"Version":2,"Seed":0,"PlanVersion":1,"Pending":0,"O2Count":0,"FingerId":101,"StepsResimulated":0,"ObsoleteEffects":0,"LaunchId":3,"ContactStep":113,"TStarStep":113,"AttemptId":"5ce0b152a0de440ba45ee3897a5eb483","PredecessorId":"","GestureOutcome":"Swing","Reason":"applied","Result":"Perfect","Fail":"None","LaunchHash":"d09119d6321b","GestureHash":"d09119d6321b","Preset":"Default","FileHash":"a181a729aaad5f8418eb883baaa177e3266d1327bf6e9fe6f3a95f42dd8cb8fa","Build":"0.1.0+1e214b1 prod","Side":"Drive","HasJumpPixels":true,"HasRelease":true,"Scheduled":true,"EarlyGeometry":false,"UsedNeighborLegalStep":false,"QuantizationAboveThirdOfA":false,"ValidLimitOn":false,"EarlySoft":false,"Applied":true,"SpeedRaised":false,"TargetLowered":true,"BeganAtReal":6.06932920178598,"ReleaseEventAtReal":6.369329201785979,"ReleaseCorrectedAtReal":6.369329201785979,"InputReceivedAtReal":6.379329201785978,"ProcessingAtReal":6.379329201785973,"PlanPresentedAtReal":4.93096771206803,"TargetContactAtReal":6.379329201785978,"DeltaMs":-9.999999999999787,"QuantizationErrorMsSigned":0.0,"OrderAgeMs":9.999999999994458,"ProjectionObservedAt":6.07163689409367,"LockObservedAt":6.07163689409367,"KInSteps":94.3167335072558,"KOutSteps":132.17889331971566,"AssistMs":40.0,"ValidMs":100.0,"LatencyCompMs":0.0,"PlannerCostMs":0.1135,"SolverCostMs":3.433,"ReconstructionCostMs":0.0021,"PredictionCostMs":0.0626,"ReconciliationCostMs":0.0097,"Power":0.5000000596046448,"AimX":3.200000047683716,"AimY":2.2000017166137697,"ContactX":2.5999999046325685,"ContactY":0.1720542311668396,"ContactZ":1.1979354619979859,"TargetUsedX":2.871875047683716,"TargetUsedY":1.0666671991348267,"Speed":12.338082313537598,"PaceDistanceM":2.420764923095703,"PaceGamma":1.7953855991363526,"RequestedSpeedLinear":17.000001907348634,"RequestedSpeed":12.338082313537598,"VelocityX":2.1623265743255617,"VelocityY":7.731916427612305,"VelocityZ":-9.368569374084473,"JumpMeters":0.013594877906143666,"JumpPixels":0.5345507264137268,"JumpBallDiameters":0.33987194299697878}
+]]></output>
+            </test-case>
+            <test-case id="1070" name="Late10_ReachesRealPresentation" fullname="SquashClash.AutoQA.AutoQAPocTests.Late10_ReachesRealPresentation" methodname="Late10_ReachesRealPresentation" classname="SquashClash.AutoQA.AutoQAPocTests" runstate="Runnable" seed="1225468704" result="Passed" start-time="2026-12-09 00:15:50Z" end-time="2026-12-09 00:15:51Z" duration="0.804624" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+EXPECTED SL1=207da8f2c636 SL5=d09119d6321b
+SL5 kInDeltaMs=-239.52905759928368 kOutDeltaMs=245.88324768866164
+POC observed={"f_r":0.0,"AidLevel":0,"AidCutoffPlanVersion":0,"AidCutoff":false,"Solved":true,"AidCutoffTarget":0.0,"CuePhase":"AfterIdeal","Schema":1,"Version":2,"Seed":0,"PlanVersion":1,"Pending":0,"O2Count":0,"FingerId":101,"StepsResimulated":0,"ObsoleteEffects":0,"LaunchId":3,"ContactStep":114,"TStarStep":113,"AttemptId":"44b1a0ff1cf5440e8a504c2c9dd5c29a","PredecessorId":"","GestureOutcome":"Swing","Reason":"applied","Result":"Perfect","Fail":"None","LaunchHash":"d09119d6321b","GestureHash":"d09119d6321b","Preset":"Default","FileHash":"a181a729aaad5f8418eb883baaa177e3266d1327bf6e9fe6f3a95f42dd8cb8fa","Build":"0.1.0+1e214b1 prod","Side":"Drive","HasJumpPixels":true,"HasRelease":true,"Scheduled":false,"EarlyGeometry":false,"UsedNeighborLegalStep":false,"QuantizationAboveThirdOfA":false,"ValidLimitOn":false,"EarlySoft":false,"Applied":true,"SpeedRaised":false,"TargetLowered":true,"BeganAtReal":6.47363724378598,"ReleaseEventAtReal":6.773637243785979,"ReleaseCorrectedAtReal":6.773637243785979,"InputReceivedAtReal":6.776457756606492,"ProcessingAtReal":6.7764577566064869,"PlanPresentedAtReal":5.31513383706803,"TargetContactAtReal":6.763637243785979,"DeltaMs":9.999999999999787,"QuantizationErrorMsSigned":2.820512820507659,"OrderAgeMs":2.820512820507659,"ProjectionObservedAt":6.481585961734696,"LockObservedAt":6.481585961734696,"KInSteps":94.3167335072558,"KOutSteps":132.17889331971566,"AssistMs":40.0,"ValidMs":100.0,"LatencyCompMs":0.0,"PlannerCostMs":0.0703,"SolverCostMs":2.0,"ReconstructionCostMs":0.0007,"PredictionCostMs":0.0354,"ReconciliationCostMs":0.0069,"Power":0.5000000596046448,"AimX":3.200000047683716,"AimY":2.2000017166137697,"ContactX":2.5999999046325685,"ContactY":0.17188243567943574,"ContactZ":1.211520791053772,"TargetUsedX":2.7640624046325685,"TargetUsedY":1.0666671991348267,"Speed":12.344708442687989,"PaceDistanceM":2.4275481700897219,"PaceGamma":1.793878197669983,"RequestedSpeedLinear":17.000001907348634,"RequestedSpeed":12.344708442687989,"VelocityX":1.3098084926605225,"VelocityY":7.757983684539795,"VelocityZ":-9.512619018554688,"JumpMeters":0.013586414977908135,"JumpPixels":0.5846520066261292,"JumpBallDiameters":0.3396603763103485}
+[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+EXPECTED SL1=207da8f2c636 SL5=d09119d6321b
+SL5 kInDeltaMs=-239.52905759928456 kOutDeltaMs=245.88324768866164
+POC observed={"f_r":0.0,"AidLevel":0,"AidCutoffPlanVersion":0,"AidCutoff":false,"Solved":true,"AidCutoffTarget":0.0,"CuePhase":"AfterIdeal","Schema":1,"Version":2,"Seed":0,"PlanVersion":1,"Pending":0,"O2Count":0,"FingerId":101,"StepsResimulated":0,"ObsoleteEffects":0,"LaunchId":3,"ContactStep":114,"TStarStep":113,"AttemptId":"ba37604f83dc49b38fe4873c41010321","PredecessorId":"","GestureOutcome":"Swing","Reason":"applied","Result":"Perfect","Fail":"None","LaunchHash":"d09119d6321b","GestureHash":"d09119d6321b","Preset":"Default","FileHash":"a181a729aaad5f8418eb883baaa177e3266d1327bf6e9fe6f3a95f42dd8cb8fa","Build":"0.1.0+1e214b1 prod","Side":"Drive","HasJumpPixels":true,"HasRelease":true,"Scheduled":false,"EarlyGeometry":false,"UsedNeighborLegalStep":false,"QuantizationAboveThirdOfA":false,"ValidLimitOn":false,"EarlySoft":false,"Applied":true,"SpeedRaised":false,"TargetLowered":true,"BeganAtReal":6.707341368785979,"ReleaseEventAtReal":7.007341368785978,"ReleaseCorrectedAtReal":7.007341368785978,"InputReceivedAtReal":7.010161881606491,"ProcessingAtReal":7.010161881606486,"PlanPresentedAtReal":5.54879542006803,"TargetContactAtReal":6.997341368785978,"DeltaMs":9.999999999999787,"QuantizationErrorMsSigned":2.820512820507659,"OrderAgeMs":2.820512820507659,"ProjectionObservedAt":6.715290086734695,"LockObservedAt":6.715290086734695,"KInSteps":94.3167335072558,"KOutSteps":132.17889331971566,"AssistMs":40.0,"ValidMs":100.0,"LatencyCompMs":0.0,"PlannerCostMs":0.0571,"SolverCostMs":1.72,"ReconstructionCostMs":0.0008,"PredictionCostMs":0.0301,"ReconciliationCostMs":0.0051,"Power":0.5000000596046448,"AimX":3.200000047683716,"AimY":2.2000017166137697,"ContactX":2.5999999046325685,"ContactY":0.17188243567943574,"ContactZ":1.211520791053772,"TargetUsedX":2.7640624046325685,"TargetUsedY":1.0666671991348267,"Speed":12.344708442687989,"PaceDistanceM":2.4275481700897219,"PaceGamma":1.793878197669983,"RequestedSpeedLinear":17.000001907348634,"RequestedSpeed":12.344708442687989,"VelocityX":1.3098084926605225,"VelocityY":7.757983684539795,"VelocityZ":-9.512619018554688,"JumpMeters":0.013586414977908135,"JumpPixels":0.5846520066261292,"JumpBallDiameters":0.3396603763103485}
+[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+EXPECTED SL1=207da8f2c636 SL5=d09119d6321b
+SL5 kInDeltaMs=-239.52905759928456 kOutDeltaMs=245.88324768866255
+POC observed={"f_r":0.0,"AidLevel":0,"AidCutoffPlanVersion":0,"AidCutoff":false,"Solved":true,"AidCutoffTarget":0.0,"CuePhase":"AfterIdeal","Schema":1,"Version":2,"Seed":0,"PlanVersion":1,"Pending":0,"O2Count":0,"FingerId":101,"StepsResimulated":0,"ObsoleteEffects":0,"LaunchId":3,"ContactStep":114,"TStarStep":113,"AttemptId":"15f2ff1b16e24c51b601489ee723e506","PredecessorId":"","GestureOutcome":"Swing","Reason":"applied","Result":"Perfect","Fail":"None","LaunchHash":"d09119d6321b","GestureHash":"d09119d6321b","Preset":"Default","FileHash":"a181a729aaad5f8418eb883baaa177e3266d1327bf6e9fe6f3a95f42dd8cb8fa","Build":"0.1.0+1e214b1 prod","Side":"Drive","HasJumpPixels":true,"HasRelease":true,"Scheduled":false,"EarlyGeometry":false,"UsedNeighborLegalStep":false,"QuantizationAboveThirdOfA":false,"ValidLimitOn":false,"EarlySoft":false,"Applied":true,"SpeedRaised":false,"TargetLowered":true,"BeganAtReal":6.913315993785979,"ReleaseEventAtReal":7.213315993785978,"ReleaseCorrectedAtReal":7.213315993785978,"InputReceivedAtReal":7.216136506606491,"ProcessingAtReal":7.216136506606485,"PlanPresentedAtReal":5.754806295068029,"TargetContactAtReal":7.203315993785978,"DeltaMs":9.999999999999787,"QuantizationErrorMsSigned":2.820512820507659,"OrderAgeMs":2.820512820507659,"ProjectionObservedAt":6.921264711734695,"LockObservedAt":6.921264711734695,"KInSteps":94.3167335072558,"KOutSteps":132.17889331971566,"AssistMs":40.0,"ValidMs":100.0,"LatencyCompMs":0.0,"PlannerCostMs":0.054,"SolverCostMs":1.5189,"ReconstructionCostMs":0.0006,"PredictionCostMs":0.027,"ReconciliationCostMs":0.0049,"Power":0.5000000596046448,"AimX":3.200000047683716,"AimY":2.2000017166137697,"ContactX":2.5999999046325685,"ContactY":0.17188243567943574,"ContactZ":1.211520791053772,"TargetUsedX":2.7640624046325685,"TargetUsedY":1.0666671991348267,"Speed":12.344708442687989,"PaceDistanceM":2.4275481700897219,"PaceGamma":1.793878197669983,"RequestedSpeedLinear":17.000001907348634,"RequestedSpeed":12.344708442687989,"VelocityX":1.3098084926605225,"VelocityY":7.757983684539795,"VelocityZ":-9.512619018554688,"JumpMeters":0.013586414977908135,"JumpPixels":0.5846520066261292,"JumpBallDiameters":0.3396603763103485}
+]]></output>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1071" name="AutoQAReportTests" fullname="SquashClash.AutoQA.AutoQAReportTests" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.034278" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="1085" name="DeterministicTriageAndExitPrecedence" fullname="SquashClash.AutoQA.AutoQAReportTests.DeterministicTriageAndExitPrecedence" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.017521" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1072" name="DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,&quot;FAIL&quot;,True,True,null,&quot;PASS&quot;,0,1)" fullname="SquashClash.AutoQA.AutoQAReportTests.DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,&quot;FAIL&quot;,True,True,null,&quot;PASS&quot;,0,1)" methodname="DeterministicTriageAndExitPrecedence" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="1334681105" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000290" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1073" name="DeterministicTriageAndExitPrecedence(&quot;FAIL&quot;,&quot;FAIL&quot;,True,True,null,&quot;FAIL&quot;,1,2)" fullname="SquashClash.AutoQA.AutoQAReportTests.DeterministicTriageAndExitPrecedence(&quot;FAIL&quot;,&quot;FAIL&quot;,True,True,null,&quot;FAIL&quot;,1,2)" methodname="DeterministicTriageAndExitPrecedence" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="933133573" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000051" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1074" name="DeterministicTriageAndExitPrecedence(&quot;INCONCLUSIVE&quot;,&quot;FAIL&quot;,True,True,null,&quot;INCONCLUSIVE&quot;,2,2)" fullname="SquashClash.AutoQA.AutoQAReportTests.DeterministicTriageAndExitPrecedence(&quot;INCONCLUSIVE&quot;,&quot;FAIL&quot;,True,True,null,&quot;INCONCLUSIVE&quot;,2,2)" methodname="DeterministicTriageAndExitPrecedence" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="730987249" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000036" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1075" name="DeterministicTriageAndExitPrecedence(&quot;NOT_EVALUATED&quot;,&quot;FAIL&quot;,True,True,null,&quot;NOT_EVALUATED&quot;,2,2)" fullname="SquashClash.AutoQA.AutoQAReportTests.DeterministicTriageAndExitPrecedence(&quot;NOT_EVALUATED&quot;,&quot;FAIL&quot;,True,True,null,&quot;NOT_EVALUATED&quot;,2,2)" methodname="DeterministicTriageAndExitPrecedence" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="1916113615" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000031" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1076" name="DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,&quot;PASS&quot;,True,True,null,&quot;FAIL&quot;,3,3)" fullname="SquashClash.AutoQA.AutoQAReportTests.DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,&quot;PASS&quot;,True,True,null,&quot;FAIL&quot;,3,3)" methodname="DeterministicTriageAndExitPrecedence" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="136355801" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000046" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1077" name="DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,&quot;INCONCLUSIVE&quot;,True,True,null,&quot;FAIL&quot;,3,3)" fullname="SquashClash.AutoQA.AutoQAReportTests.DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,&quot;INCONCLUSIVE&quot;,True,True,null,&quot;FAIL&quot;,3,3)" methodname="DeterministicTriageAndExitPrecedence" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="864208009" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000031" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1078" name="DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,null,True,True,null,&quot;FAIL&quot;,3,3)" fullname="SquashClash.AutoQA.AutoQAReportTests.DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,null,True,True,null,&quot;FAIL&quot;,3,3)" methodname="DeterministicTriageAndExitPrecedence" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="2098474697" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000027" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1079" name="DeterministicTriageAndExitPrecedence(&quot;INCONCLUSIVE&quot;,&quot;FAIL&quot;,False,True,null,&quot;FAIL&quot;,3,3)" fullname="SquashClash.AutoQA.AutoQAReportTests.DeterministicTriageAndExitPrecedence(&quot;INCONCLUSIVE&quot;,&quot;FAIL&quot;,False,True,null,&quot;FAIL&quot;,3,3)" methodname="DeterministicTriageAndExitPrecedence" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="593402219" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000032" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1080" name="DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,&quot;FAIL&quot;,True,False,null,&quot;FAIL&quot;,1,2)" fullname="SquashClash.AutoQA.AutoQAReportTests.DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,&quot;FAIL&quot;,True,False,null,&quot;FAIL&quot;,1,2)" methodname="DeterministicTriageAndExitPrecedence" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="1690625024" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000031" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1081" name="DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,null,True,True,&quot;environment&quot;,&quot;ERROR&quot;,4,2)" fullname="SquashClash.AutoQA.AutoQAReportTests.DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,null,True,True,&quot;environment&quot;,&quot;ERROR&quot;,4,2)" methodname="DeterministicTriageAndExitPrecedence" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="442045033" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000031" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1082" name="DeterministicTriageAndExitPrecedence(&quot;FAIL&quot;,null,True,True,&quot;environment&quot;,&quot;ERROR&quot;,4,2)" fullname="SquashClash.AutoQA.AutoQAReportTests.DeterministicTriageAndExitPrecedence(&quot;FAIL&quot;,null,True,True,&quot;environment&quot;,&quot;ERROR&quot;,4,2)" methodname="DeterministicTriageAndExitPrecedence" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="1381894250" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000028" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1083" name="DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,&quot;PASS&quot;,True,True,&quot;environment&quot;,&quot;ERROR&quot;,3,3)" fullname="SquashClash.AutoQA.AutoQAReportTests.DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,&quot;PASS&quot;,True,True,&quot;environment&quot;,&quot;ERROR&quot;,3,3)" methodname="DeterministicTriageAndExitPrecedence" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="481929856" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000030" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1084" name="DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,null,False,True,&quot;environment&quot;,&quot;ERROR&quot;,3,3)" fullname="SquashClash.AutoQA.AutoQAReportTests.DeterministicTriageAndExitPrecedence(&quot;PASS&quot;,null,False,True,&quot;environment&quot;,&quot;ERROR&quot;,3,3)" methodname="DeterministicTriageAndExitPrecedence" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="1188877700" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000029" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1086" name="NoAttemptsCannotPass" fullname="SquashClash.AutoQA.AutoQAReportTests.NoAttemptsCannotPass" methodname="NoAttemptsCannotPass" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="830034295" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000059" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1087" name="SummarySchemaIsVersioned" fullname="SquashClash.AutoQA.AutoQAReportTests.SummarySchemaIsVersioned" methodname="SummarySchemaIsVersioned" classname="SquashClash.AutoQA.AutoQAReportTests" runstate="Runnable" seed="1027273013" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.000040" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1088" name="AutoQAScenarioRuns" fullname="SquashClash.AutoQA.AutoQAScenarioRuns" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" testcasecount="19" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:57Z" duration="5.658479" total="19" passed="19" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1089" name="Case01" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case01" methodname="Case01" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="514269433" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:51Z" duration="0.263000" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1090" name="Case02" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case02" methodname="Case02" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="667913374" result="Passed" start-time="2026-12-09 00:15:51Z" end-time="2026-12-09 00:15:52Z" duration="0.281036" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1091" name="Case03" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case03" methodname="Case03" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="2090322113" result="Passed" start-time="2026-12-09 00:15:52Z" end-time="2026-12-09 00:15:52Z" duration="0.282552" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1092" name="Case11" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case11" methodname="Case11" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="719897764" result="Passed" start-time="2026-12-09 00:15:52Z" end-time="2026-12-09 00:15:52Z" duration="0.281242" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1093" name="Case12" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case12" methodname="Case12" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="2019033073" result="Passed" start-time="2026-12-09 00:15:52Z" end-time="2026-12-09 00:15:53Z" duration="0.287646" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1094" name="Case13" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case13" methodname="Case13" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="1092088566" result="Passed" start-time="2026-12-09 00:15:53Z" end-time="2026-12-09 00:15:53Z" duration="0.285981" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1095" name="Case21" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case21" methodname="Case21" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="644401054" result="Passed" start-time="2026-12-09 00:15:53Z" end-time="2026-12-09 00:15:53Z" duration="0.283301" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1096" name="Case22" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case22" methodname="Case22" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="791935871" result="Passed" start-time="2026-12-09 00:15:53Z" end-time="2026-12-09 00:15:53Z" duration="0.290250" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1097" name="Case23" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case23" methodname="Case23" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="277073759" result="Passed" start-time="2026-12-09 00:15:53Z" end-time="2026-12-09 00:15:54Z" duration="0.303919" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1098" name="Case31" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case31" methodname="Case31" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="1213303666" result="Passed" start-time="2026-12-09 00:15:54Z" end-time="2026-12-09 00:15:54Z" duration="0.310884" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1099" name="Case32" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case32" methodname="Case32" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="969635737" result="Passed" start-time="2026-12-09 00:15:54Z" end-time="2026-12-09 00:15:54Z" duration="0.309836" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1100" name="Case33" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case33" methodname="Case33" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="879919989" result="Passed" start-time="2026-12-09 00:15:54Z" end-time="2026-12-09 00:15:55Z" duration="0.313833" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1101" name="Case41" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case41" methodname="Case41" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="284999622" result="Passed" start-time="2026-12-09 00:15:55Z" end-time="2026-12-09 00:15:55Z" duration="0.307938" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1102" name="Case42" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case42" methodname="Case42" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="198319035" result="Passed" start-time="2026-12-09 00:15:55Z" end-time="2026-12-09 00:15:55Z" duration="0.297365" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1103" name="Case43" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case43" methodname="Case43" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="998619789" result="Passed" start-time="2026-12-09 00:15:55Z" end-time="2026-12-09 00:15:56Z" duration="0.293331" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1104" name="Case51" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case51" methodname="Case51" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="793167562" result="Passed" start-time="2026-12-09 00:15:56Z" end-time="2026-12-09 00:15:56Z" duration="0.299046" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1105" name="Case52" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case52" methodname="Case52" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="2125211812" result="Passed" start-time="2026-12-09 00:15:56Z" end-time="2026-12-09 00:15:56Z" duration="0.297030" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1106" name="Case53" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.Case53" methodname="Case53" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="1830678029" result="Passed" start-time="2026-12-09 00:15:56Z" end-time="2026-12-09 00:15:56Z" duration="0.324475" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+            <test-case id="1107" name="ZCanary" fullname="SquashClash.AutoQA.AutoQAScenarioRuns.ZCanary" methodname="ZCanary" classname="SquashClash.AutoQA.AutoQAScenarioRuns" runstate="Runnable" seed="2121757518" result="Passed" start-time="2026-12-09 00:15:56Z" end-time="2026-12-09 00:15:57Z" duration="0.304861" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+1e214b1 prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1108" name="AutoQAVolleyOracleTests" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.044388" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="1123" name="Margin" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.Margin" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.018806" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1119" name="Margin(0,True)" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.Margin(0,True)" methodname="Margin" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" seed="1042529708" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.000870" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1120" name="Margin(185,False)" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.Margin(185,False)" methodname="Margin" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" seed="591558665" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.000445" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1121" name="Margin(-45,False)" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.Margin(-45,False)" methodname="Margin" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" seed="1662540214" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.000408" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1122" name="Margin(250,True)" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.Margin(250,True)" methodname="Margin" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" seed="2056721233" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.000404" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1124" name="OnlyLaunchSixIsTheVolleySuite" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.OnlyLaunchSixIsTheVolleySuite" methodname="OnlyLaunchSixIsTheVolleySuite" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" seed="633661475" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.000106" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1118" name="Scheduled_OnlyForPerfectAtOrBeforeTStar" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.Scheduled_OnlyForPerfectAtOrBeforeTStar" methodname="Scheduled_OnlyForPerfectAtOrBeforeTStar" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" seed="2072536592" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.001383" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1117" name="SplitIsTheMidpoint" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.SplitIsTheMidpoint" methodname="SplitIsTheMidpoint" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" seed="1508373872" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.000894" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1116" name="Table" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.Table" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.015011" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1109" name="Table(-80,&quot;Failed&quot;,&quot;Air&quot;)" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.Table(-80,&quot;Failed&quot;,&quot;Air&quot;)" methodname="Table" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" seed="1603884302" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.000642" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1110" name="Table(0,&quot;Perfect&quot;,&quot;None&quot;)" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.Table(0,&quot;Perfect&quot;,&quot;None&quot;)" methodname="Table" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" seed="1275664966" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.000421" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1111" name="Table(55,&quot;Valid&quot;,&quot;None&quot;)" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.Table(55,&quot;Valid&quot;,&quot;None&quot;)" methodname="Table" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" seed="113578064" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.000405" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1112" name="Table(150,&quot;Failed&quot;,&quot;Late&quot;)" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.Table(150,&quot;Failed&quot;,&quot;Late&quot;)" methodname="Table" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" seed="2146680856" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.000396" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1113" name="Table(250,&quot;Failed&quot;,&quot;Air&quot;)" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.Table(250,&quot;Failed&quot;,&quot;Air&quot;)" methodname="Table" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" seed="1326201345" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.000387" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1114" name="Table(400,&quot;Perfect&quot;,&quot;None&quot;)" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.Table(400,&quot;Perfect&quot;,&quot;None&quot;)" methodname="Table" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" seed="70098287" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.000392" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1115" name="Table(700,&quot;Failed&quot;,&quot;Late&quot;)" fullname="SquashClash.AutoQA.AutoQAVolleyOracleTests.Table(700,&quot;Failed&quot;,&quot;Late&quot;)" methodname="Table" classname="SquashClash.AutoQA.AutoQAVolleyOracleTests" runstate="Runnable" seed="137118525" result="Passed" start-time="2026-12-09 00:15:57Z" end-time="2026-12-09 00:15:57Z" duration="0.000386" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,4 @@
+RUN_DIR=/Users/rafaallendes/orca/workspaces/squash-clash/sc-recepcion-saque/Logs/autoqa/20261209T001558Z-1e214b1-volley-6280
+TESTS={"total": 102, "passed": 102, "failed": 0, "skipped": 0}
+RESULT=PASS
+ESCALATION_LEVEL=1

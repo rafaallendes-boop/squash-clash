@@ -1,0 +1,5 @@
+RELEASE-CHECK: dev modules=g_SquashClash_Core_CodeGenModule,g_SquashClash_DevPanel_CodeGenModule,g_SquashClash_Runtime_CodeGenModule
+IOS-EXPORT-CHECK: dev build=1603 icon=1024 launch=1290x2796 flags=OK
+RELEASE-CHECK: prod modules=g_SquashClash_Core_CodeGenModule,g_SquashClash_Runtime_CodeGenModule
+IOS-EXPORT-CHECK: prod build=1603 icon=1024 launch=1290x2796 flags=OK
+RELEASE-CHECK: OK

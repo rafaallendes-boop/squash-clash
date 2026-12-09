@@ -93,11 +93,11 @@ namespace SquashClash.Runtime.Tests
             var items = layer.Query<Button>(className: "sc-level").ToList();
             Assert.That(items.Select(button => button.name), Is.EqualTo(ShotDrills.All.Select(drill => "drills-item-" + drill.Id)));
             Assert.That(items.Select(button => button.text), Is.EqualTo(ShotDrills.All.Select(drill => drill.Name)));
-            Assert.That(items.Select(button => button.ClassListContains(SelectedClass)), Is.EqualTo(new[] { true, false }));
+            Assert.That(items.Select(button => button.ClassListContains(SelectedClass)), Is.EqualTo(new[] { true, false, false }));
             var detail = Find<Label>("drills-detail");
             Assert.That(detail.text, Is.EqualTo($"{ShotDrills.All[0].Launches.Count} pelotas: desde la T, desde el fondo y adelante."));
             Click("drills-item-volley");
-            Assert.That(items.Select(button => button.ClassListContains(SelectedClass)), Is.EqualTo(new[] { false, true }));
+            Assert.That(items.Select(button => button.ClassListContains(SelectedClass)), Is.EqualTo(new[] { false, true, false }));
             Assert.That(detail.text, Is.EqualTo($"{ShotDrills.All[1].Launches.Count} pelotas altas. Pégales antes del bote."));
             Assert.That(Find<Button>("drills-start").text, Is.EqualTo("Empezar"));
             Assert.That(Find<Button>("drills-back").text, Is.EqualTo("Volver"));

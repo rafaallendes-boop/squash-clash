@@ -61,7 +61,7 @@ namespace SquashClash.Runtime.Tests
                 yield return Settle();
                 string context = phone + (dev ? " dev" : " prod") + (withRecords ? " with drill records" : " without");
                 var value = Find<Label>("records-drills-value");
-                Assert.That(value.text, Is.EqualTo(withRecords ? "Drive 12 de 12 · Volea 8 de 8" : "—"), context);
+                Assert.That(value.text, Is.EqualTo(withRecords ? "Drive 12 de 12 · Volea 8 de 8 · Recepción 8 de 8" : "—"), context);
                 Assert.That(Shown(value), Is.True, context);
                 AssertFits("records-layer", context);
                 AssertTouchTargets("records-layer", context);
