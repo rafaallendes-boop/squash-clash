@@ -194,6 +194,23 @@ def rate_with_coverage(numerator, known, total, missing_label):
     return f"{rate}; {missing_label} {total - known}/{total}" if total else rate
 
 
+def describe_replays(records):
+    replays = [payload for record, payload in records if record["kind"] == "replay"]
+    if not replays:
+        return MISSING
+    total = len(replays)
+    completed = sum(replay.get("skipped") is False for replay in replays)
+    skipped = sum(replay.get("skipped") is True for replay in replays)
+    slow = sum(replay.get("slow") is True for replay in replays)
+    unknown_slow = sum(not isinstance(replay.get("slow"), bool) for replay in replays)
+    best = sum(replay.get("kind") == "best" for replay in replays)
+    longest = sum(replay.get("kind") == "longest" for replay in replays)
+    return (f"Eventos registrados {total}; vistas hasta el final {completed}; saltadas {skipped}; "
+            f"resultado no registrado {total - completed - skipped}; con cámara lenta {slow}; "
+            f"sin dato de cámara lenta {unknown_slow}; mejor punto {best}; rally más largo {longest}; "
+            f"tipo no registrado {total - best - longest}")
+
+
 def build_rows(streams):
     matches, applied, modalities, returns = collect_matches_and_shots(streams)
     ends, normal, abandoned, unclosed = match_totals(matches)
@@ -231,6 +248,7 @@ def build_rows(streams):
         for player, label in (("human", "Energía del humano"), ("rival", "Energía del rival")):
             minimum, start, end, recovery = energy_values(fatigue, player)
             rows.append((label, f"mínimo {minimum}; mediana inicial {start}; mediana final {end}; mediana tras recuperar {recovery}"))
+    rows.append(("Repeticiones", describe_replays(pair for _, stream in streams for pair in stream)))
     return rows
 
 
@@ -333,6 +351,10 @@ def summary(root):
         for player, label in (("human", "Humano"), ("rival", "Rival")):
             values = energy_values(fatigue, player)
             out.append(f"| {label} | {' | '.join(values)} |")
+    out += ["", f"Repeticiones: {describe_replays(records)}.",
+            "Llegar al final se refiere al tramo disponible de la repetición. "
+            "«Saltadas» incluye todos los cierres con `skipped=true`. "
+            "«Con cámara lenta» cuenta las repeticiones que la usaron en algún momento."]
     out += ["", "Formato contrastado con `Assets/SquashClash/Core/Diagnostics/MetricsLog.cs`, "
             "`UserMetrics.cs`, `Core/Shot/ShotRecord.cs`, `Core/Rally/Fatigue.cs`, "
             "`Runtime/Rally/RallyDirector.cs` y `Runtime/Shot/ShotController.cs` (base 518f9c3). "

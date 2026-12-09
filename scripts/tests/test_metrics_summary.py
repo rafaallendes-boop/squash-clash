@@ -69,6 +69,7 @@ class MetricsSummaryTests(unittest.TestCase):
         self.assertIn("Voleas humanas: no registrado", result.stdout)
         self.assertIn("Duración: no registrado", result.stdout)
         self.assertIn("Energía: no registrado", result.stdout)
+        self.assertIn("Repeticiones: no registrado.", result.stdout)
         self.assertIn("Sin traza de devolución: 1", result.stdout)
         self.assertIn("sin modalidad registrada: 1/1", result.stdout)
 
@@ -152,6 +153,29 @@ class MetricsSummaryTests(unittest.TestCase):
         self.assertIn("| Energía | no registrado |", second)
         self.assertIn("| Puntos | 1; None=1 |", missing)
         self.assertIn("| Puntos con servidor no registrado | 1 |", missing)
+
+    def test_replays_use_only_recorded_events_and_group_by_build(self):
+        rows = [
+            event("replay", {"opened": True, "kind": "best", "skipped": False, "slow": True}, 1, "build-a"),
+            event("replay", {}, 2, "build-a"),
+            event("replay", {"opened": True, "kind": "longest", "skipped": True, "slow": False}, 3, "build-b"),
+            event("replay", {"kind": "other", "skipped": 0, "slow": "true"}, 4, "build-b"),
+            event("menu", {"kind": "best", "skipped": False, "slow": True}, 5, "build-legacy"),
+        ]
+        result = self.run_summary({"metrics-mixed.jsonl": rows})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        summary, breakdown = result.stdout.split("\n## Desglose por build", 1)
+        self.assertIn("Repeticiones: Eventos registrados 4; vistas hasta el final 1; saltadas 1; "
+                      "resultado no registrado 2; con cámara lenta 1; sin dato de cámara lenta 2; "
+                      "mejor punto 1; rally más largo 1; tipo no registrado 2.", summary)
+        sections = dict(section.split("\n", 1) for section in breakdown.split("\n### ")[1:])
+        self.assertIn("| Repeticiones | Eventos registrados 2; vistas hasta el final 1; saltadas 0; "
+                      "resultado no registrado 1; con cámara lenta 1; sin dato de cámara lenta 1; "
+                      "mejor punto 1; rally más largo 0; tipo no registrado 1 |", sections["build-a"])
+        self.assertIn("| Repeticiones | Eventos registrados 2; vistas hasta el final 0; saltadas 1; "
+                      "resultado no registrado 1; con cámara lenta 0; sin dato de cámara lenta 1; "
+                      "mejor punto 0; rally más largo 1; tipo no registrado 1 |", sections["build-b"])
+        self.assertIn("| Repeticiones | no registrado |", sections["build-legacy"])
 
     def test_corrupt_or_ambiguous_input_fails_without_partial_report(self):
         for files in ({"metrics-a.jsonl": '{"payload":'},
