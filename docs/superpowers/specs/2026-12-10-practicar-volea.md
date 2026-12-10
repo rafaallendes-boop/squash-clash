@@ -4,6 +4,8 @@
 
 **Revisión 2 (10 dic).** Corrige los hallazgos 1–7 de la revisión independiente de Codex sobre `3437ccc` ([comentario en #180](https://github.com/rafaallendes-boop/squash-clash/pull/180#issuecomment-7590744670)). Cada hallazgo se verificó contra el código citado antes de corregir. Los cambios están en §1, §3, §4, §5, §6, §8, §10 y §11.
 
+**Revisión 3 (10 dic).** Corrige los hallazgos nuevos del re-chequeo de Codex sobre `ac5acd8` ([comentario en #180](https://github.com/rafaallendes-boop/squash-clash/pull/180#issuecomment-7591118398)): B1 (prioridad de la recepción del saque en la tabla de §3.2 y en los criterios 5, 6, 8 y 10), B2 (`Unreachable` de una orden de volea es un caso defensivo: §3.1, §3.2, criterio 6 y P9), el criterio 17 (control sin oferta) y el alcance de las pruebas y de AutoQA (§6 y criterios 21, 22 y 25). No cambia la numeración de los criterios ni de las decisiones P.
+
 **Estado: pendiente de aprobación.** Hay que aprobar los criterios de §8 y las decisiones P1–P10 de §11; qué se aprueba y cómo está en §10. Nada de esta spec se implementa ni se prueba antes de esa aprobación literal. Todo lo marcado **PROPUESTA** espera la decisión explícita de Rafael (o de SC-Lead, si ese día Rafael delegó).
 
 **Dependencia: #178 sin fusionar.** Esta spec supone fusionada la PR [#178](https://github.com/rafaallendes-boop/squash-clash/pull/178) («feat: enlaza Jugar con la práctica de recepción», rama `codex/practice-after-first-match`). El 10 dic seguía **abierta**; se leyó su head **`4417277b23a05d46325b6aaf09a5fb50deeda33d`** (`gh pr view 178`, `gh pr diff 178`, `git show`). #178 no trae un archivo de spec: su comportamiento se toma del cuerpo de la PR y del código de ese head. Si #178 cambia antes de fusionarse, o no se fusiona, esta spec se vuelve a leer contra lo que quede en `main` antes de empezar el RED.
@@ -91,7 +93,13 @@ Rutas cortas. Las citas `archivo:línea` son de `main` `fc2a790`, salvo las marc
      - `Unreachable` si no había ninguno de los dos.
    - En los dos casos `LastOpportunity` queda en `Bounce`, porque esa orden nunca pasó por `Process`.
    - Si el jugador eligió la volea con el toque (volea v2: «the bounce of that reception is given up», `HumanVolley.cs:15-17`), `VolleyCommitted` queda en `true` (`ShotController.cs:54`, `:222`).
-   - El otro origen de `Unreachable` es una orden **procesada** a la que el contrato no le encuentra un plan visible (`ContactContract.cs:76`, a través de `OpportunityContract.Decide`, `ShotController.cs:283`, y `Finish`, `:289`). Ahí `LastOpportunity` sí está fijado (`:279`).
+   - El otro origen de `Unreachable` es una orden **procesada** cuyo plan visible tiene `Exists==false` (`ContactContract.cs:76`, a través de `OpportunityContract.Decide`, `ShotController.cs:283`, y `Finish`, `:289`). Ahí `LastOpportunity` sí está fijado (`:279`).
+   - **Con el contrato actual, ese `Unreachable` solo sale con `LastOpportunity==Bounce`** (hallazgo B2):
+     - `Select` elige la volea solo si `volley.Exists` (`OpportunityContract.cs:12`), y `Exists` exige `Plan.Exists` (`VolleyPlanner.cs:20`);
+     - el controlador solo presenta planes de volea que existen (`ShotController.cs:168-173`; la volea elegida, `:216`, `:222-223`);
+     - sin un plan visible, el contrato da `NotEvaluable` (`ContactContract.cs:73-74`), y `Unreachable` solo cuando el plan visible tiene `Exists==false` (`:76`);
+     - el plan de bote sí se presenta aunque no exista (`ShotController.cs:161`).
+   - Por eso, una orden de volea `Unreachable` no la emite el controlador actual. En §3.2 se trata como **caso defensivo** del conteo puro (P9).
    - `AttemptConsumed` (`:270`, `:275`, `:415`) deja un solo `ShotResolved` por recepción.
    - El director solo acepta el registro del vuelo actual (`record.LaunchId==flightLaunchId`, `RallyDirector.cs:372`, `:499`).
 
@@ -104,7 +112,7 @@ Un conteo puro nuevo en `Core/Rally`, del mismo tipo que `StrokeOfTheMatch` y `P
 **A. En `ShotResolved`**, con la misma puerta que `RallyHud.OnStrokeResolved` (`rally.Active && rally.Match!=null && rally.Phase==RallyPhase.HumanReception`, `RallyHud.cs:348`), se guarda **un solo intento: el último**, con su `record.LaunchId` y su tipo. El tipo se lee del controlador dentro del callback y es **uno solo**, decidido en este orden:
 1. **Sin tipo**: `record.Result` es `SystemFault` o `NotEvaluable`.
 2. **Volea**:
-   - una orden procesada con `LastOpportunity==Opportunity.Volley`: fallada (`Failed`, `Air`/`Late`), `Unreachable` del contrato (P9) o golpe aplicado, **también si fue un dos paredes** (`LastStrokeBoast==true`, P10);
+   - una orden procesada con `LastOpportunity==Opportunity.Volley`: fallada (`Failed`, `Air`/`Late`), `Unreachable` del contrato (**caso defensivo**: el controlador actual no lo emite, §3.1 punto 5; P9) o golpe aplicado, **también si fue un dos paredes** (`LastStrokeBoast==true`, P10);
    - o `NoOrder` con `VolleyCommitted==true`: el jugador eligió la volea, renunció al bote y no golpeó (P2).
 3. **Dos paredes**: golpe aplicado con `LastStrokeBoast==true` y `LastOpportunity==Opportunity.Bounce`.
 4. **Golpe tras bote**: todo lo demás, es decir:
@@ -130,16 +138,17 @@ Después, si ganó el rival, el punto perdido se atribuye a **una sola** categor
 3. **Recepción del saque**: el predicado de #178 **tal cual**: sacó el rival, `DoubleBounce`, `Shots==0` y recepción distinta de `SystemFault` (#178 `FirstRunFlow.cs:811-812`); la condición de fallas ya la cubre el paso 1.
    - Incluye las recepciones `NotEvaluable`, `NoSwing`, `Unreachable`, `Air` y `Late`, y también la volea elegida sin golpe.
    - **#178 manda** (hallazgo 3): este paso va **antes** de descartar `NotEvaluable`. Así el conteo de «Recepción del saque» da lo mismo que `firstMatchMisses` de #178 con los mismos puntos.
-4. **Sin atribuir**, en cualquiera de estos casos:
+4. **Sin atribuir**, en cualquiera de estos casos (solo se llega aquí **fuera del caso #178**: el paso 3 ya tomó los saques del rival no devueltos):
    - `Cause` es `None` o `LaunchFault`. Esas causas dejan `Winner` nulo (`PointRules.cs:185`), así que no deberían llegar aquí; se deja por defensa;
    - la recepción del punto es `SystemFault` o `NotEvaluable`;
    - el intento terminal es «sin tipo».
+   - Los dos campos `NotEvaluable` van juntos: en un cierre `DoubleBounce`, un intento terminal `NotEvaluable` deja también la recepción en `NotEvaluable` (`RallyDirector.cs:498-504`). Dentro del caso #178 los dos dan Recepción del saque (paso 3); fuera de él, Sin atribuir.
 5. **El tipo del intento terminal** (volea, dos paredes o golpe tras bote). Cubre dos situaciones:
    - el golpe aplicado del jugador que fue a la tabla, salió fuera o no llegó al frontis (`Striker==Human`, `Cause` ∈ {`Tin`, `Out`, `NotUp`});
    - el registro de la recepción que cerró el punto (`DoubleBounce`).
 6. **Sin intento terminal**: golpe tras bote (P3), aunque en un vuelo anterior del punto haya habido una volea.
 
-**Resultado por caso** (punto que ganó el rival, sin fallas nuevas del sistema):
+**Resultado por caso** (punto que ganó el rival, sin fallas nuevas del sistema). El «caso #178» es un saque del rival no devuelto que cumple el predicado del paso 3; **todo cierre que lo cumpla va a Recepción del saque, sea cual sea el intento**. Las filas marcadas «fuera del caso #178» valen solo cuando ese predicado no se cumple:
 
 | Caso | Categoría |
 |---|---|
@@ -147,20 +156,21 @@ Después, si ganó el rival, el punto perdido se atribuye a **una sola** categor
 | Volea aplicada que fue a la tabla, salió fuera o no llegó al frontis | Volea |
 | Golpe aplicado que es volea **y** dos paredes (`LastStrokeBoast==true`) y pierde el punto | Volea (P10) |
 | Dos paredes tras bote aplicado que pierde el punto | Dos paredes |
-| Golpe tras bote aplicado o fallado que pierde el punto | Golpe tras bote |
+| Golpe tras bote aplicado que pierde el punto, o fallado fuera del caso #178 | Golpe tras bote |
 | `NoOrder` con `VolleyCommitted==true` (volea elegida sin golpe), fuera del caso #178 | Volea (P2) |
-| `NoOrder` sin volea elegida, con o sin volea ofrecida | Golpe tras bote |
-| `Unreachable` del contrato con `LastOpportunity==Volley` | Volea (P9) |
-| `Unreachable` del contrato con `LastOpportunity==Bounce` | Golpe tras bote |
-| `Unreachable` de `CloseReception` (sin plan ni volea) | Golpe tras bote (P9) |
+| `NoOrder` sin volea elegida, con o sin volea ofrecida, fuera del caso #178 | Golpe tras bote |
+| `Unreachable` del contrato con `LastOpportunity==Volley`, fuera del caso #178. **Caso defensivo**: el controlador actual no lo emite (§3.1 punto 5) | Volea (P9) |
+| `Unreachable` del contrato con `LastOpportunity==Bounce`, fuera del caso #178 | Golpe tras bote |
+| `Unreachable` de `CloseReception` (sin plan ni volea), fuera del caso #178 | Golpe tras bote (P9) |
 | Volea aplicada en un vuelo anterior; el rival devolvió y el jugador falló tras bote | Golpe tras bote |
 | Volea aplicada en un vuelo anterior; el punto cerró sin intento terminal | Golpe tras bote (P3); la volea anterior no cuenta |
 | Saque del jugador con `ServiceFault` | Saque propio |
-| Saque del rival no devuelto (`Shots==0`, `DoubleBounce`), con cualquier intento, incluida la volea elegida o una volea fallada | Recepción del saque (#178) |
-| Lo mismo con recepción `NotEvaluable` | Recepción del saque (#178) |
+| Saque del rival no devuelto (`Shots==0`, `DoubleBounce`), con cualquier intento: volea elegida sin golpe, volea fallada, intento tras bote fallado, `NoOrder` sin volea elegida o `Unreachable` | Recepción del saque (#178) |
+| Lo mismo con intento terminal `NotEvaluable` y recepción `NotEvaluable` (los dos campos juntos) | Recepción del saque (#178) |
 | Saque del rival devuelto de volea (no cumple `Shots==0`) y esa volea fue a la tabla | Volea |
 | Aumento de `SystemFaults` en el punto | Sin atribuir |
-| Recepción `SystemFault`, o `NotEvaluable` fuera del caso #178, o intento terminal «sin tipo» | Sin atribuir |
+| Recepción `SystemFault` con intento terminal `SystemFault`, dentro o fuera del caso #178 (#178 excluye `SystemFault`) | Sin atribuir |
+| Intento terminal `NotEvaluable` y recepción `NotEvaluable`, fuera del caso #178 | Sin atribuir |
 | Punto que ganó el jugador | No cuenta |
 
 **«Punto perdido por volea»** = un punto de un partido que ganó el rival y que el paso 5 atribuye a la volea. **Es una PROPUESTA, no una definición del código.**
@@ -223,7 +233,7 @@ Por qué:
 - la recepción del saque es la primera barrera del jugador nuevo, y #178 la evalúa una sola vez por instalación;
 - con dos ofertas, la fila tendría cuatro botones. Hoy la fila de la tarjeta compacta puede envolver (`flex-wrap: wrap`, `Hud.uss:258`, `:284`, iguales en `main` y en #178). La prueba del SE de #178 verifica que cada botón quede dentro de la capa y mida al menos 44×44 (#178 `ZFirstMatchPracticeTests.cs:319-325`), pero **no** compara la posición vertical de los tres botones. Que «Revancha» · «Practicar recepción» · «Inicio» queden en una sola fila no está medido en #178, y cuatro botones lo harían menos probable.
 
-**La fila única es un criterio a medir en esta PR (#180), no un hecho heredado de #178:** criterio 21 en PlayMode y criterio 26 en el iPhone.
+**La fila única es un criterio a medir en la PR de implementación (#180 es solo spec), no un hecho heredado de #178:** criterio 21 en PlayMode y criterio 26 en el iPhone.
 
 **Reutilización del mecanismo de #178** (diseño para la implementación, sin código en esta spec):
 - `RallyHud.cs`: la oferta pasa a describir **qué tanda** ofrece (por ejemplo, el `MatchScore` junto con el id de tanda `serve` o `volley` y el texto del botón). `ShowPracticeOffer` muestra un solo botón de oferta con ese texto y la misma fila compacta.
@@ -255,25 +265,27 @@ Todos se aprueban antes del RED (§10). Un criterio que no se pueda observar que
 4. Intento terminal (hallazgo 2, P3):
    - tras una volea aplicada en un vuelo anterior, el rival devolvió y el jugador perdió con un intento tras bote: cuenta 1 en Golpe tras bote y 0 en Volea;
    - tras una volea aplicada en un vuelo anterior, el punto cerró sin intento terminal: cuenta 1 en Golpe tras bote y 0 en Volea.
-5. `NoOrder` (P2):
-   - con `VolleyCommitted==true`, fuera del caso #178, cuenta 1 en Volea;
+5. `NoOrder` (P2), fuera del caso #178 (dentro de él, criterio 8):
+   - con `VolleyCommitted==true` cuenta 1 en Volea;
    - sin volea elegida, con o sin volea ofrecida, cuenta 1 en Golpe tras bote.
-6. `Unreachable` (P9):
-   - del contrato con `Opportunity.Volley` cuenta 1 en Volea;
-   - del contrato con `Opportunity.Bounce` cuenta 1 en Golpe tras bote;
-   - de `CloseReception`, sin plan ni volea, cuenta 1 en Golpe tras bote.
+6. `Unreachable` (P9), fuera del caso #178 (dentro de él, criterio 8):
+   - desenlaces que el controlador actual puede emitir:
+     - del contrato con `Opportunity.Bounce` cuenta 1 en Golpe tras bote;
+     - de `CloseReception`, sin plan ni volea, cuenta 1 en Golpe tras bote;
+   - **caso defensivo, en una prueba aparte:** un registro `Unreachable` con `Opportunity.Volley`, simulado en el conteo puro, cuenta 1 en Volea. El controlador actual no lo emite (§3.1 punto 5), así que esta prueba no afirma que ocurra en un partido.
 7. Saque propio: un saque del jugador con `ServiceFault` cuenta 1 en Saque propio, sin ningún `ShotResolved` en el punto.
 8. Recepción del saque (hallazgo 3): un saque del rival con el predicado de #178 cuenta 1 en Recepción del saque y 0 en Volea en cada uno de estos casos:
    - el jugador eligió la volea y no golpeó;
    - la volea falló;
    - el intento fue tras bote;
-   - la recepción fue `NotEvaluable`.
+   - no hubo orden y no se eligió la volea (`NoOrder`);
+   - el intento fue `Unreachable` (del contrato con `Opportunity.Bounce` o de `CloseReception`);
+   - el intento terminal y la recepción fueron `NotEvaluable` (los dos campos juntos).
 9. Saque del rival devuelto de volea (no cumple `Shots==0`), con esa volea a la tabla: cuenta 1 en Volea.
 10. Puntos que no cuentan en ninguna categoría:
     - un punto con aumento de `SystemFaults`;
-    - uno con recepción `SystemFault`;
-    - uno con recepción `NotEvaluable` fuera del caso #178;
-    - uno con intento terminal `SystemFault` o `NotEvaluable`;
+    - uno con intento terminal y recepción `SystemFault`, dentro o fuera del caso #178 (#178 excluye `SystemFault`);
+    - **fuera del caso #178**, uno con intento terminal y recepción `NotEvaluable` (los dos campos juntos), por ejemplo un punto con golpes previos que cerró por `DoubleBounce`. Dentro del caso #178, el mismo par cuenta en Recepción del saque (criterio 8);
     - un punto que ganó el jugador.
 11. Exclusión: en una secuencia mixta con todos los casos de 1–10, la suma de las cinco categorías más los puntos sin atribuir es igual al número de puntos perdidos.
 12. El corte de §4:
@@ -289,7 +301,7 @@ Todos se aprueban antes del RED (§10). Un criterio que no se pueda observar que
 15. Tocar «Practicar volea» cierra el partido y abre la tanda `volley` en la cancha. Su tarjeta de fin muestra «Volver a jugar» y «Repetir» en una fila, y «Volver a jugar» inicia un partido nuevo con la dificultad guardada.
 16. En la misma sesión (la misma instancia de `FirstRunFlow`), un segundo partido elegible que también cumple (a) y (b) **no** muestra la oferta.
 17. Reinicio de sesión (§5):
-    - la aparición de la oferta no crea ni cambia ninguna clave de `PlayerPrefs` (se comparan las claves antes y después);
+    - la aparición de la oferta no crea ni cambia ninguna clave de `PlayerPrefs`. El cierre del partido ya escribe claves heredadas en el mismo refresco (`sc.firstRun.receivingPracticeSeen` de #178, #178 `FirstRunFlow.cs:814`; récords, #178 `RallyHud.cs:651-652`), así que no basta un antes/después del cierre. Se usa un **control sin oferta**: el mismo partido, desde el mismo estado de `PlayerPrefs` restaurado antes de cada corrida, una vez con la oferta y otra sin ella (por ejemplo, con la regla de §5 ya consumida); al cierre, las claves y sus valores son idénticos en las dos corridas;
     - una instancia nueva del flujo, la que crea un proceso nuevo, vuelve a mostrar la oferta en un partido elegible que cumple (a) y (b).
     - Si el arnés de PlayMode no permite crear esa instancia nueva sin tocar producción ni pruebas existentes, se registra y se detiene, sin cambiar el criterio.
 18. No muestran la oferta, aunque el conteo cumpla (a) y (b):
@@ -299,16 +311,16 @@ Todos se aprueban antes del RED (§10). Un criterio que no se pueda observar que
     - uno que empezó sin volea v2 y la encendió a mitad del partido.
 19. Si en el primer partido elegible desde «Jugar» califican las dos ofertas, la tarjeta muestra solo «Practicar recepción». Un partido posterior de la misma sesión que califica para la volea sí muestra «Practicar volea».
 20. Sin oferta, la tarjeta de resultado y la tarjeta de fin de cualquier tanda abierta desde el menú conservan exactamente el árbol de `main` más #178.
-21. Fila única, a medir en #180:
+21. Fila única, a medir en la PR de implementación (#180 es solo spec):
     - en la resolución del iPhone SE que usan las pruebas de #178, «Revancha», «Practicar volea» e «Inicio» tienen la misma posición vertical (`worldBound.y`, con la tolerancia de redondeo a píxeles que se declare en el RED);
     - cada botón mide al menos 44×44 y queda dentro de la capa.
 22. La oferta de #178 conserva su comportamiento:
     - las pruebas de `ZFirstMatchPracticeTests` pasan **sin editarse**;
-    - el diff de #180 no cambia el predicado ni el conteo de #178 (#178 `FirstRunFlow.cs:800-814`, `:818-824`), lo que se verifica con `git diff`;
+    - el diff de la PR de implementación no cambia el predicado ni el conteo de #178 (#178 `FirstRunFlow.cs:800-814`, `:818-824`), lo que se verifica con `git diff`;
     - si el arnés permite provocar sin tocar producción una recepción `NotEvaluable` de un saque del rival, se agrega el caso en PlayMode: con 2 saques perdidos, uno de ellos `NotEvaluable`, sale «Practicar recepción». Si no lo permite, se declara y la cobertura de ese caso queda en el criterio 8 y en el diff.
 23. Todas las pruebas existentes, incluidas las de `StrokeOfTheMatch`, `BestPoint`, `PointSummary` y `point-end`, pasan **sin editarse**. EditMode y PlayMode completos en el Mac del PO; check-release OK.
 24. Ninguna línea de métricas cambia de formato. La única aparición nueva es el evento `menu` con `match-result-practice-volley`.
-25. AutoQA: no aplica si la implementación no toca timing, gesto ni contrato (AGENTS §3); esta spec no cambia `ShotController`. Si hubiera que cambiar algo de `ShotController`, AutoQA pasa a ser obligatorio y se declara.
+25. AutoQA: no aplica si la implementación no toca timing, gesto ni contrato (AGENTS §3); esta spec no cambia `ShotController`. Cambiar `ShotController` queda fuera de alcance (§2, §9): si la implementación lo necesitara, se detiene y se consulta. La obligatoriedad de AutoQA que traería ese cambio no lo autoriza.
 
 **Con iPhone** (observación en la ventana de §8 de AGENTS):
 26. En el iPhone SE (o el tamaño más chico disponible) y en el iPhone 16 Pro, la fila «Revancha» · «Practicar volea» · «Inicio» cabe en **una** línea, sin texto cortado, y no tapa otras líneas de la tarjeta.
@@ -350,6 +362,6 @@ Estado al escribir: **sin aprobación**.
 - **P7. Convivencia.** Cuando califican las dos, ¿gana la recepción (PROPUESTA) y la volea queda disponible para un partido posterior de la sesión?
 - **P8. Sesión.** ¿Basta «una vez por proceso», o Rafael prefiere «una vez por día» (que requeriría una clave persistente)?
 - **P9. `Unreachable`.** Tiene dos orígenes (§3.1, punto 5):
-  - una orden de volea que el contrato da por inalcanzable, ¿cuenta como fallo de la volea? (PROPUESTA: sí, como #178 cuenta las recepciones `Unreachable`);
+  - una orden de volea que el contrato da por inalcanzable, ¿cuenta como fallo de la volea? (PROPUESTA: sí, como #178 cuenta las recepciones `Unreachable`). **Caso defensivo:** con el contrato actual el controlador no lo emite, porque solo presenta planes de volea que existen (§3.1 punto 5); se decide para el conteo puro y se prueba aparte (criterio 6);
   - `Unreachable` de `CloseReception`, cuando no había plan ni volea: no hubo volea ofrecida. ¿Va a golpe tras bote (PROPUESTA) o queda sin atribuir?
 - **P10. Volea y dos paredes en el mismo golpe.** Si un golpe aplicado es volea (`LastOpportunity==Volley`) y dos paredes (`LastStrokeBoast==true`) a la vez y pierde el punto, ¿cuenta como Volea (PROPUESTA) o como Dos paredes? Razón de la propuesta: la oferta es de la volea, la tanda `volley` entrena ese momento de contacto, y la oportunidad se define para todo intento, incluidos los fallados, mientras que `LastStrokeBoast` solo existe para golpes aplicados.
