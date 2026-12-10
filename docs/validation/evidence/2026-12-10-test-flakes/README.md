@@ -17,3 +17,18 @@ El laboratorio aislado dio 1/1 (salida 0) en Unity 6000.3.27f1 con Mono. `GC.Get
 **RED por aserción.** Una corrida filtrada con mutaciones locales dio 3 fallos de 3 pruebas y salida 1. Al conservar temporalmente la muestra 20, `Benchmark_DiscardsWarmup` midió un máximo de 5 ms frente al límite de 1 ms. Al activar temporalmente la asignación de 4 MiB en las dos pruebas que exigen cero asignaciones, cada una registró 1 frente a 0. No hubo errores CS. Se retiraron las tres mutaciones antes de la tanda de estabilidad.
 
 **Implementación.** Se incorporó `83bf00d8` con cherry-pick. El benchmark obtiene duraciones sintéticas en el test y mantiene su cronómetro en la ruta pública. Los dos pares de pruebas de repetición registran muestras `GC.Alloc` en el hilo que ejecuta el bucle. Conservan el cero exacto como criterio y usan una asignación deliberada de 4 MiB para el control positivo. El contador mide eventos de asignación durante cada bucle calentado. `ReplaySlowWindowTests` sigue exigiendo que las 20.000 llamadas encuentren una ventana válida.
+
+**Estabilidad.** Diez corridas consecutivas de `scripts/test.sh editmode <filtro>` sobre `492528e2e51cf3992c3daa29b89ea2e63225ac28`, con el lock compartido. El filtro juntó `Benchmark_DiscardsWarmup` y los dos controles de cada fixture de repetición. Se cotejaron los cinco nombres y el resultado de cada prueba en cada XML fresco. Horas de Chile del 10 dic.
+
+| Corrida | Horas | Aprobadas | Fallidas | Omitidas | Salida del script |
+|---|---|---:|---:|---:|---:|
+| 1 | 15:17:29–15:17:42 | 5/5 | 0 | 0 | 0 |
+| 2 | 15:17:42–15:17:51 | 5/5 | 0 | 0 | 0 |
+| 3 | 15:17:51–15:18:01 | 5/5 | 0 | 0 | 0 |
+| 4 | 15:18:01–15:18:10 | 5/5 | 0 | 0 | 0 |
+| 5 | 15:18:10–15:18:20 | 5/5 | 0 | 0 | 0 |
+| 6 | 15:18:20–15:18:30 | 5/5 | 0 | 0 | 0 |
+| 7 | 15:18:30–15:18:40 | 5/5 | 0 | 0 | 0 |
+| 8 | 15:18:40–15:18:50 | 5/5 | 0 | 0 | 0 |
+| 9 | 15:18:50–15:19:00 | 5/5 | 0 | 0 | 0 |
+| 10 | 15:19:00–15:19:09 | 5/5 | 0 | 0 | 0 |
