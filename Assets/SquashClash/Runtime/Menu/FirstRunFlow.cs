@@ -40,6 +40,18 @@ namespace SquashClash.Runtime.Menu
         private bool drillSession, drillStartFailed, drillWaiting;
         private double drillEndWait;
         private int shownKey=-1;
+        // Reception practice after the first match (9 dec): the first match completed through Jugar is evaluated once (ReceivingPracticeSeenKey).
+        // With two or more rival serves the player never returned, its result card offers «Practicar recepción» (the serve drill), and that
+        // drill's end card offers «Volver a jugar» (a new match at the saved level, straight from the card).
+        public const string ReceivingPracticeSeenKey="sc.firstRun.receivingPracticeSeen";
+        public const int ReceivingPracticeMisses=2;
+        public const string ReceptionDrillId="serve";
+        // The first match being watched (null: none), the misses counted in it, and what the current point started with.
+        private SquashClash.Core.Rally.MatchScore firstMatch;private int firstMatchMisses;
+        private PlayerId? pointServer;private int pointFaults;
+        // The serve drill on the court was opened from the first match's result: its end card offers «Volver a jugar».
+        private bool receptionLinked;
+        private Button drillEndPlay,drillEndRepeat,drillEndChoose;private VisualElement drillEndPair;
         private SafeAreaLayout safeArea;private Label build;
         // Space between the safe area and the menu's content (the header's top edge is the reference at the top).
         private const float MenuTop=10,MenuBottom=23,BuildBottom=6;
@@ -90,6 +102,7 @@ namespace SquashClash.Runtime.Menu
             header=root.Q("boot-header");
             BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();SelectLevel(Level);hud.MenuRequested+=OpenMenu;
             rally.ModeChanged+=OnDrillRallyModeChanged;
+            rally.RallyStarted+=OnFirstMatchRallyStarted;rally.PointEnded+=OnFirstMatchPointEnded;hud.ReceptionPracticeRequested+=OpenReceptionPractice;
             // Device robustness: the layers cover the whole screen; what they show stays inside the safe area.
             safeArea=app.GetComponent<SafeAreaLayout>();
             if(safeArea!=null)
@@ -271,10 +284,19 @@ namespace SquashClash.Runtime.Menu
             drillEndSummary=new VisualElement {name="drill-end-summary"};
             drillEndSummary.AddToClassList("sc-drill-summary");
             card.Add(drillEndSummary);
-            var repeat=Add(card,"drill-end-repeat","Repetir",StartDrill);
+            var repeat=drillEndRepeat=Add(card,"drill-end-repeat","Repetir",StartDrill);
             repeat.AddToClassList("sc-button--primary");
             repeat.AddToClassList("sc-drills-action");
-            Add(card,"drill-end-choose","Elegir otra tanda",OpenDrills).AddToClassList("sc-drills-action");
+            drillEndChoose=Add(card,"drill-end-choose","Elegir otra tanda",OpenDrills);
+            drillEndChoose.AddToClassList("sc-drills-action");
+            // Only on the end card of a serve drill opened from the first match's result, «Volver a jugar» leads and shares one row with
+            // Repetir, so the linked card adds no fourth stacked button on the SE. The row is built here but stays out of the card until
+            // then (PlaceDrillEndActions); any other end card keeps main's tree, Repetir a direct child of the card.
+            drillEndPair=new VisualElement {name="drill-end-pair"};
+            drillEndPair.AddToClassList("sc-drill-end-pair");
+            drillEndPlay=Add(drillEndPair,"drill-end-play","Volver a jugar",PlayAgainFromDrill);
+            drillEndPlay.AddToClassList("sc-button--primary");
+            drillEndPlay.AddToClassList("sc-drills-action");
             Add(card,"drill-end-menu","Volver al menú",OpenMenu).AddToClassList("sc-drills-action");
         }
         private static Label Stat(VisualElement body,string name,string caption)
@@ -567,7 +589,7 @@ namespace SquashClash.Runtime.Menu
         private void FinishTutorial()
         {
             TutorialSeen=true;
-            if(tutorialThenPlay&&rally.CanStart)StartMatch();else{Screen=FirstRunScreen.Menu;app.UserEvents?.Menu("menu","open");Refresh();}
+            if(tutorialThenPlay&&rally.CanStart)StartMatch(true);else{Screen=FirstRunScreen.Menu;app.UserEvents?.Menu("menu","open");Refresh();}
         }
         private void BuildPause()
         {
@@ -618,6 +640,7 @@ namespace SquashClash.Runtime.Menu
             if(app==null)return;
             if(drillMode!=null)drillMode.Stop();
             drillSession=false;
+            receptionLinked=false;hud.ReceptionPracticeMatch=null;
             if(Screen==FirstRunScreen.Tutorial)SkipTutorialMetrics();
             if(Screen!=FirstRunScreen.Menu)app.UserEvents?.Menu("menu","open");
             if(rally.Active)rally.StopMode();
@@ -635,12 +658,16 @@ namespace SquashClash.Runtime.Menu
         {
             if(app==null||Screen!=FirstRunScreen.Menu||!rally.CanStart)return;
             if(!TutorialSeen){OpenTutorial(true);return;}
-            StartMatch();
+            StartMatch(true);
         }
-        private void StartMatch()
+        // fromPlay: started by Jugar (directly or at the end of its tutorial), so it may be the first match evaluated for reception practice.
+        private void StartMatch(bool fromPlay)
         {
             Screen=FirstRunScreen.None;app.Clock.Paused=false;rally.Level=Level;rally.RandomStyles=true;rally.StyleCounter=PlayerPrefs.GetInt(RivalMatchesKey,0);
+            receptionLinked=false;hud.ReceptionPracticeMatch=null;firstMatch=null;
+            ReadPriorHistory();
             if(!rally.StartMatch()){OpenMenu();return;}
+            if(fromPlay&&!FirstMatchEvaluated&&!OldServe){firstMatch=rally.Match;firstMatchMisses=0;}
             hud.MenuMatch=true;hud.Hints?.BeginMatch();
             PlayerPrefs.SetInt(RivalMatchesKey,rally.StyleCounter);PlayerPrefs.Save();
             app.UserEvents?.Menu("game","open");hud.ShowVsPlate();Refresh();hud.Refresh();
@@ -660,6 +687,7 @@ namespace SquashClash.Runtime.Menu
             }
             else if(Screen!=FirstRunScreen.Menu||!rally.CanStart)return;
 
+            receptionLinked=false;
             Screen=FirstRunScreen.Drills;
             app.Clock.Paused=true;
             drillStartFailed=false;
@@ -688,7 +716,14 @@ namespace SquashClash.Runtime.Menu
         {
             bool repeating=Screen==FirstRunScreen.DrillEnd;
             if(Screen!=FirstRunScreen.Drills&&!repeating)return;
-
+            LaunchDrill(repeating);
+        }
+        // The launch of the selected drill, shared by Empezar, Repetir and «Practicar recepción». A refused or failed start goes back to the
+        // chooser with its error, and the link to the first match is dropped there.
+        private void LaunchDrill(bool repeating)
+        {
+            // Opened from the result card, the chooser never marked the drill: a failed start marks it there (the menu path already did).
+            bool linked=receptionLinked;
             Screen=FirstRunScreen.None;
             app.Clock.Paused=false;
             var drill=ShotDrills.All[selectedDrill];
@@ -697,9 +732,9 @@ namespace SquashClash.Runtime.Menu
             catch
             {
                 // P10 (a): a failed first ball goes back to the chooser, like a refused one, and the error is not swallowed.
-                drillSession=false;drillStartFailed=true;
+                drillSession=false;drillStartFailed=true;receptionLinked=false;
                 if(repeating&&drillMode!=null)drillMode.Stop();
-                app.Clock.Paused=true;Screen=FirstRunScreen.Drills;Refresh();
+                app.Clock.Paused=true;Screen=FirstRunScreen.Drills;if(linked)SelectDrill(selectedDrill);Refresh();
                 throw;
             }
             drillSession=begun;
@@ -714,10 +749,96 @@ namespace SquashClash.Runtime.Menu
             else
             {
                 if(repeating&&drillMode!=null)drillMode.Stop();
+                receptionLinked=false;
                 app.Clock.Paused=true;
                 Screen=FirstRunScreen.Drills;
+                if(linked)SelectDrill(selectedDrill);
             }
             Refresh();
+        }
+        // The result card's «Practicar recepción» (RallyHud.ReceptionPracticeRequested): the match closes and the serve drill starts at once.
+        private void OpenReceptionPractice()
+        {
+            if(app==null||Screen!=FirstRunScreen.None||!rally.Active||rally.Phase!=RallyPhase.MatchOver||
+                hud.ReceptionPracticeMatch==null||!ReferenceEquals(rally.Match,hud.ReceptionPracticeMatch))return;
+            int index=DrillIndex(ReceptionDrillId);
+            if(index<0)return;
+            hud.ReceptionPracticeMatch=null;
+            if(drillMode!=null)drillMode.Stop();
+            rally.StopMode();
+            selectedDrill=index;
+            drillStartFailed=false;
+            receptionLinked=true;
+            LaunchDrill(false);
+        }
+        // «Volver a jugar» on the linked drill's end card: the finished drill lets the court go and a match starts at the saved level.
+        private void PlayAgainFromDrill()
+        {
+            if(app==null||Screen!=FirstRunScreen.DrillEnd||!receptionLinked)return;
+            receptionLinked=false;
+            if(drillMode!=null)drillMode.Stop();
+            drillSession=false;
+            StartMatch(false);
+        }
+        private static int DrillIndex(string id)
+        {
+            for(int i=0;i<ShotDrills.All.Count;i++)if(ShotDrills.All[i].Id==id)return i;
+            return -1;
+        }
+        // Already evaluated on this install (1), or an older install whose history ReadPriorHistory found (also 1). A 0 is pending.
+        private static bool FirstMatchEvaluated=>PlayerPrefs.GetInt(ReceivingPracticeSeenKey,0)==1;
+        // The install's history is read once, before the first match the feature starts: only a menu match writes records, and every menu
+        // match starts here. A real finished result stored by then (PersonalRecords.Apply writes StreakKey on every win or loss, never for
+        // practice or an abandoned match) marks an older install as evaluated; otherwise the key is pending (0), and records written later,
+        // by a match the offer excludes (old serve, a rematch, ...), no longer count as that history. FirstMatchHints.WindowKey is not proof:
+        // HintPicker.CheckClose can set it mid-match and the match may then be left.
+        private static void ReadPriorHistory()
+        {
+            if(PlayerPrefs.HasKey(ReceivingPracticeSeenKey))return;
+            PlayerPrefs.SetInt(ReceivingPracticeSeenKey,PlayerPrefs.HasKey(PersonalRecords.StreakKey)?1:0);PlayerPrefs.Save();
+        }
+        // Match.Server changes when a point is awarded, so the server is taken when the point starts, with the system faults so far.
+        private void OnFirstMatchRallyStarted()
+        {
+            pointServer=rally.Match?.Server;pointFaults=rally.SystemFaults;
+            WatchFirstMatch();
+        }
+        // A missed return: the rival served, won with a double bounce and the player never struck it; system faults do not count.
+        private void OnFirstMatchPointEnded(PointResult point)
+        {
+            WatchFirstMatch();
+            if(firstMatch==null)return;
+            if(pointServer==PlayerId.Rival&&point.Winner==PlayerId.Rival&&point.Shots==0&&point.Cause==PointEndCause.DoubleBounce&&
+                point.Reception!=ReceptionResult.SystemFault&&rally.SystemFaults==pointFaults)firstMatchMisses++;
+            if(!firstMatch.Finished)return;
+            PlayerPrefs.SetInt(ReceivingPracticeSeenKey,1);PlayerPrefs.Save();
+            if(firstMatchMisses>=ReceivingPracticeMisses)hud.ReceptionPracticeMatch=firstMatch;
+            firstMatch=null;
+        }
+        // The first match stops being watched, and is not consumed, when it is left, replaced, ever played by the autopilot (Demo),
+        // or played with the old automatic serve (DEV «Saque nuevo» off, effective ServeKindOn 0): the serve drill trains the lob/drive serve.
+        private void WatchFirstMatch()
+        {
+            if(firstMatch!=null&&(!rally.Active||rally.Autopilot||!ReferenceEquals(rally.Match,firstMatch)||OldServe))firstMatch=null;
+        }
+        private bool OldServe=>rally.Params.ServeKindOn==0;
+        // The end card is built once and reused: each refresh puts Repetir where this opening needs it. Linked: the row goes in just
+        // before «Elegir otra tanda», with «Volver a jugar» and then Repetir, which stays as a secondary action. Otherwise the row leaves
+        // the card (it takes no space) and Repetir returns there as a primary action, in main's place.
+        private void PlaceDrillEndActions(bool linked)
+        {
+            var card=drillEndChoose.parent;
+            if(linked)
+            {
+                if(drillEndPair.parent!=card)card.Insert(card.IndexOf(drillEndChoose),drillEndPair);
+                if(drillEndRepeat.parent!=drillEndPair)drillEndPair.Add(drillEndRepeat);
+            }
+            else
+            {
+                if(drillEndRepeat.parent!=card)card.Insert(card.IndexOf(drillEndChoose),drillEndRepeat);
+                drillEndPair.RemoveFromHierarchy();
+            }
+            drillEndRepeat.EnableInClassList("sc-button--primary",!linked);
         }
         public void LeaveDrill()
         {
@@ -725,6 +846,8 @@ namespace SquashClash.Runtime.Menu
         }
         private void OnDrillRallyModeChanged(bool active)
         {
+            // Another mode took the court: the drill on it, if any, is no longer the one linked to the first match.
+            if(active)receptionLinked=false;
             if(!active||!drillSession)return;
             // The drill may already have finished its last reception. In that case the core
             // keeps Current for the end card, but the rally now owns the court and practice.
@@ -791,6 +914,7 @@ namespace SquashClash.Runtime.Menu
         public void Refresh()
         {
             if(app==null||menu==null)return;
+            WatchFirstMatch();
             bool dev=app.DevTools,can=rally.CanStart;
             bool paused=PauseVisible;
             bool showDrillBar=drillSession&&Screen==FirstRunScreen.None&&!rally.Active;
@@ -798,8 +922,9 @@ namespace SquashClash.Runtime.Menu
             // The ball shown in the counter: 1..N while the run is on the court, 0 when it is cut or absent.
             var current=showDrillBar&&!cut&&drillMode!=null?drillMode.Current:null;
             int ball=current==null?0:System.Math.Min(current.Played+1,current.Drill.Launches.Count);
+            bool linkedEnd=receptionLinked&&Screen==FirstRunScreen.DrillEnd;
             int key=(int)Screen|(dev?8:0)|(can?16:0)|(paused?32:0)|
-                (showDrillBar?64:0)|(cut?128:0)|(drillStartFailed?256:0)|(ball<<9);
+                (showDrillBar?64:0)|(cut?128:0)|(drillStartFailed?256:0)|(linkedEnd?512:0)|(ball<<10);
             if(key==shownKey)return;shownKey=key;
             menu.style.display=Screen==FirstRunScreen.Menu?DisplayStyle.Flex:DisplayStyle.None;
             tutorial.style.display=Screen==FirstRunScreen.Tutorial?DisplayStyle.Flex:DisplayStyle.None;
@@ -809,6 +934,7 @@ namespace SquashClash.Runtime.Menu
             drillEnd.style.display=Screen==FirstRunScreen.DrillEnd?DisplayStyle.Flex:DisplayStyle.None;
             difficulty.style.display=Screen==FirstRunScreen.Difficulty?DisplayStyle.Flex:DisplayStyle.None;
             drillError.style.display=drillStartFailed?DisplayStyle.Flex:DisplayStyle.None;
+            PlaceDrillEndActions(linkedEnd);
             drillBar.style.display=showDrillBar?DisplayStyle.Flex:DisplayStyle.None;
             if(cut)drillBarName.text="Tanda cortada";
             drillBarCount.style.display=ball>0?DisplayStyle.Flex:DisplayStyle.None;
@@ -827,8 +953,8 @@ namespace SquashClash.Runtime.Menu
         }
         private void OnDestroy()
         {
-            if(hud!=null)hud.MenuRequested-=OpenMenu;
-            if(rally!=null)rally.ModeChanged-=OnDrillRallyModeChanged;
+            if(hud!=null){hud.MenuRequested-=OpenMenu;hud.ReceptionPracticeRequested-=OpenReceptionPractice;}
+            if(rally!=null){rally.ModeChanged-=OnDrillRallyModeChanged;rally.RallyStarted-=OnFirstMatchRallyStarted;rally.PointEnded-=OnFirstMatchPointEnded;}
             if(safeArea!=null)safeArea.Changed-=PlaceBuild;
             menu?.RemoveFromHierarchy();tutorial?.RemoveFromHierarchy();credits?.RemoveFromHierarchy();records?.RemoveFromHierarchy();pause?.RemoveFromHierarchy();
             drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();
