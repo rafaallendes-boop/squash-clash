@@ -32,3 +32,13 @@ El laboratorio aislado dio 1/1 (salida 0) en Unity 6000.3.27f1 con Mono. `GC.Get
 | 8 | 15:18:40–15:18:50 | 5/5 | 0 | 0 | 0 |
 | 9 | 15:18:50–15:19:00 | 5/5 | 0 | 0 | 0 |
 | 10 | 15:19:00–15:19:09 | 5/5 | 0 | 0 | 0 |
+
+**Puertas oficiales.** Una sola corrida por puerta sobre el head limpio `cc8930adc78db1a119971b1b1a0866650d1a5558`, en el Mac del PO con el lock compartido. El commit posterior añade exclusivamente esta evidencia.
+
+| Puerta | Horas de Chile | Resultado | Salida del script |
+|---|---|---|---:|
+| `scripts/test.sh editmode` | 15:19:21–15:21:27 | 1.319/1.319, 0 fallidas, 0 omitidas | 0 |
+| `scripts/test.sh playmode` | 15:21:28–15:40:33 | 1.476/1.476, 0 fallidas, 0 omitidas | 0 |
+| `scripts/check-release.sh` | 15:40:33–15:42:03 | OK en dev y prod, build 1670 | 0 |
+
+Los dos perfiles registraron `gitHash=cc8930ad` y `gitDirty=false`. Los XML y logs se conservaron localmente en `Logs/test-flakes-20261210/r2/`. Se retiró la copia de `scripts/device.env` al terminar la validación.
