@@ -362,3 +362,51 @@ Nada de esto cambia umbrales, criterios ni hashes, ni autoriza instalaciones fue
   - **No se reinstaló la 1606.** Además, el iPhone estaba bloqueado (`passcodeRequired: true`) a las 10:13.
   - La renovación y la reinstalación quedan **pendientes** de que Rafael inicie sesión con su Apple ID en Xcode (Settings › Accounts), conforme a AGENTS §8. El perfil vigente `f343a7d7` vence el 11 dic 11:58 (hora de Chile); después la app instalada deja de abrir hasta reinstalar con un perfil nuevo.
 - **Qué no hace este registro:** no acepta etapas ni autoriza otras fusiones, builds o instalaciones fuera de AGENTS §2 y §8. El sí 1 no se da por cumplido.
+
+## 10 dic 2026, 12:05 — Fusión de #178 — SÍ LITERAL de Rafael (NO fusionada: la PR está en borrador)
+
+**Este SÍ es un sí literal de Rafael.** Lo respondió él mismo en una tarjeta a las 10:52 (hora de Chile); SC-PM lo registra a las 12:05.
+
+- **Texto literal de Rafael:** «Fusiona #178 con head exacto 4417277b».
+- **Resultado: NO se fusionó.** GitHub rechazó `gh pr merge 178 --merge --match-head-commit 4417277b…` con «Pull Request is still a draft». El head de [#178](https://github.com/rafaallendes-boop/squash-clash/pull/178) («feat: enlaza Jugar con la práctica de recepción») sigue en `4417277b23a05d46325b6aaf09a5fb50deeda33d` (verificado con `gh pr view 178` el 10 dic: `isDraft: true`, `state: OPEN`).
+- **Pendiente:** marcar #178 como lista y fusionarla en ese head exacto. El sí no se da por cumplido.
+- **Actualización (12:38):** #178 quedó fusionada en ese head exacto; ver la entrada «10 dic 2026, 12:38 — Actualización». Lo anterior queda como registro histórico.
+
+## 10 dic 2026, 12:05 — Aplauso en rally largo (PR #179): criterios (a)–(k) de la §10 — SÍ LITERAL de Rafael
+
+**Este SÍ es un sí literal de Rafael.** Lo respondió él mismo en una tarjeta a las 11:19 (hora de Chile); SC-PM lo registra a las 12:05.
+
+- **Texto literal de Rafael:** «Apruebo los criterios (a)–(k) de la §10 de la spec del aplauso».
+- **Spec:** `docs/superpowers/specs/2026-12-10-aplauso-rally-largo.md` (criterios en su §4; la §10 pedía la aprobación). La nota de aprobación quedó también en la §10 de la spec.
+- **Nota honesta: #179 se implementó antes de esta aprobación**, contra el orden que fija la §10 de la spec («antes de la fase roja»). Según `git log fc2a790..a5edf71` (rama `rafaallendes-boop/sc/aplauso-rally-largo`), todos los commits son anteriores a la tarjeta de las 11:19 y al registro de las 12:05:
+  - spec `43adc1b` 10:22:30; RED `157990e` 10:43:48; clip, implementación, ajuste de test y evidencia GREEN (`5ae0bd7`, `0926ca2`, `062d265`, `c2e479e`) 10:46:10;
+  - ronda de corrección tras la revisión de Codex (`29a853c`, `475dfc8`, `22bc882`, `a5edf71`) 11:12:12–11:13:54.
+  - La aprobación no cambia la spec ni sus criterios; no acepta etapas ni autoriza builds ni instalaciones fuera de AGENTS §2 y §8.
+
+## 10 dic 2026, 12:05 — Delegación a SC-Lead (solo hoy) y sus decisiones — DELEGADAS a SC-Lead, NO son un sí literal de Rafael
+
+- **Delegación** (literal de Rafael, válida solo el 10 dic): «Sigue avanzando y puedes tomar las decisiones por mí para no ir trabando».
+- **Decisiones de SC-Lead bajo esa delegación (DELEGADAS a SC-Lead, no sí literales de Rafael)** y su resultado real:
+  1. **Fusionar #177 en el head exacto `9d8da4303c087b1a740a03740a8c92c9094e4679`.** Resultado: **NO se fusionó.** GitHub la rechazó por la misma razón que #178 (PR en borrador). El head de [#177](https://github.com/rafaallendes-boop/squash-clash/pull/177) («tools: resume el uso de las repeticiones por build») sigue en `9d8da4303c087b1a740a03740a8c92c9094e4679` (verificado con `gh pr view 177` el 10 dic: `isDraft: true`, `state: OPEN`).
+     - **Actualización (12:38):** #177 quedó fusionada en ese head exacto; ver la entrada «10 dic 2026, 12:38 — Actualización». Lo anterior queda como registro histórico.
+  2. **Correr EditMode, PlayMode y check-release una vez sobre #179 en `a5edf71ce95c49c3097515246f7c3a6e233303dc` y, si están en verde, fusionarlo en ese head.** Resultado:
+     - puertas, una sola vez, en el Mac del PO con el lock de Unity (12:07:44–12:31:03 Chile): EditMode 1291/1291, PlayMode 1461/1461, check-release OK (build 1625); sin AutoQA. Evidencia: `/Users/rafaallendes/sc-briefs/gates-179-a5edf71-20261210/README.md` (fuera del repositorio);
+     - revisión: Codex, ronda de corrección sobre `a5edf71`, «APROBADO CON OBSERVACIONES» (comentario de la PR); la ronda anterior, sobre `c2e479e`, fue «CAMBIOS SOLICITADOS». Implementó Claude (Sonnet 5.5): su revisión no es independiente (AGENTS §2);
+     - **[#179](https://github.com/rafaallendes-boop/squash-clash/pull/179) FUSIONADA:** merge `0b438df3e2a5673bfb6a3ecd06ee0a7c109c6ba0` (10 dic 12:31:55 Chile), 1.er padre `fc2a790a63dbaae11dde9937b3b56d46bba77e7f`, 2.º padre `a5edf71ce95c49c3097515246f7c3a6e233303dc` (verificado con `git log` y `gh pr view 179`).
+  3. **Instalar la build de `main` en el iPhone con el respaldo de §8 y el cotejo byte a byte.** Resultado: **NO se ejecutó.** El iPhone 00008140 aparecía «unavailable» (devicectl, error 4016). No hubo build para instalar, respaldo, cotejo de presets ni de métricas. La app instalada sigue siendo la registrada en AGENTS §6.
+- **Qué no hace este registro:** no acepta etapas ni autoriza otras fusiones, builds o instalaciones fuera de AGENTS §2 y §8.
+
+## 10 dic 2026, 12:38 — Actualización: #178 y #177 FUSIONADAS tras marcarlas como listas
+
+Resultado de las dos fusiones que las entradas de las 12:05 dejaron rechazadas por borrador. Datos de SC-PM, verificados con `gh pr view 178`, `gh pr view 177` y `git log --first-parent origin/main` el 10 dic (hora de Chile).
+
+- **Borrador:** el intento anterior de fusión fue rechazado por GitHub («Pull Request is still a draft»). Después, **SC-PM marcó #178 y #177 como listas con `gh pr ready`**. Marcarlas como listas es una **decisión de SC-PM bajo la delegación de Rafael de las 12:05** («Sigue avanzando y puedes tomar las decisiones por mí para no ir trabando»), no un sí literal de Rafael. Luego las fusionó en los heads exactos aprobados.
+- **[#178](https://github.com/rafaallendes-boop/squash-clash/pull/178) FUSIONADA — bajo el SÍ LITERAL de Rafael** (tarjeta de las 10:52: «Fusiona #178 con head exacto 4417277b»):
+  - merge `5966c1ae92542341173608e059fc0a52093f27ff`, 10 dic 12:38:20 Chile (GitHub `mergedAt` 15:38:21Z);
+  - 1.er padre `0b438df3e2a5673bfb6a3ecd06ee0a7c109c6ba0`, 2.º padre `4417277b23a05d46325b6aaf09a5fb50deeda33d` (el head exacto del sí de Rafael).
+- **[#177](https://github.com/rafaallendes-boop/squash-clash/pull/177) FUSIONADA — decisión DELEGADA a SC-Lead** (decisión 1 de la entrada de la delegación de las 12:05; **no es un sí literal de Rafael**):
+  - merge `a6d41b20a46b1c897fc5c326c61e5ae25dddb5ac`, 10 dic 12:38:37 Chile (GitHub `mergedAt` 15:38:38Z);
+  - 1.er padre `5966c1ae92542341173608e059fc0a52093f27ff`, 2.º padre `9d8da4303c087b1a740a03740a8c92c9094e4679` (el head exacto aprobado).
+- **`main` nuevo:** `a6d41b20a46b1c897fc5c326c61e5ae25dddb5ac`.
+- **Instalación: sigue pendiente.** El iPhone estaba «unavailable»; no se instaló nada. La app instalada sigue siendo la registrada en AGENTS §6.
+- **Qué no hace este registro:** no acepta etapas ni autoriza otras fusiones, builds o instalaciones fuera de AGENTS §2 y §8.
