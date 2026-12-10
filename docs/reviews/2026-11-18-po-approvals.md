@@ -410,3 +410,13 @@ Resultado de las dos fusiones que las entradas de las 12:05 dejaron rechazadas p
 - **`main` nuevo:** `a6d41b20a46b1c897fc5c326c61e5ae25dddb5ac`.
 - **Instalación: sigue pendiente.** El iPhone estaba «unavailable»; no se instaló nada. La app instalada sigue siendo la registrada en AGENTS §6.
 - **Qué no hace este registro:** no acepta etapas ni autoriza otras fusiones, builds o instalaciones fuera de AGENTS §2 y §8.
+
+## 10 dic 2026 — Corrección: el sí 1 del 9 dic (renovar el perfil y reinstalar la 1606) SÍ se completó
+
+Corrección de registro, no una decisión nueva. La entrada «9 dic 2026, 10:08» dejó el sí 1 como **NO COMPLETADO** (intento de las 10:13). Ese mismo día se completó y no se registró aquí:
+
+- 12:33: Rafael inició sesión en Xcode («Ya hice lo de Xcode»).
+- 12:34–12:39: build 1606 de `08f17eb` con el perfil **nuevo** `133c6cfb-6f42-4ffc-ae30-c1fb1ca4bc3c` (creado 2026-12-09T15:34:53Z, vence **2026-12-16T15:34:53Z = 16 dic 12:34:53 Chile**). El perfil anterior `f343a7d7` quedó respaldado en `/Users/rafaallendes/sc-briefs/profile-backup-f343a7d7-20261209`.
+- 13:09: Rafael desbloqueó el iPhone («listo»). 13:10:03–13:10:13: `scripts/install-ios.sh dev` una vez, exit 0, instalada y lanzada. Cotejo: presets 6/6 idénticos; métricas 31/32 idénticas (rotó la más antigua, queda en el respaldo) y la nueva trae `0.1.0+08f17eb dev`.
+- Fuente: `/Users/rafaallendes/sc-briefs/2026-12-09-plan-estado.md`, líneas 22–30 (bitácora de SC-PM, fuera del repositorio), y el perfil instalado en el Mac, verificado por Claude el 10 dic con `security cms -D`.
+- Lo detectó Rafael el 10 dic («El perfil de firma tengo entendido que lo renovamos ayer»). AGENTS §6 y §8 y `docs/roadmap.md` se corrigen en la misma PR.
