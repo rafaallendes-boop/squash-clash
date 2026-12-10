@@ -1,0 +1,9 @@
+Inicio: 2026-12-10 14:26:41 -0300
+2f8001aaf506c8def143a42ccd487eb43a61222a
+FAIL: Hay tests fallidos; consultar XML y log.
+RESULT: total=7 passed=2 failed=5 skipped=0
+XML: /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Logs/playmode-results.xml
+LOG: /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Logs/playmode.log
+Término: 2026-12-10 14:27:00 -0300
+Código del script: 1
+Compilación: sin errores CS en el log
