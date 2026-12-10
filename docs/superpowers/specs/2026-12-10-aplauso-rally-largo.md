@@ -165,6 +165,8 @@ public static class LongRally
 | 1,6 s («Rally» DEV) | empieza el punto siguiente: el aplauso se corta a ~0,95 s |
 | Cuando el jugador toca «Seguir», su saque o «Revancha» | corte inmediato |
 
+- **Aclaración de «Seguir» (10 dic, tras la revisión de Codex de #179, hallazgo P3; no cambia ningún criterio):** el corte ocurre en el siguiente `RallyStarted`, como dice §3.2. «Seguir» llama a `SkipWait` (`RallyDirector.cs:161`), que solo da por cumplida la pausa; el punto siguiente empieza en la siguiente llamada a `RallyDirector.Tick` (su `Update`), que pasa por `BeginPoint` y dispara `RallyStarted`, y ese evento corta el aplauso en la misma llamada. «Inmediato» quiere decir eso, no el instante del toque. No se cambia `RallyDirector` ni el timing. La prueba (d) lo verifica con `SkipWait()` seguido de `rally.Tick()`, y la escucha en el iPhone queda en la checklist de §5 (punto 4).
+
 - **`Delay` = 0,65 s:** el jingle termina a los 0,60 s y quedan 50 ms de aire. La prueba lo exige desde los clips reales: `Delay ≥ AudioScape.JingleDelay + máx(largo de point-won, largo de point-lost) + 0,04`. Así el aplauso **nunca se pisa con el sonido de fin de punto**.
 - **Termina antes de la pausa más corta del partido:** `Delay + largo del clip ≤ new RallyParams().MatchPauseSeconds − 0,3` (2,5 − 0,3 = 2,2 s). La prueba lee los valores por defecto y no los cambia.
 - **Fin de partido:** la tarjeta con «Revancha» aparece en `MatchOver`. El aplauso suena mientras la tarjeta entra, por debajo del clic (§3.4), y se corta al tocar «Revancha» o al salir.
