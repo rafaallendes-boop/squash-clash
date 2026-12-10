@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Failed(Child)" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-10 13:43:01Z" end-time="2026-12-10 13:43:01Z" duration="0.0440437">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1352" result="Failed" site="Child" start-time="2026-12-10 13:43:01Z" end-time="2026-12-10 13:43:01Z" duration="0.044044" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2532" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1291" result="Failed" site="Child" start-time="2026-12-10 13:43:01Z" end-time="2026-12-10 13:43:01Z" duration="0.037203" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="84309" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2533" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1291" result="Failed" site="Child" start-time="2026-12-10 13:43:01Z" end-time="2026-12-10 13:43:01Z" duration="0.034501" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2534" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1291" result="Failed" site="Child" start-time="2026-12-10 13:43:01Z" end-time="2026-12-10 13:43:01Z" duration="0.031888" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2535" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1291" result="Failed" site="Child" start-time="2026-12-10 13:43:01Z" end-time="2026-12-10 13:43:01Z" duration="0.029312" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="2540" name="Rally" fullname="SquashClash.Core.Tests.Rally" runstate="Runnable" testcasecount="419" result="Failed" site="Child" start-time="2026-12-10 13:43:01Z" end-time="2026-12-10 13:43:01Z" duration="0.020533" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="2036" name="LongRallyTests" fullname="SquashClash.Core.Tests.Rally.LongRallyTests" classname="SquashClash.Core.Tests.Rally.LongRallyTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-10 13:43:01Z" end-time="2026-12-10 13:43:01Z" duration="0.015211" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2037" name="Applauds_FromTwelveShots_ForEitherWinner" fullname="SquashClash.Core.Tests.Rally.LongRallyTests.Applauds_FromTwelveShots_ForEitherWinner" methodname="Applauds_FromTwelveShots_ForEitherWinner" classname="SquashClash.Core.Tests.Rally.LongRallyTests" runstate="Runnable" seed="1733707673" result="Failed" start-time="2026-12-10 13:43:01Z" end-time="2026-12-10 13:43:01Z" duration="0.008919" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Human: 12 strokes is long
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.LongRallyTests.Applauds_FromTwelveShots_ForEitherWinner () [0x00066] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Assets/SquashClash/Tests/EditMode/Rally/LongRallyTests.cs:15
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="2038" name="NeverApplauds_UnderTwelve_OrWithoutAWinner" fullname="SquashClash.Core.Tests.Rally.LongRallyTests.NeverApplauds_UnderTwelve_OrWithoutAWinner" methodname="NeverApplauds_UnderTwelve_OrWithoutAWinner" classname="SquashClash.Core.Tests.Rally.LongRallyTests" runstate="Runnable" seed="1778640196" result="Failed" start-time="2026-12-10 13:43:01Z" end-time="2026-12-10 13:43:01Z" duration="0.000291" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Human with 12 strokes (control)
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.LongRallyTests.NeverApplauds_UnderTwelve_OrWithoutAWinner () [0x00061] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Assets/SquashClash/Tests/EditMode/Rally/LongRallyTests.cs:26
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
