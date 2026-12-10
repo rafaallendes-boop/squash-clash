@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="7" result="Failed(Child)" total="7" passed="1" failed="6" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-10 17:21:20Z" end-time="2026-12-10 17:21:28Z" duration="7.964252">
+  <test-suite type="TestSuite" id="2907" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1591" result="Failed" site="Child" start-time="2026-12-10 17:21:20Z" end-time="2026-12-10 17:21:28Z" duration="7.964252" total="7" passed="1" failed="6" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2896" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1476" result="Failed" site="Child" start-time="2026-12-10 17:21:20Z" end-time="2026-12-10 17:21:28Z" duration="7.954507" total="7" passed="1" failed="6" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="79332" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2897" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1476" result="Failed" site="Child" start-time="2026-12-10 17:21:20Z" end-time="2026-12-10 17:21:28Z" duration="7.942630" total="7" passed="1" failed="6" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2898" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1476" result="Failed" site="Child" start-time="2026-12-10 17:21:20Z" end-time="2026-12-10 17:21:28Z" duration="7.919785" total="7" passed="1" failed="6" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2899" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1476" result="Failed" site="Child" start-time="2026-12-10 17:21:20Z" end-time="2026-12-10 17:21:28Z" duration="7.913846" total="7" passed="1" failed="6" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2847" name="ZVolleyPracticeTests" fullname="SquashClash.Runtime.Tests.ZVolleyPracticeTests" classname="SquashClash.Runtime.Tests.ZVolleyPracticeTests" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-10 17:21:20Z" end-time="2026-12-10 17:21:28Z" duration="7.904913" total="7" passed="1" failed="6" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2851" name="AbandoningAMatch_DoesNotShowOrConsumeItsOffer" fullname="SquashClash.Runtime.Tests.ZVolleyPracticeTests.AbandoningAMatch_DoesNotShowOrConsumeItsOffer" methodname="AbandoningAMatch_DoesNotShowOrConsumeItsOffer" classname="SquashClash.Runtime.Tests.ZVolleyPracticeTests" runstate="Runnable" seed="265111796" result="Failed" start-time="2026-12-10 17:21:20Z" end-time="2026-12-10 17:21:23Z" duration="2.773029" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZVolleyPracticeTests+<AbandoningAMatch_DoesNotShowOrConsumeItsOffer>d__18.MoveNext () [0x00078] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Assets/SquashClash/Tests/PlayMode/ZVolleyPracticeTests.cs:200
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2852" name="DemoOrAnyPointWithoutV2_ExcludesTheMatch" fullname="SquashClash.Runtime.Tests.ZVolleyPracticeTests.DemoOrAnyPointWithoutV2_ExcludesTheMatch" methodname="DemoOrAnyPointWithoutV2_ExcludesTheMatch" classname="SquashClash.Runtime.Tests.ZVolleyPracticeTests" runstate="Runnable" seed="1282915895" result="Failed" start-time="2026-12-10 17:21:23Z" end-time="2026-12-10 17:21:25Z" duration="1.889035" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZVolleyPracticeTests+<DemoOrAnyPointWithoutV2_ExcludesTheMatch>d__19.MoveNext () [0x00053] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Assets/SquashClash/Tests/PlayMode/ZVolleyPracticeTests.cs:210
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2848" name="QualifyingMatch_OffersVolleyOnOneSeRow_AndStartsTheLinkedDrill" fullname="SquashClash.Runtime.Tests.ZVolleyPracticeTests.QualifyingMatch_OffersVolleyOnOneSeRow_AndStartsTheLinkedDrill" methodname="QualifyingMatch_OffersVolleyOnOneSeRow_AndStartsTheLinkedDrill" classname="SquashClash.Runtime.Tests.ZVolleyPracticeTests" runstate="Runnable" seed="509259133" result="Failed" start-time="2026-12-10 17:21:25Z" end-time="2026-12-10 17:21:25Z" duration="0.607657" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  missing element match-result-practice-volley
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZDeviceFixture.Find[T] (System.String name) [0x0000d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Assets/SquashClash/Tests/PlayMode/ZDeviceFixture.cs:96
+at SquashClash.Runtime.Tests.ZVolleyPracticeTests+<QualifyingMatch_OffersVolleyOnOneSeRow_AndStartsTheLinkedDrill>d__13.MoveNext () [0x00060] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Assets/SquashClash/Tests/PlayMode/ZVolleyPracticeTests.cs:80
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2854" name="ReceptionStillOffersAfterExactlyTwoUnreturnedServes_IncludingNotEvaluable" fullname="SquashClash.Runtime.Tests.ZVolleyPracticeTests.ReceptionStillOffersAfterExactlyTwoUnreturnedServes_IncludingNotEvaluable" methodname="ReceptionStillOffersAfterExactlyTwoUnreturnedServes_IncludingNotEvaluable" classname="SquashClash.Runtime.Tests.ZVolleyPracticeTests" runstate="Runnable" seed="555367442" result="Passed" start-time="2026-12-10 17:21:25Z" end-time="2026-12-10 17:21:26Z" duration="0.445262" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2850" name="ReceptionWinsWhenBothQualify_AndTheSameSessionCanStillOfferVolley" fullname="SquashClash.Runtime.Tests.ZVolleyPracticeTests.ReceptionWinsWhenBothQualify_AndTheSameSessionCanStillOfferVolley" methodname="ReceptionWinsWhenBothQualify_AndTheSameSessionCanStillOfferVolley" classname="SquashClash.Runtime.Tests.ZVolleyPracticeTests" runstate="Runnable" seed="1861376822" result="Failed" start-time="2026-12-10 17:21:26Z" end-time="2026-12-10 17:21:27Z" duration="0.865813" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZVolleyPracticeTests+<ReceptionWinsWhenBothQualify_AndTheSameSessionCanStillOfferVolley>d__17.MoveNext () [0x000f1] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Assets/SquashClash/Tests/PlayMode/ZVolleyPracticeTests.cs:187
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2853" name="RematchStartsAtZero_AndOrdinaryCardsKeepTheirActions" fullname="SquashClash.Runtime.Tests.ZVolleyPracticeTests.RematchStartsAtZero_AndOrdinaryCardsKeepTheirActions" methodname="RematchStartsAtZero_AndOrdinaryCardsKeepTheirActions" classname="SquashClash.Runtime.Tests.ZVolleyPracticeTests" runstate="Runnable" seed="31644786" result="Failed" start-time="2026-12-10 17:21:27Z" end-time="2026-12-10 17:21:27Z" duration="0.691342" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected is <System.String[2]>, actual is <System.Linq.Enumerable+SelectListIterator`2[UnityEngine.UIElements.VisualElement,System.String]>
+  Values differ at index [2]
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZVolleyPracticeTests+<RematchStartsAtZero_AndOrdinaryCardsKeepTheirActions>d__20.MoveNext () [0x00066] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Assets/SquashClash/Tests/PlayMode/ZVolleyPracticeTests.cs:257
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2849" name="SessionControl_SameLossWritesIdenticalPrefs_AndNewFlowCanOfferAgain" fullname="SquashClash.Runtime.Tests.ZVolleyPracticeTests.SessionControl_SameLossWritesIdenticalPrefs_AndNewFlowCanOfferAgain" methodname="SessionControl_SameLossWritesIdenticalPrefs_AndNewFlowCanOfferAgain" classname="SquashClash.Runtime.Tests.ZVolleyPracticeTests" runstate="Runnable" seed="1604106973" result="Failed" start-time="2026-12-10 17:21:27Z" end-time="2026-12-10 17:21:28Z" duration="0.626003" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZVolleyPracticeTests+<SessionControl_SameLossWritesIdenticalPrefs_AndNewFlowCanOfferAgain>d__16.MoveNext () [0x00081] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Assets/SquashClash/Tests/PlayMode/ZVolleyPracticeTests.cs:153
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
