@@ -20,6 +20,7 @@ namespace SquashClash.Runtime.Tests
         private const string ReceptionButton = "match-result-practice-reception";
         private const string RematchButton = "match-result-rematch";
         private const string MenuButton = "match-result-menu";
+        private const string LeaveButton = "match-result-leave";
         private const string PlayAgainButton = "drill-end-play";
         private const BindingFlags PrivateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
 
@@ -205,10 +206,15 @@ namespace SquashClash.Runtime.Tests
         {
             Start();
             LoseThreeVolleys();
-            rally.Autopilot = true;
             NextPoint();
-            Assert.That(Drive(() => rally.Phase == RallyPhase.PointOver, 180), Is.True);
-            rally.Autopilot = false;
+            int completedPoints = rally.PointsPlayed;
+            long startStep = app.Host.Current.Step;
+            hud.ToggleDemo();
+            Assert.That(rally.Autopilot, Is.True);
+            Assert.That(Drive(() => app.Host.Current.Step > startStep), Is.True);
+            Assert.That(rally.PointsPlayed, Is.EqualTo(completedPoints));
+            hud.ToggleDemo();
+            Assert.That(rally.Autopilot, Is.False);
             yield return FinishLoss();
             Assert.That(root.Q(VolleyButton), Is.Null, "Demo earlier in the match");
 
@@ -254,7 +260,8 @@ namespace SquashClash.Runtime.Tests
             LoseThreeVolleys();
             rally.Rematch();
             yield return FinishLoss();
-            Assert.That(Find(RematchButton).parent.Children().Select(e => e.name), Is.EqualTo(new[] { RematchButton, MenuButton }));
+            Assert.That(Find(RematchButton).parent.Children().Select(e => e.name), Is.EqualTo(new[] { RematchButton, MenuButton, LeaveButton }));
+            Assert.That(Shown(Find(LeaveButton)), Is.False, "Práctica stays hidden with DEV off");
             Assert.That(Find<Button>(MenuButton).text, Is.EqualTo("Volver al inicio"));
             Click(MenuButton);
             foreach (var drill in ShotDrills.All)
