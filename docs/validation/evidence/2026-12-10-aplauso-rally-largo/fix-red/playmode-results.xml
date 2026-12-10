@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-10 14:11:55Z" end-time="2026-12-10 14:11:57Z" duration="2.6671485">
+  <test-suite type="TestSuite" id="2889" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1576" result="Failed" site="Child" start-time="2026-12-10 14:11:55Z" end-time="2026-12-10 14:11:57Z" duration="2.667149" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2878" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1461" result="Failed" site="Child" start-time="2026-12-10 14:11:55Z" end-time="2026-12-10 14:11:57Z" duration="2.650949" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="99897" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2879" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1461" result="Failed" site="Child" start-time="2026-12-10 14:11:55Z" end-time="2026-12-10 14:11:57Z" duration="2.633731" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2880" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1461" result="Failed" site="Child" start-time="2026-12-10 14:11:55Z" end-time="2026-12-10 14:11:57Z" duration="2.627183" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2881" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1461" result="Failed" site="Child" start-time="2026-12-10 14:11:55Z" end-time="2026-12-10 14:11:57Z" duration="2.621075" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2265" name="ZRallyApplauseTests" fullname="SquashClash.Runtime.Tests.ZRallyApplauseTests" classname="SquashClash.Runtime.Tests.ZRallyApplauseTests" runstate="Runnable" testcasecount="10" result="Failed" site="Child" start-time="2026-12-10 14:11:55Z" end-time="2026-12-10 14:11:57Z" duration="2.607547" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2271" name="Replay_OpenedAndSkippedDuringTheWait_DropsThePendingApplause" fullname="SquashClash.Runtime.Tests.ZRallyApplauseTests.Replay_OpenedAndSkippedDuringTheWait_DropsThePendingApplause" methodname="Replay_OpenedAndSkippedDuringTheWait_DropsThePendingApplause" classname="SquashClash.Runtime.Tests.ZRallyApplauseTests" runstate="Runnable" seed="2077163159" result="Failed" start-time="2026-12-10 14:11:55Z" end-time="2026-12-10 14:11:57Z" duration="2.598762" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the first tick with the replay active drops the pending applause
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRallyApplauseTests+<Replay_OpenedAndSkippedDuringTheWait_DropsThePendingApplause>d__17.MoveNext () [0x000d4] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Assets/SquashClash/Tests/PlayMode/ZRallyApplauseTests.cs:205
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+c2e479e prod devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

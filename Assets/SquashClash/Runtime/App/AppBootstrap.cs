@@ -302,6 +302,7 @@ namespace SquashClash.Runtime.App
             if(Config.Source.GetBool("practice.enabled"))LaunchCurrent();
             // Last: the start menu opens over a court that is already running (and pauses it) on a normal launch.
             gameObject.AddComponent<SquashClash.Runtime.Audio.AudioScape>().Initialize(this);
+            gameObject.AddComponent<SquashClash.Runtime.Audio.RallyApplause>().Initialize(this);
             gameObject.AddComponent<SquashClash.Runtime.Menu.FirstRunFlow>().Initialize(this,rally,hud);
             gameObject.AddComponent<SquashClash.Runtime.Audio.MusicPlayer>().Initialize(this);
             Debug.Log($"[SquashClash] ball ready backend={Config.Backend} visualColliders=0 localPhysicsScenes={physX.LiveInstances} config={Config.Hash} predictedSteps={Host.Prediction.States.Count-1}");
