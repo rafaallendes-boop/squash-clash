@@ -205,8 +205,8 @@ def describe_replays(records):
     unknown_slow = sum(not isinstance(replay.get("slow"), bool) for replay in replays)
     best = sum(replay.get("kind") == "best" for replay in replays)
     longest = sum(replay.get("kind") == "longest" for replay in replays)
-    return (f"Eventos registrados {total}; vistas hasta el final {completed}; saltadas {skipped}; "
-            f"resultado no registrado {total - completed - skipped}; con cámara lenta {slow}; "
+    return (f"Eventos registrados {total}; vistas hasta el final {completed}; saltadas o cortadas {skipped}; "
+            f"resultado no registrado {total - completed - skipped}; con cámara lenta manual (botón) {slow}; "
             f"sin dato de cámara lenta {unknown_slow}; mejor punto {best}; rally más largo {longest}; "
             f"tipo no registrado {total - best - longest}")
 
@@ -353,8 +353,18 @@ def summary(root):
             out.append(f"| {label} | {' | '.join(values)} |")
     out += ["", f"Repeticiones: {describe_replays(records)}.",
             "Llegar al final se refiere al tramo disponible de la repetición. "
-            "«Saltadas» incluye todos los cierres con `skipped=true`. "
-            "«Con cámara lenta» cuenta las repeticiones que la usaron en algún momento."]
+            "«Saltadas o cortadas» cuenta todos los cierres con `skipped=true`: el botón «Saltar» y también "
+            "los cortes por un punto nuevo, un cambio de modo, la Demo o el cierre ordenado de la sesión. "
+            "«Con cámara lenta manual (botón)» cuenta las repeticiones con `slow=true`, que solo se enciende "
+            "con el botón de cámara lenta. La cámara lenta automática del golpe final no queda registrada en "
+            "la línea `replay` (`docs/superpowers/specs/2026-12-07-repeticion-pr6-camara-lenta-automatica.md`, "
+            "§4.3 y P8), así que este recuento no la incluye. "
+            "«Repeticiones: no registrado» significa que no hay eventos `replay`; «no registrado» no equivale "
+            "a «cero repeticiones vistas»: las builds anteriores a #161 no escriben la línea, y en las "
+            "posteriores puede ser que nadie abriera una repetición; el informe no distingue esos casos. "
+            "La línea `replay` se contrastó con `main` fc2a790 (`ReplayLine` y `EndReplay` en `UserMetrics.cs`, "
+            "`Runtime/Rally/RallyHud.Replay.cs`); entró con #161 (492fe6f, ajustada en 78f3a64) y no existe "
+            "en la base 518f9c3 de la nota siguiente."]
     out += ["", "Formato contrastado con `Assets/SquashClash/Core/Diagnostics/MetricsLog.cs`, "
             "`UserMetrics.cs`, `Core/Shot/ShotRecord.cs`, `Core/Rally/Fatigue.cs`, "
             "`Runtime/Rally/RallyDirector.cs` y `Runtime/Shot/ShotController.cs` (base 518f9c3). "
