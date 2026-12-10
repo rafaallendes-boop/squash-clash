@@ -1,0 +1,7 @@
+Inicio (Chile): 14:44:47
+Head: 5db6a0ec0faf212058c3b595e896ca257304d1e7
+RESULT: total=1319 passed=1319 failed=0 skipped=0
+XML: Logs/editmode-results.xml
+LOG: Logs/editmode.log
+Término (Chile): 14:46:47
+Código de la puerta: 0
