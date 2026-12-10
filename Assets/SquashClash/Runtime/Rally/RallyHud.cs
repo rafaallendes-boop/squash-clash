@@ -56,6 +56,11 @@ namespace SquashClash.Runtime.Rally
         public bool PausedByPlayer {get;private set;}
         // First run: the result card's "Volver al inicio".
         public event System.Action MenuRequested;
+        // First run: the start menu sets the first match whose result card offers «Practicar recepción»; the button shows only on that match's
+        // result (a rematch or any other match is a new MatchScore) and raises the request, the menu flow does the rest.
+        public MatchScore ReceptionPracticeMatch {get;set;}
+        public event System.Action ReceptionPracticeRequested;
+        private Button resultPractice;private int practiceShown=-1;
         private int scoreHuman=-1,scoreRival=-1,serveShown=-1,resultShown=-1,tieShown=-1;
         private string shown;
         private int human=-1,rival=-1,shots=-1,played=-1,buttons=-1;
@@ -146,6 +151,7 @@ namespace SquashClash.Runtime.Rally
             resultRecord=Text("","sc-result-record");resultRecord.name="match-result-record";card.Add(resultRecord);
             var actions=new VisualElement{pickingMode=PickingMode.Ignore};actions.AddToClassList("sc-result-buttons");card.Add(actions);
             resultRematch=Add(actions,"match-result-rematch","Revancha",()=>{rally.Rematch();Refresh();});resultRematch.AddToClassList("sc-button--primary");
+            resultPractice=Add(actions,"match-result-practice-reception","Practicar recepción",()=>{ReceptionPracticeRequested?.Invoke();Refresh();});resultPractice.style.display=DisplayStyle.None;
             Add(actions,"match-result-menu","Volver al inicio",()=>{MenuRequested?.Invoke();Refresh();});
             leave=Add(actions,"match-result-leave","Práctica",()=>{rally.StopMode();Refresh();});
             // Point banner: over the front wall, only during the pause between points (the ball is dead then).
@@ -636,6 +642,8 @@ namespace SquashClash.Runtime.Rally
                     resultAge=0;resultCard.style.opacity=0;
                 }
             }
+            int practiceOffer=over!=0&&ReceptionPracticeMatch!=null&&ReferenceEquals(rally.Match,ReceptionPracticeMatch)?1:0;
+            if(practiceOffer!=practiceShown){practiceShown=practiceOffer;resultPractice.style.display=practiceOffer==1?DisplayStyle.Flex:DisplayStyle.None;}
             // Banner: built once per finished point, hidden the moment play resumes or the match ends.
             int point=active&&rally.Phase==RallyPhase.PointOver&&rally.LastPoint.HasValue?rally.PointsPlayed:-1;
             if(point!=bannerPoint)
