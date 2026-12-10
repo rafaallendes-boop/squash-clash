@@ -1,55 +1,56 @@
 # Roadmap de trabajo — Squash Clash
 
-Actualizado el 25 nov 2026 sobre `main` en `7f58679` (merge de #118). Solo documentación: no cambia criterios, umbrales, spec ni `AGENTS.md`.
+Corte del 10 dic 2026, con `main` en `a6d41b2`. Fusiones comprobadas con `git log --first-parent 7f58679..origin/main` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
 
-**Hitos de etapa** (First Ball → First Shot → First Rally → First Match → First Fun): están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13). Aquí no se copian ni se modifican. Este archivo solo sigue el trabajo de las últimas jornadas.
+## Hecho desde el 25 nov
 
-**Cómo leerlo.** Cada dato lleva su fuente. «No verificado» significa que no pude comprobarlo en `gh`, `git` o el repo; en ese caso se anota la fuente que esperaba.
+**Repetición del mejor punto**
 
-## Cerrado el 24 nov
+- PR 2. Selección del mejor punto y búfer de cuadros y eventos. [#154](https://github.com/rafaallendes-boop/squash-clash/pull/154)
+- PR 3. Grabador de la repetición sin interfaz. [#158](https://github.com/rafaallendes-boop/squash-clash/pull/158)
+- PR 4. Escena y reproductor de la repetición con disparo DEV. [#159](https://github.com/rafaallendes-boop/squash-clash/pull/159)
+- PR 5. Botón «Ver repetición», música atenuada y métrica `replay`. [#161](https://github.com/rafaallendes-boop/squash-clash/pull/161)
+- PR 6. Cámara lenta automática en el golpe final. [#166](https://github.com/rafaallendes-boop/squash-clash/pull/166)
+- Rombo del objetivo oculto durante la repetición. [#169](https://github.com/rafaallendes-boop/squash-clash/pull/169)
+- Propuesta para ampliar el búfer a 60 s. [#174](https://github.com/rafaallendes-boop/squash-clash/pull/174)
+- Informe del uso de las repeticiones por build. [#177](https://github.com/rafaallendes-boop/squash-clash/pull/177)
 
-- **PRs #106–#115, todas fusionadas el 24 nov** (verificado con `gh pr view`). `main` quedó en `c9ed8af`, el merge de #115 (verificado con `git log --first-parent`).
+**Entrenamiento**
 
-| PR | Tema |
-|---|---|
-| [#106](https://github.com/rafaallendes-boop/squash-clash/pull/106) | Recepción del saque: margen temprano de 25 ms |
-| [#107](https://github.com/rafaallendes-boop/squash-clash/pull/107) | Anillos de recepción más distinguibles y «Espera el bote» |
-| [#108](https://github.com/rafaallendes-boop/squash-clash/pull/108) | Pruebas de dpi herméticas |
-| [#109](https://github.com/rafaallendes-boop/squash-clash/pull/109) | Anillo ámbar que cierra, anillo blanco que pulsa y texto único de la regla de recepción |
-| [#110](https://github.com/rafaallendes-boop/squash-clash/pull/110) | Diagnóstico del dos paredes que sale alto |
-| [#111](https://github.com/rafaallendes-boop/squash-clash/pull/111) | Definición de «rally aplicado» |
-| [#112](https://github.com/rafaallendes-boop/squash-clash/pull/112) | Zona de vista previa del frontis y pista de toque bajo (dos paredes) |
-| [#113](https://github.com/rafaallendes-boop/squash-clash/pull/113) | Sombra de la pelota más marcada cerca del bote (solo arte) |
-| [#114](https://github.com/rafaallendes-boop/squash-clash/pull/114) | Ritual de saque del rival dentro de la pausa existente (solo vista) |
-| [#115](https://github.com/rafaallendes-boop/squash-clash/pull/115) | Texto más corto del paso de dos paredes del tutorial (348 → 178 caracteres) |
+- «Entrena tu golpe» PR 1. Núcleo de tandas y conteo de golpes. [#135](https://github.com/rafaallendes-boop/squash-clash/pull/135)
+- «Entrena tu golpe» PR 2. Menú, pantalla de tanda y tarjeta de cierre. [#146](https://github.com/rafaallendes-boop/squash-clash/pull/146)
+- «Entrena tu golpe» PR 3. Contador, resumen y métrica de tanda. [#149](https://github.com/rafaallendes-boop/squash-clash/pull/149)
+- «Entrena tu golpe» PR 4. Récord de «Perfecto» por tanda. [#152](https://github.com/rafaallendes-boop/squash-clash/pull/152)
+- «Recepción del saque». Tanda con el saque real del rival. [#170](https://github.com/rafaallendes-boop/squash-clash/pull/170)
+- «Practicar recepción» tras el primer partido elegible con dos saques rivales perdidos sin devolución. [#178](https://github.com/rafaallendes-boop/squash-clash/pull/178)
 
-- **Build de prueba 1202 instalada en el iPhone** (`0.1.0+c9ed8af dev`, 24 nov, 20:19 Chile). El primer intento falló con el error transitorio 3002 de CoreDevice; el reintento autorizado salió bien, con presets idénticos byte a byte. Fuente: `Logs/evidence/install-c9ed8af-20261124/NOTE.md`. Esa carpeta está ignorada por git y vive en el worktree `sc-install-c9ed8af`; no está en el repo.
-- **M1 en 93,80 %** (3615/3854, Medio, 25 ms), fuera de la banda 80–90. El PO lo aceptó **solo para la build de prueba** (24 nov 12:07). Fuentes: [informe](reviews/2026-11-23-recepcion-b-acotada.md) y [registro del PO](reviews/2026-11-18-po-approvals.md). Para builds que no sean de prueba sigue pendiente (ver «Lo que viene»).
+**Partido e interfaz**
 
-## Cerrado el 25 nov
-
-| PR | Tema |
-|---|---|
-| [#116](https://github.com/rafaallendes-boop/squash-clash/pull/116) | Tutorial: el paso de saque explica quién saca y el partido a 7 puntos con 2 de ventaja |
-| [#117](https://github.com/rafaallendes-boop/squash-clash/pull/117) | Anillos uniformes: el blanco pulsa una vez al entrar; cierre ámbar comprobado en saque y peloteo ([informe](reviews/2026-11-25-ring-entry-pulse.md)) |
-| [#118](https://github.com/rafaallendes-boop/squash-clash/pull/118) | Golpe del partido en la tarjeta de resultado, con tarjeta compacta ([informe](reviews/2026-11-25-golpe-del-partido.md)) |
-
-`main` quedó en `7f58679` (merge de #118; verificado con `git fetch` y `gh`).
+- Tope de largo de 8,5 m en la guardia del golpe desde adelante. [#120](https://github.com/rafaallendes-boop/squash-clash/pull/120)
+- Árbitro simple con marcador del sacador, «¡Tin!» y «Match ball». [#121](https://github.com/rafaallendes-boop/squash-clash/pull/121)
+- Nuevas posiciones de sacador y restador. [#124](https://github.com/rafaallendes-boop/squash-clash/pull/124)
+- Pausa entre puntos con el reloj del juego. [#125](https://github.com/rafaallendes-boop/squash-clash/pull/125)
+- Pantalla «vs» sobre el primer saque. [#126](https://github.com/rafaallendes-boop/squash-clash/pull/126)
+- Rombo en el marcador en los empates desde el 6–6. [#127](https://github.com/rafaallendes-boop/squash-clash/pull/127)
+- «Seguir» en la zona del pulgar. [#129](https://github.com/rafaallendes-boop/squash-clash/pull/129)
+- Chirrido de zapatillas en la recepción estirada. [#130](https://github.com/rafaallendes-boop/squash-clash/pull/130)
+- Reacción de los jugadores al cerrar el punto. [#133](https://github.com/rafaallendes-boop/squash-clash/pull/133)
+- Mejor racha en «Tus récords». [#134](https://github.com/rafaallendes-boop/squash-clash/pull/134)
+- Tarjeta final compacta. [#138](https://github.com/rafaallendes-boop/squash-clash/pull/138)
+- Saludo mudo con raquetas al terminar el partido. [#139](https://github.com/rafaallendes-boop/squash-clash/pull/139)
+- Desglose «Tus puntos» en la tarjeta de resultado. [#144](https://github.com/rafaallendes-boop/squash-clash/pull/144)
+- Vista de partido sin indicadores técnicos para el jugador. [#145](https://github.com/rafaallendes-boop/squash-clash/pull/145)
+- «Jugar sin escalas». Entrada directa con el último nivel y pantalla de dificultad aparte. [#164](https://github.com/rafaallendes-boop/squash-clash/pull/164)
+- Saque globo P1b a 13,0 m/s, con segundo bote junto al fondo y sin tocar el vidrio. [#173](https://github.com/rafaallendes-boop/squash-clash/pull/173)
+- Aplauso al cerrar un punto con ganador y al menos 12 golpes legales. [#179](https://github.com/rafaallendes-boop/squash-clash/pull/179)
 
 ## En curso
 
-- **Tope de largo de 8,5 m para el golpe desde adelante.** Decisión del PO del 25 nov, 10:43: «Sí, tope de largo a 8,5 m». Autoriza cambiar la definición de éxito de la guardia `FrontDeepDrive` y agregar ese umbral; no autoriza ningún otro cambio de umbral o criterio.
-  - Estado verificado con `git`: rama **local** `rafaallendes-boop/sc-tope-largo`, head `0812a0f`, **sin PR y sin subir a `origin`**. Nada de esto está en `main` todavía.
-  - Mientras no se fusione, la spec revisada y el diagnóstico del 25 nov (`docs/reviews/2026-11-25-golpe-adelante-largo.md`) solo existen en esa rama. Por eso aquí no van como enlaces.
+- **«Practicar volea».** Codex implementa en la rama local `codex/practicar-volea`, que incorpora la spec y las decisiones delegadas a Claude (`git show 4cd196d`). La PR de la spec sigue en borrador y la entrega pasa a la rama de implementación. [#180](https://github.com/rafaallendes-boop/squash-clash/pull/180)
 
-## Lo que viene
+## Pendiente
 
-1. **Build de la tarde sobre la 1202.** *No verificado.* Fuente esperada: la ventana coordinada por SC-PM con Rafael (AGENTS §8). No hay registro en el repo. Además, `main` ya avanzó de `c9ed8af` a `7f58679` con #116–#118, así que «sobre la 1202» no se puede comprobar contra un SHA.
-2. **Árbitro barato del frontis (reserva).** *No verificado.* No aparece en `docs/`, en `AGENTS.md` ni en los mensajes de commit. Fuente esperada: un diagnóstico o encargo de SC-Lead o SC-PM. Queda como reserva, sin trabajo iniciado que se pueda comprobar.
-3. **RAL-192: renovar el perfil de firma antes del 29 nov a las 11:03 (Chile).** Verificado en Linear: Backlog, prioridad alta, fecha límite 28 nov, recurrente cada semana. Coincide con AGENTS §8: el perfil vence el 2026-11-29T14:03:33Z, que son las 11:03:33 en Chile. Se hace con una ventana con el iPhone conectado, con respaldo y cotejo antes y después.
-4. **S1 en 74,6 % después de la guardia: pendiente de decisión del PO.** Fuente verificada: el diagnóstico del 25 nov, en la rama `rafaallendes-boop/sc-tope-largo` (commit `82ecfd9`, no fusionado). Con el mismo muestreo, el camino del 14 nov da 710/751 (94,5 %) y el de hoy 592/794 (74,6 %), bajo el umbral de ≥ 90 %. El tope de 8,5 m no resuelve ese choque entre S1 y la guardia. Su efecto sobre S1 no está medido. La spec revisada lo deja «pendiente del PO» y no se toca aquí.
-5. **Nota en AGENTS §7 sobre M1, antes de cualquier build que no sea de prueba.** Verificado: hoy `AGENTS.md` menciona la aceptación de M1 solo en §6, y §7 no la menciona. Esta PR no toca `AGENTS.md`; la nota queda para otro cambio.
-
-## Fuentes consultadas
-
-`gh pr view` #106–#118, `git log --first-parent origin/main`, `git ls-remote`, Linear (RAL-192), `AGENTS.md` §6–§8, los informes citados y la evidencia local de la instalación 1202.
+- **Renovar el perfil e instalar.** `f343a7d7` vence el 11 dic a las 11:58 Chile. Rafael debe iniciar sesión en Xcode para renovarlo. El 10 dic el iPhone figuró «unavailable» y la instalación de `main` quedó pendiente de una ventana §8. [AGENTS §8](../AGENTS.md#8-firma-e-instalación), [registro del 9 dic](reviews/2026-11-18-po-approvals.md), [#181](https://github.com/rafaallendes-boop/squash-clash/pull/181).
+- **Medir el búfer de 60 s en iPhone.** Medir eventos, CPU y pico de memoria con una ventana §8 y la aprobación de la pregunta 2. Rafael aprobó el tope para la propuesta. La implementación requiere su propia aprobación. [#174](https://github.com/rafaallendes-boop/squash-clash/pull/174), [registro del 9 dic](reviews/2026-11-18-po-approvals.md).
+- **Prueba presencial con 3–5 personas.** Estado «Esperando a Rafael». La sesión y sus resultados siguen pendientes. [RAL-132](https://linear.app/rallyiq/issue/RAL-132/ola0-prueba-presencial-con-3-a-5-personas), [prueba de producto de #178](https://github.com/rafaallendes-boop/squash-clash/pull/178).
+- **TestFlight.** La primera ronda se definió para probadores internos. El pago de Apple y TestFlight son exclusivos del PO. La publicación de una build en TestFlight sigue sin verificar. [#151](https://github.com/rafaallendes-boop/squash-clash/pull/151), [AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes).
