@@ -88,12 +88,12 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator InADemoMatch_EveryPointApplaudsIfAndOnlyIfItWasLong_AndNeverDuringPlay()
         {
             var failures=new List<string>();
-            int atEnd=-1,longChecked=0,shortChecked=0,playSteps=0;bool expect=false;string last="";
+            int atEnd=-1,longChecked=0,shortChecked=0,playSteps=0;bool expect=false,shortWithWinner=false;string last="";
             rally.PointEnded+=p=>
             {
                 bool literal=p.Winner.HasValue&&p.Shots>=12;
                 if(LongRally.Applauds(p.Winner,p.Shots)!=literal)failures.Add($"rule against the PO's literal: winner {p.Winner}, {p.Shots} strokes");
-                expect=literal;atEnd=applause.Requests;last=$"winner {p.Winner}, {p.Shots} strokes";
+                expect=literal;shortWithWinner=p.Winner.HasValue&&p.Shots<12;atEnd=applause.Requests;last=$"winner {p.Winner}, {p.Shots} strokes";
             };
             rally.RallyStarted+=()=>
             {
@@ -101,7 +101,8 @@ namespace SquashClash.Runtime.Tests
                 int grew=applause.Requests-atEnd;
                 if(grew!=(expect?1:0))failures.Add($"point ({last}): {grew} applause asked, expected {(expect?1:0)}");
                 if(applause.Sounding||applause.Pending)failures.Add($"point ({last}): still sounding or pending when the next rally starts");
-                if(expect)longChecked++;else shortChecked++;
+                // The budget counts only points with a winner: a «Sin punto» (no winner) is neither long nor short (Codex review of #179, P3).
+                if(expect)longChecked++;else if(shortWithWinner)shortChecked++;
                 atEnd=-1;
             };
             yield return StartMatch();
@@ -123,7 +124,7 @@ namespace SquashClash.Runtime.Tests
             }
             Assert.That(failures,Is.Empty,string.Join("\n",failures));
             Assert.That(longChecked,Is.GreaterThanOrEqualTo(1),"budget: a point of 12 strokes or more with a winner was checked");
-            Assert.That(shortChecked,Is.GreaterThanOrEqualTo(1),"budget: a point under 12 strokes was checked");
+            Assert.That(shortChecked,Is.GreaterThanOrEqualTo(1),"budget: a point under 12 strokes with a winner was checked");
             Assert.That(playSteps,Is.GreaterThan(0));
         }
         // (d)
