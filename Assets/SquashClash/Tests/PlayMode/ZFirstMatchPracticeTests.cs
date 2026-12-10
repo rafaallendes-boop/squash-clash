@@ -12,9 +12,9 @@ namespace SquashClash.Runtime.Tests
 {
     public sealed class ZFirstMatchPracticeTests : ZFirstRunFixture
     {
-        private const string CompletedKey = "sc.firstRun.receivingPracticeSeen";
-        private const string PracticeButton = "match-result-practice-reception";
-        private const string PlayAgainButton = "drill-end-play";
+        internal const string CompletedKey = "sc.firstRun.receivingPracticeSeen";
+        internal const string PracticeButton = "match-result-practice-reception";
+        internal const string PlayAgainButton = "drill-end-play";
         private bool hadCompleted;
         private int previousCompleted;
         private PlayerId? server;
@@ -63,10 +63,13 @@ namespace SquashClash.Runtime.Tests
         [UnityTest]
         public IEnumerator FirstMatch_OffersTheServeDrill_AndPlaysAgainDirectly()
         {
+            // The hints can all be retired before an abandoned match. Their window is not proof of a completed match.
+            PlayerPrefs.SetInt(FirstMatchHints.WindowKey, 1);
             StartFromMenu();
             var firstMatch = rally.Match;
             yield return FinishMatch();
             Assert.That(missed, Is.GreaterThanOrEqualTo(2), "the player missed at least two rival serves");
+            Assert.That(PlayerPrefs.GetInt(CompletedKey), Is.EqualTo(1), "the completed match was recorded");
             var practice = root.Q<Button>(PracticeButton);
             Assert.That(Shown(practice), Is.True, "the result offers Practicar recepción");
             Assert.That(practice.text, Is.EqualTo("Practicar recepción"));
@@ -98,6 +101,14 @@ namespace SquashClash.Runtime.Tests
             yield return FinishMatch();
             Assert.That(missed, Is.GreaterThanOrEqualTo(2));
             Assert.That(Shown(root.Q<Button>(PracticeButton)), Is.False, "the offer is for the first completed match only");
+            Assert.That(PlayerPrefs.GetInt(CompletedKey), Is.EqualTo(1));
+
+            Click("match-result-menu");
+            missed = 0;
+            StartFromMenu();
+            yield return FinishMatch();
+            Assert.That(missed, Is.GreaterThanOrEqualTo(2));
+            Assert.That(Shown(root.Q<Button>(PracticeButton)), Is.False, "the next Jugar also respects the recorded completion");
         }
 
         [UnityTest]
@@ -112,6 +123,17 @@ namespace SquashClash.Runtime.Tests
             yield return FinishMatch();
             Assert.That(missed, Is.EqualTo(1), "one real rival serve was missed");
             Assert.That(Shown(root.Q<Button>(PracticeButton)), Is.False);
+            Assert.That(PlayerPrefs.GetInt(CompletedKey), Is.EqualTo(1), "completion counts even when there is no offer");
+        }
+
+        [UnityTest]
+        public IEnumerator ExistingMatchLoss_IsRecognisedEvenWhenItsStreakIsZero()
+        {
+            PlayerPrefs.SetInt(PersonalRecords.StreakKey, 0);
+            StartFromMenu();
+            yield return FinishMatch();
+            Assert.That(missed, Is.GreaterThanOrEqualTo(2));
+            Assert.That(Shown(root.Q<Button>(PracticeButton)), Is.False, "the stored match loss predates the practice feature");
         }
 
         [UnityTest]
@@ -163,6 +185,72 @@ namespace SquashClash.Runtime.Tests
             Refresh();
             yield return null;
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.DrillEnd));
+        }
+    }
+
+    public sealed class ZFirstMatchPracticeLayoutTests : ZDeviceFixture
+    {
+        private static void ClearFirstMatchProgress()
+        {
+            PlayerPrefs.DeleteKey(ZFirstMatchPracticeTests.CompletedKey);
+            PlayerPrefs.DeleteKey(FirstRunFlow.RivalMatchesKey);
+            FirstMatchHints.Clear();
+            PersonalRecords.Clear();
+        }
+
+        [UnityTearDown]
+        public IEnumerator Cleanup()
+        {
+            yield return Shutdown();
+            ClearFirstMatchProgress();
+        }
+
+        [UnityTest]
+        public IEnumerator LinkedActions_FitTheSafeAreaAndTouchTargetsOnTheSE()
+        {
+            ClearFirstMatchProgress();
+            yield return Boot(Phones[0], true);
+            app.DevTools = false;
+            PlayerPrefs.SetInt("sc.firstRun.tutorialSeen", 1);
+            rally.StyleOverride = RivalStyleId.Fondista;
+            Click("menu-play");
+            Assert.That(Drive(() => rally.Phase == RallyPhase.MatchOver, 180), Is.True);
+            Refresh();
+            hud.Tick(RallyHud.ResultInSeconds);
+            yield return Settle();
+            AssertActionFits("match-result", ZFirstMatchPracticeTests.PracticeButton);
+
+            Click(ZFirstMatchPracticeTests.PracticeButton);
+            var run = app.ShotDrill.Current;
+            Assert.That(run, Is.Not.Null);
+            Assert.That(run.Drill.Id, Is.EqualTo("serve"));
+            // The interaction test drives the actual feed. Here the same end card presents a complete row of successful returns.
+            app.Practice.enabled = false;
+            while (!run.Finished)
+                Assert.That(run.Record(ShotDrillVerdict.Perfect), Is.True);
+            Assert.That(Drive(() => !app.Host.IsRunning), Is.True);
+            flow.TickDrillEnd(0);
+            flow.TickDrillEnd(app.Tuning.Applied.Get("practice.repeatSeconds") + .1);
+            yield return Settle();
+            AssertActionFits("drill-end-layer", ZFirstMatchPracticeTests.PlayAgainButton);
+        }
+
+        private IEnumerator Settle()
+        {
+            Refresh();
+            yield return null;
+            yield return null;
+            Refresh();
+            yield return null;
+        }
+
+        private void AssertActionFits(string layer, string id)
+        {
+            var button = Find<Button>(id);
+            Assert.That(Shown(button), Is.True, phone + " " + id);
+            Assert.That(button.worldBound.width, Is.GreaterThanOrEqualTo(44), id + " width");
+            Assert.That(button.worldBound.height, Is.GreaterThanOrEqualTo(44), id + " height");
+            AssertFits(layer, phone + " " + id);
         }
     }
 }
