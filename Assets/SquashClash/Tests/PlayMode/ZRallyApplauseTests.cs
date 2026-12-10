@@ -233,6 +233,8 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator SoundOrDevSwitchOff_AsksNothing_AndTheDevButtonsWork()
         {
             yield return ToPointOver();
+            // Start clean: the real point that just closed may itself have been long and left an applause pending.
+            applause.Cut();Assert.That(applause.Pending,Is.False);
             int asked=applause.Requests;
             AudioScape.SoundOn=false;
             applause.PointClosed(Long());Assert.That(applause.Pending,Is.False,"«Sonido» off: nothing asked");
