@@ -149,6 +149,78 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Shown(Find("drill-end-menu")), Is.True);
         }
 
+        [UnityTest]
+        public IEnumerator ExactlyTwoMissedServes_OfferTheServeDrill()
+        {
+            StartFromMenu();
+            yield return FinishWithMissedServes(2);
+            Assert.That(Shown(root.Q<Button>(PracticeButton)), Is.True, "two missed rival serves reach the threshold");
+            Assert.That(PlayerPrefs.GetInt(CompletedKey), Is.EqualTo(1));
+        }
+
+        // Regression (Codex review of 47a28bbf): the first match played with the DEV «Saque nuevo» off is excluded, yet its result
+        // writes the match records. That record must not pass for a history older than the feature: the next Jugar is still evaluated.
+        [UnityTest]
+        public IEnumerator AMatchWithTheOldServe_DoesNotUseUpTheOffer()
+        {
+            rally.SetNewServe(false);
+            StartFromMenu();
+            yield return FinishMatch();
+            Assert.That(rally.Params.ServeKindOn, Is.Zero, "the match was played with the old automatic serve");
+            Assert.That(PlayerPrefs.HasKey(PersonalRecords.StreakKey), Is.True, "the excluded match wrote its records");
+            Assert.That(Shown(root.Q<Button>(PracticeButton)), Is.False, "the excluded match offers nothing");
+            Assert.That(PlayerPrefs.GetInt(CompletedKey), Is.Not.EqualTo(1), "the excluded match was not evaluated");
+
+            rally.SetNewServe(true);
+            Click("match-result-menu");
+            Refresh();
+            missed = 0;
+            StartFromMenu();
+            yield return FinishWithMissedServes(2);
+            Assert.That(rally.Params.ServeKindOn, Is.EqualTo(1), "the next match has the new serve");
+            Assert.That(Shown(root.Q<Button>(PracticeButton)), Is.True, "the first evaluated match still gets the offer");
+            Assert.That(PlayerPrefs.GetInt(CompletedKey), Is.EqualTo(1));
+        }
+
+        // Regression (Codex review of 47a28bbf): a DEV rematch (RallyHud's rally-rematch, rally.Rematch) started during the first match
+        // replaces it, and the rematch's result writes the match records. The next Jugar is still evaluated.
+        [UnityTest]
+        public IEnumerator ADevRematchDuringTheFirstMatch_DoesNotUseUpTheOffer()
+        {
+            StartFromMenu();
+            Assert.That(Drive(() => rally.Phase == RallyPhase.PointOver), Is.True);
+            var first = rally.Match;
+            rally.Rematch();
+            Refresh();
+            Assert.That(rally.Match, Is.Not.SameAs(first), "the rematch is a new match");
+            yield return FinishMatch();
+            Assert.That(PlayerPrefs.HasKey(PersonalRecords.StreakKey), Is.True, "the rematch wrote its records");
+            Assert.That(Shown(root.Q<Button>(PracticeButton)), Is.False, "the rematch is not the first match");
+            Assert.That(PlayerPrefs.GetInt(CompletedKey), Is.Not.EqualTo(1), "the replaced first match was not evaluated");
+
+            Click("match-result-menu");
+            Refresh();
+            missed = 0;
+            StartFromMenu();
+            yield return FinishWithMissedServes(2);
+            Assert.That(Shown(root.Q<Button>(PracticeButton)), Is.True, "the first evaluated match still gets the offer");
+            Assert.That(PlayerPrefs.GetInt(CompletedKey), Is.EqualTo(1));
+        }
+
+        // Plays the first point for real; the rival must serve the next one. Only the rival's score is advanced, so that the real rival
+        // serves the player then misses bring the total to exactly `total` and close the match.
+        private IEnumerator FinishWithMissedServes(int total)
+        {
+            Assert.That(Drive(() => rally.Phase == RallyPhase.PointOver), Is.True);
+            Assert.That(rally.Match.Server, Is.EqualTo(PlayerId.Rival), "the rival serves the next point");
+            int more = total - missed;
+            Assert.That(more, Is.InRange(1, total), "the first point left room for the missed serves still to come");
+            for (int i = rally.Match.Rival; i < rally.Match.Target - more; i++)
+                Assert.That(rally.Match.PointWon(PlayerId.Rival), Is.True);
+            yield return FinishMatch();
+            Assert.That(missed, Is.EqualTo(total), "exactly " + total + " real rival serves were missed");
+        }
+
         private void StartFromMenu()
         {
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu));
