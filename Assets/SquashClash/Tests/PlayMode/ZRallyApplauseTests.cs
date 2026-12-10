@@ -190,6 +190,26 @@ namespace SquashClash.Runtime.Tests
             applause.ReplayProbe=()=>true;applause.Tick(.02f);
             Assert.That(applause.Sounding,Is.False,"the replay cuts a sounding applause");Assert.That(applause.Cuts,Is.EqualTo(cuts+1));
         }
+        // (f), spec §3.2: a replay opened and skipped while the applause is still pending drops it on the first tick it is active,
+        // so the applause does not start once the replay is skipped (Codex review of #179, P2).
+        [UnityTest] public IEnumerator Replay_OpenedAndSkippedDuringTheWait_DropsThePendingApplause()
+        {
+            yield return ToPointOver();
+            // Start clean: the real point that just closed may itself have been long and left an applause pending.
+            applause.Cut();
+            applause.PointClosed(Long());int asked=applause.Requests;
+            Assert.That(applause.Pending,Is.True,"a closed long rally leaves the applause pending");
+            applause.Tick(.02f);
+            bool replaying=true;applause.ReplayProbe=()=>replaying;
+            applause.Tick(.02f);
+            Assert.That(applause.Pending,Is.False,"the first tick with the replay active drops the pending applause");
+            TickFor(.2f);
+            replaying=false;
+            TickFor(RallyApplause.Delay+.05f);
+            Assert.That(rally.Phase,Is.EqualTo(RallyPhase.PointOver),"the same point is still over");
+            Assert.That(applause.Requests,Is.EqualTo(asked),"no applause after the replay is skipped");
+            Assert.That(applause.Sounding,Is.False);
+        }
         // (g)
         [UnityTest] public IEnumerator Pause_HoldsThePendingApplause_AndCutsASoundingOne()
         {
