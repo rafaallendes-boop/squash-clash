@@ -46,11 +46,14 @@ namespace SquashClash.Runtime.Menu
         public const string ReceivingPracticeSeenKey="sc.firstRun.receivingPracticeSeen";
         public const int ReceivingPracticeMisses=2;
         public const string ReceptionDrillId="serve";
+        internal const string VolleyDrillId = "volley";
+        private MatchScore volleyPracticeMatch;
+        private bool volleyPracticeShown;
         // The first match being watched (null: none), the misses counted in it, and what the current point started with.
         private SquashClash.Core.Rally.MatchScore firstMatch;private int firstMatchMisses;
         private PlayerId? pointServer;private int pointFaults;
-        // The serve drill on the court was opened from the first match's result: its end card offers «Volver a jugar».
-        private bool receptionLinked;
+        // A drill opened from a match result offers «Volver a jugar» on its end card.
+        private bool practiceLinked;
         private Button drillEndPlay,drillEndRepeat,drillEndChoose;private VisualElement drillEndPair;
         private SafeAreaLayout safeArea;private Label build;
         // Space between the safe area and the menu's content (the header's top edge is the reference at the top).
@@ -102,7 +105,7 @@ namespace SquashClash.Runtime.Menu
             header=root.Q("boot-header");
             BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();SelectLevel(Level);hud.MenuRequested+=OpenMenu;
             rally.ModeChanged+=OnDrillRallyModeChanged;
-            rally.RallyStarted+=OnFirstMatchRallyStarted;rally.PointEnded+=OnFirstMatchPointEnded;hud.ReceptionPracticeRequested+=OpenReceptionPractice;
+            rally.RallyStarted+=OnFirstMatchRallyStarted;rally.PointEnded+=OnFirstMatchPointEnded;hud.PracticeRequested+=OpenOfferedPractice;
             // Device robustness: the layers cover the whole screen; what they show stays inside the safe area.
             safeArea=app.GetComponent<SafeAreaLayout>();
             if(safeArea!=null)
@@ -640,7 +643,7 @@ namespace SquashClash.Runtime.Menu
             if(app==null)return;
             if(drillMode!=null)drillMode.Stop();
             drillSession=false;
-            receptionLinked=false;hud.ReceptionPracticeMatch=null;
+            practiceLinked=false;hud.ReceptionPracticeMatch=null;volleyPracticeMatch=null;
             if(Screen==FirstRunScreen.Tutorial)SkipTutorialMetrics();
             if(Screen!=FirstRunScreen.Menu)app.UserEvents?.Menu("menu","open");
             if(rally.Active)rally.StopMode();
@@ -664,7 +667,7 @@ namespace SquashClash.Runtime.Menu
         private void StartMatch(bool fromPlay)
         {
             Screen=FirstRunScreen.None;app.Clock.Paused=false;rally.Level=Level;rally.RandomStyles=true;rally.StyleCounter=PlayerPrefs.GetInt(RivalMatchesKey,0);
-            receptionLinked=false;hud.ReceptionPracticeMatch=null;firstMatch=null;
+            practiceLinked=false;hud.ReceptionPracticeMatch=null;volleyPracticeMatch=null;firstMatch=null;
             ReadPriorHistory();
             if(!rally.StartMatch()){OpenMenu();return;}
             if(fromPlay&&!FirstMatchEvaluated&&!OldServe){firstMatch=rally.Match;firstMatchMisses=0;}
@@ -687,7 +690,7 @@ namespace SquashClash.Runtime.Menu
             }
             else if(Screen!=FirstRunScreen.Menu||!rally.CanStart)return;
 
-            receptionLinked=false;
+            practiceLinked=false;
             Screen=FirstRunScreen.Drills;
             app.Clock.Paused=true;
             drillStartFailed=false;
@@ -718,12 +721,12 @@ namespace SquashClash.Runtime.Menu
             if(Screen!=FirstRunScreen.Drills&&!repeating)return;
             LaunchDrill(repeating);
         }
-        // The launch of the selected drill, shared by Empezar, Repetir and «Practicar recepción». A refused or failed start goes back to the
-        // chooser with its error, and the link to the first match is dropped there.
+        // The launch of the selected drill, shared by Empezar, Repetir and a practice offer. A refused or failed start goes back to the
+        // chooser with its error, and the link to the match is dropped there.
         private void LaunchDrill(bool repeating)
         {
             // Opened from the result card, the chooser never marked the drill: a failed start marks it there (the menu path already did).
-            bool linked=receptionLinked;
+            bool linked=practiceLinked;
             Screen=FirstRunScreen.None;
             app.Clock.Paused=false;
             var drill=ShotDrills.All[selectedDrill];
@@ -732,7 +735,7 @@ namespace SquashClash.Runtime.Menu
             catch
             {
                 // P10 (a): a failed first ball goes back to the chooser, like a refused one, and the error is not swallowed.
-                drillSession=false;drillStartFailed=true;receptionLinked=false;
+                drillSession=false;drillStartFailed=true;practiceLinked=false;
                 if(repeating&&drillMode!=null)drillMode.Stop();
                 app.Clock.Paused=true;Screen=FirstRunScreen.Drills;if(linked)SelectDrill(selectedDrill);Refresh();
                 throw;
@@ -749,33 +752,45 @@ namespace SquashClash.Runtime.Menu
             else
             {
                 if(repeating&&drillMode!=null)drillMode.Stop();
-                receptionLinked=false;
+                practiceLinked=false;
                 app.Clock.Paused=true;
                 Screen=FirstRunScreen.Drills;
                 if(linked)SelectDrill(selectedDrill);
             }
             Refresh();
         }
-        // The result card's «Practicar recepción» (RallyHud.ReceptionPracticeRequested): the match closes and the serve drill starts at once.
-        private void OpenReceptionPractice()
+        // Called by the result card after giving reception practice priority. The session offer is spent when it is shown.
+        internal bool TryShowVolleyPractice()
         {
-            if(app==null||Screen!=FirstRunScreen.None||!rally.Active||rally.Phase!=RallyPhase.MatchOver||
-                hud.ReceptionPracticeMatch==null||!ReferenceEquals(rally.Match,hud.ReceptionPracticeMatch))return;
-            int index=DrillIndex(ReceptionDrillId);
+            if (Screen != FirstRunScreen.None || !rally.Active || rally.Phase != RallyPhase.MatchOver || rally.Match?.Finished != true)
+                return false;
+            if (ReferenceEquals(rally.Match, volleyPracticeMatch)) return true;
+            if (volleyPracticeShown || !hud.CanOfferVolleyPractice) return false;
+            volleyPracticeMatch = rally.Match;
+            volleyPracticeShown = true;
+            return true;
+        }
+        // The result card closes its match and starts the offered drill at once.
+        private void OpenOfferedPractice(string id)
+        {
+            if(app==null||Screen!=FirstRunScreen.None||!rally.Active||rally.Phase!=RallyPhase.MatchOver)return;
+            var offeredMatch = id == ReceptionDrillId ? hud.ReceptionPracticeMatch : volleyPracticeMatch;
+            if (offeredMatch == null || !ReferenceEquals(rally.Match, offeredMatch)) return;
+            int index=DrillIndex(id);
             if(index<0)return;
-            hud.ReceptionPracticeMatch=null;
+            hud.ReceptionPracticeMatch=null;volleyPracticeMatch=null;
             if(drillMode!=null)drillMode.Stop();
             rally.StopMode();
             selectedDrill=index;
             drillStartFailed=false;
-            receptionLinked=true;
+            practiceLinked=true;
             LaunchDrill(false);
         }
         // «Volver a jugar» on the linked drill's end card: the finished drill lets the court go and a match starts at the saved level.
         private void PlayAgainFromDrill()
         {
-            if(app==null||Screen!=FirstRunScreen.DrillEnd||!receptionLinked)return;
-            receptionLinked=false;
+            if(app==null||Screen!=FirstRunScreen.DrillEnd||!practiceLinked)return;
+            practiceLinked=false;
             if(drillMode!=null)drillMode.Stop();
             drillSession=false;
             StartMatch(false);
@@ -846,8 +861,8 @@ namespace SquashClash.Runtime.Menu
         }
         private void OnDrillRallyModeChanged(bool active)
         {
-            // Another mode took the court: the drill on it, if any, is no longer the one linked to the first match.
-            if(active)receptionLinked=false;
+            // Another mode took the court, so the drill is no longer linked to a match.
+            if(active)practiceLinked=false;
             if(!active||!drillSession)return;
             // The drill may already have finished its last reception. In that case the core
             // keeps Current for the end card, but the rally now owns the court and practice.
@@ -922,7 +937,7 @@ namespace SquashClash.Runtime.Menu
             // The ball shown in the counter: 1..N while the run is on the court, 0 when it is cut or absent.
             var current=showDrillBar&&!cut&&drillMode!=null?drillMode.Current:null;
             int ball=current==null?0:System.Math.Min(current.Played+1,current.Drill.Launches.Count);
-            bool linkedEnd=receptionLinked&&Screen==FirstRunScreen.DrillEnd;
+            bool linkedEnd=practiceLinked&&Screen==FirstRunScreen.DrillEnd;
             int key=(int)Screen|(dev?8:0)|(can?16:0)|(paused?32:0)|
                 (showDrillBar?64:0)|(cut?128:0)|(drillStartFailed?256:0)|(linkedEnd?512:0)|(ball<<10);
             if(key==shownKey)return;shownKey=key;
@@ -953,7 +968,7 @@ namespace SquashClash.Runtime.Menu
         }
         private void OnDestroy()
         {
-            if(hud!=null){hud.MenuRequested-=OpenMenu;hud.ReceptionPracticeRequested-=OpenReceptionPractice;}
+            if(hud!=null){hud.MenuRequested-=OpenMenu;hud.PracticeRequested-=OpenOfferedPractice;}
             if(rally!=null){rally.ModeChanged-=OnDrillRallyModeChanged;rally.RallyStarted-=OnFirstMatchRallyStarted;rally.PointEnded-=OnFirstMatchPointEnded;}
             if(safeArea!=null)safeArea.Changed-=PlaceBuild;
             menu?.RemoveFromHierarchy();tutorial?.RemoveFromHierarchy();credits?.RemoveFromHierarchy();records?.RemoveFromHierarchy();pause?.RemoveFromHierarchy();
