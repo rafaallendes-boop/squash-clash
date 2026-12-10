@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="9" result="Failed(Child)" total="9" passed="0" failed="9" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-10 13:43:21Z" end-time="2026-12-10 13:43:29Z" duration="8.4994512">
+  <test-suite type="TestSuite" id="2888" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1575" result="Failed" site="Child" start-time="2026-12-10 13:43:21Z" end-time="2026-12-10 13:43:29Z" duration="8.499451" total="9" passed="0" failed="9" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2877" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1460" result="Failed" site="Child" start-time="2026-12-10 13:43:21Z" end-time="2026-12-10 13:43:29Z" duration="8.487972" total="9" passed="0" failed="9" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="84974" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2878" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1460" result="Failed" site="Child" start-time="2026-12-10 13:43:21Z" end-time="2026-12-10 13:43:29Z" duration="8.471828" total="9" passed="0" failed="9" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2879" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1460" result="Failed" site="Child" start-time="2026-12-10 13:43:21Z" end-time="2026-12-10 13:43:29Z" duration="8.452018" total="9" passed="0" failed="9" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2880" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1460" result="Failed" site="Child" start-time="2026-12-10 13:43:21Z" end-time="2026-12-10 13:43:29Z" duration="8.445011" total="9" passed="0" failed="9" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2265" name="ZRallyApplauseTests" fullname="SquashClash.Runtime.Tests.ZRallyApplauseTests" classname="SquashClash.Runtime.Tests.ZRallyApplauseTests" runstate="Runnable" testcasecount="9" result="Failed" site="Child" start-time="2026-12-10 13:43:21Z" end-time="2026-12-10 13:43:29Z" duration="8.430216" total="9" passed="0" failed="9" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2274" name="Clip_IsLoaded_OneOwnSource_NothingPlaysInBatch_NoAllocation" fullname="SquashClash.Runtime.Tests.ZRallyApplauseTests.Clip_IsLoaded_OneOwnSource_NothingPlaysInBatch_NoAllocation" methodname="Clip_IsLoaded_OneOwnSource_NothingPlaysInBatch_NoAllocation" classname="SquashClash.Runtime.Tests.ZRallyApplauseTests" runstate="Runnable" seed="925386431" result="Failed" start-time="2026-12-10 13:43:21Z" end-time="2026-12-10 13:43:23Z" duration="2.330842" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  scape-applause is in Resources/Audio
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRallyApplauseTests+<Clip_IsLoaded_OneOwnSource_NothingPlaysInBatch_NoAllocation>d__20.MoveNext () [0x00021] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Assets/SquashClash/Tests/PlayMode/ZRallyApplauseTests.cs:260
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2267" name="InADemoMatch_EveryPointApplaudsIfAndOnlyIfItWasLong_AndNeverDuringPlay" fullname="SquashClash.Runtime.Tests.ZRallyApplauseTests.InADemoMatch_EveryPointApplaudsIfAndOnlyIfItWasLong_AndNeverDuringPlay" methodname="InADemoMatch_EveryPointApplaudsIfAndOnlyIfItWasLong_AndNeverDuringPlay" classname="SquashClash.Runtime.Tests.ZRallyApplauseTests" runstate="Runnable" seed="1476602647" result="Failed" start-time="2026-12-10 13:43:23Z" end-time="2026-12-10 13:43:26Z" duration="2.810523" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  rule against the PO's literal: winner Rival, 23 strokes
+point (winner Rival, 23 strokes): 0 applause asked, expected 1
+rule against the PO's literal: winner Rival, 60 strokes
+point (winner Rival, 60 strokes): 0 applause asked, expected 1
+rule against the PO's literal: winner Rival, 38 strokes
+point (winner Rival, 38 strokes): 0 applause asked, expected 1
+rule against the PO's literal: winner Rival, 22 strokes
+point (winner Rival, 22 strokes): 0 applause asked, expected 1
+rule against the PO's literal: winner Rival, 26 strokes
+point (winner Rival, 26 strokes): 0 applause asked, expected 1
+  Expected: <empty>
+  But was:  < "rule against the PO's literal: winner Rival, 23 strokes", "point (winner Rival, 23 strokes): 0 applause asked, expected 1", "rule against the PO's literal: winner Rival, 60 strokes", "point (winner Rival, 60 strokes): 0 applause asked, expected 1", "rule against the PO's literal: winner Rival, 38 strokes", "point (winner Rival, 38 strokes): 0 applause asked, expected 1", "rule against the PO's literal: winner Rival, 22 strokes", "point (winner Rival, 22 strokes): 0 applause asked, expected 1", "rule against the PO's literal: winner Rival, 26 strokes", "point (winner Rival, 26 strokes): 0 applause asked, expected 1" >
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRallyApplauseTests+<InADemoMatch_EveryPointApplaudsIfAndOnlyIfItWasLong_AndNeverDuringPlay>d__13.MoveNext () [0x00272] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Assets/SquashClash/Tests/PlayMode/ZRallyApplauseTests.cs:124
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2266" name="LongRally_AsksOneApplause_OnlyAfterTheJingleHasEnded" fullname="SquashClash.Runtime.Tests.ZRallyApplauseTests.LongRally_AsksOneApplause_OnlyAfterTheJingleHasEnded" methodname="LongRally_AsksOneApplause_OnlyAfterTheJingleHasEnded" classname="SquashClash.Runtime.Tests.ZRallyApplauseTests" runstate="Runnable" seed="1759330613" result="Failed" start-time="2026-12-10 13:43:26Z" end-time="2026-12-10 13:43:27Z" duration="0.483825" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  a closed long rally leaves the applause pending
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRallyApplauseTests+<LongRally_AsksOneApplause_OnlyAfterTheJingleHasEnded>d__12.MoveNext () [0x00072] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Assets/SquashClash/Tests/PlayMode/ZRallyApplauseTests.cs:77
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2272" name="Mix_EveryLevelStaysUnderTheContactAndUnderTheJingle" fullname="SquashClash.Runtime.Tests.ZRallyApplauseTests.Mix_EveryLevelStaysUnderTheContactAndUnderTheJingle" methodname="Mix_EveryLevelStaysUnderTheContactAndUnderTheJingle" classname="SquashClash.Runtime.Tests.ZRallyApplauseTests" runstate="Runnable" seed="2099047939" result="Failed" start-time="2026-12-10 13:43:27Z" end-time="2026-12-10 13:43:27Z" duration="0.336267" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  scape-applause is loaded
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRallyApplauseTests+<Mix_EveryLevelStaysUnderTheContactAndUnderTheJingle>d__18.MoveNext () [0x00021] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Assets/SquashClash/Tests/PlayMode/ZRallyApplauseTests.cs:216
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2268" name="NextPoint_CutsASoundingApplause_AndDropsAPendingOne" fullname="SquashClash.Runtime.Tests.ZRallyApplauseTests.NextPoint_CutsASoundingApplause_AndDropsAPendingOne" methodname="NextPoint_CutsASoundingApplause_AndDropsAPendingOne" classname="SquashClash.Runtime.Tests.ZRallyApplauseTests" runstate="Runnable" seed="1612790710" result="Failed" start-time="2026-12-10 13:43:27Z" end-time="2026-12-10 13:43:28Z" duration="0.540794" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the applause is sounding
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRallyApplauseTests.SoundIt () [0x0001c] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Assets/SquashClash/Tests/PlayMode/ZRallyApplauseTests.cs:62
+at SquashClash.Runtime.Tests.ZRallyApplauseTests+<NextPoint_CutsASoundingApplause_AndDropsAPendingOne>d__14.MoveNext () [0x00055] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Assets/SquashClash/Tests/PlayMode/ZRallyApplauseTests.cs:134
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2271" name="Pause_HoldsThePendingApplause_AndCutsASoundingOne" fullname="SquashClash.Runtime.Tests.ZRallyApplauseTests.Pause_HoldsThePendingApplause_AndCutsASoundingOne" methodname="Pause_HoldsThePendingApplause_AndCutsASoundingOne" classname="SquashClash.Runtime.Tests.ZRallyApplauseTests" runstate="Runnable" seed="495489081" result="Failed" start-time="2026-12-10 13:43:28Z" end-time="2026-12-10 13:43:28Z" duration="0.515712" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the pending applause is held, like the jingle
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRallyApplauseTests+<Pause_HoldsThePendingApplause_AndCutsASoundingOne>d__17.MoveNext () [0x00098] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Assets/SquashClash/Tests/PlayMode/ZRallyApplauseTests.cs:201
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2270" name="Rematch_LeavingAndReplay_CutIt" fullname="SquashClash.Runtime.Tests.ZRallyApplauseTests.Rematch_LeavingAndReplay_CutIt" methodname="Rematch_LeavingAndReplay_CutIt" classname="SquashClash.Runtime.Tests.ZRallyApplauseTests" runstate="Runnable" seed="1164763528" result="Failed" start-time="2026-12-10 13:43:28Z" end-time="2026-12-10 13:43:29Z" duration="0.524155" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the applause is sounding
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRallyApplauseTests.SoundIt () [0x0001c] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Assets/SquashClash/Tests/PlayMode/ZRallyApplauseTests.cs:62
+at SquashClash.Runtime.Tests.ZRallyApplauseTests+<Rematch_LeavingAndReplay_CutIt>d__16.MoveNext () [0x0003a] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Assets/SquashClash/Tests/PlayMode/ZRallyApplauseTests.cs:167
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2273" name="SoundOrDevSwitchOff_AsksNothing_AndTheDevButtonsWork" fullname="SquashClash.Runtime.Tests.ZRallyApplauseTests.SoundOrDevSwitchOff_AsksNothing_AndTheDevButtonsWork" methodname="SoundOrDevSwitchOff_AsksNothing_AndTheDevButtonsWork" classname="SquashClash.Runtime.Tests.ZRallyApplauseTests" runstate="Runnable" seed="1528465480" result="Failed" start-time="2026-12-10 13:43:29Z" end-time="2026-12-10 13:43:29Z" duration="0.519906" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  control: both on, it asks
+  Expected: 1
+  But was:  0
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRallyApplauseTests+<SoundOrDevSwitchOff_AsksNothing_AndTheDevButtonsWork>d__19.MoveNext () [0x00131] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Assets/SquashClash/Tests/PlayMode/ZRallyApplauseTests.cs:245
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2269" name="Timing_NoOverlapWithTheJingle_AndEndsInsideTheMatchPause" fullname="SquashClash.Runtime.Tests.ZRallyApplauseTests.Timing_NoOverlapWithTheJingle_AndEndsInsideTheMatchPause" methodname="Timing_NoOverlapWithTheJingle_AndEndsInsideTheMatchPause" classname="SquashClash.Runtime.Tests.ZRallyApplauseTests" runstate="Runnable" seed="544267227" result="Failed" start-time="2026-12-10 13:43:29Z" end-time="2026-12-10 13:43:29Z" duration="0.359450" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  scape-applause is loaded
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRallyApplauseTests+<Timing_NoOverlapWithTheJingle_AndEndsInsideTheMatchPause>d__15.MoveNext () [0x000a7] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Assets/SquashClash/Tests/PlayMode/ZRallyApplauseTests.cs:158
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

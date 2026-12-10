@@ -32,7 +32,7 @@ scripts/autoqa.sh mvp
 
 ### Resumen de métricas por build
 
-Ejecuta `python3 -B scripts/metrics-summary.py RUTA_AL_RESPALDO` para generar el resumen general y un cuadro por build. El cuadro incluye partidos, mediana de las duraciones registradas, Perfectos, voleas humanas, puntos, devoluciones y energía con los denominadores del resumen general.
+Ejecuta `python3 -B scripts/metrics-summary.py RUTA_AL_RESPALDO` para generar el resumen general y un cuadro por build. El cuadro incluye partidos, mediana de las duraciones registradas, Perfectos, voleas humanas, puntos, devoluciones y energía con los denominadores del resumen general. Ambos muestran también el uso de las repeticiones a partir de los eventos `replay`.
 
 La prueba `test_build_breakdown_uses_only_events_from_that_build` combina dos builds y un evento sin build en el mismo JSONL.
 

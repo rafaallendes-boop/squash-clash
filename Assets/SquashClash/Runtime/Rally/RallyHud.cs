@@ -56,6 +56,22 @@ namespace SquashClash.Runtime.Rally
         public bool PausedByPlayer {get;private set;}
         // First run: the result card's "Volver al inicio".
         public event System.Action MenuRequested;
+        // First run: the start menu sets the first match whose result card offers «Practicar recepción»; the button shows only on that match's
+        // result (a rematch or any other match is a new MatchScore) and raises the request, the menu flow does the rest.
+        public MatchScore ReceptionPracticeMatch {get;set;}
+        public event System.Action ReceptionPracticeRequested;
+        private Button resultPractice;private int practiceShown=-1;
+        private VisualElement resultActions;private Button resultMenu;private string resultRematchText="Revancha";
+        public const string PracticeOfferClass="sc-result-buttons--practice";
+        // With the offer, three actions share one row at 46 px: short labels (the score is already on the card) and, in Hud.uss, less side padding.
+        private void ShowPracticeOffer(bool on)
+        {
+            if(on){if(resultPractice.parent==null)resultActions.Insert(resultActions.IndexOf(resultRematch)+1,resultPractice);}
+            else resultPractice.RemoveFromHierarchy();
+            resultActions.EnableInClassList(PracticeOfferClass,on);
+            resultRematch.text=on?"Revancha":resultRematchText;
+            resultMenu.text=on?"Inicio":"Volver al inicio";
+        }
         private int scoreHuman=-1,scoreRival=-1,serveShown=-1,resultShown=-1,tieShown=-1;
         private string shown;
         private int human=-1,rival=-1,shots=-1,played=-1,buttons=-1;
@@ -146,7 +162,10 @@ namespace SquashClash.Runtime.Rally
             resultRecord=Text("","sc-result-record");resultRecord.name="match-result-record";card.Add(resultRecord);
             var actions=new VisualElement{pickingMode=PickingMode.Ignore};actions.AddToClassList("sc-result-buttons");card.Add(actions);
             resultRematch=Add(actions,"match-result-rematch","Revancha",()=>{rally.Rematch();Refresh();});resultRematch.AddToClassList("sc-button--primary");
-            Add(actions,"match-result-menu","Volver al inicio",()=>{MenuRequested?.Invoke();Refresh();});
+            // Built once, but only in the row while it is offered (ShowPracticeOffer): any other card keeps main's tree.
+            resultPractice=Add(actions,"match-result-practice-reception","Practicar recepción",()=>{ReceptionPracticeRequested?.Invoke();Refresh();});resultPractice.RemoveFromHierarchy();
+            resultActions=actions;
+            resultMenu=Add(actions,"match-result-menu","Volver al inicio",()=>{MenuRequested?.Invoke();Refresh();});
             leave=Add(actions,"match-result-leave","Práctica",()=>{rally.StopMode();Refresh();});
             // Point banner: over the front wall, only during the pause between points (the ball is dead then).
             banner=new VisualElement{name="rally-banner",pickingMode=PickingMode.Ignore};banner.AddToClassList("sc-banner-layer");banner.style.display=DisplayStyle.None;top.Add(banner);
@@ -628,7 +647,7 @@ namespace SquashClash.Runtime.Rally
                     string pointLine=extended?pointSummary.Line:"";resultSummary.text=pointLine;resultSummary.style.display=pointLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.style.display=resultLongest.style.display=extended?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.text="Duración: "+DurationText(MatchSeconds);resultLongest.text="Rally más largo: "+StrokesText(LongestRally);
-                    resultRematch.text=extended?RematchText(over==1,rally.Match.Human,rally.Match.Rival):"Revancha";
+                    resultRematch.text=resultRematchText=extended?RematchText(over==1,rally.Match.Human,rally.Match.Rival):"Revancha";practiceShown=-1;
                     var summary=new MatchSummary(over==1,rally.Level,rally.Match.Human,rally.Match.Rival,LongestRally,MatchSeconds,Strokes.Perfects,Strokes.BoastWinners,Strokes.Volleys,pointStreak:PointStreak.Best);
                     var broken=MenuMatch&&!autopilotSeen&&!rally.Autopilot?PersonalRecords.Apply(summary):null;
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
@@ -636,6 +655,8 @@ namespace SquashClash.Runtime.Rally
                     resultAge=0;resultCard.style.opacity=0;
                 }
             }
+            int practiceOffer=over!=0&&ReceptionPracticeMatch!=null&&ReferenceEquals(rally.Match,ReceptionPracticeMatch)?1:0;
+            if(practiceOffer!=practiceShown){practiceShown=practiceOffer;ShowPracticeOffer(practiceOffer==1);}
             // Banner: built once per finished point, hidden the moment play resumes or the match ends.
             int point=active&&rally.Phase==RallyPhase.PointOver&&rally.LastPoint.HasValue?rally.PointsPlayed:-1;
             if(point!=bannerPoint)

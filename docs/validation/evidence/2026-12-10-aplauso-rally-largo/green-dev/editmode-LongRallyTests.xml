@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-10 13:44:24Z" end-time="2026-12-10 13:44:24Z" duration="0.0332091">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1352" result="Passed" start-time="2026-12-10 13:44:24Z" end-time="2026-12-10 13:44:24Z" duration="0.033209" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2532" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-aplauso-rally-largo/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1291" result="Passed" start-time="2026-12-10 13:44:24Z" end-time="2026-12-10 13:44:24Z" duration="0.027844" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="85568" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2533" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1291" result="Passed" start-time="2026-12-10 13:44:24Z" end-time="2026-12-10 13:44:24Z" duration="0.025849" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2534" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1291" result="Passed" start-time="2026-12-10 13:44:24Z" end-time="2026-12-10 13:44:24Z" duration="0.023905" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2535" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1291" result="Passed" start-time="2026-12-10 13:44:24Z" end-time="2026-12-10 13:44:24Z" duration="0.021925" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="2540" name="Rally" fullname="SquashClash.Core.Tests.Rally" runstate="Runnable" testcasecount="419" result="Passed" start-time="2026-12-10 13:44:24Z" end-time="2026-12-10 13:44:24Z" duration="0.014474" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="2036" name="LongRallyTests" fullname="SquashClash.Core.Tests.Rally.LongRallyTests" classname="SquashClash.Core.Tests.Rally.LongRallyTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-10 13:44:24Z" end-time="2026-12-10 13:44:24Z" duration="0.010381" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2037" name="Applauds_FromTwelveShots_ForEitherWinner" fullname="SquashClash.Core.Tests.Rally.LongRallyTests.Applauds_FromTwelveShots_ForEitherWinner" methodname="Applauds_FromTwelveShots_ForEitherWinner" classname="SquashClash.Core.Tests.Rally.LongRallyTests" runstate="Runnable" seed="1566825929" result="Passed" start-time="2026-12-10 13:44:24Z" end-time="2026-12-10 13:44:24Z" duration="0.005471" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2038" name="NeverApplauds_UnderTwelve_OrWithoutAWinner" fullname="SquashClash.Core.Tests.Rally.LongRallyTests.NeverApplauds_UnderTwelve_OrWithoutAWinner" methodname="NeverApplauds_UnderTwelve_OrWithoutAWinner" classname="SquashClash.Core.Tests.Rally.LongRallyTests" runstate="Runnable" seed="1197946289" result="Passed" start-time="2026-12-10 13:44:24Z" end-time="2026-12-10 13:44:24Z" duration="0.000184" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
