@@ -51,7 +51,7 @@ namespace SquashClash.Runtime.Menu
         private PlayerId? pointServer;private int pointFaults;
         // The serve drill on the court was opened from the first match's result: its end card offers «Volver a jugar».
         private bool receptionLinked;
-        private Button drillEndPlay,drillEndRepeat;
+        private Button drillEndPlay,drillEndRepeat,drillEndChoose;private VisualElement drillEndPair;
         private SafeAreaLayout safeArea;private Label build;
         // Space between the safe area and the menu's content (the header's top edge is the reference at the top).
         private const float MenuTop=10,MenuBottom=23,BuildBottom=6;
@@ -284,19 +284,19 @@ namespace SquashClash.Runtime.Menu
             drillEndSummary=new VisualElement {name="drill-end-summary"};
             drillEndSummary.AddToClassList("sc-drill-summary");
             card.Add(drillEndSummary);
-            // Only on the end card of a serve drill opened from the first match's result (Refresh): then it is the primary action.
-            // Both share one row so the linked card adds no fourth stacked button; alone, Repetir fills the row as before.
-            var pair=new VisualElement {name="drill-end-pair"};
-            pair.AddToClassList("sc-drill-end-pair");
-            card.Add(pair);
-            drillEndPlay=Add(pair,"drill-end-play","Volver a jugar",PlayAgainFromDrill);
-            drillEndPlay.AddToClassList("sc-button--primary");
-            drillEndPlay.AddToClassList("sc-drills-action");
-            drillEndPlay.style.display=DisplayStyle.None;
-            var repeat=drillEndRepeat=Add(pair,"drill-end-repeat","Repetir",StartDrill);
+            var repeat=drillEndRepeat=Add(card,"drill-end-repeat","Repetir",StartDrill);
             repeat.AddToClassList("sc-button--primary");
             repeat.AddToClassList("sc-drills-action");
-            Add(card,"drill-end-choose","Elegir otra tanda",OpenDrills).AddToClassList("sc-drills-action");
+            drillEndChoose=Add(card,"drill-end-choose","Elegir otra tanda",OpenDrills);
+            drillEndChoose.AddToClassList("sc-drills-action");
+            // Only on the end card of a serve drill opened from the first match's result, «Volver a jugar» leads and shares one row with
+            // Repetir, so the linked card adds no fourth stacked button on the SE. The row is built here but stays out of the card until
+            // then (PlaceDrillEndActions); any other end card keeps main's tree, Repetir a direct child of the card.
+            drillEndPair=new VisualElement {name="drill-end-pair"};
+            drillEndPair.AddToClassList("sc-drill-end-pair");
+            drillEndPlay=Add(drillEndPair,"drill-end-play","Volver a jugar",PlayAgainFromDrill);
+            drillEndPlay.AddToClassList("sc-button--primary");
+            drillEndPlay.AddToClassList("sc-drills-action");
             Add(card,"drill-end-menu","Volver al menú",OpenMenu).AddToClassList("sc-drills-action");
         }
         private static Label Stat(VisualElement body,string name,string caption)
@@ -813,6 +813,24 @@ namespace SquashClash.Runtime.Menu
             if(firstMatch!=null&&(!rally.Active||rally.Autopilot||!ReferenceEquals(rally.Match,firstMatch)||OldServe))firstMatch=null;
         }
         private bool OldServe=>rally.Params.ServeKindOn==0;
+        // The end card is built once and reused: each refresh puts Repetir where this opening needs it. Linked: the row goes in just
+        // before «Elegir otra tanda», with «Volver a jugar» and then Repetir, which stays as a secondary action. Otherwise the row leaves
+        // the card (it takes no space) and Repetir returns there as a primary action, in main's place.
+        private void PlaceDrillEndActions(bool linked)
+        {
+            var card=drillEndChoose.parent;
+            if(linked)
+            {
+                if(drillEndPair.parent!=card)card.Insert(card.IndexOf(drillEndChoose),drillEndPair);
+                if(drillEndRepeat.parent!=drillEndPair)drillEndPair.Add(drillEndRepeat);
+            }
+            else
+            {
+                if(drillEndRepeat.parent!=card)card.Insert(card.IndexOf(drillEndChoose),drillEndRepeat);
+                drillEndPair.RemoveFromHierarchy();
+            }
+            drillEndRepeat.EnableInClassList("sc-button--primary",!linked);
+        }
         public void LeaveDrill()
         {
             if(drillSession&&Screen==FirstRunScreen.None)OpenMenu();
@@ -907,9 +925,7 @@ namespace SquashClash.Runtime.Menu
             drillEnd.style.display=Screen==FirstRunScreen.DrillEnd?DisplayStyle.Flex:DisplayStyle.None;
             difficulty.style.display=Screen==FirstRunScreen.Difficulty?DisplayStyle.Flex:DisplayStyle.None;
             drillError.style.display=drillStartFailed?DisplayStyle.Flex:DisplayStyle.None;
-            // The linked end card leads with «Volver a jugar»; Repetir stays, as a secondary action.
-            drillEndPlay.style.display=linkedEnd?DisplayStyle.Flex:DisplayStyle.None;
-            drillEndRepeat.EnableInClassList("sc-button--primary",!linkedEnd);
+            PlaceDrillEndActions(linkedEnd);
             drillBar.style.display=showDrillBar?DisplayStyle.Flex:DisplayStyle.None;
             if(cut)drillBarName.text="Tanda cortada";
             drillBarCount.style.display=ball>0?DisplayStyle.Flex:DisplayStyle.None;

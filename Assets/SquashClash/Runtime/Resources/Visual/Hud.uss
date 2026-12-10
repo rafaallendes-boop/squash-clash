@@ -390,7 +390,7 @@
 .sc-wall .sc-drills-items .unity-button.sc-level--selected { background-color: var(--ink); }
 .sc-drills-error { font-size: 15px; color: var(--line-press); white-space: normal; margin-bottom: 14px; }
 .sc-wall .unity-button.sc-drills-action { height: 50px; flex-shrink: 0; align-self: stretch; font-size: 17px; margin: 0; margin-bottom: 8px; }
-/* Drill end card: «Volver a jugar» (first-match link only) and «Repetir» share one row; Repetir alone fills it as before. */
+/* Drill end card, first-match link only: «Volver a jugar» and «Repetir» share this row. Any other end card leaves it out and keeps Repetir on the card. */
 .sc-drill-end-pair { flex-direction: row; align-self: stretch; flex-shrink: 0; }
 .sc-wall .sc-drill-end-pair .unity-button.sc-drills-action { flex-grow: 1; flex-basis: 0; }
 .sc-wall .sc-drill-end-pair #drill-end-play.sc-drills-action { margin-right: 8px; }
