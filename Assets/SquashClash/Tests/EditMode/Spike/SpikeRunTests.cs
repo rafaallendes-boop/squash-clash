@@ -21,7 +21,22 @@ namespace SquashClash.Core.Tests.Spike {
   [Test] public void Cancel_ProducesIncompleteResult(){var f=new FakeFactory();var run=Run(f);run.Step(.001);run.Cancel();Assert.That(run.Step(2),Is.True);Assert.That(run.Result.Complete,Is.False);Assert.That(f.LiveInstances,Is.Zero);}
   [Test] public void Run_KeepsAtMostThreeLiveInstances_AndReleasesAll(){var f=new FakeFactory();var run=Run(f);while(!run.Step(1)){}Assert.That(f.Peak,Is.LessThanOrEqualTo(3));Assert.That(f.LiveInstances,Is.Zero);Assert.That(run.Result.Complete,Is.True);}
   [Test] public void Exception_ReleasesAllInstancesAndLeavesIncompleteResult(){var f=new FakeFactory{ThrowAtStep=true};var run=Run(f);Assert.Throws<InvalidOperationException>(()=>run.Step(1));Assert.That(run.Result.Complete,Is.False);Assert.That(f.LiveInstances,Is.Zero);}
-  [Test] public void Benchmark_DiscardsWarmup(){var f=new FakeFactory{WarmupDelay=true};var run=new PredictionBenchmarkRun(f,p,d);while(!run.Step(2)){}Assert.That(f.Resets,Is.EqualTo(220));Assert.That(run.ResultMs.max,Is.LessThan(1));Assert.That(f.LiveInstances,Is.Zero);}
+  [Test] public void Benchmark_DiscardsWarmup(){
+   var factory = new FakeFactory();
+   double SampleElapsedMilliseconds(){
+    if (factory.Resets <= 20) return 5;
+    return factory.Resets == 21 ? 0.75 : 0.25;
+   }
+
+   var run = new PredictionBenchmarkRun(factory, p, d, SampleElapsedMilliseconds);
+   while (!run.Step(2)) { }
+
+   Assert.That(run.ResultMs.max, Is.LessThan(1));
+   Assert.That(run.ResultMs.max, Is.EqualTo(0.75));
+   Assert.That(run.Samples, Is.EqualTo(200));
+   Assert.That(factory.Resets, Is.EqualTo(220));
+   Assert.That(factory.LiveInstances, Is.Zero);
+  }
   [Test] public void Benchmark_CancelReleasesInstanceAndRejectsPartialStatistics(){var f=new FakeFactory();var run=new PredictionBenchmarkRun(f,p,d);run.Step(.001);run.Cancel();Assert.That(f.LiveInstances,Is.Zero);Assert.Throws<InvalidOperationException>(()=>{var stats=run.ResultMs;});}
   [Test] public void Reports_EnergyNotApplicableSeparately_AndAllEighteenRows(){var f=new FakeFactory();var run=Run(f);while(!run.Step(2)){}Assert.That(run.Result.Criteria.Count,Is.EqualTo(18));Assert.That(run.Result.Criteria.Find(c=>c.Id=="C3").Measured,Does.Contain("no aplica"));}
   [Test] public void Reports_InvalidEnergyIsExplicitInEachDiagnosticPopulation(){var f=new FakeFactory{InvalidState=true,TwoSurfaces=true};var run=Run(f);while(!run.Step(2)){}var row=run.Result.Criteria.Find(c=>c.Id=="C3");Assert.That(row.NotEvaluable,Is.GreaterThan(0));Assert.That(row.Measured,Does.Contain("NotEvaluable="));}
@@ -86,13 +101,13 @@ namespace SquashClash.Core.Tests.Spike {
    Assert.That(run.Result.Criteria.Find(v=>v.Id=="C6").Verdict,Is.EqualTo(Verdict.Fail));
   }
   private sealed class FakeFactory:IBallSimulationFactory {
-   public string Name=>"fake";public int LiveInstances{get;private set;}public int Peak,Resets;public double DelayMs;public bool WarmupDelay,ThrowAtStep,InvalidState,TwoSurfaces,AlternateSurfaces,PositiveVelocities,FirstRatioUnavailable,OverTop,NoContacts,CrossesWall,BadSteps,InvalidContact,DivergentResets,ReverseContactOrder,PenetratesFloor,DifferentContactTermination;
+   public string Name=>"fake";public int LiveInstances{get;private set;}public int Peak,Resets;public double DelayMs;public bool ThrowAtStep,InvalidState,TwoSurfaces,AlternateSurfaces,PositiveVelocities,FirstRatioUnavailable,OverTop,NoContacts,CrossesWall,BadSteps,InvalidContact,DivergentResets,ReverseContactOrder,PenetratesFloor,DifferentContactTermination;
    public IBallSimulation Create(PhysicsParams p,CourtDimensions d){LiveInstances++;Peak=Math.Max(Peak,LiveInstances);return new Fake(this);}
    private sealed class Fake:IBallSimulation {
     private readonly FakeFactory owner;private BallState state;private bool disposed;private int steps,lastReset;
     public Fake(FakeFactory owner){this.owner=owner;}
     public BallState State=>state;public BackendCapabilities Capabilities=>new BackendCapabilities{RunsInEditMode=true,Timing=ContactTiming.Exact,ImpactCapConfigurable=true};
-    public void Reset(in BallState initial){state=initial;steps=0;int n=++owner.Resets;lastReset=n;double delay=owner.WarmupDelay?(n<=20?5:.1):owner.DelayMs;var watch=Stopwatch.StartNew();while(watch.Elapsed.TotalMilliseconds<delay){}}
+    public void Reset(in BallState initial){state=initial;steps=0;lastReset=++owner.Resets;var watch=Stopwatch.StartNew();while(watch.Elapsed.TotalMilliseconds<owner.DelayMs){}}
     public void Step(List<ContactEvent> contacts){if(owner.ThrowAtStep)throw new InvalidOperationException("fake fault");contacts.Clear();state.Step++;steps++;state.Position=new Vector3(3,1,5);state.Velocity=Vector3.down;
      contacts.Add(new ContactEvent(SurfaceId.Floor,new Vector3(3,0,5),new Vector2(3,5),Vector3.up,state.Step,.001f,ContactTiming.Exact,Vector3.down,false));
      if(owner.AlternateSurfaces && steps==2){contacts.Clear();contacts.Add(new ContactEvent(SurfaceId.FrontWall,Vector3.zero,Vector2.zero,Vector3.forward,state.Step,.001f,ContactTiming.Exact,Vector3.back,false));}

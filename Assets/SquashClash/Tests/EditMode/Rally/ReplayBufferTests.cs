@@ -1,6 +1,7 @@
 using System;
 using NUnit.Framework;
 using SquashClash.Core.Rally;
+using Unity.Profiling;
 using UnityEngine;
 namespace SquashClash.Core.Tests.Rally
 {
@@ -177,16 +178,14 @@ namespace SquashClash.Core.Tests.Rally
             b.Sample(0f,pose);Assert.That(pose.Ball.x,Is.EqualTo(42f));
         }
 
-        // GC.GetAllocatedBytesForCurrentThread reads 0 for a 1 MB allocation in the Unity EditMode (Mono) runtime, so it proves nothing here;
-        // GC.GetTotalMemory(false) does move with allocations (see the positive control below).
-        private static long Allocated()=>GC.GetTotalMemory(false);
-        // One measured window; leak adds a deliberate 4 MB allocation (256 x 16 KB) so the same window can prove the counter works.
-        private static long Window(bool leak)
+        // Record allocations on this thread so a collection cannot hide them.
+        private static int MeasureAllocations(bool allocate)
         {
             var b=new ReplayBuffer(200,Cap,32);var pose=new ReplayPose();
             for(int i=0;i<500;i++){Frame(b,1f/60f,i);b.AddContact(1,2f);b.AddHumanStroke(true,true,true);}
             b.Sample(1f,pose);
-            long before=Allocated();
+            using var recorder = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "GC.Alloc", 64,
+                ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
             for(int i=0;i<20000;i++)
             {
                 Frame(b,1f/60f,i);
@@ -195,17 +194,20 @@ namespace SquashClash.Core.Tests.Rally
                 if(i%13==0)b.AddRivalSwing();
                 if(i%17==0)b.AddPointEnd();
                 b.Sample((i%100)*0.01f,pose);
-                if(leak&&i==10000){for(int j=0;j<256;j++){var k=new byte[16384];GC.KeepAlive(k);}}
+                if (allocate && i == 10000)
+                    GC.KeepAlive(new byte[4 * 1024 * 1024]);
             }
-            return Allocated()-before;
+            recorder.Stop();
+            Assert.That(recorder.Valid, Is.True, "GC.Alloc recorder must be available");
+            return recorder.Count;
         }
         [Test] public void Append_AllocatesNothing_InSteadyState()
         {
-            Assert.That(Window(false),Is.EqualTo(0L),"Append, Set*, Add* and Sample allocate nothing once warm");
+            Assert.That(MeasureAllocations(false), Is.Zero, "Append, Set*, Add* and Sample allocate nothing once warm");
         }
         [Test] public void AllocationCounter_SeesADeliberateAllocation_PositiveControl()
         {
-            Assert.That(Window(true),Is.GreaterThan(0L),"the same window reads above zero when something allocates");
+            Assert.That(MeasureAllocations(true), Is.GreaterThan(0), "the same window records a deliberate allocation");
         }
 
         [Test] public void Constructor_RejectsOutOfRangeArguments()

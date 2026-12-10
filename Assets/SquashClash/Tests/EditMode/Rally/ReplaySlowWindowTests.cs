@@ -1,6 +1,7 @@
 using System;
 using NUnit.Framework;
 using SquashClash.Core.Rally;
+using Unity.Profiling;
 using UnityEngine;
 namespace SquashClash.Core.Tests.Rally
 {
@@ -106,10 +107,10 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(ReplaySlowWindow.Find(new ReplayBuffer(8,40f,4),Before,MaxAfter,out f,out t),Is.False,"an empty buffer");
         }
 
-        // a5 (G). Find allocates nothing; the counter is GC.GetTotalMemory(false) with a positive control (GetAllocatedBytesForCurrentThread reads 0 in the EditMode, as in #154).
+        // a5 (G). Count allocation samples on this thread so a collection cannot hide them.
         // The event ring is full (512 events, the recorder's capacity) and has wrapped: the worst case of the scan.
         // Round 3 (finding 5): the measured loop must walk the branch that DOES find a window (the one that reads the anchor and clamps), so it also returns how many calls found one.
-        private static long Window(bool leak,out int found)
+        private static int MeasureAllocations(bool allocate, out int found)
         {
             var b=new ReplayBuffer(1500,40f,512);
             for(int k=0;k<1400;k++)
@@ -118,24 +119,29 @@ namespace SquashClash.Core.Tests.Rally
                 if(k%3==0)b.AddContact(0,6f);if(k%7==0)b.AddHumanStroke(true,false,false);if(k%11==0)b.AddRivalSwing();if(k==1399)b.AddPointEnd();
             }
             for(int i=0;i<10;i++)ReplaySlowWindow.Find(b,Before,MaxAfter,out _,out _);
-            long before=GC.GetTotalMemory(false);found=0;
+            found = 0;
+            using var recorder = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "GC.Alloc", 64,
+                ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
             for(int i=0;i<20000;i++)
             {
                 if(ReplaySlowWindow.Find(b,Before,MaxAfter,out float f,out float t)&&t>f)found++;
-                if(leak&&i==10000){for(int j=0;j<256;j++){var junk=new byte[16384];GC.KeepAlive(junk);}}
+                if (allocate && i == 10000)
+                    GC.KeepAlive(new byte[4 * 1024 * 1024]);
             }
-            long after=GC.GetTotalMemory(false);
-            return after-before;
+            recorder.Stop();
+            Assert.That(recorder.Valid, Is.True, "GC.Alloc recorder must be available");
+            return recorder.Count;
         }
         [Test] public void Find_AllocatesNothing()
         {
-            long grown=Window(false,out int found);
+            int allocations = MeasureAllocations(false, out int found);
             Assert.That(found,Is.EqualTo(20000),"not vacuous: every measured call went through the branch that finds a window");
-            Assert.That(grown,Is.EqualTo(0L),"Find allocates nothing once warm");
+            Assert.That(allocations, Is.Zero, "Find allocates nothing once warm");
         }
         [Test] public void AllocationCounter_SeesADeliberateAllocation_PositiveControl()
         {
-            Assert.That(Window(true,out int found),Is.GreaterThan(0L),"the same window reads above zero when something allocates");Assert.That(found,Is.EqualTo(20000));
+            Assert.That(MeasureAllocations(true, out int found), Is.GreaterThan(0), "the same window records a deliberate allocation");
+            Assert.That(found, Is.EqualTo(20000));
         }
     }
 }
