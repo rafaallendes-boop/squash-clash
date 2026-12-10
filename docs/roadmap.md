@@ -1,6 +1,6 @@
 # Roadmap de trabajo — Squash Clash
 
-Corte del 10 dic 2026, con `main` en `a6d41b2`. Fusiones comprobadas con `git log --first-parent 7f58679..origin/main` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
+Corte del 10 dic 2026, con `main` en `5e834c4`. Fusiones comprobadas con `git log --first-parent 7f58679..5e834c4` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
 
 ## Hecho desde el 25 nov
 
@@ -23,6 +23,7 @@ Corte del 10 dic 2026, con `main` en `a6d41b2`. Fusiones comprobadas con `git lo
 - «Entrena tu golpe» PR 4. Récord de «Perfecto» por tanda. [#152](https://github.com/rafaallendes-boop/squash-clash/pull/152)
 - «Recepción del saque». Tanda con el saque real del rival. [#170](https://github.com/rafaallendes-boop/squash-clash/pull/170)
 - «Practicar recepción» tras el primer partido elegible con dos saques rivales perdidos sin devolución. [#178](https://github.com/rafaallendes-boop/squash-clash/pull/178)
+- «Practicar volea» tras un partido en que la volea falló claramente (al menos 3 puntos perdidos por volea, y una tasa de pérdida mayor que la del golpe tras bote o ningún intento tras bote). [#184](https://github.com/rafaallendes-boop/squash-clash/pull/184)
 
 **Partido e interfaz**
 
@@ -46,7 +47,7 @@ Corte del 10 dic 2026, con `main` en `a6d41b2`. Fusiones comprobadas con `git lo
 
 ## En curso
 
-- **«Practicar volea».** Codex implementa en la rama local `codex/practicar-volea`, que incorpora la spec y las decisiones delegadas a Claude (`git show 4cd196d`). La PR de la spec sigue en borrador y la entrega pasa a la rama de implementación. [#180](https://github.com/rafaallendes-boop/squash-clash/pull/180)
+- Nada en curso. «Practicar volea» quedó fusionada en [#184](https://github.com/rafaallendes-boop/squash-clash/pull/184), y los tests intermitentes de EditMode se estabilizaron en [#185](https://github.com/rafaallendes-boop/squash-clash/pull/185). Falta verla en el iPhone (criterios 26–27).
 
 ## Pendiente
 
