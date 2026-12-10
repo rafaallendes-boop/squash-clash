@@ -1,0 +1,9 @@
+Inicio: 2026-12-10 14:31:10 -0300
+ac1e53d4d716b9afdf363d0cce77fcdd0346a303
+FAIL: Hay tests fallidos; consultar XML y log.
+RESULT: total=1319 passed=1318 failed=1 skipped=0
+XML: /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Logs/editmode-results.xml
+LOG: /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Logs/editmode.log
+Compilación: sin errores CS en el log
+Término: 2026-12-10 14:33:10 -0300
+Código de la puerta: 1
