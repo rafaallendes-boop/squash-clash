@@ -665,6 +665,7 @@ namespace SquashClash.Runtime.Menu
         {
             Screen=FirstRunScreen.None;app.Clock.Paused=false;rally.Level=Level;rally.RandomStyles=true;rally.StyleCounter=PlayerPrefs.GetInt(RivalMatchesKey,0);
             receptionLinked=false;hud.ReceptionPracticeMatch=null;firstMatch=null;
+            ReadPriorHistory();
             if(!rally.StartMatch()){OpenMenu();return;}
             if(fromPlay&&!FirstMatchEvaluated&&!OldServe){firstMatch=rally.Match;firstMatchMisses=0;}
             hud.MenuMatch=true;hud.Hints?.BeginMatch();
@@ -784,10 +785,18 @@ namespace SquashClash.Runtime.Menu
             for(int i=0;i<ShotDrills.All.Count;i++)if(ShotDrills.All[i].Id==id)return i;
             return -1;
         }
-        // Already evaluated on this install, or an older install with a real finished result: PersonalRecords.Apply writes
-        // StreakKey on every win or loss, never for practice or an abandoned match. FirstMatchHints.WindowKey is not proof:
+        // Already evaluated on this install (1), or an older install whose history ReadPriorHistory found (also 1). A 0 is pending.
+        private static bool FirstMatchEvaluated=>PlayerPrefs.GetInt(ReceivingPracticeSeenKey,0)==1;
+        // The install's history is read once, before the first match the feature starts: only a menu match writes records, and every menu
+        // match starts here. A real finished result stored by then (PersonalRecords.Apply writes StreakKey on every win or loss, never for
+        // practice or an abandoned match) marks an older install as evaluated; otherwise the key is pending (0), and records written later,
+        // by a match the offer excludes (old serve, a rematch, ...), no longer count as that history. FirstMatchHints.WindowKey is not proof:
         // HintPicker.CheckClose can set it mid-match and the match may then be left.
-        private static bool FirstMatchEvaluated=>PlayerPrefs.GetInt(ReceivingPracticeSeenKey,0)==1||PlayerPrefs.HasKey(PersonalRecords.StreakKey);
+        private static void ReadPriorHistory()
+        {
+            if(PlayerPrefs.HasKey(ReceivingPracticeSeenKey))return;
+            PlayerPrefs.SetInt(ReceivingPracticeSeenKey,PlayerPrefs.HasKey(PersonalRecords.StreakKey)?1:0);PlayerPrefs.Save();
+        }
         // Match.Server changes when a point is awarded, so the server is taken when the point starts, with the system faults so far.
         private void OnFirstMatchRallyStarted()
         {
