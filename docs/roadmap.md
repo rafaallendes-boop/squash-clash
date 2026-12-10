@@ -23,7 +23,7 @@ Corte del 10 dic 2026, con `main` en `5e834c4`. Fusiones comprobadas con `git lo
 - «Entrena tu golpe» PR 4. Récord de «Perfecto» por tanda. [#152](https://github.com/rafaallendes-boop/squash-clash/pull/152)
 - «Recepción del saque». Tanda con el saque real del rival. [#170](https://github.com/rafaallendes-boop/squash-clash/pull/170)
 - «Practicar recepción» tras el primer partido elegible con dos saques rivales perdidos sin devolución. [#178](https://github.com/rafaallendes-boop/squash-clash/pull/178)
-- «Practicar volea» tras un partido en que la volea falló claramente (al menos 3 puntos y tasa de pérdida mayor que la del golpe tras bote). [#184](https://github.com/rafaallendes-boop/squash-clash/pull/184)
+- «Practicar volea» tras un partido en que la volea falló claramente (al menos 3 puntos perdidos por volea, y una tasa de pérdida mayor que la del golpe tras bote o ningún intento tras bote). [#184](https://github.com/rafaallendes-boop/squash-clash/pull/184)
 
 **Partido e interfaz**
 
