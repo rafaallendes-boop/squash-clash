@@ -59,9 +59,11 @@ namespace SquashClash.Runtime.Audio
             if(app==null)return;
             // Paused or behind the system layer: a sounding applause is cut, a pending one waits (like the jingle).
             if(app.Clock==null||app.Clock.Paused||overlay!=null&&overlay.IsVisible){if(Sounding)Cut();return;}
+            // The replay cuts a sounding applause and drops a pending one on the first tick it is active (spec §3.2), so skipping
+            // the replay never lets the applause start afterwards.
+            if(ReplayPlaying){Cut();return;}
             if(Sounding)
             {
-                if(ReplayPlaying){Cut();return;}
                 soundingFor-=dt;if(soundingFor<=0)Sounding=false;
                 return;
             }
@@ -69,7 +71,7 @@ namespace SquashClash.Runtime.Audio
             pendingIn-=dt;if(pendingIn>0)return;
             pendingIn=-1;
             // Everything is checked again at the start: otherwise it is dropped, never delayed.
-            if(!SamePointStillOver||ReplayPlaying||!On||!AudioScape.SoundOn||Clip==null)return;
+            if(!SamePointStillOver||!On||!AudioScape.SoundOn||Clip==null)return;
             Requests++;LastVolume=Volume;Sounding=true;soundingFor=Clip.length;
             if(Application.isBatchMode)return;
             source.volume=LastVolume;source.Play();Played++;
