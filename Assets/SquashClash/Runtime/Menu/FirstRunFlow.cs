@@ -285,11 +285,15 @@ namespace SquashClash.Runtime.Menu
             drillEndSummary.AddToClassList("sc-drill-summary");
             card.Add(drillEndSummary);
             // Only on the end card of a serve drill opened from the first match's result (Refresh): then it is the primary action.
-            drillEndPlay=Add(card,"drill-end-play","Volver a jugar",PlayAgainFromDrill);
+            // Both share one row so the linked card adds no fourth stacked button; alone, Repetir fills the row as before.
+            var pair=new VisualElement {name="drill-end-pair"};
+            pair.AddToClassList("sc-drill-end-pair");
+            card.Add(pair);
+            drillEndPlay=Add(pair,"drill-end-play","Volver a jugar",PlayAgainFromDrill);
             drillEndPlay.AddToClassList("sc-button--primary");
             drillEndPlay.AddToClassList("sc-drills-action");
             drillEndPlay.style.display=DisplayStyle.None;
-            var repeat=drillEndRepeat=Add(card,"drill-end-repeat","Repetir",StartDrill);
+            var repeat=drillEndRepeat=Add(pair,"drill-end-repeat","Repetir",StartDrill);
             repeat.AddToClassList("sc-button--primary");
             repeat.AddToClassList("sc-drills-action");
             Add(card,"drill-end-choose","Elegir otra tanda",OpenDrills).AddToClassList("sc-drills-action");
@@ -662,7 +666,7 @@ namespace SquashClash.Runtime.Menu
             Screen=FirstRunScreen.None;app.Clock.Paused=false;rally.Level=Level;rally.RandomStyles=true;rally.StyleCounter=PlayerPrefs.GetInt(RivalMatchesKey,0);
             receptionLinked=false;hud.ReceptionPracticeMatch=null;firstMatch=null;
             if(!rally.StartMatch()){OpenMenu();return;}
-            if(fromPlay&&!FirstMatchEvaluated){firstMatch=rally.Match;firstMatchMisses=0;}
+            if(fromPlay&&!FirstMatchEvaluated&&!OldServe){firstMatch=rally.Match;firstMatchMisses=0;}
             hud.MenuMatch=true;hud.Hints?.BeginMatch();
             PlayerPrefs.SetInt(RivalMatchesKey,rally.StyleCounter);PlayerPrefs.Save();
             app.UserEvents?.Menu("game","open");hud.ShowVsPlate();Refresh();hud.Refresh();
@@ -752,7 +756,7 @@ namespace SquashClash.Runtime.Menu
             Refresh();
         }
         // The result card's «Practicar recepción» (RallyHud.ReceptionPracticeRequested): the match closes and the serve drill starts at once.
-        public void OpenReceptionPractice()
+        private void OpenReceptionPractice()
         {
             if(app==null||Screen!=FirstRunScreen.None||!rally.Active||rally.Phase!=RallyPhase.MatchOver||
                 hud.ReceptionPracticeMatch==null||!ReferenceEquals(rally.Match,hud.ReceptionPracticeMatch))return;
@@ -767,7 +771,7 @@ namespace SquashClash.Runtime.Menu
             LaunchDrill(false);
         }
         // «Volver a jugar» on the linked drill's end card: the finished drill lets the court go and a match starts at the saved level.
-        public void PlayAgainFromDrill()
+        private void PlayAgainFromDrill()
         {
             if(app==null||Screen!=FirstRunScreen.DrillEnd||!receptionLinked)return;
             receptionLinked=false;
@@ -780,8 +784,10 @@ namespace SquashClash.Runtime.Menu
             for(int i=0;i<ShotDrills.All.Count;i++)if(ShotDrills.All[i].Id==id)return i;
             return -1;
         }
-        // Already evaluated on this install, or an install from before this key whose hint window a finished match closed.
-        private static bool FirstMatchEvaluated=>PlayerPrefs.GetInt(ReceivingPracticeSeenKey,0)==1||PlayerPrefs.GetInt(FirstMatchHints.WindowKey,0)==1;
+        // Already evaluated on this install, or an older install with a real finished result: PersonalRecords.Apply writes
+        // StreakKey on every win or loss, never for practice or an abandoned match. FirstMatchHints.WindowKey is not proof:
+        // HintPicker.CheckClose can set it mid-match and the match may then be left.
+        private static bool FirstMatchEvaluated=>PlayerPrefs.GetInt(ReceivingPracticeSeenKey,0)==1||PlayerPrefs.HasKey(PersonalRecords.StreakKey);
         // Match.Server changes when a point is awarded, so the server is taken when the point starts, with the system faults so far.
         private void OnFirstMatchRallyStarted()
         {
@@ -800,11 +806,13 @@ namespace SquashClash.Runtime.Menu
             if(firstMatchMisses>=ReceivingPracticeMisses)hud.ReceptionPracticeMatch=firstMatch;
             firstMatch=null;
         }
-        // The first match stops being watched, and is not consumed, when it is left, replaced or ever played by the autopilot (Demo).
+        // The first match stops being watched, and is not consumed, when it is left, replaced, ever played by the autopilot (Demo),
+        // or played with the old automatic serve (DEV «Saque nuevo» off, effective ServeKindOn 0): the serve drill trains the lob/drive serve.
         private void WatchFirstMatch()
         {
-            if(firstMatch!=null&&(!rally.Active||rally.Autopilot||!ReferenceEquals(rally.Match,firstMatch)))firstMatch=null;
+            if(firstMatch!=null&&(!rally.Active||rally.Autopilot||!ReferenceEquals(rally.Match,firstMatch)||OldServe))firstMatch=null;
         }
+        private bool OldServe=>rally.Params.ServeKindOn==0;
         public void LeaveDrill()
         {
             if(drillSession&&Screen==FirstRunScreen.None)OpenMenu();

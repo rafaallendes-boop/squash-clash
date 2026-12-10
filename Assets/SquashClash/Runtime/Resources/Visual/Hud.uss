@@ -283,6 +283,8 @@
 .sc-result-card--compact .sc-result-record { font-size: 13px; }
 .sc-result-card--compact .sc-result-buttons { width: 100%; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
 .sc-result-card--compact .sc-result-buttons .unity-button.sc-button { flex-grow: 1; margin-left: 1px; margin-right: 1px; padding-left: 8px; padding-right: 8px; }
+/* Reception practice offered (first match): «Revancha», «Practicar recepción» and «Inicio» share one row; only the side padding tightens, height stays 46. */
+.sc-result-buttons.sc-result-buttons--practice .unity-button.sc-button { padding-left: 6px; padding-right: 6px; }
 
 /* Best-point replay (spec 2026-12-04-repeticion-mejor-punto, PR 5). On the card: one line of its own, under «Golpe del partido» and the record. The label says
    which point it is and the button opens it; the button is an outline (the card's red is «Revancha»). */
@@ -388,6 +390,10 @@
 .sc-wall .sc-drills-items .unity-button.sc-level--selected { background-color: var(--ink); }
 .sc-drills-error { font-size: 15px; color: var(--line-press); white-space: normal; margin-bottom: 14px; }
 .sc-wall .unity-button.sc-drills-action { height: 50px; flex-shrink: 0; align-self: stretch; font-size: 17px; margin: 0; margin-bottom: 8px; }
+/* Drill end card: «Volver a jugar» (first-match link only) and «Repetir» share one row; Repetir alone fills it as before. */
+.sc-drill-end-pair { flex-direction: row; align-self: stretch; flex-shrink: 0; }
+.sc-wall .sc-drill-end-pair .unity-button.sc-drills-action { flex-grow: 1; flex-basis: 0; }
+.sc-wall .sc-drill-end-pair #drill-end-play.sc-drills-action { margin-right: 8px; }
 .sc-drill-bar { flex-direction: row; align-items: center; justify-content: center; flex-shrink: 0; }
 .sc-drill-bar-name {
     font-size: 15px;
