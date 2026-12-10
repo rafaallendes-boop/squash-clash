@@ -359,4 +359,5 @@ Ninguna bloquea la implementación. Lo que se decide de oído (nivel de volumen,
 
 ## 10. Aprobación
 
-Pendiente: la aprobación de criterios (a)–(k) por Rafael, o por SC-Lead con una delegación vigente, antes de la fase roja.
+- ~~Pendiente: la aprobación de criterios (a)–(k) por Rafael, o por SC-Lead con una delegación vigente, antes de la fase roja.~~ (Histórico; superado por la viñeta siguiente.)
+- **Aprobado por Rafael, sí literal** (tarjeta de las 11:19, registrado el 2026-12-10 a las 12:05, hora de Chile): «Apruebo los criterios (a)–(k) de la §10 de la spec del aplauso». **La aprobación llegó después de la implementación**, contra el orden de esta sección: el RED (`157990e`, 10:43:48) y el GREEN (`0926ca2`, 10:46:10) son anteriores. [Registro](../../reviews/2026-11-18-po-approvals.md).
