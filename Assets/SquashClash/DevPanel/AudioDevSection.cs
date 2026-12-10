@@ -3,7 +3,7 @@ using SquashClash.Runtime.Audio;
 using UnityEngine.UIElements;
 namespace SquashClash.DevPanel
 {
-    // DEV only (asmdef SQUASH_DEV || UNITY_EDITOR). Switches (default on): back-wall glass "toc" (off: like the side walls) and the player's own drier Perfect contact (off: impact-perfect as before) and the rival's tired breathing (off: silent as before) and the sneaker squeak on a stretched reception (off: silent as before).
+    // DEV only (asmdef SQUASH_DEV || UNITY_EDITOR). Switches (default on): back-wall glass "toc" (off: like the side walls) and the player's own drier Perfect contact (off: impact-perfect as before) and the rival's tired breathing (off: silent as before) and the sneaker squeak on a stretched reception (off: silent as before) and the applause after a long rally (off: silent as before), plus its level (low/medium/high, default medium).
     // Not remembered between launches and not a DefaultPreset key.
     public sealed class AudioDevSection
     {
@@ -27,6 +27,14 @@ namespace SquashClash.DevPanel
             string SqueakText()=>"Chirrido de zapatillas: "+(AudioScape.SqueakOn?"sí":"no");
             squeak=new Button(()=>DevControlLog.Run(app,"audio-squeak-toggle",()=>{AudioScape.SqueakOn=!AudioScape.SqueakOn;squeak.text=SqueakText();})){name="audio-squeak-toggle",text=SqueakText()};
             squeak.style.minHeight=44;squeak.style.whiteSpace=WhiteSpace.Normal;Root.Add(squeak);
+            Button applause=null;
+            string ApplauseText()=>"Aplauso de rally largo: "+(RallyApplause.On?"sí":"no");
+            applause=new Button(()=>DevControlLog.Run(app,"audio-applause-toggle",()=>{RallyApplause.On=!RallyApplause.On;applause.text=ApplauseText();})){name="audio-applause-toggle",text=ApplauseText()};
+            applause.style.minHeight=44;applause.style.whiteSpace=WhiteSpace.Normal;Root.Add(applause);
+            Button applauseVolume=null;
+            string VolumeText()=>"Volumen del aplauso: "+RallyApplause.LevelNames[RallyApplause.Level];
+            applauseVolume=new Button(()=>DevControlLog.Run(app,"audio-applause-volume",()=>{RallyApplause.Level=(RallyApplause.Level+1)%RallyApplause.Levels.Count;applauseVolume.text=VolumeText();})){name="audio-applause-volume",text=VolumeText()};
+            applauseVolume.style.minHeight=44;applauseVolume.style.whiteSpace=WhiteSpace.Normal;Root.Add(applauseVolume);
         }
     }
 }

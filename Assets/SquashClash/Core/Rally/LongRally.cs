@@ -5,7 +5,7 @@ namespace SquashClash.Core.Rally
     public static class LongRally
     {
         public const int ApplauseShots=12;
-        // RED skeleton: never applauds.
-        public static bool Applauds(PlayerId? winner,int shots)=>false;
+        // Only a point with a winner (the jingle plays only then), whoever wins: a club applauds the rally, not the winner.
+        public static bool Applauds(PlayerId? winner,int shots)=>winner.HasValue&&shots>=ApplauseShots;
     }
 }
