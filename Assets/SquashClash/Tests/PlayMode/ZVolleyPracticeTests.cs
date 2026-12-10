@@ -316,7 +316,7 @@ namespace SquashClash.Runtime.Tests
             rally.SkipWait();
             rally.Tick();
             Refresh();
-            Assert.That(rally.Phase, Is.AnyOf(RallyPhase.HumanReception, RallyPhase.RivalReception));
+            Assert.That(rally.Phase, Is.EqualTo(RallyPhase.HumanReception).Or.EqualTo(RallyPhase.RivalReception));
         }
 
         private void LoseThreeVolleys()
