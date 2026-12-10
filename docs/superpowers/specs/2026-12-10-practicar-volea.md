@@ -6,6 +6,8 @@
 
 **Revisión 3 (10 dic).** Corrige los hallazgos nuevos del re-chequeo de Codex sobre `ac5acd8` ([comentario en #180](https://github.com/rafaallendes-boop/squash-clash/pull/180#issuecomment-7591118398)): B1 (prioridad de la recepción del saque en la tabla de §3.2 y en los criterios 5, 6, 8 y 10), B2 (`Unreachable` de una orden de volea es un caso defensivo: §3.1, §3.2, criterio 6 y P9), el criterio 17 (control sin oferta) y el alcance de las pruebas y de AutoQA (§6 y criterios 21, 22 y 25). No cambia la numeración de los criterios ni de las decisiones P.
 
+**Revisión 4 (10 dic).** Atiende el hallazgo 6 del re-chequeo de Codex ([comentario en #180](https://github.com/rafaallendes-boop/squash-clash/pull/180#issuecomment-7591118398)): agrega `ShotDrillMode.OnShotResolved` a los lectores actuales de `LastOpportunity` en §3.1 (punto 2) y ajusta el recuento de §2 de cuatro a cinco. No cambia criterios de §8 ni decisiones P1–P10.
+
 **Estado: pendiente de aprobación.** Hay que aprobar los criterios de §8 y las decisiones P1–P10 de §11; qué se aprueba y cómo está en §10. Nada de esta spec se implementa ni se prueba antes de esa aprobación literal. Todo lo marcado **PROPUESTA** espera la decisión explícita de Rafael (o de SC-Lead, si ese día Rafael delegó).
 
 **Dependencia: #178 sin fusionar.** Esta spec supone fusionada la PR [#178](https://github.com/rafaallendes-boop/squash-clash/pull/178) («feat: enlaza Jugar con la práctica de recepción», rama `codex/practice-after-first-match`). El 10 dic seguía **abierta**; se leyó su head **`4417277b23a05d46325b6aaf09a5fb50deeda33d`** (`gh pr view 178`, `gh pr diff 178`, `git show`). #178 no trae un archivo de spec: su comportamiento se toma del cuerpo de la PR y del código de ese head. Si #178 cambia antes de fusionarse, o no se fusiona, esta spec se vuelve a leer contra lo que quede en `main` antes de empezar el RED.
@@ -45,7 +47,7 @@ Rutas cortas. Las citas `archivo:línea` son de `main` `fc2a790`, salvo las marc
 **Fuera de alcance:**
 - Otros golpes: no hay ofertas nuevas de drive, dos paredes ni saque. Los demás tipos de golpe solo se cuentan para comparar (§3.3).
 - Un historial contra el rival o entre partidos: el conteo vive solo durante un partido y se descarta.
-- Cambios de física, timing, contrato de contacto, solver, `BallSimulationHost`, el margen de 25 ms (`HumanServeEarlyMs`), `RallyParams`, presets, `DefaultPreset.json`, dificultad, la IA del rival y la tanda `volley` misma (recetas, conteo y récord). Tampoco se toca `ShotController`: solo se lee su estado, como ya lo hacen otros cuatro lectores (§3.1).
+- Cambios de física, timing, contrato de contacto, solver, `BallSimulationHost`, el margen de 25 ms (`HumanServeEarlyMs`), `RallyParams`, presets, `DefaultPreset.json`, dificultad, la IA del rival y la tanda `volley` misma (recetas, conteo y récord). Tampoco se toca `ShotController`: solo se lee su estado, como ya lo hacen otros cinco lectores (§3.1).
 - Líneas nuevas o cambiadas de métricas. Lo único que aparece en las métricas es el evento `menu` que ya emite todo botón de la tarjeta (`RallyHud.Add`, `app.UserEvents?.Menu("result", name)`), ahora con el nombre del botón nuevo. El formato de la línea no cambia.
 - Claves nuevas en `PlayerPrefs`: la regla de sesión vive en memoria (§5).
 - La oferta de #178 no cambia: ni su regla de primer partido elegible, ni la clave `sc.firstRun.receivingPracticeSeen`, ni sus exclusiones, ni su conteo `firstMatchMisses` con su predicado (#178 `FirstRunFlow.cs:800-817`). Solo cambia lo que dice §6.
@@ -70,7 +72,8 @@ Rutas cortas. Las citas `archivo:línea` son de `main` `fc2a790`, salvo las marc
      - `RallyHud.OnStrokeResolved` (`RallyHud.cs:344-351`, con la puerta en `:348`; comentario «Controller state is read inside the callback»);
      - `FirstMatchHints.OnShotResolved` (`FirstMatchHints.cs:202-211`);
      - `ReplayRecorder.OnStroke` (`ReplayRecorder.cs:100-108`);
-     - `VolleyBurstView.OnDelivered`, en `PresentationDelivered` (`VolleyBurstView.cs:34-40`).
+     - `VolleyBurstView.OnDelivered`, en `PresentationDelivered` (`VolleyBurstView.cs:34-40`);
+     - `ShotDrillMode.OnShotResolved` (`Assets/SquashClash/Runtime/Shot/ShotDrillMode.cs:176-184`, suscrito a `ShotResolved` en `:50`; lee `LastOpportunity` en `:183`).
    - **Volea y dos paredes no se excluyen en el código:**
      - el gesto puede apuntar a la lateral en cualquier recepción de un partido: `M24.AllowSide` (`GesturePreview.cs:107-108`) lo abre `SideAimGate=()=>Active` (`RallyDirector.cs:132`);
      - el resolvedor elige el dos paredes por `order.Side` (`ShotController.cs:333-344`), sin mirar `LastOpportunity` (`:279`);
