@@ -1,0 +1,9 @@
+Inicio 2026-12-10 14:20:43 -0300
+ffa224f59488cad291aaa4b609bdb0f512b2cf10
+scripts/test.sh editmode MissedStrokeTallyTests
+FAIL: Hay tests fallidos; consultar XML y log.
+RESULT: total=28 passed=0 failed=28 skipped=0
+XML: /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Logs/editmode-results.xml
+LOG: /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Logs/editmode.log
+Salida: 1
+Fin 2026-12-10 14:21:09 -0300

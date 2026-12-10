@@ -33,6 +33,9 @@ namespace SquashClash.Runtime.Rally
         public StrokeOfTheMatch Strokes {get;}=new StrokeOfTheMatch();
         // How the player's points were won (spec 2026-12-02, 5), tallied with the strokes.
         private readonly PointSummary pointSummary=new PointSummary();
+        private readonly MissedStrokeTally missedStrokes = new MissedStrokeTally();
+        private bool volleyPracticeEligible;
+        internal bool CanOfferVolleyPractice => MenuMatch && volleyPracticeEligible && missedStrokes.Qualifies;
         private Label resultSummary;
         private MatchScore strokesMatch;private SquashClash.Runtime.Shot.ShotController strokesController;
         // Personal records: set by the start menu when it begins a match, cleared when no match is active. A match that
@@ -59,15 +62,23 @@ namespace SquashClash.Runtime.Rally
         // First run: the start menu sets the first match whose result card offers «Practicar recepción»; the button shows only on that match's
         // result (a rematch or any other match is a new MatchScore) and raises the request, the menu flow does the rest.
         public MatchScore ReceptionPracticeMatch {get;set;}
-        public event System.Action ReceptionPracticeRequested;
-        private Button resultPractice;private int practiceShown=-1;
+        public event System.Action<string> PracticeRequested;
+        private enum PracticeOffer { None, Reception, Volley }
+        private Button resultPracticeReception, resultPracticeVolley;
+        private PracticeOffer practiceShown;
         private VisualElement resultActions;private Button resultMenu;private string resultRematchText="Revancha";
         public const string PracticeOfferClass="sc-result-buttons--practice";
         // With the offer, three actions share one row at 46 px: short labels (the score is already on the card) and, in Hud.uss, less side padding.
-        private void ShowPracticeOffer(bool on)
+        private void ShowPracticeOffer(PracticeOffer offer)
         {
-            if(on){if(resultPractice.parent==null)resultActions.Insert(resultActions.IndexOf(resultRematch)+1,resultPractice);}
-            else resultPractice.RemoveFromHierarchy();
+            resultPracticeReception.RemoveFromHierarchy();
+            resultPracticeVolley.RemoveFromHierarchy();
+            bool on = offer != PracticeOffer.None;
+            if (on)
+            {
+                var button = offer == PracticeOffer.Reception ? resultPracticeReception : resultPracticeVolley;
+                resultActions.Insert(resultActions.IndexOf(resultRematch) + 1, button);
+            }
             resultActions.EnableInClassList(PracticeOfferClass,on);
             resultRematch.text=on?"Revancha":resultRematchText;
             resultMenu.text=on?"Inicio":"Volver al inicio";
@@ -109,6 +120,7 @@ namespace SquashClash.Runtime.Rally
         {
             this.app=app;this.rally=rally;Hints=new FirstMatchHints(app,rally,app.GetComponent<SquashClash.Runtime.Shot.ShotController>());
             strokesController=app.GetComponent<SquashClash.Runtime.Shot.ShotController>();if(strokesController!=null)strokesController.ShotResolved+=OnStrokeResolved;rally.PointEnded+=OnStrokePointEnded;
+            rally.RallyStarted += OnStrokePointStarted;
             rally.PointEnded+=OnVsPointEnded;if(app.Host!=null)app.Host.Launched+=OnVsHostLaunched;
             // Art pass: palette and type scale live in one style sheet; the elements and their names are the same.
             var sheet=Resources.Load<StyleSheet>("Visual/Hud");
@@ -163,7 +175,8 @@ namespace SquashClash.Runtime.Rally
             var actions=new VisualElement{pickingMode=PickingMode.Ignore};actions.AddToClassList("sc-result-buttons");card.Add(actions);
             resultRematch=Add(actions,"match-result-rematch","Revancha",()=>{rally.Rematch();Refresh();});resultRematch.AddToClassList("sc-button--primary");
             // Built once, but only in the row while it is offered (ShowPracticeOffer): any other card keeps main's tree.
-            resultPractice=Add(actions,"match-result-practice-reception","Practicar recepción",()=>{ReceptionPracticeRequested?.Invoke();Refresh();});resultPractice.RemoveFromHierarchy();
+            resultPracticeReception = AddPracticeOffer(actions, FirstRunFlow.ReceptionDrillId, "match-result-practice-reception", "Practicar recepción");
+            resultPracticeVolley = AddPracticeOffer(actions, FirstRunFlow.VolleyDrillId, "match-result-practice-volley", "Practicar volea");
             resultActions=actions;
             resultMenu=Add(actions,"match-result-menu","Volver al inicio",()=>{MenuRequested?.Invoke();Refresh();});
             leave=Add(actions,"match-result-leave","Práctica",()=>{rally.StopMode();Refresh();});
@@ -357,9 +370,25 @@ namespace SquashClash.Runtime.Rally
                 Hints.ReportGuide(visible);
             }
         }
-        private void OnDestroy(){UnhookReplay();Hints?.Dispose();if(strokesController!=null)strokesController.ShotResolved-=OnStrokeResolved;if(rally!=null){rally.PointEnded-=OnStrokePointEnded;rally.PointEnded-=OnVsPointEnded;}if(app!=null&&app.Host!=null)app.Host.Launched-=OnVsHostLaunched;}
+        private void OnDestroy(){UnhookReplay();Hints?.Dispose();if(strokesController!=null)strokesController.ShotResolved-=OnStrokeResolved;if(rally!=null){rally.RallyStarted-=OnStrokePointStarted;rally.PointEnded-=OnStrokePointEnded;rally.PointEnded-=OnVsPointEnded;}if(app!=null&&app.Host!=null)app.Host.Launched-=OnVsHostLaunched;}
         // The tally belongs to one MatchScore of an active mode: a new match, a rematch or leaving the mode starts it over (StopMode keeps Match, so Active counts).
-        private void SyncStrokes(){var current=rally.Active?rally.Match:null;if(!ReferenceEquals(strokesMatch,current)){strokesMatch=current;Strokes.Reset();pointSummary.Reset();}}
+        private void SyncStrokes()
+        {
+            var current = rally.Active ? rally.Match : null;
+            if (ReferenceEquals(strokesMatch, current)) return;
+            strokesMatch = current;
+            Strokes.Reset();
+            pointSummary.Reset();
+            missedStrokes.Reset();
+            volleyPracticeEligible = current != null;
+        }
+        private void OnStrokePointStarted()
+        {
+            SyncStrokes();
+            if (strokesMatch == null) return;
+            missedStrokes.BeginPoint(strokesMatch.Server, rally.SystemFaults);
+            volleyPracticeEligible &= !rally.Autopilot && rally.Params.VolleyEnabled != 0 && rally.Params.HumanVolleyMode >= 2;
+        }
         // Same gate as RallyDirector.OnResolved (the player's reception in a match). Controller state is read inside the callback.
         private void OnStrokeResolved(ShotRecord record)
         {
@@ -367,6 +396,7 @@ namespace SquashClash.Runtime.Rally
             if(!(rally.Active&&rally.Match!=null&&rally.Phase==RallyPhase.HumanReception))return;
             bool perfect=record.Applied&&record.Result==nameof(ShotResult.Perfect),applied=perfect||(record.Applied&&record.Result==nameof(ShotResult.Valid));
             Strokes.OnStroke(applied,perfect,applied&&strokesController.LastOpportunity==Opportunity.Volley,strokesController.LastStrokeBoast);
+            missedStrokes.Record(record, strokesController.LastOpportunity, strokesController.VolleyCommitted, strokesController.LastStrokeBoast);
         }
         private void OnStrokePointEnded(PointResult result)
         {
@@ -375,6 +405,17 @@ namespace SquashClash.Runtime.Rally
             // The same classification as the «point-end» line, from the same state (AppBootstrap.OnUserPointEnded).
             pointSummary.OnPoint(result.Winner,PointEndFields.Cause(result.Cause,result.TinTouched,result.Reception),
                 PointEndFields.Bounce(rally.Rules?.ShotBounce,(app.Host.ActiveConfig??app.Config).Court));
+            if (strokesMatch != null)
+            {
+                volleyPracticeEligible &= !rally.Autopilot;
+                missedStrokes.EndPoint(result.Winner, result.Cause, result.Shots, result.Reception, app.Host.LaunchId, rally.SystemFaults);
+            }
+        }
+        private Button AddPracticeOffer(VisualElement row, string drill, string name, string text)
+        {
+            var button = Add(row, name, text, () => { PracticeRequested?.Invoke(drill); Refresh(); });
+            button.RemoveFromHierarchy();
+            return button;
         }
         private Button Add(VisualElement row,string name,string text,System.Action action)
         {
@@ -555,7 +596,7 @@ namespace SquashClash.Runtime.Rally
                     return;
                 }
             }
-            if(rally.Autopilot)autopilotSeen=true;
+            if(rally.Autopilot){autopilotSeen=true;volleyPracticeEligible=false;}
             if(rally.PointsPlayed!=countedPoints)
             {
                 countedPoints=rally.PointsPlayed;
@@ -647,7 +688,7 @@ namespace SquashClash.Runtime.Rally
                     string pointLine=extended?pointSummary.Line:"";resultSummary.text=pointLine;resultSummary.style.display=pointLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.style.display=resultLongest.style.display=extended?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.text="Duración: "+DurationText(MatchSeconds);resultLongest.text="Rally más largo: "+StrokesText(LongestRally);
-                    resultRematch.text=resultRematchText=extended?RematchText(over==1,rally.Match.Human,rally.Match.Rival):"Revancha";practiceShown=-1;
+                    resultRematch.text=resultRematchText=extended?RematchText(over==1,rally.Match.Human,rally.Match.Rival):"Revancha";
                     var summary=new MatchSummary(over==1,rally.Level,rally.Match.Human,rally.Match.Rival,LongestRally,MatchSeconds,Strokes.Perfects,Strokes.BoastWinners,Strokes.Volleys,pointStreak:PointStreak.Best);
                     var broken=MenuMatch&&!autopilotSeen&&!rally.Autopilot?PersonalRecords.Apply(summary):null;
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
@@ -655,8 +696,17 @@ namespace SquashClash.Runtime.Rally
                     resultAge=0;resultCard.style.opacity=0;
                 }
             }
-            int practiceOffer=over!=0&&ReceptionPracticeMatch!=null&&ReferenceEquals(rally.Match,ReceptionPracticeMatch)?1:0;
-            if(practiceOffer!=practiceShown){practiceShown=practiceOffer;ShowPracticeOffer(practiceOffer==1);}
+            PracticeOffer practiceOffer = PracticeOffer.None;
+            if (over != 0)
+            {
+                if (ReferenceEquals(rally.Match, ReceptionPracticeMatch)) practiceOffer = PracticeOffer.Reception;
+                else if (app.FirstRun?.TryShowVolleyPractice() == true) practiceOffer = PracticeOffer.Volley;
+            }
+            if (practiceOffer != practiceShown)
+            {
+                practiceShown = practiceOffer;
+                ShowPracticeOffer(practiceOffer);
+            }
             // Banner: built once per finished point, hidden the moment play resumes or the match ends.
             int point=active&&rally.Phase==RallyPhase.PointOver&&rally.LastPoint.HasValue?rally.PointsPlayed:-1;
             if(point!=bannerPoint)

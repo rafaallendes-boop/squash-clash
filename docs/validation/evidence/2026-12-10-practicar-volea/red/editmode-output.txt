@@ -1,0 +1,4 @@
+FAIL: Unity no generó el XML de resultados.
+RESULT: total=0 passed=0 failed=0 skipped=0
+XML: /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Logs/editmode-results.xml
+LOG: /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Logs/editmode.log

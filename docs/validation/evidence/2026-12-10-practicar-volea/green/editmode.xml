@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="28" result="Passed" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.0300592">
+  <test-suite type="TestSuite" id="1000" name="Squash Clash" fullname="Squash Clash" runstate="Runnable" testcasecount="1380" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.030059" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2567" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1319" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.026065" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="89303" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2568" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1319" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.024799" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2569" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1319" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.023579" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2570" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1319" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.022329" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="2575" name="Rally" fullname="SquashClash.Core.Tests.Rally" runstate="Runnable" testcasecount="447" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.018414" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="2089" name="MissedStrokeTallyTests" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.016035" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="ParameterizedMethod" id="2096" name="AppliedVolleyThatLosesThePoint" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.AppliedVolleyThatLosesThePoint" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.008603" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2093" name="AppliedVolleyThatLosesThePoint(Tin)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.AppliedVolleyThatLosesThePoint(Tin)" methodname="AppliedVolleyThatLosesThePoint" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="1507418228" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.006712" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2094" name="AppliedVolleyThatLosesThePoint(Out)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.AppliedVolleyThatLosesThePoint(Out)" methodname="AppliedVolleyThatLosesThePoint" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="1448943121" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000078" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2095" name="AppliedVolleyThatLosesThePoint(NotUp)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.AppliedVolleyThatLosesThePoint(NotUp)" methodname="AppliedVolleyThatLosesThePoint" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="919804293" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000047" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="2122" name="CutUsesLossRates" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.CutUsesLossRates" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.001905" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2116" name="CutUsesLossRates(3,5,4,40,0,True)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.CutUsesLossRates(3,5,4,40,0,True)" methodname="CutUsesLossRates" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="751256124" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000964" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2117" name="CutUsesLossRates(2,2,0,40,0,False)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.CutUsesLossRates(2,2,0,40,0,False)" methodname="CutUsesLossRates" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="965873078" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000198" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2118" name="CutUsesLossRates(3,6,5,10,0,False)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.CutUsesLossRates(3,6,5,10,0,False)" methodname="CutUsesLossRates" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="2020238242" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000106" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2119" name="CutUsesLossRates(3,10,5,10,0,False)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.CutUsesLossRates(3,10,5,10,0,False)" methodname="CutUsesLossRates" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="601591159" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000109" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2120" name="CutUsesLossRates(3,3,0,0,0,True)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.CutUsesLossRates(3,3,0,0,0,True)" methodname="CutUsesLossRates" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="70025985" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000044" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2121" name="CutUsesLossRates(3,5,1,20,5,True)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.CutUsesLossRates(3,5,1,20,5,True)" methodname="CutUsesLossRates" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="1658896249" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000137" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="2105" name="DefensiveUnreachableVolley" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.DefensiveUnreachableVolley" methodname="DefensiveUnreachableVolley" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="522864589" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000067" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="2100" name="EarlierVolleyCannotClassifyFinalFlight" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.EarlierVolleyCannotClassifyFinalFlight" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000368" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2098" name="EarlierVolleyCannotClassifyFinalFlight(True)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.EarlierVolleyCannotClassifyFinalFlight(True)" methodname="EarlierVolleyCannotClassifyFinalFlight" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="381188642" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000191" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2099" name="EarlierVolleyCannotClassifyFinalFlight(False)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.EarlierVolleyCannotClassifyFinalFlight(False)" methodname="EarlierVolleyCannotClassifyFinalFlight" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="825643420" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000037" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="2106" name="FailedOwnServeHasNoAttempt" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.FailedOwnServeHasNoAttempt" methodname="FailedOwnServeHasNoAttempt" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="2147189854" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000093" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="2092" name="FailedVolleyOrder" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.FailedVolleyOrder" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000264" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2090" name="FailedVolleyOrder(Air,Air)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.FailedVolleyOrder(Air,Air)" methodname="FailedVolleyOrder" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="1920779747" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000091" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2091" name="FailedVolleyOrder(Late,Late)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.FailedVolleyOrder(Late,Late)" methodname="FailedVolleyOrder" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="297823422" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000041" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="2115" name="MixedPointsAndAttemptsAreAccountedForOnce" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.MixedPointsAndAttemptsAreAccountedForOnce" methodname="MixedPointsAndAttemptsAreAccountedForOnce" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="807985112" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000245" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="2103" name="NoOrderCountsAsVolleyOnlyIfChosen" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.NoOrderCountsAsVolleyOnlyIfChosen" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000222" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2101" name="NoOrderCountsAsVolleyOnlyIfChosen(True)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.NoOrderCountsAsVolleyOnlyIfChosen(True)" methodname="NoOrderCountsAsVolleyOnlyIfChosen" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="559708580" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000068" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2102" name="NoOrderCountsAsVolleyOnlyIfChosen(False)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.NoOrderCountsAsVolleyOnlyIfChosen(False)" methodname="NoOrderCountsAsVolleyOnlyIfChosen" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="713690816" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000033" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="2123" name="ResetDropsPreviousMatchIncludingTheOpenPoint" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.ResetDropsPreviousMatchIncludingTheOpenPoint" methodname="ResetDropsPreviousMatchIncludingTheOpenPoint" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="1095313419" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000193" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2104" name="UnreachableBounceOrderAndUnreachableWithoutAnOrder" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.UnreachableBounceOrderAndUnreachableWithoutAnOrder" methodname="UnreachableBounceOrderAndUnreachableWithoutAnOrder" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="772394574" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000070" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="2113" name="UnreturnedServeTakesPriority" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.UnreturnedServeTakesPriority" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000709" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2107" name="UnreturnedServeTakesPriority(NoOrder,Bounce,True,NoSwing)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.UnreturnedServeTakesPriority(NoOrder,Bounce,True,NoSwing)" methodname="UnreturnedServeTakesPriority" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="933815573" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000117" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2108" name="UnreturnedServeTakesPriority(Failed,Volley,False,Air)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.UnreturnedServeTakesPriority(Failed,Volley,False,Air)" methodname="UnreturnedServeTakesPriority" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="606015542" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000056" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2109" name="UnreturnedServeTakesPriority(Failed,Bounce,False,Late)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.UnreturnedServeTakesPriority(Failed,Bounce,False,Late)" methodname="UnreturnedServeTakesPriority" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="1017685952" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000054" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2110" name="UnreturnedServeTakesPriority(NoOrder,Bounce,False,NoSwing)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.UnreturnedServeTakesPriority(NoOrder,Bounce,False,NoSwing)" methodname="UnreturnedServeTakesPriority" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="1362597586" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000056" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2111" name="UnreturnedServeTakesPriority(Unreachable,Bounce,False,Unreachable)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.UnreturnedServeTakesPriority(Unreachable,Bounce,False,Unreachable)" methodname="UnreturnedServeTakesPriority" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="2133684952" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000054" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2112" name="UnreturnedServeTakesPriority(NotEvaluable,Bounce,False,NotEvaluable)" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.UnreturnedServeTakesPriority(NotEvaluable,Bounce,False,NotEvaluable)" methodname="UnreturnedServeTakesPriority" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="85820433" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000054" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="2114" name="VolleyIntoTheTinAfterReturningTheServe" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.VolleyIntoTheTinAfterReturningTheServe" methodname="VolleyIntoTheTinAfterReturningTheServe" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="829160046" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000055" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2097" name="VolleyTakesPriorityOverBoast" fullname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests.VolleyTakesPriorityOverBoast" methodname="VolleyTakesPriorityOverBoast" classname="SquashClash.Core.Tests.Rally.MissedStrokeTallyTests" runstate="Runnable" seed="911607224" result="Passed" start-time="2026-12-10 17:30:21Z" end-time="2026-12-10 17:30:21Z" duration="0.000074" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Clash/TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

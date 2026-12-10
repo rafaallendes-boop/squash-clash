@@ -1,0 +1,39 @@
+{
+  "profile": "prod",
+  "metadata": {
+    "version": "0.1.0",
+    "gitHash": "5db6a0e",
+    "profile": "prod",
+    "builtAtUtc": "2026-12-10T18:06:50.4909850Z",
+    "unityVersion": "6000.3.27f1",
+    "projectPhysics": "EnhancedDeterminism=True; fastMotionThreshold=0.01; bounceThreshold=0.1; Unity=6000.3.27f1",
+    "gitDirty": false
+  },
+  "freshExport": true,
+  "productIl2CppModules": [
+    "g_SquashClash_Core_CodeGenModule",
+    "g_SquashClash_Runtime_CodeGenModule"
+  ],
+  "nativeThermalBridge": false,
+  "runtimeThermalBridge": true,
+  "runtimeHapticsBridge": true,
+  "hapticsSymbols": true,
+  "iosRelease": {
+    "buildNumber": "1664",
+    "plistFlagsVerified": true,
+    "privacyManifests": [
+      "UnityFramework/PrivacyInfo.xcprivacy"
+    ],
+    "iconCount": 10,
+    "marketingIcon1024": "Unity-iPhone/Images.xcassets/AppIcon.appiconset/Icon-Store-1024.png",
+    "marketingIconSha256": "9281fb00c28586e13b5d4e8912e5d96a672d2bf3c5c77502520be6ab22c9096d",
+    "launchStoryboards": [
+      "LaunchScreen-iPhone"
+    ],
+    "launchDimensions": [
+      1290,
+      2796
+    ],
+    "launchSha256": "ff93629d0f405f0592f85400ab3d410c4d6694e05e6de436381ed46253b31923"
+  }
+}

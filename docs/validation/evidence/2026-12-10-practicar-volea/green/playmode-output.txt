@@ -1,0 +1,8 @@
+Inicio: 2026-12-10 14:30:22 -0300
+ac78db4daec302899b6706b1cd2d308ecc2ad76c
+RESULT: total=7 passed=7 failed=0 skipped=0
+XML: /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Logs/playmode-results.xml
+LOG: /Users/rafaallendes/orca/workspaces/squash-clash/sc-practicar-volea/Logs/playmode.log
+Término: 2026-12-10 14:30:39 -0300
+Código del script: 0
+Compilación: sin errores CS en el log
