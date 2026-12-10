@@ -1,4 +1,4 @@
-# «Practicar volea»: oferta tras un partido en que la volea fue el golpe que más falló
+# «Practicar volea»: oferta tras un partido con mayor tasa de pérdida en volea
 
 10 dic 2026. Base `main` `fc2a790` (#176). **Solo spec:** sin tests, sin RED, sin implementación y sin Unity. Escribió Claude (Opus) como arquitecto (AGENTS §2), por encargo de SC-PM en Orca (task `task_c77cb29ee66f`).
 
@@ -8,9 +8,9 @@
 
 **Revisión 4 (10 dic).** Atiende el hallazgo 6 del re-chequeo de Codex ([comentario en #180](https://github.com/rafaallendes-boop/squash-clash/pull/180#issuecomment-7591118398)): agrega `ShotDrillMode.OnShotResolved` a los lectores actuales de `LastOpportunity` en §3.1 (punto 2) y ajusta el recuento de §2 de cuatro a cinco. No cambia criterios de §8 ni decisiones P1–P10.
 
-**Estado: pendiente de aprobación.** Hay que aprobar los criterios de §8 y las decisiones P1–P10 de §11; qué se aprueba y cómo está en §10. Nada de esta spec se implementa ni se prueba antes de esa aprobación literal. Todo lo marcado **PROPUESTA** espera la decisión explícita de Rafael (o de SC-Lead, si ese día Rafael delegó).
+**Estado: aprobado por Claude por delegación de Rafael el 10 dic.** Las decisiones y los criterios aprobados están en §10 y §11.
 
-**Dependencia: #178 sin fusionar.** Esta spec supone fusionada la PR [#178](https://github.com/rafaallendes-boop/squash-clash/pull/178) («feat: enlaza Jugar con la práctica de recepción», rama `codex/practice-after-first-match`). El 10 dic seguía **abierta**; se leyó su head **`4417277b23a05d46325b6aaf09a5fb50deeda33d`** (`gh pr view 178`, `gh pr diff 178`, `git show`). #178 no trae un archivo de spec: su comportamiento se toma del cuerpo de la PR y del código de ese head. Si #178 cambia antes de fusionarse, o no se fusiona, esta spec se vuelve a leer contra lo que quede en `main` antes de empezar el RED.
+**Dependencia: #178 fusionada.** El merge `5966c1a` de [#178](https://github.com/rafaallendes-boop/squash-clash/pull/178) conserva el head `4417277b23a05d46325b6aaf09a5fb50deeda33d` citado en esta spec. La rama de implementación incorporó `origin/main` en `a6d41b2` y cotejó el flujo y el HUD con ese head.
 
 Rutas cortas. Las citas `archivo:línea` son de `main` `fc2a790`, salvo las marcadas «#178», que son del head `4417277b`:
 - `FirstRunFlow.cs` = `Assets/SquashClash/Runtime/Menu/FirstRunFlow.cs`; `FirstMatchHints.cs` en la misma carpeta
@@ -34,7 +34,7 @@ Rutas cortas. Las citas `archivo:línea` son de `main` `fc2a790`, salvo las marc
   - `RallyHud.ReceptionPracticeMatch` (#178 `RallyHud.cs:61`) guarda el `MatchScore` cuya tarjeta muestra la oferta; `ReceptionPracticeRequested` (#178 `:62`) es el evento del botón;
   - `ShowPracticeOffer(bool)` (#178 `:67`) inserta el botón `match-result-practice-reception` (#178 `:166`) y acorta los textos a «Revancha» · «Practicar recepción» · «Inicio». La fila usa la clase `sc-result-buttons--practice` (#178 `:65`; #178 `Hud.uss:286-287`);
   - del lado del menú, `FirstRunFlow.OpenReceptionPractice` (#178 `FirstRunFlow.cs:760`) lanza la tanda con `LaunchDrill` (#178 `:723`) y marca `receptionLinked`. Luego `PlaceDrillEndActions` (#178 `:828`) pone «Volver a jugar» y «Repetir» en una fila, y `PlayAgainFromDrill` (#178 `:775`) inicia un partido nuevo con la dificultad guardada.
-- Esta spec agrega una segunda oferta con el mismo mecanismo: **«Practicar volea»**, cuando en un partido la volea fue claramente el golpe que más falló.
+- Esta spec agrega **«Practicar volea»** con el mismo mecanismo y el corte por tasa de §4.
 
 ## 2. Alcance y fuera de alcance
 
@@ -45,7 +45,7 @@ Rutas cortas. Las citas `archivo:línea` son de `main` `fc2a790`, salvo las marc
 - Convivir con la oferta de recepción de #178 (§6), reutilizando su mecanismo en `FirstRunFlow.cs` y `RallyHud.cs`.
 
 **Fuera de alcance:**
-- Otros golpes: no hay ofertas nuevas de drive, dos paredes ni saque. Los demás tipos de golpe solo se cuentan para comparar (§3.3).
+- Otros golpes: no hay ofertas nuevas de drive, dos paredes ni saque. El conteo de puntos perdidos conserva las cinco categorías de §3.3.
 - Un historial contra el rival o entre partidos: el conteo vive solo durante un partido y se descarta.
 - Cambios de física, timing, contrato de contacto, solver, `BallSimulationHost`, el margen de 25 ms (`HumanServeEarlyMs`), `RallyParams`, presets, `DefaultPreset.json`, dificultad, la IA del rival y la tanda `volley` misma (recetas, conteo y récord). Tampoco se toca `ShotController`: solo se lee su estado, como ya lo hacen otros cinco lectores (§3.1).
 - Líneas nuevas o cambiadas de métricas. Lo único que aparece en las métricas es el evento `menu` que ya emite todo botón de la tarjeta (`RallyHud.Add`, `app.UserEvents?.Menu("result", name)`), ahora con el nombre del botón nuevo. El formato de la línea no cambia.
@@ -108,7 +108,7 @@ Rutas cortas. Las citas `archivo:línea` son de `main` `fc2a790`, salvo las marc
 
 Conclusión: no hay una definición fiable de «punto perdido por volea» que se pueda reutilizar sin agregar nada. Hace falta la pieza de §3.2, **sin implementarla en esta spec**.
 
-### 3.2 PROPUESTA: qué haría falta (para aprobación)
+### 3.2 Conteo de intentos y puntos perdidos
 
 Un conteo puro nuevo en `Core/Rally`, del mismo tipo que `StrokeOfTheMatch` y `PointSummary`. Nombre de trabajo: `MissedStrokeTally`. Es solo vista: nada del juego lo lee. Se alimenta en tres momentos.
 
@@ -176,26 +176,26 @@ Después, si ganó el rival, el punto perdido se atribuye a **una sola** categor
 | Intento terminal `NotEvaluable` y recepción `NotEvaluable`, fuera del caso #178 | Sin atribuir |
 | Punto que ganó el jugador | No cuenta |
 
-**«Punto perdido por volea»** = un punto de un partido que ganó el rival y que el paso 5 atribuye a la volea. **Es una PROPUESTA, no una definición del código.**
+**«Punto perdido por volea»** = un punto de un partido que ganó el rival y que el paso 5 atribuye a la volea.
 
-### 3.3 Las categorías que se comparan
+### 3.3 Las categorías de puntos perdidos
 
 Volea, Golpe tras bote, Dos paredes, Recepción del saque y Saque propio. Son **mutuamente excluyentes**: cada punto perdido cae en una sola categoría o en ninguna (§3.2).
 - Las tres primeras corresponden a lo que el código distingue para el intento del jugador (`Opportunity`, `LastStrokeBoast`). Cuando las dos señales coinciden, gana la volea (P10).
 - Las dos últimas corresponden al sacador y a la regla de #178.
 - Volea, golpe tras bote y recepción del saque tienen su tanda en `ShotDrills.All` (`volley`, `drive`, `serve`).
 
-## 4. Disparador: «la volea falló claramente» (PROPUESTA para aprobación explícita de Rafael)
+## 4. Disparador por tasa de pérdida
 
 Al terminar un partido **elegible**, la tarjeta de resultado ofrece «Practicar volea» si se cumplen **las tres**:
 
 - **(a)** al menos **3** puntos perdidos por volea (§3.2) en ese partido;
-- **(b)** la volea es el golpe que más falló: su conteo es **estrictamente mayor** que el de **cada una** de las otras cuatro categorías de §3.3;
+- **(b′)** se cumple `perdidosVolea * intentosBote > perdidosBote * intentosVolea`. Si `intentosBote == 0`, se cumple con `perdidosVolea >= 1`.
 - **(c)** la oferta todavía no se mostró en esta sesión (§5).
 
-**Desempate (PROPUESTA): si otra categoría empata con la volea en el máximo, no se ofrece «Practicar volea».** La regla es determinista: depende solo de los conteos del partido y no usa azar ni orden de llegada. Se elige porque «claramente» excluye el empate. La alternativa es un orden fijo de prioridad, con volea antes que golpe tras bote (P4).
+`perdidosVolea` corresponde a la categoría Volea de §3.3 y `perdidosBote` suma Golpe tras bote y Dos paredes. Un empate de tasas no genera oferta (P4).
 
-**Aviso de la propuesta:** «golpe tras bote» junta casi todos los golpes del jugador, así que es probable que gane (b) en la mayoría de los partidos y que la oferta salga poco. Se deja así porque es lo que pide el encargo. La alternativa está en P5.
+Para los denominadores se cuentan todos los registros de intento del jugador del partido elegible. Un registro con `Opportunity.Volley` o con `NoOrder` y `VolleyCommitted==true` cuenta como intento de volea. Los demás cuentan como intentos tras bote, incluidos los dos paredes tras bote. Se excluyen los registros `SystemFault`, los intentos de puntos con aumento de `SystemFaults` y los intentos que cuentan en Recepción del saque según el predicado de #178.
 
 **Partido elegible** (todas):
 - **Terminado** (`Match.Finished`, fase `MatchOver`): no cuentan los abandonados ni los que se dejan a medias.
@@ -215,7 +215,7 @@ Al terminar un partido **elegible**, la tarjeta de resultado ofrece «Practicar 
 - Pasar la app a segundo plano y volver no cierra la sesión: solo emite `background`/`foreground` (`UserMetrics.cs`, `ObserveBackground`).
 - Si iOS termina el proceso, la próxima apertura es otra sesión. El archivo de métricas también es uno por sesión (`MetricsLog`).
 
-**Regla (PROPUESTA):**
+**Regla:**
 - El indicador es un campo **de instancia** de `FirstRunFlow`: no es `static` ni está en `PlayerPrefs`. Se enciende cuando la oferta **se muestra** en una tarjeta de resultado, aunque el jugador no la toque.
 - Mientras el proceso siga vivo, ningún otro partido vuelve a mostrar «Practicar volea».
 - Un proceso nuevo crea un `FirstRunFlow` nuevo, que empieza con el indicador apagado.
@@ -230,7 +230,7 @@ Al terminar un partido **elegible**, la tarjeta de resultado ofrece «Practicar 
 
 La oferta de #178 solo puede salir en el **primer partido elegible iniciado desde «Jugar»** de una instalación que no esté evaluada (§1; #178 `FirstRunFlow.cs:664-672`, `:788-799`, `:818-824`). Por eso las dos ofertas solo pueden coincidir en ese partido.
 
-**Regla (PROPUESTA):** una tarjeta de resultado muestra **como máximo una** oferta de práctica. **Si califican las dos, gana «Practicar recepción»** y «Practicar volea» no se muestra ni consume la regla de §5: puede salir en un partido posterior de la misma sesión.
+**Regla:** una tarjeta de resultado muestra **como máximo una** oferta de práctica. **Si califican las dos, gana «Practicar recepción»** y «Practicar volea» no se muestra ni consume la regla de §5: puede salir en un partido posterior de la misma sesión.
 
 Por qué:
 - la recepción del saque es la primera barrera del jugador nuevo, y #178 la evalúa una sola vez por instalación;
@@ -287,16 +287,18 @@ Todos se aprueban antes del RED (§10). Un criterio que no se pueda observar que
 9. Saque del rival devuelto de volea (no cumple `Shots==0`), con esa volea a la tabla: cuenta 1 en Volea.
 10. Puntos que no cuentan en ninguna categoría:
     - un punto con aumento de `SystemFaults`;
-    - uno con intento terminal y recepción `SystemFault`, dentro o fuera del caso #178 (#178 excluye `SystemFault`);
+    - un saque que cumple las demás condiciones del predicado y se excluye por `SystemFault` en el intento terminal y la recepción, y un punto fuera del caso #178 con esos mismos campos;
     - **fuera del caso #178**, uno con intento terminal y recepción `NotEvaluable` (los dos campos juntos), por ejemplo un punto con golpes previos que cerró por `DoubleBounce`. Dentro del caso #178, el mismo par cuenta en Recepción del saque (criterio 8);
     - un punto que ganó el jugador.
 11. Exclusión: en una secuencia mixta con todos los casos de 1–10, la suma de las cinco categorías más los puntos sin atribuir es igual al número de puntos perdidos.
-12. El corte de §4:
-    - con 3 en Volea y 2 en cada una de las otras cuatro hay oferta;
-    - con 2 en Volea no hay;
-    - con 3 en Volea y 3 en Golpe tras bote (empate) no hay;
-    - con 3 en Volea y 3 en Recepción del saque (empate) no hay;
-    - con 4 en Volea y 5 en Golpe tras bote no hay.
+12. El corte por tasa de §4:
+    - volea 3 perdidos de 5 intentos, bote 4 perdidos de 40: hay oferta;
+    - volea 2 perdidos, con cualquier tasa: no hay oferta por (a);
+    - volea 3/6, bote 5/10: no hay oferta por empate;
+    - volea 3/10, bote 5/10: no hay oferta;
+    - volea 3/3, bote 0 intentos: hay oferta;
+    - recepción del saque con 5 puntos perdidos, volea 3/5 y bote 1/20: hay oferta si la tarjeta está disponible según P7;
+    - la suma de los intentos de volea, los intentos tras bote y los excluidos es igual a la cantidad de registros de intento del partido.
 13. El conteo se reinicia con cada `MatchScore` nuevo (revancha incluida).
 
 **Sin iPhone, PlayMode** (flujo y vista). En los casos positivos se usan órdenes de prueba con la Demo **apagada desde el inicio del partido y nunca encendida en él**, como `ZFirstMatchPracticeTests` de #178, y la volea v2 encendida en todos los puntos:
@@ -304,7 +306,7 @@ Todos se aprueban antes del RED (§10). Un criterio que no se pueda observar que
 15. Tocar «Practicar volea» cierra el partido y abre la tanda `volley` en la cancha. Su tarjeta de fin muestra «Volver a jugar» y «Repetir» en una fila, y «Volver a jugar» inicia un partido nuevo con la dificultad guardada.
 16. En la misma sesión (la misma instancia de `FirstRunFlow`), un segundo partido elegible que también cumple (a) y (b) **no** muestra la oferta.
 17. Reinicio de sesión (§5):
-    - la aparición de la oferta no crea ni cambia ninguna clave de `PlayerPrefs`. El cierre del partido ya escribe claves heredadas en el mismo refresco (`sc.firstRun.receivingPracticeSeen` de #178, #178 `FirstRunFlow.cs:814`; récords, #178 `RallyHud.cs:651-652`), así que no basta un antes/después del cierre. Se usa un **control sin oferta**: el mismo partido, desde el mismo estado de `PlayerPrefs` restaurado antes de cada corrida, una vez con la oferta y otra sin ella (por ejemplo, con la regla de §5 ya consumida); al cierre, las claves y sus valores son idénticos en las dos corridas;
+    - la aparición de la oferta no crea ni cambia ninguna clave de `PlayerPrefs`. El cierre del partido ya escribe claves heredadas en el mismo refresco (`sc.firstRun.receivingPracticeSeen` de #178, #178 `FirstRunFlow.cs:814`; récords, #178 `RallyHud.cs:651-652`), así que no basta un antes/después del cierre. Se usa un **control sin oferta**: el mismo partido, desde el mismo estado de `PlayerPrefs` restaurado antes de cada corrida, una vez con la oferta y otra sin ella (por ejemplo, con la regla de §5 ya consumida); al cierre, las claves y sus valores son idénticos en las dos corridas. Las dos corridas usan la misma derrota elegible para que «Victoria más rápida» no difiera;
     - una instancia nueva del flujo, la que crea un proceso nuevo, vuelve a mostrar la oferta en un partido elegible que cumple (a) y (b).
     - Si el arnés de PlayMode no permite crear esa instancia nueva sin tocar producción ni pruebas existentes, se registra y se detiene, sin cambiar el criterio.
 18. No muestran la oferta, aunque el conteo cumpla (a) y (b):
@@ -329,7 +331,7 @@ Todos se aprueban antes del RED (§10). Un criterio que no se pueda observar que
 26. En el iPhone SE (o el tamaño más chico disponible) y en el iPhone 16 Pro, la fila «Revancha» · «Practicar volea» · «Inicio» cabe en **una** línea, sin texto cortado, y no tapa otras líneas de la tarjeta.
 27. Flujo real en el iPhone:
     - en una sesión nueva (app cerrada desde el selector y abierta de nuevo), con un partido elegible (§4) en que la oferta aparezca y la de recepción no compita, tocar «Practicar volea» abre la tanda `volley`, y «Volver a jugar» devuelve a un partido sin pasar por el menú;
-    - el iPhone no muestra el conteo y esta spec no agrega líneas de métricas. Por eso, que la oferta salga exactamente cuando se cumplen (a) y (b), con ventaja estricta sobre cada categoría, se prueba en los criterios 12 y 14, no aquí;
+    - el iPhone no muestra el conteo y esta spec no agrega líneas de métricas. Por eso, que la oferta salga exactamente cuando se cumplen (a) y (b), con una tasa de pérdida estrictamente mayor en volea, se prueba en los criterios 12 y 14, no aquí;
     - si en la ventana no sale la oferta, el criterio 27 queda sin observar.
 
 ## 9. Reglas de AGENTS que aplican
@@ -343,28 +345,18 @@ Todos se aprueban antes del RED (§10). Un criterio que no se pueda observar que
 
 ## 10. Aprobación
 
-**Antes de escribir tests o de iniciar el RED tienen que quedar aprobados, de forma literal:**
-1. **Los criterios 1–27 de §8**, uno por uno o en bloque.
-2. **Las decisiones P1–P10 de §11**, cada una con la opción PROPUESTA o con su alternativa:
-   - P1 (corte), P2 (volea elegida sin golpe), P3 (sin intento terminal), P4 (desempate), P5 (comparación), P6 (línea explicativa), P7 (convivencia), P8 (sesión), P9 (`Unreachable`) y P10 (volea frente a dos paredes);
-   - si alguna se decide por la alternativa, se actualizan la spec y los criterios afectados, y esos criterios se vuelven a aprobar antes del RED.
-3. **Las PROPUESTAS de §3.2** (conteo e intento terminal), **§4** (corte y elegibilidad), **§5** (sesión) y **§6** (convivencia), que dependen de esas decisiones.
+- Aprobado por Claude, decisión DELEGADA bajo la delegación de Rafael del 10 dic; no es un sí literal de Rafael. Cita literal de Rafael: «Tu serás un product lead donde puedes derivar tareas y crear Sub agentes de desarrollo para realizarlos. Ve la opción si puedes usar orca en el pc y también desplegar a Sub agentes de códex. Puedes tomar decisiones por mí y podemos seguir avanzando.»
+- La aprobación cubre los criterios 1–27, las decisiones P1–P10 y las reglas de conteo, elegibilidad, sesión y convivencia de §3.2, §4, §5 y §6. Se incorpora la alternativa de P5 y se precisan los criterios 10 y 17 antes del RED.
 
-La aprueba Rafael, o SC-Lead si Rafael delegó ese día. En ese caso se registra como decisión DELEGADA en `docs/reviews/2026-11-18-po-approvals.md`. **Sin esa aprobación no se escribe código ni tests.** Además, #178 tiene que estar fusionada, o la spec releída contra `main` (encabezado).
+## 11. Decisiones resueltas
 
-Estado al escribir: **sin aprobación**.
-
-## 11. Preguntas abiertas
-
-- **P1. Corte (a).** ¿3 puntos perdidos por volea en el partido? (PROPUESTA: 3.)
-- **P2. Volea elegida sin golpe.** Si el jugador eligió la volea con el toque (renunció al bote) y no golpeó (`NoOrder` con `VolleyCommitted==true`), fuera del caso #178, ¿cuenta como punto perdido por volea? (PROPUESTA: sí, porque renunció al bote por la volea. Hoy el código no lo marca como volea: §3.1, punto 5. Alternativa: golpe tras bote.)
-- **P3. Punto perdido sin intento terminal.** Si el último vuelo del punto no tiene intento del jugador, aunque un vuelo anterior haya tenido una volea, ¿va a golpe tras bote (PROPUESTA, §3.2 paso 6) o queda sin atribuir?
-- **P4. Desempate.** ¿Empate = sin oferta (PROPUESTA) u orden fijo de prioridad?
-- **P5. Comparación (b).** ¿Se compara la volea con todas las categorías de §3.3 (PROPUESTA, del encargo), o solo con la proporción de voleas falladas sobre las intentadas, para que «golpe tras bote» no tape casi siempre a la volea?
-- **P6. Línea explicativa.** ¿Se agrega «Se te escaparon N puntos con la volea.» a la tarjeta? (PROPUESTA: no.)
-- **P7. Convivencia.** Cuando califican las dos, ¿gana la recepción (PROPUESTA) y la volea queda disponible para un partido posterior de la sesión?
-- **P8. Sesión.** ¿Basta «una vez por proceso», o Rafael prefiere «una vez por día» (que requeriría una clave persistente)?
-- **P9. `Unreachable`.** Tiene dos orígenes (§3.1, punto 5):
-  - una orden de volea que el contrato da por inalcanzable, ¿cuenta como fallo de la volea? (PROPUESTA: sí, como #178 cuenta las recepciones `Unreachable`). **Caso defensivo:** con el contrato actual el controlador no lo emite, porque solo presenta planes de volea que existen (§3.1 punto 5); se decide para el conteo puro y se prueba aparte (criterio 6);
-  - `Unreachable` de `CloseReception`, cuando no había plan ni volea: no hubo volea ofrecida. ¿Va a golpe tras bote (PROPUESTA) o queda sin atribuir?
-- **P10. Volea y dos paredes en el mismo golpe.** Si un golpe aplicado es volea (`LastOpportunity==Volley`) y dos paredes (`LastStrokeBoast==true`) a la vez y pierde el punto, ¿cuenta como Volea (PROPUESTA) o como Dos paredes? Razón de la propuesta: la oferta es de la volea, la tanda `volley` entrena ese momento de contacto, y la oportunidad se define para todo intento, incluidos los fallados, mientras que `LastStrokeBoast` solo existe para golpes aplicados.
+- **P1.** El corte es de 3 puntos perdidos por volea.
+- **P2.** `NoOrder` con `VolleyCommitted==true` cuenta como volea fuera del caso #178.
+- **P3.** Un punto sin intento terminal cae en Golpe tras bote si llega al paso 6 de §3.2.
+- **P4.** Un empate de tasas deja la tarjeta sin oferta de volea.
+- **P5.** Se adopta la alternativa por tasa descrita en §4 (b′). El conteo absoluto favorecía al golpe tras bote, que concentra la mayoría de los intentos.
+- **P6.** La tarjeta lleva solo el botón, sin línea explicativa.
+- **P7.** «Practicar recepción» tiene prioridad y la oferta de volea sigue disponible.
+- **P8.** La oferta de volea se muestra una vez por proceso.
+- **P9.** `Unreachable` con oportunidad de volea cuenta como volea en el caso defensivo. El `Unreachable` de `CloseReception` cuenta como golpe tras bote fuera del caso #178.
+- **P10.** Un golpe de volea a dos paredes cuenta en Volea.
