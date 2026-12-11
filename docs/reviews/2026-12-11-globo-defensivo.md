@@ -7,7 +7,8 @@ Rama `feat/globo-defensivo` desde `main` `1444760`. Sin fusionar. Decisiones **D
 - Bajo presión, el rival suma dos globos (paralelo y cruzado) apuntados a `DefenseLobAim` 3,6 m del frontis con potencia `DefenseLobPower` 0,7.
 - Entre sus opciones de defensa al frontis se queda solo con las que su propio pronóstico da buenas y con primer bote a `DefenseDeepZ` 7 m o más. El boast sigue abierto. Si ninguna llega, usa el set de hoy sin los globos añadidos. Sin sorteos nuevos.
 - En Fácil y Medio está encendido. En Difícil queda apagado (`DefenseDeepLobHard` 0).
-- `DefenseDeepLob` 0 apaga todo y el rival decide bit a bit como `main` (test con el `Decide` de `main` congelado).
+- `DefenseDeepLob` 0 apaga todo y el rival decide bit a bit como `main` (test con el `Decide` de `main` congelado), también con `DefenseVolleyOwnSlack` 1: la holgura propia de la volea solo se lee con el globo encendido (revisión cruzada, punto 5).
+- Un `RivalAi` construido sin su nivel (constructor de cuatro argumentos) cuenta como Difícil: decide como `main` salvo con `DefenseDeepLobHard` 1 (revisión cruzada, punto 6). El juego (`RivalAi.For`) y la calibración pasan el nivel, así que no cambian.
 
 ## Decisiones
 
@@ -18,6 +19,7 @@ Rama `feat/globo-defensivo` desde `main` `1444760`. Sin fusionar. Decisiones **D
 - **D5** Sin tocar física, timing, contrato, `DefaultPreset.json` ni `SimulationKey`.
 - **D6** Apagado en Difícil. Encendido en todos los niveles, N2 sacó Difícil Definidor −8,2 pp y Difícil Completo −5,8 pp (novato). Con `DefenseDeepZ` 6,5 Definidor seguía fuera (−5,7). Para encenderlo en Difícil hay que recalibrar antes su k por estilo.
 - **D7** Se acepta aunque falla D4: el globo sí bota al fondo y se ve como defensa real, pero no rompe el «fondo gana». Se deja así para probarlo en el iPhone, sin venderlo como arreglo del drive al fondo.
+- **D8 (revisión cruzada, 11 dic): D4 se entrega con #188 y #189 juntas, no con #188 sola.** #188 sola no cumple D4 (con P=0,85 baja como máximo 3,6 pp y con P=1 el Definidor sube 1,7 pp). Con #189 encima, P=0,85 pasa de 93,8 / 84,0 / 92,8 a 78,2 / 73,2 / 79,2 (Fondista / Definidor / Completo; rama base → #189, en [su informe](2026-12-11-rival-alcanza.md)). Por eso **#188 no se fusiona ni se instala sin #189**. **DELEGADA a Claude**, pendiente de que Rafael la acepte: aceptar una entrega que no cumple su criterio por sí sola no lo decide una delegación sin decirlo.
 
 ## Mediciones (fuera de Unity)
 
