@@ -288,6 +288,22 @@ namespace SquashClash.Core.Tests.Localization
             Assert.That(Loc.Get("menu.achievements",Language.Spanish),Is.EqualTo("Logros"));
             Assert.That(Loc.Get("menu.achievements",Language.English),Is.EqualTo("Achievements"));
         }
+        [Test] public void ChallengeEntries_ReadInBothLanguages()
+        {
+            var expected=new[]
+            {
+                ("menu.challenge","Aceptar reto","Accept challenge"),
+                ("result.challenge","Retar a un amigo","Challenge a friend"),
+                ("challenge.copied","Copiado","Copied"),
+                ("challenge.play","Jugar el reto","Play the challenge"),
+            };
+            foreach(var (key,spanish,english) in expected)
+            {
+                Assert.That(Loc.Get(key,Language.Spanish),Is.EqualTo(spanish),key);
+                Assert.That(Loc.Get(key,Language.English),Is.EqualTo(english),key);
+            }
+            foreach(var key in new[]{"challenge.lead","challenge.empty","challenge.invalid"})Assert.That(Loc.Has(key,Language.English),Is.True,key);
+        }
         [Test] public void UnknownKey_ShowsItself()=>Assert.That(Loc.Get("no.such.key",Language.English),Is.EqualTo("no.such.key"));
         [TestCase("English",Language.English)][TestCase("Spanish",Language.Spanish)][TestCase("Portuguese",Language.Spanish)][TestCase("Unknown",Language.Spanish)][TestCase("",Language.Spanish)]
         public void DeviceLanguage_EnglishOnlyForEnglish(string system,Language expected)=>Assert.That(Loc.FromSystem(system),Is.EqualTo(expected));
