@@ -338,9 +338,14 @@ La respuesta deja de valer si se agrega analítica, anuncios, compras, un inicio
 
 ### 4.1 Tamaños
 
-Según el [borrador del 21 nov](2026-11-21-app-store-ficha.md) (§4), que cita las [especificaciones de Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications): la pantalla **6,9"** es obligatoria (vertical, 1320×2868 o 1290×2796, de 3 a 10 imágenes) y la **6,5"** es opcional si se entrega la de 6,9". **Verificar en App Store Connect al cargar**: la fuente es de noviembre y no se volvió a consultar. iPad no aplica: el proyecto es solo iPhone y vertical (`targetDevice: 0` y `defaultScreenOrientation: 0` en `ProjectSettings.asset`). Si App Store Connect pide la 6,5" (1242×2688 o 1284×2778), se generan con el mismo método de 4.3.
+Fuente: [especificaciones de capturas de Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications), consultada el 11 dic. Reemplaza lo que decía el borrador del 21 nov.
 
-El iPhone del PO es un **iPhone 16 Pro** (`docs/validation/environment.md`), cuyas capturas salen en **1206×2622**, que no es ninguno de esos tamaños. Se escalan en el Mac a 1290×2796 (4.3). La proporción casi coincide: escalar a 1290 de ancho da 2805 de alto y se recortan 9 píxeles (**Propuesta de Claude, pendiente de aprobación del PO**; elegido frente a pedir prestado un Pro Max o cambiar `ZDeviceCapture`, que ya renderiza a 1290×2796 pero dibuja encima la isla y la barra de inicio y no sirve para la tienda sin un cambio de código).
+- **Obligatorio:** «At least one screenshot for iPhone with Dynamic Island (medium display)». Ese tamaño acepta **1206×2622** (vertical), que es justo lo que sale del **iPhone 16 Pro** del PO (`docs/validation/environment.md`), y 1179×2556.
+- **Cantidad:** «You must include at least one screenshot and can upload up to 10 screenshots per device size», en `.png`, `.jpg` o `.jpeg`, sin canal alfa ni transparencias.
+- **Tamaños más grandes, opcionales:** iPhone con Dynamic Island grande (1320×2868, 1290×2796 o 1260×2736). Apple dice que, si la interfaz es la misma en todos los tamaños, basta con las capturas del mayor tamaño obligatorio y App Store Connect las escala hacia abajo.
+- **Ambigüedad de la página:** la fila «iPhone with Face ID (large display)» (1242×2688 o 1284×2778) dice «Required if app runs on iPhone and screenshots for iPhone with Dynamic Island (large display) aren't provided», y la página no explica cómo se combina con el requisito anterior. Si App Store Connect la pide al cargar, usar el paso opcional de 4.3.
+
+Por eso las capturas se suben **tal como salen del iPhone, en 1206×2622, sin escalar**. iPad no aplica: el proyecto es solo iPhone y vertical (`targetDevice: 0` y `defaultScreenOrientation: 0` en `ProjectSettings.asset`). `ZDeviceCapture` no sirve para la tienda: renderiza a 1290×2796 pero dibuja encima la isla y la barra de inicio.
 
 ### 4.2 Qué capturar
 
@@ -363,19 +368,23 @@ Evitar el menú de inicio con la build dev: muestra «Práctica (dev)» y la ver
 
 1. En el iPhone, con la build instalada (la 1676), jugar hasta cada pantalla de 4.2. Para la 2, empezar un partido desde «Jugar»; para la 3, terminar el partido y tocar «Ver repetición»; para la 5, ganar un partido (Fácil sirve).
 2. Capturar con **botón lateral + subir volumen** a la vez. Para la 1 y la 3, que son en movimiento, sacar varias seguidas y quedarse con la más nítida.
-3. Pasar las imágenes al Mac con AirDrop desde Fotos. Llegan como PNG de 1206×2622.
-4. En el Terminal del Mac, en la carpeta de las imágenes, con `sips`, que viene con macOS:
+3. Pasar las imágenes al Mac con AirDrop desde Fotos. Llegan como PNG de 1206×2622. Comprobarlo en el Terminal, en la carpeta de las imágenes, con `sips`, que viene con macOS:
    ```sh
-   mkdir -p tienda-69
-   for f in *.PNG; do
-     sips --resampleWidth 1290 "$f" --out "tienda-69/$f" >/dev/null
-     sips --cropToHeightWidth 2796 1290 "tienda-69/$f" >/dev/null
-   done
-   sips -g pixelWidth -g pixelHeight tienda-69/*.PNG
+   sips -g pixelWidth -g pixelHeight *.PNG
    ```
-   La última línea debe dar 1290 × 2796 en todas.
-5. Revisar cada imagen a tamaño completo: que no se vea información personal ni el botón «DEV». La barra de estado (hora, batería) debería estar oculta (`uIStatusBarHidden: 1`).
-6. Subirlas en App Store Connect a la versión, en «iPhone 6,9"», en el orden de la tabla.
+   Todas deben dar 1206 × 2622.
+4. Revisar cada imagen a tamaño completo: que no se vea información personal ni el botón «DEV». La barra de estado (hora, batería) debería estar oculta (`uIStatusBarHidden: 1`).
+5. Subirlas en App Store Connect a la versión, en el tamaño «iPhone con Dynamic Island (pantalla mediana)» (verificar el nombre exacto al cargar), en el orden de la tabla. Entre 1 y 10 por tamaño y por idioma; aquí van 6.
+6. **Solo si App Store Connect pide además un tamaño grande** (ambigüedad de 4.1): generar 1290×2796 desde las mismas imágenes. La proporción casi coincide: escalar a 1290 de ancho da 2805 de alto y se recortan 9 píxeles.
+   ```sh
+   mkdir -p grande
+   for f in *.PNG; do
+     sips --resampleWidth 1290 "$f" --out "grande/$f" >/dev/null
+     sips --cropToHeightWidth 2796 1290 "grande/$f" >/dev/null
+   done
+   sips -g pixelWidth -g pixelHeight grande/*.PNG
+   ```
+   La última línea debe dar 1290 × 2796 en todas. Subirlas en «iPhone con Dynamic Island (pantalla grande)».
 
 ## 5. Categoría, URLs y datos generales
 
@@ -446,12 +455,12 @@ El precio quedó decidido por el PO (§5). El idioma principal y la ficha en ing
 
 ## 8. Lo que no se pudo verificar
 
-- Las reglas actuales de Apple. El 11 dic se consultaron [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/), [valores y definiciones de edades](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions) y [cómo responder el cuestionario](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating). Ninguna nombra Game Center, GameKit ni tablas de clasificación: «Concursos: poco frecuente» es una lectura de esas páginas que el PO confirma al responder, y App Privacy con Game Center queda sin respuesta propuesta. También se consultó [Game Center y privacidad](https://www.apple.com/legal/privacy/data/en/game-center/). No se volvieron a consultar: tamaños de captura, nombre de la localización de Latinoamérica, subcategorías y el campo «Novedades» en la primera versión.
+- Las reglas actuales de Apple. El 11 dic se consultaron [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/), [valores y definiciones de edades](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions) y [cómo responder el cuestionario](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating). Ninguna nombra Game Center, GameKit ni tablas de clasificación: «Concursos: poco frecuente» es una lectura de esas páginas que el PO confirma al responder, y App Privacy con Game Center queda sin respuesta propuesta. También se consultó [Game Center y privacidad](https://www.apple.com/legal/privacy/data/en/game-center/). También se consultaron las [especificaciones de capturas](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications). No se volvieron a consultar: nombre de la localización de Latinoamérica y subcategorías.
 - #192, #193 y #195 no se han compilado en Unity ni probado en un iPhone, según sus propios documentos: el inglés en un iPhone en inglés, el inicio de sesión de Game Center y que el texto copiado llegue al portapapeles.
 - Que GitHub Pages esté activo y la página abra.
 - Que el nombre esté libre en la tienda.
 - El Info.plist exportado y el aspecto real de las capturas: requieren el Mac o el iPhone. Si entra #192, `IosReleaseSettings.UpdatePlist` fija `CFBundleDevelopmentRegion = es` y `CFBundleLocalizations = [es, en]` (prueba `IosReleaseLaneTests.PlistPostprocess_DeclaresSpanishAndEnglish`, no corrida). La spec de #192 (§7) deja sin verificar si App Store Connect lista el inglés solo con esa clave o si hacen falta carpetas `.lproj`; comprobarlo en la primera build subida, en los idiomas que muestra la ficha. Sin #192, Unity usa su Info.plist base y la clave no se fija en el repositorio.
-- Que las capturas escaladas desde 1206×2622 se vean nítidas: revisarlas a tamaño completo.
+- Si App Store Connect acepta solo el tamaño mediano (1206×2622) o pide también uno grande: la página de Apple es ambigua (4.1). Se ve al cargar.
 
 ## Apéndice: método de recuento
 
