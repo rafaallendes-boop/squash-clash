@@ -158,6 +158,7 @@ namespace SquashClash.Core.Rally
                 Add(v.PStar,true,bonus,volleyDefensive);
             }
             // Spec 11.3 «alta y larga»: with a deep option, a defensive front-wall shot must be deep; without one, today's set (no added lob).
+            // anyDeep spans both contacts on purpose: a deep lob from the volley also closes the bounce's shallow front-wall options, and back.
             if(deepOn)
                 for(int i=0;i<count;i++)
                     if(pressured[i]&&!deep[i]&&(anyDeep||addedLob[i]))weights[i]=double.NegativeInfinity;
