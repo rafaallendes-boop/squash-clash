@@ -1,6 +1,6 @@
 # Roadmap de trabajo — Squash Clash
 
-Corte del 10 dic 2026, con `main` en `5e834c4`. Fusiones comprobadas con `git log --first-parent 7f58679..5e834c4` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
+Corte del 11 dic 2026, con `main` en `5e834c4` (código) y la instalación de la 1676. Fusiones comprobadas con `git log --first-parent 7f58679..5e834c4` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
 
 ## Hecho desde el 25 nov
 
@@ -51,7 +51,7 @@ Corte del 10 dic 2026, con `main` en `5e834c4`. Fusiones comprobadas con `git lo
 
 ## Pendiente
 
-- **Instalar `main` y renovar el perfil.** El perfil vigente `133c6cfb` vence el 16 dic a las 12:34 Chile (se renovó el 9 dic; [AGENTS §8](../AGENTS.md#8-firma-e-instalación)). En el iPhone está la 1606 (`08f17eb`), reinstalada el 9 dic con ese perfil. El 10 dic el iPhone figuró «unavailable» y la instalación de `main` quedó pendiente de una ventana §8. La próxima renovación, antes del 16 dic.
+- **Renovar el perfil.** El perfil vigente `133c6cfb` vence el 16 dic a las 12:34 Chile ([AGENTS §8](../AGENTS.md#8-firma-e-instalación)); hay que renovarlo antes de esa hora. Desde el 11 dic el iPhone tiene la 1676 (`295aa98`), instalada por wifi con ese perfil. Falta ver en el teléfono «Practicar volea» y «Practicar recepción».
 - **Medir el búfer de 60 s en iPhone.** Medir eventos, CPU y pico de memoria con una ventana §8 y la aprobación de la pregunta 2. Rafael aprobó el tope para la propuesta. La implementación requiere su propia aprobación. [#174](https://github.com/rafaallendes-boop/squash-clash/pull/174), [registro del 9 dic](reviews/2026-11-18-po-approvals.md).
 - **Prueba presencial con 3–5 personas.** Estado «Esperando a Rafael». La sesión y sus resultados siguen pendientes. [RAL-132](https://linear.app/rallyiq/issue/RAL-132/ola0-prueba-presencial-con-3-a-5-personas), [prueba de producto de #178](https://github.com/rafaallendes-boop/squash-clash/pull/178).
 - **TestFlight.** La primera ronda se definió para probadores internos. El pago de Apple y TestFlight son exclusivos del PO. La publicación de una build en TestFlight sigue sin verificar. [#151](https://github.com/rafaallendes-boop/squash-clash/pull/151), [AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes).
