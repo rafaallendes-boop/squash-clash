@@ -1,0 +1,381 @@
+# Ficha de App Store lista para cargar
+
+11 dic 2026 · Rama `docs/ficha-app-store`, base `main` `1444760`. Redactó Claude (subagente, Opus) bajo la delegación del 10 dic (AGENTS §2). Solo documentación: sin cambios de código, presets, física ni hashes de §5. Nada se ha creado ni enviado en App Store Connect.
+
+**Alcance.** La ficha de App Store es exclusiva del PO (AGENTS §7) y la delegación del 10 dic no la cubre expresamente. Por eso este documento deja todo listo para copiar, pero **cada texto y cada respuesta es una propuesta hasta que Rafael la cargue o la cambie**. Las elecciones que tomó Claude van marcadas **DELEGADA a Claude**. Reemplaza los §1–§4 del [borrador del 21 nov](2026-11-21-app-store-ficha.md); su §5 (texto de la política), §7 (pasos) y §8 (decisiones del PO) siguen allí como registro.
+
+**Qué entra en la 1.0.** Lo que está en `main` `1444760`. «Camino a Lima» (rama `feat/camino-a-lima`) y los cambios del rival (`feat/globo-defensivo`, `feat/rival-alcanza`) siguen sin fusionar. Los dos últimos no cambian lo que dice la ficha. Para «Camino a Lima» hay una **variante B** de los textos que se usa solo si esa rama se fusiona y se prueba en el iPhone antes de subir la build (**DELEGADA a Claude**).
+
+## 1. Textos de la tienda
+
+Localizaciones: **Español (México)**, que App Store Connect usa para las tiendas de Latinoamérica (verificar el nombre exacto de la localización al crearla), e **Inglés (EE. UU.)**. Propuesta de idioma principal: Español (México), porque la interfaz del juego está solo en español (**DELEGADA a Claude**; ver pregunta abierta 2).
+
+### 1.1 Español (México)
+
+<!-- campo:es.nombre max:30 -->
+```text
+Squash Clash
+```
+
+<!-- campo:es.subtitulo max:30 -->
+```text
+Squash 3D con un solo dedo
+```
+
+<!-- campo:es.promocional max:170 -->
+```text
+Squash 3D con un dedo: apunta, carga y suelta. Enfrenta rivales de tres estilos, entrena drive, volea y recepción, y revive tu mejor punto en cámara lenta.
+```
+
+<!-- campo:es.promocional-B max:170 -->
+```text
+Nuevo: Camino a Lima, ocho etapas hasta la final. Squash 3D con un dedo: apunta, carga y suelta, y revive tu mejor punto en cámara lenta.
+```
+
+<!-- campo:es.palabras-clave max:100 -->
+```text
+raqueta,deporte,pelota,rally,volea,partido,entrenar,arcade,pared,rival,saque,cancha,golpe,zurdo
+```
+
+<!-- campo:es.palabras-clave-B max:100 -->
+```text
+raqueta,deporte,pelota,rally,volea,partido,torneo,entrenar,arcade,pared,rival,saque,cancha,zurdo
+```
+
+Las palabras clave no repiten «squash», «clash», «3D», «solo» ni «dedo», que ya están en el nombre y el subtítulo. La variante B cambia «golpe» por «torneo».
+
+<!-- campo:es.descripcion max:4000 -->
+```text
+Squash Clash es squash en 3D para iPhone que se juega con un solo dedo. Apunta, tira hacia atrás para cargar el golpe y suelta. Si sueltas justo a tiempo, el golpe sale «Perfecto».
+
+PARTIDOS
+• Partidos a 7 puntos, con 2 de diferencia, contra un rival que controla el juego.
+• Tres estilos de rival: Fondista, Definidor y Completo. Tres niveles: Fácil, Media y Difícil.
+• Golpea de derecha y de revés, de volea o tras el bote, y usa la pared lateral para jugar a dos paredes.
+• Elige tu saque: rápido o globo.
+• Un árbitro marca el saque, el «¡Tin!» y el «Match ball».
+• Tu energía y la del rival bajan en los puntos largos: administra el ritmo.
+• Al final, la tarjeta del partido muestra el golpe del partido y el desglose de tus puntos. «Revancha» te deja jugar de nuevo contra el mismo rival.
+
+REPETICIÓN
+• Revive el mejor punto del partido, con cámara lenta en el golpe final.
+
+ENTRENA TU GOLPE
+• Tres tandas: Drive, Volea y Recepción del saque. Cada una cuenta tus golpes «Perfecto» y guarda tu mejor marca.
+• Después de un partido, el juego puede proponerte practicar la recepción o la volea según cómo te fue.
+
+TUS RÉCORDS
+• Rally más largo, racha de victorias, racha de puntos, mayor diferencia, victoria más rápida y victorias por nivel.
+
+A TU MANERA
+• Juega como diestro o zurdo.
+• Activa o apaga el sonido y la música por separado.
+• Vibración distinta para un golpe «Perfecto» y para uno válido.
+• Tutorial corto y consejos durante tu primer partido.
+• Música y efectos originales, creados para el juego.
+
+SIN CUENTAS, SIN ANUNCIOS, SIN COMPRAS
+• Funciona sin conexión. Tus ajustes, récords y registros de juego se guardan solo en tu iPhone.
+```
+
+Variante B: insertar este bloque entre «ENTRENA TU GOLPE» y «TUS RÉCORDS» (el recuento de la tabla 1.3 ya lo incluye):
+
+<!-- campo:es.descripcion-bloque-B max:4000 -->
+```text
+CAMINO A LIMA
+• Ocho etapas contra rivales ficticios de nivel creciente, desde una liga de barrio en Ñuñoa hasta la final en Lima. Ganar una etapa abre la siguiente y perder no te hace retroceder.
+```
+
+<!-- campo:es.novedades max:4000 -->
+```text
+Primera versión: partidos contra rivales de tres estilos en tres niveles, saque rápido o globo, «Entrena tu golpe» con drive, volea y recepción, récords personales y repetición del mejor punto en cámara lenta.
+```
+
+<!-- campo:es.novedades-B max:4000 -->
+```text
+Primera versión: partidos contra rivales de tres estilos en tres niveles, Camino a Lima con ocho etapas hasta la final, «Entrena tu golpe» con drive, volea y recepción, récords personales y repetición del mejor punto en cámara lenta.
+```
+
+### 1.2 English (U.S.)
+
+<!-- campo:en.name max:30 -->
+```text
+Squash Clash
+```
+
+<!-- campo:en.subtitle max:30 -->
+```text
+One-finger 3D squash
+```
+
+<!-- campo:en.promotional max:170 -->
+```text
+Aim, pull back and release. Face rivals with three playing styles, train your drive, volley and return, and relive your best point in slow motion.
+```
+
+<!-- campo:en.promotional-B max:170 -->
+```text
+New: Road to Lima, eight stages to the final. Aim, pull back and release, and relive your best point in slow motion.
+```
+
+<!-- campo:en.keywords max:100 -->
+```text
+racquet,sport,ball,rally,volley,match,training,arcade,wall,rival,serve,court,shot,lefty,offline
+```
+
+<!-- campo:en.keywords-B max:100 -->
+```text
+racquet,sport,ball,rally,volley,match,tournament,training,arcade,wall,rival,serve,court,lefty
+```
+
+Las palabras clave no repiten «squash», «clash», «one», «finger» ni «3D», que ya están en el nombre y el subtítulo. La variante B cambia «shot» y «offline» por «tournament».
+
+<!-- campo:en.description max:4000 -->
+```text
+Squash Clash is 3D squash for iPhone, played with one finger. Aim, pull back to load the shot and release. Let go right on time and the shot is “Perfect”.
+
+MATCHES
+• Games to 7 points, win by 2, against a rival controlled by the game.
+• Three rival styles: Fondista (the retriever), Definidor (the finisher) and Completo (the all-rounder). Three levels: Easy, Medium and Hard.
+• Hit forehands and backhands, volleys or after the bounce, and use the side wall for two-wall shots.
+• Choose your serve: fast or lob.
+• A referee calls the serve, the “Tin!” and “Match ball”.
+• Your energy and your rival's drop in long rallies, so pacing matters.
+• At the end, the match card shows the shot of the match and a breakdown of your points. Rematch plays the same rival again.
+
+REPLAY
+• Relive the best point of the match, with slow motion on the final shot.
+
+TRAIN YOUR SHOT
+• Three drills: Drive, Volley and Return of serve. Each one counts your “Perfect” shots and keeps your best score.
+• After a match, the game may suggest practising your return or your volley, based on how it went.
+
+YOUR RECORDS
+• Longest rally, win streak, point streak, biggest winning margin, fastest win and wins by level.
+
+YOUR WAY
+• Play right-handed or left-handed.
+• Turn sound and music on or off separately.
+• A different vibration for a “Perfect” shot and for a valid one.
+• A short tutorial and tips during your first match.
+• Original music and sound effects, made for the game.
+
+NO ACCOUNTS, NO ADS, NO PURCHASES
+• Works offline. Your settings, records and game logs stay on your iPhone.
+
+Good to know: the in-game text is in Spanish.
+```
+
+Variante B: insertar este bloque entre «TRAIN YOUR SHOT» y «YOUR RECORDS»:
+
+<!-- campo:en.description-block-B max:4000 -->
+```text
+ROAD TO LIMA
+• Eight stages against fictional rivals of rising level, from a neighbourhood league in Ñuñoa to the final in Lima. Winning a stage opens the next one, and losing never sets you back.
+```
+
+<!-- campo:en.whats-new max:4000 -->
+```text
+First release: matches against rivals with three styles at three levels, fast or lob serve, “Train your shot” with drive, volley and return drills, personal records and a slow-motion replay of your best point.
+```
+
+<!-- campo:en.whats-new-B max:4000 -->
+```text
+First release: matches against rivals with three styles at three levels, Road to Lima with eight stages to the final, “Train your shot” with drive, volley and return drills, personal records and a slow-motion replay of your best point.
+```
+
+### 1.3 Recuento de caracteres
+
+Contado con el script del apéndice sobre este mismo archivo (`len()` de Python sobre el texto en NFC: una letra con tilde cuenta 1). «Descripción B» es la descripción con el bloque B insertado y una línea en blanco.
+
+| Campo | ES | EN | Límite |
+|---|---|---|---|
+| Nombre | 12 | 12 | 30 |
+| Subtítulo | 26 | 20 | 30 |
+| Texto promocional | 155 | 146 | 170 |
+| Texto promocional B | 137 | 116 | 170 |
+| Palabras clave | 95 | 95 | 100 |
+| Palabras clave B | 96 | 93 | 100 |
+| Descripción | 1.652 | 1.614 | 4.000 |
+| Descripción B | 1.850 | 1.812 | 4.000 |
+| Novedades 1.0 | 209 | 209 | 4.000 |
+| Novedades 1.0 B | 233 | 235 | 4.000 |
+
+El script también comprueba que las palabras clave no tienen espacios después de las comas ni repiten palabras del nombre o del subtítulo: sin hallazgos.
+
+### 1.4 Por qué estos textos (DELEGADA a Claude)
+
+- **Nombre «Squash Clash»**, el del proyecto (`productName` en `ProjectSettings.asset`). Apple exige nombres únicos en la tienda; no se puede comprobar hasta crear el registro de la app (pregunta abierta 1).
+- **Subtítulo.** El del 21 nov («Squash de un dedo, bola a bola») ya no describe el juego, que hoy tiene partidos, entrenamiento y repetición. «3D» y «un solo dedo» son lo que distingue al juego y se pueden comprobar en la primera captura.
+- **Solo lo que el código respalda.** Cada punto de la descripción sale de `main`: marcador a 7 con 2 de diferencia (`RallyParams.MatchTarget`/`MatchMargin`), estilos (`RivalAi.Name`), niveles (`FirstRunFlow.LevelTexts`), tandas (`ShotDrills`: Drive, Volea, Recepción), récords (`PersonalRecords`), vibración solo en «Perfecto» y válido (`FeedbackMap.TryHaptic`), audio original y fuente OFL (`FirstRunFlow.BuildCredits`, `Resources/Audio/PROVENANCE.md`). Sin «el mejor», sin marcas ni jugadores reales, sin cifras de rendimiento.
+- **El rival no se llama «IA».** El texto dice «un rival que controla el juego», que es exacto y no promete nada más.
+- **Inglés honesto.** La interfaz está solo en español (todos los textos que ve el jugador en `Runtime` y `Core` lo están), así que la descripción en inglés lo dice al final y explica los nombres de los estilos, que el jugador verá en español.
+- **«Novedades».** En la primera versión App Store Connect no suele pedir este campo (verificar al cargar). El texto queda listo y sirve también como «Qué probar» de TestFlight o para la 1.0.1.
+
+## 2. Clasificación por edades
+
+Resultado esperado: **4+**. El cuestionario de Apple cambió en 2025 (nuevos tramos y preguntas sobre funciones de la app). Las filas siguen los temas del cuestionario vigente según lo que se conoce a la fecha; **verificar los nombres exactos en App Store Connect** y confirmar el resultado que muestre. Fuente: [valores y definiciones](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions).
+
+| Pregunta | Respuesta | Por qué, desde el código |
+|---|---|---|
+| Controles parentales / verificación de edad propios | No | No hay cuentas ni ajustes por edad; los ajustes del menú son sonido, música y mano (`FirstRunFlow`). |
+| Acceso web sin restricción | No | Sin `WebView`, `SFSafariViewController` ni `Application.OpenURL` en el código entregado; `StorePrepTests.ShippedCode_HasNoNetworkOrAnalyticsApis` prohíbe `Application.OpenURL` y las API de red. |
+| Contenido generado por usuarios | No | No hay campos de texto en la app de prod: el único `TextField` está en el panel DEV (`PresetsSection`), que no existe en prod. Nada se publica ni se comparte. |
+| Mensajería o chat | No | Sin red ni cuentas. |
+| Publicidad | No | `UnityConnectSettings`: Ads apagado; sin SDK de anuncios en `Packages/manifest.json` ni en `Assets/Plugins`. |
+| Violencia (caricatura, realista, prolongada) y armas | Ninguna | Es un partido de squash; los jugadores solo se saludan y reaccionan al punto. |
+| Contenido sexual o desnudez | Ninguno | — |
+| Lenguaje soez o humor crudo | Ninguno | Textos de la interfaz revisados (`Runtime/Menu`, `Runtime/Rally`, `Core/Rally/RallyText.cs`). |
+| Terror o miedo | Ninguno | — |
+| Alcohol, tabaco o drogas | Ninguno | — |
+| Temas maduros o sugerentes | Ninguno | — |
+| Información médica o de bienestar | Ninguna | El cansancio es una mecánica del juego (energía), no un consejo de salud. |
+| Juego de azar simulado o real, concursos, cajas de botín | No | Sin apuestas, premios ni compras (`UnityConnectSettings`: Purchasing apagado). «Camino a Lima» es una escalera de partidos sin premios. |
+| Diseñada para niños (Kids) | No | Propuesta **DELEGADA a Claude**: la categoría Kids impone requisitos propios y el juego no está pensado solo para niños. |
+
+Si más adelante se agregan anuncios, compras o enlaces web, este cuestionario se vuelve a responder.
+
+## 3. Privacidad de la app (App Privacy)
+
+**Respuesta: «Datos no recopilados» (Data Not Collected).** Sin seguimiento (tracking). Apple considera «recopilar» transmitir datos fuera del dispositivo ([definiciones](https://developer.apple.com/app-store/app-privacy-details/)), y el código no lo hace.
+
+Base verificada en `main` `1444760` el 11 dic:
+
+- **Manifiesto** `Assets/Plugins/iOS/PrivacyInfo.xcprivacy`: `NSPrivacyTracking` falso, sin dominios de seguimiento, `NSPrivacyCollectedDataTypes` vacío y una sola API de motivo requerido, `UserDefaults` CA92.1 (PlayerPrefs). Unity agrega su propio manifiesto al exportar y `scripts/verify-ios-export.py` lo comprueba ([informe del 21 nov](../reviews/2026-11-21-store-prep.md)). La respuesta de la ficha coincide con el manifiesto.
+- **Red.** Ninguna aparición de `UnityWebRequest`, `HttpClient`, `WebClient`, `System.Net`, `UnityEngine.Analytics`, `Unity.Services`, `CrashReport`, `Application.OpenURL`, `NSURL`, `URLSession` ni `StoreKit` en `Assets` (fuera de pruebas). Los tres archivos nativos (`SquashThermal.mm`, `SquashHaptics.mm` y `ThermalState.mm` de DEV) solo leen el estado térmico o hacen vibrar.
+- **Servicios de Unity.** `UnityConnectSettings`: Analytics, Ads, Purchasing, Cloud Diagnostics y Performance Reporting apagados. `ProjectSettings.asset`: `submitAnalytics 0` y `enableCrashReportAPI 0`; la prueba `UnityDataSubmission_IsDisabled` los fija.
+- **Lo que se guarda en el iPhone.** PlayerPrefs (ajustes, nivel, mano, récords, avisos vistos, contador de estilos y jugador elegido). En Documents (`Application.persistentDataPath`): `presets/` y `metrics/` (`MetricsLog`: JSONL con fecha UTC, build, hashes y eventos del juego, más `install-id.txt` con un GUID aleatorio). `spike/` solo existe en DEV. Ninguno de estos archivos sale del dispositivo por la app.
+- **El archivo de métricas.** Sale del iPhone solo de dos maneras, ambas fuera de la app: el respaldo que hace el Mac del PO por cable al instalar (`scripts/install-ios.sh`, ver [métricas del iPhone](../reviews/2026-11-22-metricas-iphone.md)) o si el usuario copia la carpeta desde la app Archivos, posible porque `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` están en `true` (`IosReleaseSettings.UpdatePlist`). La política publicada en `gh-pages` ya lo dice.
+- **Política publicada** en la rama `gh-pages` (`663d913`, 5 dic, autor Rafael): dice lo mismo que esta respuesta.
+
+Comprobación recomendada en el iPhone, sin herramientas nuevas: activar **Ajustes › Privacidad y seguridad › Informe de privacidad de apps**, jugar un partido y una tanda, y revisar que Squash Clash no aparezca con actividad de red. Esto cubre lo que el código no puede probar: si el motor de Unity envía algo por su cuenta (el informe del 21 nov no pudo confirmar en fuentes oficiales qué controla `submitAnalytics`). Pregunta abierta 6.
+
+La respuesta deja de valer si se agrega analítica, anuncios, compras, inicio de sesión, un servidor o un SDK de terceros.
+
+## 4. Capturas de pantalla
+
+### 4.1 Tamaños
+
+Según el [borrador del 21 nov](2026-11-21-app-store-ficha.md) (§4), que cita las [especificaciones de Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications): la pantalla **6,9"** es obligatoria (vertical, 1320×2868 o 1290×2796, de 3 a 10 imágenes) y la **6,5"** es opcional si se entrega la de 6,9". **Verificar en App Store Connect al cargar**: la fuente es de noviembre y no se volvió a consultar. iPad no aplica: el proyecto es solo iPhone y vertical (`targetDevice: 0` y `defaultScreenOrientation: 0` en `ProjectSettings.asset`). Si App Store Connect pide la 6,5" (1242×2688 o 1284×2778), se generan con el mismo método de 4.3.
+
+El iPhone del PO es un **iPhone 16 Pro** (`docs/validation/environment.md`), cuyas capturas salen en **1206×2622**, que no es ninguno de esos tamaños. Se escalan en el Mac a 1290×2796 (4.3). La proporción casi coincide: escalar a 1290 de ancho da 2805 de alto y se recortan 9 píxeles (**DELEGADA a Claude**; elegido frente a pedir prestado un Pro Max o cambiar `ZDeviceCapture`, que ya renderiza a 1290×2796 pero dibuja encima la isla y la barra de inicio y no sirve para la tienda sin un cambio de código).
+
+### 4.2 Qué capturar
+
+Seis capturas, en este orden (**DELEGADA a Claude**). La primera es la que más se ve en los resultados de búsqueda.
+
+| # | Pantalla | Qué debe verse | Texto ES | Texto EN |
+|---|---|---|---|---|
+| 1 | Partido, durante un rally | El gesto de carga con el rombo del objetivo, la pelota en el aire, el marcador y las barras de energía | Apunta, carga y suelta | Aim, pull back, release |
+| 2 | Pantalla «vs» sobre el primer saque | «TÚ vs RIVAL» con el estilo del rival | Tres estilos de rival, tres niveles | Three rival styles, three levels |
+| 3 | Repetición | «REPETICIÓN · Punto N» con la cámara lenta del golpe final | Revive tu mejor punto en cámara lenta | Relive your best point in slow motion |
+| 4 | «Entrena tu golpe», tanda Volea o Recepción | «Pelota N de M» y el contador de «Perfecto» | Entrena drive, volea y recepción | Train your drive, volley and return |
+| 5 | Tarjeta final de una victoria | «¡Ganaste el partido!», golpe del partido, «Tus puntos» y, si se da, «¡Nuevo récord!» | Golpe del partido y tus récords | Shot of the match and your records |
+| 6 | Variante B: lista de «Camino a Lima». Sin B: «Tus récords» con valores | Las ocho etapas con la próxima marcada / las filas de récords | B: Camino a Lima, ocho etapas hasta la final. Sin B: Rachas, rally más largo y más | B: Road to Lima, eight stages to the final. Without B: Streaks, longest rally and more |
+
+Los textos de la tabla son pies de foto para quien arme las imágenes. App Store Connect no tiene un campo de pie de foto; si se quieren sobre la imagen, hay que componerlos aparte (no incluido aquí). Las capturas sin texto encima también son válidas.
+
+Evitar el menú de inicio con la build dev: muestra «Práctica (dev)» y la versión `v0.1.0+…`. En las demás pantallas la build dev deja el botón «DEV» pequeño (40×28, 50 % de opacidad) en una esquina ([informe del 21 nov](../reviews/2026-11-21-store-prep.md), §Cambios). Si se nota en alguna captura, repetirla con la build prod en la siguiente ventana de instalación (§8 de AGENTS; `scripts/install-ios.sh prod`).
+
+### 4.3 Cómo capturarlas (Mac e iPhone del PO, build instalada)
+
+1. En el iPhone, con la build instalada (la 1676), jugar hasta cada pantalla de 4.2. Para la 2, empezar un partido desde «Jugar»; para la 3, terminar el partido y tocar «Ver repetición»; para la 5, ganar un partido (Fácil sirve).
+2. Capturar con **botón lateral + subir volumen** a la vez. Para la 1 y la 3, que son en movimiento, sacar varias seguidas y quedarse con la más nítida.
+3. Pasar las imágenes al Mac con AirDrop desde Fotos. Llegan como PNG de 1206×2622.
+4. En el Terminal del Mac, en la carpeta de las imágenes, con `sips`, que viene con macOS:
+   ```sh
+   mkdir -p tienda-69
+   for f in *.PNG; do
+     sips --resampleWidth 1290 "$f" --out "tienda-69/$f" >/dev/null
+     sips --cropToHeightWidth 2796 1290 "tienda-69/$f" >/dev/null
+   done
+   sips -g pixelWidth -g pixelHeight tienda-69/*.PNG
+   ```
+   La última línea debe dar 1290 × 2796 en todas.
+5. Revisar cada imagen a tamaño completo: que no se vea información personal ni el botón «DEV». La barra de estado (hora, batería) debería estar oculta (`uIStatusBarHidden: 1`).
+6. Subirlas en App Store Connect a la versión, en «iPhone 6,9"», en el orden de la tabla.
+
+## 5. Categoría, URLs y datos generales
+
+| Campo | Valor | Origen |
+|---|---|---|
+| Categoría principal | Juegos, subcategorías Deportes y Arcade | Juegos / Deportes del borrador del 21 nov; la subcategoría Arcade es **DELEGADA a Claude**. Verificar que App Store Connect ofrece las subcategorías así. |
+| Categoría secundaria | Deportes | Borrador del 21 nov |
+| URL de soporte | https://rafaallendes-boop.github.io/squash-clash/#soporte | GitHub Pages, decidido por el PO el 5 dic ([registro](../reviews/2026-11-18-po-approvals.md)); la sección `#soporte` existe en `gh-pages` |
+| URL de la política de privacidad | https://rafaallendes-boop.github.io/squash-clash/#privacidad | Ídem; sección `#privacidad` |
+| URL de marketing | Vacía (opcional) | — |
+| Precio | Gratis, sin compras dentro de la app | Borrador del 21 nov; no hay StoreKit en el código |
+| Copyright | 2026 Rafael Allendes | `companyName` en `ProjectSettings.asset`; confirmar el titular (pregunta abierta 8) |
+| Derechos de contenido | No contiene contenido de terceros que requiera derechos | Fuente Rubik con OFL 1.1 y audio original (créditos de la app) |
+| Cifrado | Solo el del sistema: `ITSAppUsesNonExemptEncryption = false` | `IosReleaseSettings.UpdatePlist` |
+| Bundle ID | `cl.rafaallendes.squashclash` | `ProjectSettings.asset` |
+| Notas para la revisión | «Juego sin cuenta ni conexión. Desde el menú, "Jugar" empieza un partido de inmediato. La interfaz está en español.» | **DELEGADA a Claude** |
+
+**Que la página esté en línea no se pudo comprobar** desde aquí (sin navegador). La rama `gh-pages` existe en el remoto con `index.html` y `.nojekyll`; falta confirmar que Pages está activado (Settings › Pages › rama `gh-pages`, carpeta raíz) y que la dirección abre sin iniciar sesión.
+
+## 6. Lo que solo puede hacer el PO en App Store Connect
+
+Todo esto es **de Rafael**; nadie más lo hace ni lo da por hecho. El orden detallado de los pasos técnicos sigue en el [§7 del borrador del 21 nov](2026-11-21-app-store-ficha.md#7-pasos-que-solo-puede-hacer-el-po-en-orden).
+
+- [ ] **[PO]** Pagar el Apple Developer Program (US$99 al año).
+- [ ] **[PO]** Aceptar los acuerdos en «Business» (el de apps gratuitas viene con el programa). Los datos bancarios y fiscales solo hacen falta si algún día se cobra algo.
+- [ ] **[PO]** Declarar el estado de comerciante (*trader*) si la app se distribuye en la Unión Europea (Ley de Servicios Digitales). Verificar si App Store Connect lo pide al elegir países.
+- [ ] **[PO]** Crear el App ID y el registro de la app con el bundle ID de §5, el nombre (si está tomado, ver pregunta abierta 1), el idioma principal y un SKU.
+- [ ] **[PO]** Activar GitHub Pages y abrir las dos URL de §5 desde el iPhone.
+- [ ] **[PO]** Cargar los textos de §1 en las dos localizaciones, la categoría, las URLs, el copyright y las notas de revisión.
+- [ ] **[PO]** Responder la clasificación por edades (§2), App Privacy (§3) y el cumplimiento de exportación.
+- [ ] **[PO]** Capturar y subir las capturas (§4).
+- [ ] **[PO]** Crear la clave de API y llenar `scripts/release.env` fuera del repositorio; autorizar `release-ios.sh --export` y `--upload`.
+- [ ] **[PO]** Agregar a los probadores internos de TestFlight (decidido el 5 dic: solo internos en la primera ronda) y escribir el «Qué probar».
+- [ ] **[PO]** Decidir las preguntas abiertas de §7 y las que siguen abiertas en el §8 del borrador del 21 nov (Documents y versión visible antes de la tienda; módulos de Unity sin uso; ID de equipo).
+- [ ] **[PO]** Enviar a revisión y publicar.
+
+## 7. Preguntas abiertas para el PO
+
+1. **Nombre disponible.** Si «Squash Clash» está tomado en la tienda, ¿qué alternativa? Propuesta: «Squash Clash: Rally 3D» (22 caracteres).
+2. **Idioma principal y ficha en inglés.** ¿Español (México) como principal, como se propone? ¿Publicar la ficha en inglés aunque el juego esté solo en español, o esperar a traducir la interfaz?
+3. **Idioma que declara la app.** `CFBundleDevelopmentRegion` y `CFBundleLocalizations` no se fijan en ninguna parte del repositorio. Unity usa su propio Info.plist base; si declara inglés, la tienda podría listar «Inglés» como idioma de una app que está en español. Comprobar en el Info.plist exportado antes de subir; corregirlo en `IosReleaseSettings` sería un encargo aparte.
+4. **Número de versión.** `bundleVersion` es `0.1.0`. ¿La primera versión de la tienda sale como 1.0? Cambiarlo es un encargo aparte (toca la etiqueta del menú y `BuildInfo`).
+5. **«Camino a Lima» en la 1.0.** ¿Entra antes de subir la build? Define si se usan los textos A o B y la captura 6.
+6. **Comprobación de red.** ¿Hacer la prueba del Informe de privacidad de apps (§3) antes de responder App Privacy?
+7. **Métricas de probadores.** Si se les pide a los probadores de TestFlight que envíen su carpeta de métricas por correo, el envío lo hace la persona, no la app. Aun así, conviene decidir si se les pide y si la política lo menciona.
+8. **Titular del copyright.** ¿«Rafael Allendes» o otro nombre?
+9. **Documents y versión visible en la tienda** (decisiones 1 y versión del §8 del borrador). Si se cierra Documents o se oculta la versión, hay que ajustar la política y la página de soporte, que hoy dicen «puedes verlos en la app Archivos» y «la versión que aparece en el menú». La política tampoco menciona el avance de «Camino a Lima», que se guarda igual que los récords.
+
+## 8. Lo que no se pudo verificar
+
+- Las reglas actuales de Apple: sin navegador en esta sesión. Tamaños de captura, cuestionario de edades, nombre de la localización de Latinoamérica, subcategorías y el campo «Novedades» en la primera versión quedan marcados para verificar.
+- Que GitHub Pages esté activo y la página abra.
+- Que el nombre esté libre en la tienda.
+- El Info.plist exportado (idioma de desarrollo) y el aspecto real de las capturas: requieren el Mac o el iPhone.
+- Que las capturas escaladas desde 1206×2622 se vean nítidas: revisarlas a tamaño completo.
+
+## Apéndice: método de recuento
+
+Cada texto de §1 va en un bloque de código `text` precedido de `<!-- campo:<id> max:<límite> -->`. Para contarlos de nuevo tras editar:
+
+```sh
+python3 -I - docs/release/2026-12-11-ficha-lista.md <<'EOF'
+import re, sys, unicodedata
+doc = open(sys.argv[1], encoding="utf-8").read()
+fields = {k: (int(m), unicodedata.normalize("NFC", t.rstrip("\n")))
+          for k, m, t in re.findall(r"<!-- campo:(\S+) max:(\d+) -->\n```text\n(.*?)```", doc, re.S)}
+for lang, block, desc in (("es", "es.descripcion-bloque-B", "es.descripcion"), ("en", "en.description-block-B", "en.description")):
+    cut = "\n\nTUS RÉCORDS" if lang == "es" else "\n\nYOUR RECORDS"
+    base = fields[desc][1]
+    assert cut in base
+    fields[desc + "-B"] = (4000, base.replace(cut, "\n\n" + fields.pop(block)[1] + cut, 1))
+for key, (limit, text) in fields.items():
+    print(f"{key:28} {len(text):5} / {limit}  {'OK' if len(text) <= limit else 'EXCEDE'}")
+# keyword checks
+def words(s): return set(w.lower() for w in re.findall(r"[\wÀ-ÿ]+", s))
+for lang, name, sub, kws in (("es","es.nombre","es.subtitulo",["es.palabras-clave","es.palabras-clave-B"]),("en","en.name","en.subtitle",["en.keywords","en.keywords-B"])):
+    taken = words(fields[name][1]) | words(fields[sub][1])
+    for k in kws:
+        t = fields[k][1]
+        items = t.split(",")
+        print(k, "spaces-after-comma:", ", " in t, "repeats:", [i for i in items if words(i) & taken], "dupes:", len(items)!=len(set(items)), "n=", len(items))
+EOF
+```
+
+Las últimas líneas de la salida revisan las palabras clave: espacios después de una coma, palabras del nombre o del subtítulo repetidas y duplicados.
