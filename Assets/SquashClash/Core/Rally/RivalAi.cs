@@ -66,17 +66,19 @@ namespace SquashClash.Core.Rally
         // afterOwnStroke: the observable state right after the brain's own contact (the ball as just struck).
         Vector2 Recovery(in AiObservation afterOwnStroke);
     }
-    // The rival with a style (spec 11.3-11.4). FondoAi stays the historical reference; Fondista with the volley and cover off decides
-    // exactly like it (same options, same draws in the same order).
+    // The rival with a style (spec 11.3-11.4). FondoAi stays the historical reference; Fondista with the volley, the cover and the deep
+    // defensive lob off decides exactly like it (same options, same draws in the same order).
     public sealed class RivalAi : IRallyBrain,IRallyPositioning,IRallyServer
     {
         private readonly RallyContext context;
         private readonly AiDifficulty difficulty;
         private readonly RallyRng random;
-        // 18 front-wall options plus at most 4 boasts, for the bounce and the volley contact.
-        private readonly double[] weights=new double[44];
-        private readonly ShotOption[] all=new ShotOption[44];
-        private readonly bool[] atVolley=new bool[44];
+        // 18 front-wall options, at most 4 boasts and 2 deep defensive lobs, for the bounce and the volley contact.
+        private readonly double[] weights=new double[48];
+        private readonly ShotOption[] all=new ShotOption[48];
+        private readonly bool[] atVolley=new bool[48];
+        // Deep defensive lob bookkeeping: allowed front-wall option under pressure, forecast deep, one of the added lobs.
+        private readonly bool[] pressured=new bool[48],deep=new bool[48],addedLob=new bool[48];
         public RivalStyle Style {get;}
         // The game's rival: the level's shared noise scaled by the (style, level) factor.
         public static RivalAi For(RallyContext context,AiLevel level,RivalStyleId style,long seed)
@@ -116,22 +118,33 @@ namespace SquashClash.Core.Rally
             bool volley=VolleyWanted(own);
             if(!bounce&&!volley)return default;
             var p=context.Params;bool defensive=own.SlackS<Style.DefenseSlackS;
+            // Volley own slack (off by default): a volley is judged by its own window, not by the bounce plan's arrival.
+            bool volleyDefensive=volley&&p.DefenseVolleyOwnSlack!=0?VolleySlackS(own.Volley.Plan)<Style.DefenseSlackS:defensive;
+            bool deepOn=p.DefenseDeepLob!=0,anyDeep=false;
             int count=0;double best=double.NegativeInfinity;var seen=observation;var mine=own;
-            void Add(Vector3 at,bool isVolley,double bonus)
+            void Add(Vector3 at,bool isVolley,double bonus,bool underPressure)
             {
                 var options=ShotOptions.Build(context,at);
                 if(context.BoastOn)ShotOptions.AddBoasts(context,at,options);
+                int lobsFrom=options.Count;
+                if(deepOn&&underPressure)ShotOptions.AddDefenseLobs(context,at,options);
                 for(int i=0;i<options.Count;i++)
                 {
-                    var o=options[i];bool allowed=!defensive||(o.Height==ShotHeight.High&&o.Power==ShotPower.Medium&&o.Line!=ShotLine.Drop)||o.Line==ShotLine.Boast;
+                    var o=options[i];bool allowed=!underPressure||(o.Height==ShotHeight.High&&o.Power==ShotPower.Medium&&o.Line!=ShotLine.Drop)||o.Line==ShotLine.Boast;
                     all[count]=o;atVolley[count]=isVolley;
                     weights[count]=allowed?Utility(o,seen,mine,at)+bonus:double.NegativeInfinity;
-                    if(weights[count]>best)best=weights[count];
+                    // Deep defensive lob: the own forecast of each allowed front-wall option under pressure (own shot only, no draw).
+                    pressured[count]=deepOn&&underPressure&&allowed&&o.Line!=ShotLine.Boast;addedLob[count]=i>=lobsFrom;deep[count]=false;
+                    if(pressured[count])
+                    {
+                        var forecast=RallyContact.Forecast(context,at,o.Aim,o.P);
+                        deep[count]=forecast.Good&&forecast.FirstBounce.z>=p.DefenseDeepZ;anyDeep|=deep[count];
+                    }
                     count++;
                 }
             }
             // A boast stays open under pressure: from the back corner it is the classic way out.
-            if(bounce)Add(own.Contact.PStar,false,0);
+            if(bounce)Add(own.Contact.PStar,false,0,defensive);
             if(volley)
             {
                 var v=own.Volley.Plan;double kv=(v.KOut.Steps-v.KIn.Steps),bonus=Style.VolleyBias;
@@ -140,8 +153,13 @@ namespace SquashClash.Core.Rally
                     double kb=Math.Max(1e-9,own.Contact.KOut.Steps-own.Contact.KIn.Steps);
                     bonus+=Style.VolleySteal*Math.Min(1,Math.Max(0,(own.Contact.TStarStep-v.TStarStep)/(double)context.StepHz))-Style.RiskAversion*(1-Math.Min(1,kv/kb));
                 }
-                Add(v.PStar,true,bonus);
+                Add(v.PStar,true,bonus,volleyDefensive);
             }
+            // Spec 11.3 «alta y larga»: with a deep option, a defensive front-wall shot must be deep; without one, today's set (no added lob).
+            if(deepOn)
+                for(int i=0;i<count;i++)
+                    if(pressured[i]&&!deep[i]&&(anyDeep||addedLob[i]))weights[i]=double.NegativeInfinity;
+            for(int i=0;i<count;i++)if(weights[i]>best)best=weights[i];
             double total=0,temperature=Math.Max(1e-3,difficulty.Temperature);
             for(int i=0;i<count;i++){weights[i]=double.IsNegativeInfinity(weights[i])?0:Math.Exp((weights[i]-best)/temperature);total+=weights[i];}
             // Same draw as FondoAi: an option the AI itself predicts as a fault is dropped and the draw repeats.
@@ -171,8 +189,11 @@ namespace SquashClash.Core.Rally
             if(context.Timing.ValidLimitOn)
             {lower=Math.Max(lower,-context.Timing.ValidMs);upper=Math.Min(upper,context.Timing.ValidMs);}
             delta=RivalReleaseTiming.Adjust(delta,lower,upper,difficulty.TimingSigmaMs,p.FondoReleaseMarginSigma);
-            return new AiShot(true,option,aim,power,delta,defensive,useVolley,side);
+            return new AiShot(true,option,aim,power,delta,useVolley?volleyDefensive:defensive,useVolley,side);
         }
+        // A volley's own slack: the ball is within reach on the body's path from K_in, so T* - K_in plays the part that arrival-to-T* plays
+        // for the bounce plan. Read only with DefenseVolleyOwnSlack on.
+        public double VolleySlackS(in ContactPlan volley)=>(volley.TStarStep-volley.KIn.Steps)/context.StepHz;
         // FondoAi.Utility plus the style's attack feature and drop zone. For Fondista both are zero/closed, so the value is FondoAi's.
         public double Utility(in ShotOption option,in AiObservation observation,in ReceptionPlan own,Vector3 at)
         {
