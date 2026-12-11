@@ -104,8 +104,6 @@ namespace SquashClash.Core.Rally
         {
             if (context == null) throw new ArgumentNullException(nameof(context));
             if (profile == null) throw new ArgumentNullException(nameof(profile));
-            if (profile.Id != Players.PlayerCatalog.ReferenceId && profile.Id != "retriever" && profile.Id != "finisher")
-                throw new ArgumentException("This player is outside the DEV mobility trial.", nameof(profile));
             return new RallySim(context, human, rival, Players.PlayerTrials.MovementFor(profile, context.Move));
         }
 #endif
