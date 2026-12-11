@@ -421,6 +421,13 @@ namespace SquashClash.Runtime.Menu
             if(rally.Level!=played.Level||rally.Style!=played.Style)return "";
             return played.ResultLine(human,rival);
         }
+        // A stage or a friend's challenge set rally.Level to its own level; once that match ends, the court goes back to the level the
+        // player chose, so a later DEV «Partido» (which starts at rally.Level) does not inherit it (review of #190, item 6).
+        private void EndFixedLevelMatch()
+        {
+            if((careerStage>=0||challengePlaying.HasValue)&&rally!=null)rally.Level=Level;
+            careerStage=-1;challengePlaying=null;
+        }
         // Personal records (20 nov): "Tus récords", a plain list of the player's own bests (PersonalRecords), one tap from the menu.
         private Label recordRally,recordStreak,recordWins,recordMargin,recordFastest;
         private Label recordPointStreak,recordDrills;
@@ -873,7 +880,7 @@ namespace SquashClash.Runtime.Menu
             if(drillMode!=null)drillMode.Stop();
             drillSession=false;
             practiceLinked=false;hud.ReceptionPracticeMatch=null;volleyPracticeMatch=null;
-            careerStage=-1;tutorialStage=-1;challengePlaying=tutorialChallenge=null;
+            EndFixedLevelMatch();tutorialStage=-1;tutorialChallenge=null;
             if(Screen==FirstRunScreen.Tutorial)SkipTutorialMetrics();
             if(Screen!=FirstRunScreen.Menu)app.UserEvents?.Menu("menu","open");
             if(rally.Active)rally.StopMode();
@@ -901,6 +908,8 @@ namespace SquashClash.Runtime.Menu
         private void StartMatch(bool fromPlay,int stage=-1,ChallengeCode? challengeCode=null)
         {
             var careerMatch=stage>=0?CareerLadder.Stages[stage]:null;
+            // The previous stage or challenge ends here, so the restart inside rally.StartMatch() leaves this start's level alone.
+            careerStage=-1;challengePlaying=null;
             int ownCounter=PlayerPrefs.GetInt(RivalMatchesKey,0);bool seeded=challengeCode.HasValue&&challengeCode.Value.Seeded;
             Screen=FirstRunScreen.None;app.Clock.Paused=false;
             rally.Level=challengeCode.HasValue?challengeCode.Value.Level:careerMatch!=null?careerMatch.Level:Level;
@@ -1110,7 +1119,7 @@ namespace SquashClash.Runtime.Menu
             // Another mode took the court, so the drill is no longer linked to a match.
             if(active)practiceLinked=false;
             // The court left the match: no stage is being played any more (StartMatch sets the stage after its own restart).
-            if(!active){careerStage=-1;challengePlaying=null;matchNumber=-1;}
+            if(!active){EndFixedLevelMatch();matchNumber=-1;}
             if(!active||!drillSession)return;
             // The drill may already have finished its last reception. In that case the core
             // keeps Current for the end card, but the rally now owns the court and practice.
@@ -1154,8 +1163,8 @@ namespace SquashClash.Runtime.Menu
             if(!PersonalRecords.Enabled)return;
             var (broken,best)=PersonalRecords.ApplyDrill(run.Drill.Id,run.Count(ShotDrillVerdict.Perfect));
             drillEndRecord.text=Loc.Format(broken?"drills.record.new":"drills.record.best",PersonalRecords.PerfectsText(best));
-            // Game Center: a finished run's Perfects (cut runs never get here). Off the device, nothing.
-            if(GameCenterService.Authenticated)GameCenterService.Report(AchievementRules.ForDrill(run.Count(ShotDrillVerdict.Perfect)));
+            // Game Center: a finished run's Perfects (cut runs never get here). Not signed in, it waits on the device; off the device, nothing.
+            if(GameCenterService.Active)GameCenterService.Report(AchievementRules.ForDrill(run.Count(ShotDrillVerdict.Perfect)));
         }
         // Rebuilt once, when the end card opens: the rows come from the pure core summary.
         private void BuildDrillSummary(ShotDrillRun run)
