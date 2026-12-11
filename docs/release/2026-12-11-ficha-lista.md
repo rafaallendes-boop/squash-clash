@@ -8,7 +8,7 @@
 
 ## 1. Textos de la tienda
 
-Localizaciones: **Español (México)**, que App Store Connect usa para las tiendas de Latinoamérica (verificar el nombre exacto de la localización al crearla), e **Inglés (EE. UU.)**. Propuesta de idioma principal: Español (México), porque la interfaz del juego está solo en español (**DELEGADA a Claude**; ver pregunta abierta 2).
+Localizaciones: **Español (México)**, que App Store Connect usa para las tiendas de Latinoamérica (verificar el nombre exacto de la localización al crearla), e **Inglés (EE. UU.)**. Idioma principal: Español (México) (**DELEGADA a Claude**). Es el idioma base del juego y, si entra #192, también el que declara la app (`CFBundleDevelopmentRegion = es`). La ficha en inglés se publica en los dos casos: si entra #192, el juego sale en inglés en un iPhone en inglés; si no entra, la descripción en inglés lleva una línea final que avisa que el juego está en español (1.2).
 
 ### 1.1 Español (México)
 
@@ -136,7 +136,7 @@ Squash Clash is 3D squash for iPhone, played with one finger. Aim, pull back to 
 
 MATCHES
 • Games to 7 points, win by 2, against a rival controlled by the game.
-• Three rival styles: Fondista (the retriever), Definidor (the finisher) and Completo (the all-rounder). Three levels: Easy, Medium and Hard.
+• Three rival styles: Retriever, Attacker and All-rounder. Three levels: Easy, Medium and Hard.
 • Hit forehands and backhands, volleys or after the bounce, and use the side wall for two-wall shots.
 • Choose your serve: fast or lob.
 • A referee calls the serve, the “Tin!” and “Match ball”.
@@ -162,8 +162,13 @@ YOUR WAY
 
 NO ACCOUNTS, NO ADS, NO PURCHASES
 • Works offline. Your settings, records and game logs stay on your iPhone.
+```
 
-Good to know: the in-game text is in Spanish.
+Si **no** entra #192, agregar esta línea al final de la descripción, tras una línea en blanco. Con #192 no va: el juego ya sale en inglés y los nombres de la descripción son los que ve el jugador (`LocStrings` de #192: Retriever, Attacker, All-rounder, Easy, Medium, Hard).
+
+<!-- campo:en.description-nota-sin-192 max:4000 -->
+```text
+Good to know: the in-game text is in Spanish. The rival styles are called Fondista, Definidor and Completo, and the levels Fácil, Media and Difícil.
 ```
 
 Variante B: insertar este bloque entre «TRAIN YOUR SHOT» y «YOUR RECORDS»:
@@ -209,7 +214,7 @@ El script también comprueba que las palabras clave no tienen espacios después 
 - **Subtítulo.** El del 21 nov («Squash de un dedo, bola a bola») ya no describe el juego, que hoy tiene partidos, entrenamiento y repetición. «3D» y «un solo dedo» son lo que distingue al juego y se pueden comprobar en la primera captura.
 - **Solo lo que el código respalda.** Cada punto de la descripción sale de `main`: marcador a 7 con 2 de diferencia (`RallyParams.MatchTarget`/`MatchMargin`), estilos (`RivalAi.Name`), niveles (`FirstRunFlow.LevelTexts`), tandas (`ShotDrills`: Drive, Volea, Recepción), récords (`PersonalRecords`), vibración solo en «Perfecto» y válido (`FeedbackMap.TryHaptic`), audio original y fuente OFL (`FirstRunFlow.BuildCredits`, `Resources/Audio/PROVENANCE.md`). Sin «el mejor», sin marcas ni jugadores reales, sin cifras de rendimiento.
 - **El rival no se llama «IA».** El texto dice «un rival que controla el juego», que es exacto y no promete nada más.
-- **Inglés honesto.** La interfaz está solo en español (todos los textos que ve el jugador en `Runtime` y `Core` lo están), así que la descripción en inglés lo dice al final y explica los nombres de los estilos, que el jugador verá en español.
+- **Inglés honesto.** En `main` la interfaz está solo en español. La rama `feat/ingles` (#192, abierta) traduce lo que ve el jugador (198 textos, [spec](https://github.com/rafaallendes-boop/squash-clash/blob/feat/ingles/docs/superpowers/specs/2026-12-11-ingles.md)) y sigue el idioma del iPhone: inglés si el idioma preferido es inglés, español en cualquier otro caso. No hay selector dentro del juego. Por eso la descripción en inglés usa los nombres que trae #192 (Retriever, Attacker, All-rounder) y la nota «Good to know» se agrega solo si #192 no entra; en ese caso explica los nombres en español. Los paneles DEV y los nombres propios de «Camino a Lima» siguen en español, pero no salen en la ficha.
 - **«Novedades».** En la primera versión App Store Connect no suele pedir este campo (verificar al cargar). El texto queda listo y sirve también como «Qué probar» de TestFlight o para la 1.0.1.
 
 ## 2. Clasificación por edades
@@ -273,7 +278,7 @@ Seis capturas, en este orden (**DELEGADA a Claude**). La primera es la que más 
 | 5 | Tarjeta final de una victoria | «¡Ganaste el partido!», golpe del partido, «Tus puntos» y, si se da, «¡Nuevo récord!» | Golpe del partido y tus récords | Shot of the match and your records |
 | 6 | Variante B: lista de «Camino a Lima». Sin B: «Tus récords» con valores | Las ocho etapas con la próxima marcada / las filas de récords | B: Camino a Lima, ocho etapas hasta la final. Sin B: Rachas, rally más largo y más | B: Road to Lima, eight stages to the final. Without B: Streaks, longest rally and more |
 
-Los textos de la tabla son pies de foto para quien arme las imágenes. App Store Connect no tiene un campo de pie de foto; si se quieren sobre la imagen, hay que componerlos aparte (no incluido aquí). Las capturas sin texto encima también son válidas.
+Si entra #192, las capturas de la ficha en inglés pueden salir de un iPhone con el idioma en inglés, para que muestren la interfaz en inglés (**DELEGADA a Claude**; si no se hacen, se usan las mismas capturas en español en las dos fichas). Los textos de la tabla son pies de foto para quien arme las imágenes. App Store Connect no tiene un campo de pie de foto; si se quieren sobre la imagen, hay que componerlos aparte (no incluido aquí). Las capturas sin texto encima también son válidas.
 
 Evitar el menú de inicio con la build dev: muestra «Práctica (dev)» y la versión `v0.1.0+…`. En las demás pantallas la build dev deja el botón «DEV» pequeño (40×28, 50 % de opacidad) en una esquina ([informe del 21 nov](../reviews/2026-11-21-store-prep.md), §Cambios). Si se nota en alguna captura, repetirla con la build prod en la siguiente ventana de instalación (§8 de AGENTS; `scripts/install-ios.sh prod`).
 
@@ -347,7 +352,7 @@ Todo esto es **de Rafael**; nadie más lo hace ni lo da por hecho. El orden deta
 - Las reglas actuales de Apple: sin navegador en esta sesión. Tamaños de captura, cuestionario de edades, nombre de la localización de Latinoamérica, subcategorías y el campo «Novedades» en la primera versión quedan marcados para verificar.
 - Que GitHub Pages esté activo y la página abra.
 - Que el nombre esté libre en la tienda.
-- El Info.plist exportado (idioma de desarrollo) y el aspecto real de las capturas: requieren el Mac o el iPhone.
+- El Info.plist exportado y el aspecto real de las capturas: requieren el Mac o el iPhone. Si entra #192, `IosReleaseSettings.UpdatePlist` fija `CFBundleDevelopmentRegion = es` y `CFBundleLocalizations = [es, en]` (prueba `IosReleaseLaneTests.PlistPostprocess_DeclaresSpanishAndEnglish`, no corrida). La spec de #192 (§7) deja sin verificar si App Store Connect lista el inglés solo con esa clave o si hacen falta carpetas `.lproj`; comprobarlo en la primera build subida, en los idiomas que muestra la ficha. Sin #192, Unity usa su Info.plist base y la clave no se fija en el repositorio.
 - Que las capturas escaladas desde 1206×2622 se vean nítidas: revisarlas a tamaño completo.
 
 ## Apéndice: método de recuento
