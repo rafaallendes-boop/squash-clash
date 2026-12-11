@@ -1,5 +1,7 @@
 # Ficha de App Store y TestFlight — borrador
 
+**Actualización del 11 dic:** los textos, la clasificación por edades, App Privacy, las capturas y la lista de pasos del PO al día están en [la ficha lista para cargar](2026-12-11-ficha-lista.md), que reemplaza los §1–§4 de este borrador. Este archivo queda como registro: el texto de la política (§5), los pasos técnicos (§7) y las decisiones del PO (§8) siguen vigentes aquí.
+
 21 nov 2026 · Borrador de Claude para decisión del PO. Nada de esto se ha enviado ni creado en App Store Connect. Los textos son propuestas; la política de privacidad describe el comportamiento verificado en el código (ver [informe](../reviews/2026-11-21-store-prep.md)).
 
 ## 1. Datos de la ficha
