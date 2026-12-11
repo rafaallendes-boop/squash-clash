@@ -288,6 +288,22 @@ namespace SquashClash.Core.Tests.Localization
             Assert.That(Loc.Get("menu.achievements",Language.Spanish),Is.EqualTo("Logros"));
             Assert.That(Loc.Get("menu.achievements",Language.English),Is.EqualTo("Achievements"));
         }
+        [Test] public void ChallengeEntries_ReadInBothLanguages()
+        {
+            var expected=new[]
+            {
+                ("menu.challenge","Aceptar reto","Accept challenge"),
+                ("result.challenge","Retar a un amigo","Challenge a friend"),
+                ("challenge.copied","Copiado. Pégalo en WhatsApp","Copied. Paste it into WhatsApp"),
+                ("challenge.play","Jugar el reto","Play the challenge"),
+            };
+            foreach(var (key,spanish,english) in expected)
+            {
+                Assert.That(Loc.Get(key,Language.Spanish),Is.EqualTo(spanish),key);
+                Assert.That(Loc.Get(key,Language.English),Is.EqualTo(english),key);
+            }
+            foreach(var key in new[]{"challenge.lead","challenge.empty","challenge.invalid"})Assert.That(Loc.Has(key,Language.English),Is.True,key);
+        }
         // Review of #192 (item 6): Spanish_IsTheDefault sets Spanish before checking. This one reads the language as the app starts with it
         // (every test that changes Loc.Current puts it back), so it fails if the initial value is ever English.
         [Test] public void Spanish_IsTheInitialLanguage_WithoutSettingIt()

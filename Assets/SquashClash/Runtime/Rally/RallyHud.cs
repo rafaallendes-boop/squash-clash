@@ -177,6 +177,7 @@ namespace SquashClash.Runtime.Rally
             resultRecord=Text("","sc-result-record");resultRecord.name="match-result-record";card.Add(resultRecord);
             // «Camino a Lima»: what a stage match did to the ladder (FirstRunFlow.CareerResult); hidden on any other match.
             resultCareer=Text("","sc-result-record");resultCareer.name="match-result-career";resultCareer.style.display=DisplayStyle.None;card.Add(resultCareer);
+            BuildChallengeLine(card); // «Reto entre compañeros» (RallyHud.Challenge.cs)
             var actions=new VisualElement{pickingMode=PickingMode.Ignore};actions.AddToClassList("sc-result-buttons");card.Add(actions);
             resultRematch=Add(actions,"match-result-rematch",Loc.Get("result.rematch"),()=>{rally.Rematch();Refresh();});resultRematch.AddToClassList("sc-button--primary");
             // Built once, but only in the row while it is offered (ShowPracticeOffer): any other card keeps main's tree.
@@ -185,6 +186,7 @@ namespace SquashClash.Runtime.Rally
             resultActions=actions;
             resultMenu=Add(actions,"match-result-menu",Loc.Get("result.menu"),()=>{MenuRequested?.Invoke();Refresh();});
             leave=Add(actions,"match-result-leave","Práctica",()=>{rally.StopMode();Refresh();});
+            BuildChallengeRow(card);
             // Point banner: over the front wall, only during the pause between points (the ball is dead then).
             banner=new VisualElement{name="rally-banner",pickingMode=PickingMode.Ignore};banner.AddToClassList("sc-banner-layer");banner.style.display=DisplayStyle.None;top.Add(banner);
             bannerCard=new VisualElement{name="rally-banner-card",pickingMode=PickingMode.Ignore};bannerCard.AddToClassList("sc-banner");banner.Add(bannerCard);
@@ -699,6 +701,7 @@ namespace SquashClash.Runtime.Rally
                     bool counted=MenuMatch&&!autopilotSeen&&!rally.Autopilot;
                     var broken=counted?PersonalRecords.Apply(summary):null;
                     string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";resultCareer.text=careerLine;resultCareer.style.display=careerLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
+                    ShowChallenge(counted,rally.Match.Human,rally.Match.Rival);
                     // Game Center: after the records and the ladder are written, like them only for a counted match. Not signed in, the
                     // achievements wait on the device (GameCenterService); off the device, nothing.
                     if(counted&&GameCenterService.Active)
@@ -748,6 +751,7 @@ namespace SquashClash.Runtime.Rally
             ReportHints();
             RefreshEnergy(active);
             RefreshReplay();
+            TickChallenge();
             if(!active)
             {
                 shown=null;phase=(RallyPhase)(-1);scoreHuman=scoreRival=-1;

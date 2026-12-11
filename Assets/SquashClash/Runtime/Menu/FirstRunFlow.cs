@@ -11,7 +11,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
 {
-    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career}
+    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Challenge}
     // First run: what a player with no context sees between launching the app and playing a match. A start menu
     // (title, Jugar, difficulty, how to play, build label) laid over the court with the game paused. It adds no
     // mechanic: Jugar is RallyDirector.StartMatch at the chosen AiLevel, exactly what the "Partido" button does.
@@ -40,6 +40,12 @@ namespace SquashClash.Runtime.Menu
         private VisualElement career;private Label careerLead;private Button menuCareer;private Button[] careerStages;
         private int careerStage=-1,tutorialStage=-1;
         public int CareerStagePlaying=>careerStage;
+        // «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md): the panel where a friend's code is typed, the challenge whose match is on
+        // the court (null: none), one waiting for the tutorial, and the menu match number of the match on the court (-1: not a menu match).
+        private VisualElement challenge;private TextField challengeInput;private Label challengeError;private Button menuChallenge;
+        private ChallengeCode? challengePlaying,tutorialChallenge;private int matchNumber=-1;
+        public ChallengeCode? ChallengePlaying=>challengePlaying;
+        public int MatchNumber=>matchNumber;
         private Button[] drillItems;
         private int selectedDrill;
         private bool drillSession, drillStartFailed, drillWaiting;
@@ -103,7 +109,7 @@ namespace SquashClash.Runtime.Menu
             Level=savedLevel>=(int)AiLevel.Easy&&savedLevel<=(int)AiLevel.Hard?(AiLevel)savedLevel:AiLevel.Medium;
             root=app.GetComponent<UIDocument>().rootVisualElement;
             header=root.Q("boot-header");
-            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();SelectLevel(Level);hud.MenuRequested+=OpenMenu;
+            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();SelectLevel(Level);hud.MenuRequested+=OpenMenu;
             rally.ModeChanged+=OnDrillRallyModeChanged;
             rally.RallyStarted+=OnFirstMatchRallyStarted;rally.PointEnded+=OnFirstMatchPointEnded;hud.PracticeRequested+=OpenOfferedPractice;
             // Device robustness: the layers cover the whole screen; what they show stays inside the safe area.
@@ -115,6 +121,7 @@ namespace SquashClash.Runtime.Menu
                 safeArea.Fit(drillEnd,MenuTop,MenuBottom);
                 safeArea.Fit(difficulty,MenuTop,MenuBottom);
                 safeArea.Fit(career,MenuTop,MenuBottom);
+                safeArea.Fit(challenge,MenuTop,MenuBottom);
                 safeArea.Changed+=PlaceBuild;PlaceBuild();
             }
             Refresh();
@@ -137,8 +144,12 @@ namespace SquashClash.Runtime.Menu
             menu.Add(Decor("menu-rule","sc-menu-rule"));menu.Add(Decor("menu-tin","sc-menu-tin"));
             var controls=Row(menu,"menu-controls","sc-menu-controls");
             play=Add(controls,"menu-play",Loc.Get("menu.play"),Play);play.AddToClassList("sc-button--primary");play.AddToClassList("sc-menu-play");
-            menuCareer=Add(controls,"menu-career",CareerLadder.Title,OpenCareer);
-            menuCareer.AddToClassList("sc-menu-drill");
+            // «Camino a Lima» and «Aceptar reto» share one row of two, so the menu keeps its height on the iPhone SE (docs/reviews/2026-12-11-reto.md).
+            var pair=Row(controls,"menu-pair","sc-menu-links");
+            menuCareer=Add(pair,"menu-career",CareerLadder.Title,OpenCareer);
+            menuCareer.AddToClassList("sc-menu-link");menuCareer.AddToClassList("sc-menu-link--first");
+            menuChallenge=Add(pair,"menu-challenge",Loc.Get("menu.challenge"),OpenChallenge);
+            menuChallenge.AddToClassList("sc-menu-link");
             menuDrill=Add(controls,"menu-drill",Loc.Get("menu.drills"),OpenDrills);
             menuDrill.AddToClassList("sc-menu-drill");
             // The level is chosen on a screen of its own (Jugar uses the saved one): the entry says which one is saved.
@@ -268,12 +279,71 @@ namespace SquashClash.Runtime.Menu
             app.UserEvents?.Menu("career","stage-"+(careerStage+1)+"-"+outcome.ToString().ToLowerInvariant());
             return CareerLadder.ResultLine(careerStage,outcome);
         }
-        // A stage match set rally.Level to the stage's level; once it ends, the court goes back to the level the player chose, so a later
-        // DEV «Partido» (which starts at rally.Level) does not inherit the stage's difficulty (review of #190, item 6).
-        private void EndCareerStage()
+        // «Reto entre compañeros»: a field for the friend's code (or the whole message it came in), «Jugar el reto» and «Volver».
+        // A wrong code says so under the field and keeps the panel open; a good one starts the match at once, with that rival.
+        private void BuildChallenge()
         {
-            if(careerStage>=0&&rally!=null)rally.Level=Level;
-            careerStage=-1;
+            challenge=new VisualElement{name="challenge-layer"};challenge.AddToClassList("sc-menu-layer");challenge.AddToClassList("sc-credits");challenge.AddToClassList("sc-wall");challenge.style.display=DisplayStyle.None;root.Add(challenge);
+            challenge.Add(Decor("challenge-outline","sc-menu-outline"));
+            var title=Text(Loc.Get("menu.challenge"),"sc-credits-title");title.name="challenge-title";challenge.Add(title);
+            challenge.Add(Decor("challenge-rule","sc-menu-rule"));
+            var body=Row(challenge,"challenge-body","sc-credits-body");
+            Named(body,"challenge-lead",Loc.Get("challenge.lead"),"sc-credits-lead");
+            challengeInput=new TextField{name="challenge-input",maxLength=500};challengeInput.AddToClassList("sc-challenge-input");body.Add(challengeInput);
+            challengeInput.RegisterValueChangedCallback(_=>challengeError.style.display=DisplayStyle.None);
+            challengeError=Text("","sc-drills-error");challengeError.name="challenge-error";challengeError.style.display=DisplayStyle.None;body.Add(challengeError);
+            var start=Add(challenge,"challenge-play",Loc.Get("challenge.play"),AcceptChallenge);start.AddToClassList("sc-button--primary");start.AddToClassList("sc-drills-action");
+            Add(challenge,"challenge-back",Loc.Get("common.back"),CloseChallenge).AddToClassList("sc-drills-action");
+            challenge.Add(Decor("challenge-tin","sc-menu-tin"));
+        }
+        public void OpenChallenge()
+        {
+            if(app==null||Screen!=FirstRunScreen.Menu||!rally.CanStart)return;
+            challengeInput.SetValueWithoutNotify("");challengeError.style.display=DisplayStyle.None;
+            Screen=FirstRunScreen.Challenge;app.UserEvents?.Menu("challenge","open");Refresh();
+        }
+        public void CloseChallenge()
+        {
+            if(Screen!=FirstRunScreen.Challenge)return;
+            Screen=FirstRunScreen.Menu;app.UserEvents?.Menu("menu","open");Refresh();
+        }
+        // The panel's text, also for tests. Like a stage, the first match goes through the tutorial.
+        public void AcceptChallenge(string typed)
+        {
+            if(Screen!=FirstRunScreen.Challenge)return;
+            challengeInput.SetValueWithoutNotify(typed??"");AcceptChallenge();
+        }
+        private void AcceptChallenge()
+        {
+            if(app==null||Screen!=FirstRunScreen.Challenge||!rally.CanStart)return;
+            string typed=challengeInput.value;
+            if(string.IsNullOrWhiteSpace(typed)){ShowChallengeError("challenge.empty");return;}
+            if(!ChallengeCode.TryDecode(typed,out var code)){ShowChallengeError("challenge.invalid");app.UserEvents?.Menu("challenge","invalid");return;}
+            if(!TutorialSeen){Screen=FirstRunScreen.Menu;OpenTutorial(true);tutorialChallenge=code;return;}
+            StartMatch(false,-1,code);
+        }
+        private void ShowChallengeError(string key){challengeError.text=Loc.Get(key);challengeError.style.display=DisplayStyle.Flex;}
+        // Called by the result card (RallyHud.Challenge.cs). The text «Retar a un amigo» sends: only for a counted menu match, with the rival
+        // and the match number it was played with, so a rematch shares the same challenge. Null when there is nothing to share.
+        internal string ChallengeToShare(bool counted,int human,int rival)
+        {
+            if(app==null||!counted||matchNumber<0||!rally.Active)return null;
+            return ChallengeCode.TryCreate(rally.Level,rally.Style,human,rival,matchNumber,out var code)?code.ShareText:null;
+        }
+        // On a match started from a friend's code: both scores and who won the challenge. "" on any other match.
+        internal string ChallengeLine(bool counted,int human,int rival)
+        {
+            if(app==null||!counted||!challengePlaying.HasValue)return "";
+            var played=challengePlaying.Value;
+            if(rally.Level!=played.Level||rally.Style!=played.Style)return "";
+            return played.ResultLine(human,rival);
+        }
+        // A stage or a friend's challenge set rally.Level to its own level; once that match ends, the court goes back to the level the
+        // player chose, so a later DEV «Partido» (which starts at rally.Level) does not inherit it (review of #190, item 6).
+        private void EndFixedLevelMatch()
+        {
+            if((careerStage>=0||challengePlaying.HasValue)&&rally!=null)rally.Level=Level;
+            careerStage=-1;challengePlaying=null;
         }
         // Personal records (20 nov): "Tus récords", a plain list of the player's own bests (PersonalRecords), one tap from the menu.
         private Label recordRally,recordStreak,recordWins,recordMargin,recordFastest;
@@ -635,6 +705,7 @@ namespace SquashClash.Runtime.Menu
             FirstRunScreen.DrillEnd=>"drill-end",
             FirstRunScreen.Difficulty=>"difficulty",
             FirstRunScreen.Career=>"career",
+            FirstRunScreen.Challenge=>"challenge",
             _=>drillSession?"drill":PauseVisible?"pause":"game"
         };
         private void ShowStep()
@@ -650,7 +721,7 @@ namespace SquashClash.Runtime.Menu
         {
             if(app==null||Screen!=FirstRunScreen.Menu)return;
             tutorialStepCount = rally.NewServeNextPoint ? StepKeys.Length : TutorialSteps;
-            tutorialThenPlay=thenPlay;tutorialStage=-1;TutorialStep=0;Screen=FirstRunScreen.Tutorial;
+            tutorialThenPlay=thenPlay;tutorialStage=-1;tutorialChallenge=null;TutorialStep=0;Screen=FirstRunScreen.Tutorial;
             app.UserEvents?.Menu("tutorial","open");app.UserEvents?.BeginTutorialStep(1);ShowStep();Refresh();
         }
         public void NextStep()
@@ -668,8 +739,8 @@ namespace SquashClash.Runtime.Menu
         private void FinishTutorial()
         {
             TutorialSeen=true;
-            int stage=tutorialStage;tutorialStage=-1;
-            if(tutorialThenPlay&&rally.CanStart)StartMatch(stage<0,stage);else{Screen=FirstRunScreen.Menu;app.UserEvents?.Menu("menu","open");Refresh();}
+            int stage=tutorialStage;tutorialStage=-1;var waiting=tutorialChallenge;tutorialChallenge=null;
+            if(tutorialThenPlay&&rally.CanStart)StartMatch(stage<0&&!waiting.HasValue,stage,waiting);else{Screen=FirstRunScreen.Menu;app.UserEvents?.Menu("menu","open");Refresh();}
         }
         private void BuildPause()
         {
@@ -722,7 +793,7 @@ namespace SquashClash.Runtime.Menu
             if(drillMode!=null)drillMode.Stop();
             drillSession=false;
             practiceLinked=false;hud.ReceptionPracticeMatch=null;volleyPracticeMatch=null;
-            EndCareerStage();tutorialStage=-1;
+            EndFixedLevelMatch();tutorialStage=-1;tutorialChallenge=null;
             if(Screen==FirstRunScreen.Tutorial)SkipTutorialMetrics();
             if(Screen!=FirstRunScreen.Menu)app.UserEvents?.Menu("menu","open");
             if(rally.Active)rally.StopMode();
@@ -745,23 +816,31 @@ namespace SquashClash.Runtime.Menu
         // fromPlay: started by Jugar (directly or at the end of its tutorial), so it may be the first match evaluated for reception practice.
         // stage: a «Camino a Lima» stage (-1: none). Its level and style are the stage's; the style goes through the DEV override for this
         // one start only (RallyDirector picks the style in StartMatch and keeps it for the rematch), then the override is put back.
-        private void StartMatch(bool fromPlay,int stage=-1)
+        // challenge: a friend's code. Its level and style, like a stage's; with a seed, the friend's match number stands in for this install's
+        // counter for this one start (RallyDirector derives MatchSeed from it), and the install's own counter is left as it was.
+        private void StartMatch(bool fromPlay,int stage=-1,ChallengeCode? challengeCode=null)
         {
             var careerMatch=stage>=0?CareerLadder.Stages[stage]:null;
-            // The previous stage ends here, so the restart inside rally.StartMatch() leaves this start's level alone.
-            careerStage=-1;
-            Screen=FirstRunScreen.None;app.Clock.Paused=false;rally.Level=careerMatch!=null?careerMatch.Level:Level;rally.RandomStyles=true;rally.StyleCounter=PlayerPrefs.GetInt(RivalMatchesKey,0);
+            // The previous stage or challenge ends here, so the restart inside rally.StartMatch() leaves this start's level alone.
+            careerStage=-1;challengePlaying=null;
+            int ownCounter=PlayerPrefs.GetInt(RivalMatchesKey,0);bool seeded=challengeCode.HasValue&&challengeCode.Value.Seeded;
+            Screen=FirstRunScreen.None;app.Clock.Paused=false;
+            rally.Level=challengeCode.HasValue?challengeCode.Value.Level:careerMatch!=null?careerMatch.Level:Level;
+            rally.RandomStyles=true;rally.StyleCounter=seeded?challengeCode.Value.MatchNumber:ownCounter;
             practiceLinked=false;hud.ReceptionPracticeMatch=null;volleyPracticeMatch=null;firstMatch=null;
             ReadPriorHistory();
             var styleOverride=rally.StyleOverride;
             if(careerMatch!=null)rally.StyleOverride=careerMatch.Style;
+            if(challengeCode.HasValue)rally.StyleOverride=challengeCode.Value.Style;
             bool started=rally.StartMatch();
             rally.StyleOverride=styleOverride;
             if(!started){OpenMenu();return;}
-            careerStage=stage;
+            careerStage=stage;challengePlaying=challengeCode;
+            // RallyDirector seeds the match from the counter, then counts it: the number this match was played with is one less.
+            matchNumber=rally.StyleCounter-1;
             if(fromPlay&&!FirstMatchEvaluated&&!OldServe){firstMatch=rally.Match;firstMatchMisses=0;}
             hud.MenuMatch=true;hud.Hints?.BeginMatch();
-            PlayerPrefs.SetInt(RivalMatchesKey,rally.StyleCounter);PlayerPrefs.Save();
+            PlayerPrefs.SetInt(RivalMatchesKey,seeded?ownCounter:rally.StyleCounter);PlayerPrefs.Save();
             app.UserEvents?.Menu("game","open");hud.ShowVsPlate();Refresh();hud.Refresh();
         }
         // Dev only: leave the menu for the practice court and the developer tools.
@@ -953,7 +1032,7 @@ namespace SquashClash.Runtime.Menu
             // Another mode took the court, so the drill is no longer linked to a match.
             if(active)practiceLinked=false;
             // The court left the match: no stage is being played any more (StartMatch sets the stage after its own restart).
-            if(!active)EndCareerStage();
+            if(!active){EndFixedLevelMatch();matchNumber=-1;}
             if(!active||!drillSession)return;
             // The drill may already have finished its last reception. In that case the core
             // keeps Current for the end card, but the rally now owns the court and practice.
@@ -1032,7 +1111,7 @@ namespace SquashClash.Runtime.Menu
             int ball=current==null?0:System.Math.Min(current.Played+1,current.Drill.Launches.Count);
             bool linkedEnd=practiceLinked&&Screen==FirstRunScreen.DrillEnd;
             bool gameCenter=GameCenterService.Authenticated;
-            // Screen takes the low four bits (nine screens).
+            // Screen takes the low four bits (ten screens).
             int key=(int)Screen|(dev?16:0)|(can?32:0)|(paused?64:0)|
                 (showDrillBar?128:0)|(cut?256:0)|(drillStartFailed?512:0)|(linkedEnd?1024:0)|(ball<<11)|(gameCenter?1<<20:0);
             if(key==shownKey)return;shownKey=key;
@@ -1044,6 +1123,7 @@ namespace SquashClash.Runtime.Menu
             drillEnd.style.display=Screen==FirstRunScreen.DrillEnd?DisplayStyle.Flex:DisplayStyle.None;
             difficulty.style.display=Screen==FirstRunScreen.Difficulty?DisplayStyle.Flex:DisplayStyle.None;
             career.style.display=Screen==FirstRunScreen.Career?DisplayStyle.Flex:DisplayStyle.None;
+            challenge.style.display=Screen==FirstRunScreen.Challenge?DisplayStyle.Flex:DisplayStyle.None;
             drillError.style.display=drillStartFailed?DisplayStyle.Flex:DisplayStyle.None;
             PlaceDrillEndActions(linkedEnd);
             drillBar.style.display=showDrillBar?DisplayStyle.Flex:DisplayStyle.None;
@@ -1057,6 +1137,7 @@ namespace SquashClash.Runtime.Menu
             play.SetEnabled(can);
             menuDrill.SetEnabled(can);
             menuCareer.SetEnabled(can);
+            menuChallenge.SetEnabled(can);
             menuAchievements.style.display=gameCenter?DisplayStyle.Flex:DisplayStyle.None;
         }
         private void Update()
@@ -1070,7 +1151,7 @@ namespace SquashClash.Runtime.Menu
             if(rally!=null){rally.ModeChanged-=OnDrillRallyModeChanged;rally.RallyStarted-=OnFirstMatchRallyStarted;rally.PointEnded-=OnFirstMatchPointEnded;}
             if(safeArea!=null)safeArea.Changed-=PlaceBuild;
             menu?.RemoveFromHierarchy();tutorial?.RemoveFromHierarchy();credits?.RemoveFromHierarchy();records?.RemoveFromHierarchy();pause?.RemoveFromHierarchy();
-            drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();
+            drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();challenge?.RemoveFromHierarchy();
         }
     }
 }
