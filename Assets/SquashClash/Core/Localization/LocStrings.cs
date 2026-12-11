@@ -233,6 +233,17 @@ namespace SquashClash.Core.Localization
             T("challenge.play","Jugar el reto","Play the challenge");
             T("challenge.empty","Primero pega o escribe el código.","Paste or type the code first.");
             T("challenge.invalid","Ese código no sirve. Revisa que tenga los 8 caracteres del mensaje.","That code doesn't work. Check it has all 8 characters from the message.");
+            // Runtime: «Ajustes» (docs/reviews/2026-12-11-ajustes.md). The menu entry, the vibration switch and the language. Español and English
+            // name each language in its own words, in both tables.
+            T("menu.settings","Ajustes","Settings");
+            T("settings.switches","Sonido, vibración y mano","Sound, vibration and hand");
+            T("settings.vibrationOn","Vibración: sí","Vibration: on");
+            T("settings.vibrationOff","Vibración: no","Vibration: off");
+            T("settings.language","Idioma","Language");
+            T("settings.language.auto","Automático (iPhone)","Automatic (iPhone)");
+            T("settings.language.spanish","Español","Español");
+            T("settings.language.english","English","English");
+            T("settings.language.note","Automático usa el idioma del iPhone.","Automatic uses your iPhone's language.");
             // Runtime: replay
             T("replay.best","Mejor punto","Best point");
             T("replay.longest","Rally más largo","Longest rally");
