@@ -4,7 +4,16 @@
 
 **Alcance.** La ficha de App Store es exclusiva del PO (AGENTS §7) y la delegación del 10 dic no la cubre expresamente. Por eso este documento deja todo listo para copiar, pero **cada texto y cada respuesta es una propuesta hasta que Rafael la cargue o la cambie**. Las elecciones que tomó Claude van marcadas **DELEGADA a Claude**. La única decisión del PO registrada aquí es el precio de la 1.0 (§5). Reemplaza los §1–§4 del [borrador del 21 nov](2026-11-21-app-store-ficha.md); su §5 (texto de la política), §7 (pasos) y §8 (decisiones del PO) siguen allí como registro.
 
-**Qué entra en la 1.0.** Lo que está en `main` `1444760`. «Camino a Lima» (rama `feat/camino-a-lima`) y los cambios del rival (`feat/globo-defensivo`, `feat/rival-alcanza`) siguen sin fusionar. Los dos últimos no cambian lo que dice la ficha. Para «Camino a Lima» hay una **variante B** de los textos que se usa solo si esa rama se fusiona y se prueba en el iPhone antes de subir la build (**DELEGADA a Claude**).
+**Qué entra en la 1.0.** Lo que está en `main`. Desde `1444760`, `main` avanzó a `34e64e6` solo con #194 (AGENTS condensado, documentación), que no cambia la ficha. Estas PR siguen abiertas al 11 dic y cambiarían la ficha si entran:
+
+- #188 (`feat/globo-defensivo`) y #189 (`feat/rival-alcanza`, sobre #188): cambios del rival. No cambian lo que dice la ficha.
+- #190 (`feat/camino-a-lima`): «Camino a Lima». Usa la **variante B** de los textos, solo si se fusiona y se prueba en el iPhone antes de subir la build (**DELEGADA a Claude**).
+- #191: esta misma ficha.
+- #192 (`feat/ingles`, sobre #190): el juego en inglés si el iPhone está en inglés (1.2 y 1.4).
+- #193 (`feat/game-center`, sobre #192): Game Center opcional, con 10 logros y 2 tablas (bloque de 1.1 y 1.2, §2, §3).
+- #195 (`feat/reto`, sobre #193): «Retar a un amigo» (bloque de 1.1 y 1.2, §2, §3).
+
+#192, #193 y #195 están apiladas: cada una se abrió sobre la anterior, así que hoy entrar con una arrastra las de abajo, «Camino a Lima» incluida. Por eso el bloque de Game Center nombra la tabla de «Camino a Lima» sin variante propia. Si alguna se rehace sobre `main`, revisar los bloques.
 
 ## 1. Textos de la tienda
 
@@ -353,7 +362,23 @@ Evitar el menú de inicio con la build dev: muestra «Práctica (dev)» y la ver
 | Derechos de contenido | No contiene contenido de terceros que requiera derechos | Fuente Rubik con OFL 1.1 y audio original (créditos de la app) |
 | Cifrado | Solo el del sistema: `ITSAppUsesNonExemptEncryption = false` | `IosReleaseSettings.UpdatePlist` |
 | Bundle ID | `cl.rafaallendes.squashclash` | `ProjectSettings.asset` |
-| Notas para la revisión | «Juego sin cuenta ni conexión. Desde el menú, "Jugar" empieza un partido de inmediato. La interfaz está en español.» | **DELEGADA a Claude** |
+| Notas para la revisión | Texto en 5.1 | **DELEGADA a Claude** |
+
+### 5.1 Notas para la revisión (DELEGADA a Claude)
+
+En inglés, porque es el idioma que App Review lee en todos los países (**DELEGADA a Claude**; el borrador anterior las tenía en español). Base, válida con `main`:
+
+<!-- campo:revision.base max:4000 -->
+```text
+No account or sign-in is needed, and the game works offline. From the main menu, "Jugar" (Play) starts a match right away.
+```
+
+Agregar al final la frase de cada PR que entre:
+
+- Sin #192: `The interface is in Spanish.`
+- Con #192: `The interface follows the device language: English when the iPhone's preferred language is English, Spanish otherwise. There is no in-game language switch.` Con #192, cambiar también `"Jugar" (Play)` por `"Play" ("Jugar" in Spanish)`.
+- Con #193: `Game Center is optional. The game signs in silently at launch; if there is no Game Center account or the sign-in is cancelled, everything works the same. "Achievements" appears in the menu only while signed in.`
+- Con #195: `After a match, "Challenge a friend" copies a text with an 8-character code and opens WhatsApp's share link. The app sends nothing to any server. To try "Accept challenge", paste that copied text.`
 
 **Que la página esté en línea no se pudo comprobar** desde aquí (sin navegador). La rama `gh-pages` existe en el remoto con `index.html` y `.nojekyll`; falta confirmar que Pages está activado (Settings › Pages › rama `gh-pages`, carpeta raíz) y que la dirección abre sin iniciar sesión.
 
