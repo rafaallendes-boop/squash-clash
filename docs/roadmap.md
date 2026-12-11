@@ -47,7 +47,8 @@ Corte del 11 dic 2026, con `main` en `295aa980` (instalado como la 1676; su cód
 
 ## En curso
 
-- Nada en curso. «Practicar volea» quedó fusionada en [#184](https://github.com/rafaallendes-boop/squash-clash/pull/184), y los tests intermitentes de EditMode se estabilizaron en [#185](https://github.com/rafaallendes-boop/squash-clash/pull/185). Falta verla en el iPhone (criterios 26–27).
+- **«Camino a Lima».** Escalera de 8 partidos contra rivales inventados, del club a la final en Lima; ganar abre la siguiente etapa y el progreso se guarda en el teléfono. Rama `feat/camino-a-lima`, sin PR; faltan la revisión cruzada y las puertas en el Mac. [Spec](superpowers/specs/2026-12-11-camino-a-lima.md)
+- Nada más en curso. «Practicar volea» quedó fusionada en [#184](https://github.com/rafaallendes-boop/squash-clash/pull/184), y los tests intermitentes de EditMode se estabilizaron en [#185](https://github.com/rafaallendes-boop/squash-clash/pull/185). Falta verla en el iPhone (criterios 26–27).
 
 ## Pendiente
 
