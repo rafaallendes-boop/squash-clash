@@ -294,7 +294,7 @@ namespace SquashClash.Core.Tests.Localization
             {
                 ("menu.challenge","Aceptar reto","Accept challenge"),
                 ("result.challenge","Retar a un amigo","Challenge a friend"),
-                ("challenge.copied","Copiado","Copied"),
+                ("challenge.copied","Copiado. Pégalo en WhatsApp","Copied. Paste it into WhatsApp"),
                 ("challenge.play","Jugar el reto","Play the challenge"),
             };
             foreach(var (key,spanish,english) in expected)
