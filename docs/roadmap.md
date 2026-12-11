@@ -59,6 +59,8 @@ Corte del 12 dic 2026, con `main` en `fa62e195`. El iPhone sigue con la 1676 (`2
 
 - **Reto entre compañeros.** Tras un partido, «Retar a un amigo» copia un mensaje con un código para pegarlo en WhatsApp u otra app. «Aceptar reto» permite jugar contra el mismo rival (nivel, estilo y semilla) y comparar los resultados. La rama `feat/reto-main` reconstruye #195 sobre `main`. [Informe](reviews/2026-12-11-reto.md)
 
+- **Ajustes.** Pantalla para sonido, música, mano, vibración e idioma. La rama `feat/ajustes-main` reconstruye #196 sobre `feat/reto-main`. [Informe](reviews/2026-12-11-ajustes.md)
+
 ## Pendiente
 
 - **Ver en el iPhone lo del 11 y 12 dic.** Instalar una build con #190, #192, #201 y #202 en una ventana §8 y comprobar: Camino a Lima, el arranque en inglés, español y un tercer idioma, el aviso de reseña (solo en prod) y los desbordes en inglés del SE: «All-rounder» a lo ancho en la placa «vs» y en el marcador, y los dudosos «Too early!», «Too late!» y «Your record: 0 Perfects». [#201](https://github.com/rafaallendes-boop/squash-clash/pull/201)
