@@ -114,18 +114,24 @@ namespace SquashClash.Core.Rally
         public bool FollowOn=>context.Params.RivalFollowGain!=0&&(level!=AiLevel.Hard||context.Params.RivalFollowHard!=0)&&(level!=AiLevel.Easy||context.Params.RivalFollowEasy!=0);
         // The read: an exponential average (weight RivalFollowRead per rally shot received; serves excluded) of «the opponent's shot first
         // bounced at or beyond RivalFollowReadZ», from RivalFollowPrior. Only the ball as received and the shared predictor; no random draw.
+        // Only legal shots count: the predicted contacts go through the point rules, and a shot that already lost the point (tin, out,
+        // over the top or a bounce before the front wall) is not read.
         // The game builds a new RivalAi every point: carry this value from the previous point's rival so the read lasts the match.
         public double OpponentRead {get=>double.IsNaN(read)?context.Params.RivalFollowPrior:read;set=>read=value;}
         private double read=double.NaN;
         private void ReadOpponent(in AiObservation observation)
         {
             if(observation.Shots==0)return;
-            bool front=false;
-            foreach(var c in context.Predict(observation.Ball).Contacts)
+            var trajectory=context.Predict(observation.Ball);
+            long overTop=long.MaxValue;
+            foreach(var s in trajectory.States)if(s.Position.y>context.Court.WallHeight){overTop=s.Step;break;}
+            var rules=new PointRules(context.Court,(float)context.Params.FootprintRadius);rules.Begin(PlayerId.Human,PlayerId.Rival);
+            foreach(var c in trajectory.Contacts)
             {
-                if(c.Persistent)continue;
-                if(c.Surface==SurfaceId.FrontWall){front=true;continue;}
-                if(!front||c.Surface!=SurfaceId.Floor)continue;
+                if(c.Step>overTop)return;
+                rules.OnBallContact(c);
+                if(rules.Closed)return;
+                if(rules.FloorBounces!=1)continue;
                 read=OpponentRead+context.Params.RivalFollowRead*((c.Point.z>=context.Params.RivalFollowReadZ?1:0)-OpponentRead);
                 return;
             }
