@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using SquashClash.Core.Shot;
+using UnityEngine;
 namespace SquashClash.Runtime.Feedback
 {
     public interface IHapticsBackend {void Prepare();void Impact(HapticStyle style);}
@@ -22,6 +23,16 @@ namespace SquashClash.Runtime.Feedback
         public static IHapticsBackend Backend {get=>backend;set=>backend=value??DefaultBackend();}
         public static void ResetBackend(){backend=DefaultBackend();Enabled=true;}
         public static void Prepare(){if(Enabled)backend.Prepare();}
-        public static void Impact(HapticStyle style){if(Enabled)backend.Impact(style);}
+        public static void Impact(HapticStyle style){if(Enabled&&PlayerOn)backend.Impact(style);}
+        // «Ajustes» (docs/reviews/2026-12-11-ajustes.md): the player's own «Vibración» switch, remembered between launches. It sits on top of
+        // feedback.haptics and never writes it: a vibration happens only when both are on. Batch mode (the tests, AutoQA) does not read the
+        // stored value, so a switch left off by hand in the Editor never mutes a test run; a value set in the session applies anywhere.
+        public const string PlayerKey="sc.haptics";
+        private static bool? playerOn;
+        public static bool PlayerOn
+        {
+            get=>playerOn??(Application.isBatchMode||PlayerPrefs.GetInt(PlayerKey,1)==1);
+            set{playerOn=value;PlayerPrefs.SetInt(PlayerKey,value?1:0);PlayerPrefs.Save();}
+        }
     }
 }
