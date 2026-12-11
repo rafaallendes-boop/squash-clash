@@ -101,7 +101,7 @@ namespace SquashClash.Core.Localization
             // Runtime: system pause
             T("resume.tap","Toca para continuar","Tap to continue");
             // Runtime: menu
-            T("menu.tagline","Apunta, carga y suelta.","Aim, pull back, release.");
+            T("menu.tagline","Apunta, carga y suelta.","Aim, pull down, release.");
             T("menu.play","Jugar","Play");
             T("menu.drills","Entrena tu golpe","Train your shot");
             T("menu.difficulty","Dificultad","Difficulty");
@@ -226,6 +226,10 @@ namespace SquashClash.Core.Localization
             T("replay.slow","Cámara lenta","Slow motion");
             T("replay.skip","Saltar","Skip");
             T("replay.point","Punto {0} · {1}","Point {0} · {1}");
+            T("shot.p1Unavailable","First Shot no disponible con P1","First Shot unavailable with P1");
+            T("sling.cancel.card","✕ Cancelar {0}\nLímite {1} mm\ndesde donde fijaste\n{2}","✕ Cancel {0}\nLimit {1} mm\nfrom where you locked\n{2}");
+            T("sling.cancel.inside","DENTRO: suelta","INSIDE: release");
+            T("sling.cancel.outside","FUERA: cruza el límite","OUTSIDE: cross the limit");
             T("replay.title","REPETICIÓN · Punto {0} · {1}","REPLAY · Point {0} · {1}");
         }
     }
