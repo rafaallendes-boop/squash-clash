@@ -12,7 +12,7 @@ namespace SquashClash.Runtime.App
     {
         // Distance from the top edge to the HUD on a screen without a top inset.
         public const float MinTop=12f;
-        private const int MaxLayers=8;
+        private const int MaxLayers=24;
         private static bool simulating;private static Vector2 simulatedScreen;private static Rect simulatedSafe;
         // Tests and captures: lay the HUD out as a given phone would (pixels, origin at the bottom left, like Screen.safeArea).
         public static void Simulate(Vector2 screenPixels,Rect safePixels){simulating=true;simulatedScreen=screenPixels;simulatedSafe=safePixels;}
@@ -40,7 +40,7 @@ namespace SquashClash.Runtime.App
         public void Fit(VisualElement layer,float top,float bottom)
         {
             if(layer==null)return;
-            if(count>=MaxLayers){Dropped++;return;}
+            if(count>=MaxLayers){Dropped++;Debug.LogError("[SquashClash] safe-area: no room to fit "+layer.name);return;}
             layers[count]=layer;extraTop[count]=top;extraBottom[count]=bottom;Place(count);count++;
         }
         private void Place(int index)
