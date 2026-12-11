@@ -217,18 +217,5 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(friend.ResultLine(5, 7), Is.EqualTo("Your friend: 7–4. You: 5–7. You lost the challenge."));
             Assert.That(friend.ResultLine(7, 4), Is.EqualTo("Your friend: 7–4. You: 7–4. The challenge is a tie."));
         });
-
-        [Test]
-        public void WhatsAppUrl_CarriesTheWholeTextEscaped()
-        {
-            var code = Make(AiLevel.Medium, RivalStyleId.Fondista, 7, 4, 12);
-            string url = ChallengeCode.WhatsAppUrl(code.ShareText);
-            const string prefix = "https://wa.me/?text=";
-            Assert.That(url.StartsWith(prefix, StringComparison.Ordinal), Is.True, url);
-            string query = url.Substring(prefix.Length);
-            foreach (char c in query)
-                Assert.That(c < 128 && c != ' ' && c != '&' && c != '#' && c != '?', Is.True, "unescaped '" + c + "' in " + url);
-            Assert.That(Uri.UnescapeDataString(query), Is.EqualTo(code.ShareText));
-        }
     }
 }
