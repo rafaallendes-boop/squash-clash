@@ -19,7 +19,7 @@ Condensado el 11 dic 2026. Solo lo vigente. El original byte a byte está en [do
 - **Modelos y límite de créditos (22 nov).** Texto literal del PO: «Otras reglas, cuando Claude le toca implementar código lo hace con modelo sonnet. Por otro lado, si se acaban los créditos de 5 horas. Nos detenemos hasta que vuelvan.» Efecto: (1) cuando Claude implementa código, usa un modelo Sonnet; la arquitectura y la revisión siguen con Opus (precisión de SC-PM en el encargo). (2) Si se agota el límite de créditos de 5 horas de cualquier agente, se detiene todo hasta que se renueve: no se cambia de modelo ni se fuerza nada, y el trabajo queda registrado tal como esté.
 - El modo «Claude como product lead» (18–21 nov) terminó el 22 nov. Fable sin créditos desde el 16 nov.
 - **Delegación del 10 dic, por la tarde.** Texto literal de Rafael a Claude: «Tu serás un product lead donde puedes derivar tareas y crear Sub agentes de desarrollo para realizarlos. Ve la opción si puedes usar orca en el pc y también desplegar a Sub agentes de códex. Puedes tomar decisiones por mí y podemos seguir avanzando.» Claude (Opus) coordina como product lead, decide por Rafael dentro de ese encargo y lanza agentes de Codex en Orca. Cada decisión corresponde a Claude y se registra como **DELEGADA a Claude**. Siguen vigentes §3, §4 y la lista de lo exclusivo del PO de §7, salvo lo que Rafael delegó expresamente.
-- **Autonomía (22 nov).** Texto literal del PO: «Agregar que el PM cuando vaya a orca, hagan los merge y demás. No sea necesario solicitar mi permiso para aprobar en el terminal. Puede ir trabajando con autonomía. Cuando vaya viendo avance podríamos ir haciendo las build mi celular.» Efecto: con revisión aprobada y puertas en verde (EditMode, PlayMode, AutoQA si aplica según §3 y check-release) se fusiona a `main` sin pedir un «sí» cada vez, respetando las reglas de fusión de abajo. Las builds para el celular siguen la condición de §8.
+- **Autonomía (22 nov).** Texto literal del PO: «Agregar que el PM cuando vaya a orca, hagan los merge y demás. No sea necesario solicitar mi permiso para aprobar en el terminal. Puede ir trabajando con autonomía. Cuando vaya viendo avance podríamos ir haciendo las build mi celular.» Efecto: con revisión aprobada y puertas en verde (EditMode, PlayMode, AutoQA si aplica según §3 y check-release) se fusiona a `main` sin pedir un «sí» cada vez, respetando las reglas de fusión de abajo. Las builds para el celular siguen la condición de §8: SC-PM coordina con Rafael una ventana antes de cada build, Rafael conecta el iPhone y esa ventana es la autorización de esa instalación; no hace falta otro «sí» aparte (pedido posterior del PO, 22 nov, vía SC-Lead, transmitido por SC-PM).
 - Registro de decisiones: un sí literal de Rafael se cita como tal. Una decisión de SC-Lead o de Claude bajo una delegación se registra como **DELEGADA a** quien la tomó, y nunca se presenta como un sí de Rafael.
 - Informes de una página; citas literales del PO solo si cambian una regla o autorización. (15 nov)
 - Un incremento = una rama/worktree y una PR; commits pequeños. (I2)
@@ -69,32 +69,35 @@ Condensado el 11 dic 2026. Solo lo vigente. El original byte a byte está en [do
   - [#188](https://github.com/rafaallendes-boop/squash-clash/pull/188): globo defensivo profundo del rival en Fácil y Medio.
   - [#189](https://github.com/rafaallendes-boop/squash-clash/pull/189): el rival se recupera más atrás contra quien pega siempre al fondo. Va sobre #188.
   - [#190](https://github.com/rafaallendes-boop/squash-clash/pull/190): «Camino a Lima», escalera de 8 etapas.
-  - [#191](https://github.com/rafaallendes-boop/squash-clash/pull/191): ficha de App Store lista (solo documentación). La ficha es exclusiva del PO (§7).
+  - [#191](https://github.com/rafaallendes-boop/squash-clash/pull/191): propuesta de ficha de App Store (solo documentación). La ficha es exclusiva del PO (§7), así que sigue pendiente de su decisión.
   - [#192](https://github.com/rafaallendes-boop/squash-clash/pull/192): inglés según el idioma del iPhone. Va sobre #190.
   - [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193): Game Center, con logros y rankings.
 - **Pendiente con Rafael**
   - Renovar el perfil antes del 16 dic a las 12:34 Chile (§8).
   - Ver en el iPhone «Practicar volea» (criterios 26–27 de su spec) y «Practicar recepción». Tampoco se han verificado en el teléfono: el récord por tanda de «Entrena tu golpe» (#152), el hueco de ~4 px bajo el título de #145 y el dibujo del paso «Dos paredes» del tutorial (#86).
-  - Búfer de la repetición a 60 s: Rafael aprobó la propuesta y el tope (#174). La implementación requiere otra aprobación y una medición en el iPhone.
+  - Búfer de la repetición a 60 s: Rafael aprobó la propuesta y el tope (#174). Medir en el iPhone necesita el sí a la pregunta 2 y una ventana §8. La implementación requiere otra aprobación, y la medición es condición previa para fusionarla.
   - Prueba presencial con 3–5 personas ([RAL-132](https://linear.app/rallyiq/issue/RAL-132/ola0-prueba-presencial-con-3-a-5-personas)) y TestFlight (pago de Apple, exclusivo del PO, §7).
   - Consultas abiertas: la versión `menu-build` sigue visible en el menú de inicio (#145). Con «Saque nuevo» apagado, falta decidir qué hacer con la placa «vs» (#126).
+  - Decisiones de App Store pendientes del informe de #85: compartir Documents en la build pública, la visibilidad de la versión, los módulos sin uso y el ID de equipo en ProjectSettings y docs. La política ya está alojada en GitHub Pages.
+  - Globo defensivo del humano (experimento del 27 nov): Claude recomendó no integrarlo y archivarlo. Nada se integra sin el sí del PO.
 - **Aceptaciones acotadas que siguen vigentes**
   - M1 en Medio con el margen de 25 ms (#106) da 93,80 %, fuera de la banda 80–90. Rafael lo aceptó **solo para la build de prueba** (24 nov). Para builds que no sean de prueba sigue pendiente.
   - «Saque nuevo» encendido sin recalibrar: la desviación se revisa con los primeros usuarios de TestFlight (§7).
-  - #166 (cámara lenta de la repetición): no está acreditada la igualdad exacta de golpes sobre el punto entero, y el desfase ancla–giro de +0,033 s y +0,150 s sigue sin causa.
+  - #166 (cámara lenta de la repetición): Rafael aceptó el 7 dic que b13b se pruebe sobre el tramo retenido y la reflexión en b10–b12. Eso acepta la evidencia y el método de los tests nuevos en `4bd0891`, sin cambiar la spec ni sus criterios. Sigue sin acreditarse la igualdad exacta de golpes sobre el punto entero, y el desfase ancla–giro de +0,033 s y +0,150 s sigue sin causa.
 - **Observaciones abiertas**
   - Del juego: G1 A2 C3 43/48 y p95 de cuadro en el iPhone; R3; el rival ante golpes cortos; `pullFullMm` 35; NotEvaluated de S3; H1.
-  - De las PR, en sus comentarios: #136 (4 clases de runtime sin uso entran al binario iOS) y #137 (efecto casi imperceptible; `measure-player-mobility.sh` sobrescribe `Builds/iOS-dev`).
+  - De las PR, en sus comentarios: #136 (4 clases de runtime sin uso entran al binario iOS, nombres de perfil que chocan con estilos del rival y nombres repetidos que no se rechazan) y #137 (efecto casi imperceptible, `ZDevMobilityLiveTests` sigue en la regresión y `measure-player-mobility.sh` sobrescribe `Builds/iOS-dev`).
+  - #149: falta ver en el iPhone el contador y el resumen de tanda. Las dos observaciones menores que quedaron (doble clasificación de la volea y descarte silencioso de `BeginDrill`) constan en [su informe](docs/reviews/2026-12-05-entrena-tu-golpe-pr3.md).
   - #144 (d): no se fija el cuadro del saludo con raqueta al medir.
   - #184: la clasificación de `NoOrder` con `Opportunity==Volley` sin commit es inconsistente, y `RallyHud` queda acoplado a `FirstRunFlow`.
-  - #126 F2: los RED originales no se vieron fallar antes de implementar.
+  - #126: los RED originales no se vieron fallar antes de implementar (F2). Además, sigue sin acreditarse que el toque se entregue solo al puntero original, y dos intermitencias históricas siguen sin causa.
   - Muchas PR del 24 nov al 1 dic no tienen registro de la revisión cruzada de Codex. La lista está en el archivo del 11 dic.
-- **Ramas sin fusionar que se conservan:** `codex/sl56-return-rule` (con su worktree de Codex), `codex/sl56-diagnostic-s3-plan` y `experiment/sl56-post-frontis`. No se tocan sin pedido.
+- **Rama sin fusionar que se conserva:** `codex/sl56-return-rule`, con su worktree de Codex. No se toca sin pedido.
 - **Otros:** la página de privacidad y soporte está publicada en GitHub Pages desde la rama `gh-pages`: https://rafaallendes-boop.github.io/squash-clash/ (decisión del PO del 5 dic, #151). Dirección del PO: primera prueba con usuarios reales; T3 pure es candidata, no regla. First Shot cerrado el 16 nov; First Ball cerrado con la desviación H17. La sesión 2 de la tarea 4.5 no se agenda.
 
 ## 7. Autorizaciones vigentes
 
-- **22 nov (autonomía, §2):** fusión a `main` sin «sí» por cada vez, con revisión aprobada, puertas en verde y reglas de fusión de §2. Instalaciones en el iPhone: según §8. Se mantienen un solo Unity y no tocar criterios ni umbrales para pasar.
+- **22 nov (autonomía, §2):** fusión a `main` sin «sí» por cada vez, con revisión aprobada, puertas en verde y reglas de fusión de §2. Instalaciones en el iPhone: SC-PM coordina con Rafael una ventana antes de cada build, Rafael conecta el iPhone y esa ventana es la autorización de esa instalación; no hace falta otro «sí» aparte (§8). Se mantienen un solo Unity y no tocar criterios ni umbrales para pasar.
 - Cansancio: spec v2.3; F1/F2 fusionadas; el ajuste B ya se agotó en `recoverBetween` 0,35→0,25. Cambios en `fatigue.*` o hashes se declaran. (17 nov)
 - G1: A2 diferida. Diagnóstico del PO: óptimo local de búsqueda, no el tope lateral. (17–18 nov)
 - T3 pure como candidato a pruebas de usuarios; `timing.validLimit` 0 (U1). (16 nov)
@@ -109,14 +112,14 @@ Condensado el 11 dic 2026. Solo lo vigente. El original byte a byte está en [do
 - Equipo personal gratuito: el perfil vence cada 7 días y no sirve para TestFlight. Mientras no se pague el programa de Apple, se renueva cada semana con Rafael.
 - Renovación: se intenta con la firma automática de `scripts/build-ios.sh` (`-allowProvisioningUpdates`). Xcode puede reusar el perfil vigente en vez de crear uno nuevo (9 dic). Si pide que el PO inicie sesión con su Apple ID, acepte algo en Xcode o confíe en el dispositivo, se detiene y se le pide ese paso. La licencia de Unity del Hub también la renueva el PO. (22 nov)
 - Antes de instalar: comprobar vigencia del perfil incorporado y que toda la sesión, restauración incluida, termine antes del vencimiento. No cambiar Xcode ni herramientas sin autorización.
-- **Condición de cada instalación (22 nov):** se coordina con Rafael una ventana antes de cada build. Rafael conecta el iPhone y esa ventana es la autorización de esa instalación; no hace falta otro «sí» aparte. Sin ventana coordinada no se instala.
+- **Condición de cada instalación (22 nov):** SC-PM coordina con Rafael una ventana antes de cada build, Rafael conecta el iPhone y esa ventana es la autorización de esa instalación; no hace falta otro «sí» aparte (pedido posterior del PO, 22 nov, vía SC-Lead, transmitido por SC-PM). Sin ventana coordinada no se instala. El 11 dic la ventana la abrió Rafael directamente con Claude (literal en el archivo del 11 dic).
 - **Pasos dentro de la ventana**, con los valores de `scripts/device.env` y sin imprimir los identificadores:
   1. Respaldo nuevo de `Documents/presets` y `Documents/metrics` con `xcrun devicectl device copy from --domain-type appDataContainer`.
-  2. `scripts/build-ios.sh dev`, una vez y con el lock de Unity. La build necesita ver el iPhone: sin él, xcodebuild falla con «Unable to find a destination».
-  3. `scripts/install-ios.sh dev`, una vez.
+  2. `scripts/build-ios.sh dev|prod`, una vez y con el lock de Unity. La build necesita ver el iPhone: sin él, xcodebuild falla con «Unable to find a destination».
+  3. `scripts/install-ios.sh dev|prod`, una vez.
   4. Copia posterior de presets y métricas y cotejo byte a byte: presets idénticos y P0-calib-1 igual a §5. En métricas, la rotación de 32 archivos borra en el teléfono la más antigua, que queda en el respaldo, y la nueva debe traer la versión instalada.
   5. Evidencia en `Logs/evidence/install-<sha>-<fecha>/`, con `NOTE.md`.
 - Problemas conocidos:
   - Con el iPhone bloqueado, el lanzamiento falla con CoreDevice 10002 aunque la instalación entre.
-  - Por wifi, el respaldo puede cortarse («Connection reset by peer», CoreDevice 4016). El 11 dic se resolvió desactivando el bloqueo automático del iPhone.
+  - Por wifi, el respaldo puede fallar. El 11 dic los presets fallaron con `ControlChannelConnectionError` («Connection reset by peer») y luego «The connection to the remote device is no longer valid». Las métricas fallaron con CoreDevice 4016 («The device is not able to fulfill the requested usage assertion requirements»). El tercer intento salió bien después de que Rafael desactivara el bloqueo automático del iPhone.
   - Con un perfil nuevo, el iPhone pide confiar en el desarrollador (Ajustes › General › VPN y gestión de dispositivos) antes del primer lanzamiento.

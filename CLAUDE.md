@@ -3,7 +3,7 @@
 ## Notas para Claude
 
 - Habla con Rafael en español. Código, identificadores y commits en inglés (AGENTS §3).
-- Antes de cualquier trabajo: `git fetch` y poner `main` al día. El clon local puede estar muy atrasado, y manda AGENTS en `origin/main`.
+- Antes de trabajar sobre `main`: `git fetch` y ponerla al día. El clon local puede estar muy atrasado, y manda AGENTS en `origin/main`. Una revisión en solo lectura de un SHA fijo se hace sobre ese SHA.
 - Arquitectura y revisión con Opus. Cuando Claude implementa código, usa Sonnet (AGENTS §2).
 - Agentes de Codex en Orca, con `orca worktree create --repo <id> --agent codex --prompt …` y `orca agent launch` para las rondas siguientes. Los encargos y resultados van en `/Users/rafaallendes/sc-briefs/`.
 - Revisión cruzada en solo lectura: `codex exec -s read-only "<encargo>" < /dev/null`. Pide un veredicto que empiece por APROBADO, APROBADO CON OBSERVACIONES o CAMBIOS SOLICITADOS.
