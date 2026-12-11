@@ -202,7 +202,8 @@ namespace SquashClash.Runtime.App
         {
             Instance = this;
             // English (spec 2026-12-11-ingles): a device build follows the iPhone's language; the editor, the tests and AutoQA stay in Spanish.
-            Loc.Current = Application.isEditor || Application.isBatchMode ? SquashClash.Core.Localization.Language.Spanish : Loc.FromSystem(Application.systemLanguage.ToString());
+            // «Ajustes» (docs/reviews/2026-12-11-ajustes.md): on a device, the player's stored choice (Español / English) wins over the iPhone.
+            Loc.Current = LanguageSettings.AtBoot(PlayerPrefs.GetInt(LanguageSettings.Key, 0), Application.systemLanguage.ToString(), Application.isEditor || Application.isBatchMode);
             Application.targetFrameRate = 60;
             startedAt = Time.realtimeSinceStartupAsDouble;
             var metadata = Resources.Load<TextAsset>("BuildInfo");
