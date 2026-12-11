@@ -83,7 +83,8 @@ namespace SquashClash.Core.Rally
         // The game's rival: the level's shared noise scaled by the (style, level) factor.
         public static RivalAi For(RallyContext context,AiLevel level,RivalStyleId style,long seed)
             =>new RivalAi(context,RivalStyle.Difficulty(context.Params,style,level),style,seed,level);
-        // level: the rival's level when known (the game and the calibration pass it); it only gates the deep defensive lob at Hard.
+        // level: the rival's level when known (the game and the calibration pass it); it only gates the deep defensive lob at Hard. Unknown
+        // (null) is treated as Hard, so a caller that does not pass it keeps main's defence unless DefenseDeepLobHard is on.
         public RivalAi(RallyContext context,AiDifficulty difficulty,RivalStyleId style,long seed,AiLevel? level=null)
         {this.context=context??throw new ArgumentNullException(nameof(context));this.difficulty=difficulty;this.level=level;Style=RivalStyle.For(context.Params,style);random=new RallyRng(seed);serveRandom=new RallyRng(unchecked(seed*7919L+20261120L));}
         private readonly AiLevel? level;
@@ -120,9 +121,10 @@ namespace SquashClash.Core.Rally
             bool volley=VolleyWanted(own);
             if(!bounce&&!volley)return default;
             var p=context.Params;bool defensive=own.SlackS<Style.DefenseSlackS;
-            // Volley own slack (off by default): a volley is judged by its own window, not by the bounce plan's arrival.
-            bool volleyDefensive=volley&&p.DefenseVolleyOwnSlack!=0?VolleySlackS(own.Volley.Plan)<Style.DefenseSlackS:defensive;
-            bool deepOn=p.DefenseDeepLob!=0&&(level!=AiLevel.Hard||p.DefenseDeepLobHard!=0),anyDeep=false;
+            bool deepOn=p.DefenseDeepLob!=0&&(level.HasValue&&level.Value!=AiLevel.Hard||p.DefenseDeepLobHard!=0),anyDeep=false;
+            // Volley own slack (off by default): a volley is judged by its own window, not by the bounce plan's arrival. Part of the deep
+            // defensive lob: with the lob off (or gated off at Hard) the volley follows the bounce, as in main.
+            bool volleyDefensive=volley&&deepOn&&p.DefenseVolleyOwnSlack!=0?VolleySlackS(own.Volley.Plan)<Style.DefenseSlackS:defensive;
             int count=0;double best=double.NegativeInfinity;var seen=observation;var mine=own;
             void Add(Vector3 at,bool isVolley,double bonus,bool underPressure)
             {

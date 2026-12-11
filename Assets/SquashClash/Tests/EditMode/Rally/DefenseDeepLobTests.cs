@@ -30,7 +30,8 @@ namespace SquashClash.Core.Tests.Rally
             return own.WithVolley(new VolleyOpportunity(v,90,"offered"));
         }
         private static AiObservation Observe(RallyContext c,Vector2 opponent)=>new AiObservation(default,c.WaitPosition(PlayerId.Rival),Vector2.zero,opponent,Vector2.zero,3,0,false);
-        private static RivalAi Ai(RallyContext c,RivalStyleId style,long seed=7)=>new RivalAi(c,AiDifficulty.For(c.Params,AiLevel.Medium),style,seed);
+        // A Medium rival, built with its level as the game does (an unknown level is treated as Hard).
+        private static RivalAi Ai(RallyContext c,RivalStyleId style,long seed=7)=>new RivalAi(c,AiDifficulty.For(c.Params,AiLevel.Medium),style,seed,AiLevel.Medium);
         private static ShotForecast Forecast(RallyContext c,Vector3 at,in ShotOption o)
             =>o.Side.Exists?RallyContact.ForecastBoast(c,at,o.Side,o.P):RallyContact.Forecast(c,at,o.Aim,o.P);
         private static Vector3 At(in ReceptionPlan own,in AiShot s)=>s.Volley?own.Volley.Plan.PStar:own.Contact.PStar;
