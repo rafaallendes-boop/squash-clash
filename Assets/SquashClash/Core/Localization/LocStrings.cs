@@ -49,6 +49,7 @@ namespace SquashClash.Core.Localization
             T("career.state.open","Por jugar","To play");
             T("career.state.locked","Bloqueada","Locked");
             T("career.lead","Etapa {0} de {1}. Gana el partido para abrir la siguiente.","Stage {0} of {1}. Win the match to unlock the next one.");
+            T("career.lead.final","Etapa {0} de {1}. Gana la final para ser campeón en Lima.","Stage {0} of {1}. Win the final to become champion in Lima.");
             T("career.stageWon","¡Etapa {0} superada! Se abre la etapa {1}: {2}.","Stage {0} cleared! Stage {1} unlocked: {2}.");
             T("career.lost","{0} · Etapa {1}: vuelve a intentarlo.","{0} · Stage {1}: try again.");
             T("career.wonAgain","{0} · Etapa {1} ganada otra vez.","{0} · Stage {1} won again.");
