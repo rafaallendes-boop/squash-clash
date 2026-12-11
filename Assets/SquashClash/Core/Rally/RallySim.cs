@@ -158,6 +158,8 @@ namespace SquashClash.Core.Rally
         public MatchOutcome PlayMatch(PlayerId firstServer)
         {
             HumanEnergy=new FatigueState(context.Fatigue);RivalEnergy=new FatigueState(context.Fatigue);
+            // A rival's read of its opponent lasts one match, as in RallyDirector (review 2026-12-11-rival-alcanza).
+            foreach(var brain in brains)if(brain is RivalAi rival)rival.ResetRead();
             var match=new MatchOutcome();var score=new MatchScore((int)context.Params.MatchTarget,(int)context.Params.MatchMargin,firstServer);
             while(!score.Finished)
             {

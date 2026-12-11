@@ -93,18 +93,57 @@ namespace SquashClash.Core.Rally
         public Vector2 Wait=>context.ClampBody(context.T+new Vector2((float)context.Params.WaitLateralOffset,(float)Style.WaitBehindT));
         public Vector2 Recovery(in AiObservation afterOwnStroke)
         {
-            var wait=Wait;double depth=Style.CoverDepth;
-            if(depth==0)return wait;
+            var wait=Wait;double depth=Style.CoverDepth;bool follow=FollowOn;
+            if(depth==0&&!follow)return wait;
             // The shared predictor from the ball just struck (symmetric with the human's planner); no opponent intention is read.
             var trajectory=context.Predict(afterOwnStroke.Ball);
             foreach(var c in trajectory.Contacts)
             {
                 if(c.Surface!=SurfaceId.Floor)continue;
-                if(c.Point.z>=context.Params.StyleCoverBounceZ)return wait;
+                if(c.Point.z>=context.Params.StyleCoverBounceZ)return follow?Follow(wait,c.Point):wait;
+                if(depth==0)return wait;
                 float x=Mathf.Lerp(context.T.x,c.Point.x,.3f);
                 return context.ClampBody(new Vector2(x,depth<0?context.T.y:Mathf.Min(wait.y,c.Point.z+(float)depth)));
             }
             return wait;
+        }
+        // Follow a deep opponent (review 2026-12-11-rival-alcanza). After an own stroke whose first bounce is at or beyond RivalFollowFromZ,
+        // the rival recovers deeper than its wait by RivalFollowGain times that excess (at most RivalFollowMax m), scaled by its read of the
+        // opponent: 0 while OpponentRead is at or below RivalFollowReadFloor, 1 when it is 1. RivalFollowGain 0, or the level gated off,
+        // is today's recovery exactly (no prediction, no read).
+        public bool FollowOn=>context.Params.RivalFollowGain!=0&&(level!=AiLevel.Hard||context.Params.RivalFollowHard!=0)&&(level!=AiLevel.Easy||context.Params.RivalFollowEasy!=0);
+        // The read: an exponential average (weight RivalFollowRead per rally shot received; serves excluded) of «the opponent's shot first
+        // bounced at or beyond RivalFollowReadZ», from RivalFollowPrior. Only the ball as received and the shared predictor; no random draw.
+        // Only legal shots count: the predicted contacts go through the point rules, and a shot that already lost the point (tin, out,
+        // over the top or a bounce before the front wall) is not read.
+        // The game builds a new RivalAi every point: carry this value from the previous point's rival so the read lasts the match.
+        public double OpponentRead {get=>double.IsNaN(read)?context.Params.RivalFollowPrior:read;set=>read=value;}
+        private double read=double.NaN;
+        // Back to RivalFollowPrior: a new match (RallySim.PlayMatch, as RallyDirector does at ResetScore).
+        public void ResetRead()=>read=double.NaN;
+        private void ReadOpponent(in AiObservation observation)
+        {
+            if(observation.Shots==0)return;
+            var trajectory=context.Predict(observation.Ball);
+            long overTop=long.MaxValue;
+            foreach(var s in trajectory.States)if(s.Position.y>context.Court.WallHeight){overTop=s.Step;break;}
+            var rules=new PointRules(context.Court,(float)context.Params.FootprintRadius);rules.Begin(PlayerId.Human,PlayerId.Rival);
+            foreach(var c in trajectory.Contacts)
+            {
+                if(c.Step>overTop)return;
+                rules.OnBallContact(c);
+                if(rules.Closed)return;
+                if(rules.FloorBounces!=1)continue;
+                read=OpponentRead+context.Params.RivalFollowRead*((c.Point.z>=context.Params.RivalFollowReadZ?1:0)-OpponentRead);
+                return;
+            }
+        }
+        private Vector2 Follow(Vector2 wait,Vector3 bounce)
+        {
+            var p=context.Params;if(bounce.z<p.RivalFollowFromZ)return wait;
+            double extra=Math.Min(p.RivalFollowMax,p.RivalFollowGain*(bounce.z-p.RivalFollowFromZ));
+            double weight=Math.Min(1,Math.Max(0,(OpponentRead-p.RivalFollowReadFloor)/Math.Max(1e-9,1-p.RivalFollowReadFloor)));
+            return context.ClampBody(new Vector2(wait.x,wait.y+(float)(extra*weight)));
         }
         // Serve kinds (design 2026-11-20-serve): the style's drive share, drawn from its own stream so its strokes never change.
         public double ServeDriveShare=>Style.Id==RivalStyleId.Definidor?context.Params.ServeKindDriveShooter:Style.Id==RivalStyleId.Completo?context.Params.ServeKindDriveAllRound:context.Params.ServeKindDriveFondo;
@@ -117,6 +156,7 @@ namespace SquashClash.Core.Rally
         }
         public AiShot Decide(in AiObservation observation,in ReceptionPlan own)
         {
+            if(FollowOn)ReadOpponent(observation);
             bool bounce=own.Reachable&&own.Contact.Exists&&own.Contact.TStarStep>=0;
             bool volley=VolleyWanted(own);
             if(!bounce&&!volley)return default;
