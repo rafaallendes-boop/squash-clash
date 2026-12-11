@@ -262,8 +262,12 @@ namespace SquashClash.Runtime.Menu
                 if(text.GetFirstAncestorOfType<TextField>()!=null)continue;
                 if(Loc.TryTranslate(text.text,before,Loc.Current,out var translated))text.text=translated;
             }
+            // Two English texts belong to two entries each ("Next": tutorial.next and hud.next; "Resume": pause.continue and hud.resume), so
+            // TryTranslate leaves them alone: the two built once are set again by name. The other two are set each time they show.
+            Retext("pause-continue","pause.continue");Retext("rally-next","hud.next");
             SelectLevel(Level);ShowSound();shownKey=-1;Refresh();
         }
+        private void Retext(string name,string key){var element=root.Q<TextElement>(name);if(element!=null)element.text=Loc.Get(key);}
         private void ShowLanguage()
         {
             for(int i=0;i<languages.Length;i++)if(languages[i]!=null)languages[i].EnableInClassList("sc-level--selected",LanguageSettings.Choices[i]==ChosenLanguage);
