@@ -67,6 +67,9 @@ namespace SquashClash.Core.Tests.Localization
             Assert.That(CareerLadder.ResultLine(2,CareerOutcome.WonAgain),Is.EqualTo("Road to Lima · Stage 3 won again."));
             Assert.That(CareerLadder.ResultLine(2,CareerOutcome.None),Is.EqualTo(""));
         });
+        // Review of #190 (item 7), in English: the final's guide line promises no next stage.
+        [Test] public void Career_FinalLead_PromisesNoNextStage()=>InEnglish(()=>
+            Assert.That(CareerLadder.Parse("1:7").Lead,Is.EqualTo("Stage 8 of 8. Win the final to become champion in Lima.")));
         [Test] public void ResultCard_PointSummaryAndStrokeOfTheMatch()=>InEnglish(()=>
         {
             var summary=new PointSummary();

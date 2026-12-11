@@ -38,7 +38,7 @@ Dos etapas seguidas nunca repiten estilo y cada tramo de nivel tiene al menos do
 - Formato guardado `"1:<ganadas>"`: versión y etapas ganadas. Si el dato falta, está corrupto, fuera de rango o es de otra versión, se empieza de cero sin excepción (**DELEGADA a Claude**).
 - Los textos de la lista, del encabezado y de la tarjeta también están en el núcleo y tienen tests.
 
-Tests: `Tests/EditMode/Rally/CareerLadderTests.cs`, 34 casos. RED por aserción (34/34 fallan con un esbozo que compila) y luego GREEN (34/34), corridos fuera de Unity con el proyecto de verificación del núcleo.
+Tests: `Tests/EditMode/Rally/CareerLadderTests.cs`, 34 casos (42 tras la revisión, §7). RED por aserción (34/34 fallan con un esbozo que compila) y luego GREEN (34/34), corridos fuera de Unity con el proyecto de verificación del núcleo.
 
 ## 4. Runtime
 
@@ -61,3 +61,14 @@ Nada de Runtime se compiló ni se probó aquí. Hay que revisar:
 - que el menú siga entrando en el SE (375×667) en DEV con un botón más (estimado: ~720 de 765 u);
 - que la lista de 8 etapas entre en el SE y en el Mini;
 - que la tarjeta compacta del SE tenga espacio para la línea extra en un partido del camino.
+
+## 7. Cambios tras la revisión cruzada (11 dic)
+
+Sobre el [comentario de Codex en #190](https://github.com/rafaallendes-boop/squash-clash/pull/190#issuecomment-7632597015):
+
+- **Punto 6.** Al terminar una etapa (menú, fin del modo o un nuevo inicio), `rally.Level` vuelve al nivel elegido en «Dificultad». Antes, salir a «Práctica» y pulsar «Partido» en DEV jugaba con el nivel de la última etapa. Es Runtime: no se compiló ni se probó aquí, y falta un test de PlayMode.
+- **Punto 7.** `Parse` acepta solo dígitos ASCII tras la versión, así que `"1:3\0"` empieza una escalera nueva. En la etapa 8 la guía dice «Etapa 8 de 8. Gana la final para ser campeón en Lima.» en vez de prometer una etapa siguiente. RED por aserción (3 casos) y luego GREEN.
+- **Punto 8.** Tests nuevos con la tabla de §2 y los textos de la lista y de la tarjeta escritos literalmente. Pasan desde el principio: no había un error, sino una cobertura débil. Los tests anteriores no se cambiaron; reescribir sus aserciones necesita el sí del PO.
+- **Punto 1.** El roadmap ya enlaza #190 en vez de «sin PR». `AGENTS.md` no se toca: la entrada ya está en `main` (#194).
+- **Punto 3** (el límite de `SafeAreaLayout`): ya está corregido en #196.
+- Arnés del núcleo fuera de Unity: 488 pases; fallan solo los 4 hashes conocidos del arnés.

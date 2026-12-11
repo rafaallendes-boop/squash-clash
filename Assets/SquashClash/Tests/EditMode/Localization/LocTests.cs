@@ -304,6 +304,20 @@ namespace SquashClash.Core.Tests.Localization
             }
             foreach(var key in new[]{"challenge.lead","challenge.empty","challenge.invalid"})Assert.That(Loc.Has(key,Language.English),Is.True,key);
         }
+        // Review of #192 (item 6): Spanish_IsTheDefault sets Spanish before checking. This one reads the language as the app starts with it
+        // (every test that changes Loc.Current puts it back), so it fails if the initial value is ever English.
+        [Test] public void Spanish_IsTheInitialLanguage_WithoutSettingIt()
+        {
+            Assert.That(Loc.Current,Is.EqualTo(Language.Spanish));
+            Assert.That(Loc.Get("menu.play"),Is.EqualTo("Jugar"));
+        }
+        // Review of #192 (item 5): the charge is a downward drag (SlingModel: the pull grows as the finger goes below where it locked),
+        // so the English tutorial must say down, as «tira hacia abajo» does, not "back".
+        [Test] public void English_TutorialPull_SaysDown()
+        {
+            Assert.That(Loc.Get("tutorial.body.pull",Language.English),Is.EqualTo(
+                "Keep your finger on the screen and pull down: the further you pull, the harder the shot. Release to hit. Changed your mind? Slide back up to where you started and release: no shot."));
+        }
         [Test] public void UnknownKey_ShowsItself()=>Assert.That(Loc.Get("no.such.key",Language.English),Is.EqualTo("no.such.key"));
         [TestCase("English",Language.English)][TestCase("Spanish",Language.Spanish)][TestCase("Portuguese",Language.Spanish)][TestCase("Unknown",Language.Spanish)][TestCase("",Language.Spanish)]
         public void DeviceLanguage_EnglishOnlyForEnglish(string system,Language expected)=>Assert.That(Loc.FromSystem(system),Is.EqualTo(expected));

@@ -702,8 +702,9 @@ namespace SquashClash.Runtime.Rally
                     var broken=counted?PersonalRecords.Apply(summary):null;
                     string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";resultCareer.text=careerLine;resultCareer.style.display=careerLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     ShowChallenge(counted,rally.Match.Human,rally.Match.Rival);
-                    // Game Center: after the records and the ladder are written, like them only for a counted match. Off the device, nothing.
-                    if(counted&&GameCenterService.Authenticated)
+                    // Game Center: after the records and the ladder are written, like them only for a counted match. Not signed in, the
+                    // achievements wait on the device (GameCenterService); off the device, nothing.
+                    if(counted&&GameCenterService.Active)
                         GameCenterService.Report(AchievementRules.ForMatch(new MatchAchievementFacts(over==1,rally.Level,rally.Match.Human,rally.Match.Rival,
                             LongestRallyWon,PointStreak.Best,PersonalRecords.BestStreak,CareerProgress.Load().Won)));
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;

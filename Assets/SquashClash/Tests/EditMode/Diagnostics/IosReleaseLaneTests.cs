@@ -68,5 +68,16 @@ namespace SquashClash.Core.Tests
             Assert.That(languages.Elements("string").Select(e=>e.Value).ToArray(),Is.EqualTo(new[]{"es","en"}));
             Assert.That(root.Elements("key").Single(e=>e.Value=="custom").NextNode.ToString(),Does.Contain("keep"));
         }
+        // Review of #193 (item 4): AddGameCenter() lists gamekit as required; Game Center is optional here, so the postprocess takes it out
+        // and keeps every other requirement and key.
+        [Test] public void GameCenterExport_DoesNotRequireGameKit()
+        {
+            string path=Path.Combine(directory,"Info.plist");
+            File.WriteAllText(path,"<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict><key>UIRequiredDeviceCapabilities</key><array><string>arm64</string><string>gamekit</string></array><key>custom</key><string>keep</string></dict></plist>");
+            IosReleaseSettings.RemoveGameKitRequirement(directory);var root=XDocument.Load(path).Root.Element("dict");
+            var required=(XElement)root.Elements("key").Single(e=>e.Value=="UIRequiredDeviceCapabilities").NextNode;
+            Assert.That(required.Elements("string").Select(e=>e.Value).ToArray(),Is.EqualTo(new[]{"arm64"}));
+            Assert.That(root.Elements("key").Single(e=>e.Value=="custom").NextNode.ToString(),Does.Contain("keep"));
+        }
     }
 }
