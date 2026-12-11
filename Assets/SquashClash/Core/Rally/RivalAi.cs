@@ -122,7 +122,7 @@ namespace SquashClash.Core.Rally
             var p=context.Params;bool defensive=own.SlackS<Style.DefenseSlackS;
             // Volley own slack (off by default): a volley is judged by its own window, not by the bounce plan's arrival.
             bool volleyDefensive=volley&&p.DefenseVolleyOwnSlack!=0?VolleySlackS(own.Volley.Plan)<Style.DefenseSlackS:defensive;
-            bool deepOn=p.DefenseDeepLob!=0,anyDeep=false;
+            bool deepOn=p.DefenseDeepLob!=0&&(level!=AiLevel.Hard||p.DefenseDeepLobHard!=0),anyDeep=false;
             int count=0;double best=double.NegativeInfinity;var seen=observation;var mine=own;
             void Add(Vector3 at,bool isVolley,double bonus,bool underPressure)
             {

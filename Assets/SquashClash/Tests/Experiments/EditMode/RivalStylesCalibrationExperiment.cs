@@ -58,7 +58,7 @@ namespace SquashClash.Experiments.EditMode
             for(int i=0;i<matches;i++)
             {
                 IRallyBrain human=reference=="bot30"?(IRallyBrain)new BotBrain(ctx,30,seeds+2*i):new RivalStylesBaselineExperiment.NewcomerBot(ctx,sigma,seeds+2*i);
-                using(var sim=new RallySim(ctx,human,new RivalAi(ctx,difficulty??AiDifficulty.For(ctx.Params,level),style,seeds+1+2*i)))
+                using(var sim=new RallySim(ctx,human,new RivalAi(ctx,difficulty??AiDifficulty.For(ctx.Params,level),style,seeds+1+2*i,level)))
                 {
                     var score=new MatchScore(7,2,i%2==0?PlayerId.Human:PlayerId.Rival);int replays=0;
                     while(!score.Finished)
