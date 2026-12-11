@@ -35,7 +35,7 @@ namespace SquashClash.Runtime.Menu
         private ShotController shotController;
         private VisualElement drills,drillEnd,drillBar,drillEndSummary;
         private Label drillDetail,drillError,drillBarName,drillBarCount,drillEndTitle,drillEndText,drillEndRecord;
-        private Button menuDrill,menuDifficulty;
+        private Button menuDrill,menuDifficulty,menuAchievements;
         // «Camino a Lima» (spec 2026-12-11): the stage list, its rows, and the stage whose match is on the court (-1: none).
         private VisualElement career;private Label careerLead;private Button menuCareer;private Button[] careerStages;
         private int careerStage=-1,tutorialStage=-1;
@@ -144,6 +144,9 @@ namespace SquashClash.Runtime.Menu
             // The level is chosen on a screen of its own (Jugar uses the saved one): the entry says which one is saved.
             menuDifficulty=Add(controls,"menu-difficulty",Loc.Get("menu.difficulty"),OpenDifficulty);
             menuDifficulty.AddToClassList("sc-menu-drill");
+            // Game Center: the system achievements screen. Shown only while the player is signed in, so never in the Editor, the tests or DEV.
+            menuAchievements=Add(controls,"menu-achievements",Loc.Get("menu.achievements"),GameCenterService.ShowAchievements);
+            menuAchievements.AddToClassList("sc-menu-drill");menuAchievements.style.display=DisplayStyle.None;
             var links=Row(controls,"menu-links","sc-menu-links");
             var howto=Add(links,"menu-howto",Loc.Get("menu.howTo"),()=>OpenTutorial(false));howto.AddToClassList("sc-menu-link");howto.AddToClassList("sc-menu-link--first");howto.AddToClassList("sc-menu-link--wide");
             var recordsLink=Add(links,"menu-records",Loc.Get("menu.records"),OpenRecords);recordsLink.AddToClassList("sc-menu-link");recordsLink.AddToClassList("sc-menu-link--first");
@@ -1019,9 +1022,10 @@ namespace SquashClash.Runtime.Menu
             var current=showDrillBar&&!cut&&drillMode!=null?drillMode.Current:null;
             int ball=current==null?0:System.Math.Min(current.Played+1,current.Drill.Launches.Count);
             bool linkedEnd=practiceLinked&&Screen==FirstRunScreen.DrillEnd;
+            bool gameCenter=GameCenterService.Authenticated;
             // Screen takes the low four bits (nine screens).
             int key=(int)Screen|(dev?16:0)|(can?32:0)|(paused?64:0)|
-                (showDrillBar?128:0)|(cut?256:0)|(drillStartFailed?512:0)|(linkedEnd?1024:0)|(ball<<11);
+                (showDrillBar?128:0)|(cut?256:0)|(drillStartFailed?512:0)|(linkedEnd?1024:0)|(ball<<11)|(gameCenter?1<<20:0);
             if(key==shownKey)return;shownKey=key;
             menu.style.display=Screen==FirstRunScreen.Menu?DisplayStyle.Flex:DisplayStyle.None;
             tutorial.style.display=Screen==FirstRunScreen.Tutorial?DisplayStyle.Flex:DisplayStyle.None;
@@ -1044,6 +1048,7 @@ namespace SquashClash.Runtime.Menu
             play.SetEnabled(can);
             menuDrill.SetEnabled(can);
             menuCareer.SetEnabled(can);
+            menuAchievements.style.display=gameCenter?DisplayStyle.Flex:DisplayStyle.None;
         }
         private void Update()
         {
