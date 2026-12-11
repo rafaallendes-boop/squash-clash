@@ -62,7 +62,9 @@ namespace SquashClash.EditorTools
                     locationPathName = output,
                     target = BuildTarget.iOS,
                     options = debug ? BuildOptions.Development | BuildOptions.AllowDebugging : BuildOptions.None,
-                    extraScriptingDefines = profile == "prod" ? Array.Empty<string>() : new[] { "SQUASH_DEV" }
+                    // SQUASH_GAMECENTER turns Game Center on in a DEV build (GameCenterService); prod has it on without a define.
+                    extraScriptingDefines = profile == "prod" ? Array.Empty<string>()
+                        : IosReleaseSettings.GameCenterExport ? new[] { "SQUASH_DEV", "SQUASH_GAMECENTER" } : new[] { "SQUASH_DEV" }
                 };
                 Debug.Log($"[SquashClash] build {info.Label} development={debug} il2cpp={(debug ? "Debug" : "Release")} extraDefines={string.Join(",", options.extraScriptingDefines)}");
                 var thermal = AssetImporter.GetAtPath("Assets/SquashClash/DevPanel/Native/ThermalState.mm") as PluginImporter;

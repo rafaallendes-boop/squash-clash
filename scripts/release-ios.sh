@@ -45,6 +45,8 @@ if pgrep -f '/Unity[.]app/Contents/|/Unity Hub[.]app/Contents/' >/dev/null; then
 fi
 mkdir -p "$ROOT/Logs" "$ROOT/Builds/Release"
 export BUILD_PROFILE=prod
+# Game Center capability in the export (IosReleaseSettings): only the paid team signs it.
+export SQUASH_GAMECENTER=1
 if ! "$UNITY" -batchmode -quit -buildTarget iOS -projectPath "$ROOT" \
     -executeMethod SquashClash.EditorTools.BuildScript.BuildIos \
     -logFile "$ROOT/Logs/release-ios-unity.log" > "$ROOT/Logs/release-ios-unity-console.log" 2>&1; then

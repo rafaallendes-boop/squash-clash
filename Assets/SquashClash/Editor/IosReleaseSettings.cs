@@ -58,7 +58,24 @@ namespace SquashClash.EditorTools
         [PostProcessBuild(1000)]
         private static void AfterBuild(BuildTarget target, string projectPath)
         {
-            if (target == BuildTarget.iOS) UpdatePlist(projectPath);
+            if (target != BuildTarget.iOS) return;
+            UpdatePlist(projectPath);
+            if (GameCenterExport) AddGameCenterCapability(projectPath);
+        }
+
+        // Game Center (docs/release/2026-12-11-game-center.md): SQUASH_GAMECENTER=1 marks an export for a team that can sign Game
+        // Center (the paid Developer Program; scripts/release-ios.sh sets it). Without it the export is unchanged, so the free personal
+        // team keeps signing dev builds as before.
+        public static bool GameCenterExport => Environment.GetEnvironmentVariable("SQUASH_GAMECENTER") == "1";
+
+        public static void AddGameCenterCapability(string projectPath)
+        {
+            var pbxPath = PBXProject.GetPBXProjectPath(projectPath);
+            var project = new PBXProject();
+            project.ReadFromFile(pbxPath);
+            var capabilities = new ProjectCapabilityManager(pbxPath, "SquashClash.entitlements", null, project.GetUnityMainTargetGuid());
+            capabilities.AddGameCenter();
+            capabilities.WriteToFile();
         }
 
         public static void UpdatePlist(string projectPath)
