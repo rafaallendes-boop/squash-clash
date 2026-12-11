@@ -400,6 +400,9 @@
 .sc-wall .unity-button.sc-career-stage { height: 50px; flex-shrink: 0; align-self: stretch; margin: 0; margin-bottom: 6px; padding-left: 14px; padding-right: 10px; font-size: 13px; white-space: normal; -unity-text-align: middle-left; border-width: 0; border-radius: 12px; background-color: rgba(24, 34, 44, 0.07); }
 .sc-wall .unity-button.sc-career-stage--won { border-left-width: 6px; border-color: var(--dot); }
 .sc-wall .unity-button.sc-career-stage--next { border-width: 2px; border-color: var(--ink); }
+/* «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md). The code field: large centred type, ink on a light plate, so eight characters read at a glance. */
+.sc-wall .sc-challenge-input { flex-shrink: 0; margin: 8px 0 6px 0; }
+.sc-wall .sc-challenge-input .unity-base-text-field__input { height: 52px; font-size: 22px; -unity-text-align: middle-center; color: var(--ink); background-color: rgba(255, 255, 255, 0.9); border-width: 2px; border-color: rgba(24, 34, 44, 0.25); border-radius: 12px; padding-left: 12px; padding-right: 12px; }
 .sc-drill-bar { flex-direction: row; align-items: center; justify-content: center; flex-shrink: 0; }
 .sc-drill-bar-name {
     font-size: 15px;
