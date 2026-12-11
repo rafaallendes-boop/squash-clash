@@ -84,7 +84,7 @@ A TU MANERA
 • Música y efectos originales, creados para el juego.
 
 SIN ANUNCIOS NI COMPRAS
-• Funciona sin conexión y sin crear una cuenta. Tus ajustes, récords y registros de juego se guardan en tu iPhone.
+• Funciona sin conexión y sin crear una cuenta. Tus ajustes, récords y registros de juego se guardan en tu iPhone. El juego no los envía a ningún servidor.
 ```
 
 Variante B: insertar este bloque entre «ENTRENA TU GOLPE» y «TUS RÉCORDS» (el recuento de la tabla 1.3 ya lo incluye):
@@ -109,6 +109,13 @@ Si entra #193 (Game Center): insertar este bloque antes de «A TU MANERA».
 ```text
 GAME CENTER, SI QUIERES
 • Con sesión en Game Center, el juego suma 10 logros y 2 tablas de clasificación: Camino a Lima y mejor racha de victorias. Sin sesión, todo funciona igual.
+```
+
+Con #193, cambiar también la última frase de la descripción («El juego no los envía a ningún servidor.») por esta, porque con sesión iniciada los logros y dos puntajes sí van a Game Center:
+
+<!-- campo:es.descripcion-cierre-gc max:4000 -->
+```text
+El juego no los envía a ningún servidor, salvo los logros y puntajes que van a Game Center si tienes sesión iniciada.
 ```
 
 <!-- campo:es.novedades max:4000 -->
@@ -186,7 +193,7 @@ YOUR WAY
 • Original music and sound effects, made for the game.
 
 NO ADS, NO PURCHASES
-• Works offline, with no account to create. Your settings, records and game logs are saved on your iPhone.
+• Works offline, with no account to create. Your settings, records and game logs are saved on your iPhone. The game doesn't send them to any server.
 ```
 
 Si **no** entra #192, agregar esta línea al final de la descripción, tras una línea en blanco. Con #192 no va: el juego ya sale en inglés y los nombres de la descripción son los que ve el jugador (`LocStrings` de #192: Retriever, Attacker, All-rounder, Easy, Medium, Hard).
@@ -218,6 +225,13 @@ Si entra #193: insertar este bloque antes de «YOUR WAY».
 ```text
 GAME CENTER, IF YOU WANT
 • Signed in to Game Center? Earn 10 achievements and climb 2 leaderboards: Road to Lima and best win streak. Without it, everything works the same.
+```
+
+Con #193, cambiar también la última frase de la descripción («The game doesn't send them to any server.») por esta:
+
+<!-- campo:en.description-cierre-gc max:4000 -->
+```text
+The game doesn't send them to any server, except the achievements and scores that go to Game Center while you're signed in.
 ```
 
 <!-- campo:en.whats-new max:4000 -->
@@ -258,7 +272,7 @@ El script también comprueba que las palabras clave, con y sin el cambio de #193
 - **Solo lo que el código respalda.** Cada punto de la descripción sale de `main`: marcador a 7 con 2 de diferencia (`RallyParams.MatchTarget`/`MatchMargin`), estilos (`RivalAi.Name`), niveles (`FirstRunFlow.LevelTexts`), tandas (`ShotDrills`: Drive, Volea, Recepción), récords (`PersonalRecords`), vibración solo en «Perfecto» y válido (`FeedbackMap.TryHaptic`), audio original y fuente OFL (`FirstRunFlow.BuildCredits`, `Resources/Audio/PROVENANCE.md`). Sin «el mejor», sin marcas ni jugadores reales, sin cifras de rendimiento.
 - **El rival no se llama «IA».** El texto dice «un rival que controla el juego», que es exacto y no promete nada más.
 - **Inglés honesto.** En `main` la interfaz está solo en español. La rama `feat/ingles` (#192, abierta) traduce lo que ve el jugador (198 textos, [spec](https://github.com/rafaallendes-boop/squash-clash/blob/feat/ingles/docs/superpowers/specs/2026-12-11-ingles.md)) y sigue el idioma del iPhone: inglés si el idioma preferido es inglés, español en cualquier otro caso. No hay selector dentro del juego. Por eso la descripción en inglés usa los nombres que trae #192 (Retriever, Attacker, All-rounder) y la nota «Good to know» se agrega solo si #192 no entra; en ese caso explica los nombres en español. Los paneles DEV y los nombres propios de «Camino a Lima» siguen en español, pero no salen en la ficha.
-- **Game Center (#193, abierta).** La rama `feat/game-center` inicia sesión en silencio al abrir la app (`GameCenterService.AuthenticateOnce`, por la Social API de Unity) y, si falla o el jugador cancela, el juego sigue igual. Tiene 10 logros y 2 tablas, con los IDs en [`docs/release/2026-12-11-game-center.md`](https://github.com/rafaallendes-boop/squash-clash/blob/feat/game-center/docs/release/2026-12-11-game-center.md) de esa rama. Por eso la ficha ya no dice «sin cuentas»: el juego no tiene cuenta propia y funciona sin conexión, pero Game Center es una cuenta de Apple que el jugador puede tener. Las dos frases nuevas («sin crear una cuenta», «se guardan en tu iPhone») valen con y sin #193. El bloque de Game Center nombra solo lo que el documento de la rama respalda y no promete un botón de tablas: el menú muestra «Logros» con sesión iniciada y las tablas se ven en la app Juegos de Apple.
+- **Game Center (#193, abierta).** La rama `feat/game-center` inicia sesión en silencio al abrir la app (`GameCenterService.AuthenticateOnce`, por la Social API de Unity) y, si falla o el jugador cancela, el juego sigue igual. Tiene 10 logros y 2 tablas, con los IDs en [`docs/release/2026-12-11-game-center.md`](https://github.com/rafaallendes-boop/squash-clash/blob/feat/game-center/docs/release/2026-12-11-game-center.md) de esa rama. Por eso la ficha ya no dice «sin cuentas»: el juego no tiene cuenta propia y funciona sin conexión, pero Game Center es una cuenta de Apple que el jugador puede tener. «Sin crear una cuenta» y «se guardan en tu iPhone» valen con y sin #193. «El juego no los envía a ningún servidor» vale solo sin #193; con #193 se usa el cierre de Game Center de 1.1 y 1.2. La ficha no dice que los datos nunca salen del iPhone, porque iOS respalda Documents en iCloud o en un computador (§3). El bloque de Game Center nombra solo lo que el documento de la rama respalda y no promete un botón de tablas: el menú muestra «Logros» con sesión iniciada y las tablas se ven en la app Juegos de Apple.
 - **Reto (#195, abierta).** La rama `feat/reto` agrega «Retar a un amigo» en la tarjeta final: copia al portapapeles un texto con el resultado y un código de 8 caracteres, y avisa «Copiado. Pégalo en WhatsApp». No abre ningún enlace. «Aceptar reto» lee el código y arranca el partido con el mismo nivel, el mismo estilo y la misma semilla del rival ([revisión de la rama](https://github.com/rafaallendes-boop/squash-clash/blob/feat/reto/docs/reviews/2026-12-11-reto.md)). La app no envía nada a ningún servidor: lo manda la persona desde la app que elija. El bloque de la descripción no nombra WhatsApp, para no poner una marca ajena en la ficha y porque el texto copiado sirve en cualquier app (**Propuesta de Claude, pendiente de aprobación del PO**); las notas para la revisión sí lo nombran (§5).
 - **«Novedades».** En la primera versión App Store Connect no suele pedir este campo (verificar al cargar). El texto queda listo y sirve también como «Qué probar» de TestFlight o para la 1.0.1.
 
@@ -295,9 +309,14 @@ Base verificada en `main` `1444760` el 11 dic:
 - **Manifiesto** `Assets/Plugins/iOS/PrivacyInfo.xcprivacy`: `NSPrivacyTracking` falso, sin dominios de seguimiento, `NSPrivacyCollectedDataTypes` vacío y una sola API de motivo requerido, `UserDefaults` CA92.1 (PlayerPrefs). Unity agrega su propio manifiesto al exportar y `scripts/verify-ios-export.py` lo comprueba ([informe del 21 nov](../reviews/2026-11-21-store-prep.md)). La respuesta de la ficha coincide con el manifiesto.
 - **Red.** En `main`, ninguna aparición de `UnityWebRequest`, `HttpClient`, `WebClient`, `System.Net`, `UnityEngine.Analytics`, `Unity.Services`, `CrashReport`, `Application.OpenURL`, `NSURL`, `URLSession` ni `StoreKit` en `Assets` (fuera de pruebas). Los tres archivos nativos (`SquashThermal.mm`, `SquashHaptics.mm` y `ThermalState.mm` de DEV) solo leen el estado térmico o hacen vibrar. Con #193 aparece la Social API de Unity (Game Center, abajo). Con #195 aparecen `GUIUtility.systemCopyBuffer` y `Application.OpenURL` en `ChallengeShare.cs`; ninguna de las tres ramas agrega API de red, SDK, paquetes ni cambios en el manifiesto.
 - **Servicios de Unity.** `UnityConnectSettings`: Analytics, Ads, Purchasing, Cloud Diagnostics y Performance Reporting apagados. `ProjectSettings.asset`: `submitAnalytics 0` y `enableCrashReportAPI 0`; la prueba `UnityDataSubmission_IsDisabled` los fija.
-- **Lo que se guarda en el iPhone.** PlayerPrefs (ajustes, nivel, mano, récords, avisos vistos, contador de estilos y jugador elegido). En Documents (`Application.persistentDataPath`): `presets/` y `metrics/` (`MetricsLog`: JSONL con fecha UTC, build, hashes y eventos del juego, más `install-id.txt` con un GUID aleatorio). `spike/` solo existe en DEV. Ninguno de estos archivos sale del dispositivo por la app.
-- **El archivo de métricas.** Sale del iPhone solo de dos maneras, ambas fuera de la app: el respaldo que hace el Mac del PO por cable al instalar (`scripts/install-ios.sh`, ver [métricas del iPhone](../reviews/2026-11-22-metricas-iphone.md)) o si el usuario copia la carpeta desde la app Archivos, posible porque `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` están en `true` (`IosReleaseSettings.UpdatePlist`). La política publicada en `gh-pages` ya lo dice.
-- **Política publicada** en la rama `gh-pages` (`663d913`, 5 dic, autor Rafael): dice lo mismo que esta respuesta para `main`. Si entra #193 o #195 deja de calzar en parte, porque dice «no recopila, transmite ni comparte datos personales», «funciona sin conexión» y «no incluye cuentas, anuncios, analítica ni servicios de terceros». Ajustarla es del PO (pregunta abierta 7).
+- **Lo que se guarda en el iPhone.** PlayerPrefs (ajustes, nivel, mano, récords, avisos vistos, contador de estilos y jugador elegido). En Documents (`Application.persistentDataPath`): `presets/` y `metrics/` (`MetricsLog`: JSONL con fecha UTC, build, hashes y eventos del juego, más `install-id.txt` con un GUID aleatorio). `spike/` solo existe en DEV. La app no envía ninguno de estos archivos a ningún servidor.
+- **Cómo pueden salir del iPhone los archivos de Documents.** La app no los envía, pero el sistema y las personas sí pueden sacarlos, siempre fuera de la app:
+  - **Respaldos de iOS.** Apple, [Using the file system effectively](https://developer.apple.com/documentation/foundation/using-the-file-system-effectively) (consultada el 11 dic): «The system backs up files in the `Documents` folder when connecting an iOS device to a macOS computer with a USB cable, or when performing an iCloud backup.» La app no excluye estos archivos del respaldo (no usa `isExcludedFromBackup`).
+  - **La copia del PO.** Antes de cada instalación, el Mac del PO copia `Documents/presets` y `Documents/metrics` con `xcrun devicectl device copy from --domain-type appDataContainer` (AGENTS §8), por cable o por wifi: la instalación del 11 dic se hizo por wifi. `scripts/install-ios.sh` solo instala y lanza la app. Ver [métricas del iPhone](../reviews/2026-11-22-metricas-iphone.md).
+  - **La app Archivos.** El usuario puede copiar la carpeta, porque `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` están en `true` (`IosReleaseSettings.UpdatePlist`).
+
+  Nada de esto cambia la respuesta de App Privacy en la lectura de esta propuesta: Apple llama «recopilar» a lo que la app transmite de forma que el desarrollador o sus socios puedan acceder a los datos, y aquí la app no transmite nada. Por eso la ficha dice que el juego no envía los datos a ningún servidor, y no que nunca salen del iPhone.
+- **Política publicada** en la rama `gh-pages` (`663d913`, 5 dic, autor Rafael): coincide con esta respuesta para `main` en que la app no recopila ni transmite datos, pero dice «Estos datos nunca salen del dispositivo, salvo que tú los copies», y los respaldos de iOS en iCloud o en un computador también los sacan. Necesita la misma corrección que la ficha; hacerla es decisión del PO (pregunta abierta 7). Si entra #193 o #195 deja de calzar en parte, porque dice «no recopila, transmite ni comparte datos personales», «funciona sin conexión» y «no incluye cuentas, anuncios, analítica ni servicios de terceros». Ajustarla es del PO (pregunta abierta 7).
 
 Comprobación recomendada en el iPhone, sin herramientas nuevas: activar **Ajustes › Privacidad y seguridad › Informe de privacidad de apps**, jugar un partido y una tanda, y revisar que Squash Clash no aparezca con actividad de red. Esto cubre lo que el código no puede probar: si el motor de Unity envía algo por su cuenta (el informe del 21 nov no pudo confirmar en fuentes oficiales qué controla `submitAnalytics`). Si la build lleva Game Center (#193), anotar los dominios que aparezcan y revisar que sean de Apple antes de responder; cualquier otro dominio invalida la respuesta. Pregunta abierta 5.
 
@@ -397,7 +416,7 @@ Todo esto es **de Rafael**; nadie más lo hace ni lo da por hecho. El orden deta
 - [ ] **[PO]** Responder la clasificación por edades (§2), App Privacy (§3) y el cumplimiento de exportación.
 - [ ] **[PO]** Capturar y subir las capturas (§4).
 - [ ] **[PO]** Si entra #193: crear los logros y las tablas de Game Center y activarlo en la versión (pregunta abierta 4).
-- [ ] **[PO]** Si entra #193 o #195: ajustar la política publicada en `gh-pages` (pregunta abierta 7).
+- [ ] **[PO]** Corregir en la política publicada en `gh-pages` la frase «Estos datos nunca salen del dispositivo, salvo que tú los copies» (respaldos de iOS) y, si entra #193 o #195, ajustarla a esas funciones (pregunta abierta 7).
 - [ ] **[PO]** Crear la clave de API y llenar `scripts/release.env` fuera del repositorio; autorizar `release-ios.sh --export` y `--upload`.
 - [ ] **[PO]** Agregar a los probadores internos de TestFlight (decidido el 5 dic: solo internos en la primera ronda) y escribir el «Qué probar».
 - [ ] **[PO]** Decidir las preguntas abiertas de §7 y las que siguen abiertas en el §8 del borrador del 21 nov (Documents y versión visible antes de la tienda; módulos de Unity sin uso; ID de equipo).
@@ -413,7 +432,7 @@ El precio quedó decidido por el PO (§5). El idioma principal y la ficha en ing
 4. **Game Center en la 1.0** (#193). ¿Sale la 1.0 con Game Center? Si sale, el PO tiene que crear en App Store Connect los 10 logros y las 2 tablas con los IDs exactos del [documento de la rama](https://github.com/rafaallendes-boop/squash-clash/blob/feat/game-center/docs/release/2026-12-11-game-center.md), con título y descripciones en los dos idiomas y una imagen por logro, y activar Game Center en la versión. Además: confirmar «Datos no recopilados» con Game Center (§3) y la respuesta de Concursos (§2). Si no sale, la build no debería llevar la rama o debería exportarse sin `SQUASH_GAMECENTER=1`, que hoy fija `scripts/release-ios.sh` en esa rama.
 5. **Comprobación de red.** ¿Hacer la prueba del Informe de privacidad de apps (§3) antes de responder App Privacy?
 6. **Métricas de probadores.** Si se les pide a los probadores de TestFlight que envíen su carpeta de métricas por correo, el envío lo hace la persona, no la app. Aun así, conviene decidir si se les pide y si la política lo menciona.
-7. **Política publicada con Game Center o reto.** Si entra #193 o #195, la política de `gh-pages` deja de calzar en parte (§3). ¿Se ajusta antes de enviar a revisión? Habría que decir que Game Center es opcional y de Apple, que con sesión iniciada los logros y dos puntajes van a Game Center, y que el reto copia un texto y abre WhatsApp sin que la app envíe nada.
+7. **Política publicada.** Hoy dice «Estos datos nunca salen del dispositivo, salvo que tú los copies», pero los respaldos de iOS en iCloud o en un computador incluyen Documents (§3). ¿Se corrige antes de enviar a revisión, por ejemplo con «La app no envía estos datos a ningún servidor; pueden ir en los respaldos de tu iPhone en iCloud o en tu computador»? Además, si entra #193 o #195, deja de calzar en parte: habría que decir que Game Center es opcional y de Apple, que con sesión iniciada los logros y dos puntajes van a Game Center, y que el reto copia un texto para pegarlo en cualquier app sin que la app envíe nada.
 8. **Titular del copyright.** ¿«Rafael Allendes» o otro nombre?
 9. **Documents y versión visible en la tienda** (decisiones 1 y versión del §8 del borrador). Si se cierra Documents o se oculta la versión, hay que ajustar la política y la página de soporte, que hoy dicen «puedes verlos en la app Archivos» y «la versión que aparece en el menú». La política tampoco menciona el avance de «Camino a Lima», que se guarda igual que los récords.
 
