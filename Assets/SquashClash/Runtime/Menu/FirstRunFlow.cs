@@ -4,6 +4,7 @@ using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Audio;
+using SquashClash.Runtime.Feedback;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
@@ -11,7 +12,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
 {
-    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Challenge}
+    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Challenge,Settings}
     // First run: what a player with no context sees between launching the app and playing a match. A start menu
     // (title, Jugar, difficulty, how to play, build label) laid over the court with the game paused. It adds no
     // mechanic: Jugar is RallyDirector.StartMatch at the chosen AiLevel, exactly what the "Partido" button does.
@@ -45,6 +46,10 @@ namespace SquashClash.Runtime.Menu
         private VisualElement challenge;private TextField challengeInput;private Label challengeError;private Button menuChallenge;
         private ChallengeCode? challengePlaying,tutorialChallenge;private int matchNumber=-1;
         public ChallengeCode? ChallengePlaying=>challengePlaying;
+        // «Ajustes» (docs/reviews/2026-12-11-ajustes.md): the entry in the menu's corner, the screen, its four switches and the language choice.
+        private VisualElement settings;private Button menuSettings,settingsSound,settingsMusic,settingsVibration,settingsHand;
+        private readonly Button[] languages=new Button[3];
+        public LanguageChoice ChosenLanguage {get;private set;}
         public int MatchNumber=>matchNumber;
         private Button[] drillItems;
         private int selectedDrill;
@@ -109,7 +114,7 @@ namespace SquashClash.Runtime.Menu
             Level=savedLevel>=(int)AiLevel.Easy&&savedLevel<=(int)AiLevel.Hard?(AiLevel)savedLevel:AiLevel.Medium;
             root=app.GetComponent<UIDocument>().rootVisualElement;
             header=root.Q("boot-header");
-            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();SelectLevel(Level);hud.MenuRequested+=OpenMenu;
+            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildSettings();SelectLevel(Level);hud.MenuRequested+=OpenMenu;
             rally.ModeChanged+=OnDrillRallyModeChanged;
             rally.RallyStarted+=OnFirstMatchRallyStarted;rally.PointEnded+=OnFirstMatchPointEnded;hud.PracticeRequested+=OpenOfferedPractice;
             // Device robustness: the layers cover the whole screen; what they show stays inside the safe area.
@@ -122,6 +127,7 @@ namespace SquashClash.Runtime.Menu
                 safeArea.Fit(difficulty,MenuTop,MenuBottom);
                 safeArea.Fit(career,MenuTop,MenuBottom);
                 safeArea.Fit(challenge,MenuTop,MenuBottom);
+                safeArea.Fit(settings,MenuTop,MenuBottom);
                 safeArea.Changed+=PlaceBuild;PlaceBuild();
             }
             Refresh();
@@ -141,6 +147,10 @@ namespace SquashClash.Runtime.Menu
             var title=Text("SQUASH CLASH","sc-menu-title");title.name="menu-title";wordmark.Add(title);
             var art=new VisualElement{name="menu-art",pickingMode=PickingMode.Ignore};art.AddToClassList("sc-menu-art");art.generateVisualContent+=DrawArt;wordmark.Add(art);
             hero.Add(Text(Loc.Get("menu.tagline"),"sc-menu-tagline"));
+            // «Ajustes»: a small pill in the playing area's top right corner, above the wordmark. It is out of the flow (absolute), so the menu
+            // keeps its height on the iPhone SE; the area above the wordmark is the one part of the menu that has room to spare.
+            menuSettings=Add(hero,"menu-settings",Loc.Get("menu.settings"),OpenSettings);
+            menuSettings.AddToClassList("sc-menu-switch");menuSettings.AddToClassList("sc-menu-settings");
             menu.Add(Decor("menu-rule","sc-menu-rule"));menu.Add(Decor("menu-tin","sc-menu-tin"));
             var controls=Row(menu,"menu-controls","sc-menu-controls");
             play=Add(controls,"menu-play",Loc.Get("menu.play"),Play);play.AddToClassList("sc-button--primary");play.AddToClassList("sc-menu-play");
@@ -188,6 +198,79 @@ namespace SquashClash.Runtime.Menu
             Named(body,"credits-audio",Loc.Get("credits.audio"),"sc-credits-text");
             var back=Add(credits,"credits-back",Loc.Get("common.back"),CloseCredits);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
             credits.Add(Decor("credits-tin","sc-menu-tin"));
+        }
+        // «Ajustes» (docs/reviews/2026-12-11-ajustes.md): only what the game already lets the player switch (sound, music, the drawn hand),
+        // the player's vibration switch and the language. The switches are the same stored values as the menu's and the pause card's.
+        private void BuildSettings()
+        {
+            settings=new VisualElement{name="settings-layer"};settings.AddToClassList("sc-menu-layer");settings.AddToClassList("sc-credits");settings.AddToClassList("sc-wall");settings.style.display=DisplayStyle.None;root.Add(settings);
+            settings.Add(Decor("settings-outline","sc-menu-outline"));
+            var title=Text(Loc.Get("menu.settings"),"sc-credits-title");title.name="settings-title";settings.Add(title);
+            settings.Add(Decor("settings-rule","sc-menu-rule"));
+            var body=Row(settings,"settings-body","sc-credits-body");
+            Named(body,"settings-switches-title",Loc.Get("settings.switches"),"sc-credits-section");
+            var first=Row(body,"settings-switches-1","sc-menu-switches");
+            settingsSound=Add(first,"settings-sound","",ToggleSound);settingsSound.AddToClassList("sc-menu-switch");settingsSound.AddToClassList("sc-settings-switch");
+            settingsMusic=Add(first,"settings-music","",ToggleMusic);settingsMusic.AddToClassList("sc-menu-switch");settingsMusic.AddToClassList("sc-settings-switch");settingsMusic.AddToClassList("sc-menu-switch--last");
+            var second=Row(body,"settings-switches-2","sc-menu-switches");
+            settingsVibration=Add(second,"settings-vibration","",ToggleVibration);settingsVibration.AddToClassList("sc-menu-switch");settingsVibration.AddToClassList("sc-settings-switch");
+            settingsHand=Add(second,"settings-hand","",ToggleHand);settingsHand.AddToClassList("sc-menu-switch");settingsHand.AddToClassList("sc-settings-switch");settingsHand.AddToClassList("sc-menu-switch--last");
+            Named(body,"settings-language-title",Loc.Get("settings.language"),"sc-credits-section");
+            var row=Row(body,"settings-languages","sc-level-row");
+            for(int i=0;i<languages.Length;i++)
+            {
+                var choice=LanguageSettings.Choices[i];
+                languages[i]=Add(row,"settings-language-"+choice.ToString().ToLowerInvariant(),Loc.Get(LanguageSettings.LabelKey(choice)),()=>ChooseLanguage(choice));
+                languages[i].AddToClassList("sc-level");languages[i].AddToClassList("sc-settings-language");
+                if(i>0)languages[i].AddToClassList("sc-level--divided");else languages[i].AddToClassList("sc-settings-language--auto");
+            }
+            Named(body,"settings-language-note",Loc.Get("settings.language.note"),"sc-credits-fine");
+            var back=Add(settings,"settings-back",Loc.Get("common.back"),CloseSettings);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
+            settings.Add(Decor("settings-tin","sc-menu-tin"));
+            // What the screen shows as chosen. In the Editor and batch the game starts in Spanish whatever is stored, so it shows Automático there.
+            ChosenLanguage=EditorOrBatch?LanguageChoice.Automatic:LanguageSettings.FromStored(PlayerPrefs.GetInt(LanguageSettings.Key,0));
+            ShowLanguage();
+        }
+        private static bool EditorOrBatch=>Application.isEditor||Application.isBatchMode;
+        public void OpenSettings()
+        {
+            if(app==null||Screen!=FirstRunScreen.Menu)return;
+            ShowSound();ShowLanguage();Screen=FirstRunScreen.Settings;app.UserEvents?.Menu("settings","open");Refresh();
+        }
+        public void CloseSettings()
+        {
+            if(Screen!=FirstRunScreen.Settings)return;
+            Screen=FirstRunScreen.Menu;app.UserEvents?.Menu("menu","open");Refresh();
+        }
+        // «Vibración»: the player's switch on top of feedback.haptics (Haptics.PlayerOn); it never writes the preset.
+        public void ToggleVibration(){Haptics.PlayerOn=!Haptics.PlayerOn;ShowSound();}
+        // Saved at once, and applied at once: everything already on screen is relabeled in the new language (Loc.TryTranslate), the texts
+        // built from a template are built again, and every other screen builds its texts when it opens.
+        public void ChooseLanguage(LanguageChoice choice)
+        {
+            if(app==null)return;
+            ChosenLanguage=choice;PlayerPrefs.SetInt(LanguageSettings.Key,(int)choice);PlayerPrefs.Save();
+            var before=Loc.Current;
+            Loc.Current=LanguageSettings.OnChoose(choice,Application.systemLanguage.ToString(),EditorOrBatch);
+            if(Loc.Current!=before)Relabel(before);
+            ShowLanguage();
+        }
+        private void Relabel(Language before)
+        {
+            foreach(var text in root.Query<TextElement>().ToList())
+            {
+                if(text.GetFirstAncestorOfType<TextField>()!=null)continue;
+                if(Loc.TryTranslate(text.text,before,Loc.Current,out var translated))text.text=translated;
+            }
+            // Two English texts belong to two entries each ("Next": tutorial.next and hud.next; "Resume": pause.continue and hud.resume), so
+            // TryTranslate leaves them alone: the two built once are set again by name. The other two are set each time they show.
+            Retext("pause-continue","pause.continue");Retext("rally-next","hud.next");
+            SelectLevel(Level);ShowSound();shownKey=-1;Refresh();
+        }
+        private void Retext(string name,string key){var element=root.Q<TextElement>(name);if(element!=null)element.text=Loc.Get(key);}
+        private void ShowLanguage()
+        {
+            for(int i=0;i<languages.Length;i++)if(languages[i]!=null)languages[i].EnableInClassList("sc-level--selected",LanguageSettings.Choices[i]==ChosenLanguage);
         }
         // Difficulty (7 Dec, SP-53): the rival's level, one tap from the menu. Tapping a level marks and saves it; the screen stays open until Volver.
         private void BuildDifficulty()
@@ -706,6 +789,7 @@ namespace SquashClash.Runtime.Menu
             FirstRunScreen.Difficulty=>"difficulty",
             FirstRunScreen.Career=>"career",
             FirstRunScreen.Challenge=>"challenge",
+            FirstRunScreen.Settings=>"settings",
             _=>drillSession?"drill":PauseVisible?"pause":"game"
         };
         private void ShowStep()
@@ -766,6 +850,9 @@ namespace SquashClash.Runtime.Menu
             Switch(menuSound,sound,soundOn,soundOff);Switch(pauseSound,sound,soundOn,soundOff);
             Switch(menuMusic,music,musicOn,musicOff);Switch(pauseMusic,music,musicOn,musicOff);
             if(menuHand!=null)menuHand.text=Loc.Get(Handedness.Left?"menu.handLeft":"menu.handRight");
+            Switch(settingsSound,sound,soundOn,soundOff);Switch(settingsMusic,music,musicOn,musicOff);
+            Switch(settingsVibration,Haptics.PlayerOn,Loc.Get("settings.vibrationOn"),Loc.Get("settings.vibrationOff"));
+            if(settingsHand!=null)settingsHand.text=Loc.Get(Handedness.Left?"menu.handLeft":"menu.handRight");
         }
         // A switch says its state in words and in look: an off switch is marked (sc-toggle--off).
         private static void Switch(Button button,bool on,string onText,string offText)
@@ -1111,7 +1198,7 @@ namespace SquashClash.Runtime.Menu
             int ball=current==null?0:System.Math.Min(current.Played+1,current.Drill.Launches.Count);
             bool linkedEnd=practiceLinked&&Screen==FirstRunScreen.DrillEnd;
             bool gameCenter=GameCenterService.Authenticated;
-            // Screen takes the low four bits (ten screens).
+            // Screen takes the low four bits (eleven screens).
             int key=(int)Screen|(dev?16:0)|(can?32:0)|(paused?64:0)|
                 (showDrillBar?128:0)|(cut?256:0)|(drillStartFailed?512:0)|(linkedEnd?1024:0)|(ball<<11)|(gameCenter?1<<20:0);
             if(key==shownKey)return;shownKey=key;
@@ -1124,6 +1211,7 @@ namespace SquashClash.Runtime.Menu
             difficulty.style.display=Screen==FirstRunScreen.Difficulty?DisplayStyle.Flex:DisplayStyle.None;
             career.style.display=Screen==FirstRunScreen.Career?DisplayStyle.Flex:DisplayStyle.None;
             challenge.style.display=Screen==FirstRunScreen.Challenge?DisplayStyle.Flex:DisplayStyle.None;
+            settings.style.display=Screen==FirstRunScreen.Settings?DisplayStyle.Flex:DisplayStyle.None;
             drillError.style.display=drillStartFailed?DisplayStyle.Flex:DisplayStyle.None;
             PlaceDrillEndActions(linkedEnd);
             drillBar.style.display=showDrillBar?DisplayStyle.Flex:DisplayStyle.None;

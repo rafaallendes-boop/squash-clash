@@ -74,6 +74,15 @@ namespace SquashClash.Runtime.Tests
             Assert.That(root.resolvedStyle.paddingTop,Is.InRange(edge-.06f,edge+1f),"the HUD starts right under the inset, or at a small margin without one");
             Assert.That(Find("boot-header").worldBound.yMin,Is.GreaterThanOrEqualTo(Safe.yMin-.5f));
         }
+        // Every full-screen layer the menu and the match ask to fit gets the safe-area padding: none is dropped for lack of room.
+        [UnityTest] public IEnumerator SafeArea_FitsEveryLayer_NoneIsDropped()
+        {
+            yield return Boot(Phones[2],true);yield return Settle();
+            var layout=app.GetComponent<SafeAreaLayout>();Assert.That(layout,Is.Not.Null);
+            yield return StartMatch();yield return Settle();
+            Assert.That(layout.Dropped,Is.EqualTo(0),"layers fitted without padding");
+            Assert.That(Find("settings-layer").style.paddingTop.value.value,Is.GreaterThanOrEqualTo(layout.TopEdge),"the last menu layer sits under the inset");
+        }
         // The mechanism, not a real phone: no 16:9 iPhone has insets. With the player's menu (the developer one has a
         // button more and would not fit a 16:9 screen that also had a notch and a home indicator).
         [UnityTest] public IEnumerator SafeArea_FollowsAChangeOfInsets()
