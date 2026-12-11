@@ -81,7 +81,8 @@ namespace SquashClash.Runtime.Tests
             var layout=app.GetComponent<SafeAreaLayout>();Assert.That(layout,Is.Not.Null);
             yield return StartMatch();yield return Settle();
             Assert.That(layout.Dropped,Is.EqualTo(0),"layers fitted without padding");
-            Assert.That(Find("career-layer").style.paddingTop.value.value,Is.GreaterThanOrEqualTo(layout.TopEdge),"the last menu layer sits under the inset");
+            Assert.That(Find("career-layer").style.paddingTop.value.value,Is.GreaterThanOrEqualTo(layout.TopEdge),"Camino a Lima sits under the inset");
+            Assert.That(Find("settings-layer").style.paddingTop.value.value,Is.GreaterThanOrEqualTo(layout.TopEdge),"the last menu layer sits under the inset");
         }
         // The mechanism, not a real phone: no 16:9 iPhone has insets. With the player's menu (the developer one has a
         // button more and would not fit a 16:9 screen that also had a notch and a home indicator).
