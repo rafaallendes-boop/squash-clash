@@ -49,6 +49,7 @@ namespace SquashClash.Core.Localization
             T("career.state.open","Por jugar","To play");
             T("career.state.locked","Bloqueada","Locked");
             T("career.lead","Etapa {0} de {1}. Gana el partido para abrir la siguiente.","Stage {0} of {1}. Win the match to unlock the next one.");
+            T("career.lead.final","Etapa {0} de {1}. Gana la final para ser campeón en Lima.","Stage {0} of {1}. Win the final to become champion in Lima.");
             T("career.stageWon","¡Etapa {0} superada! Se abre la etapa {1}: {2}.","Stage {0} cleared! Stage {1} unlocked: {2}.");
             T("career.lost","{0} · Etapa {1}: vuelve a intentarlo.","{0} · Stage {1}: try again.");
             T("career.wonAgain","{0} · Etapa {1} ganada otra vez.","{0} · Stage {1} won again.");
@@ -177,7 +178,7 @@ namespace SquashClash.Core.Localization
             T("tutorial.title.boast","Dos paredes","Boast");
             T("tutorial.title.serve","Saque","Serve");
             T("tutorial.body.aim","Apoya el dedo en la pared del frente, justo donde quieres mandar la pelota. Ese punto queda fijo mientras no levantes el dedo.","Put your finger on the front wall, right where you want the ball to go. That spot stays fixed until you lift your finger.");
-            T("tutorial.body.pull","Sin levantar el dedo, tira hacia abajo: mientras más tiras, más fuerte sale el golpe. Suelta para pegar. Si te arrepientes, vuelve a subir el dedo hasta donde lo apoyaste y suelta: no pegas.","Keep your finger down and pull it back: the further you pull, the harder the shot. Release to hit. Changed your mind? Slide back up to where you started and release: no shot.");
+            T("tutorial.body.pull","Sin levantar el dedo, tira hacia abajo: mientras más tiras, más fuerte sale el golpe. Suelta para pegar. Si te arrepientes, vuelve a subir el dedo hasta donde lo apoyaste y suelta: no pegas.","Keep your finger on the screen and pull down: the further you pull, the harder the shot. Release to hit. Changed your mind? Slide back up to where you started and release: no shot.");
             T("tutorial.body.timing","Cuando la pelota viene hacia ti aparece un triángulo donde le vas a pegar y un anillo que se achica. Suelta justo cuando el anillo calce dentro del triángulo. Tienes un solo intento por pelota.","When the ball comes to you, a triangle shows where you'll hit it and a ring starts to shrink. Release just as the ring fits inside the triangle. One try per ball.");
             T("tutorial.body.boast","Toca la pared lateral: la pelota pega ahí y luego en el frontis (frente). Tócala bajo: si no, pega alto y puede quedar larga. Una marca muestra más o menos dónde. No en el saque.","Tap the side wall: the ball hits it, then the front wall. Tap low: otherwise it hits high and may go long. A mark shows roughly where. Not on the serve.");
             T("tutorial.body.serve","Empiezas sacando tú. Toca el frontis: arriba de la línea, globo; abajo, drive. Si no tocas, globo. Cada rally es un punto y saca quien lo gana. Partido a {0}, con {1} de ventaja.","You serve first. Tap the front wall: above the line for a lob, below for a drive. No tap means a lob. Every rally is a point and the winner serves. First to {0}, win by {1}.");

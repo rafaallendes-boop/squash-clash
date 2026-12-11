@@ -58,9 +58,16 @@ namespace SquashClash.Core.Rally
             var ladder=new CareerLadder();
             if(string.IsNullOrEmpty(text))return ladder;
             var parts=text.Split(':');
-            if(parts.Length!=2||parts[0]!=Version.ToString())return ladder;
+            if(parts.Length!=2||parts[0]!=Version.ToString()||!AllDigits(parts[1]))return ladder;
             if(!int.TryParse(parts[1],System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out int won)||won>Stages.Count)return ladder;
             ladder.Won=won;return ladder;
+        }
+        // Only ASCII digits: int.TryParse would also accept trailing NULs ("1:3\0"), which is corrupt data.
+        private static bool AllDigits(string text)
+        {
+            if(text.Length==0)return false;
+            foreach(char c in text)if(c<'0'||c>'9')return false;
+            return true;
         }
         public static string LevelName(AiLevel level)=>Loc.Get(LevelKeys[(int)level]);
         private static string StateText(CareerStageState state)=>Loc.Get(state==CareerStageState.Won?"career.state.won":state==CareerStageState.Open?"career.state.open":"career.state.locked");
@@ -70,7 +77,8 @@ namespace SquashClash.Core.Rally
             var stage=Stages[index];
             return stage.Number+". "+stage.Event+" · "+stage.City+"\n"+stage.Rival+" · "+RivalStyle.DisplayName(stage.Style)+" · "+LevelName(stage.Level)+" · "+StateText(State(index));
         }
-        public string Lead=>Complete?ChampionText:Loc.Format("career.lead",NextStage+1,Stages.Count);
+        // The final opens nothing: its line says what winning it means instead (career.lead.final).
+        public string Lead=>Complete?ChampionText:Loc.Format(NextStage==Stages.Count-1?"career.lead.final":"career.lead",NextStage+1,Stages.Count);
         // The result card's line for a finished stage match.
         public static string ResultLine(int index,CareerOutcome outcome)
         {

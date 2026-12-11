@@ -268,6 +268,13 @@ namespace SquashClash.Runtime.Menu
             app.UserEvents?.Menu("career","stage-"+(careerStage+1)+"-"+outcome.ToString().ToLowerInvariant());
             return CareerLadder.ResultLine(careerStage,outcome);
         }
+        // A stage match set rally.Level to the stage's level; once it ends, the court goes back to the level the player chose, so a later
+        // DEV «Partido» (which starts at rally.Level) does not inherit the stage's difficulty (review of #190, item 6).
+        private void EndCareerStage()
+        {
+            if(careerStage>=0&&rally!=null)rally.Level=Level;
+            careerStage=-1;
+        }
         // Personal records (20 nov): "Tus récords", a plain list of the player's own bests (PersonalRecords), one tap from the menu.
         private Label recordRally,recordStreak,recordWins,recordMargin,recordFastest;
         private Label recordPointStreak,recordDrills;
@@ -715,7 +722,7 @@ namespace SquashClash.Runtime.Menu
             if(drillMode!=null)drillMode.Stop();
             drillSession=false;
             practiceLinked=false;hud.ReceptionPracticeMatch=null;volleyPracticeMatch=null;
-            careerStage=-1;tutorialStage=-1;
+            EndCareerStage();tutorialStage=-1;
             if(Screen==FirstRunScreen.Tutorial)SkipTutorialMetrics();
             if(Screen!=FirstRunScreen.Menu)app.UserEvents?.Menu("menu","open");
             if(rally.Active)rally.StopMode();
@@ -741,6 +748,8 @@ namespace SquashClash.Runtime.Menu
         private void StartMatch(bool fromPlay,int stage=-1)
         {
             var careerMatch=stage>=0?CareerLadder.Stages[stage]:null;
+            // The previous stage ends here, so the restart inside rally.StartMatch() leaves this start's level alone.
+            careerStage=-1;
             Screen=FirstRunScreen.None;app.Clock.Paused=false;rally.Level=careerMatch!=null?careerMatch.Level:Level;rally.RandomStyles=true;rally.StyleCounter=PlayerPrefs.GetInt(RivalMatchesKey,0);
             practiceLinked=false;hud.ReceptionPracticeMatch=null;volleyPracticeMatch=null;firstMatch=null;
             ReadPriorHistory();
@@ -944,7 +953,7 @@ namespace SquashClash.Runtime.Menu
             // Another mode took the court, so the drill is no longer linked to a match.
             if(active)practiceLinked=false;
             // The court left the match: no stage is being played any more (StartMatch sets the stage after its own restart).
-            if(!active)careerStage=-1;
+            if(!active)EndCareerStage();
             if(!active||!drillSession)return;
             // The drill may already have finished its last reception. In that case the core
             // keeps Current for the end card, but the rally now owns the court and practice.

@@ -203,5 +203,68 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(CareerLadder.ResultLine(1, CareerOutcome.WonAgain), Is.EqualTo("Camino a Lima · Etapa 2 ganada otra vez."));
             Assert.That(CareerLadder.ResultLine(1, CareerOutcome.None), Is.EqualTo(""));
         }
+
+        // Review of #190 (item 7): int.TryParse ignores trailing NULs, so "1:3\0" read as three stages won.
+        [TestCase("1:3\0")]
+        [TestCase("1:3\0\0")]
+        [TestCase("1:\03")]
+        [TestCase("1:3 ")]
+        [TestCase("1:+3")]
+        public void Parse_TrailingOrStrayCharacters_StartANewLadder(string text)
+        {
+            Assert.That(CareerLadder.Parse(text).Won, Is.EqualTo(0), "text: " + text.Replace("\0", "\\0"));
+        }
+
+        // Review of #190 (item 7): the last stage has no next one to open.
+        [Test]
+        public void Lead_OnTheFinal_DoesNotPromiseANextStage()
+        {
+            Assert.That(WonUpTo(7).Lead, Is.EqualTo("Etapa 8 de 8. Gana la final para ser campeón en Lima."));
+            Assert.That(WonUpTo(6).Lead, Is.EqualTo("Etapa 7 de 8. Gana el partido para abrir la siguiente."));
+        }
+
+        // Review of #190 (item 8): the table, written out as the spec's §2 states it, so a wrong name or event fails.
+        [Test]
+        public void Table_IsTheSpecsTable_Literally()
+        {
+            var expected = new[]
+            {
+                (1, "Liga del barrio", "Ñuñoa", "Checho Valdivia", RivalStyleId.Fondista, AiLevel.Easy),
+                (2, "Abierto de verano", "Viña del Mar", "Nico Araneda", RivalStyleId.Definidor, AiLevel.Easy),
+                (3, "Copa del Biobío", "Concepción", "Pancho Sanhueza", RivalStyleId.Completo, AiLevel.Easy),
+                (4, "Regional Metropolitano", "Santiago", "Feña Riquelme", RivalStyleId.Definidor, AiLevel.Medium),
+                (5, "Abierto de Cuyo", "Mendoza", "Facu Giménez", RivalStyleId.Fondista, AiLevel.Medium),
+                (6, "Nacional", "Santiago", "Cote Errázuriz", RivalStyleId.Completo, AiLevel.Medium),
+                (7, "Semifinal sudamericana", "Lima", "Juanca Villacís", RivalStyleId.Definidor, AiLevel.Hard),
+                (8, "Final sudamericana", "Lima", "Lucho Paredes", RivalStyleId.Completo, AiLevel.Hard),
+            };
+            Assert.That(CareerLadder.Stages.Count, Is.EqualTo(expected.Length));
+            for (int i = 0; i < expected.Length; i++)
+            {
+                var stage = CareerLadder.Stages[i];
+                var (number, ev, city, rival, style, level) = expected[i];
+                string at = "stage " + (i + 1);
+                Assert.That(stage.Number, Is.EqualTo(number), at);
+                Assert.That(stage.Event, Is.EqualTo(ev), at);
+                Assert.That(stage.City, Is.EqualTo(city), at);
+                Assert.That(stage.Rival, Is.EqualTo(rival), at);
+                Assert.That(stage.Style, Is.EqualTo(style), at);
+                Assert.That(stage.Level, Is.EqualTo(level), at);
+            }
+        }
+
+        // Review of #190 (item 8): the list and the card, as literal strings, not rebuilt from the production table.
+        [Test]
+        public void RowText_AndResultLine_AreTheLiteralTexts()
+        {
+            var ladder = WonUpTo(1);
+            Assert.That(ladder.RowText(0), Is.EqualTo("1. Liga del barrio · Ñuñoa\nChecho Valdivia · Fondista · Fácil · Ganada"));
+            Assert.That(ladder.RowText(1), Is.EqualTo("2. Abierto de verano · Viña del Mar\nNico Araneda · Definidor · Fácil · Por jugar"));
+            Assert.That(ladder.RowText(3), Is.EqualTo("4. Regional Metropolitano · Santiago\nFeña Riquelme · Definidor · Media · Bloqueada"));
+            Assert.That(ladder.RowText(7), Is.EqualTo("8. Final sudamericana · Lima\nLucho Paredes · Completo · Difícil · Bloqueada"));
+            Assert.That(CareerLadder.ResultLine(0, CareerOutcome.StageWon), Is.EqualTo("¡Etapa 1 superada! Se abre la etapa 2: Abierto de verano."));
+            Assert.That(CareerLadder.ResultLine(2, CareerOutcome.StageWon), Is.EqualTo("¡Etapa 3 superada! Se abre la etapa 4: Regional Metropolitano."));
+            Assert.That(CareerLadder.ResultLine(6, CareerOutcome.StageWon), Is.EqualTo("¡Etapa 7 superada! Se abre la etapa 8: Final sudamericana."));
+        }
     }
 }
