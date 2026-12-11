@@ -56,5 +56,17 @@ namespace SquashClash.Core.Tests
             Assert.That(root.Elements("key").Single(e=>e.Value=="CFBundleIdentifier").NextNode.ToString(),Does.Contain("cl.test.squash"));
             Assert.That(root.Elements("key").Single(e=>e.Value=="custom").NextNode.ToString(),Does.Contain("keep"));
         }
+        // English (spec 2026-12-11-ingles): Spanish is the development region and the bundle declares both languages.
+        [Test] public void PlistPostprocess_DeclaresSpanishAndEnglish()
+        {
+            string path=Path.Combine(directory,"Info.plist");
+            File.WriteAllText(path,"<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict><key>CFBundleDevelopmentRegion</key><string>en</string><key>custom</key><string>keep</string></dict></plist>");
+            IosReleaseSettings.UpdatePlist(directory);var root=XDocument.Load(path).Root.Element("dict");
+            Assert.That(((XElement)root.Elements("key").Single(e=>e.Value=="CFBundleDevelopmentRegion").NextNode).Value,Is.EqualTo("es"));
+            var languages=(XElement)root.Elements("key").Single(e=>e.Value=="CFBundleLocalizations").NextNode;
+            Assert.That(languages.Name.LocalName,Is.EqualTo("array"));
+            Assert.That(languages.Elements("string").Select(e=>e.Value).ToArray(),Is.EqualTo(new[]{"es","en"}));
+            Assert.That(root.Elements("key").Single(e=>e.Value=="custom").NextNode.ToString(),Does.Contain("keep"));
+        }
     }
 }
