@@ -107,8 +107,20 @@ namespace SquashClash.Core.Tests.Rally
             var plan=new ContactPlan(true,new SimTime(100),new SimTime(140),120,point,StrokeSide.Drive,1,c.FrameAt(stance),c.Legal,c.Court);
             return new ReceptionPlan(true,stance,stance,plan,90,slack,Mathf.Clamp01((float)(slack/c.Params.SlackCapS)),"planned");
         }
-        private static object Fields(in AiShot s)
-            =>(s.Swing,s.Option.Line,s.Option.Height,s.Option.Power,s.Option.Aim,s.Option.P,s.Aim,s.P,s.DeltaMs,s.Defensive,s.Volley,s.Side);
+        // Every field of the decision, floats by their bits, the option's zone and side-wall point included (review of #189, item 7).
+        private static string Fields(in AiShot s)
+            =>string.Join(" ",s.Swing,s.Option.Line,s.Option.Height,s.Option.Power,Bits(s.Option.Aim),Bits(s.Option.P),Bits(s.Option.Zone),Bits(s.Option.Side),
+                Bits(s.Aim),Bits(s.P),BitConverter.DoubleToInt64Bits(s.DeltaMs).ToString("x16"),s.Defensive,s.Volley,Bits(s.Side));
+        private static string Bits(float v)=>BitConverter.SingleToInt32Bits(v).ToString("x8");
+        private static string Bits(Vector2 v)=>Bits(v.x)+","+Bits(v.y);
+        private static string Bits(SideAim a)=>a.Exists?a.Wall+":"+Bits(a.Z)+","+Bits(a.Y):"-";
+        // A volley window 60..78 with T* 70 on top of the bounce plan, as in DefenseDeepLobTests.
+        private static ReceptionPlan WithVolley(RallyContext c,ReceptionPlan own,Vector3 point)
+        {
+            var stance=new Vector2(point.x+(point.x<c.Court.Width*.5f?.6f:-.6f),point.z);
+            var v=new ContactPlan(true,new SimTime(60),new SimTime(78),70,point,StrokeSide.Drive,1,c.FrameAt(stance),c.Legal,c.Court);
+            return own.WithVolley(new VolleyOpportunity(v,90,"offered"));
+        }
         // Branch feat/globo-defensivo 96a64cc, RivalAi.Recovery, frozen (Wait and Style are unchanged by this feature).
         private static Vector2 BranchRecovery(RallyContext c,RivalAi ai,in AiObservation afterOwnStroke)
         {
@@ -167,7 +179,7 @@ namespace SquashClash.Core.Tests.Rally
                     {
                         ai.OpponentRead=read;
                         foreach(var s in strokes)
-                            Assert.That(ai.Recovery(After(c,s.ball)),Is.EqualTo(BranchRecovery(c,ai,After(c,s.ball))),name+" "+level+" "+style+" cover "+cover+" read "+read+" bounce "+s.z);
+                            Assert.That(Bits(ai.Recovery(After(c,s.ball))),Is.EqualTo(Bits(BranchRecovery(c,ai,After(c,s.ball)))),name+" "+level+" "+style+" cover "+cover+" read "+read+" bounce "+s.z);
                     }
                 }
             }
@@ -244,6 +256,26 @@ namespace SquashClash.Core.Tests.Rally
                 for(int i=0;i<balls.Length;i++)
                     Assert.That(Fields(a.Decide(Received(on,balls[i],1+i),ownA)),Is.EqualTo(Fields(b.Decide(Received(off,balls[i],1+i),ownB))),level+" "+style+" slack "+slack+" decision "+i);
             }
+        }
+        // The same with a volley offered on top of the bounce (review of #189, item 7): the read changes no volley decision either.
+        [Test] public void Read_NeverChangesAVolleyDecision()
+        {
+            var on=Context();var off=Context(p=>p.RivalFollowGain=0);var s=Strokes(on);
+            var balls=s.Where((x,i)=>i%7==0).Select(x=>x.ball).ToArray();int volleys=0;
+            foreach(var level in Levels)
+            foreach(var style in Styles)
+            foreach(double slack in new[]{.02,.35})
+            {
+                var a=RivalAi.For(on,level,style,13);var b=RivalAi.For(off,level,style,13);
+                var at=new Vector3(1f,.8f,8.6f);var volleyAt=new Vector3(1.1f,1.2f,7.4f);
+                var ownA=WithVolley(on,OwnPlan(on,slack,at),volleyAt);var ownB=WithVolley(off,OwnPlan(off,slack,at),volleyAt);
+                for(int i=0;i<balls.Length;i++)
+                {
+                    var x=a.Decide(Received(on,balls[i],1+i),ownA);if(x.Volley)volleys++;
+                    Assert.That(Fields(x),Is.EqualTo(Fields(b.Decide(Received(off,balls[i],1+i),ownB))),level+" "+style+" slack "+slack+" decision "+i);
+                }
+            }
+            Assert.That(volleys,Is.GreaterThan(0),"some decisions take the volley");
         }
         // After an own deep stroke the rival recovers deeper than its wait by the excess times the gain, capped at RivalFollowMax, in
         // proportion to how far the read is above RivalFollowReadFloor: nothing at or below it, all of it at 1.
