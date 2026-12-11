@@ -42,7 +42,7 @@ raqueta,deporte,pelota,rally,volea,partido,entrenar,arcade,pared,rival,saque,can
 raqueta,deporte,pelota,rally,volea,partido,torneo,entrenar,arcade,pared,rival,saque,cancha,zurdo
 ```
 
-Las palabras clave no repiten «squash», «clash», «3D», «solo» ni «dedo», que ya están en el nombre y el subtítulo. La variante B cambia «golpe» por «torneo».
+Las palabras clave no repiten «squash», «clash», «3D», «solo» ni «dedo», que ya están en el nombre y el subtítulo. La variante B cambia «golpe» por «torneo». Si entra #193, cambiar «cancha» por «logros» en la variante que se use (mismo largo; **DELEGADA a Claude**).
 
 <!-- campo:es.descripcion max:4000 -->
 ```text
@@ -74,8 +74,8 @@ A TU MANERA
 • Tutorial corto y consejos durante tu primer partido.
 • Música y efectos originales, creados para el juego.
 
-SIN CUENTAS, SIN ANUNCIOS, SIN COMPRAS
-• Funciona sin conexión. Tus ajustes, récords y registros de juego se guardan solo en tu iPhone.
+SIN ANUNCIOS NI COMPRAS
+• Funciona sin conexión y sin crear una cuenta. Tus ajustes, récords y registros de juego se guardan en tu iPhone.
 ```
 
 Variante B: insertar este bloque entre «ENTRENA TU GOLPE» y «TUS RÉCORDS» (el recuento de la tabla 1.3 ya lo incluye):
@@ -84,6 +84,14 @@ Variante B: insertar este bloque entre «ENTRENA TU GOLPE» y «TUS RÉCORDS» (
 ```text
 CAMINO A LIMA
 • Ocho etapas contra rivales ficticios de nivel creciente, desde una liga de barrio en Ñuñoa hasta la final en Lima. Ganar una etapa abre la siguiente y perder no te hace retroceder.
+```
+
+Si entra #193 (Game Center): insertar este bloque antes de «A TU MANERA».
+
+<!-- campo:es.descripcion-bloque-gc max:4000 -->
+```text
+GAME CENTER, SI QUIERES
+• Con sesión en Game Center, el juego suma 10 logros y 2 tablas de clasificación: Camino a Lima y mejor racha de victorias. Sin sesión, todo funciona igual.
 ```
 
 <!-- campo:es.novedades max:4000 -->
@@ -128,7 +136,7 @@ racquet,sport,ball,rally,volley,match,training,arcade,wall,rival,serve,court,sho
 racquet,sport,ball,rally,volley,match,tournament,training,arcade,wall,rival,serve,court,lefty
 ```
 
-Las palabras clave no repiten «squash», «clash», «one», «finger» ni «3D», que ya están en el nombre y el subtítulo. La variante B cambia «shot» y «offline» por «tournament».
+Las palabras clave no repiten «squash», «clash», «one», «finger» ni «3D», que ya están en el nombre y el subtítulo. La variante B cambia «shot» y «offline» por «tournament». Si entra #193, cambiar «court» por «ranking» en la variante que se use (**DELEGADA a Claude**; recuento en 1.3). «offline» sigue siendo cierto con Game Center, porque el juego no lo necesita.
 
 <!-- campo:en.description max:4000 -->
 ```text
@@ -160,8 +168,8 @@ YOUR WAY
 • A short tutorial and tips during your first match.
 • Original music and sound effects, made for the game.
 
-NO ACCOUNTS, NO ADS, NO PURCHASES
-• Works offline. Your settings, records and game logs stay on your iPhone.
+NO ADS, NO PURCHASES
+• Works offline, with no account to create. Your settings, records and game logs are saved on your iPhone.
 ```
 
 Si **no** entra #192, agregar esta línea al final de la descripción, tras una línea en blanco. Con #192 no va: el juego ya sale en inglés y los nombres de la descripción son los que ve el jugador (`LocStrings` de #192: Retriever, Attacker, All-rounder, Easy, Medium, Hard).
@@ -177,6 +185,14 @@ Variante B: insertar este bloque entre «TRAIN YOUR SHOT» y «YOUR RECORDS»:
 ```text
 ROAD TO LIMA
 • Eight stages against fictional rivals of rising level, from a neighbourhood league in Ñuñoa to the final in Lima. Winning a stage opens the next one, and losing never sets you back.
+```
+
+Si entra #193: insertar este bloque antes de «YOUR WAY».
+
+<!-- campo:en.description-block-gc max:4000 -->
+```text
+GAME CENTER, IF YOU WANT
+• Signed in to Game Center? Earn 10 achievements and climb 2 leaderboards: Road to Lima and best win streak. Without it, everything works the same.
 ```
 
 <!-- campo:en.whats-new max:4000 -->
@@ -215,6 +231,7 @@ El script también comprueba que las palabras clave no tienen espacios después 
 - **Solo lo que el código respalda.** Cada punto de la descripción sale de `main`: marcador a 7 con 2 de diferencia (`RallyParams.MatchTarget`/`MatchMargin`), estilos (`RivalAi.Name`), niveles (`FirstRunFlow.LevelTexts`), tandas (`ShotDrills`: Drive, Volea, Recepción), récords (`PersonalRecords`), vibración solo en «Perfecto» y válido (`FeedbackMap.TryHaptic`), audio original y fuente OFL (`FirstRunFlow.BuildCredits`, `Resources/Audio/PROVENANCE.md`). Sin «el mejor», sin marcas ni jugadores reales, sin cifras de rendimiento.
 - **El rival no se llama «IA».** El texto dice «un rival que controla el juego», que es exacto y no promete nada más.
 - **Inglés honesto.** En `main` la interfaz está solo en español. La rama `feat/ingles` (#192, abierta) traduce lo que ve el jugador (198 textos, [spec](https://github.com/rafaallendes-boop/squash-clash/blob/feat/ingles/docs/superpowers/specs/2026-12-11-ingles.md)) y sigue el idioma del iPhone: inglés si el idioma preferido es inglés, español en cualquier otro caso. No hay selector dentro del juego. Por eso la descripción en inglés usa los nombres que trae #192 (Retriever, Attacker, All-rounder) y la nota «Good to know» se agrega solo si #192 no entra; en ese caso explica los nombres en español. Los paneles DEV y los nombres propios de «Camino a Lima» siguen en español, pero no salen en la ficha.
+- **Game Center (#193, abierta).** La rama `feat/game-center` inicia sesión en silencio al abrir la app (`GameCenterService.AuthenticateOnce`, por la Social API de Unity) y, si falla o el jugador cancela, el juego sigue igual. Tiene 10 logros y 2 tablas, con los IDs en [`docs/release/2026-12-11-game-center.md`](https://github.com/rafaallendes-boop/squash-clash/blob/feat/game-center/docs/release/2026-12-11-game-center.md) de esa rama. Por eso la ficha ya no dice «sin cuentas»: el juego no tiene cuenta propia y funciona sin conexión, pero Game Center es una cuenta de Apple que el jugador puede tener. Las dos frases nuevas («sin crear una cuenta», «se guardan en tu iPhone») valen con y sin #193. El bloque de Game Center nombra solo lo que el documento de la rama respalda y no promete un botón de tablas: el menú muestra «Logros» con sesión iniciada y las tablas se ven en la app Juegos de Apple.
 - **«Novedades».** En la primera versión App Store Connect no suele pedir este campo (verificar al cargar). El texto queda listo y sirve también como «Qué probar» de TestFlight o para la 1.0.1.
 
 ## 2. Clasificación por edades
@@ -223,10 +240,10 @@ Resultado esperado: **4+**. El cuestionario de Apple cambió en 2025 (nuevos tra
 
 | Pregunta | Respuesta | Por qué, desde el código |
 |---|---|---|
-| Controles parentales / verificación de edad propios | No | No hay cuentas ni ajustes por edad; los ajustes del menú son sonido, música y mano (`FirstRunFlow`). |
+| Controles parentales / verificación de edad propios | No | No hay cuentas propias ni ajustes por edad; los ajustes del menú son sonido, música y mano (`FirstRunFlow`). Game Center (#193) es de Apple y no agrega controles del juego. |
 | Acceso web sin restricción | No | Sin `WebView`, `SFSafariViewController` ni `Application.OpenURL` en el código entregado; `StorePrepTests.ShippedCode_HasNoNetworkOrAnalyticsApis` prohíbe `Application.OpenURL` y las API de red. |
 | Contenido generado por usuarios | No | No hay campos de texto en la app de prod: el único `TextField` está en el panel DEV (`PresetsSection`), que no existe en prod. Nada se publica ni se comparte. |
-| Mensajería o chat | No | Sin red ni cuentas. |
+| Mensajería o chat | No | Apple la define como comunicación directa entre usuarios «through features within the app». El juego no tiene ninguna. Si entra #193, Game Center solo muestra logros y tablas; la parte social es de Apple, fuera del juego. |
 | Publicidad | No | `UnityConnectSettings`: Ads apagado; sin SDK de anuncios en `Packages/manifest.json` ni en `Assets/Plugins`. |
 | Violencia (caricatura, realista, prolongada) y armas | Ninguna | Es un partido de squash; los jugadores solo se saludan y reaccionan al punto. |
 | Contenido sexual o desnudez | Ninguno | — |
@@ -235,10 +252,11 @@ Resultado esperado: **4+**. El cuestionario de Apple cambió en 2025 (nuevos tra
 | Alcohol, tabaco o drogas | Ninguno | — |
 | Temas maduros o sugerentes | Ninguno | — |
 | Información médica o de bienestar | Ninguna | El cansancio es una mecánica del juego (energía), no un consejo de salud. |
-| Juego de azar simulado o real, concursos, cajas de botín | No | Sin apuestas, premios ni compras (`UnityConnectSettings`: Purchasing apagado). «Camino a Lima» es una escalera de partidos sin premios. |
+| Juego de azar simulado o real, cajas de botín | No | Sin apuestas, premios ni compras (`UnityConnectSettings`: Purchasing apagado). «Camino a Lima» es una escalera de partidos sin premios. |
+| Concursos (*Contests*) | `main`: Ninguno. Si entra #193 o #195: **Poco frecuente** (*Infrequent*), **DELEGADA a Claude** | Apple los define como «Events that allow users to compete with one another for rankings, rewards, or the achievement of personal goals». En `main` se juega solo contra la máquina. Las tablas de Game Center (#193) y el reto (#195) sí comparan jugadores, pero son opcionales y no son el centro del juego. Según la tabla de Apple, «Infrequent contests» cabe en 4+ y «Frequent contests» lleva a 13+. Apple no dice cómo clasificar una tabla de Game Center: **comprobación del PO** al responder. |
 | Diseñada para niños (Kids) | No | Propuesta **DELEGADA a Claude**: la categoría Kids impone requisitos propios y el juego no está pensado solo para niños. |
 
-Si más adelante se agregan anuncios, compras o enlaces web, este cuestionario se vuelve a responder.
+Si más adelante se agregan anuncios, compras o enlaces web, este cuestionario se vuelve a responder. Definiciones citadas: [valores y definiciones](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions) (consultada el 11 dic). Ni esa página ni [cómo responder el cuestionario](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating) mencionan Game Center, tablas de clasificación ni partidas entre jugadores.
 
 ## 3. Privacidad de la app (App Privacy)
 
@@ -251,11 +269,13 @@ Base verificada en `main` `1444760` el 11 dic:
 - **Servicios de Unity.** `UnityConnectSettings`: Analytics, Ads, Purchasing, Cloud Diagnostics y Performance Reporting apagados. `ProjectSettings.asset`: `submitAnalytics 0` y `enableCrashReportAPI 0`; la prueba `UnityDataSubmission_IsDisabled` los fija.
 - **Lo que se guarda en el iPhone.** PlayerPrefs (ajustes, nivel, mano, récords, avisos vistos, contador de estilos y jugador elegido). En Documents (`Application.persistentDataPath`): `presets/` y `metrics/` (`MetricsLog`: JSONL con fecha UTC, build, hashes y eventos del juego, más `install-id.txt` con un GUID aleatorio). `spike/` solo existe en DEV. Ninguno de estos archivos sale del dispositivo por la app.
 - **El archivo de métricas.** Sale del iPhone solo de dos maneras, ambas fuera de la app: el respaldo que hace el Mac del PO por cable al instalar (`scripts/install-ios.sh`, ver [métricas del iPhone](../reviews/2026-11-22-metricas-iphone.md)) o si el usuario copia la carpeta desde la app Archivos, posible porque `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` están en `true` (`IosReleaseSettings.UpdatePlist`). La política publicada en `gh-pages` ya lo dice.
-- **Política publicada** en la rama `gh-pages` (`663d913`, 5 dic, autor Rafael): dice lo mismo que esta respuesta.
+- **Política publicada** en la rama `gh-pages` (`663d913`, 5 dic, autor Rafael): dice lo mismo que esta respuesta para `main`. Si entra #193 o #195 deja de calzar en parte, porque dice «no recopila, transmite ni comparte datos personales», «funciona sin conexión» y «no incluye cuentas, anuncios, analítica ni servicios de terceros». Ajustarla es del PO (pregunta abierta 7).
 
-Comprobación recomendada en el iPhone, sin herramientas nuevas: activar **Ajustes › Privacidad y seguridad › Informe de privacidad de apps**, jugar un partido y una tanda, y revisar que Squash Clash no aparezca con actividad de red. Esto cubre lo que el código no puede probar: si el motor de Unity envía algo por su cuenta (el informe del 21 nov no pudo confirmar en fuentes oficiales qué controla `submitAnalytics`). Pregunta abierta 6.
+Comprobación recomendada en el iPhone, sin herramientas nuevas: activar **Ajustes › Privacidad y seguridad › Informe de privacidad de apps**, jugar un partido y una tanda, y revisar que Squash Clash no aparezca con actividad de red. Esto cubre lo que el código no puede probar: si el motor de Unity envía algo por su cuenta (el informe del 21 nov no pudo confirmar en fuentes oficiales qué controla `submitAnalytics`). Si la build lleva Game Center (#193), anotar los dominios que aparezcan y revisar que sean de Apple antes de responder; cualquier otro dominio invalida la respuesta. Pregunta abierta 6.
 
-La respuesta deja de valer si se agrega analítica, anuncios, compras, inicio de sesión, un servidor o un SDK de terceros.
+**Si entra #193 (Game Center).** Con sesión iniciada, el juego envía a Game Center los logros y dos puntajes (etapas de «Camino a Lima» y mejor racha de victorias) con la Social API de Unity, que en iOS es Game Center. No envía nada a un servidor propio ni a terceros, y no lee el nombre ni el identificador del jugador. La guía de Apple, [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/), apartado «You use Apple frameworks or services», dice: «If you collect data about your app from Apple frameworks or services, you should indicate what data you collect and how you use it. You are not responsible for disclosing data collected by Apple.» Con eso, la respuesta propuesta sigue siendo «Datos no recopilados» (**DELEGADA a Claude**). La página no nombra Game Center ni GameKit, así que es una lectura de la guía, no una confirmación: **comprobación del PO** en App Store Connect antes de responder. El manifiesto `PrivacyInfo.xcprivacy` no cambia en la rama.
+
+La respuesta deja de valer si se agrega analítica, anuncios, compras, un inicio de sesión propio, un servidor o un SDK de terceros.
 
 ## 4. Capturas de pantalla
 
