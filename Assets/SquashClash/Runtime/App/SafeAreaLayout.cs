@@ -20,7 +20,9 @@ namespace SquashClash.Runtime.App
         private VisualElement root;
         private readonly VisualElement[] layers=new VisualElement[MaxLayers];
         private readonly float[] extraTop=new float[MaxLayers],extraBottom=new float[MaxLayers];
-        private int count;private Rect shownSafe;private Vector2 shownScreen,shownPanel=new Vector2(-1,-1);
+        private int count;private Rect shownSafe;
+        // Layers asked to fit after the table was full: they keep no safe-area padding. Must stay 0 (ZDeviceLayoutTests).
+        public int Dropped {get;private set;}private Vector2 shownScreen,shownPanel=new Vector2(-1,-1);
         // Insets in panel units.
         public float Top {get;private set;}
         public float Bottom {get;private set;}
@@ -37,7 +39,8 @@ namespace SquashClash.Runtime.App
         // Keeps a full-screen layer's content inside the safe area: padding = inset + extra. A NaN extra leaves that side alone.
         public void Fit(VisualElement layer,float top,float bottom)
         {
-            if(layer==null||count>=MaxLayers)return;
+            if(layer==null)return;
+            if(count>=MaxLayers){Dropped++;return;}
             layers[count]=layer;extraTop[count]=top;extraBottom[count]=bottom;Place(count);count++;
         }
         private void Place(int index)
