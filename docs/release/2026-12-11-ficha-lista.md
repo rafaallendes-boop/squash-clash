@@ -2,7 +2,7 @@
 
 11 dic 2026 · Rama `docs/ficha-app-store`, base `main` `1444760`. Redactó Claude (subagente, Opus) bajo la delegación del 10 dic (AGENTS §2). Solo documentación: sin cambios de código, presets, física ni hashes de §5. Nada se ha creado ni enviado en App Store Connect.
 
-**Alcance.** La ficha de App Store es exclusiva del PO (AGENTS §7) y la delegación del 10 dic no la cubre expresamente. Por eso este documento deja todo listo para copiar, pero **cada texto y cada respuesta es una propuesta hasta que Rafael la cargue o la cambie**. Las elecciones que tomó Claude van marcadas **DELEGADA a Claude**. Reemplaza los §1–§4 del [borrador del 21 nov](2026-11-21-app-store-ficha.md); su §5 (texto de la política), §7 (pasos) y §8 (decisiones del PO) siguen allí como registro.
+**Alcance.** La ficha de App Store es exclusiva del PO (AGENTS §7) y la delegación del 10 dic no la cubre expresamente. Por eso este documento deja todo listo para copiar, pero **cada texto y cada respuesta es una propuesta hasta que Rafael la cargue o la cambie**. Las elecciones que tomó Claude van marcadas **DELEGADA a Claude**. La única decisión del PO registrada aquí es el precio de la 1.0 (§5). Reemplaza los §1–§4 del [borrador del 21 nov](2026-11-21-app-store-ficha.md); su §5 (texto de la política), §7 (pasos) y §8 (decisiones del PO) siguen allí como registro.
 
 **Qué entra en la 1.0.** Lo que está en `main` `1444760`. «Camino a Lima» (rama `feat/camino-a-lima`) y los cambios del rival (`feat/globo-defensivo`, `feat/rival-alcanza`) siguen sin fusionar. Los dos últimos no cambian lo que dice la ficha. Para «Camino a Lima» hay una **variante B** de los textos que se usa solo si esa rama se fusiona y se prueba en el iPhone antes de subir la build (**DELEGADA a Claude**).
 
@@ -304,7 +304,7 @@ Evitar el menú de inicio con la build dev: muestra «Práctica (dev)» y la ver
 | URL de soporte | https://rafaallendes-boop.github.io/squash-clash/#soporte | GitHub Pages, decidido por el PO el 5 dic ([registro](../reviews/2026-11-18-po-approvals.md)); la sección `#soporte` existe en `gh-pages` |
 | URL de la política de privacidad | https://rafaallendes-boop.github.io/squash-clash/#privacidad | Ídem; sección `#privacidad` |
 | URL de marketing | Vacía (opcional) | — |
-| Precio | Gratis, sin compras dentro de la app | Borrador del 21 nov; no hay StoreKit en el código |
+| Precio | Gratis, sin compras dentro de la app | **Decisión del PO** para la 1.0, 11 dic 19:32, literal: «Por ahora gratis. Después podemos ver.» No hay StoreKit en el código. Si más adelante se agregan compras, se vuelven a responder edad y privacidad (§2 y §3). |
 | Copyright | 2026 Rafael Allendes | `companyName` en `ProjectSettings.asset`; confirmar el titular (pregunta abierta 8) |
 | Derechos de contenido | No contiene contenido de terceros que requiera derechos | Fuente Rubik con OFL 1.1 y audio original (créditos de la app) |
 | Cifrado | Solo el del sistema: `ITSAppUsesNonExemptEncryption = false` | `IosReleaseSettings.UpdatePlist` |
