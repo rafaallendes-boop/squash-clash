@@ -172,8 +172,8 @@ namespace SquashClash.Runtime.Rally
             resultLongest=Text("","sc-result-last");resultLongest.name="match-result-longest";card.Add(resultLongest);
             resultHighlight=Text("","sc-result-highlight");resultHighlight.name="match-result-highlight";resultHighlight.style.display=DisplayStyle.None;card.Add(resultHighlight);
             resultRecord=Text("","sc-result-record");resultRecord.name="match-result-record";card.Add(resultRecord);
-            // «Camino a Lima»: what a stage match did to the ladder (FirstRunFlow.CareerResult); hidden on any other match.
-            resultCareer=Text("","sc-result-record");resultCareer.name="match-result-career";resultCareer.style.display=DisplayStyle.None;card.Add(resultCareer);
+            // «Camino a Lima»: the stage line (FirstRunFlow.CareerResult) is built when a stage match ends and sits in the card only then (ShowCareerLine);
+            // any other card keeps main's tree.
             var actions=new VisualElement{pickingMode=PickingMode.Ignore};actions.AddToClassList("sc-result-buttons");card.Add(actions);
             resultRematch=Add(actions,"match-result-rematch","Revancha",()=>{rally.Rematch();Refresh();});resultRematch.AddToClassList("sc-button--primary");
             // Built once, but only in the row while it is offered (ShowPracticeOffer): any other card keeps main's tree.
@@ -480,6 +480,13 @@ namespace SquashClash.Runtime.Rally
         private static VisualElement Chip(string style){var chip=new VisualElement{pickingMode=PickingMode.Ignore};chip.AddToClassList("sc-chip");chip.AddToClassList(style);return chip;}
         public void ToggleMode(){if(rally.Active)rally.StopMode();else rally.StartMode();Refresh();}
         public void StartMatch(){rally.StartMatch();Refresh();}
+        private void ShowCareerLine(string line)
+        {
+            if(line.Length==0){resultCareer?.RemoveFromHierarchy();return;}
+            if(resultCareer==null){resultCareer=Text("","sc-result-record");resultCareer.name="match-result-career";}
+            resultCareer.text=line;
+            if(resultCareer.parent==null)resultRecord.parent.Insert(resultRecord.parent.IndexOf(resultRecord)+1,resultCareer);
+        }
         public void TogglePause()=>TogglePause("player");
         public void TogglePause(string reason)
         {
@@ -694,7 +701,7 @@ namespace SquashClash.Runtime.Rally
                     var summary=new MatchSummary(over==1,rally.Level,rally.Match.Human,rally.Match.Rival,LongestRally,MatchSeconds,Strokes.Perfects,Strokes.BoastWinners,Strokes.Volleys,pointStreak:PointStreak.Best);
                     bool counted=MenuMatch&&!autopilotSeen&&!rally.Autopilot;
                     var broken=counted?PersonalRecords.Apply(summary):null;
-                    string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";resultCareer.text=careerLine;resultCareer.style.display=careerLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
+                    string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";ShowCareerLine(careerLine);
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     string recordLine=PersonalRecords.CardLine(broken);resultRecord.text=recordLine;resultRecord.style.display=recordLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     resultAge=0;resultCard.style.opacity=0;

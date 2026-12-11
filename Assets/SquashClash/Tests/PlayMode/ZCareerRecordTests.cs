@@ -108,7 +108,7 @@ namespace SquashClash.Runtime.Tests
             }
             finally{rally.StyleOverride=null;}
             Assert.That(CareerActions(),Is.Empty);Assert.That(Won,Is.EqualTo(0));
-            Assert.That(Find<Label>("match-result-career").text,Is.Empty,"no ladder line on an ordinary match");
+            Assert.That(root.Q("match-result-career"),Is.Null,"no ladder line on an ordinary match");
         }
         // The developer's «Partido» (no menu match) with the stage's level and style.
         [UnityTest] public IEnumerator DevMatch_WithTheLevelAndStyleOfAStage_RegistersNothing()
@@ -133,7 +133,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(rally.Autopilot,Is.True,"the demo is on");
             Finish(PlayerId.Human);yield return KeepUpdating();
             Assert.That(CareerActions(),Is.Empty);Assert.That(Won,Is.EqualTo(0));
-            Assert.That(Find<Label>("match-result-career").text,Is.Empty);
+            Assert.That(root.Q("match-result-career"),Is.Null);
         }
         [UnityTest] public IEnumerator LeavingMidMatch_RegistersNothing()
         {
