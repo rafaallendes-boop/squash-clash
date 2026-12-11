@@ -210,6 +210,10 @@ namespace SquashClash.Core.Tests.Localization
             {"replay.skip","Saltar"},
             {"replay.point","Punto {0} · {1}"},
             {"replay.title","REPETICIÓN · Punto {0} · {1}"},
+            {"shot.p1Unavailable","First Shot no disponible con P1"},
+            {"sling.cancel.card","✕ Cancelar {0}\nLímite {1} mm\ndesde donde fijaste\n{2}"},
+            {"sling.cancel.inside","DENTRO: suelta"},
+            {"sling.cancel.outside","FUERA: cruza el límite"},
         };
         private static readonly Regex Placeholder=new Regex(@"\{(\d+)\}");
         private static string[] Placeholders(string text)=>Placeholder.Matches(text).Cast<Match>().Select(m=>m.Value).Distinct().OrderBy(v=>v).ToArray();
@@ -295,6 +299,19 @@ namespace SquashClash.Core.Tests.Localization
         {
             Assert.That(Loc.Get("tutorial.body.pull",Language.English),Is.EqualTo(
                 "Keep your finger on the screen and pull down: the further you pull, the harder the shot. Release to hit. Changed your mind? Slide back up to where you started and release: no shot."));
+        }
+        // Review of #192 (menu tagline): the English tagline must describe the real gesture (a downward drag), like the tutorial.
+        [Test] public void English_MenuTagline_SaysPullDown()
+        {
+            Assert.That(Loc.Get("menu.tagline",Language.English),Is.EqualTo("Aim, pull down, release."));
+        }
+        // Review of #192: texts that were Spanish literals on configurable routes (P1 backend, S1-sling preset) now go through Loc.
+        [Test] public void FormerLiterals_HaveEnglish()
+        {
+            Assert.That(Loc.Get("shot.p1Unavailable",Language.English),Is.EqualTo("First Shot unavailable with P1"));
+            Assert.That(Loc.Get("sling.cancel.card",Language.English),Is.EqualTo("✕ Cancel {0}\nLimit {1} mm\nfrom where you locked\n{2}"));
+            Assert.That(Loc.Get("sling.cancel.inside",Language.English),Is.EqualTo("INSIDE: release"));
+            Assert.That(Loc.Get("sling.cancel.outside",Language.English),Is.EqualTo("OUTSIDE: cross the limit"));
         }
         [Test] public void UnknownKey_ShowsItself()=>Assert.That(Loc.Get("no.such.key",Language.English),Is.EqualTo("no.such.key"));
         [TestCase("English",Language.English)][TestCase("Spanish",Language.Spanish)][TestCase("Portuguese",Language.Spanish)][TestCase("Unknown",Language.Spanish)][TestCase("",Language.Spanish)]
