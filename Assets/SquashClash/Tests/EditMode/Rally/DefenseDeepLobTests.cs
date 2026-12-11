@@ -34,8 +34,13 @@ namespace SquashClash.Core.Tests.Rally
         private static ShotForecast Forecast(RallyContext c,Vector3 at,in ShotOption o)
             =>o.Side.Exists?RallyContact.ForecastBoast(c,at,o.Side,o.P):RallyContact.Forecast(c,at,o.Aim,o.P);
         private static Vector3 At(in ReceptionPlan own,in AiShot s)=>s.Volley?own.Volley.Plan.PStar:own.Contact.PStar;
-        private static object Fields(in AiShot s)
-            =>(s.Swing,s.Option.Line,s.Option.Height,s.Option.Power,s.Option.Aim,s.Option.P,s.Aim,s.P,s.DeltaMs,s.Defensive,s.Volley,s.Side);
+        // Every field of the decision, floats by their bits, the option's zone and side-wall point included (review of #188, item 8).
+        private static string Fields(in AiShot s)
+            =>string.Join(" ",s.Swing,s.Option.Line,s.Option.Height,s.Option.Power,Bits(s.Option.Aim),Bits(s.Option.P),Bits(s.Option.Zone),Bits(s.Option.Side),
+                Bits(s.Aim),Bits(s.P),BitConverter.DoubleToInt64Bits(s.DeltaMs).ToString("x16"),s.Defensive,s.Volley,Bits(s.Side));
+        private static string Bits(float v)=>BitConverter.SingleToInt32Bits(v).ToString("x8");
+        private static string Bits(Vector2 v)=>Bits(v.x)+","+Bits(v.y);
+        private static string Bits(SideAim a)=>a.Exists?a.Wall+":"+Bits(a.Z)+","+Bits(a.Y):"-";
 
         // The back corners and the back middle: the deep drive's landing spots.
         private static readonly Vector3[] Back={new Vector3(1f,.8f,8.6f),new Vector3(5.4f,.8f,8.8f),new Vector3(3.2f,.8f,8.2f)};
@@ -65,6 +70,59 @@ namespace SquashClash.Core.Tests.Rally
                     Assert.That(Fields(game.Decide(o,own)),Is.EqualTo(expected),"For "+style+" slack "+slack+" "+at+" volley "+withVolley+" decision "+i);
                     Assert.That(Fields(built.Decide(o,own)),Is.EqualTo(expected),"built "+style+" slack "+slack+" "+at+" volley "+withVolley+" decision "+i);
                 }
+            }
+        }
+        // Review of #188, item 6: a rival built without its level (the four-argument constructor) is treated as Hard, so by default it
+        // decides bit for bit like main even when its difficulty is Hard's; only RivalAi.For and callers that pass the level get the lob.
+        [Test] public void UnknownLevel_OffByDefault_DecidesBitForBitLikeMain()
+        {
+            var c=Context();var o=Observe(c,new Vector2(3.6f,5.2f));
+            foreach(var style in Styles)
+            foreach(var level in new[]{AiLevel.Medium,AiLevel.Hard})
+            foreach(var at in Back)
+            foreach(bool withVolley in new[]{false,true})
+            {
+                var own=OwnPlan(c,.02,at);if(withVolley)own=WithVolley(c,own,new Vector3(at.x,1.2f,at.z-1.2f));
+                var difficulty=RivalStyle.Difficulty(c.Params,style,level);long seed=23+(long)style*5;
+                var unknown=new RivalAi(c,difficulty,style,seed);var main=new MainReference(c,difficulty,style,seed);
+                for(int i=0;i<40;i++)
+                    Assert.That(Fields(unknown.Decide(o,own)),Is.EqualTo(Fields(main.Decide(o,own))),style+" "+level+" "+at+" volley "+withVolley+" decision "+i);
+            }
+        }
+        // With DefenseDeepLobHard 1 the unknown level defends deep, like Hard.
+        [Test] public void UnknownLevel_HardSwitchOn_EveryFrontWallChoiceForecastsADeepBounce()
+        {
+            var c=Context(p=>p.DefenseDeepLobHard=1);var o=Observe(c,new Vector2(3.6f,5.2f));int frontWall=0;
+            foreach(var at in Back)
+            {
+                var own=OwnPlan(c,.02,at);var ai=new RivalAi(c,RivalStyle.Difficulty(c.Params,RivalStyleId.Definidor,AiLevel.Hard),RivalStyleId.Definidor,43);
+                for(int i=0;i<150;i++)
+                {
+                    var s=ai.Decide(o,own);
+                    if(!s.Swing||s.Option.Line==ShotLine.Boast)continue;
+                    frontWall++;var f=Forecast(c,at,s.Option);
+                    Assert.That(f.Good&&f.FirstBounce.z>=(float)c.Params.DefenseDeepZ,Is.True,at+" decision "+i+": "+s.Option.Line+" bounce "+f.FirstBounce.z);
+                }
+            }
+            Assert.That(frontWall,Is.GreaterThan(0),"some front-wall lobs were chosen");
+        }
+        // Review of #188, item 5: the volley's own slack belongs to the deep defensive lob, so switching the lob off (DefenseDeepLob 0, or Hard
+        // with DefenseDeepLobHard 0) restores main's decision even with DefenseVolleyOwnSlack 1.
+        [Test] public void Off_WithVolleyOwnSlackOn_DecidesBitForBitLikeMain()
+            =>AssertLikeMain(Context(p=>{p.DefenseDeepLob=0;p.DefenseVolleyOwnSlack=1;}),new[]{.02,.05,.35});
+        [Test] public void Hard_OffByDefault_WithVolleyOwnSlackOn_DecidesBitForBitLikeMain()
+        {
+            var c=Context(p=>p.DefenseVolleyOwnSlack=1);var o=Observe(c,new Vector2(3.6f,5.2f));
+            foreach(var style in Styles)
+            foreach(var slack in new[]{.02,.05,.35})
+            foreach(var at in Back)
+            foreach(long kIn in new long[]{40,60})
+            {
+                var own=WithVolley(c,OwnPlan(c,slack,at),new Vector3(at.x,1.2f,at.z-1.2f),kIn);
+                var difficulty=RivalStyle.Difficulty(c.Params,style,AiLevel.Hard);long seed=29+(long)style*5;
+                var game=RivalAi.For(c,AiLevel.Hard,style,seed);var main=new MainReference(c,difficulty,style,seed);
+                for(int i=0;i<40;i++)
+                    Assert.That(Fields(game.Decide(o,own)),Is.EqualTo(Fields(main.Decide(o,own))),style+" slack "+slack+" "+at+" kIn "+kIn+" decision "+i);
             }
         }
         // (7) DefenseDeepLobHard 1 switches it on at Hard: every front-wall choice under pressure from the back forecasts a deep good bounce.
