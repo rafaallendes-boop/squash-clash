@@ -55,6 +55,47 @@ namespace SquashClash.Core.Tests.Rally
             }
             return list;
         }
+        // The point rules' verdict on a shot just struck (the striker's faults through its first bounce after the front wall, over the top
+        // included), with that bounce's z: the reference for «a legal shot» (review of #189, item 4).
+        private static PointEndCause Verdict(RallyContext c,in BallState b,out float bounceZ)
+        {
+            bounceZ=float.NaN;var t=c.Predict(b);var rules=new PointRules(c.Court,(float)c.Params.FootprintRadius);rules.Begin(PlayerId.Human,PlayerId.Rival);
+            long overTop=long.MaxValue;foreach(var st in t.States)if(st.Position.y>c.Court.WallHeight){overTop=st.Step;break;}
+            foreach(var x in t.Contacts)
+            {
+                if(x.Step>overTop)return PointEndCause.Out;
+                rules.OnBallContact(x);
+                if(rules.Closed)return rules.Cause;
+                if(rules.FloorBounces==1){bounceZ=x.Point.z;return PointEndCause.None;}
+            }
+            return overTop<long.MaxValue?PointEndCause.Out:PointEndCause.NotUp;
+        }
+        // Shots that already lost the point (tin, out, or a bounce before the front wall) whose first floor contact after the front wall is
+        // deep: the read must not count them.
+        private static List<(BallState ball,PointEndCause cause,float z)> IllegalDeep(RallyContext c)
+        {
+            var list=new List<(BallState,PointEndCause,float)>();
+            foreach(var from in new[]{new Vector3(1.2f,.7f,7.8f),new Vector3(5.2f,.9f,8.4f),new Vector3(3.2f,1f,6.5f),new Vector3(2.4f,1.2f,4.2f)})
+            {
+                foreach(float wallX in new[]{.1f,1.5f,3.2f,4.8f,6.3f})
+                foreach(float wallY in new[]{.2f,.35f,4.7f,5f,5.5f})
+                foreach(float speed in new[]{8f,11f,14f,17f,20f,24f})
+                {
+                    var b=Struck(c,from,wallX,wallY,speed);var cause=Verdict(c,b,out _);float z=BounceAfterFront(c,b);
+                    if(cause!=PointEndCause.None&&!float.IsNaN(z)&&z>=c.Params.RivalFollowReadZ+.3f)list.Add((b,cause,z));
+                }
+                // Straight down at the floor first, then up to the front wall.
+                foreach(float floorZ in new[]{2f,3f,4f})
+                foreach(float speed in new[]{14f,18f,22f,26f})
+                {
+                    var target=new Vector3(from.x,c.Physics.BallRadius,Mathf.Min(floorZ,from.z-.5f));
+                    var b=new BallState{Position=from,Velocity=Ballistics.SolveCenterTo(from,target,speed,c.Physics.Gravity)};
+                    var cause=Verdict(c,b,out _);float z=BounceAfterFront(c,b);
+                    if(cause!=PointEndCause.None&&!float.IsNaN(z)&&z>=c.Params.RivalFollowReadZ+.3f)list.Add((b,cause,z));
+                }
+            }
+            return list;
+        }
         private static AiObservation Received(RallyContext c,in BallState ball,int shots)
             =>new AiObservation(ball,c.WaitPosition(PlayerId.Rival),Vector2.zero,new Vector2(3.6f,5.2f),Vector2.zero,shots,0,false);
         private static AiObservation After(RallyContext c,in BallState ball)
@@ -166,6 +207,27 @@ namespace SquashClash.Core.Tests.Rally
                 Assert.That(ai.OpponentRead,Is.EqualTo(.744*.8).Within(1e-12),level+" "+style+": a short rally shot");
                 ai.Decide(Received(c,shallow,0),own);
                 Assert.That(ai.OpponentRead,Is.EqualTo(.744*.8).Within(1e-12),level+" "+style+": a short serve is not read");
+            }
+        }
+        // Review of #189, item 4: a shot that already lost the point (tin, out, bounce before the front wall) is not read, however deep it
+        // lands; the next legal deep shot is read as usual.
+        [Test] public void Read_IgnoresShotsThatAlreadyLostThePoint()
+        {
+            var c=Context();var illegal=IllegalDeep(c);var legal=Strokes(c).First(x=>x.z>=c.Params.RivalFollowReadZ+.3&&Verdict(c,x.ball,out _)==PointEndCause.None).ball;
+            Assert.That(illegal.Count(x=>x.cause==PointEndCause.Out),Is.GreaterThan(0),"deep shots that are out");
+            Assert.That(illegal.Count(x=>x.cause==PointEndCause.NotUp),Is.GreaterThan(0),"deep shots that bounce before the front wall");
+            TestContext.WriteLine("illegal deep shots: "+string.Join(", ",illegal.GroupBy(x=>x.cause).Select(g=>g.Key+" "+g.Count())));
+            foreach(var level in Levels)
+            foreach(var style in Styles)
+            {
+                var ai=RivalAi.For(c,level,style,11);var own=OwnPlan(c,.35,new Vector3(3.2f,.8f,8f));int shots=1;
+                foreach(var x in illegal)
+                {
+                    ai.Decide(Received(c,x.ball,shots++),own);
+                    Assert.That(ai.OpponentRead,Is.EqualTo(c.Params.RivalFollowPrior),level+" "+style+": a "+x.cause+" shot bouncing at "+x.z+" is not read");
+                }
+                ai.Decide(Received(c,legal,shots),own);
+                Assert.That(ai.OpponentRead,Is.EqualTo(c.Params.RivalFollowPrior+c.Params.RivalFollowRead*(1-c.Params.RivalFollowPrior)).Within(1e-12),level+" "+style+": a legal deep shot is read");
             }
         }
         // The read never changes a decision: the same seed decides the same shots with the follow on and off.
