@@ -139,5 +139,38 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(AchievementRules.ForDrill(9).Empty,Is.True);
             Assert.That(AchievementRules.ForDrill(0).Empty,Is.True);
         }
+    
+
+        // Review of #193 (item 7): the shutout needs the win; a rival still at zero is not enough.
+        [Test]
+        public void Shutout_NeedsTheWin_EvenWithTheRivalAtZero()
+        {
+            Assert.That(Unlocked(AchievementRules.ForMatch(Match(won:false,human:3,rival:0))),Has.No.Member(GameCenterIds.Shutout));
+            Assert.That(Unlocked(AchievementRules.ForMatch(Match(won:false,level:AiLevel.Hard,human:0,rival:0))),Is.Empty);
+        }
+
+        // Review of #193 (item 7): the ids the PO creates in App Store Connect, written out, so a renamed id fails here.
+        [Test]
+        public void Ids_AreTheLiteralIds_InTheTablesOrder()
+        {
+            Assert.That(GameCenterIds.Achievements.ToArray(),Is.EqualTo(new[]
+            {
+                "cl.rafaallendes.squashclash.ach.first_win",
+                "cl.rafaallendes.squashclash.ach.win_medium",
+                "cl.rafaallendes.squashclash.ach.win_hard",
+                "cl.rafaallendes.squashclash.ach.long_rally_point",
+                "cl.rafaallendes.squashclash.ach.shutout",
+                "cl.rafaallendes.squashclash.ach.win_streak_5",
+                "cl.rafaallendes.squashclash.ach.point_streak_5",
+                "cl.rafaallendes.squashclash.ach.drill_perfect_10",
+                "cl.rafaallendes.squashclash.ach.lima_stage_4",
+                "cl.rafaallendes.squashclash.ach.lima_champion",
+            }));
+            Assert.That(GameCenterIds.Leaderboards.ToArray(),Is.EqualTo(new[]
+            {
+                "cl.rafaallendes.squashclash.lb.lima_stages",
+                "cl.rafaallendes.squashclash.lb.best_win_streak",
+            }));
+        }
     }
 }
