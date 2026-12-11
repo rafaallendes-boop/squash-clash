@@ -100,6 +100,12 @@ namespace SquashClash.Core.Rally
         // weight per style (Fondista least, Definidor most).
         public double BoastRival=1,BoastBackFraction=.75,BoastWallMax=2,BoastAheadZ=1,BoastAimLow=.9,BoastAimMid=1.5;
         public double BoastWeightFondo=0,BoastWeightShooter=-.5,BoastWeightAllRound=0;
+        // Deep defensive lob (review 2026-11-26-fondo-gana, option 4; spec 11.3 «alta y larga»), every style. DefenseDeepLob: 1 = under
+        // pressure the rival adds two lobs (straight and cross) aimed at DefenseLobAim (m on the front wall) with power DefenseLobPower and keeps,
+        // among its allowed front-wall defensive options, only those whose own forecast is good and first bounces at or beyond DefenseDeepZ
+        // (m from the front wall); boasts stay open. With none that deep, today's set (without the added lobs). 0 = today's rule exactly.
+        // DefenseVolleyOwnSlack: 1 = a volley is defensive by its own slack (T* minus K_in of the volley window), not the bounce's; 0 = off.
+        public double DefenseDeepLob=1,DefenseDeepZ=7,DefenseLobAim=4.2,DefenseLobPower=.65,DefenseVolleyOwnSlack=0;
         public string Hash
         {
             get
