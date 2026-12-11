@@ -16,8 +16,10 @@ No se toca velocidad, aceleración ni alcance (física y cinemática, zona prote
 
 - Tras su propio tiro profundo (primer bote a `RivalFollowFromZ` 6 m o más), el rival se recupera más atrás que su espera: `min(RivalFollowMax, RivalFollowGain·(z−RivalFollowFromZ))` m.
 - Esa distancia se escala por su «lectura» del rival: un promedio exponencial (peso `RivalFollowRead` por golpe recibido) de «el golpe del humano botó a `RivalFollowReadZ` o más», desde `RivalFollowPrior`. Los saques no cuentan. Escala 0 hasta `RivalFollowReadFloor`, 1 cuando la lectura es 1.
+- Solo cuentan los golpes legales: los contactos pronosticados pasan por `PointRules` y un golpe que ya perdió el punto (tin, fuera, por encima de la pared o bote antes del frontis) no se lee (revisión cruzada, punto 4).
 - Solo usa la pelota recibida y el predictor compartido. Sin sorteos nuevos: la lectura nunca cambia una decisión (test).
 - `RivalAi.OpponentRead` es pública (lectura y escritura). `RallyDirector` la pasa de un punto al siguiente y la reinicia al empezar partido, modo o revancha (`ResetScore`), igual que la energía.
+- `RallySim.PlayMatch` también la reinicia (`RivalAi.ResetRead`) junto con la energía, así que un `RallySim` reutilizado no arrastra la lectura al partido siguiente (revisión cruzada, punto 6). Ningún test de firmas congeladas cambia.
 - `RivalFollowGain` 0, o el nivel apagado con `RivalFollowEasy`/`RivalFollowHard` 0, deja la recuperación bit a bit como la rama base (test con su `Recovery` congelado).
 
 Valores: `RivalFollowGain` 2, `RivalFollowFromZ` 6, `RivalFollowMax` 1,5, `RivalFollowRead` 0,2, `RivalFollowReadZ` 6,5, `RivalFollowPrior` 0,6, `RivalFollowReadFloor` 0,75, `RivalFollowEasy` 1, `RivalFollowHard` 1.
@@ -27,7 +29,7 @@ Valores: `RivalFollowGain` 2, `RivalFollowFromZ` 6, `RivalFollowMax` 1,5, `Rival
 - **D1** Atacar el «no llega» por la espera, no por la física.
 - **D2** Escalar por la lectura, para no castigar a quien no juega al fondo: medio suave, drop y bot30 quedan iguales.
 - **D3** Encendido en los tres niveles: N2 pasa también en Difícil.
-- **D4** Se acepta con márgenes justos (Definidor P=0,85 −10,8 pp, apenas sobre el criterio de −10 pp de la revisión del globo).
+- **D4** Se acepta con márgenes justos (Definidor P=0,85 −10,8 pp, apenas sobre el criterio de −10 pp de la revisión del globo). D4 lo entregan #188 y #189 juntas: #188 sola no lo cumple (D8 de la revisión del globo).
 
 ## Mediciones (fuera de Unity)
 
@@ -37,10 +39,11 @@ Mismo arnés .NET 8 que la revisión del globo defensivo, un `RivalAi` por parti
 |---|---|---|---|---|---|
 | Fondista | 93,5 → 88,9 | 93,8 → 78,2 | 69,3 → 58,2 | 29,8 → 29,8 | 52,1 → 52,1 |
 | Definidor | 91,6 → 86,0 | 84,0 → 73,2 | 60,9 → 46,9 | 30,7 → 30,7 | 13,9 → 13,9 |
-| Completo | 94,1 → 90,0 | 92,8 → 79,2 | 66,6 → 56,7 | 28,6 → 28,6 | 36,7 → 36,7 |
+| Completo | 94,1 → 90,0 | 92,8 → 79,1 | 66,6 → 56,4 | 28,6 → 28,6 | 36,7 → 36,7 |
 
 - Faltas del sistema 0.
-- N2 (200 partidos, novato) contra la base de `main`: PASA, máximo −4,57 pp en Medio Fondista (la rama base daba −4,37). Contra la rama base: máximo −1,92 pp (Fácil Definidor). bot30 sin cambio.
+- N2 (200 partidos, novato) contra la base de `main`: PASA, máximo −4,57 pp en Medio Fondista (la rama base daba −4,37). Contra la rama base: máximo −1,76 pp (Fácil Definidor; antes de leer solo golpes legales, −1,92). bot30 sin cambio.
+- Medido de nuevo tras leer solo golpes legales (`7a09a26`): solo cambian Completo P=0,85 (79,2 → 79,1) y los dos σ110 por unas pocas jugadas (Completo 56,7 → 56,4). Contra la medición anterior de esta rama, N2 se mueve como máximo 0,41 pp.
 
 ## Hashes (propuestos, confirmar en Unity)
 
