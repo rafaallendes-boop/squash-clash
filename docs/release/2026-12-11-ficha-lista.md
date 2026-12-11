@@ -232,7 +232,7 @@ First release: matches against rivals with three styles at three levels, Road to
 
 ### 1.3 Recuento de caracteres
 
-Contado con el script del apéndice sobre este mismo archivo (`len()` de Python sobre el texto en NFC: una letra con tilde cuenta 1). «Descripción B» es la descripción con el bloque B insertado y una línea en blanco.
+Contado con el script del apéndice sobre este mismo archivo (`len()` de Python sobre el texto en NFC: una letra con tilde cuenta 1). «Descripción B» es la descripción con el bloque B insertado y una línea en blanco. «Descripción, peor caso» suma los bloques B, Game Center y reto y, en inglés, la nota de «sin #192».
 
 | Campo | ES | EN | Límite |
 |---|---|---|---|
@@ -242,12 +242,14 @@ Contado con el script del apéndice sobre este mismo archivo (`len()` de Python 
 | Texto promocional B | 137 | 116 | 170 |
 | Palabras clave | 95 | 95 | 100 |
 | Palabras clave B | 96 | 93 | 100 |
-| Descripción | 1.652 | 1.614 | 4.000 |
-| Descripción B | 1.850 | 1.812 | 4.000 |
+| Palabras clave con #193 (A / B) | 95 / 96 | 97 / 95 | 100 |
+| Descripción | 1.655 | 1.540 | 4.000 |
+| Descripción B | 1.853 | 1.738 | 4.000 |
+| Descripción, peor caso | 2.340 | 2.345 | 4.000 |
 | Novedades 1.0 | 209 | 209 | 4.000 |
 | Novedades 1.0 B | 233 | 235 | 4.000 |
 
-El script también comprueba que las palabras clave no tienen espacios después de las comas ni repiten palabras del nombre o del subtítulo: sin hallazgos.
+El script también comprueba que las palabras clave, con y sin el cambio de #193, no tienen espacios después de las comas ni repiten palabras del nombre o del subtítulo: sin hallazgos.
 
 ### 1.4 Por qué estos textos (DELEGADA a Claude)
 
@@ -434,22 +436,32 @@ import re, sys, unicodedata
 doc = open(sys.argv[1], encoding="utf-8").read()
 fields = {k: (int(m), unicodedata.normalize("NFC", t.rstrip("\n")))
           for k, m, t in re.findall(r"<!-- campo:(\S+) max:(\d+) -->\n```text\n(.*?)```", doc, re.S)}
-for lang, block, desc in (("es", "es.descripcion-bloque-B", "es.descripcion"), ("en", "en.description-block-B", "en.description")):
-    cut = "\n\nTUS RÉCORDS" if lang == "es" else "\n\nYOUR RECORDS"
+def insert(text, block, before):
+    cut = "\n\n" + before
+    assert cut in text
+    return text.replace(cut, "\n\n" + block + cut, 1)
+for lang, desc, rec, way, b, gc, reto in (
+        ("es", "es.descripcion", "TUS RÉCORDS", "A TU MANERA", "es.descripcion-bloque-B", "es.descripcion-bloque-gc", "es.descripcion-bloque-reto"),
+        ("en", "en.description", "YOUR RECORDS", "YOUR WAY", "en.description-block-B", "en.description-block-gc", "en.description-block-reto")):
     base = fields[desc][1]
-    assert cut in base
-    fields[desc + "-B"] = (4000, base.replace(cut, "\n\n" + fields.pop(block)[1] + cut, 1))
+    fields[desc + "-B"] = (4000, insert(base, fields[b][1], rec))
+    full = insert(insert(fields[desc + "-B"][1], fields[gc][1], way), fields[reto][1], way)
+    if lang == "en":
+        full += "\n\n" + fields["en.description-nota-sin-192"][1]
+    fields[desc + "-max"] = (4000, full)
 for key, (limit, text) in fields.items():
     print(f"{key:28} {len(text):5} / {limit}  {'OK' if len(text) <= limit else 'EXCEDE'}")
-# keyword checks
+# keyword checks, including the Game Center swaps of 1.1 and 1.2
 def words(s): return set(w.lower() for w in re.findall(r"[\wÀ-ÿ]+", s))
+swaps = {"es": ("cancha", "logros"), "en": ("court", "ranking")}
 for lang, name, sub, kws in (("es","es.nombre","es.subtitulo",["es.palabras-clave","es.palabras-clave-B"]),("en","en.name","en.subtitle",["en.keywords","en.keywords-B"])):
     taken = words(fields[name][1]) | words(fields[sub][1])
     for k in kws:
-        t = fields[k][1]
-        items = t.split(",")
-        print(k, "spaces-after-comma:", ", " in t, "repeats:", [i for i in items if words(i) & taken], "dupes:", len(items)!=len(set(items)), "n=", len(items))
+        old, new = swaps[lang]
+        for label, t in ((k, fields[k][1]), (k + "-gc", ",".join(new if i == old else i for i in fields[k][1].split(",")))):
+            items = t.split(",")
+            print(label, len(t), "spaces-after-comma:", ", " in t, "repeats:", [i for i in items if words(i) & taken], "dupes:", len(items)!=len(set(items)), "n=", len(items))
 EOF
 ```
 
-Las últimas líneas de la salida revisan las palabras clave: espacios después de una coma, palabras del nombre o del subtítulo repetidas y duplicados.
+«-max» es el peor caso: la descripción con los bloques B, Game Center y reto y, en inglés, la nota de «sin #192» (en la práctica no van juntas, pero así se acota el largo). Las últimas líneas de la salida revisan las palabras clave, también con el cambio de Game Center («-gc»): largo, espacios después de una coma, palabras del nombre o del subtítulo repetidas y duplicados.
