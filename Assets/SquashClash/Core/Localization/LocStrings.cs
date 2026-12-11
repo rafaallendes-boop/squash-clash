@@ -219,6 +219,20 @@ namespace SquashClash.Core.Localization
             T("result.menuShort","Inicio","Menu");
             T("result.practiceReception","Practicar recepción","Practice returns");
             T("result.practiceVolley","Practicar volea","Practice volleys");
+            // Core and Runtime: «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md). {0}–{1}: the challenger's score; {2}: style; {3}: level; {4}: code.
+            T("challenge.text.won","Te reto en Squash Clash: le gané {0}–{1} al {2} ({3}). Código: {4}","I challenge you in Squash Clash: I beat the {2} {0}–{1} ({3}). Code: {4}");
+            T("challenge.text.lost","Te reto en Squash Clash: perdí {0}–{1} con el {2} ({3}). ¿Lo haces mejor? Código: {4}","I challenge you in Squash Clash: I lost {0}–{1} to the {2} ({3}). Can you do better? Code: {4}");
+            // {0}–{1}: the friend who sent the code; {2}–{3}: the player who took it.
+            T("challenge.result.won","Tu amigo: {0}–{1}. Tú: {2}–{3}. ¡Ganaste el reto!","Your friend: {0}–{1}. You: {2}–{3}. You won the challenge!");
+            T("challenge.result.lost","Tu amigo: {0}–{1}. Tú: {2}–{3}. Perdiste el reto.","Your friend: {0}–{1}. You: {2}–{3}. You lost the challenge.");
+            T("challenge.result.tied","Tu amigo: {0}–{1}. Tú: {2}–{3}. Empate en el reto.","Your friend: {0}–{1}. You: {2}–{3}. The challenge is a tie.");
+            T("menu.challenge","Aceptar reto","Accept challenge");
+            T("result.challenge","Retar a un amigo","Challenge a friend");
+            T("challenge.copied","Copiado","Copied");
+            T("challenge.lead","Pega el código o el mensaje que te mandaron.","Paste the code, or the whole message you got.");
+            T("challenge.play","Jugar el reto","Play the challenge");
+            T("challenge.empty","Primero pega o escribe el código.","Paste or type the code first.");
+            T("challenge.invalid","Ese código no sirve. Revisa que tenga los 8 caracteres del mensaje.","That code doesn't work. Check it has all 8 characters from the message.");
             // Runtime: replay
             T("replay.best","Mejor punto","Best point");
             T("replay.longest","Rally más largo","Longest rally");
