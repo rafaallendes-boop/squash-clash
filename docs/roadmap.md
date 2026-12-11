@@ -1,6 +1,6 @@
 # Roadmap de trabajo — Squash Clash
 
-Corte del 11 dic 2026, con `main` en `5e834c4` (código) y la instalación de la 1676. Fusiones comprobadas con `git log --first-parent 7f58679..5e834c4` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
+Corte del 11 dic 2026, con `main` en `295aa980` (instalado como la 1676; su código es el de `5e834c4`, porque #186 solo cambió documentación). Fusiones comprobadas con `git log --first-parent 7f58679..5e834c4` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
 
 ## Hecho desde el 25 nov
 
