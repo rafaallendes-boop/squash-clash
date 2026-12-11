@@ -2,12 +2,12 @@
 
 11 dic 2026 · Rama `docs/ficha-app-store`, base `main` `1444760`. Redactó Claude (subagente, Opus) bajo la delegación del 10 dic (AGENTS §2). Solo documentación: sin cambios de código, presets, física ni hashes de §5. Nada se ha creado ni enviado en App Store Connect.
 
-**Alcance.** La ficha de App Store es exclusiva del PO (AGENTS §7) y la delegación del 10 dic no la cubre expresamente. Por eso este documento deja todo listo para copiar, pero **cada texto y cada respuesta es una propuesta hasta que Rafael la cargue o la cambie**. Las elecciones que tomó Claude van marcadas **DELEGADA a Claude**. La única decisión del PO registrada aquí es el precio de la 1.0 (§5). Reemplaza los §1–§4 del [borrador del 21 nov](2026-11-21-app-store-ficha.md); su §5 (texto de la política), §7 (pasos) y §8 (decisiones del PO) siguen allí como registro.
+**Alcance.** La ficha de App Store es exclusiva del PO (AGENTS §7) y la delegación del 10 dic no la cubre expresamente. Por eso este documento deja todo listo para copiar, pero **los textos, la categoría, Kids, la clasificación por edades y las respuestas de App Privacy son propuestas de Claude hasta que Rafael las apruebe**. Las elecciones de Claude van marcadas **Propuesta de Claude, pendiente de aprobación del PO**. La única decisión del PO registrada aquí es el precio de la 1.0 (§5), con su texto literal. Esta ficha reemplazará los §1–§4 del [borrador del 21 nov](2026-11-21-app-store-ficha.md) solo cuando el PO la apruebe. Hasta entonces el borrador sigue como está, y su §5 (texto de la política), §7 (pasos) y §8 (decisiones del PO) siguen vigentes.
 
 **Qué entra en la 1.0.** Lo que está en `main`. Desde `1444760`, `main` avanzó a `34e64e6` solo con #194 (AGENTS condensado, documentación), que no cambia la ficha. Estas PR siguen abiertas al 11 dic y cambiarían la ficha si entran:
 
 - #188 (`feat/globo-defensivo`) y #189 (`feat/rival-alcanza`, sobre #188): cambios del rival. No cambian lo que dice la ficha.
-- #190 (`feat/camino-a-lima`): «Camino a Lima». Usa la **variante B** de los textos, solo si se fusiona y se prueba en el iPhone antes de subir la build (**DELEGADA a Claude**).
+- #190 (`feat/camino-a-lima`): «Camino a Lima». Usa la **variante B** de los textos, solo si se fusiona y se prueba en el iPhone antes de subir la build (**Propuesta de Claude, pendiente de aprobación del PO**).
 - #191: esta misma ficha.
 - #192 (`feat/ingles`, sobre #190): el juego en inglés si el iPhone está en inglés (1.2 y 1.4).
 - #193 (`feat/game-center`, sobre #192): Game Center opcional, con 10 logros y 2 tablas (bloque de 1.1 y 1.2, §2, §3).
@@ -17,7 +17,7 @@
 
 ## 1. Textos de la tienda
 
-Localizaciones: **Español (México)**, que App Store Connect usa para las tiendas de Latinoamérica (verificar el nombre exacto de la localización al crearla), e **Inglés (EE. UU.)**. Idioma principal: Español (México) (**DELEGADA a Claude**). Es el idioma base del juego y, si entra #192, también el que declara la app (`CFBundleDevelopmentRegion = es`). La ficha en inglés se publica en los dos casos: si entra #192, el juego sale en inglés en un iPhone en inglés; si no entra, la descripción en inglés lleva una línea final que avisa que el juego está en español (1.2).
+Localizaciones: **Español (México)**, que App Store Connect usa para las tiendas de Latinoamérica (verificar el nombre exacto de la localización al crearla), e **Inglés (EE. UU.)**. Idioma principal: Español (México) (**Propuesta de Claude, pendiente de aprobación del PO**). Es el idioma base del juego y, si entra #192, también el que declara la app (`CFBundleDevelopmentRegion = es`). La ficha en inglés se publica en los dos casos: si entra #192, el juego sale en inglés en un iPhone en inglés; si no entra, la descripción en inglés lleva una línea final que avisa que el juego está en español (1.2).
 
 ### 1.1 Español (México)
 
@@ -51,7 +51,7 @@ raqueta,deporte,pelota,rally,volea,partido,entrenar,arcade,pared,rival,saque,can
 raqueta,deporte,pelota,rally,volea,partido,torneo,entrenar,arcade,pared,rival,saque,cancha,zurdo
 ```
 
-Las palabras clave no repiten «squash», «clash», «3D», «solo» ni «dedo», que ya están en el nombre y el subtítulo. La variante B cambia «golpe» por «torneo». Si entra #193, cambiar «cancha» por «logros» en la variante que se use (mismo largo; **DELEGADA a Claude**).
+Las palabras clave no repiten «squash», «clash», «3D», «solo» ni «dedo», que ya están en el nombre y el subtítulo. La variante B cambia «golpe» por «torneo». Si entra #193, cambiar «cancha» por «logros» en la variante que se use (mismo largo; **Propuesta de Claude, pendiente de aprobación del PO**).
 
 <!-- campo:es.descripcion max:4000 -->
 ```text
@@ -153,7 +153,7 @@ racquet,sport,ball,rally,volley,match,training,arcade,wall,rival,serve,court,sho
 racquet,sport,ball,rally,volley,match,tournament,training,arcade,wall,rival,serve,court,lefty
 ```
 
-Las palabras clave no repiten «squash», «clash», «one», «finger» ni «3D», que ya están en el nombre y el subtítulo. La variante B cambia «shot» y «offline» por «tournament». Si entra #193, cambiar «court» por «ranking» en la variante que se use (**DELEGADA a Claude**; recuento en 1.3). «offline» sigue siendo cierto con Game Center, porque el juego no lo necesita.
+Las palabras clave no repiten «squash», «clash», «one», «finger» ni «3D», que ya están en el nombre y el subtítulo. La variante B cambia «shot» y «offline» por «tournament». Si entra #193, cambiar «court» por «ranking» en la variante que se use (**Propuesta de Claude, pendiente de aprobación del PO**; recuento en 1.3). «offline» sigue siendo cierto con Game Center, porque el juego no lo necesita.
 
 <!-- campo:en.description max:4000 -->
 ```text
@@ -251,7 +251,7 @@ Contado con el script del apéndice sobre este mismo archivo (`len()` de Python 
 
 El script también comprueba que las palabras clave, con y sin el cambio de #193, no tienen espacios después de las comas ni repiten palabras del nombre o del subtítulo: sin hallazgos.
 
-### 1.4 Por qué estos textos (DELEGADA a Claude)
+### 1.4 Por qué estos textos (propuesta de Claude, pendiente de aprobación del PO)
 
 - **Nombre «Squash Clash»**, el del proyecto (`productName` en `ProjectSettings.asset`). Apple exige nombres únicos en la tienda; no se puede comprobar hasta crear el registro de la app (pregunta abierta 1).
 - **Subtítulo.** El del 21 nov («Squash de un dedo, bola a bola») ya no describe el juego, que hoy tiene partidos, entrenamiento y repetición. «3D» y «un solo dedo» son lo que distingue al juego y se pueden comprobar en la primera captura.
@@ -259,12 +259,12 @@ El script también comprueba que las palabras clave, con y sin el cambio de #193
 - **El rival no se llama «IA».** El texto dice «un rival que controla el juego», que es exacto y no promete nada más.
 - **Inglés honesto.** En `main` la interfaz está solo en español. La rama `feat/ingles` (#192, abierta) traduce lo que ve el jugador (198 textos, [spec](https://github.com/rafaallendes-boop/squash-clash/blob/feat/ingles/docs/superpowers/specs/2026-12-11-ingles.md)) y sigue el idioma del iPhone: inglés si el idioma preferido es inglés, español en cualquier otro caso. No hay selector dentro del juego. Por eso la descripción en inglés usa los nombres que trae #192 (Retriever, Attacker, All-rounder) y la nota «Good to know» se agrega solo si #192 no entra; en ese caso explica los nombres en español. Los paneles DEV y los nombres propios de «Camino a Lima» siguen en español, pero no salen en la ficha.
 - **Game Center (#193, abierta).** La rama `feat/game-center` inicia sesión en silencio al abrir la app (`GameCenterService.AuthenticateOnce`, por la Social API de Unity) y, si falla o el jugador cancela, el juego sigue igual. Tiene 10 logros y 2 tablas, con los IDs en [`docs/release/2026-12-11-game-center.md`](https://github.com/rafaallendes-boop/squash-clash/blob/feat/game-center/docs/release/2026-12-11-game-center.md) de esa rama. Por eso la ficha ya no dice «sin cuentas»: el juego no tiene cuenta propia y funciona sin conexión, pero Game Center es una cuenta de Apple que el jugador puede tener. Las dos frases nuevas («sin crear una cuenta», «se guardan en tu iPhone») valen con y sin #193. El bloque de Game Center nombra solo lo que el documento de la rama respalda y no promete un botón de tablas: el menú muestra «Logros» con sesión iniciada y las tablas se ven en la app Juegos de Apple.
-- **Reto (#195, abierta).** La rama `feat/reto` agrega «Retar a un amigo» en la tarjeta final: copia al portapapeles un texto con el resultado y un código de 8 caracteres, y avisa «Copiado. Pégalo en WhatsApp». No abre ningún enlace. «Aceptar reto» lee el código y arranca el partido con el mismo nivel, el mismo estilo y la misma semilla del rival ([revisión de la rama](https://github.com/rafaallendes-boop/squash-clash/blob/feat/reto/docs/reviews/2026-12-11-reto.md)). La app no envía nada a ningún servidor: lo manda la persona desde la app que elija. El bloque de la descripción no nombra WhatsApp, para no poner una marca ajena en la ficha y porque el texto copiado sirve en cualquier app (**DELEGADA a Claude**); las notas para la revisión sí lo nombran (§5).
+- **Reto (#195, abierta).** La rama `feat/reto` agrega «Retar a un amigo» en la tarjeta final: copia al portapapeles un texto con el resultado y un código de 8 caracteres, y avisa «Copiado. Pégalo en WhatsApp». No abre ningún enlace. «Aceptar reto» lee el código y arranca el partido con el mismo nivel, el mismo estilo y la misma semilla del rival ([revisión de la rama](https://github.com/rafaallendes-boop/squash-clash/blob/feat/reto/docs/reviews/2026-12-11-reto.md)). La app no envía nada a ningún servidor: lo manda la persona desde la app que elija. El bloque de la descripción no nombra WhatsApp, para no poner una marca ajena en la ficha y porque el texto copiado sirve en cualquier app (**Propuesta de Claude, pendiente de aprobación del PO**); las notas para la revisión sí lo nombran (§5).
 - **«Novedades».** En la primera versión App Store Connect no suele pedir este campo (verificar al cargar). El texto queda listo y sirve también como «Qué probar» de TestFlight o para la 1.0.1.
 
 ## 2. Clasificación por edades
 
-Resultado esperado: **4+**. El cuestionario de Apple cambió en 2025 (nuevos tramos y preguntas sobre funciones de la app). Las filas siguen los temas del cuestionario vigente según lo que se conoce a la fecha; **verificar los nombres exactos en App Store Connect** y confirmar el resultado que muestre. Fuente: [valores y definiciones](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions).
+Resultado esperado: **4+** (**Propuesta de Claude, pendiente de aprobación del PO**). El cuestionario de Apple cambió en 2025 (nuevos tramos y preguntas sobre funciones de la app). Las filas siguen los temas del cuestionario vigente según lo que se conoce a la fecha; **verificar los nombres exactos en App Store Connect** y confirmar el resultado que muestre. Fuente: [valores y definiciones](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions).
 
 | Pregunta | Respuesta | Por qué, desde el código |
 |---|---|---|
@@ -281,8 +281,8 @@ Resultado esperado: **4+**. El cuestionario de Apple cambió en 2025 (nuevos tra
 | Temas maduros o sugerentes | Ninguno | — |
 | Información médica o de bienestar | Ninguna | El cansancio es una mecánica del juego (energía), no un consejo de salud. |
 | Juego de azar simulado o real, cajas de botín | No | Sin apuestas, premios ni compras (`UnityConnectSettings`: Purchasing apagado). «Camino a Lima» es una escalera de partidos sin premios. |
-| Concursos (*Contests*) | `main`: Ninguno. Si entra #193 o #195: **Poco frecuente** (*Infrequent*), **DELEGADA a Claude** | Apple los define como «Events that allow users to compete with one another for rankings, rewards, or the achievement of personal goals». En `main` se juega solo contra la máquina. Las tablas de Game Center (#193) y el reto (#195) sí comparan jugadores, pero son opcionales y no son el centro del juego. Según la tabla de Apple, «Infrequent contests» cabe en 4+ y «Frequent contests» lleva a 13+. Apple no dice cómo clasificar una tabla de Game Center: **comprobación del PO** al responder. |
-| Diseñada para niños (Kids) | No | Propuesta **DELEGADA a Claude**: la categoría Kids impone requisitos propios y el juego no está pensado solo para niños. |
+| Concursos (*Contests*) | `main`: Ninguno. Si entra #193 o #195: **Poco frecuente** (*Infrequent*), **Propuesta de Claude, pendiente de aprobación del PO** | Apple los define como «Events that allow users to compete with one another for rankings, rewards, or the achievement of personal goals». En `main` se juega solo contra la máquina. Las tablas de Game Center (#193) y el reto (#195) sí comparan jugadores, pero son opcionales y no son el centro del juego. Según la tabla de Apple, «Infrequent contests» cabe en 4+ y «Frequent contests» lleva a 13+. Apple no dice cómo clasificar una tabla de Game Center: **comprobación del PO** al responder. |
+| Diseñada para niños (Kids) | No | **Propuesta de Claude, pendiente de aprobación del PO**: la categoría Kids impone requisitos propios y el juego no está pensado solo para niños. |
 
 Si más adelante se agregan anuncios, compras o enlaces web, este cuestionario se vuelve a responder. Definiciones citadas: [valores y definiciones](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions) (consultada el 11 dic). Ni esa página ni [cómo responder el cuestionario](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating) mencionan Game Center, tablas de clasificación ni partidas entre jugadores.
 
@@ -301,9 +301,9 @@ Base verificada en `main` `1444760` el 11 dic:
 
 Comprobación recomendada en el iPhone, sin herramientas nuevas: activar **Ajustes › Privacidad y seguridad › Informe de privacidad de apps**, jugar un partido y una tanda, y revisar que Squash Clash no aparezca con actividad de red. Esto cubre lo que el código no puede probar: si el motor de Unity envía algo por su cuenta (el informe del 21 nov no pudo confirmar en fuentes oficiales qué controla `submitAnalytics`). Si la build lleva Game Center (#193), anotar los dominios que aparezcan y revisar que sean de Apple antes de responder; cualquier otro dominio invalida la respuesta. Pregunta abierta 5.
 
-**Si entra #193 (Game Center).** Con sesión iniciada, el juego envía a Game Center los logros y dos puntajes (etapas de «Camino a Lima» y mejor racha de victorias) con la Social API de Unity, que en iOS es Game Center. No envía nada a un servidor propio ni a terceros, y no lee el nombre ni el identificador del jugador. La guía de Apple, [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/), apartado «You use Apple frameworks or services», dice: «If you collect data about your app from Apple frameworks or services, you should indicate what data you collect and how you use it. You are not responsible for disclosing data collected by Apple.» Con eso, la respuesta propuesta sigue siendo «Datos no recopilados» (**DELEGADA a Claude**). La página no nombra Game Center ni GameKit, así que es una lectura de la guía, no una confirmación: **comprobación del PO** en App Store Connect antes de responder. El manifiesto `PrivacyInfo.xcprivacy` no cambia en la rama.
+**Si entra #193 (Game Center).** Con sesión iniciada, el juego envía a Game Center los logros y dos puntajes (etapas de «Camino a Lima» y mejor racha de victorias) con la Social API de Unity, que en iOS es Game Center. No envía nada a un servidor propio ni a terceros, y no lee el nombre ni el identificador del jugador. La guía de Apple, [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/), apartado «You use Apple frameworks or services», dice: «If you collect data about your app from Apple frameworks or services, you should indicate what data you collect and how you use it. You are not responsible for disclosing data collected by Apple.» Con eso, la respuesta propuesta sigue siendo «Datos no recopilados» (**Propuesta de Claude, pendiente de aprobación del PO**). La página no nombra Game Center ni GameKit, así que es una lectura de la guía, no una confirmación: **comprobación del PO** en App Store Connect antes de responder. El manifiesto `PrivacyInfo.xcprivacy` no cambia en la rama.
 
-**Si entra #195 (reto).** El juego copia un texto al portapapeles (resultado, nivel, estilo del rival y el código) y avisa que se pegue en WhatsApp. No lo transmite a ningún servidor propio ni de terceros: el envío lo hace la persona en la app que elija. WhatsApp no es código dentro de la app (no hay SDK), así que no es un *third-party partner* en el sentido de la guía, y el texto no trae datos personales (el juego no guarda el nombre del jugador). Apple define «recopilar» como transmitir datos fuera del dispositivo de forma que el desarrollador o sus socios puedan acceder a ellos ([App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/)), y aquí la app no transmite nada. La respuesta sigue siendo «Datos no recopilados» (**DELEGADA a Claude**).
+**Si entra #195 (reto).** El juego copia un texto al portapapeles (resultado, nivel, estilo del rival y el código) y avisa que se pegue en WhatsApp. No lo transmite a ningún servidor propio ni de terceros: el envío lo hace la persona en la app que elija. WhatsApp no es código dentro de la app (no hay SDK), así que no es un *third-party partner* en el sentido de la guía, y el texto no trae datos personales (el juego no guarda el nombre del jugador). Apple define «recopilar» como transmitir datos fuera del dispositivo de forma que el desarrollador o sus socios puedan acceder a ellos ([App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/)), y aquí la app no transmite nada. La respuesta sigue siendo «Datos no recopilados» (**Propuesta de Claude, pendiente de aprobación del PO**).
 
 La respuesta deja de valer si se agrega analítica, anuncios, compras, un inicio de sesión propio, un servidor o un SDK de terceros.
 
@@ -313,11 +313,11 @@ La respuesta deja de valer si se agrega analítica, anuncios, compras, un inicio
 
 Según el [borrador del 21 nov](2026-11-21-app-store-ficha.md) (§4), que cita las [especificaciones de Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications): la pantalla **6,9"** es obligatoria (vertical, 1320×2868 o 1290×2796, de 3 a 10 imágenes) y la **6,5"** es opcional si se entrega la de 6,9". **Verificar en App Store Connect al cargar**: la fuente es de noviembre y no se volvió a consultar. iPad no aplica: el proyecto es solo iPhone y vertical (`targetDevice: 0` y `defaultScreenOrientation: 0` en `ProjectSettings.asset`). Si App Store Connect pide la 6,5" (1242×2688 o 1284×2778), se generan con el mismo método de 4.3.
 
-El iPhone del PO es un **iPhone 16 Pro** (`docs/validation/environment.md`), cuyas capturas salen en **1206×2622**, que no es ninguno de esos tamaños. Se escalan en el Mac a 1290×2796 (4.3). La proporción casi coincide: escalar a 1290 de ancho da 2805 de alto y se recortan 9 píxeles (**DELEGADA a Claude**; elegido frente a pedir prestado un Pro Max o cambiar `ZDeviceCapture`, que ya renderiza a 1290×2796 pero dibuja encima la isla y la barra de inicio y no sirve para la tienda sin un cambio de código).
+El iPhone del PO es un **iPhone 16 Pro** (`docs/validation/environment.md`), cuyas capturas salen en **1206×2622**, que no es ninguno de esos tamaños. Se escalan en el Mac a 1290×2796 (4.3). La proporción casi coincide: escalar a 1290 de ancho da 2805 de alto y se recortan 9 píxeles (**Propuesta de Claude, pendiente de aprobación del PO**; elegido frente a pedir prestado un Pro Max o cambiar `ZDeviceCapture`, que ya renderiza a 1290×2796 pero dibuja encima la isla y la barra de inicio y no sirve para la tienda sin un cambio de código).
 
 ### 4.2 Qué capturar
 
-Seis capturas, en este orden (**DELEGADA a Claude**). La primera es la que más se ve en los resultados de búsqueda.
+Seis capturas, en este orden (**Propuesta de Claude, pendiente de aprobación del PO**). La primera es la que más se ve en los resultados de búsqueda.
 
 | # | Pantalla | Qué debe verse | Texto ES | Texto EN |
 |---|---|---|---|---|
@@ -328,7 +328,7 @@ Seis capturas, en este orden (**DELEGADA a Claude**). La primera es la que más 
 | 5 | Tarjeta final de una victoria | «¡Ganaste el partido!», golpe del partido, «Tus puntos» y, si se da, «¡Nuevo récord!» | Golpe del partido y tus récords | Shot of the match and your records |
 | 6 | Variante B: lista de «Camino a Lima». Sin B: «Tus récords» con valores | Las ocho etapas con la próxima marcada / las filas de récords | B: Camino a Lima, ocho etapas hasta la final. Sin B: Rachas, rally más largo y más | B: Road to Lima, eight stages to the final. Without B: Streaks, longest rally and more |
 
-Si entra #192, las capturas de la ficha en inglés pueden salir de un iPhone con el idioma en inglés, para que muestren la interfaz en inglés (**DELEGADA a Claude**; si no se hacen, se usan las mismas capturas en español en las dos fichas). Los textos de la tabla son pies de foto para quien arme las imágenes. App Store Connect no tiene un campo de pie de foto; si se quieren sobre la imagen, hay que componerlos aparte (no incluido aquí). Las capturas sin texto encima también son válidas.
+Si entra #192, las capturas de la ficha en inglés pueden salir de un iPhone con el idioma en inglés, para que muestren la interfaz en inglés (**Propuesta de Claude, pendiente de aprobación del PO**; si no se hacen, se usan las mismas capturas en español en las dos fichas). Los textos de la tabla son pies de foto para quien arme las imágenes. App Store Connect no tiene un campo de pie de foto; si se quieren sobre la imagen, hay que componerlos aparte (no incluido aquí). Las capturas sin texto encima también son válidas.
 
 Evitar el menú de inicio con la build dev: muestra «Práctica (dev)» y la versión `v0.1.0+…`. En las demás pantallas la build dev deja el botón «DEV» pequeño (40×28, 50 % de opacidad) en una esquina ([informe del 21 nov](../reviews/2026-11-21-store-prep.md), §Cambios). Si se nota en alguna captura, repetirla con la build prod en la siguiente ventana de instalación (§8 de AGENTS; `scripts/install-ios.sh prod`).
 
@@ -354,8 +354,8 @@ Evitar el menú de inicio con la build dev: muestra «Práctica (dev)» y la ver
 
 | Campo | Valor | Origen |
 |---|---|---|
-| Categoría principal | Juegos, subcategorías Deportes y Arcade | Juegos / Deportes del borrador del 21 nov; la subcategoría Arcade es **DELEGADA a Claude**. Verificar que App Store Connect ofrece las subcategorías así. |
-| Categoría secundaria | Deportes | Borrador del 21 nov |
+| Categoría principal | Juegos, subcategorías Deportes y Arcade | **Propuesta de Claude, pendiente de aprobación del PO**: Juegos / Deportes vienen del borrador del 21 nov, que también era una propuesta, y Arcade se agrega aquí. Verificar que App Store Connect ofrece las subcategorías así. |
+| Categoría secundaria | Deportes | **Propuesta de Claude, pendiente de aprobación del PO** (viene del borrador del 21 nov) |
 | URL de soporte | https://rafaallendes-boop.github.io/squash-clash/#soporte | GitHub Pages, decidido por el PO el 5 dic ([registro](../reviews/2026-11-18-po-approvals.md)); la sección `#soporte` existe en `gh-pages` |
 | URL de la política de privacidad | https://rafaallendes-boop.github.io/squash-clash/#privacidad | Ídem; sección `#privacidad` |
 | URL de marketing | Vacía (opcional) | — |
@@ -364,11 +364,11 @@ Evitar el menú de inicio con la build dev: muestra «Práctica (dev)» y la ver
 | Derechos de contenido | No contiene contenido de terceros que requiera derechos | Fuente Rubik con OFL 1.1 y audio original (créditos de la app) |
 | Cifrado | Solo el del sistema: `ITSAppUsesNonExemptEncryption = false` | `IosReleaseSettings.UpdatePlist` |
 | Bundle ID | `cl.rafaallendes.squashclash` | `ProjectSettings.asset` |
-| Notas para la revisión | Texto en 5.1 | **DELEGADA a Claude** |
+| Notas para la revisión | Texto en 5.1 | **Propuesta de Claude, pendiente de aprobación del PO** |
 
-### 5.1 Notas para la revisión (DELEGADA a Claude)
+### 5.1 Notas para la revisión (propuesta de Claude, pendiente de aprobación del PO)
 
-En inglés, porque es el idioma que App Review lee en todos los países (**DELEGADA a Claude**; el borrador anterior las tenía en español). Base, válida con `main`:
+En inglés, porque es el idioma que App Review lee en todos los países (**Propuesta de Claude, pendiente de aprobación del PO**; el borrador anterior las tenía en español). Base, válida con `main`:
 
 <!-- campo:revision.base max:4000 -->
 ```text
