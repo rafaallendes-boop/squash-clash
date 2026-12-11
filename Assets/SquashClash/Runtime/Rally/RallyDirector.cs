@@ -253,8 +253,12 @@ namespace SquashClash.Runtime.Rally
             double humanStart=testEnergy??(resetEnergy?100:HumanEnergy?.Energy??100),rivalStart=testEnergy??(resetEnergy?100:RivalEnergy?.Energy??100);
             HumanEnergy=new FatigueState(context.Fatigue,humanStart);
             RivalEnergy=new FatigueState(context.Fatigue,rivalStart);
+            // Follow a deep opponent (review 2026-12-11-rival-alcanza): the rival's read of the opponent lasts the match. It carries from the
+            // previous point's rival and starts again from the prior whenever the score resets (ResetScore sets resetEnergy), as energy does.
+            double? rivalRead=!resetEnergy&&rivalBrain is RivalAi previousRival?previousRival.OpponentRead:(double?)null;
             resetEnergy=false;testEnergy=null;HumanEnergy.BeginPoint();RivalEnergy.BeginPoint();
-            rivalBrain=RivalAi.For(context,Level,Style,MatchSeed+PointsPlayed*7919L);
+            var rivalAi=RivalAi.For(context,Level,Style,MatchSeed+PointsPlayed*7919L);if(rivalRead.HasValue)rivalAi.OpponentRead=rivalRead.Value;
+            rivalBrain=rivalAi;
             Human=new PlayerBody(PlayerId.Human,Human?.Position??context.WaitPosition(PlayerId.Human),context.Move);
             Rival=new PlayerBody(PlayerId.Rival,Rival?.Position??RivalWait(),context.Move);
             Rival.MoveTo(RivalWait(),0,BodyPhase.Recovering,BodyPhase.Waiting);
