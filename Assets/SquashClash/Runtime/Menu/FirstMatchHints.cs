@@ -1,4 +1,5 @@
 using System;
+using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
 using SquashClash.Runtime.App;
@@ -42,11 +43,11 @@ namespace SquashClash.Runtime.Menu
             {
                 case HintId.Serve:
                     return where == HintWhere.Guide
-                        ? "Sacas tú: toca el frontis antes de que se acabe la barra. Si no tocas, sale un globo."
-                        : "Cuando saques tú, toca el frontis durante la pausa: arriba sale un globo; abajo, un saque rápido.";
+                        ? Loc.Get("hint.serveWindow")
+                        : Loc.Get("hint.serve");
                 case HintId.Volley: return SquashClash.Runtime.Shot.ReceptionRule.Full;
-                case HintId.Boast: return "Dos paredes: si tocas alto en la lateral, puede quedar larga.";
-                default: return "Pared lateral cerca de ti: la pelota cruza al otro lado.";
+                case HintId.Boast: return Loc.Get("hint.boast");
+                default: return Loc.Get("hint.boastCross");
             }
         }
 

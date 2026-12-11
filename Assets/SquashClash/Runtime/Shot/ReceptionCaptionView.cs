@@ -8,7 +8,7 @@ namespace SquashClash.Runtime.Shot
     // (.sc-ring-caption): a small glass pill above the ring's outer circle, kept inside the panel.
     public sealed class ReceptionCaptionView : MonoBehaviour
     {
-        public const string BounceText=ReceptionRule.White;
+        public static string BounceText=>ReceptionRule.White;
         private const float Gap=.05f,Side=8,FallbackHalfWidth=60;
         private ShotController controller;private TimingRingView ring;private VisualElement root;private Label label;
         public string Text=>BounceText;

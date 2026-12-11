@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
 using SquashClash.Runtime.App;
@@ -27,7 +28,7 @@ namespace SquashClash.Runtime.Menu
         // A normal launch opens the menu. Tests set it to exercise that path under batch mode.
         public static bool OpenAtBoot {get=>openAtBoot??!Application.isBatchMode;set=>openAtBoot=value;}
         public static void ResetOpenAtBoot()=>openAtBoot=null;
-        private static readonly string[] LevelNames={"easy","medium","hard"},LevelTexts={"Fácil","Media","Difícil"};
+        private static readonly string[] LevelNames={"easy","medium","hard"};
         private AppBootstrap app;private RallyDirector rally;private RallyHud hud;
         private VisualElement root,menu,header,pause,credits,records,difficulty;private Button play,practice,menuSound,pauseSound,menuMusic,pauseMusic,menuHand;private readonly Button[] levels=new Button[3];
         private ShotDrillMode drillMode;
@@ -74,19 +75,14 @@ namespace SquashClash.Runtime.Menu
         // lifting the finger is the stroke, and lifting it back at the anchor height cancels. Timing (TimingRingView,
         // ImpactCue): a ring converges on the fixed triangle at the planned contact; one attempt per ball. Volley (19 nov, PO):
         // an amber ring before the bounce (ShotController.VolleyTint) can be struck in the air; v2 (20 nov): touching while it shows chooses it.
-        private static readonly string[] StepTitles={"Apunta","Carga y suelta","Suelta a tiempo","Volea","Dos paredes","Saque"};
-        private static readonly string[] StepBodies=
-        {
-            "Apoya el dedo en la pared del frente, justo donde quieres mandar la pelota. Ese punto queda fijo mientras no levantes el dedo.",
-            "Sin levantar el dedo, tira hacia abajo: mientras más tiras, más fuerte sale el golpe. Suelta para pegar. Si te arrepientes, vuelve a subir el dedo hasta donde lo apoyaste y suelta: no pegas.",
-            "Cuando la pelota viene hacia ti aparece un triángulo donde le vas a pegar y un anillo que se achica. Suelta justo cuando el anillo calce dentro del triángulo. Tienes un solo intento por pelota.",
-            SquashClash.Runtime.Shot.ReceptionRule.Full,
-            "Toca la pared lateral: la pelota pega ahí y luego en el frontis (frente). Tócala bajo: si no, pega alto y puede quedar larga. Una marca muestra más o menos dónde. No en el saque.",
-            "Empiezas sacando tú. Toca el frontis: arriba de la línea, globo; abajo, drive. Si no tocas, globo. Cada rally es un punto y saca quien lo gana. Partido a {0}, con {1} de ventaja."
-        };
+        // Texts in the player's language (spec 2026-12-11-ingles): tutorial.title.<step> and tutorial.body.<step>; the volley step's body is ReceptionRule.Full.
+        private static readonly string[] StepKeys={"aim","pull","timing","volley","boast","serve"};
+        private const int VolleyStep=3;
+        private static string StepTitle(int step)=>Loc.Get("tutorial.title."+StepKeys[step]);
         // The serve step's body is a template: the target and the margin are the rally's own (RallyParams.MatchTarget / MatchMargin), never fixed in the text.
-        private string StepBody(int step)=>step==StepTitles.Length-1
-            ?string.Format(StepBodies[step],(int)rally.Params.MatchTarget,(int)rally.Params.MatchMargin):StepBodies[step];
+        private string StepBody(int step)=>step==StepKeys.Length-1
+            ?Loc.Format("tutorial.body.serve",(int)rally.Params.MatchTarget,(int)rally.Params.MatchMargin)
+            :step==VolleyStep?SquashClash.Runtime.Shot.ReceptionRule.Full:Loc.Get("tutorial.body."+StepKeys[step]);
         private VisualElement tutorial,tutorialArt,tutorialResults;private Label tutorialStep,tutorialTitle,tutorialBody;private Button tutorialNext;
         private bool tutorialThenPlay;
         private int tutorialStepCount = TutorialSteps;
@@ -137,21 +133,21 @@ namespace SquashClash.Runtime.Menu
             var wordmark=Row(hero,"menu-wordmark","sc-menu-wordmark");
             var title=Text("SQUASH CLASH","sc-menu-title");title.name="menu-title";wordmark.Add(title);
             var art=new VisualElement{name="menu-art",pickingMode=PickingMode.Ignore};art.AddToClassList("sc-menu-art");art.generateVisualContent+=DrawArt;wordmark.Add(art);
-            hero.Add(Text("Apunta, carga y suelta.","sc-menu-tagline"));
+            hero.Add(Text(Loc.Get("menu.tagline"),"sc-menu-tagline"));
             menu.Add(Decor("menu-rule","sc-menu-rule"));menu.Add(Decor("menu-tin","sc-menu-tin"));
             var controls=Row(menu,"menu-controls","sc-menu-controls");
-            play=Add(controls,"menu-play","Jugar",Play);play.AddToClassList("sc-button--primary");play.AddToClassList("sc-menu-play");
+            play=Add(controls,"menu-play",Loc.Get("menu.play"),Play);play.AddToClassList("sc-button--primary");play.AddToClassList("sc-menu-play");
             menuCareer=Add(controls,"menu-career",CareerLadder.Title,OpenCareer);
             menuCareer.AddToClassList("sc-menu-drill");
-            menuDrill=Add(controls,"menu-drill","Entrena tu golpe",OpenDrills);
+            menuDrill=Add(controls,"menu-drill",Loc.Get("menu.drills"),OpenDrills);
             menuDrill.AddToClassList("sc-menu-drill");
             // The level is chosen on a screen of its own (Jugar uses the saved one): the entry says which one is saved.
-            menuDifficulty=Add(controls,"menu-difficulty","Dificultad",OpenDifficulty);
+            menuDifficulty=Add(controls,"menu-difficulty",Loc.Get("menu.difficulty"),OpenDifficulty);
             menuDifficulty.AddToClassList("sc-menu-drill");
             var links=Row(controls,"menu-links","sc-menu-links");
-            var howto=Add(links,"menu-howto","¿Cómo se juega?",()=>OpenTutorial(false));howto.AddToClassList("sc-menu-link");howto.AddToClassList("sc-menu-link--first");howto.AddToClassList("sc-menu-link--wide");
-            var recordsLink=Add(links,"menu-records","Récords",OpenRecords);recordsLink.AddToClassList("sc-menu-link");recordsLink.AddToClassList("sc-menu-link--first");
-            Add(links,"menu-credits","Créditos",OpenCredits).AddToClassList("sc-menu-link");
+            var howto=Add(links,"menu-howto",Loc.Get("menu.howTo"),()=>OpenTutorial(false));howto.AddToClassList("sc-menu-link");howto.AddToClassList("sc-menu-link--first");howto.AddToClassList("sc-menu-link--wide");
+            var recordsLink=Add(links,"menu-records",Loc.Get("menu.records"),OpenRecords);recordsLink.AddToClassList("sc-menu-link");recordsLink.AddToClassList("sc-menu-link--first");
+            Add(links,"menu-credits",Loc.Get("menu.credits"),OpenCredits).AddToClassList("sc-menu-link");
             // Sound, music and the hand the drawn player holds the racket in (cosmetic): three switches in a row.
             var audio=Row(controls,"menu-audio","sc-menu-switches");
             menuSound=Add(audio,"menu-sound","",ToggleSound);menuSound.AddToClassList("sc-menu-switch");
@@ -167,16 +163,16 @@ namespace SquashClash.Runtime.Menu
         {
             credits=new VisualElement{name="credits-layer"};credits.AddToClassList("sc-menu-layer");credits.AddToClassList("sc-credits");credits.AddToClassList("sc-wall");credits.style.display=DisplayStyle.None;root.Add(credits);
             credits.Add(Decor("credits-outline","sc-menu-outline"));
-            var title=Text("Créditos","sc-credits-title");title.name="credits-title";credits.Add(title);
+            var title=Text(Loc.Get("menu.credits"),"sc-credits-title");title.name="credits-title";credits.Add(title);
             credits.Add(Decor("credits-rule","sc-menu-rule"));
             var body=Row(credits,"credits-body","sc-credits-body");
-            body.Add(Text("Tipografía","sc-credits-section"));
-            Named(body,"credits-font","Rubik, de Hubert & Fischer.","sc-credits-lead");
+            body.Add(Text(Loc.Get("credits.typeface"),"sc-credits-section"));
+            Named(body,"credits-font",Loc.Get("credits.font"),"sc-credits-lead");
             Named(body,"credits-font-copyright",RubikCopyright,"sc-credits-fine");
-            Named(body,"credits-font-license","Se usa con la licencia SIL Open Font License 1.1 (scripts.sil.org/OFL).","sc-credits-text");
-            body.Add(Text("Sonido y música","sc-credits-section"));
-            Named(body,"credits-audio","Los efectos y la música se compusieron y generaron con código para Squash Clash en 2026, sin grabaciones, samples ni bibliotecas de sonido externas.","sc-credits-text");
-            var back=Add(credits,"credits-back","Volver",CloseCredits);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
+            Named(body,"credits-font-license",Loc.Get("credits.license"),"sc-credits-text");
+            body.Add(Text(Loc.Get("credits.sound"),"sc-credits-section"));
+            Named(body,"credits-audio",Loc.Get("credits.audio"),"sc-credits-text");
+            var back=Add(credits,"credits-back",Loc.Get("common.back"),CloseCredits);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
             credits.Add(Decor("credits-tin","sc-menu-tin"));
         }
         // Difficulty (7 Dec, SP-53): the rival's level, one tap from the menu. Tapping a level marks and saves it; the screen stays open until Volver.
@@ -184,17 +180,17 @@ namespace SquashClash.Runtime.Menu
         {
             difficulty=new VisualElement{name="difficulty-layer"};difficulty.AddToClassList("sc-menu-layer");difficulty.AddToClassList("sc-credits");difficulty.AddToClassList("sc-wall");difficulty.style.display=DisplayStyle.None;root.Add(difficulty);
             difficulty.Add(Decor("difficulty-outline","sc-menu-outline"));
-            var title=Text("Dificultad","sc-credits-title");title.name="difficulty-title";difficulty.Add(title);
+            var title=Text(Loc.Get("menu.difficulty"),"sc-credits-title");title.name="difficulty-title";difficulty.Add(title);
             difficulty.Add(Decor("difficulty-rule","sc-menu-rule"));
             var body=Row(difficulty,"difficulty-body","sc-credits-body");
-            Named(body,"difficulty-lead","Elige el nivel del rival.","sc-credits-lead");
+            Named(body,"difficulty-lead",Loc.Get("difficulty.lead"),"sc-credits-lead");
             var row=Row(body,"difficulty-levels","sc-level-row");
             for(int i=0;i<levels.Length;i++)
             {
-                var level=(AiLevel)i;levels[i]=Add(row,"difficulty-level-"+LevelNames[i],LevelTexts[i],()=>SelectLevel(level));levels[i].AddToClassList("sc-level");
+                var level=(AiLevel)i;levels[i]=Add(row,"difficulty-level-"+LevelNames[i],CareerLadder.LevelName(level),()=>SelectLevel(level));levels[i].AddToClassList("sc-level");
                 if(i>0)levels[i].AddToClassList("sc-level--divided");
             }
-            var back=Add(difficulty,"difficulty-back","Volver",CloseDifficulty);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
+            var back=Add(difficulty,"difficulty-back",Loc.Get("common.back"),CloseDifficulty);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
             difficulty.Add(Decor("difficulty-tin","sc-menu-tin"));
         }
         public void OpenDifficulty()
@@ -223,7 +219,7 @@ namespace SquashClash.Runtime.Menu
                 int index=i;
                 careerStages[i]=Add(list,"career-stage-"+(i+1),"",()=>PlayStage(index));careerStages[i].AddToClassList("sc-career-stage");
             }
-            var back=Add(career,"career-back","Volver",CloseCareer);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
+            var back=Add(career,"career-back",Loc.Get("common.back"),CloseCareer);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
             career.Add(Decor("career-tin","sc-menu-tin"));
         }
         // Read from the device every time it opens, so it always shows what is saved.
@@ -276,15 +272,15 @@ namespace SquashClash.Runtime.Menu
         {
             records=new VisualElement{name="records-layer"};records.AddToClassList("sc-menu-layer");records.AddToClassList("sc-credits");records.AddToClassList("sc-wall");records.style.display=DisplayStyle.None;root.Add(records);
             records.Add(Decor("records-outline","sc-menu-outline"));
-            var title=Text("Tus récords","sc-credits-title");title.name="records-title";records.Add(title);
+            var title=Text(Loc.Get("records.title"),"sc-credits-title");title.name="records-title";records.Add(title);
             records.Add(Decor("records-rule","sc-menu-rule"));
             var body=Row(records,"records-body","sc-credits-body");
-            recordRally=Stat(body,"records-rally","Rally más largo");recordStreak=Stat(body,"records-streak","Racha de victorias");
-            recordPointStreak=Stat(body,"records-point-streak","Racha de puntos");
-            recordWins=Stat(body,"records-wins","Victorias por nivel");recordMargin=Stat(body,"records-margin","Mayor diferencia en una victoria");
-            recordFastest=Stat(body,"records-fastest","Victoria más rápida");
-            recordDrills=Stat(body,"records-drills","Entrena tu golpe");
-            var back=Add(records,"records-back","Volver",CloseRecords);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
+            recordRally=Stat(body,"records-rally",Loc.Get("records.longestRally"));recordStreak=Stat(body,"records-streak",Loc.Get("records.winStreak"));
+            recordPointStreak=Stat(body,"records-point-streak",Loc.Get("records.pointStreak"));
+            recordWins=Stat(body,"records-wins",Loc.Get("records.winsByLevel"));recordMargin=Stat(body,"records-margin",Loc.Get("records.biggestMargin"));
+            recordFastest=Stat(body,"records-fastest",Loc.Get("records.fastestWin"));
+            recordDrills=Stat(body,"records-drills",Loc.Get("menu.drills"));
+            var back=Add(records,"records-back",Loc.Get("common.back"),CloseRecords);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
             records.Add(Decor("records-tin","sc-menu-tin"));
         }
         private void BuildDrills()
@@ -296,12 +292,12 @@ namespace SquashClash.Runtime.Menu
             drills.style.display=DisplayStyle.None;
             root.Add(drills);
             drills.Add(Decor("drills-outline","sc-menu-outline"));
-            var title=Text("Entrena tu golpe","sc-credits-title");
+            var title=Text(Loc.Get("menu.drills"),"sc-credits-title");
             title.name="drills-title";
             title.AddToClassList("sc-drills-title");
             drills.Add(title);
             drills.Add(Decor("drills-rule","sc-menu-rule"));
-            drills.Add(Text("Elige una tanda.","sc-credits-lead"));
+            drills.Add(Text(Loc.Get("drills.lead"),"sc-credits-lead"));
             var items=Row(drills,"drills-items","sc-level-row");
             items.AddToClassList("sc-drills-items");
             drillItems=new Button[ShotDrills.All.Count];
@@ -317,13 +313,13 @@ namespace SquashClash.Runtime.Menu
             drillDetail=Text("","sc-credits-text");
             drillDetail.name="drills-detail";
             drills.Add(drillDetail);
-            drillError=Text("No se pudo empezar la tanda. Vuelve al menú e inténtalo otra vez.","sc-drills-error");
+            drillError=Text(Loc.Get("drills.error"),"sc-drills-error");
             drillError.name="drills-error";
             drills.Add(drillError);
-            var start=Add(drills,"drills-start","Empezar",StartDrill);
+            var start=Add(drills,"drills-start",Loc.Get("drills.start"),StartDrill);
             start.AddToClassList("sc-button--primary");
             start.AddToClassList("sc-drills-action");
-            Add(drills,"drills-back","Volver",CloseDrills).AddToClassList("sc-drills-action");
+            Add(drills,"drills-back",Loc.Get("common.back"),CloseDrills).AddToClassList("sc-drills-action");
             drills.Add(Decor("drills-tin","sc-menu-tin"));
 
             drillBar=Row(header,"drill-bar","sc-drill-bar");
@@ -335,7 +331,7 @@ namespace SquashClash.Runtime.Menu
             drillBarCount.name="drill-bar-count";
             drillBarCount.style.display=DisplayStyle.None;
             drillBar.Add(drillBarCount);
-            Add(drillBar,"drill-exit","Salir",LeaveDrill).AddToClassList("sc-drill-exit");
+            Add(drillBar,"drill-exit",Loc.Get("drills.exit"),LeaveDrill).AddToClassList("sc-drill-exit");
 
             drillEnd=new VisualElement {name="drill-end-layer"};
             drillEnd.AddToClassList("sc-pause-layer");
@@ -343,7 +339,7 @@ namespace SquashClash.Runtime.Menu
             root.Add(drillEnd);
             var card=Row(drillEnd,"drill-end-card","sc-result-card");
             card.AddToClassList("sc-wall");
-            Named(card,"drill-end-kicker","TANDA TERMINADA","sc-result-kicker");
+            Named(card,"drill-end-kicker",Loc.Get("drills.done"),"sc-result-kicker");
             drillEndTitle=Text("","sc-result-title");
             drillEndTitle.name="drill-end-title";
             card.Add(drillEndTitle);
@@ -356,20 +352,20 @@ namespace SquashClash.Runtime.Menu
             drillEndSummary=new VisualElement {name="drill-end-summary"};
             drillEndSummary.AddToClassList("sc-drill-summary");
             card.Add(drillEndSummary);
-            var repeat=drillEndRepeat=Add(card,"drill-end-repeat","Repetir",StartDrill);
+            var repeat=drillEndRepeat=Add(card,"drill-end-repeat",Loc.Get("drills.repeat"),StartDrill);
             repeat.AddToClassList("sc-button--primary");
             repeat.AddToClassList("sc-drills-action");
-            drillEndChoose=Add(card,"drill-end-choose","Elegir otra tanda",OpenDrills);
+            drillEndChoose=Add(card,"drill-end-choose",Loc.Get("drills.choose"),OpenDrills);
             drillEndChoose.AddToClassList("sc-drills-action");
             // Only on the end card of a serve drill opened from the first match's result, «Volver a jugar» leads and shares one row with
             // Repetir, so the linked card adds no fourth stacked button on the SE. The row is built here but stays out of the card until
             // then (PlaceDrillEndActions); any other end card keeps main's tree, Repetir a direct child of the card.
             drillEndPair=new VisualElement {name="drill-end-pair"};
             drillEndPair.AddToClassList("sc-drill-end-pair");
-            drillEndPlay=Add(drillEndPair,"drill-end-play","Volver a jugar",PlayAgainFromDrill);
+            drillEndPlay=Add(drillEndPair,"drill-end-play",Loc.Get("drills.playAgain"),PlayAgainFromDrill);
             drillEndPlay.AddToClassList("sc-button--primary");
             drillEndPlay.AddToClassList("sc-drills-action");
-            Add(card,"drill-end-menu","Volver al menú",OpenMenu).AddToClassList("sc-drills-action");
+            Add(card,"drill-end-menu",Loc.Get("drills.toMenu"),OpenMenu).AddToClassList("sc-drills-action");
         }
         private static Label Stat(VisualElement body,string name,string caption)
         {
@@ -380,11 +376,11 @@ namespace SquashClash.Runtime.Menu
         {
             int rallyBest=PersonalRecords.LongestRally,streakBest=PersonalRecords.BestStreak,margin=PersonalRecords.BestMargin;float fastest=PersonalRecords.FastestWin;
             recordRally.text=rallyBest>0?RallyHud.StrokesText(rallyBest):"—";
-            recordStreak.text=streakBest>0?"Mejor "+streakBest+" · Actual "+PersonalRecords.Streak:"—";
+            recordStreak.text=streakBest>0?Loc.Format("records.bestCurrent",streakBest,PersonalRecords.Streak):"—";
             int pointStreakBest=PersonalRecords.BestPointStreak;
-            recordPointStreak.text=pointStreakBest>0?"Mejor "+pointStreakBest:"—";
+            recordPointStreak.text=pointStreakBest>0?Loc.Format("records.best",pointStreakBest):"—";
             int wins=PersonalRecords.Wins(AiLevel.Easy)+PersonalRecords.Wins(AiLevel.Medium)+PersonalRecords.Wins(AiLevel.Hard);
-            recordWins.text=wins>0?"Fácil "+PersonalRecords.Wins(AiLevel.Easy)+" · Media "+PersonalRecords.Wins(AiLevel.Medium)+" · Difícil "+PersonalRecords.Wins(AiLevel.Hard):"—";
+            recordWins.text=wins>0?CareerLadder.LevelName(AiLevel.Easy)+" "+PersonalRecords.Wins(AiLevel.Easy)+" · "+CareerLadder.LevelName(AiLevel.Medium)+" "+PersonalRecords.Wins(AiLevel.Medium)+" · "+CareerLadder.LevelName(AiLevel.Hard)+" "+PersonalRecords.Wins(AiLevel.Hard):"—";
             recordMargin.text=margin>0?PersonalRecords.PointsText(margin):"—";
             recordFastest.text=fastest>0?RallyHud.DurationText(fastest):"—";
             recordDrills.text=DrillRecordsText();
@@ -396,7 +392,7 @@ namespace SquashClash.Runtime.Menu
             foreach(var drill in ShotDrills.All)
             {
                 var best=PersonalRecords.DrillBest(drill.Id);any|=best.HasValue;
-                parts.Add(drill.Name+" "+(best.HasValue?best.Value+" de "+drill.Launches.Count:"—"));
+                parts.Add(drill.Name+" "+(best.HasValue?Loc.Format("records.drillBest",best.Value,drill.Launches.Count):"—"));
             }
             return any?string.Join(" · ",parts):"—";
         }
@@ -492,12 +488,12 @@ namespace SquashClash.Runtime.Menu
             tutorialTitle=Text("","sc-tutorial-title");tutorialTitle.name="tutorial-title";card.Add(tutorialTitle);
             tutorialBody=Text("","sc-tutorial-body");tutorialBody.name="tutorial-body";card.Add(tutorialBody);
             tutorialResults=new VisualElement{name="tutorial-results",pickingMode=PickingMode.Ignore};tutorialResults.AddToClassList("sc-tutorial-results");card.Add(tutorialResults);
-            Result("perfect","Perfecto: justo a tiempo. Destello dorado.");
-            Result("valid","Válido: un poco antes o después. Destello blanco.");
-            Result("failed","Fallido: demasiado antes o demasiado tarde. Sin destello: no le pegas.");
+            Result("perfect",Loc.Get("tutorial.perfect"));
+            Result("valid",Loc.Get("tutorial.valid"));
+            Result("failed",Loc.Get("tutorial.failed"));
             var row=new VisualElement{pickingMode=PickingMode.Ignore};row.AddToClassList("sc-tutorial-buttons");card.Add(row);
-            Add(row,"tutorial-skip","Saltar",SkipTutorial).AddToClassList("sc-tutorial-skip");
-            tutorialNext=Add(row,"tutorial-next","Siguiente",NextStep);tutorialNext.AddToClassList("sc-button--primary");tutorialNext.AddToClassList("sc-tutorial-next");
+            Add(row,"tutorial-skip",Loc.Get("tutorial.skip"),SkipTutorial).AddToClassList("sc-tutorial-skip");
+            tutorialNext=Add(row,"tutorial-next",Loc.Get("tutorial.next"),NextStep);tutorialNext.AddToClassList("sc-button--primary");tutorialNext.AddToClassList("sc-tutorial-next");
         }
         private void Result(string kind,string text)
         {
@@ -633,17 +629,17 @@ namespace SquashClash.Runtime.Menu
         };
         private void ShowStep()
         {
-            tutorialStep.text=(TutorialStep+1)+" de "+tutorialStepCount;tutorialTitle.text=StepTitles[TutorialStep];tutorialBody.text=StepBody(TutorialStep);
+            tutorialStep.text=Loc.Format("tutorial.step",TutorialStep+1,tutorialStepCount);tutorialTitle.text=StepTitle(TutorialStep);tutorialBody.text=StepBody(TutorialStep);
             bool last=TutorialStep==tutorialStepCount-1;
             tutorialResults.style.display=TutorialStep==TimingStep?DisplayStyle.Flex:DisplayStyle.None;
-            tutorialNext.text=!last?"Siguiente":tutorialThenPlay?"¡A jugar!":"Listo";
+            tutorialNext.text=Loc.Get(!last?"tutorial.next":tutorialThenPlay?"tutorial.play":"tutorial.done");
             tutorialArt.MarkDirtyRepaint();
         }
         // thenPlay: opened by the first Jugar (the match starts when it ends); otherwise opened from the menu (back to it).
         public void OpenTutorial(bool thenPlay)
         {
             if(app==null||Screen!=FirstRunScreen.Menu)return;
-            tutorialStepCount = rally.NewServeNextPoint ? StepTitles.Length : TutorialSteps;
+            tutorialStepCount = rally.NewServeNextPoint ? StepKeys.Length : TutorialSteps;
             tutorialThenPlay=thenPlay;tutorialStage=-1;TutorialStep=0;Screen=FirstRunScreen.Tutorial;
             app.UserEvents?.Menu("tutorial","open");app.UserEvents?.BeginTutorialStep(1);ShowStep();Refresh();
         }
@@ -669,9 +665,9 @@ namespace SquashClash.Runtime.Menu
         {
             pause=new VisualElement{name="pause-layer"};pause.AddToClassList("sc-pause-layer");pause.style.display=DisplayStyle.None;root.Add(pause);
             var card=new VisualElement{name="pause-card",pickingMode=PickingMode.Ignore};card.AddToClassList("sc-result-card");card.AddToClassList("sc-pause-card");card.AddToClassList("sc-wall");pause.Add(card);
-            var title=Text("PAUSA","sc-pause-title");title.name="pause-title";card.Add(title);
-            var resume=Add(card,"pause-continue","Continuar",Continue);resume.AddToClassList("sc-button--primary");resume.AddToClassList("sc-pause-button");
-            Add(card,"pause-menu","Salir al menú",LeaveToMenu).AddToClassList("sc-pause-button");
+            var title=Text(Loc.Get("pause.title"),"sc-pause-title");title.name="pause-title";card.Add(title);
+            var resume=Add(card,"pause-continue",Loc.Get("pause.continue"),Continue);resume.AddToClassList("sc-button--primary");resume.AddToClassList("sc-pause-button");
+            Add(card,"pause-menu",Loc.Get("pause.menu"),LeaveToMenu).AddToClassList("sc-pause-button");
             var audio=Row(card,"pause-audio","sc-pause-pair");
             pauseSound=Add(audio,"pause-sound","",ToggleSound);pauseSound.AddToClassList("sc-pause-half");
             pauseMusic=Add(audio,"pause-music","",ToggleMusic);pauseMusic.AddToClassList("sc-pause-half");
@@ -685,9 +681,10 @@ namespace SquashClash.Runtime.Menu
         private void ShowSound()
         {
             bool sound=AudioScape.SoundOn,music=MusicPlayer.MusicOn;
-            Switch(menuSound,sound,"Sonido: sí","Sonido: no");Switch(pauseSound,sound,"Sonido: sí","Sonido: no");
-            Switch(menuMusic,music,"Música: sí","Música: no");Switch(pauseMusic,music,"Música: sí","Música: no");
-            if(menuHand!=null)menuHand.text=Handedness.Left?"Mano: zurdo":"Mano: diestro";
+            string soundOn=Loc.Get("menu.soundOn"),soundOff=Loc.Get("menu.soundOff"),musicOn=Loc.Get("menu.musicOn"),musicOff=Loc.Get("menu.musicOff");
+            Switch(menuSound,sound,soundOn,soundOff);Switch(pauseSound,sound,soundOn,soundOff);
+            Switch(menuMusic,music,musicOn,musicOff);Switch(pauseMusic,music,musicOn,musicOff);
+            if(menuHand!=null)menuHand.text=Loc.Get(Handedness.Left?"menu.handLeft":"menu.handRight");
         }
         // A switch says its state in words and in look: an off switch is marked (sc-toggle--off).
         private static void Switch(Button button,bool on,string onText,string offText)
@@ -726,7 +723,7 @@ namespace SquashClash.Runtime.Menu
             Level=level;
             PlayerPrefs.SetInt(LevelKey,(int)level);PlayerPrefs.Save();
             for(int i=0;i<levels.Length;i++)if(levels[i]!=null)levels[i].EnableInClassList("sc-level--selected",i==(int)level);
-            if(menuDifficulty!=null)menuDifficulty.text="Dificultad: "+LevelTexts[(int)level];
+            if(menuDifficulty!=null)menuDifficulty.text=Loc.Format("menu.difficultyLevel",CareerLadder.LevelName(level));
         }
         // Jugar: a match against the chosen level, through the same call as the "Partido" button.
         public void Play()
@@ -790,10 +787,10 @@ namespace SquashClash.Runtime.Menu
                 drillItems[i].EnableInClassList("sc-level--selected",i==index);
             var drill=ShotDrills.All[index];
             drillDetail.text=drill.Id=="serve"
-                ?$"{drill.Launches.Count} saques del rival, globo y rápido, desde los dos cuadros. Espera el bote."
+                ?Loc.Format("drills.detail.serve",drill.Launches.Count)
                 :drill.Id=="volley"
-                ?$"{drill.Launches.Count} pelotas altas. Pégales antes del bote."
-                :$"{drill.Launches.Count} pelotas: desde la T, desde el fondo y adelante.";
+                ?Loc.Format("drills.detail.volley",drill.Launches.Count)
+                :Loc.Format("drills.detail.drive",drill.Launches.Count);
         }
         public void StartDrill()
         {
@@ -972,7 +969,7 @@ namespace SquashClash.Runtime.Menu
             if(drillEndWait<app.Tuning.Applied.Get("practice.repeatSeconds"))return;
             var run=drillMode.Current;
             drillEndTitle.text=run.Drill.Name;
-            drillEndText.text=$"{run.Played} pelotas jugadas.";
+            drillEndText.text=Loc.Format("drills.played",run.Played);
             BuildDrillSummary(run);
             ShowDrillRecord(run);
             drillSession=false;
@@ -987,7 +984,7 @@ namespace SquashClash.Runtime.Menu
             drillEndRecord.style.display=PersonalRecords.Enabled?DisplayStyle.Flex:DisplayStyle.None;
             if(!PersonalRecords.Enabled)return;
             var (broken,best)=PersonalRecords.ApplyDrill(run.Drill.Id,run.Count(ShotDrillVerdict.Perfect));
-            drillEndRecord.text=(broken?"¡Nuevo récord! ":"Tu récord: ")+PersonalRecords.PerfectsText(best);
+            drillEndRecord.text=Loc.Format(broken?"drills.record.new":"drills.record.best",PersonalRecords.PerfectsText(best));
         }
         // Rebuilt once, when the end card opens: the rows come from the pure core summary.
         private void BuildDrillSummary(ShotDrillRun run)
@@ -1035,9 +1032,9 @@ namespace SquashClash.Runtime.Menu
             drillError.style.display=drillStartFailed?DisplayStyle.Flex:DisplayStyle.None;
             PlaceDrillEndActions(linkedEnd);
             drillBar.style.display=showDrillBar?DisplayStyle.Flex:DisplayStyle.None;
-            if(cut)drillBarName.text="Tanda cortada";
+            if(cut)drillBarName.text=Loc.Get("drills.cut");
             drillBarCount.style.display=ball>0?DisplayStyle.Flex:DisplayStyle.None;
-            if(ball>0)drillBarCount.text=$"Pelota {ball} de {current.Drill.Launches.Count}";
+            if(ball>0)drillBarCount.text=Loc.Format("drills.ball",ball,current.Drill.Launches.Count);
             pause.style.display=paused?DisplayStyle.Flex:DisplayStyle.None;
             // Like the result card, the pause card and its scrim start under the header, whose button stays usable.
             if(paused&&header!=null&&!float.IsNaN(header.worldBound.yMax))pause.style.top=header.worldBound.yMax-root.worldBound.yMin+8;
