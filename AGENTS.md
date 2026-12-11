@@ -57,6 +57,7 @@ Condensado el 11 dic 2026. Solo lo vigente. El original byte a byte está en [do
 - Defaults T3 `207da8f2c636`, 132 claves; P0 efectivo `7a5972dacf1e`; SL5 T3 `d09119d6321b`; V `28e63d17dfbf`; SL5 V `8ec4deffc6c1`; ancla VL1 `24531a50618a`. Vigentes desde #84.
 - SimulationKey `166a96e319c7` (41 valores heredados, proyección `0d39e6016bd8`; P0 heredado, proyección `8de3f2ecb217`).
 - RallyParams, vigente desde #173 (SP-58 P1b, saque globo, 8 dic): `eca759185bb6` con «Saque nuevo» y «Dos paredes» encendidos y `HumanServeEarlyMs` 25. Con «Saque nuevo» apagado da `43694933a26e`. La proyección sin `HumanServeEarlyMs` da `c52abd67f633`, y la proyección histórica con «Saque nuevo» apagado, `2651908ca0f1`. La proyección sin `HumanServeEarlyMs` ni ningún campo `ServeKind*` sigue en `b2311f168c30`. Los fijan `Assets/SquashClash/Tests/EditMode/Rally/RivalAiTests.cs:61-63`, `ServeReceptionMarginTests.cs:14` y `ServeTests.cs:94-95`.
+- **Propuesto en la rama `feat/globo-defensivo` (sin fusionar; medido fuera de Unity, confirmar en Unity antes de fusionar):** RallyParams `eca759185bb6` → `813cdcf6d0f2`; con «Saque nuevo» apagado `43694933a26e` → `772af20f5ef7` (`RivalAiTests.cs:64-65`). Las proyecciones históricas excluyen `Defense*` y no cambian. Detalle en `docs/reviews/2026-12-11-globo-defensivo.md`.
 - Archivo P0-calib-1 SHA-256 `2f1295f201e238d9494bee285dd3f46e5bbb0f98b09ccde90fbd268f0874e4fd`.
 - Los hashes anteriores (hasta #173) y sus correcciones de registro están en el archivo del 11 dic.
 
