@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
+using SquashClash.Core.Localization;
 
 namespace SquashClash.Core.Shot
 {
     public sealed class ShotDrill
     {
         public string Id { get; }
-        public string Name { get; }
+        // The drill's name in the player's language (drill.<id>); a drill with no such key keeps the name it was built with.
+        public string Name => Loc.Has("drill." + Id) ? Loc.Get("drill." + Id) : name;
+        private readonly string name;
         public ShotDrillKind Kind { get; }
         // Practice: indices of PracticeLaunchDefinitions. Serve: indices of ServeDrillBalls.
         public IReadOnlyList<int> Launches { get; }
@@ -27,7 +30,7 @@ namespace SquashClash.Core.Shot
 
             Id = id;
             Kind = kind;
-            Name = name;
+            this.name = name;
             Launches = Array.AsReadOnly((int[])launches.Clone());
         }
     }

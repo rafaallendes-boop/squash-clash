@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SquashClash.Core.Localization;
 namespace SquashClash.Core.Rally
 {
     public enum CareerStageState { Locked, Open, Won }
@@ -7,16 +8,20 @@ namespace SquashClash.Core.Rally
     // One stage of «Camino a Lima»: a fictional rival at a fixed style and level, at an event in a city.
     public sealed class CareerStage
     {
-        public readonly int Number;public readonly string Event,City,Rival;public readonly RivalStyleId Style;public readonly AiLevel Level;
+        public readonly int Number;public readonly string City,Rival;public readonly RivalStyleId Style;public readonly AiLevel Level;
+        private readonly string spanishEvent;
+        // The event's name in the player's language (career.event.N); cities and rivals are names and stay as they are.
+        public string Event=>Loc.Has("career.event."+Number)?Loc.Get("career.event."+Number):spanishEvent;
         public CareerStage(int number,string @event,string city,string rival,RivalStyleId style,AiLevel level)
-        {Number=number;Event=@event;City=city;Rival=rival;Style=style;Level=level;}
+        {Number=number;spanishEvent=@event;City=city;Rival=rival;Style=style;Level=level;}
     }
     // «Camino a Lima» (spec 2026-12-11-camino-a-lima): eight matches from the club to the final in Lima. Stage 1 is open; winning a
     // stage's match opens the next; a loss changes nothing; any open stage can be replayed. Stages open in order, so the whole state is
     // how many stages are won from the first one (Won). Pure logic: the device keeps Serialize() and gives it back to Parse().
     public sealed class CareerLadder
     {
-        public const string Title="Camino a Lima",ChampionText="¡Campeón en Lima!";
+        public static string Title=>Loc.Get("career.title");
+        public static string ChampionText=>Loc.Get("career.champion");
         public const int Version=1;
         // Invented rivals and events (DELEGADA a Claude); never real people.
         public static readonly IReadOnlyList<CareerStage> Stages=new[]
@@ -30,7 +35,7 @@ namespace SquashClash.Core.Rally
             new CareerStage(7,"Semifinal sudamericana","Lima","Juanca Villacís",RivalStyleId.Definidor,AiLevel.Hard),
             new CareerStage(8,"Final sudamericana","Lima","Lucho Paredes",RivalStyleId.Completo,AiLevel.Hard)
         };
-        private static readonly string[] LevelNames={"Fácil","Media","Difícil"};
+        private static readonly string[] LevelKeys={"level.easy","level.medium","level.hard"};
         public int Won {get;private set;}
         public bool Complete=>Won==Stages.Count;
         // The stage to play next: the first one not won yet; -1 once the final is won.
@@ -57,24 +62,24 @@ namespace SquashClash.Core.Rally
             if(!int.TryParse(parts[1],System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out int won)||won>Stages.Count)return ladder;
             ladder.Won=won;return ladder;
         }
-        public static string LevelName(AiLevel level)=>LevelNames[(int)level];
-        private static string StateText(CareerStageState state)=>state==CareerStageState.Won?"Ganada":state==CareerStageState.Open?"Por jugar":"Bloqueada";
+        public static string LevelName(AiLevel level)=>Loc.Get(LevelKeys[(int)level]);
+        private static string StateText(CareerStageState state)=>Loc.Get(state==CareerStageState.Won?"career.state.won":state==CareerStageState.Open?"career.state.open":"career.state.locked");
         // Two lines for the stage list: «4. Regional Metropolitano · Santiago» and «Feña Riquelme · Definidor · Media · Por jugar».
         public string RowText(int index)
         {
             var stage=Stages[index];
-            return stage.Number+". "+stage.Event+" · "+stage.City+"\n"+stage.Rival+" · "+RivalStyle.Name(stage.Style)+" · "+LevelName(stage.Level)+" · "+StateText(State(index));
+            return stage.Number+". "+stage.Event+" · "+stage.City+"\n"+stage.Rival+" · "+RivalStyle.DisplayName(stage.Style)+" · "+LevelName(stage.Level)+" · "+StateText(State(index));
         }
-        public string Lead=>Complete?ChampionText:"Etapa "+(NextStage+1)+" de "+Stages.Count+". Gana el partido para abrir la siguiente.";
+        public string Lead=>Complete?ChampionText:Loc.Format("career.lead",NextStage+1,Stages.Count);
         // The result card's line for a finished stage match.
         public static string ResultLine(int index,CareerOutcome outcome)
         {
             switch(outcome)
             {
-                case CareerOutcome.StageWon:return "¡Etapa "+(index+1)+" superada! Se abre la etapa "+(index+2)+": "+Stages[index+1].Event+".";
+                case CareerOutcome.StageWon:return Loc.Format("career.stageWon",index+1,index+2,Stages[index+1].Event);
                 case CareerOutcome.Champion:return ChampionText;
-                case CareerOutcome.Lost:return Title+" · Etapa "+(index+1)+": vuelve a intentarlo.";
-                case CareerOutcome.WonAgain:return Title+" · Etapa "+(index+1)+" ganada otra vez.";
+                case CareerOutcome.Lost:return Loc.Format("career.lost",Title,index+1);
+                case CareerOutcome.WonAgain:return Loc.Format("career.wonAgain",Title,index+1);
                 default:return "";
             }
         }
