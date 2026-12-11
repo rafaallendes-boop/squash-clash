@@ -118,6 +118,8 @@ Con #193, cambiar también la última frase de la descripción («El juego no lo
 El juego no los envía a ningún servidor, salvo los logros y puntajes que van a Game Center si tienes sesión iniciada.
 ```
 
+«Novedades» no se muestra en la primera versión (1.4): estos textos no se cargan en la 1.0.
+
 <!-- campo:es.novedades max:4000 -->
 ```text
 Primera versión: partidos contra rivales de tres estilos en tres niveles, saque rápido o globo, «Entrena tu golpe» con drive, volea y recepción, récords personales y repetición del mejor punto en cámara lenta.
@@ -234,6 +236,8 @@ Con #193, cambiar también la última frase de la descripción («The game doesn
 The game doesn't send them to any server, except the achievements and scores that go to Game Center while you're signed in.
 ```
 
+«Novedades» no se muestra en la primera versión (1.4): estos textos no se cargan en la 1.0.
+
 <!-- campo:en.whats-new max:4000 -->
 ```text
 First release: matches against rivals with three styles at three levels, fast or lob serve, “Train your shot” with drive, volley and return drills, personal records and a slow-motion replay of your best point.
@@ -244,9 +248,9 @@ First release: matches against rivals with three styles at three levels, fast or
 First release: matches against rivals with three styles at three levels, Road to Lima with eight stages to the final, “Train your shot” with drive, volley and return drills, personal records and a slow-motion replay of your best point.
 ```
 
-### 1.3 Recuento de caracteres
+### 1.3 Recuento de caracteres y bytes
 
-Contado con el script del apéndice sobre este mismo archivo (`len()` de Python sobre el texto en NFC: una letra con tilde cuenta 1). «Descripción B» es la descripción con el bloque B insertado y una línea en blanco. «Descripción, peor caso» suma los bloques B, Game Center y reto y, en inglés, la nota de «sin #192».
+Contado con el script del apéndice sobre este mismo archivo (`len()` de Python sobre el texto en NFC: una letra con tilde cuenta 1). Las palabras clave se miden además en **bytes UTF-8**, porque su límite es de bytes: «You can provide up to 100 bytes of content» ([información de la versión](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/), consultada el 11 dic). Todas las variantes son ASCII, así que bytes y caracteres coinciden; una letra con tilde ocuparía 2 bytes. Los demás límites de la tabla son de caracteres. «Descripción B» es la descripción con el bloque B insertado y una línea en blanco. «Descripción, peor caso» suma los bloques B, Game Center y reto, el cierre de Game Center y, en inglés, la nota de «sin #192».
 
 | Campo | ES | EN | Límite |
 |---|---|---|---|
@@ -254,14 +258,14 @@ Contado con el script del apéndice sobre este mismo archivo (`len()` de Python 
 | Subtítulo | 26 | 20 | 30 |
 | Texto promocional | 155 | 146 | 170 |
 | Texto promocional B | 137 | 116 | 170 |
-| Palabras clave | 95 | 95 | 100 |
-| Palabras clave B | 96 | 93 | 100 |
-| Palabras clave con #193 (A / B) | 95 / 96 | 97 / 95 | 100 |
-| Descripción | 1.655 | 1.540 | 4.000 |
-| Descripción B | 1.853 | 1.738 | 4.000 |
-| Descripción, peor caso | 2.340 | 2.345 | 4.000 |
-| Novedades 1.0 | 209 | 209 | 4.000 |
-| Novedades 1.0 B | 233 | 235 | 4.000 |
+| Palabras clave, bytes UTF-8 | 95 | 95 | 100 bytes |
+| Palabras clave B, bytes UTF-8 | 96 | 93 | 100 bytes |
+| Palabras clave con #193 (A / B), bytes UTF-8 | 95 / 96 | 97 / 95 | 100 bytes |
+| Descripción | 1.696 | 1.582 | 4.000 |
+| Descripción B | 1.894 | 1.780 | 4.000 |
+| Descripción, peor caso | 2.458 | 2.469 | 4.000 |
+| Novedades (no va en la 1.0) | 209 | 209 | 4.000 |
+| Novedades B (no va en la 1.0) | 233 | 235 | 4.000 |
 
 El script también comprueba que las palabras clave, con y sin el cambio de #193, no tienen espacios después de las comas ni repiten palabras del nombre o del subtítulo: sin hallazgos.
 
@@ -274,7 +278,7 @@ El script también comprueba que las palabras clave, con y sin el cambio de #193
 - **Inglés honesto.** En `main` la interfaz está solo en español. La rama `feat/ingles` (#192, abierta) traduce lo que ve el jugador (198 textos, [spec](https://github.com/rafaallendes-boop/squash-clash/blob/feat/ingles/docs/superpowers/specs/2026-12-11-ingles.md)) y sigue el idioma del iPhone: inglés si el idioma preferido es inglés, español en cualquier otro caso. No hay selector dentro del juego. Por eso la descripción en inglés usa los nombres que trae #192 (Retriever, Attacker, All-rounder) y la nota «Good to know» se agrega solo si #192 no entra; en ese caso explica los nombres en español. Los paneles DEV y los nombres propios de «Camino a Lima» siguen en español, pero no salen en la ficha.
 - **Game Center (#193, abierta).** La rama `feat/game-center` inicia sesión en silencio al abrir la app (`GameCenterService.AuthenticateOnce`, por la Social API de Unity) y, si falla o el jugador cancela, el juego sigue igual. Tiene 10 logros y 2 tablas, con los IDs en [`docs/release/2026-12-11-game-center.md`](https://github.com/rafaallendes-boop/squash-clash/blob/feat/game-center/docs/release/2026-12-11-game-center.md) de esa rama. Por eso la ficha ya no dice «sin cuentas»: el juego no tiene cuenta propia y funciona sin conexión, pero Game Center es una cuenta de Apple que el jugador puede tener. «Sin crear una cuenta» y «se guardan en tu iPhone» valen con y sin #193. «El juego no los envía a ningún servidor» vale solo sin #193; con #193 se usa el cierre de Game Center de 1.1 y 1.2. La ficha no dice que los datos nunca salen del iPhone, porque iOS respalda Documents en iCloud o en un computador (§3). El bloque de Game Center nombra solo lo que el documento de la rama respalda y no promete un botón de tablas: el menú muestra «Logros» con sesión iniciada y las tablas se ven en la app Juegos de Apple.
 - **Reto (#195, abierta).** La rama `feat/reto` agrega «Retar a un amigo» en la tarjeta final: copia al portapapeles un texto con el resultado y un código de 8 caracteres, y avisa «Copiado. Pégalo en WhatsApp». No abre ningún enlace. «Aceptar reto» lee el código y arranca el partido con el mismo nivel, el mismo estilo y la misma semilla del rival ([revisión de la rama](https://github.com/rafaallendes-boop/squash-clash/blob/feat/reto/docs/reviews/2026-12-11-reto.md)). La app no envía nada a ningún servidor: lo manda la persona desde la app que elija. El bloque de la descripción no nombra WhatsApp, para no poner una marca ajena en la ficha y porque el texto copiado sirve en cualquier app (**Propuesta de Claude, pendiente de aprobación del PO**); las notas para la revisión sí lo nombran (§5).
-- **«Novedades».** En la primera versión App Store Connect no suele pedir este campo (verificar al cargar). El texto queda listo y sirve también como «Qué probar» de TestFlight o para la 1.0.1.
+- **«Novedades» no se muestra en la primera versión.** Apple, [información de la versión](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/): «This property isn't available for the first version of the app but required for all subsequent versions.» En la 1.0 no se carga. El texto queda como base para el «Qué probar» de TestFlight y para las «Novedades» de la 1.0.1, que tendrá que describir lo que cambie respecto de la 1.0.
 
 ## 2. Clasificación por edades
 
@@ -429,7 +433,7 @@ Todo esto es **de Rafael**; nadie más lo hace ni lo da por hecho. El orden deta
 - [ ] **[PO]** Declarar el estado de comerciante (*trader*) si la app se distribuye en la Unión Europea (Ley de Servicios Digitales). Verificar si App Store Connect lo pide al elegir países.
 - [ ] **[PO]** Crear el App ID y el registro de la app con el bundle ID de §5, el nombre (si está tomado, ver pregunta abierta 1), el idioma principal y un SKU.
 - [ ] **[PO]** Activar GitHub Pages y abrir las dos URL de §5 desde el iPhone.
-- [ ] **[PO]** Cargar los textos de §1 en las dos localizaciones, la categoría, las URLs, el copyright y las notas de revisión.
+- [ ] **[PO]** Cargar los textos de §1 en las dos localizaciones (sin «Novedades», que la 1.0 no lleva), la categoría, las URLs, el copyright y las notas de revisión.
 - [ ] **[PO]** Con la build de la 1.0 ya aprobada, responder la clasificación por edades (§2), App Privacy (§3) y el cumplimiento de exportación.
 - [ ] **[PO]** Capturar y subir las capturas (§4).
 - [ ] **[PO]** Si entra #193: crear los logros y las tablas de Game Center y activarlo en la versión (pregunta abierta 4).
@@ -476,12 +480,16 @@ def insert(text, block, before):
     cut = "\n\n" + before
     assert cut in text
     return text.replace(cut, "\n\n" + block + cut, 1)
-for lang, desc, rec, way, b, gc, reto in (
-        ("es", "es.descripcion", "TUS RÉCORDS", "A TU MANERA", "es.descripcion-bloque-B", "es.descripcion-bloque-gc", "es.descripcion-bloque-reto"),
-        ("en", "en.description", "YOUR RECORDS", "YOUR WAY", "en.description-block-B", "en.description-block-gc", "en.description-block-reto")):
+for lang, desc, rec, way, b, gc, reto, close, close_gc in (
+        ("es", "es.descripcion", "TUS RÉCORDS", "A TU MANERA", "es.descripcion-bloque-B", "es.descripcion-bloque-gc", "es.descripcion-bloque-reto",
+         "El juego no los envía a ningún servidor.", "es.descripcion-cierre-gc"),
+        ("en", "en.description", "YOUR RECORDS", "YOUR WAY", "en.description-block-B", "en.description-block-gc", "en.description-block-reto",
+         "The game doesn't send them to any server.", "en.description-cierre-gc")):
     base = fields[desc][1]
     fields[desc + "-B"] = (4000, insert(base, fields[b][1], rec))
     full = insert(insert(fields[desc + "-B"][1], fields[gc][1], way), fields[reto][1], way)
+    assert full.endswith(close)
+    full = full[:-len(close)] + fields[close_gc][1]
     if lang == "en":
         full += "\n\n" + fields["en.description-nota-sin-192"][1]
     fields[desc + "-max"] = (4000, full)
@@ -496,8 +504,8 @@ for lang, name, sub, kws in (("es","es.nombre","es.subtitulo",["es.palabras-clav
         old, new = swaps[lang]
         for label, t in ((k, fields[k][1]), (k + "-gc", ",".join(new if i == old else i for i in fields[k][1].split(",")))):
             items = t.split(",")
-            print(label, len(t), "spaces-after-comma:", ", " in t, "repeats:", [i for i in items if words(i) & taken], "dupes:", len(items)!=len(set(items)), "n=", len(items))
+            print(label, len(t), "chars", len(t.encode("utf-8")), "bytes", "spaces-after-comma:", ", " in t, "repeats:", [i for i in items if words(i) & taken], "dupes:", len(items)!=len(set(items)), "n=", len(items))
 EOF
 ```
 
-«-max» es el peor caso: la descripción con los bloques B, Game Center y reto y, en inglés, la nota de «sin #192» (en la práctica no van juntas, pero así se acota el largo). Las últimas líneas de la salida revisan las palabras clave, también con el cambio de Game Center («-gc»): largo, espacios después de una coma, palabras del nombre o del subtítulo repetidas y duplicados.
+«-max» es el peor caso: la descripción con los bloques B, Game Center y reto y, en inglés, la nota de «sin #192» (en la práctica no van juntas, pero así se acota el largo). Las últimas líneas de la salida revisan las palabras clave, también con el cambio de Game Center («-gc»): largo en caracteres y en bytes UTF-8, espacios después de una coma, palabras del nombre o del subtítulo repetidas y duplicados.
