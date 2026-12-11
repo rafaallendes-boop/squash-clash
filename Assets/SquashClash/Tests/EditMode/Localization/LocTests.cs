@@ -282,6 +282,12 @@ namespace SquashClash.Core.Tests.Localization
             }
             finally{Loc.Current=previous;}
         }
+        // Game Center (docs/release/2026-12-11-game-center.md): the main menu's entry to the system achievements screen.
+        [Test] public void AchievementsEntry_ReadsInBothLanguages()
+        {
+            Assert.That(Loc.Get("menu.achievements",Language.Spanish),Is.EqualTo("Logros"));
+            Assert.That(Loc.Get("menu.achievements",Language.English),Is.EqualTo("Achievements"));
+        }
         [Test] public void UnknownKey_ShowsItself()=>Assert.That(Loc.Get("no.such.key",Language.English),Is.EqualTo("no.such.key"));
         [TestCase("English",Language.English)][TestCase("Spanish",Language.Spanish)][TestCase("Portuguese",Language.Spanish)][TestCase("Unknown",Language.Spanish)][TestCase("",Language.Spanish)]
         public void DeviceLanguage_EnglishOnlyForEnglish(string system,Language expected)=>Assert.That(Loc.FromSystem(system),Is.EqualTo(expected));
