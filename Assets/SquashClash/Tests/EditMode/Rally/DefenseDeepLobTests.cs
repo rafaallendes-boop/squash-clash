@@ -43,7 +43,7 @@ namespace SquashClash.Core.Tests.Rally
         [Test] public void Defaults_DeepLobOn_VolleyOwnSlackOff()
         {
             var p=new RallyParams();
-            Assert.That((p.DefenseDeepLob,p.DefenseDeepZ,p.DefenseLobAim,p.DefenseLobPower,p.DefenseVolleyOwnSlack),Is.EqualTo((1d,7d,4.2,.65,0d)));
+            Assert.That((p.DefenseDeepLob,p.DefenseDeepZ,p.DefenseLobAim,p.DefenseLobPower,p.DefenseVolleyOwnSlack),Is.EqualTo((1d,7d,3.6,.7,0d)));
         }
         // (1) With the feature on, every front-wall choice under pressure from the back forecasts a good first bounce at or beyond DefenseDeepZ.
         [TestCase(RivalStyleId.Fondista)][TestCase(RivalStyleId.Definidor)][TestCase(RivalStyleId.Completo)]

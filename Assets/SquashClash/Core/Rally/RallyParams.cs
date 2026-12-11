@@ -105,7 +105,7 @@ namespace SquashClash.Core.Rally
         // among its allowed front-wall defensive options, only those whose own forecast is good and first bounces at or beyond DefenseDeepZ
         // (m from the front wall); boasts stay open. With none that deep, today's set (without the added lobs). 0 = today's rule exactly.
         // DefenseVolleyOwnSlack: 1 = a volley is defensive by its own slack (T* minus K_in of the volley window), not the bounce's; 0 = off.
-        public double DefenseDeepLob=1,DefenseDeepZ=7,DefenseLobAim=4.2,DefenseLobPower=.65,DefenseVolleyOwnSlack=0;
+        public double DefenseDeepLob=1,DefenseDeepZ=7,DefenseLobAim=3.6,DefenseLobPower=.7,DefenseVolleyOwnSlack=0;
         public string Hash
         {
             get
