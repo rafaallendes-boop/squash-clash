@@ -997,8 +997,8 @@ namespace SquashClash.Runtime.Menu
             if(!PersonalRecords.Enabled)return;
             var (broken,best)=PersonalRecords.ApplyDrill(run.Drill.Id,run.Count(ShotDrillVerdict.Perfect));
             drillEndRecord.text=Loc.Format(broken?"drills.record.new":"drills.record.best",PersonalRecords.PerfectsText(best));
-            // Game Center: a finished run's Perfects (cut runs never get here). Off the device, nothing.
-            if(GameCenterService.Authenticated)GameCenterService.Report(AchievementRules.ForDrill(run.Count(ShotDrillVerdict.Perfect)));
+            // Game Center: a finished run's Perfects (cut runs never get here). Not signed in, it waits on the device; off the device, nothing.
+            if(GameCenterService.Active)GameCenterService.Report(AchievementRules.ForDrill(run.Count(ShotDrillVerdict.Perfect)));
         }
         // Rebuilt once, when the end card opens: the rows come from the pure core summary.
         private void BuildDrillSummary(ShotDrillRun run)
