@@ -105,6 +105,9 @@ namespace SquashClash.Core.Rally
             }
             return wait;
         }
+        // The game builds a new RivalAi every point: carry this value from the previous point's rival so the read lasts the match.
+        public double OpponentRead {get=>double.IsNaN(read)?context.Params.RivalFollowPrior:read;set=>read=value;}
+        private double read=double.NaN;
         // Serve kinds (design 2026-11-20-serve): the style's drive share, drawn from its own stream so its strokes never change.
         public double ServeDriveShare=>Style.Id==RivalStyleId.Definidor?context.Params.ServeKindDriveShooter:Style.Id==RivalStyleId.Completo?context.Params.ServeKindDriveAllRound:context.Params.ServeKindDriveFondo;
         public ServeType ChooseServe(ServiceBox box)=>serveRandom.NextDouble()<ServeDriveShare?ServeType.Drive:ServeType.Lob;

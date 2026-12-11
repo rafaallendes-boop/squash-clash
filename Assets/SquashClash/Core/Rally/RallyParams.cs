@@ -108,6 +108,11 @@ namespace SquashClash.Core.Rally
         // DefenseDeepLobHard (review 2026-12-11-globo-defensivo): 0 leaves the Hard rival as in main, because with it on N2 moved Hard Definidor
         // and Hard Completo newcomers by 8.2 and 5.8 pp; Hard needs its own k recalibration before it can defend deep. 1 = Hard too.
         public double DefenseDeepLob=1,DefenseDeepZ=7,DefenseLobAim=3.6,DefenseLobPower=.7,DefenseVolleyOwnSlack=0,DefenseDeepLobHard=0;
+        // Follow a deep opponent (review 2026-12-11-rival-alcanza; RivalAi.Follow): after its own deep shot the rival recovers deeper when it
+        // has read that the opponent keeps hitting deep. RivalFollowGain 0 = today's recovery exactly. RivalFollowEasy / RivalFollowHard:
+        // 1 = also at that level, 0 = that level keeps today's recovery.
+        public double RivalFollowGain=2,RivalFollowFromZ=6,RivalFollowMax=1.5,RivalFollowRead=.2,RivalFollowReadZ=6.5,RivalFollowPrior=.6,RivalFollowReadFloor=.75;
+        public double RivalFollowEasy=1,RivalFollowHard=1;
         public string Hash
         {
             get
