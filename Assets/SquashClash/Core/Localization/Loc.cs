@@ -22,6 +22,31 @@ namespace SquashClash.Core.Localization
         public static string Format(string key,params object[] args)=>string.Format(System.Globalization.CultureInfo.InvariantCulture,Get(key),args);
         // key.one for exactly one, key.other for any other count; both take the count as {0}.
         public static string Count(string key,int count)=>Format(key+(count==1?".one":".other"),count);
-        public static bool TryTranslate(string text,Language from,Language to,out string translated){translated=text;return false;}
+        // «Ajustes» (docs/reviews/2026-12-11-ajustes.md): when the player changes the language, what is already on screen is relabeled. A text
+        // that is exactly one entry of the table (one without placeholders) in `from` becomes that entry in `to`. Anything else is left as it
+        // is: a text built from a template, a text that is not in the table, and a text two entries share while they differ in `to`.
+        public static bool TryTranslate(string text,Language from,Language to,out string translated)
+        {
+            translated=text;
+            if(string.IsNullOrEmpty(text)||from==to)return false;
+            var index=from==Language.English?englishToSpanish??(englishToSpanish=Index(Language.English,Language.Spanish))
+                :spanishToEnglish??(spanishToEnglish=Index(Language.Spanish,Language.English));
+            if(!index.TryGetValue(text,out var found)||found==null)return false;
+            translated=found;return true;
+        }
+        private static Dictionary<string,string> spanishToEnglish,englishToSpanish;
+        // Text in `from` -> the same entry in `to`; null where entries that share the text disagree in `to`.
+        private static Dictionary<string,string> Index(Language from,Language to)
+        {
+            var index=new Dictionary<string,string>();
+            foreach(var key in Keys)
+            {
+                string text=Get(key,from),other=Get(key,to);
+                if(text.Contains("{"))continue;
+                if(index.TryGetValue(text,out var seen)){if(seen!=other)index[text]=null;}
+                else index.Add(text,other);
+            }
+            return index;
+        }
     }
 }
