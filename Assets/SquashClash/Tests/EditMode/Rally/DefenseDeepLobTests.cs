@@ -43,7 +43,65 @@ namespace SquashClash.Core.Tests.Rally
         [Test] public void Defaults_DeepLobOn_VolleyOwnSlackOff()
         {
             var p=new RallyParams();
-            Assert.That((p.DefenseDeepLob,p.DefenseDeepZ,p.DefenseLobAim,p.DefenseLobPower,p.DefenseVolleyOwnSlack),Is.EqualTo((1d,7d,3.6,.7,0d)));
+            Assert.That((p.DefenseDeepLob,p.DefenseDeepZ,p.DefenseLobAim,p.DefenseLobPower,p.DefenseVolleyOwnSlack,p.DefenseDeepLobHard),Is.EqualTo((1d,7d,3.6,.7,0d,0d)));
+        }
+        // (6) Hard stays as main by default (DefenseDeepLobHard 0): the game's rival (RivalAi.For) and the calibration's (built with its level)
+        // decide bit for bit like main at Hard, under pressure from the back, with a volley or not. Easy and Medium are not affected.
+        [Test] public void Hard_OffByDefault_DecidesBitForBitLikeMain()
+        {
+            var c=Context();var o=Observe(c,new Vector2(3.6f,5.2f));
+            foreach(var style in Styles)
+            foreach(var slack in new[]{.02,.05})
+            foreach(var at in Back)
+            foreach(bool withVolley in new[]{false,true})
+            {
+                var own=OwnPlan(c,slack,at);if(withVolley)own=WithVolley(c,own,new Vector3(at.x,1.2f,at.z-1.2f));
+                var difficulty=RivalStyle.Difficulty(c.Params,style,AiLevel.Hard);long seed=19+(long)style*5;
+                var game=RivalAi.For(c,AiLevel.Hard,style,seed);var built=new RivalAi(c,difficulty,style,seed,AiLevel.Hard);
+                var main=new MainReference(c,difficulty,style,seed);
+                for(int i=0;i<40;i++)
+                {
+                    var expected=Fields(main.Decide(o,own));
+                    Assert.That(Fields(game.Decide(o,own)),Is.EqualTo(expected),"For "+style+" slack "+slack+" "+at+" volley "+withVolley+" decision "+i);
+                    Assert.That(Fields(built.Decide(o,own)),Is.EqualTo(expected),"built "+style+" slack "+slack+" "+at+" volley "+withVolley+" decision "+i);
+                }
+            }
+        }
+        // (7) DefenseDeepLobHard 1 switches it on at Hard: every front-wall choice under pressure from the back forecasts a deep good bounce.
+        [TestCase(RivalStyleId.Fondista)][TestCase(RivalStyleId.Definidor)][TestCase(RivalStyleId.Completo)]
+        public void Hard_SwitchedOn_EveryFrontWallChoiceForecastsADeepBounce(RivalStyleId style)
+        {
+            var c=Context(p=>p.DefenseDeepLobHard=1);var o=Observe(c,new Vector2(3.6f,5.2f));int frontWall=0;
+            foreach(var at in Back)
+            {
+                var own=OwnPlan(c,.02,at);var ai=RivalAi.For(c,AiLevel.Hard,style,37);
+                for(int i=0;i<150;i++)
+                {
+                    var s=ai.Decide(o,own);
+                    if(!s.Swing||s.Option.Line==ShotLine.Boast)continue;
+                    frontWall++;var f=Forecast(c,at,s.Option);
+                    Assert.That(f.Good&&f.FirstBounce.z>=(float)c.Params.DefenseDeepZ,Is.True,at+" decision "+i+": "+s.Option.Line+" bounce "+f.FirstBounce.z);
+                }
+            }
+            Assert.That(frontWall,Is.GreaterThan(0),"some front-wall lobs were chosen");
+        }
+        // (8) The level only gates Hard: Easy and Medium built with their level defend deep as before.
+        [TestCase(AiLevel.Easy)][TestCase(AiLevel.Medium)]
+        public void EasyAndMedium_BuiltWithTheirLevel_StillDefendDeep(AiLevel level)
+        {
+            var c=Context();var o=Observe(c,new Vector2(3.6f,5.2f));int frontWall=0;
+            foreach(var at in Back)
+            {
+                var own=OwnPlan(c,.02,at);var ai=new RivalAi(c,RivalStyle.Difficulty(c.Params,RivalStyleId.Fondista,level),RivalStyleId.Fondista,41,level);
+                for(int i=0;i<150;i++)
+                {
+                    var s=ai.Decide(o,own);
+                    if(!s.Swing||s.Option.Line==ShotLine.Boast)continue;
+                    frontWall++;var f=Forecast(c,at,s.Option);
+                    Assert.That(f.Good&&f.FirstBounce.z>=(float)c.Params.DefenseDeepZ,Is.True,level+" "+at+" decision "+i);
+                }
+            }
+            Assert.That(frontWall,Is.GreaterThan(0),"some front-wall lobs were chosen");
         }
         // (1) With the feature on, every front-wall choice under pressure from the back forecasts a good first bounce at or beyond DefenseDeepZ.
         [TestCase(RivalStyleId.Fondista)][TestCase(RivalStyleId.Definidor)][TestCase(RivalStyleId.Completo)]

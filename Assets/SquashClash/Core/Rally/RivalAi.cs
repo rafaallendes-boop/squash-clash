@@ -82,9 +82,11 @@ namespace SquashClash.Core.Rally
         public RivalStyle Style {get;}
         // The game's rival: the level's shared noise scaled by the (style, level) factor.
         public static RivalAi For(RallyContext context,AiLevel level,RivalStyleId style,long seed)
-            =>new RivalAi(context,RivalStyle.Difficulty(context.Params,style,level),style,seed);
-        public RivalAi(RallyContext context,AiDifficulty difficulty,RivalStyleId style,long seed)
-        {this.context=context??throw new ArgumentNullException(nameof(context));this.difficulty=difficulty;Style=RivalStyle.For(context.Params,style);random=new RallyRng(seed);serveRandom=new RallyRng(unchecked(seed*7919L+20261120L));}
+            =>new RivalAi(context,RivalStyle.Difficulty(context.Params,style,level),style,seed,level);
+        // level: the rival's level when known (the game and the calibration pass it); it only gates the deep defensive lob at Hard.
+        public RivalAi(RallyContext context,AiDifficulty difficulty,RivalStyleId style,long seed,AiLevel? level=null)
+        {this.context=context??throw new ArgumentNullException(nameof(context));this.difficulty=difficulty;this.level=level;Style=RivalStyle.For(context.Params,style);random=new RallyRng(seed);serveRandom=new RallyRng(unchecked(seed*7919L+20261120L));}
+        private readonly AiLevel? level;
         public int PerceptionSteps=>context.Steps(difficulty.PerceptionS);
         public Vector2 StanceNoise()=>new Vector2((float)random.NextGaussian(difficulty.StanceSigma),(float)random.NextGaussian(difficulty.StanceSigma));
         public Vector2 Wait=>context.ClampBody(context.T+new Vector2((float)context.Params.WaitLateralOffset,(float)Style.WaitBehindT));
