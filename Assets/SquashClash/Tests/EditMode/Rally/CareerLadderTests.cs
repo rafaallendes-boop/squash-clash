@@ -1,0 +1,207 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using SquashClash.Core.Rally;
+
+namespace SquashClash.Core.Tests.Rally
+{
+    // «Camino a Lima» (spec docs/superpowers/specs/2026-12-11-camino-a-lima.md): the ladder of eight matches, pure logic only.
+    public sealed class CareerLadderTests
+    {
+        private static CareerLadder WonUpTo(int stages)
+        {
+            var ladder = new CareerLadder();
+            for (int i = 0; i < stages; i++) ladder.Record(i, true);
+            return ladder;
+        }
+
+        [Test]
+        public void Table_HasEightStages_WithTheLevelOfEachTier()
+        {
+            Assert.That(CareerLadder.Stages.Count, Is.EqualTo(8));
+            for (int i = 0; i < 8; i++)
+            {
+                var expected = i < 3 ? AiLevel.Easy : i < 6 ? AiLevel.Medium : AiLevel.Hard;
+                Assert.That(CareerLadder.Stages[i].Level, Is.EqualTo(expected), "stage " + (i + 1));
+                Assert.That(CareerLadder.Stages[i].Number, Is.EqualTo(i + 1));
+            }
+        }
+
+        [Test]
+        public void Table_MixesStyles_NoTwoNeighboursAlike_AndEveryTierHasTwoStyles()
+        {
+            var stages = CareerLadder.Stages;
+            for (int i = 1; i < stages.Count; i++)
+                Assert.That(stages[i].Style, Is.Not.EqualTo(stages[i - 1].Style), "stages " + i + " and " + (i + 1));
+            foreach (var tier in new[] { new[] { 0, 1, 2 }, new[] { 3, 4, 5 }, new[] { 6, 7 } })
+            {
+                var styles = new HashSet<RivalStyleId>();
+                foreach (int i in tier) styles.Add(stages[i].Style);
+                Assert.That(styles.Count, Is.GreaterThanOrEqualTo(2), "tier from stage " + (tier[0] + 1));
+            }
+        }
+
+        [Test]
+        public void Table_EveryStageHasItsOwnRivalEventAndCity_AndTheLastIsInLima()
+        {
+            var rivals = new HashSet<string>();
+            foreach (var stage in CareerLadder.Stages)
+            {
+                Assert.That(string.IsNullOrWhiteSpace(stage.Rival), Is.False, "rival of " + stage.Number);
+                Assert.That(string.IsNullOrWhiteSpace(stage.Event), Is.False, "event of " + stage.Number);
+                Assert.That(string.IsNullOrWhiteSpace(stage.City), Is.False, "city of " + stage.Number);
+                Assert.That(rivals.Add(stage.Rival), Is.True, "rival repeated: " + stage.Rival);
+            }
+            Assert.That(CareerLadder.Stages[7].City, Is.EqualTo("Lima"));
+        }
+
+        [Test]
+        public void New_OnlyTheFirstStageIsOpen()
+        {
+            var ladder = new CareerLadder();
+            Assert.That(ladder.State(0), Is.EqualTo(CareerStageState.Open));
+            for (int i = 1; i < 8; i++) Assert.That(ladder.State(i), Is.EqualTo(CareerStageState.Locked), "stage " + (i + 1));
+            Assert.That(ladder.NextStage, Is.EqualTo(0));
+            Assert.That(ladder.Won, Is.EqualTo(0));
+            Assert.That(ladder.Complete, Is.False);
+        }
+
+        [Test]
+        public void WinningTheOpenStage_WinsIt_AndOpensTheNext()
+        {
+            var ladder = new CareerLadder();
+            Assert.That(ladder.Record(0, true), Is.EqualTo(CareerOutcome.StageWon));
+            Assert.That(ladder.State(0), Is.EqualTo(CareerStageState.Won));
+            Assert.That(ladder.State(1), Is.EqualTo(CareerStageState.Open));
+            Assert.That(ladder.State(2), Is.EqualTo(CareerStageState.Locked));
+            Assert.That(ladder.NextStage, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Losing_ChangesNothing()
+        {
+            var ladder = WonUpTo(2);
+            string before = ladder.Serialize();
+            Assert.That(ladder.Record(2, false), Is.EqualTo(CareerOutcome.Lost));
+            Assert.That(ladder.Record(0, false), Is.EqualTo(CareerOutcome.Lost), "losing a won stage again");
+            Assert.That(ladder.Serialize(), Is.EqualTo(before));
+            Assert.That(ladder.State(0), Is.EqualTo(CareerStageState.Won), "a later loss never takes a stage back");
+            Assert.That(ladder.NextStage, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void ReplayingAWonStage_IsAllowed_AndChangesNothing()
+        {
+            var ladder = WonUpTo(3);
+            Assert.That(ladder.IsUnlocked(1), Is.True);
+            Assert.That(ladder.Record(1, true), Is.EqualTo(CareerOutcome.WonAgain));
+            Assert.That(ladder.Won, Is.EqualTo(3));
+            Assert.That(ladder.State(3), Is.EqualTo(CareerStageState.Open));
+            Assert.That(ladder.State(4), Is.EqualTo(CareerStageState.Locked));
+        }
+
+        [TestCase(1)]
+        [TestCase(5)]
+        [TestCase(7)]
+        [TestCase(8)]
+        [TestCase(-1)]
+        public void ALockedOrUnknownStage_CountsForNothing(int index)
+        {
+            var ladder = new CareerLadder();
+            Assert.That(ladder.IsUnlocked(index), Is.False);
+            Assert.That(ladder.Record(index, true), Is.EqualTo(CareerOutcome.None));
+            Assert.That(ladder.Record(index, false), Is.EqualTo(CareerOutcome.None));
+            Assert.That(ladder.Won, Is.EqualTo(0));
+            Assert.That(ladder.State(index), Is.EqualTo(CareerStageState.Locked));
+        }
+
+        [Test]
+        public void BeatingTheFinal_CompletesTheLadder()
+        {
+            var ladder = WonUpTo(7);
+            Assert.That(ladder.Complete, Is.False);
+            Assert.That(ladder.Record(7, true), Is.EqualTo(CareerOutcome.Champion));
+            Assert.That(ladder.Complete, Is.True);
+            Assert.That(ladder.NextStage, Is.EqualTo(-1));
+            for (int i = 0; i < 8; i++) Assert.That(ladder.State(i), Is.EqualTo(CareerStageState.Won));
+            Assert.That(ladder.Record(7, true), Is.EqualTo(CareerOutcome.WonAgain), "the final can be replayed");
+            Assert.That(ladder.Complete, Is.True);
+        }
+
+        [TestCase(0)]
+        [TestCase(3)]
+        [TestCase(8)]
+        public void Serialize_RoundTrips(int won)
+        {
+            var ladder = WonUpTo(won);
+            var back = CareerLadder.Parse(ladder.Serialize());
+            Assert.That(back.Won, Is.EqualTo(won));
+            Assert.That(back.Serialize(), Is.EqualTo(ladder.Serialize()));
+        }
+
+        [Test]
+        public void Serialize_IsVersioned()
+        {
+            Assert.That(WonUpTo(3).Serialize(), Is.EqualTo("1:3"));
+            Assert.That(new CareerLadder().Serialize(), Is.EqualTo("1:0"));
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("   ")]
+        [TestCase("basura")]
+        [TestCase("1:")]
+        [TestCase("1:x")]
+        [TestCase("1:-1")]
+        [TestCase("1:9")]
+        [TestCase("1:3:extra")]
+        [TestCase("2:3")]
+        [TestCase("0:3")]
+        [TestCase(":3")]
+        [TestCase("3")]
+        public void Parse_MissingOrCorruptData_StartsANewLadder(string text)
+        {
+            var ladder = CareerLadder.Parse(text);
+            Assert.That(ladder.Won, Is.EqualTo(0));
+            Assert.That(ladder.State(0), Is.EqualTo(CareerStageState.Open));
+            Assert.That(ladder.State(1), Is.EqualTo(CareerStageState.Locked));
+        }
+
+        [Test]
+        public void Texts_NameTheLevelsAsTheMenuDoes()
+        {
+            Assert.That(CareerLadder.LevelName(AiLevel.Easy), Is.EqualTo("Fácil"));
+            Assert.That(CareerLadder.LevelName(AiLevel.Medium), Is.EqualTo("Media"));
+            Assert.That(CareerLadder.LevelName(AiLevel.Hard), Is.EqualTo("Difícil"));
+        }
+
+        [Test]
+        public void RowText_ShowsNumberEventRivalStyleLevelAndState()
+        {
+            var ladder = WonUpTo(1);
+            var first = CareerLadder.Stages[0];
+            Assert.That(ladder.RowText(0), Is.EqualTo("1. " + first.Event + " · " + first.City + "\n" + first.Rival + " · " + RivalStyle.Name(first.Style) + " · Fácil · Ganada"));
+            Assert.That(ladder.RowText(1).EndsWith(" · Por jugar"), Is.True, ladder.RowText(1));
+            Assert.That(ladder.RowText(2).EndsWith(" · Bloqueada"), Is.True, ladder.RowText(2));
+            Assert.That(ladder.RowText(2).StartsWith("3. "), Is.True, ladder.RowText(2));
+        }
+
+        [Test]
+        public void Lead_SaysWhereThePlayerIs_AndCrownsTheChampion()
+        {
+            Assert.That(new CareerLadder().Lead, Is.EqualTo("Etapa 1 de 8. Gana el partido para abrir la siguiente."));
+            Assert.That(WonUpTo(4).Lead, Is.EqualTo("Etapa 5 de 8. Gana el partido para abrir la siguiente."));
+            Assert.That(WonUpTo(8).Lead, Is.EqualTo("¡Campeón en Lima!"));
+        }
+
+        [Test]
+        public void ResultLine_TellsWhatTheMatchDidToTheLadder()
+        {
+            var second = CareerLadder.Stages[1];
+            Assert.That(CareerLadder.ResultLine(0, CareerOutcome.StageWon), Is.EqualTo("¡Etapa 1 superada! Se abre la etapa 2: " + second.Event + "."));
+            Assert.That(CareerLadder.ResultLine(7, CareerOutcome.Champion), Is.EqualTo("¡Campeón en Lima!"));
+            Assert.That(CareerLadder.ResultLine(2, CareerOutcome.Lost), Is.EqualTo("Camino a Lima · Etapa 3: vuelve a intentarlo."));
+            Assert.That(CareerLadder.ResultLine(1, CareerOutcome.WonAgain), Is.EqualTo("Camino a Lima · Etapa 2 ganada otra vez."));
+            Assert.That(CareerLadder.ResultLine(1, CareerOutcome.None), Is.EqualTo(""));
+        }
+    }
+}
