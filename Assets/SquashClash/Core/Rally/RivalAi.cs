@@ -119,6 +119,8 @@ namespace SquashClash.Core.Rally
         // The game builds a new RivalAi every point: carry this value from the previous point's rival so the read lasts the match.
         public double OpponentRead {get=>double.IsNaN(read)?context.Params.RivalFollowPrior:read;set=>read=value;}
         private double read=double.NaN;
+        // Back to RivalFollowPrior: a new match (RallySim.PlayMatch, as RallyDirector does at ResetScore).
+        public void ResetRead()=>read=double.NaN;
         private void ReadOpponent(in AiObservation observation)
         {
             if(observation.Shots==0)return;
