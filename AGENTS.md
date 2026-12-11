@@ -72,6 +72,7 @@ Condensado el 11 dic 2026. Solo lo vigente. El original byte a byte está en [do
   - [#191](https://github.com/rafaallendes-boop/squash-clash/pull/191): propuesta de ficha de App Store (solo documentación). La ficha es exclusiva del PO (§7), así que sigue pendiente de su decisión.
   - [#192](https://github.com/rafaallendes-boop/squash-clash/pull/192): inglés según el idioma del iPhone. Va sobre #190.
   - [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193): Game Center, con logros y rankings. Va sobre #192.
+  - Sin PR: `feat/ajustes`, pantalla «Ajustes» (sonido, música, vibración, mano e idioma). Va sobre `feat/reto` ([#195](https://github.com/rafaallendes-boop/squash-clash/pull/195)). Decisiones **DELEGADAS a Claude** ([informe](docs/reviews/2026-12-11-ajustes.md)); implementó un subagente de Claude, cuya revisión no es independiente.
 - **Pendiente con Rafael**
   - Renovar el perfil antes del 16 dic a las 12:34 Chile (§8).
   - Ver en el iPhone «Practicar volea» (criterios 26–27 de su spec) y «Practicar recepción». Tampoco se han verificado en el teléfono: el récord por tanda de «Entrena tu golpe» (#152), el hueco de ~4 px bajo el título de #145 y el dibujo del paso «Dos paredes» del tutorial (#86).
