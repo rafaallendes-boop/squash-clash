@@ -71,7 +71,7 @@ Condensado el 11 dic 2026. Solo lo vigente. El original byte a byte está en [do
   - [#190](https://github.com/rafaallendes-boop/squash-clash/pull/190): «Camino a Lima», escalera de 8 etapas.
   - [#191](https://github.com/rafaallendes-boop/squash-clash/pull/191): propuesta de ficha de App Store (solo documentación). La ficha es exclusiva del PO (§7), así que sigue pendiente de su decisión.
   - [#192](https://github.com/rafaallendes-boop/squash-clash/pull/192): inglés según el idioma del iPhone. Va sobre #190.
-  - [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193): Game Center, con logros y rankings.
+  - [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193): Game Center, con logros y rankings. Va sobre #192.
 - **Pendiente con Rafael**
   - Renovar el perfil antes del 16 dic a las 12:34 Chile (§8).
   - Ver en el iPhone «Practicar volea» (criterios 26–27 de su spec) y «Practicar recepción». Tampoco se han verificado en el teléfono: el récord por tanda de «Entrena tu golpe» (#152), el hueco de ~4 px bajo el título de #145 y el dibujo del paso «Dos paredes» del tutorial (#86).
@@ -86,7 +86,7 @@ Condensado el 11 dic 2026. Solo lo vigente. El original byte a byte está en [do
   - #166 (cámara lenta de la repetición): Rafael aceptó el 7 dic que b13b se pruebe sobre el tramo retenido y la reflexión en b10–b12. Eso acepta la evidencia y el método de los tests nuevos en `4bd0891`, sin cambiar la spec ni sus criterios. Sigue sin acreditarse la igualdad exacta de golpes sobre el punto entero, y el desfase ancla–giro de +0,033 s y +0,150 s sigue sin causa.
 - **Observaciones abiertas**
   - Del juego: G1 A2 C3 43/48 y p95 de cuadro en el iPhone; R3; el rival ante golpes cortos; `pullFullMm` 35; NotEvaluated de S3; H1.
-  - De las PR, en sus comentarios: #136 (4 clases de runtime sin uso entran al binario iOS, nombres de perfil que chocan con estilos del rival y nombres repetidos que no se rechazan) y #137 (efecto casi imperceptible, `ZDevMobilityLiveTests` sigue en la regresión y `measure-player-mobility.sh` sobrescribe `Builds/iOS-dev`).
+  - De las PR, con la lista completa en sus comentarios: [#136](https://github.com/rafaallendes-boop/squash-clash/pull/136#issuecomment-7438039053) (entre otras, 4 clases de runtime sin uso entran al binario iOS, nombres de perfil que chocan con estilos del rival, nombres repetidos que no se rechazan y `PlayerPrefs.Save()`) y [#137](https://github.com/rafaallendes-boop/squash-clash/pull/137#issuecomment-7438045160) (entre otras, efecto casi imperceptible, `ZDevMobilityLiveTests` sigue en la regresión, `measure-player-mobility.sh` sobrescribe `Builds/iOS-dev` y faltan enlaces de evidencia).
   - #149: falta ver en el iPhone el contador y el resumen de tanda. Las dos observaciones menores que quedaron (doble clasificación de la volea y descarte silencioso de `BeginDrill`) constan en [su informe](docs/reviews/2026-12-05-entrena-tu-golpe-pr3.md).
   - #144 (d): no se fija el cuadro del saludo con raqueta al medir.
   - #184: la clasificación de `NoOrder` con `Opportunity==Volley` sin commit es inconsistente, y `RallyHud` queda acoplado a `FirstRunFlow`.

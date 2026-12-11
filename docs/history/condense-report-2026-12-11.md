@@ -1,6 +1,6 @@
 # Informe de condensación de AGENTS.md — 11 dic 2026
 
-Original: 91.473 bytes y 296 líneas, SHA-256 `2ec8da9e…a36b`. Está archivado byte a byte en [AGENTS-archive-2026-12-11.md](AGENTS-archive-2026-12-11.md) (`main` `1444760`). El `AGENTS.md` nuevo tiene unos 18 KB y 122 líneas. Solo documentación. Pedido de Rafael del 11 dic: «Ahora aprovecha de actualizar agents.md y claude.md para que tengan la info mas actualizada posible». Escribió Claude (Opus).
+Original: 91.473 bytes y 296 líneas, SHA-256 `2ec8da9e…a36b`. Está archivado byte a byte en [AGENTS-archive-2026-12-11.md](AGENTS-archive-2026-12-11.md) (`main` `1444760`). El `AGENTS.md` nuevo tiene 20796 bytes y 125 líneas. Solo documentación. Pedido de Rafael del 11 dic: «Ahora aprovecha de actualizar agents.md y claude.md para que tengan la info mas actualizada posible». Escribió Claude (Opus).
 
 | Parte del original | Resultado |
 |---|---|
