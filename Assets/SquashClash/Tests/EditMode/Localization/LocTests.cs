@@ -282,6 +282,12 @@ namespace SquashClash.Core.Tests.Localization
             }
             finally{Loc.Current=previous;}
         }
+        // Game Center (docs/release/2026-12-11-game-center.md): the main menu's entry to the system achievements screen.
+        [Test] public void AchievementsEntry_ReadsInBothLanguages()
+        {
+            Assert.That(Loc.Get("menu.achievements",Language.Spanish),Is.EqualTo("Logros"));
+            Assert.That(Loc.Get("menu.achievements",Language.English),Is.EqualTo("Achievements"));
+        }
         // Review of #192 (item 6): Spanish_IsTheDefault sets Spanish before checking. This one reads the language as the app starts with it
         // (every test that changes Loc.Current puts it back), so it fails if the initial value is ever English.
         [Test] public void Spanish_IsTheInitialLanguage_WithoutSettingIt()

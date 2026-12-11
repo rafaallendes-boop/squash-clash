@@ -58,7 +58,40 @@ namespace SquashClash.EditorTools
         [PostProcessBuild(1000)]
         private static void AfterBuild(BuildTarget target, string projectPath)
         {
-            if (target == BuildTarget.iOS) UpdatePlist(projectPath);
+            if (target != BuildTarget.iOS) return;
+            UpdatePlist(projectPath);
+            if (GameCenterExport) AddGameCenterCapability(projectPath);
+        }
+
+        // Game Center (docs/release/2026-12-11-game-center.md): SQUASH_GAMECENTER=1 marks an export for a team that can sign Game
+        // Center (the paid Developer Program; scripts/release-ios.sh sets it). Without it the export is unchanged, so the free personal
+        // team keeps signing dev builds as before. The same switch defines SQUASH_GAMECENTER (BuildScript), so the code that calls
+        // Game Center exists only in an export that carries the entitlement.
+        public static bool GameCenterExport => SquashClash.Core.Rally.GameCenterBuild.Export(Environment.GetEnvironmentVariable(SquashClash.Core.Rally.GameCenterBuild.Variable));
+
+        public static void AddGameCenterCapability(string projectPath)
+        {
+            var pbxPath = PBXProject.GetPBXProjectPath(projectPath);
+            var project = new PBXProject();
+            project.ReadFromFile(pbxPath);
+            var capabilities = new ProjectCapabilityManager(pbxPath, "SquashClash.entitlements", null, project.GetUnityMainTargetGuid());
+            capabilities.AddGameCenter();
+            capabilities.WriteToFile();
+            // AddGameCenter() also lists gamekit in UIRequiredDeviceCapabilities, which would make Game Center required to install the
+            // app. Here it is optional (the game plays without a sign-in), so the requirement comes out again.
+            RemoveGameKitRequirement(projectPath);
+        }
+
+        public static void RemoveGameKitRequirement(string projectPath)
+        {
+            var path = Path.Combine(projectPath, "Info.plist");
+            var plist = new PlistDocument();
+            plist.ReadFromFile(path);
+            if (!plist.root.values.TryGetValue("UIRequiredDeviceCapabilities", out var required)) return;
+            if (required is PlistElementArray list) list.values.RemoveAll(e => e is PlistElementString text && text.value == "gamekit");
+            else if (required is PlistElementDict dict) dict.values.Remove("gamekit");
+            else return;
+            plist.WriteToFile(path);
         }
 
         public static void UpdatePlist(string projectPath)

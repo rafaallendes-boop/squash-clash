@@ -308,6 +308,8 @@ namespace SquashClash.Runtime.App
             gameObject.AddComponent<SquashClash.Runtime.Audio.RallyApplause>().Initialize(this);
             gameObject.AddComponent<SquashClash.Runtime.Menu.FirstRunFlow>().Initialize(this,rally,hud);
             gameObject.AddComponent<SquashClash.Runtime.Audio.MusicPlayer>().Initialize(this);
+            // Game Center: one silent sign-in per launch; a no-op in the Editor, in batch mode and in DEV (GameCenterService).
+            GameCenterService.AuthenticateOnce();
             Debug.Log($"[SquashClash] ball ready backend={Config.Backend} visualColliders=0 localPhysicsScenes={physX.LiveInstances} config={Config.Hash} predictedSteps={Host.Prediction.States.Count-1}");
         }
 
