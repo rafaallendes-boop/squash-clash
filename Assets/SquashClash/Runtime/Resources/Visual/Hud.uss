@@ -285,6 +285,10 @@
 .sc-result-card--compact .sc-result-buttons .unity-button.sc-button { flex-grow: 1; margin-left: 1px; margin-right: 1px; padding-left: 8px; padding-right: 8px; }
 /* Reception practice offered (first match): «Revancha», «Practicar recepción» and «Inicio» share one row; only the side padding tightens, height stays 46. */
 .sc-result-buttons.sc-result-buttons--practice .unity-button.sc-button { padding-left: 6px; padding-right: 6px; }
+/* «Retar a un amigo»: a row of its own under the card's buttons (shown only when it can be sent), in the card's outline style. «Copiado» floats over the card's
+   top edge for 1,6 s and takes no touch. */
+.sc-result-card--compact .sc-result-buttons.sc-challenge-row { margin-top: 0; }
+.sc-challenge-toast { position: absolute; top: -40px; left: 25%; right: 25%; height: 32px; font-size: 14px; -unity-text-align: middle-center; color: var(--glass-text); background-color: var(--glass); border-radius: 16px; border-width: 1px; border-color: var(--glass-edge); }
 
 /* Best-point replay (spec 2026-12-04-repeticion-mejor-punto, PR 5). On the card: one line of its own, under «Golpe del partido» and the record. The label says
    which point it is and the button opens it; the button is an outline (the card's red is «Revancha»). */
