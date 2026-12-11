@@ -22,5 +22,6 @@ namespace SquashClash.Core.Localization
         public static string Format(string key,params object[] args)=>string.Format(System.Globalization.CultureInfo.InvariantCulture,Get(key),args);
         // key.one for exactly one, key.other for any other count; both take the count as {0}.
         public static string Count(string key,int count)=>Format(key+(count==1?".one":".other"),count);
+        public static bool TryTranslate(string text,Language from,Language to,out string translated){translated=text;return false;}
     }
 }
