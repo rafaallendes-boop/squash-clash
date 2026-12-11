@@ -66,7 +66,8 @@ namespace SquashClash.Core.Tests.Rally
         [TestCase(AiLevel.Easy)][TestCase(AiLevel.Medium)][TestCase(AiLevel.Hard)]
         public void Fondista_WithoutVolley_DecidesExactlyLikeFondoAi(AiLevel level)
         {
-            var c=Context(p=>p.StyleRivalVolley=0);
+            // The deep defensive lob (DefenseDeepLob, review 2026-11-26-fondo-gana option 4) applies to Fondista too; FondoAi is the reference with it off.
+            var c=Context(p=>{p.StyleRivalVolley=0;p.DefenseDeepLob=0;});
             foreach(var (opp,slack,contact) in new[]{(new Vector2(2,8.5f),.35,new Vector3(1.6f,.8f,6.5f)),(new Vector2(3.2f,7.5f),.05,new Vector3(4.6f,.9f,3.5f)),(new Vector2(4,3),.5,new Vector3(3,.7f,8))})
             {
                 var own=WithVolley(c,OwnPlan(c,slack,contact),new Vector3(contact.x,1.2f,contact.z-1));
@@ -82,7 +83,7 @@ namespace SquashClash.Core.Tests.Rally
         }
         [Test] public void Fondista_WithVolleyAndCoverOff_ReplaysTheFrozenRallySimSignatures()
         {
-            var ctx=new RallyContext(EffectiveConfig.From(ConfigFixtures.Default().With("fatigue.enabled",0)),new RallyParams{StyleRivalVolley=0,StyleFondoCoverDepth=0,ServeKindOn=0},new AnalyticBallSimulationFactory(Physics.bounceThreshold));
+            var ctx=new RallyContext(EffectiveConfig.From(ConfigFixtures.Default().With("fatigue.enabled",0)),new RallyParams{StyleRivalVolley=0,StyleFondoCoverDepth=0,ServeKindOn=0,DefenseDeepLob=0},new AnalyticBallSimulationFactory(Physics.bounceThreshold));
             var rows=File.ReadAllLines(Path.Combine(Application.dataPath,"..","docs/validation/evidence/2026-11-26-posiciones-saque/fatigue-replay/off/points.tsv")).Skip(1).Select(r=>r.Split('\t')).Where(r=>int.Parse(r[0])<2).ToArray();
             for(int i=0;i<2;i++)
             using(var sim=new RallySim(ctx,new BotBrain(ctx,30,20261117+2*i),new RivalAi(ctx,AiDifficulty.For(ctx.Params,AiLevel.Medium),RivalStyleId.Fondista,20261118+2*i)))
