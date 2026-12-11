@@ -370,7 +370,7 @@ Evitar el menú de inicio con la build dev: muestra «Práctica (dev)» y la ver
 
 ### 4.3 Cómo capturarlas (Mac e iPhone del PO, build instalada)
 
-1. En el iPhone, con la build instalada (la 1676), jugar hasta cada pantalla de 4.2. Para la 2, empezar un partido desde «Jugar»; para la 3, terminar el partido y tocar «Ver repetición»; para la 5, ganar un partido (Fácil sirve).
+1. En el iPhone, con la build instalada (la 1676), jugar hasta cada pantalla de 4.2. Para la 2, empezar un partido desde «Jugar» (en una instalación nueva, «Jugar» abre primero el tutorial; «Saltar» lo cierra y arranca el partido); para la 3, terminar el partido y tocar «Ver repetición»; para la 5, ganar un partido (Fácil sirve).
 2. Capturar con **botón lateral + subir volumen** a la vez. Para la 1 y la 3, que son en movimiento, sacar varias seguidas y quedarse con la más nítida.
 3. Pasar las imágenes al Mac con AirDrop desde Fotos. Llegan como PNG de 1206×2622. Comprobarlo en el Terminal, en la carpeta de las imágenes, con `sips`, que viene con macOS:
    ```sh
@@ -412,17 +412,17 @@ En inglés, porque es el idioma que App Review lee en todos los países (**Propu
 
 <!-- campo:revision.base max:4000 -->
 ```text
-No account or sign-in is needed, and the game works offline. From the main menu, "Jugar" (Play) starts a match right away.
+No account or sign-in is needed, and the game works offline. On a fresh install, "Jugar" (Play) in the main menu first opens a short tutorial: "Siguiente" (Next) goes through its steps and "Saltar" (Skip) ends it, and the match starts as soon as the tutorial ends. After that, "Jugar" starts a match right away.
 ```
 
 Agregar al final la frase de cada PR que entre:
 
 - Sin #192: `The interface is in Spanish.`
-- Con #192: `The interface follows the device language: English when the iPhone's preferred language is English, Spanish otherwise. There is no in-game language switch.` Con #192, cambiar también `"Jugar" (Play)` por `"Play" ("Jugar" in Spanish)`.
+- Con #192: `The interface follows the device language: English when the iPhone's preferred language is English, Spanish otherwise. There is no in-game language switch.` Con #192, cambiar también en la base `"Jugar" (Play)` por `"Play" ("Jugar" in Spanish)` en las dos apariciones, `"Siguiente" (Next)` por `"Next"` y `"Saltar" (Skip)` por `"Skip"` (`LocStrings` de #192: `tutorial.next`, `tutorial.skip`).
 - Con #193: `Game Center is optional. The game signs in silently at launch; if there is no Game Center account or the sign-in is cancelled, everything works the same. "Achievements" appears in the menu only while signed in.`
 - Con #195: `After a match, "Challenge a friend" copies a text with an 8-character code to paste into WhatsApp or any app. The app sends nothing to any server. To try "Accept challenge", paste that copied text.`
 
-**Que la página esté en línea no se pudo comprobar** desde aquí (sin navegador). La rama `gh-pages` existe en el remoto con `index.html` y `.nojekyll`; falta confirmar que Pages está activado (Settings › Pages › rama `gh-pages`, carpeta raíz) y que la dirección abre sin iniciar sesión.
+**GitHub Pages ya está publicado** según AGENTS («Página de privacidad y soporte publicada en GitHub Pages desde la rama `gh-pages`»), y los anclajes `#soporte` y `#privacidad` existen en `gh-pages`. Lo que falta es comprobar que las dos URL cargan por HTTP: desde esta sesión no se pudo, porque su red no permite ese host. Queda en la lista de §6.
 
 ## 6. Lo que solo puede hacer el PO en App Store Connect
 
@@ -432,7 +432,7 @@ Todo esto es **de Rafael**; nadie más lo hace ni lo da por hecho. El orden deta
 - [ ] **[PO]** Aceptar los acuerdos en «Business» (el de apps gratuitas viene con el programa). Los datos bancarios y fiscales solo hacen falta si algún día se cobra algo.
 - [ ] **[PO]** Declarar el estado de comerciante (*trader*) si la app se distribuye en la Unión Europea (Ley de Servicios Digitales). Verificar si App Store Connect lo pide al elegir países.
 - [ ] **[PO]** Crear el App ID y el registro de la app con el bundle ID de §5, el nombre (si está tomado, ver pregunta abierta 1), el idioma principal y un SKU.
-- [ ] **[PO]** Activar GitHub Pages y abrir las dos URL de §5 desde el iPhone.
+- [ ] **[PO]** Comprobar que las dos URL de §5 cargan, sin iniciar sesión: en el Terminal del Mac, `curl -sSIL https://rafaallendes-boop.github.io/squash-clash/` debe terminar en `HTTP/2 200`. Después abrir las dos URL en el iPhone y ver que llegan a las secciones de soporte y privacidad.
 - [ ] **[PO]** Cargar los textos de §1 en las dos localizaciones (sin «Novedades», que la 1.0 no lleva), la categoría, las URLs, el copyright y las notas de revisión.
 - [ ] **[PO]** Con la build de la 1.0 ya aprobada, responder la clasificación por edades (§2), App Privacy (§3) y el cumplimiento de exportación.
 - [ ] **[PO]** Capturar y subir las capturas (§4).
@@ -461,7 +461,7 @@ El precio quedó decidido por el PO (§5). El idioma principal y la ficha en ing
 
 - Las reglas actuales de Apple. El 11 dic se consultaron [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/), [valores y definiciones de edades](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions) y [cómo responder el cuestionario](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating). Ninguna nombra Game Center, GameKit ni tablas de clasificación: «Concursos: poco frecuente» es una lectura de esas páginas que el PO confirma al responder, y App Privacy con Game Center queda sin respuesta propuesta. También se consultó [Game Center y privacidad](https://www.apple.com/legal/privacy/data/en/game-center/). También se consultaron las [especificaciones de capturas](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications). No se volvieron a consultar: nombre de la localización de Latinoamérica y subcategorías.
 - #192, #193 y #195 no se han compilado en Unity ni probado en un iPhone, según sus propios documentos: el inglés en un iPhone en inglés, el inicio de sesión de Game Center y que el texto copiado llegue al portapapeles.
-- Que GitHub Pages esté activo y la página abra.
+- Que las URL de GitHub Pages carguen por HTTP (la red de esta sesión no permite ese host).
 - Que el nombre esté libre en la tienda.
 - El Info.plist exportado y el aspecto real de las capturas: requieren el Mac o el iPhone. Si entra #192, `IosReleaseSettings.UpdatePlist` fija `CFBundleDevelopmentRegion = es` y `CFBundleLocalizations = [es, en]` (prueba `IosReleaseLaneTests.PlistPostprocess_DeclaresSpanishAndEnglish`, no corrida). La spec de #192 (§7) deja sin verificar si App Store Connect lista el inglés solo con esa clave o si hacen falta carpetas `.lproj`; comprobarlo en la primera build subida, en los idiomas que muestra la ficha. Sin #192, Unity usa su Info.plist base y la clave no se fija en el repositorio.
 - Si App Store Connect acepta solo el tamaño mediano (1206×2622) o pide también uno grande: la página de Apple es ambigua (4.1). Se ve al cargar.
