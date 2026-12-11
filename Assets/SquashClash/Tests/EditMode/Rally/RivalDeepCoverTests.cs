@@ -273,6 +273,33 @@ namespace SquashClash.Core.Tests.Rally
                 Assert.That(ai.Recovery(After(c,below.ball)).y-wait.y,Is.EqualTo(.25*p.RivalFollowGain*(below.z-p.RivalFollowFromZ)).Within(1e-5),level+" "+style+": a quarter");
             }
         }
+        // Review of #189, item 6: like RallyDirector (ResetScore), a RallySim reused for another match starts the rival's read from the prior,
+        // as it starts the energy again; within a match the read goes on from point to point.
+        [Test] public void RallySim_PlayMatch_StartsTheReadFromThePrior_LikeRallyDirector()
+        {
+            var c=Context();var rival=RivalAi.For(c,AiLevel.Medium,RivalStyleId.Fondista,3);
+            var human=new ReadSpy(new BotBrain(c,30,1,ShotLine.Straight,ShotHeight.Mid,ShotPower.Strong),()=>rival.OpponentRead);
+            using(var sim=new RallySim(c,human,rival))
+            {
+                human.Mark=true;var first=sim.PlayMatch(PlayerId.Rival);
+                Assert.That(human.Seen.Single(),Is.EqualTo(c.Params.RivalFollowPrior),"the first match starts from the prior");
+                Assert.That(first.Points.Count,Is.GreaterThan(1));
+                Assert.That(rival.OpponentRead,Is.Not.EqualTo(c.Params.RivalFollowPrior),"the deep drives moved the read during the match");
+                human.Mark=true;sim.PlayMatch(PlayerId.Rival);
+                Assert.That(human.Seen.Count,Is.EqualTo(2));
+                Assert.That(human.Seen[1],Is.EqualTo(c.Params.RivalFollowPrior),"the next match starts from the prior again");
+            }
+        }
+        // A human brain that records the rival's read at its first reception after Mark is set (the serve's: the rival has read nothing yet).
+        private sealed class ReadSpy : IRallyBrain
+        {
+            private readonly IRallyBrain inner;private readonly Func<double> read;
+            public readonly List<double> Seen=new List<double>();public bool Mark;
+            public ReadSpy(IRallyBrain inner,Func<double> read){this.inner=inner;this.read=read;}
+            public int PerceptionSteps=>inner.PerceptionSteps;
+            public Vector2 StanceNoise()=>inner.StanceNoise();
+            public AiShot Decide(in AiObservation observation,in ReceptionPlan own){if(Mark){Seen.Add(read());Mark=false;}return inner.Decide(observation,own);}
+        }
         // The game builds a new rival every point: one that takes the previous rival's OpponentRead goes on with the same read and recovers alike.
         [Test] public void OpponentRead_CarriedIntoANewRival_ContinuesTheRead()
         {
