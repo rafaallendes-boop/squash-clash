@@ -29,6 +29,8 @@ namespace SquashClash.Runtime.Rally
         // both read from what the HUD already sees; nothing is added to Core.
         public float MatchSeconds {get;private set;}
         public int LongestRally {get;private set;}
+        // Game Center: strokes of the longest point the player won in this match (the long rally achievement).
+        public int LongestRallyWon {get;private set;}
         private int countedPoints;
         // Stroke of the match (spec 2026-11-25): the player's tally for the match on screen, read from ShotResolved and PointEnded.
         public StrokeOfTheMatch Strokes {get;}=new StrokeOfTheMatch();
@@ -589,7 +591,7 @@ namespace SquashClash.Runtime.Rally
             if(!active||rally.Match==null||rally.PointsPlayed<countedPoints)
             {
                 MatchSeconds=0;
-                LongestRally=0;
+                LongestRally=0;LongestRallyWon=0;
                 PointStreak.Reset();
                 countedPoints=0;
                 autopilotSeen=false;
@@ -607,6 +609,7 @@ namespace SquashClash.Runtime.Rally
                 {
                     var point=rally.LastPoint.Value;
                     LongestRally=Mathf.Max(LongestRally,point.Shots);
+                    if(point.Winner==PlayerId.Human)LongestRallyWon=Mathf.Max(LongestRallyWon,point.Shots);
                     PointStreak.OnPoint(point.Winner);
                 }
             }
@@ -696,6 +699,10 @@ namespace SquashClash.Runtime.Rally
                     bool counted=MenuMatch&&!autopilotSeen&&!rally.Autopilot;
                     var broken=counted?PersonalRecords.Apply(summary):null;
                     string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";resultCareer.text=careerLine;resultCareer.style.display=careerLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
+                    // Game Center: after the records and the ladder are written, like them only for a counted match. Off the device, nothing.
+                    if(counted&&GameCenterService.Authenticated)
+                        GameCenterService.Report(AchievementRules.ForMatch(new MatchAchievementFacts(over==1,rally.Level,rally.Match.Human,rally.Match.Rival,
+                            LongestRallyWon,PointStreak.Best,PersonalRecords.BestStreak,CareerProgress.Load().Won)));
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     string recordLine=PersonalRecords.CardLine(broken);resultRecord.text=recordLine;resultRecord.style.display=recordLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     resultAge=0;resultCard.style.opacity=0;
