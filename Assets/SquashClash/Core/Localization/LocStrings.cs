@@ -108,6 +108,7 @@ namespace SquashClash.Core.Localization
             T("menu.howTo","¿Cómo se juega?","How to play");
             T("menu.records","Récords","Records");
             T("menu.credits","Créditos","Credits");
+            T("menu.achievements","Logros","Achievements");
             T("menu.soundOn","Sonido: sí","Sound: on");
             T("menu.soundOff","Sonido: no","Sound: off");
             T("menu.musicOn","Música: sí","Music: on");
