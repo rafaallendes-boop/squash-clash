@@ -68,8 +68,6 @@ namespace SquashClash.Core.Rally
             var outcome=Compare(human,rival);
             return Loc.Format(outcome==ChallengeOutcome.Won?"challenge.result.won":outcome==ChallengeOutcome.Lost?"challenge.result.lost":"challenge.result.tied",Human,Rival,human,rival);
         }
-        // WhatsApp's documented share link with no recipient: the app opens on its chat picker with the text written.
-        public static string WhatsAppUrl(string text)=>"https://wa.me/?text="+Uri.EscapeDataString(text??"");
 
         internal static uint Payload(int version,int level,int style,int human,int rival,bool seeded,int number)
             =>(uint)(version&3)<<30|(uint)(level&3)<<28|(uint)(style&3)<<26|(uint)(human&31)<<21|(uint)(rival&31)<<16|(seeded?1u:0u)<<15|(uint)(number&0x7FFF);

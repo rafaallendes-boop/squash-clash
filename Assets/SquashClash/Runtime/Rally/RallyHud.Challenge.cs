@@ -10,7 +10,7 @@ namespace SquashClash.Runtime.Rally
     // shows «Copiado» over the card for a moment. The button is a row of its own under the card's buttons, so the other buttons keep their row.
     public sealed partial class RallyHud
     {
-        public const float ChallengeCopiedSeconds=1.6f;
+        public const float ChallengeCopiedSeconds=2.5f;
         private VisualElement resultChallengeRow;private Button resultChallenge;private Label resultChallengeLine,resultCopied;
         private float copiedUntil=-1;
         // Read-outs for the tests: the text the button sends ("" when it does not show) and whether «Copiado» shows.

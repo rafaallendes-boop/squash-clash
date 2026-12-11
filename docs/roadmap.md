@@ -57,7 +57,7 @@ Corte del 12 dic 2026, con `main` en `fa62e195`. El iPhone sigue con la 1676 (`2
 
 ## En curso
 
-- **Reto entre compañeros.** Tras un partido, «Retar a un amigo» copia un mensaje con un código. «Aceptar reto» permite jugar contra el mismo rival (nivel, estilo y semilla) y comparar los resultados. La rama `feat/reto-main` reconstruye #195 sobre `main`. [Informe](reviews/2026-12-11-reto.md)
+- **Reto entre compañeros.** Tras un partido, «Retar a un amigo» copia un mensaje con un código para pegarlo en WhatsApp u otra app. «Aceptar reto» permite jugar contra el mismo rival (nivel, estilo y semilla) y comparar los resultados. La rama `feat/reto-main` reconstruye #195 sobre `main`. [Informe](reviews/2026-12-11-reto.md)
 
 ## Pendiente
 
