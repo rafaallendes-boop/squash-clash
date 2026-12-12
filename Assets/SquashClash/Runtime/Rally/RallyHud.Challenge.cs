@@ -6,8 +6,8 @@ namespace SquashClash.Runtime.Rally
 {
     // «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md) on the result card: the «Retar a un amigo» button and, on a match started from
     // a friend's code, the line that compares both scores. The menu flow decides both (FirstRunFlow.ChallengeToShare / ChallengeLine): only a
-    // counted menu match against the rival, never the autopilot, the Demo or a drill. Pressing the button sends the text (ChallengeShare) and
-    // shows «Copiado» over the card for a moment. The button is a row of its own under the card's buttons, so the other buttons keep their row.
+    // counted menu match against the rival, never the autopilot, the Demo or a drill. Pressing the button opens the share sheet through
+    // ChallengeShare. If the text goes to the clipboard, «Copiado» shows over the card. The share button keeps its own row.
     // Like the stage line (ShowCareerLine), the line, the row and «Copiado» sit in the card only while they show: any other card keeps main's tree.
     public sealed partial class RallyHud
     {
@@ -55,9 +55,9 @@ namespace SquashClash.Runtime.Rally
         }
         private void ShareChallenge()
         {
-            if(ChallengeShareText.Length==0)return;
-            copiedUntil=Time.unscaledTime+ChallengeCopiedSeconds;resultCopied.style.display=DisplayStyle.Flex;
-            ChallengeShare.Send(ChallengeShareText);
+            bool copied = ChallengeShare.Send(ChallengeShareText);
+            copiedUntil = copied ? Time.unscaledTime + ChallengeCopiedSeconds : -1;
+            resultCopied.style.display = copied ? DisplayStyle.Flex : DisplayStyle.None;
         }
         private void TickChallenge()
         {
