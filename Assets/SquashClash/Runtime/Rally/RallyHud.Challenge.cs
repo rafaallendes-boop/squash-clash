@@ -35,7 +35,13 @@ namespace SquashClash.Runtime.Rally
             var flow=app.FirstRun;
             ChallengeShareText=flow!=null?flow.ChallengeToShare(counted,human,rival)??"":"";
             if(ChallengeShareText.Length==0){resultChallengeRow.RemoveFromHierarchy();resultCopied.RemoveFromHierarchy();}
-            else if(resultChallengeRow.parent==null){resultChallengeCard.Add(resultChallengeRow);resultChallengeCard.Add(resultCopied);}
+            else if(resultChallengeRow.parent==null)
+            {
+                resultChallenge.text=Loc.Get("result.challenge");
+                resultCopied.text=Loc.Get("challenge.copied");
+                resultChallengeCard.Add(resultChallengeRow);
+                resultChallengeCard.Add(resultCopied);
+            }
             string line=flow!=null?flow.ChallengeLine(counted,human,rival):"";
             resultChallengeLine.text=line;
             if(line.Length==0)resultChallengeLine.RemoveFromHierarchy();

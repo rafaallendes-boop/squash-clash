@@ -375,7 +375,7 @@
 .sc-wall .unity-button.sc-menu-switch { flex-grow: 1; flex-shrink: 0; height: 46px; font-size: 13px; margin: 0; margin-right: 6px; padding-left: 8px; padding-right: 8px; border-radius: 22px; border-width: 2px; border-color: var(--ink-line); background-color: rgba(0, 0, 0, 0); }
 .sc-wall .unity-button.sc-menu-switch--last { margin-right: 0; }
 .sc-wall .unity-button.sc-toggle--off { color: var(--ink-soft); border-color: rgba(24, 34, 44, 0.1); }
-.sc-wall .unity-button.sc-menu-dev { height: 46px; flex-shrink: 0; font-size: 13px; margin: 0; margin-top: 2px; border-radius: 22px; border-width: 2px; border-color: var(--ink-line); background-color: rgba(0, 0, 0, 0); }
+.sc-wall .unity-button.sc-menu-dev { height: 46px; flex-shrink: 0; font-size: 13px; margin: 0; margin-right: 6px; border-radius: 22px; border-width: 2px; border-color: var(--ink-line); background-color: rgba(0, 0, 0, 0); }
 .sc-menu-build { position: absolute; left: 0; right: 0; bottom: 30px; font-size: 11px; color: var(--ink-soft); -unity-text-align: middle-center; }
 
 /* Credits: the same wall, read like the back of a ticket. A title, the service line, two short sections, and Volver in red. */
@@ -409,10 +409,10 @@
 /* «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md). The code field: large centred type, ink on a light plate, so eight characters read at a glance. */
 .sc-wall .sc-challenge-input { flex-shrink: 0; margin: 8px 0 6px 0; }
 .sc-wall .sc-challenge-input .unity-base-text-field__input { height: 52px; font-size: 22px; -unity-text-align: middle-center; color: var(--ink); background-color: rgba(255, 255, 255, 0.9); border-width: 2px; border-color: rgba(24, 34, 44, 0.25); border-radius: 12px; padding-left: 12px; padding-right: 12px; }
-/* «Ajustes» (docs/reviews/2026-12-11-ajustes.md). The menu entry is a switch pill in the playing area's top right corner, above the wordmark
-   and out of the flow, so the menu keeps its height. On the screen, two switches per row in equal halves, and the language as a segmented
+/* «Ajustes» (docs/reviews/2026-12-11-ajustes.md). The menu entry shares the row above the wordmark with DEV practice.
+   On the screen, two switches per row in equal halves, and the language as a segmented
    control like the level's, with Automático (iPhone) twice as wide as the other two. */
-.sc-wall .unity-button.sc-menu-settings { position: absolute; top: 10px; right: 0; flex-grow: 0; margin: 0; }
+.sc-wall .unity-button.sc-menu-settings { flex-grow: 0; margin: 0; }
 .sc-wall .unity-button.sc-settings-switch { flex-basis: 0; }
 .sc-wall .unity-button.sc-settings-language { font-size: 15px; }
 .sc-wall .unity-button.sc-settings-language--auto { flex-grow: 2; }

@@ -143,14 +143,17 @@ namespace SquashClash.Runtime.Menu
             // The wall keeps the marks of every ball that hit it; the wordmark sits just above the service line, and the
             // ball squashes against the wall right after "CLASH".
             var marks=Decor("menu-marks","sc-menu-marks");marks.generateVisualContent+=DrawMarks;hero.Add(marks);
+            // Share one row above the wordmark with DEV practice so both controls fit on the SE.
+            var shortcuts=Row(hero,"menu-shortcuts","sc-menu-switches");
+            shortcuts.style.justifyContent=Justify.FlexEnd;
+            shortcuts.style.marginBottom=2;
+            practice=Add(shortcuts,"menu-practice","Práctica (dev)",ClosePractice);practice.AddToClassList("sc-menu-dev");
+            menuSettings=Add(shortcuts,"menu-settings",Loc.Get("menu.settings"),OpenSettings);
+            menuSettings.AddToClassList("sc-menu-switch");menuSettings.AddToClassList("sc-menu-settings");
             var wordmark=Row(hero,"menu-wordmark","sc-menu-wordmark");
             var title=Text("SQUASH CLASH","sc-menu-title");title.name="menu-title";wordmark.Add(title);
             var art=new VisualElement{name="menu-art",pickingMode=PickingMode.Ignore};art.AddToClassList("sc-menu-art");art.generateVisualContent+=DrawArt;wordmark.Add(art);
             hero.Add(Text(Loc.Get("menu.tagline"),"sc-menu-tagline"));
-            // «Ajustes»: a small pill in the playing area's top right corner, above the wordmark. It is out of the flow (absolute), so the menu
-            // keeps its height on the iPhone SE; the area above the wordmark is the one part of the menu that has room to spare.
-            menuSettings=Add(hero,"menu-settings",Loc.Get("menu.settings"),OpenSettings);
-            menuSettings.AddToClassList("sc-menu-switch");menuSettings.AddToClassList("sc-menu-settings");
             menu.Add(Decor("menu-rule","sc-menu-rule"));menu.Add(Decor("menu-tin","sc-menu-tin"));
             var controls=Row(menu,"menu-controls","sc-menu-controls");
             play=Add(controls,"menu-play",Loc.Get("menu.play"),Play);play.AddToClassList("sc-button--primary");play.AddToClassList("sc-menu-play");
@@ -174,7 +177,6 @@ namespace SquashClash.Runtime.Menu
             menuSound=Add(audio,"menu-sound","",ToggleSound);menuSound.AddToClassList("sc-menu-switch");
             menuMusic=Add(audio,"menu-music","",ToggleMusic);menuMusic.AddToClassList("sc-menu-switch");
             menuHand=Add(audio,"menu-hand","",ToggleHand);menuHand.AddToClassList("sc-menu-switch");menuHand.AddToClassList("sc-menu-switch--last");
-            practice=Add(controls,"menu-practice","Práctica (dev)",ClosePractice);practice.AddToClassList("sc-menu-dev");
             build=Text("v"+app.Build.Label,"sc-menu-build");build.name="menu-build";menu.Add(build);
         }
         // Credits (19 nov), owed before publishing: the font and its licence, as the font's own name table states them, and
@@ -1096,7 +1098,11 @@ namespace SquashClash.Runtime.Menu
             var card=drillEndChoose.parent;
             if(linked)
             {
-                if(drillEndPair.parent!=card)card.Insert(card.IndexOf(drillEndChoose),drillEndPair);
+                if(drillEndPair.parent!=card)
+                {
+                    drillEndPlay.text=Loc.Get("drills.playAgain");
+                    card.Insert(card.IndexOf(drillEndChoose),drillEndPair);
+                }
                 if(drillEndRepeat.parent!=drillEndPair)drillEndPair.Add(drillEndRepeat);
             }
             else

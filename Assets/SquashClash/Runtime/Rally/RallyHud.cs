@@ -78,7 +78,9 @@ namespace SquashClash.Runtime.Rally
             bool on = offer != PracticeOffer.None;
             if (on)
             {
-                var button = offer == PracticeOffer.Reception ? resultPracticeReception : resultPracticeVolley;
+                bool reception = offer == PracticeOffer.Reception;
+                var button = reception ? resultPracticeReception : resultPracticeVolley;
+                button.text = Loc.Get(reception ? "result.practiceReception" : "result.practiceVolley");
                 resultActions.Insert(resultActions.IndexOf(resultRematch) + 1, button);
             }
             resultActions.EnableInClassList(PracticeOfferClass,on);
