@@ -1,5 +1,6 @@
 using System.Collections;
 using NUnit.Framework;
+using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Rally;
@@ -13,7 +14,20 @@ namespace SquashClash.Runtime.Tests
     // indicator, leaves the screen, gets squashed or overlaps another button.
     public sealed class ZDeviceLayoutTests : ZDeviceFixture
     {
-        [UnityTearDown] public IEnumerator Cleanup()=>Shutdown();
+        private (Language language, int? stored)? previousLanguage;
+
+        [UnityTearDown] public IEnumerator Cleanup()
+        {
+            if(previousLanguage is { } previous)
+            {
+                Loc.Current=previous.language;
+                if(previous.stored.HasValue)PlayerPrefs.SetInt(LanguageSettings.Key,previous.stored.Value);
+                else PlayerPrefs.DeleteKey(LanguageSettings.Key);
+                PlayerPrefs.Save();
+                previousLanguage=null;
+            }
+            yield return Shutdown();
+        }
         private IEnumerator Settle(){Refresh();yield return null;yield return null;Refresh();yield return null;}
         private IEnumerator StartMatch()
         {
@@ -81,18 +95,20 @@ namespace SquashClash.Runtime.Tests
             var layout=app.GetComponent<SafeAreaLayout>();Assert.That(layout,Is.Not.Null);
             yield return StartMatch();yield return Settle();
             Assert.That(layout.Dropped,Is.EqualTo(0),"layers fitted without padding");
-            Assert.That(Find("career-layer").style.paddingTop.value.value,Is.GreaterThanOrEqualTo(layout.TopEdge),"the last menu layer sits under the inset");
+            Assert.That(Find("career-layer").style.paddingTop.value.value,Is.GreaterThanOrEqualTo(layout.TopEdge),"Camino a Lima sits under the inset");
+            Assert.That(Find("settings-layer").style.paddingTop.value.value,Is.GreaterThanOrEqualTo(layout.TopEdge),"the last menu layer sits under the inset");
         }
         // The mechanism, not a real phone: no 16:9 iPhone has insets. With the player's menu (the developer one has a
         // button more and would not fit a 16:9 screen that also had a notch and a home indicator).
-        [UnityTest] public IEnumerator SafeArea_FollowsAChangeOfInsets()
+        [UnityTest] public IEnumerator SafeArea_FollowsAChangeOfInsets([Values(false,true)] bool settingsOpen)
         {
             yield return Boot(Phones[0],true);app.DevTools=false;yield return Settle();
+            if(settingsOpen){Click("menu-settings");yield return Settle();}
             float before=Find("boot-header").worldBound.yMin;
             phone=new PhoneScreen("SE with insets",phone.Width,phone.Height,100,60);
             SafeAreaLayout.Simulate(new Vector2(phone.Width,phone.Height),phone.SafePixels);yield return Settle();
             Assert.That(Find("boot-header").worldBound.yMin,Is.GreaterThan(before+30),"the header moved down with the inset");
-            AssertFits("menu-layer","after the insets changed");
+            AssertFits(settingsOpen?"settings-layer":"menu-layer","after the insets changed");
         }
         [UnityTest] public IEnumerator Menu_FitsInsideTheSafeArea([ValueSource(nameof(Phones))] PhoneScreen screen)
         {
@@ -102,6 +118,39 @@ namespace SquashClash.Runtime.Tests
                 app.DevTools=dev;yield return Settle();
                 AssertFits("menu-layer",phone+(dev?" dev":" prod"));
             }
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsFitOnTheSE([Values(false,true)] bool dev,[Values(Language.Spanish,Language.English)] Language language)
+        {
+            previousLanguage=(Loc.Current,PlayerPrefs.HasKey(LanguageSettings.Key)?PlayerPrefs.GetInt(LanguageSettings.Key):(int?)null);
+            yield return Boot(Phones[0],true);
+            app.DevTools=dev;
+            string context=$"{phone}, {(dev?"dev":"prod")}, {language}";
+            yield return Settle();
+
+            Click("menu-settings");
+            Click(language==Language.English?"settings-language-english":"settings-language-spanish");
+            yield return Settle();
+            Assert.That(Find<Label>("settings-title").text,Is.EqualTo(Loc.Get("menu.settings",language)));
+            AssertFits("settings-layer",context);
+            foreach(var choice in LanguageSettings.Choices)
+            {
+                var segment=Find<Button>("settings-language-"+choice.ToString().ToLowerInvariant());
+                var size=segment.MeasureTextSize(segment.text,0,VisualElement.MeasureMode.Undefined,0,VisualElement.MeasureMode.Undefined);
+                Assert.That(size.x,Is.LessThanOrEqualTo(segment.contentRect.width+1.5f),context+": "+segment.text+" fits its segment");
+            }
+
+            Click("settings-back");
+            yield return Settle();
+            var pill=Find<Button>("menu-settings");
+            var more=Find("menu-more");
+            Assert.That(Shown(pill)&&Shown(more),Is.True,context);
+            Assert.That(pill.text,Is.EqualTo(Loc.Get("menu.settings",language)));
+            // The entry sits in the menu-more slot of the Cobre menu (it used to share a corner row above the wordmark).
+            Assert.That(pill.parent,Is.SameAs(more),context+": «Ajustes» lives in menu-more");
+            Assert.That(pill.worldBound.yMin,Is.GreaterThanOrEqualTo(Find("menu-links").worldBound.yMax),context+": "+pill.worldBound+" below the links row");
+            AssertFits("menu-layer",context);
         }
         // Menu redesign (19 nov): the credits screen, from the 16:9 SE to the Pro Max.
         [UnityTest] public IEnumerator Credits_FitInsideTheSafeArea([ValueSource(nameof(Phones))] PhoneScreen screen)

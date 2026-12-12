@@ -79,7 +79,9 @@ namespace SquashClash.Runtime.Rally
             bool on = offer != PracticeOffer.None;
             if (on)
             {
-                var button = offer == PracticeOffer.Reception ? resultPracticeReception : resultPracticeVolley;
+                bool reception = offer == PracticeOffer.Reception;
+                var button = reception ? resultPracticeReception : resultPracticeVolley;
+                button.text = Loc.Get(reception ? "result.practiceReception" : "result.practiceVolley");
                 resultActions.Insert(resultActions.IndexOf(resultRematch) + 1, button);
             }
             resultActions.EnableInClassList(PracticeOfferClass,on);
@@ -178,6 +180,7 @@ namespace SquashClash.Runtime.Rally
             resultRecord=Text("","sc-result-record");resultRecord.name="match-result-record";card.Add(resultRecord);
             // «Camino a Lima»: the stage line (FirstRunFlow.CareerResult) is built when a stage match ends and sits in the card only then (ShowCareerLine);
             // any other card keeps main's tree.
+            BuildChallengeLine(card); // «Reto entre compañeros» (RallyHud.Challenge.cs)
             var actions=new VisualElement{pickingMode=PickingMode.Ignore};actions.AddToClassList("sc-result-buttons");card.Add(actions);
             resultRematch=Add(actions,"match-result-rematch",Loc.Get("result.rematch"),()=>{rally.Rematch();Refresh();});resultRematch.AddToClassList("sc-button--primary");
             // Built once, but only in the row while it is offered (ShowPracticeOffer): any other card keeps main's tree.
@@ -186,6 +189,7 @@ namespace SquashClash.Runtime.Rally
             resultActions=actions;
             resultMenu=Add(actions,"match-result-menu",Loc.Get("result.menu"),()=>{MenuRequested?.Invoke();Refresh();});
             leave=Add(actions,"match-result-leave","Práctica",()=>{rally.StopMode();Refresh();});
+            BuildChallengeRow(card);
             // Point banner: over the front wall, only during the pause between points (the ball is dead then).
             banner=new VisualElement{name="rally-banner",pickingMode=PickingMode.Ignore};banner.AddToClassList("sc-banner-layer");banner.style.display=DisplayStyle.None;top.Add(banner);
             bannerCard=new VisualElement{name="rally-banner-card",pickingMode=PickingMode.Ignore};bannerCard.AddToClassList("sc-banner");banner.Add(bannerCard);
@@ -728,6 +732,7 @@ namespace SquashClash.Runtime.Rally
                     reviewPrompt?.ObserveResult(rally.Match,counted);
                     var broken=counted?PersonalRecords.Apply(summary):null;
                     string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";ShowCareerLine(careerLine);
+                    ShowChallenge(counted,rally.Match.Human,rally.Match.Rival);
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     string recordLine=PersonalRecords.CardLine(broken);resultRecord.text=recordLine;resultRecord.style.display=recordLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     resultAge=0;resultCard.style.opacity=0;
@@ -772,6 +777,7 @@ namespace SquashClash.Runtime.Rally
             ReportHints();
             RefreshEnergy(active);
             RefreshReplay();
+            TickChallenge();
             if(!active)
             {
                 shown=null;phase=(RallyPhase)(-1);scoreHuman=scoreRival=-1;

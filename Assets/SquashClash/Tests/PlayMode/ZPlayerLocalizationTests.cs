@@ -10,6 +10,7 @@ using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Audio;
+using SquashClash.Runtime.Feedback;
 using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Shot;
@@ -47,18 +48,27 @@ namespace SquashClash.Runtime.Tests
         private readonly HashSet<string> problems = new HashSet<string>();
         private readonly HashSet<string> overflow = new HashSet<string>();
         private Language language, previousLanguage;
+        private bool overrideBootLanguage;
         private ReplayRecorder recorder;
         private double replayNow, lastCapture;
         private Func<double> previousReplayNow, previousVsNow;
         private bool previousRecording, previousGreeting, previousRecords, previousReferee, previousPlate;
         private bool previousSound, previousMusic, previousHand;
         private float previousVolume;
+        private int? previousLanguagePreference, previousHapticsPreference;
+        private bool restoreLanguagePreference;
+        private IHapticsBackend previousHapticsBackend;
+        private bool previousHapticsEnabled;
+        private FieldInfo hapticsSessionPreference;
+        private object previousHapticsSession;
+        private PropertyInfo bootEnvironmentOverride;
+        private object previousBootEnvironment;
 
         // Awake has selected the editor's Spanish. Start builds the UI, including the labels that are only read once.
         private void SelectPlayerProfile(Scene scene, LoadSceneMode mode)
         {
             if (scene.name != "Main") return;
-            Loc.Current = language;
+            if (overrideBootLanguage) Loc.Current = language;
             AppBootstrap.Instance.DevTools = false;
         }
 
@@ -66,6 +76,7 @@ namespace SquashClash.Runtime.Tests
         public IEnumerator Cleanup()
         {
             SceneManager.sceneLoaded -= SelectPlayerProfile;
+            RestoreSettings();
             Loc.Current = previousLanguage;
             ReplayRecorder.Now = previousReplayNow;
             ReplayRecorder.Enabled = previousRecording;
@@ -83,10 +94,13 @@ namespace SquashClash.Runtime.Tests
         }
 
         [OneTimeTearDown]
-        public void RestorePrefs() => ZCareerPrefs.Restore();
+        public void RestorePrefs()
+        {
+            RestoreSettings();
+            ZCareerPrefs.Restore();
+        }
 
-        [UnityTest]
-        public IEnumerator PlayerScreensUseTheSelectedLanguage([Values(Language.English, Language.Spanish)] Language selected)
+        private IEnumerator BootPlayer(Language? selected = null)
         {
             previousSound = AudioScape.SoundOn;
             previousMusic = MusicPlayer.MusicOn;
@@ -95,7 +109,8 @@ namespace SquashClash.Runtime.Tests
             ZCareerPrefs.SaveAndClear();
             problems.Clear();
             overflow.Clear();
-            language = selected;
+            overrideBootLanguage = selected.HasValue;
+            language = selected ?? Language.Spanish;
             previousLanguage = Loc.Current;
             previousReplayNow = ReplayRecorder.Now;
             previousRecording = ReplayRecorder.Enabled;
@@ -110,12 +125,11 @@ namespace SquashClash.Runtime.Tests
             RallyHud.VsPlateOn = true;
             // Replay eligibility is covered by ZReplayButtonTests. Here the greeting needn't delay the text check.
             RacketGreetingPose.Enabled = false;
-            double vsNow = 0;
-            VsPlate.Now = () => vsNow;
+            VsPlate.Now = () => 0;
             SceneManager.sceneLoaded += SelectPlayerProfile;
             yield return Boot(Phones[0], true);
             SceneManager.sceneLoaded -= SelectPlayerProfile;
-            Assert.That(Loc.Current, Is.EqualTo(selected));
+            Assert.That(Loc.Current, Is.EqualTo(selected ?? Language.Spanish));
             Assert.That(app.DevTools, Is.False);
             var editorToggle = root.Q("dev-toggle");
             if (editorToggle != null) editorToggle.style.display = DisplayStyle.None;
@@ -128,6 +142,15 @@ namespace SquashClash.Runtime.Tests
             rally.SetNewServe(true);
             rally.StyleOverride = RivalStyleId.Fondista;
             rally.Seed = 9;
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerScreensUseTheSelectedLanguage([Values(Language.English, Language.Spanish)] Language selected)
+        {
+            yield return BootPlayer(selected);
+
+            double vsNow = 0;
+            VsPlate.Now = () => vsNow;
 
             yield return Inspect("Main menu", "menu-play");
             Click("menu-sound");
@@ -269,6 +292,187 @@ namespace SquashClash.Runtime.Tests
             if (overflow.Count > 0)
                 TestContext.WriteLine("English overflow on " + phone + Environment.NewLine + string.Join(Environment.NewLine, overflow.OrderBy(x => x)));
             Assert.That(problems, Is.Empty, selected + Environment.NewLine + string.Join(Environment.NewLine, problems.OrderBy(x => x)));
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsRelabelTheMatchAndTheLinkedDrill()
+        {
+            SaveLanguagePreference();
+            yield return BootPlayer(Language.Spanish);
+            Assert.That(root.Q("drill-end-play"), Is.Null, "the linked action is detached when changing the language");
+            Assert.That(root.Q("match-result-challenge"), Is.Null, "the challenge action is detached when changing the language");
+            Assert.That(root.Q("match-result-practice-reception"), Is.Null, "the practice offer is detached when changing the language");
+
+            Click("menu-settings");
+            Click("settings-language-english");
+            Assert.That(Find<Label>("settings-title").text, Is.EqualTo("Settings"));
+            Click("settings-back");
+            Assert.That(Find<Button>("menu-play").text, Is.EqualTo(Loc.Get("menu.play", Language.English)));
+            Assert.That(Find<Button>("menu-challenge").text, Is.EqualTo("Accept challenge"));
+            Click("menu-challenge");
+            Assert.That(Find<Label>("challenge-title").text, Is.EqualTo("Challenge"));
+            Click("challenge-back");
+
+            PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey, 1);
+            Click("menu-play");
+            Assert.That(PlayUntil(() => rally.Phase == RallyPhase.PointOver, 60), Is.True);
+            Refresh();
+            yield return null;
+            var next = Find<Button>("rally-next");
+            Assert.That(Shown(next), Is.True);
+            Assert.That(next.text, Is.EqualTo("Next"));
+
+            yield return FinishMatch(PlayerId.Rival);
+            var offer = Find<Button>("match-result-practice-reception");
+            var challenge = Find<Button>("match-result-challenge");
+            Assert.That(Shown(offer), Is.True);
+            Assert.That(Shown(challenge), Is.True);
+            string offerText = offer.text;
+            string challengeText = challenge.text;
+            Click("match-result-challenge");
+            string copiedText = Find<Label>("match-result-copied").text;
+            Click("match-result-practice-reception");
+            yield return FinishDrill();
+
+            var playAgain = Find<Button>("drill-end-play");
+            Assert.That(Shown(playAgain), Is.True);
+            Assert.That(new[] { playAgain.text, offerText, challengeText, copiedText }, Is.EqualTo(new[]
+            {
+                "Play again",
+                Loc.Get("result.practiceReception", Language.English),
+                Loc.Get("result.challenge", Language.English),
+                Loc.Get("challenge.copied", Language.English)
+            }), "linked drill action, practice offer, challenge action and copy notice");
+            Click("drill-end-play");
+            Assert.That(rally.Active, Is.True);
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None));
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsRelabelThePlayerPicker()
+        {
+            SaveLanguagePreference();
+            yield return BootPlayer();
+            Click("menu-player");
+            var title = Find<Label>("picker-title");
+            Assert.That(title.text, Is.EqualTo(Loc.Get("picker.title", Language.Spanish).ToUpperInvariant()));
+            Click("picker-back");
+            Click("menu-settings");
+            Click("settings-language-english");
+            Click("settings-back");
+            Click("menu-player");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Player));
+            Assert.That(title.text, Is.EqualTo(Loc.Get("picker.title", Language.English).ToUpperInvariant()));
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsKeepTheSavedLanguageAndStopVibration()
+        {
+            SaveLanguagePreference();
+            SaveHaptics();
+            yield return BootPlayer();
+            var backend = new RecordingHaptics();
+            Haptics.Backend = backend;
+            Haptics.Enabled = true;
+            Haptics.Impact(HapticStyle.Firm);
+            Assert.That(backend.Firm, Is.EqualTo(1), "the enabled setting reaches the backend");
+
+            Click("menu-settings");
+            Click("settings-language-english");
+            Click("settings-vibration");
+            Assert.That(Find<Button>("settings-vibration").text, Is.EqualTo(Loc.Get("settings.vibrationOff", Language.English)));
+            Haptics.Impact(HapticStyle.Firm);
+            Assert.That(backend.Firm, Is.EqualTo(1), "the player switch stops impacts with preset vibration enabled");
+            Assert.That(PlayerPrefs.GetInt(Haptics.PlayerKey, -1), Is.Zero);
+            Assert.That(PlayerPrefs.GetInt(LanguageSettings.Key, -1), Is.EqualTo((int)LanguageChoice.English));
+
+            var firstFlow = flow;
+            // Leave the running language in Spanish and the next launch's stored choice in English.
+            Click("settings-language-spanish");
+            PlayerPrefs.SetInt(LanguageSettings.Key, (int)LanguageChoice.English);
+            PlayerPrefs.Save();
+            yield return Shutdown();
+            hapticsSessionPreference.SetValue(null, null);
+            bootEnvironmentOverride = typeof(AppBootstrap).GetProperty("EditorOrBatchOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            previousBootEnvironment = bootEnvironmentOverride.GetValue(null);
+            bootEnvironmentOverride.SetValue(null, false);
+            yield return Boot(Phones[0], true);
+            Assert.That(flow, Is.Not.SameAs(firstFlow));
+            Assert.That(PlayerPrefs.GetInt(Haptics.PlayerKey, -1), Is.Zero);
+            string menuText = Find<Button>("menu-settings").text;
+            Click("menu-settings");
+            Assert.That(Loc.Current, Is.EqualTo(Language.English), "Awake applies the stored language");
+            Assert.That(menuText, Is.EqualTo("Settings"), "Start builds the menu in the boot language");
+            Assert.That(Haptics.PlayerOn, Is.False, "Awake applies the stored vibration preference");
+            Assert.That(Find<Button>("settings-vibration").text, Is.EqualTo(Loc.Get("settings.vibrationOff", Language.English)));
+        }
+
+        [UnityTest]
+        public IEnumerator SavedVibrationDoesNotMuteTheEditor([Values(false, true)] bool batchMode)
+        {
+            SaveHaptics();
+            yield return BootPlayer();
+            PlayerPrefs.SetInt(Haptics.PlayerKey, 0);
+            hapticsSessionPreference.SetValue(null, null);
+            var read = typeof(Haptics).GetMethod("ReadPlayerPreference", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.That((bool)read.Invoke(null, new object[] { true, batchMode }), Is.True,
+                "The Editor ignores the stored value, including during interactive PlayMode");
+
+            var backend = new RecordingHaptics();
+            Haptics.Backend = backend;
+            Haptics.Enabled = true;
+            Haptics.Impact(HapticStyle.Firm);
+            Assert.That(backend.Firm, Is.EqualTo(1));
+            Haptics.PlayerOn = false;
+            Haptics.Impact(HapticStyle.Firm);
+            Assert.That(backend.Firm, Is.EqualTo(1), "A change made during this session still mutes impacts");
+        }
+
+        private void SaveLanguagePreference()
+        {
+            previousLanguagePreference = ReadPreference(LanguageSettings.Key);
+            restoreLanguagePreference = true;
+        }
+
+        private void SaveHaptics()
+        {
+            previousHapticsPreference = ReadPreference(Haptics.PlayerKey);
+            previousHapticsBackend = Haptics.Backend;
+            previousHapticsEnabled = Haptics.Enabled;
+            hapticsSessionPreference = typeof(Haptics).GetField("playerOn", BindingFlags.Static | BindingFlags.NonPublic);
+            previousHapticsSession = hapticsSessionPreference.GetValue(null);
+            Haptics.PlayerOn = true;
+        }
+
+        private void RestoreSettings()
+        {
+            if (bootEnvironmentOverride != null)
+            {
+                bootEnvironmentOverride.SetValue(null, previousBootEnvironment);
+                bootEnvironmentOverride = null;
+            }
+            if (restoreLanguagePreference)
+            {
+                RestorePreference(LanguageSettings.Key, previousLanguagePreference);
+                restoreLanguagePreference = false;
+            }
+            if (hapticsSessionPreference != null)
+            {
+                Haptics.Backend = previousHapticsBackend;
+                Haptics.Enabled = previousHapticsEnabled;
+                hapticsSessionPreference.SetValue(null, previousHapticsSession);
+                hapticsSessionPreference = null;
+                RestorePreference(Haptics.PlayerKey, previousHapticsPreference);
+            }
+        }
+
+        private static int? ReadPreference(string key) => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetInt(key) : (int?)null;
+
+        private static void RestorePreference(string key, int? value)
+        {
+            if (value.HasValue) PlayerPrefs.SetInt(key, value.Value);
+            else PlayerPrefs.DeleteKey(key);
+            PlayerPrefs.Save();
         }
 
         private IEnumerator FinishMatch(PlayerId winner)
