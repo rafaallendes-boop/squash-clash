@@ -16,8 +16,9 @@ namespace SquashClash.Runtime.Tests
         [SetUp] public void SavePrefs(){prefs=ZCareerPrefs.SaveAndClear();}
         [UnityTearDown] public IEnumerator Cleanup()
         {
-            yield return Shutdown();
-            prefs.Restore();
+            // finally: a failing assertion while the world shuts down must not skip the restore.
+            try{yield return Shutdown();}
+            finally{prefs.Restore();}
         }
         // The player chose «Difícil»; stage 1 is «Fácil».
         private IEnumerator PlayStageOneWithHardChosen()
