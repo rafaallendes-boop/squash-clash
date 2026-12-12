@@ -35,6 +35,19 @@ Medio, 100 partidos, % de puntos del humano (antes → rama):
 
 - Medio suave y drop sin cambios relevantes. Faltas del sistema 0.
 - La mayoría de los puntos que gana el drive al fondo son «no llega» del rival (Fondista P=1: 337 → 239 de 700). Por eso el globo solo no basta.
+
+Fácil, 100 partidos, misma medición (segunda revisión cruzada, 12 dic). Base `main` `4cc2133`, que en el arnés da cifras idénticas a `1444760` en Fácil y Medio. Rama sobre su merge con `main`:
+
+| Estilo | Fondo P=1 | Fondo P=0,85 | Fondo σ110 | Bote mediano del globo |
+|---|---|---|---|---|
+| Fondista | 93,6 → 94,2 | 90,9 → 94,2 | 74,4 → 78,8 | 5,2 → 7,0 m |
+| Definidor | 92,2 → 92,6 | 92,8 → 89,1 | 74,5 → 76,1 | 4,9 → 6,5 m |
+| Completo | 95,4 → 95,4 | 91,0 → 93,1 | 80,0 → 80,5 | 4,8 → 6,1 m |
+
+- En Fácil el globo también bota al fondo, pero #188 sola no baja el drive al fondo: con P=0,85 sube en Fondista (+3,3 pp) y Completo (+2,1 pp) y solo baja en Definidor (−3,7 pp). Con σ110 sube en los tres (hasta +4,4 pp). D4 se declaró para Medio; en Fácil no hay criterio predeclarado y esto se informa, no se juzga.
+- Medio suave y drop en Fácil: cambios de 1,1 pp o menos. Faltas del sistema 0.
+- Los «no llega» del rival en Fácil bajan (Fondista P=1: 334 → 258 de 700), pero siguen siendo la mayor parte de los puntos que gana el drive al fondo.
+- N2 repetido tras el merge con `main`: PASA, mismas cifras que antes (máximo −4,37 pp en Medio Fondista).
 - N2 (ConfirmPerStyle, 200 partidos, novato): PASA, máximo −4,37 pp en Medio Fondista. Difícil queda igual a `main` (0,00).
 
 ## Hashes (propuestos, confirmar en Unity)
