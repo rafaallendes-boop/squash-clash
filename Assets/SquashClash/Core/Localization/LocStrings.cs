@@ -229,6 +229,7 @@ namespace SquashClash.Core.Localization
             T("challenge.result.lost","Tu amigo: {0}–{1}. Tú: {2}–{3}. Perdiste el reto.","Your friend: {0}–{1}. You: {2}–{3}. You lost the challenge.");
             T("challenge.result.tied","Tu amigo: {0}–{1}. Tú: {2}–{3}. Empate en el reto.","Your friend: {0}–{1}. You: {2}–{3}. The challenge is a tie.");
             T("menu.challenge","Aceptar reto","Accept challenge");
+            T("challenge.title","Reto","Challenge");
             T("result.challenge","Retar a un amigo","Challenge a friend");
             T("challenge.copied","Copiado. Pégalo en WhatsApp","Copied. Paste it into WhatsApp");
             T("challenge.lead","Pega el código o el mensaje que te mandaron.","Paste the code, or the whole message you got.");

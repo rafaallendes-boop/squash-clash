@@ -318,6 +318,7 @@ namespace SquashClash.Core.Tests.Localization
             var expected=new[]
             {
                 ("menu.challenge","Aceptar reto","Accept challenge"),
+                ("challenge.title","Reto","Challenge"),
                 ("result.challenge","Retar a un amigo","Challenge a friend"),
                 ("challenge.copied","Copiado. Pégalo en WhatsApp","Copied. Paste it into WhatsApp"),
                 ("challenge.play","Jugar el reto","Play the challenge"),

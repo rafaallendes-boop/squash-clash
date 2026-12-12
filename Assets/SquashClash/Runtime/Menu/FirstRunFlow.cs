@@ -281,7 +281,7 @@ namespace SquashClash.Runtime.Menu
         {
             challenge=new VisualElement{name="challenge-layer"};challenge.AddToClassList("sc-menu-layer");challenge.AddToClassList("sc-credits");challenge.AddToClassList("sc-wall");challenge.style.display=DisplayStyle.None;root.Add(challenge);
             challenge.Add(Decor("challenge-outline","sc-menu-outline"));
-            var title=Text(Loc.Get("menu.challenge"),"sc-credits-title");title.name="challenge-title";challenge.Add(title);
+            var title=Text(Loc.Get("challenge.title"),"sc-credits-title");title.name="challenge-title";challenge.Add(title);
             challenge.Add(Decor("challenge-rule","sc-menu-rule"));
             var body=Row(challenge,"challenge-body","sc-credits-body");
             Named(body,"challenge-lead",Loc.Get("challenge.lead"),"sc-credits-lead");
