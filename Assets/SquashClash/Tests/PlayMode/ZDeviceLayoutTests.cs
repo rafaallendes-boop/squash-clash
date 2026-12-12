@@ -143,10 +143,12 @@ namespace SquashClash.Runtime.Tests
             Click("settings-back");
             yield return Settle();
             var pill=Find<Button>("menu-settings");
-            var wordmark=Find("menu-wordmark");
-            Assert.That(Shown(pill)&&Shown(wordmark),Is.True,context);
+            var more=Find("menu-more");
+            Assert.That(Shown(pill)&&Shown(more),Is.True,context);
             Assert.That(pill.text,Is.EqualTo(Loc.Get("menu.settings",language)));
-            Assert.That(pill.worldBound.yMax,Is.LessThanOrEqualTo(wordmark.worldBound.yMin),context+": "+pill.worldBound+" overlaps "+wordmark.worldBound);
+            // The entry sits in the menu-more slot of the Cobre menu (it used to share a corner row above the wordmark).
+            Assert.That(pill.parent,Is.SameAs(more),context+": «Ajustes» lives in menu-more");
+            Assert.That(pill.worldBound.yMin,Is.GreaterThanOrEqualTo(Find("menu-links").worldBound.yMax),context+": "+pill.worldBound+" below the links row");
             AssertFits("menu-layer",context);
         }
         // Menu redesign (19 nov): the credits screen, from the 16:9 SE to the Pro Max.
