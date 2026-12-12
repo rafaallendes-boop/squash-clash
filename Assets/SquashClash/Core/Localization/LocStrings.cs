@@ -260,7 +260,7 @@ namespace SquashClash.Core.Localization
             T("challenge.lead","Pega el código o el mensaje que te mandaron.","Paste the code, or the whole message you got.");
             T("challenge.play","Jugar el reto","Play the challenge");
             T("challenge.empty","Primero pega o escribe el código.","Paste or type the code first.");
-            T("challenge.invalid","Ese código no sirve. Revisa que tenga los 8 caracteres del mensaje.","That code doesn't work. Check it has all 8 characters from the message.");
+            T("challenge.invalid","Código inválido. Revisa el código del mensaje.","Invalid code. Check the code in the message.");
             // Runtime: replay
             T("replay.best","Mejor punto","Best point");
             T("replay.longest","Rally más largo","Longest rally");
