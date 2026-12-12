@@ -118,7 +118,7 @@ namespace SquashClash.Runtime.Tests
             {
                 var label = Find<Label>(name);
                 Assert.That(Shown(label), Is.True, name);
-                Assert.That(label.text, Is.EqualTo("All-rounder"));
+                Assert.That(label.text, Is.EqualTo(Loc.Get("style.completo", Language.English)));
                 Assert.That(label.worldBound.xMin, Is.GreaterThanOrEqualTo(label.parent.worldBound.xMin - .5f), name);
                 Assert.That(label.worldBound.xMax, Is.LessThanOrEqualTo(label.parent.worldBound.xMax + .5f), name);
             }
