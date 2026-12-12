@@ -14,13 +14,12 @@ namespace SquashClash.Runtime.Tests
     // Thresholds are ZDeviceFixture's (AssertFits); nothing here relaxes them.
     public sealed class ZCareerLayoutTests : ZDeviceFixture
     {
-        private bool hadCareer;private string savedCareer;
-        [SetUp] public void SaveCareer(){hadCareer=PlayerPrefs.HasKey(CareerProgress.Key);savedCareer=PlayerPrefs.GetString(CareerProgress.Key,"");PlayerPrefs.DeleteKey(CareerProgress.Key);}
+        private ZCareerPrefs prefs;
+        [SetUp] public void SavePrefs(){prefs=ZCareerPrefs.SaveAndClear();}
         [UnityTearDown] public IEnumerator Cleanup()
         {
             yield return Shutdown();
-            if(hadCareer)PlayerPrefs.SetString(CareerProgress.Key,savedCareer);else PlayerPrefs.DeleteKey(CareerProgress.Key);
-            PlayerPrefs.Save();
+            prefs.Restore();
         }
         private IEnumerator Settle(){Refresh();yield return null;yield return null;Refresh();yield return null;}
         private bool InsideSafe(Rect r){var s=Safe;return r.xMin>=s.xMin-.5f&&r.xMax<=s.xMax+.5f&&r.yMin>=s.yMin-.5f&&r.yMax<=s.yMax+.5f;}
