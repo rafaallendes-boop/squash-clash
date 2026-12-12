@@ -7,7 +7,9 @@ extern "C" int SquashChallengeShare(const char* text) {
 
     UIViewController* presenter = UnityGetGLViewController();
     UIViewController* presented = presenter.presentedViewController;
-    if (presented != nil) return [presented isKindOfClass:[UIActivityViewController class]];
+    if (presented != nil) {
+        return !presented.isBeingDismissed && [presented isKindOfClass:[UIActivityViewController class]];
+    }
 
     UIView* source = presenter.viewIfLoaded;
     if (source.window == nil || presenter.isBeingDismissed || CGRectIsEmpty(source.bounds)) return 0;
@@ -17,6 +19,9 @@ extern "C" int SquashChallengeShare(const char* text) {
 
     UIActivityViewController* sheet = [[UIActivityViewController alloc] initWithActivityItems:@[message]
                                                                         applicationActivities:nil];
+#if !__has_feature(objc_arc)
+    [sheet autorelease];
+#endif
     if (presenter.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
         sheet.modalPresentationStyle = UIModalPresentationPopover;
         UIPopoverPresentationController* popover = sheet.popoverPresentationController;
