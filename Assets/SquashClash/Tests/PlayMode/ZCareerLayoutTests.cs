@@ -18,8 +18,9 @@ namespace SquashClash.Runtime.Tests
         [SetUp] public void SavePrefs(){prefs=ZCareerPrefs.SaveAndClear();}
         [UnityTearDown] public IEnumerator Cleanup()
         {
-            yield return Shutdown();
-            prefs.Restore();
+            // finally: a failing assertion while the world shuts down must not skip the restore.
+            try{yield return Shutdown();}
+            finally{prefs.Restore();}
         }
         private IEnumerator Settle(){Refresh();yield return null;yield return null;Refresh();yield return null;}
         private bool InsideSafe(Rect r){var s=Safe;return r.xMin>=s.xMin-.5f&&r.xMax<=s.xMax+.5f&&r.yMin>=s.yMin-.5f&&r.yMax<=s.yMax+.5f;}
