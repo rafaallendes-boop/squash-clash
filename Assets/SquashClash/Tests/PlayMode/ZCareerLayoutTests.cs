@@ -14,13 +14,14 @@ namespace SquashClash.Runtime.Tests
     // Thresholds are ZDeviceFixture's (AssertFits); nothing here relaxes them.
     public sealed class ZCareerLayoutTests : ZDeviceFixture
     {
-        private ZCareerPrefs prefs;
-        [SetUp] public void SavePrefs(){prefs=ZCareerPrefs.SaveAndClear();}
+        [SetUp] public void SavePrefs(){ZCareerPrefs.SaveAndClear();}
+        // Safety net, see ZCareerPrefs: runs after the last UnityTearDown even when a shutdown assertion skipped the finally.
+        [OneTimeTearDown] public void RestorePrefs(){ZCareerPrefs.Restore();}
         [UnityTearDown] public IEnumerator Cleanup()
         {
             // finally: a failing assertion while the world shuts down must not skip the restore.
             try{yield return Shutdown();}
-            finally{prefs.Restore();}
+            finally{ZCareerPrefs.Restore();}
         }
         private IEnumerator Settle(){Refresh();yield return null;yield return null;Refresh();yield return null;}
         private bool InsideSafe(Rect r){var s=Safe;return r.xMin>=s.xMin-.5f&&r.xMax<=s.xMax+.5f&&r.yMin>=s.yMin-.5f&&r.yMax<=s.yMax+.5f;}

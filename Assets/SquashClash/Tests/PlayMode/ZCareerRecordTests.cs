@@ -19,13 +19,14 @@ namespace SquashClash.Runtime.Tests
     {
         [Serializable] private sealed class Line {public string kind,payload;}
         [Serializable] private sealed class Payload {public string screen,action;}
-        private ZCareerPrefs prefs;
-        [SetUp] public void SavePrefs(){prefs=ZCareerPrefs.SaveAndClear();}
+        [SetUp] public void SavePrefs(){ZCareerPrefs.SaveAndClear();}
+        // Safety net, see ZCareerPrefs: runs after the last UnityTearDown even when a shutdown assertion skipped the finally.
+        [OneTimeTearDown] public void RestorePrefs(){ZCareerPrefs.Restore();}
         [UnityTearDown] public IEnumerator Cleanup()
         {
             // finally: a failing assertion while the world shuts down must not skip the restore.
             try{yield return Shutdown();}
-            finally{prefs.Restore();}
+            finally{ZCareerPrefs.Restore();}
         }
         private int baseline;
         private List<string> CareerActions()=>File.ReadAllLines(app.Metrics.CurrentFilePath).Skip(baseline).Select(JsonUtility.FromJson<Line>)

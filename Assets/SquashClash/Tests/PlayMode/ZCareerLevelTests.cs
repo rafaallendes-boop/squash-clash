@@ -12,13 +12,14 @@ namespace SquashClash.Runtime.Tests
     // DEV «Partido» reached through «Práctica (dev)» does not inherit it.
     public sealed class ZCareerLevelTests : ZFirstRunFixture
     {
-        private ZCareerPrefs prefs;
-        [SetUp] public void SavePrefs(){prefs=ZCareerPrefs.SaveAndClear();}
+        [SetUp] public void SavePrefs(){ZCareerPrefs.SaveAndClear();}
+        // Safety net, see ZCareerPrefs: runs after the last UnityTearDown even when a shutdown assertion skipped the finally.
+        [OneTimeTearDown] public void RestorePrefs(){ZCareerPrefs.Restore();}
         [UnityTearDown] public IEnumerator Cleanup()
         {
             // finally: a failing assertion while the world shuts down must not skip the restore.
             try{yield return Shutdown();}
-            finally{prefs.Restore();}
+            finally{ZCareerPrefs.Restore();}
         }
         // The player chose «Difícil»; stage 1 is «Fácil».
         private IEnumerator PlayStageOneWithHardChosen()
