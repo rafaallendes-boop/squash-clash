@@ -59,14 +59,47 @@ namespace SquashClash.Core.Tests.Rally
         [Test]
         public void RoundTrip_EveryScoreUpTo31()
         {
-            for (int human = 0; human <= ChallengeCode.MaxPoints; human++)
-                for (int rival = 0; rival <= ChallengeCode.MaxPoints; rival++)
+            for (int human = 0; human <= 31; human++)
+                for (int rival = 0; rival <= 31; rival++)
                 {
                     if (human == rival) continue;
                     var code = Make(AiLevel.Medium, RivalStyleId.Completo, human, rival, 300);
                     Assert.That(ChallengeCode.TryDecode(code.Encode(), out var back), Is.True, code.ToString());
                     Assert.That(back.Human, Is.EqualTo(human));
                     Assert.That(back.Rival, Is.EqualTo(rival));
+                }
+        }
+
+        [TestCase(32, 30, 5)]
+        [TestCase(30, 32, ChallengeCode.MaxMatchNumber)]
+        [TestCase(int.MaxValue, int.MaxValue - 2, ChallengeCode.NoMatchNumber)]
+        public void ExtendedScore_RoundTripsExactScoresAndSeed(int human, int rival, int number)
+        {
+            var code = Make(AiLevel.Hard, RivalStyleId.Completo, human, rival, number);
+            string text = code.Encode();
+            Assert.That(ChallengeCode.TryDecode(text.ToLowerInvariant(), out var decoded), Is.True);
+            Assert.That(decoded, Is.EqualTo(code));
+            Assert.That(ChallengeCode.TryDecode(text.Insert(4, "- "), out decoded), Is.True);
+            Assert.That(decoded, Is.EqualTo(code));
+            Assert.That(ChallengeCode.TryDecode(code.ShareText, out decoded), Is.True);
+            Assert.That(decoded, Is.EqualTo(code));
+            InEnglish(() =>
+            {
+                Assert.That(ChallengeCode.TryDecode(code.ShareText, out var english), Is.True);
+                Assert.That(english, Is.EqualTo(code));
+            });
+        }
+
+        [Test]
+        public void ExtendedScore_RejectsEveryOneCharacterTypo()
+        {
+            string text = Make(AiLevel.Hard, RivalStyleId.Completo, 32, 30, 7).Encode();
+            for (int i = 0; i < text.Length; i++)
+                foreach (char c in ChallengeCode.Alphabet)
+                {
+                    if (c == text[i]) continue;
+                    string typo = text.Substring(0, i) + c + text.Substring(i + 1);
+                    Assert.That(ChallengeCode.TryDecode(typo, out _), Is.False, text + " -> " + typo);
                 }
         }
 
@@ -83,7 +116,6 @@ namespace SquashClash.Core.Tests.Rally
         [Test]
         public void TryCreate_RejectsWhatACodeCannotCarry()
         {
-            Assert.That(ChallengeCode.TryCreate(AiLevel.Medium, RivalStyleId.Fondista, 32, 30, 5, out _), Is.False, "32 points");
             Assert.That(ChallengeCode.TryCreate(AiLevel.Medium, RivalStyleId.Fondista, 7, -1, 5, out _), Is.False, "negative");
             Assert.That(ChallengeCode.TryCreate(AiLevel.Medium, RivalStyleId.Fondista, 6, 6, 5, out _), Is.False, "a tie is no finished match");
             Assert.That(ChallengeCode.TryCreate((AiLevel)3, RivalStyleId.Fondista, 7, 4, 5, out _), Is.False, "level");
