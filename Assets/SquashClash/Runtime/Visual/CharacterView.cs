@@ -19,10 +19,38 @@ namespace SquashClash.Runtime.Visual
     public sealed class CharacterView : MonoBehaviour
     {
         public struct Palette { public Color Shirt,Accent,Shorts,Hair,Skin,Shoes,Socks; }
-        public static Palette HumanPalette=>new Palette{Shirt=new Color(.10f,.50f,1f),Accent=new Color(.97f,.98f,1f),Shorts=new Color(.07f,.13f,.36f),
-            Hair=new Color(.24f,.15f,.10f),Skin=VisualKit.Skin,Shoes=new Color(.97f,.97f,.97f),Socks=new Color(.97f,.97f,.97f)};
-        public static Palette RivalPalette=>new Palette{Shirt=new Color(1f,.30f,.20f),Accent=new Color(.17f,.18f,.24f),Shorts=new Color(.96f,.96f,.98f),
-            Hair=new Color(.09f,.08f,.08f),Skin=new Color(.82f,.60f,.45f),Shoes=new Color(1f,.82f,.18f),Socks=new Color(.17f,.18f,.24f)};
+        public static Palette HumanPalette => AthleteModel.Kit(AthleteModel.AllRound);
+        public static Palette RivalPalette => AthleteModel.Kit(AthleteModel.Finisher, away: true);
+        public string ProfileId { get; private set; }
+        private bool portrait;
+
+        // An animation choice, never a shot command. The human's order does not have a
+        // drop/lob enum: read the wall target and power, then confirm on actual delivery.
+        public enum StrokeShape { Drive, Lob, Drop, Volley }
+        public StrokeShape Shape { get; private set; }
+        private float load, extension;
+        private static StrokeShape HumanShape(bool volley, float height, float power)
+        {
+            if (volley) return StrokeShape.Volley;
+            if (height >= 2.8f) return StrokeShape.Lob;
+            return height <= 1.25f && power < .36f ? StrokeShape.Drop : StrokeShape.Drive;
+        }
+
+        private StrokeShape RivalShape(bool volley)
+        {
+            if (volley) return StrokeShape.Volley;
+            if (rally == null || !rally.Active) return StrokeShape.Drive;
+            var intention = rally.RivalVisualIntent;
+            if (!intention.Swing || intention.Option.Line == ShotLine.Boast) return StrokeShape.Drive;
+            if (intention.Option.Line == ShotLine.Drop) return StrokeShape.Drop;
+            return intention.Option.Height == ShotHeight.High ? StrokeShape.Lob : StrokeShape.Drive;
+        }
+
+        private static float Stretch(Vector3 at)
+        {
+            // Deep or low contacts need a longer plant. Only the hip and feet of the model move.
+            return Mathf.Clamp01(Mathf.Max((new Vector2(at.x, at.z).magnitude - .54f) * 2.4f, (.8f - at.y) * 1.7f));
+        }
         public const int TrailPoints=8;
         public const float ContactHalfWindow=.060f;
         private const float ContactWindowEnd=SwingView.ReachSeconds+ContactHalfWindow;
@@ -80,33 +108,63 @@ namespace SquashClash.Runtime.Visual
         // is the arm on +x (the parts whose names end in "R" are named after the sign of x, not after the player's side).
         public int RacketHand {get;private set;}=-1;
         public float GripGap {get;private set;}
+        // The portrait has no scene dependencies, listeners or paused-game clock. The selector
+        // can keep its camera, layers and render target while the athlete changes underneath.
+        public void InitializePortrait(string profileId)
+        {
+            if (built) return;
+            portrait = true;
+            ProfileId = AthleteModel.KnownId(profileId);
+            Initialize(true, AthleteModel.Kit(ProfileId));
+        }
+
+        public void SetProfile(string profileId)
+        {
+            string id = AthleteModel.KnownId(profileId);
+            if (!built || ProfileId == id) return;
+            ProfileId = id;
+            Dress(AthleteModel.Kit(id, away: !human));
+            if (portrait) Animate(0);
+        }
+
+        private void Dress(Palette palette)
+        {
+            var model = new AthleteModel(ProfileId, palette);
+            // Left and right share the same geometry. Refill in place for any live replay clones.
+            Mesh Geometry(Transform part) => part.GetComponent<MeshFilter>().sharedMesh;
+            model.Head(Geometry(head));
+            model.Jersey(Geometry(torso));
+            model.Thigh(Geometry(thigh[0]));
+            model.Shin(Geometry(shin[0]));
+            model.Shoe(Geometry(shoe[0]));
+            model.Sleeve(Geometry(upper[0]));
+            model.Forearm(Geometry(lower[0]));
+        }
+
         public void Initialize(bool isHuman,Palette palette)
         {
             if(built)return;built=true;human=isHuman;
+            ProfileId ??= isHuman ? AthleteModel.AllRound : AthleteModel.Finisher;
             transform.localPosition=new Vector3(0,-CentreHeight,0);
             var toon=VisualKit.Toon;
-            var body=Own(VisualKit.Lathe("Figure torso",new[]{
-                new VisualKit.Ring(-.035f,.02f,palette.Shorts),new VisualKit.Ring(0,.125f,palette.Shorts),new VisualKit.Ring(.11f,.14f,palette.Shorts),
-                new VisualKit.Ring(.11f,.14f,palette.Shirt),new VisualKit.Ring(.30f,.15f,palette.Shirt),new VisualKit.Ring(.41f,.185f,palette.Shirt),
-                new VisualKit.Ring(.41f,.185f,palette.Accent),new VisualKit.Ring(.50f,.18f,palette.Accent),new VisualKit.Ring(.56f,.10f,palette.Accent),
-                new VisualKit.Ring(.585f,.055f,palette.Skin),new VisualKit.Ring(.64f,.05f,palette.Skin)},12,1.12f,.74f));
-            torso=VisualKit.Part("Torso",transform,body,toon).transform;
-            // Feel pass: head and hair are one mesh (one draw call less per figure); the hair never moved on its own.
-            head=VisualKit.Part("Head",transform,Own(Merge("Figure head",VisualKit.Sphere("Figure skull",.165f,palette.Skin),VisualKit.Sphere("Figure hair",.172f,palette.Hair),
-                Matrix4x4.TRS(new Vector3(0,.035f,.045f),Quaternion.identity,new Vector3(1,.93f,1)))),toon).transform;
-            var thighMesh=Own(VisualKit.Limb("Figure thigh",.088f,.064f,palette.Shorts,.48f,palette.Skin));
-            var shinMesh=Own(VisualKit.Limb("Figure shin",.062f,.046f,palette.Skin,.6f,palette.Socks));
-            var upperMesh=Own(VisualKit.Limb("Figure upper arm",.06f,.048f,palette.Accent,.62f,palette.Skin));
-            var lowerMesh=Own(VisualKit.Limb("Figure forearm",.046f,.04f,palette.Skin,.5f,palette.Skin,.054f));
-            var shoeMesh=Own(VisualKit.Sphere("Figure shoe",1,palette.Shoes,10,6));
+            Mesh Piece(string label) => Own(new Mesh { name = "Athlete " + label });
+            torso = VisualKit.Part("Torso", transform, Piece("jersey"), toon).transform;
+            head = VisualKit.Part("Head", transform, Piece("face"), toon).transform;
+            var thighMesh = Piece("shorts");
+            var shinMesh = Piece("socks");
+            var upperMesh = Piece("sleeve");
+            var lowerMesh = Piece("wrist tape");
+            var shoeMesh = Piece("trainer");
             for(int i=0;i<2;i++)
             {
                 string side=i==0?"L":"R";
                 thigh[i]=VisualKit.Part("Thigh"+side,transform,thighMesh,toon).transform;shin[i]=VisualKit.Part("Shin"+side,transform,shinMesh,toon).transform;
-                shoe[i]=VisualKit.Part("Shoe"+side,transform,shoeMesh,toon).transform;shoe[i].localScale=new Vector3(.068f,.052f,.135f);
+                shoe[i]=VisualKit.Part("Shoe"+side,transform,shoeMesh,toon).transform;
                 upper[i]=VisualKit.Part("UpperArm"+side,transform,upperMesh,toon).transform;lower[i]=VisualKit.Part("Forearm"+side,transform,lowerMesh,toon).transform;
             }
-            racket=VisualKit.Part("Racket",transform,Own(VisualKit.Racket("Figure racket",isHuman?new Color(.98f,.86f,.18f):new Color(.30f,.95f,.85f),VisualKit.Ink,new Color(.93f,.96f,1f),openFace:true)),toon).transform;
+            Dress(palette);
+            Color frame = isHuman ? new Color(1f,.66f,.24f) : new Color(.13f,.92f,.78f);
+            racket=VisualKit.Part("Racket",transform,Own(VisualKit.Racket("Figure racket",frame,VisualKit.Ink,new Color(1,.95f,.82f),openFace:true)),toon).transform;
             racket.localScale=RacketScale;
             var shadow=VisualKit.Part("Contact shadow",transform,Own(VisualKit.FloorQuad("Figure shadow")),VisualKit.ContactShadow).transform;
             shadow.localPosition=new Vector3(0,.004f,.03f);shadow.localScale=new Vector3(.95f,1,.68f);
@@ -119,12 +177,6 @@ namespace SquashClash.Runtime.Visual
             Animate(0);
         }
         private Mesh Own(Mesh mesh){meshes.Add(mesh);return mesh;}
-        private static Mesh Merge(string name,Mesh first,Mesh second,Matrix4x4 secondPlace)
-        {
-            var mesh=new Mesh{name=name};
-            mesh.CombineMeshes(new[]{new CombineInstance{mesh=first,transform=Matrix4x4.identity},new CombineInstance{mesh=second,transform=secondPlace}},true,true);
-            Destroy(first);Destroy(second);return mesh;
-        }
         // Racket-head centres in figure space (x lateral, y from the floor, -z toward the front wall).
         private static Vector3 RelaxedPose(float s)=>new Vector3(s*.40f,.62f,-.22f);
         private static Vector3 ReadyPose(float s)=>new Vector3(s*.34f,1.22f,-.58f);
@@ -159,6 +211,10 @@ namespace SquashClash.Runtime.Visual
             if(swing==null||intent.LaunchId!=host.LaunchId||string.IsNullOrEmpty(intent.AttemptId)||
                 swing.Phase!=SwingPhase.Intention||swing.StartCountFor(intent.AttemptId)!=1)return;
             acceptedLaunch=intent.LaunchId;acceptedAttempt=intent.AttemptId;awaitingDelivery=true;contactAge=-1;
+            var order = controller.LastClosureRecord;
+            Shape = order != null && order.LaunchId == intent.LaunchId && order.AttemptId == intent.AttemptId
+                ? HumanShape(intent.Volley, order.AimY, order.Power)
+                : intent.Volley ? StrokeShape.Volley : StrokeShape.Drive;
         }
         private void OnDelivered(ShotPresentation presentation)
         {
@@ -173,6 +229,11 @@ namespace SquashClash.Runtime.Visual
             // This is a local presentation age, never a game clock. The first draw does not consume time: if the
             // delivery occurred after SwingView.Update, the lock may end a frame later, never a frame early.
             contactAge=0;firstContactFrame=true;
+            extension = Stretch(transform.InverseTransformPoint(presentation.ContactPosition));
+            var shot = controller.LastRecord;
+            if (shot != null && shot.AttemptId == acceptedAttempt && shot.LaunchId == acceptedLaunch)
+                Shape = controller.LastStrokeBoast && !swing.VolleyPose ? StrokeShape.Drive :
+                    HumanShape(swing.VolleyPose, shot.TargetUsedY, shot.Power);
         }
         private void OnRivalSwing(StrokeSide side,bool contact)
         {
@@ -186,9 +247,12 @@ namespace SquashClash.Runtime.Visual
             if(human)return;
             racketSign=side==StrokeSide.Drive?-1:1;
             VolleyPose=volley&&RivalVolleyPose.Enabled;volleyHeight=VolleyPose?height:0;
+            Shape = RivalShape(VolleyPose);
+            extension = 0;
             if(host!=null&&host.ActiveConfig!=null)
             {
                 var ball=transform.InverseTransformPoint(host.RenderPosition);
+                if (contact) extension = Stretch(ball);
                 // The racket meets the ball where the contact happened, when that is within reach of the drawn arm.
                 if(contact)racketPosition=new Vector2(ball.x,ball.z).magnitude<1.1f&&ball.y<1.9f?ball:VolleyPose?VolleyContactPose(racketSign,volleyHeight):HitPose(racketSign);
             }
@@ -200,6 +264,7 @@ namespace SquashClash.Runtime.Visual
         }
         private void LateUpdate()
         {
+            if (portrait) { Animate(Mathf.Min(Time.unscaledDeltaTime, .05f)); return; }
             if(PointEndFreeze.Active)return; // point-end freeze: hold the drawn pose
             Resolve();
             bool paused=app!=null&&app.Clock!=null&&app.Clock.Paused;
@@ -211,6 +276,7 @@ namespace SquashClash.Runtime.Visual
         public void Animate(float dt)
         {
             if(!built)return;
+            if (portrait) { PosePortrait(dt); return; }
             var parent=transform.parent;var world=parent!=null?parent.position:transform.position;
             var position=new Vector2(world.x,world.z);
             var step=hasLast?position-lastPosition:Vector2.zero;float travelled=step.magnitude;
@@ -276,6 +342,10 @@ namespace SquashClash.Runtime.Visual
                 bool aiming=preview!=null&&preview.M24!=null&&preview.M24.Active&&preview.M24.HasAim;
                 bool planted=body!=null&&rally.Phase==RallyPhase.HumanReception&&(bodyPhase==BodyPhase.Set||bodyPhase==BodyPhase.Approaching&&Vector2.Distance(body.Position,body.Target)<1.1f);
                 prepare=swingPhase==SwingPhase.Idle&&(aiming||planted);
+                if (prepare)
+                    Shape = aiming && !preview.M24.Side.Exists
+                        ? HumanShape(controller != null && controller.VolleyShown, preview.M24.Aim.y, preview.M24.P)
+                        : StrokeShape.Drive;
                 if(swingPhase==SwingPhase.Idle)wind=Mathf.Lerp(wind,aiming?.5f+.5f*Mathf.Clamp01(preview.M24.P):planted?.8f:0,blend);
             }
             else if(!human)
@@ -291,6 +361,7 @@ namespace SquashClash.Runtime.Visual
                 // The rival is about to volley: the short backswing instead of the full one (read-only: the plan is not touched).
                 VolleyArmed=prepare&&RivalVolleyPose.Enabled&&rally.RivalVolleyIntended;
                 if(VolleyArmed)armedHeight=rally.RivalPlan.Volley.Plan.PStar.y;
+                if (prepare) Shape = RivalShape(VolleyArmed);
             }
             float sign=racketSign,power=Mathf.Clamp01(strokePower);
             // The human keeps the chosen hand on either contact side: left on +x, right on -x (AX-1).
@@ -302,6 +373,11 @@ namespace SquashClash.Runtime.Visual
             // Reaching across, the hitting shoulder turns toward the ball instead of opening away from it: the backhand goes
             // clearly side-on (the chest faces the contact side), far more than the forehand's open stance.
             float twist=striking?(across?-(missed?54:62+10*power):missed?58:26+20*power)*sign:winding?-(across?46+24*wind:14+18*wind)*sign:0;
+            // The drop shows a quiet shoulder, the volley a short block, the lob a low load.
+            // An accepted and delivered stroke can share a frame, so no minimum wind-up is assumed.
+            bool soft = Shape == StrokeShape.Drop, liftShot = Shape == StrokeShape.Lob, punch = Shape == StrokeShape.Volley;
+            load = Mathf.Lerp(load, winding ? .6f + .4f * wind : 0, blend);
+            if (!missed && (soft || punch)) twist *= across ? .9f : .69f;
             // The body turns toward where it runs; moving back it turns only side-on.
             float travelYaw=0;
             if(speed>.2f)
@@ -319,6 +395,15 @@ namespace SquashClash.Runtime.Visual
             // The stroke carries the body: a short lunge toward the front wall that grows with power; a miss stumbles across.
             float lunge=strokeClock>=0?Mathf.Sin(Mathf.PI*Mathf.Clamp01(strokeClock/.42f)):0;
             var carry=missed?new Vector3(-sign*.09f,-.05f,-.04f)*lunge:new Vector3(sign*.03f,-(.03f+.05f*power),-(.05f+.11f*power))*lunge;
+            float stretch = !missed && striking ? extension * lunge : 0;
+            float dip = (soft ? .074f : liftShot ? .095f : punch ? -.032f : .018f) * load;
+            carry += new Vector3(sign * .114f * stretch, -.082f * stretch - dip, -.066f * stretch);
+            if (!missed && striking)
+            {
+                if (soft) carry += new Vector3(sign * .03f, -.058f, -.075f) * lunge;
+                if (liftShot) carry.y += .091f * lunge;
+                if (punch) carry.y += .034f * lunge;
+            }
             float bob=Mathf.Abs(Mathf.Sin(runPhase))*.035f*move*(1-.5f*backpedal)+Mathf.Sin(idle*2.4f)*(.008f+TiredPose.BreathAmplitude*tired)*(1-move);
             var hip=new Vector3(0,HipHeight-crouch+bob+hop*.055f,0)+carry;
             var turn=Quaternion.Euler(0,yaw,0);
@@ -328,7 +413,10 @@ namespace SquashClash.Runtime.Visual
             float push=accelLean.magnitude;
             if(push>.05f)lean=Quaternion.AngleAxis(push,Vector3.Cross(Vector3.up,new Vector3(accelLean.x,0,accelLean.y)/push))*lean;
             if(missed)lean=Quaternion.AngleAxis(9*lunge,Vector3.forward*sign)*lean;
-            var spine=lean*Quaternion.Euler(-8-crouch*45-6*lunge*(missed?0:power)-TiredPose.PitchDeg*tired,yaw,0);
+            float pitch = -8 - crouch * 45 - 6 * lunge * (missed ? 0 : power) - TiredPose.PitchDeg * tired;
+            pitch -= 5 * stretch + 42 * dip;
+            if (striking && !missed) pitch += (soft ? -6 : liftShot ? 13 : punch ? 4 : 0) * lunge;
+            var spine = lean * Quaternion.Euler(pitch, yaw, 0);
             torso.localPosition=hip;torso.localRotation=spine;
 
             var headAt=hip+spine*new Vector3(0,.745f,0);
@@ -350,7 +438,11 @@ namespace SquashClash.Runtime.Visual
                 var joint=hip+turn*new Vector3(s*.095f,0,0);
                 var foot=new Vector3(s*stance,.05f+Mathf.Max(0,Mathf.Cos(phase))*lift*move,.02f)+along*(Mathf.Sin(phase)*footSwing*move);
                 // The foot on the racket side steps into the stroke.
-                if(s==sign&&!missed)foot.z-=(.10f+.14f*power)*lunge;
+                if (s == sign && !missed)
+                {
+                    foot.x += sign * (.20f * stretch + .067f * load);
+                    foot.z -= (.10f + .14f * power) * lunge + .14f * stretch;
+                }
                 var knee=VisualKit.Joint(joint,foot+Vector3.up*.03f,Thigh,Shin,new Vector3(s*.25f,0,-1),out var ankle);
                 VisualKit.Bone(thigh[i],joint,knee);VisualKit.Bone(shin[i],knee,ankle);
                 shoe[i].localPosition=ankle+new Vector3(0,-.03f,-.05f);
@@ -364,17 +456,22 @@ namespace SquashClash.Runtime.Visual
             var rest=body==null?(human?ReadyPose(holds):RelaxedPose(holds)):bodyPhase==BodyPhase.Waiting?ReadyPose(holds):RelaxedPose(holds);
             // Reaching across, the racket is taken back close to the far shoulder, where the arm can hold it.
             var back=across?BackhandPrepPose(sign,wind):BackPose(sign)+new Vector3(sign*.05f,.16f,.12f)*wind;
+            if (prepare && soft) back = new Vector3(sign * .39f, across ? 1.45f : 1.25f, .13f);
+            if (prepare && liftShot) back = new Vector3(sign * .61f, across ? 1.21f : 1.04f, .31f);
             if(VolleyArmed)back=VolleyBackPose(sign,armedHeight>=SwingView.HighVolleyFrom);
             // After the contact: hard strokes finish high and across the body, soft ones short and low; a miss wraps around.
             float through=strokeClock>=0?Smooth((strokeClock-.06f)/.16f):0;
             // (Reaching across, the follow-through opens outward, away from the body.)
             var cleanFollow=across?BackhandFinishPose(sign,power):
                 FollowPose(sign)+new Vector3(-sign*.22f,.36f,-.14f)*(power-.35f);
+            if (soft) cleanFollow = new Vector3(sign * (across ? -.14f : .14f), 1.02f + .16f * power, -.65f);
+            if (liftShot) cleanFollow = new Vector3(-sign * (across ? .35f : .18f), 1.84f + .13f * power, -.40f);
             var finish=missed?new Vector3(-sign*.30f,-.34f,.02f):new Vector3((across?sign:-sign)*.22f,.36f,-.14f)*(power-.35f);
             if(swingDriven)
             {
                 rate=60;
                 var reference=transform.InverseTransformPoint(swing.Rig.TransformPoint(swing.RacketLocalPosition));
+                if (punch) cleanFollow = reference;
                 if(contactLock){target=reference;contactExit=reference;}
                 // Acceptance and delivery can share a frame. Align the resting head as well as Intention,
                 // so there is no unmatched preparation offset at either entry. The torso still winds up.
@@ -418,6 +515,8 @@ namespace SquashClash.Runtime.Visual
                     hand=racketPosition-toHead/distance*GripBack;
                     // Reaching across the elbow leads, in front of the chest, and the hand trails it.
                     hint=across?new Vector3(s*.35f,-.45f,-.8f):new Vector3(s*.7f,-.6f,.5f);
+                    // A lifted elbow shows a volley. Underhand and soft swings start from below.
+                    hint.y += load * (punch ? .83f : liftShot ? -.52f : soft ? -.23f : .2f);
                 }
                 else
                 {
@@ -428,6 +527,8 @@ namespace SquashClash.Runtime.Visual
                     hand=Vector3.Lerp(waiting,Vector3.Lerp(running,balance,backpedal),move);
                     // The free arm counters the stroke.
                     hand+=new Vector3(s*.10f,.10f,.14f)*lunge*(missed?1:power);hint=new Vector3(s*.6f,-.4f,.7f);
+                    hand += new Vector3(s * .115f, punch ? .28f : liftShot ? .20f : .08f, -.16f) * load;
+                    hand += new Vector3(s * .13f, .11f, .17f) * stretch;
                     // Backhand balance: the free hand is held in at the chest while the racket is taken back, then opens
                     // backwards along the shoulder line as the racket comes through (torso space, so it follows the turn).
                     hand=Vector3.Lerp(hand,hip+spine*new Vector3(s*.10f,.42f,-.30f),freeTuck);
@@ -438,6 +539,47 @@ namespace SquashClash.Runtime.Visual
                 VisualKit.Bone(upper[i],shoulder,elbow);VisualKit.Bone(lower[i],elbow,wrist);
             }
             PaintTrail(dt,striking||swingDriven&&swingPhase==SwingPhase.Intention,missed,power,contactLock||!human&&swingClock>=0&&swingClock<=.13f);
+        }
+        private void PosePortrait(float dt)
+        {
+            idle += dt;
+            float breath = Mathf.Sin(idle * 2.5f);
+            bool sprinter = ProfileId == AthleteModel.Finisher, runner = ProfileId == AthleteModel.Retriever;
+            bool thinker = ProfileId == AthleteModel.Tactician;
+            float angle = (sprinter ? 22 : runner ? -16 : thinker ? -32 : 14) + 3 * breath;
+            var hip = new Vector3(0, (runner ? .687f : .74f) + .012f * breath, 0);
+            var spine = Quaternion.Euler(runner ? -14 : -4, angle, sprinter ? 4 : -3);
+            torso.SetLocalPositionAndRotation(hip, spine);
+            head.SetLocalPositionAndRotation(hip + spine * new Vector3(0, .745f, 0),
+                Quaternion.Euler(2 + 2 * breath, angle * .28f, thinker ? -6 : 0));
+            racketPosition = sprinter ? new Vector3(-.49f, 1.74f, -.42f) :
+                runner ? new Vector3(-.26f, 1.18f, -.81f) :
+                thinker ? new Vector3(.33f, 1.36f, -.65f) : new Vector3(-.55f, .74f, -.46f);
+            racketPosition.y += .044f * breath;
+            for (int i = 0; i < 2; i++)
+            {
+                float sign = i == 0 ? -1 : 1;
+                var joint = hip + new Vector3(sign * .095f, 0, 0);
+                var foot = new Vector3(sign * (runner ? .33f : .225f), .08f, sign * (sprinter ? -.22f : .09f));
+                var knee = VisualKit.Joint(joint, foot, Thigh, Shin, new Vector3(sign * .3f, 0, -1), out var ankle);
+                VisualKit.Bone(thigh[i], joint, knee);
+                VisualKit.Bone(shin[i], knee, ankle);
+                shoe[i].localPosition = ankle + new Vector3(0, -.03f, -.05f);
+                var shoulder = hip + spine * new Vector3(sign * .205f, .50f, 0);
+                Vector3 hand;
+                if (i == 0)
+                {
+                    var reach = (racketPosition - shoulder).normalized;
+                    hand = racketPosition - GripBack * reach;
+                    racket.SetLocalPositionAndRotation(racketPosition, Quaternion.LookRotation(reach, Vector3.back));
+                }
+                else hand = hip + spine * (runner ? new Vector3(.20f,.36f,-.42f) :
+                    sprinter ? new Vector3(.31f,.10f,-.19f) :
+                    thinker ? new Vector3(.08f,.52f,-.42f) : new Vector3(.17f,.16f,-.12f));
+                var elbow = VisualKit.Joint(shoulder, hand, UpperArm, Forearm, new Vector3(sign, -.62f, .28f), out var wrist);
+                VisualKit.Bone(upper[i], shoulder, elbow);
+                VisualKit.Bone(lower[i], elbow, wrist);
+            }
         }
         private void PaintTrail(float dt,bool swinging,bool missed,float power,bool clearContact)
         {
