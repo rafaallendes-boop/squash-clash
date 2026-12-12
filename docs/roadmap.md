@@ -53,6 +53,7 @@ Corte del 12 dic 2026, con `main` en `fa62e195`. El iPhone sigue con la 1676 (`2
 - Matriz de layout con iPhone 17 Pro Max (1320×2868) e iPhone 16 (1179×2556). [#200](https://github.com/rafaallendes-boop/squash-clash/pull/200)
 - Inglés completo con guarda: recorrido bilingüe que falla si aparece texto del otro idioma; el aviso de la fuente pasa por `Loc`. [#201](https://github.com/rafaallendes-boop/squash-clash/pull/201)
 - Petición nativa de reseña de la App Store tras victorias elegibles (3 partidos en 2 días, una vez por versión, 120 días). [#202](https://github.com/rafaallendes-boop/squash-clash/pull/202)
+- El estilo Completo se muestra como «All-round» en inglés y cabe en la placa «vs» y en el marcador. [#206](https://github.com/rafaallendes-boop/squash-clash/pull/206)
 
 ## En curso
 
