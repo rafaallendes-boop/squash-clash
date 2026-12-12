@@ -331,6 +331,10 @@ namespace SquashClash.Runtime.Tests
             Refresh();
             yield return null;
             yield return null;
+            // The HUD's Update is off in this fixture: elements placed from layout (the referee under the serve guide)
+            // become visible only on a Refresh that follows a laid-out frame, as ZRefereeTests.Settle does.
+            Refresh();
+            yield return null;
             foreach (string name in required)
                 Assert.That(Shown(Find(name)), Is.True, screen + " / " + name + " must be visible");
 
