@@ -30,7 +30,7 @@ namespace SquashClash.Core.Localization
             T("reception.contact","contacto","contact");
             T("style.fondista","Fondista","Retriever");
             T("style.definidor","Definidor","Attacker");
-            T("style.completo","Completo","All-rounder");
+            T("style.completo","Completo","All-round");
             T("vs.you","TÚ","YOU");
             T("vs.versus","vs","vs");
             T("vs.rival","RIVAL","RIVAL");

@@ -29,14 +29,14 @@ namespace SquashClash.Core.Tests.Localization
         [Test] public void RallyText_VsPlateAndServeHint()=>InEnglish(()=>
         {
             Assert.That(RallyText.VsYou,Is.EqualTo("YOU"));Assert.That(RallyText.VsVersus,Is.EqualTo("vs"));Assert.That(RallyText.VsRival,Is.EqualTo("RIVAL"));
-            Assert.That(RallyText.VsStyle(RivalStyleId.Completo),Is.EqualTo("All-rounder"));
+            Assert.That(RallyText.VsStyle(RivalStyleId.Completo),Is.EqualTo("All-round"));
             Assert.That(RallyText.ServeHint,Is.EqualTo("Tap the front wall: high for a lob, low for a drive"));
         });
         [Test] public void RivalStyle_DisplayNameIsEnglish_ButTheNameKeptForMetricsIsNot()=>InEnglish(()=>
         {
             Assert.That(RivalStyle.DisplayName(RivalStyleId.Fondista),Is.EqualTo("Retriever"));
             Assert.That(RivalStyle.DisplayName(RivalStyleId.Definidor),Is.EqualTo("Attacker"));
-            Assert.That(RivalStyle.DisplayName(RivalStyleId.Completo),Is.EqualTo("All-rounder"));
+            Assert.That(RivalStyle.DisplayName(RivalStyleId.Completo),Is.EqualTo("All-round"));
             Assert.That(RivalStyle.Name(RivalStyleId.Definidor),Is.EqualTo("Definidor"));
         });
         [Test] public void RivalStyle_DisplayNameInSpanish_IsTheName()
