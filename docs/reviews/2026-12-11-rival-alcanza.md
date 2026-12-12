@@ -70,6 +70,10 @@ Base `main` `4cc2133` (en el arnés da cifras idénticas a `1444760`); pila = es
 - Las proyecciones históricas excluyen `Defense*` y `RivalFollow*` y no cambian. Dos aserciones nuevas fijan que sin `RivalFollow*` los hashes son los de la rama base.
 - Defaults, P0, `SimulationKey` y `DefaultPreset.json` sin cambio.
 
+## Aprobación del PO
+
+Rafael aprobó el 12 dic, 10:07 America/Santiago («Apruebo», en Claude Duet): la entrega conjunta con #188 y los cambios de escenario en pruebas existentes (firmas congeladas con `RivalFollowGain=0`; filtros de proyección del hash). Se fusiona después de #188.
+
 ## Pendiente para fusionar
 
 - Puertas en el Mac: EditMode, PlayMode (compila `RallyDirector`, que aquí no se pudo compilar), check-release. AutoQA no aplica (no toca timing, gesto ni contrato).
