@@ -101,7 +101,7 @@ namespace SquashClash.Core.Localization
             // Runtime: system pause
             T("resume.tap","Toca para continuar","Tap to continue");
             // Runtime: menu
-            T("menu.tagline","Apunta, carga y suelta.","Aim, pull back, release.");
+            T("menu.tagline","Apunta, carga y suelta.","Aim, pull down, release.");
             T("menu.play","Jugar","Play");
             T("menu.drills","Entrena tu golpe","Train your shot");
             T("menu.difficulty","Dificultad","Difficulty");
@@ -123,6 +123,8 @@ namespace SquashClash.Core.Localization
             T("credits.license","Se usa con la licencia SIL Open Font License 1.1 (scripts.sil.org/OFL).","Used under the SIL Open Font License 1.1 (scripts.sil.org/OFL).");
             T("credits.sound","Sonido y música","Sound and music");
             T("credits.audio","Los efectos y la música se compusieron y generaron con código para Squash Clash en 2026, sin grabaciones, samples ni bibliotecas de sonido externas.","The sound effects and music were composed and generated in code for Squash Clash in 2026, with no recordings, samples or external sound libraries.");
+            // The font's legal notice is verbatim in both languages.
+            T("credits.copyright","Copyright (c) 2015 by Hubert & Fischer. All rights reserved. Hebrew characters (c) 2016 by Meir Sadan.","Copyright (c) 2015 by Hubert & Fischer. All rights reserved. Hebrew characters (c) 2016 by Meir Sadan.");
             // Runtime: difficulty
             T("difficulty.lead","Elige el nivel del rival.","Choose your rival's level.");
             // Runtime: records
@@ -241,6 +243,10 @@ namespace SquashClash.Core.Localization
             T("replay.slow","Cámara lenta","Slow motion");
             T("replay.skip","Saltar","Skip");
             T("replay.point","Punto {0} · {1}","Point {0} · {1}");
+            T("shot.p1Unavailable","First Shot no disponible con P1","First Shot unavailable with P1");
+            T("sling.cancel.card","✕ Cancelar {0}\nLímite {1} mm\ndesde donde fijaste\n{2}","✕ Cancel {0}\nLimit {1} mm\nfrom where you locked\n{2}");
+            T("sling.cancel.inside","DENTRO: suelta","INSIDE: release");
+            T("sling.cancel.outside","FUERA: cruza el límite","OUTSIDE: cross the limit");
             T("replay.title","REPETICIÓN · Punto {0} · {1}","REPLAY · Point {0} · {1}");
         }
     }

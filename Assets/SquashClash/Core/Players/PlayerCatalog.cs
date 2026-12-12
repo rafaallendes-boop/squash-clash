@@ -38,6 +38,9 @@ namespace SquashClash.Core.Players
     public sealed class PlayerCatalog
     {
         public const string ReferenceId = "all-round";
+        public const string RetrieverId = "retriever";
+        public const string FinisherId = "finisher";
+        public const string TacticianId = "tactician";
         public const int Neutral = 50;
         private readonly Dictionary<string, PlayerProfile> byId = new Dictionary<string, PlayerProfile>(StringComparer.Ordinal);
         public IReadOnlyList<PlayerProfile> Players { get; }
