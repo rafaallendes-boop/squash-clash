@@ -133,6 +133,24 @@ namespace SquashClash.Runtime.Tests
         }
 
         [UnityTest]
+        public IEnumerator ShareInEditorWithoutCopyOverride_DoesNotShowCopiedNotice()
+        {
+            yield return OpenMenu(Phones[0], Language.Spanish);
+            Assert.That(ChallengeCode.TryCreate(AiLevel.Medium, RivalStyleId.Completo, 7, 4, 1, out var friend), Is.True);
+            Click("menu-challenge");
+            yield return Settle();
+            Find<TextField>("challenge-input").value = friend.ShareText;
+            Click("challenge-play");
+            yield return Settle();
+            yield return FinishWin(7, 0);
+
+            ChallengeShare.Copy = null;
+            Assert.That(Shown(Find("match-result-challenge")), Is.True);
+            Click("match-result-challenge");
+            Assert.That(hud.ChallengeCopiedShown, Is.False, "An ignored share does not copy the challenge.");
+        }
+
+        [UnityTest]
         public IEnumerator SeededChallenge_PreservesTheLocalCounter(
             [Values(false, true)] bool hasSavedCounter,
             [Values(false, true)] bool needsPlayerConfirmation)
