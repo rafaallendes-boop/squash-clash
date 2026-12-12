@@ -58,6 +58,7 @@ namespace SquashClash.Runtime.Tests
         [UnityTest]
         public IEnumerator PressRejectsButtonCoveredByOverlay()
         {
+            SaveState();
             yield return Boot(Phones[0], true);
             var container = new VisualElement();
             container.style.position = Position.Absolute;
@@ -86,20 +87,10 @@ namespace SquashClash.Runtime.Tests
         public IEnumerator PlayerWalkthrough([Values(Language.Spanish, Language.English)] Language testLanguage,
             [Values(false, true)] bool useSE)
         {
-            appErrors.Clear();
+            SaveState();
             Application.logMessageReceived -= CaptureError;
             Application.logMessageReceived += CaptureError;
             language = testLanguage;
-            if (!restorePending)
-            {
-                previousLanguage = Loc.Current;
-                previousSound = AudioScape.SoundOn;
-                previousRecords = PersonalRecords.Enabled;
-                previousGreeting = RacketGreetingPose.Enabled;
-                previousVolume = AudioListener.volume;
-            }
-            ZCareerPrefs.SaveAndClear();
-            restorePending = true;
             PersonalRecords.Enabled = RacketGreetingPose.Enabled = true;
             ReplayRecorder.Reset();
             PointEndFreeze.Reset();
@@ -369,6 +360,21 @@ namespace SquashClash.Runtime.Tests
             Assert.That(picked == button || (picked != null && button.Contains(picked)), Is.True,
                 $"{language} {phone}: {name} is not reachable at {center}; panel picked {pickedElement}");
             Click(name);
+        }
+
+        private void SaveState()
+        {
+            appErrors.Clear();
+            if (!restorePending)
+            {
+                previousLanguage = Loc.Current;
+                previousSound = AudioScape.SoundOn;
+                previousRecords = PersonalRecords.Enabled;
+                previousGreeting = RacketGreetingPose.Enabled;
+                previousVolume = AudioListener.volume;
+            }
+            ZCareerPrefs.SaveAndClear();
+            restorePending = true;
         }
 
         [UnityTearDown]
