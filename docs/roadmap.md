@@ -56,7 +56,7 @@ Corte del 12 dic 2026, con `main` en `fa62e195`. El iPhone sigue con la 1676 (`2
 
 ## En curso
 
-- Nada en curso.
+- Nada en curso en `main`. Las PR abiertas sin revisar están en [AGENTS §6](../AGENTS.md#6-estado-actual-12-dic-2026).
 
 ## Pendiente
 
