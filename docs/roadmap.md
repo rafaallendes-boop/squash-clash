@@ -52,7 +52,6 @@ Corte del 11 dic 2026, con `main` en `295aa980` (instalado como la 1676; su cód
 - **«Camino a Lima».** Escalera de 8 partidos contra rivales inventados, del club a la final en Lima; ganar abre la siguiente etapa y el progreso se guarda en el teléfono. Rama `feat/camino-a-lima`, [#190](https://github.com/rafaallendes-boop/squash-clash/pull/190); faltan la revisión cruzada y las puertas en el Mac. [Spec](superpowers/specs/2026-12-11-camino-a-lima.md)
 - **Inglés.** El juego sale en inglés si el iPhone está en inglés; si no, en español como hoy. Tabla de textos propia en el núcleo, con tests. Rama `feat/ingles` (sobre `feat/camino-a-lima`), [#192](https://github.com/rafaallendes-boop/squash-clash/pull/192); faltan la revisión cruzada, las puertas en el Mac y probarlo en un iPhone en inglés. [Spec](superpowers/specs/2026-12-11-ingles.md)
 - **iPhone actuales.** La matriz de PlayMode cubre también el iPhone 17 Pro Max y el iPhone 16. [#200](https://github.com/rafaallendes-boop/squash-clash/pull/200)
-- Nada más en curso. «Practicar volea» quedó fusionada en [#184](https://github.com/rafaallendes-boop/squash-clash/pull/184), y los tests intermitentes de EditMode se estabilizaron en [#185](https://github.com/rafaallendes-boop/squash-clash/pull/185). Falta verla en el iPhone (criterios 26–27).
 
 ## Pendiente
 
