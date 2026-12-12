@@ -1,0 +1,35 @@
+#picker-layer {
+    position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+    background-color: #211c26; color: #fff3dc;
+    padding-left: 22px; padding-right: 22px;
+    -unity-font-definition: url("../../Visual/Fonts/Rubik-Regular SDF.asset");
+    -unity-font-style: normal; font-size: 15px;
+}
+#picker-layer .unity-label { margin: 0; padding: 0; -unity-text-align: middle-center; flex-shrink: 0; }
+#picker-bar, #picker-stage, .picker-trait { flex-direction: row; align-items: center; justify-content: space-between; flex-shrink: 0; }
+#picker-index, .picker-heading, .picker-button {
+    -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset");
+    -unity-font-style: normal;
+}
+#picker-index { color: #ff916f; font-size: 16px; letter-spacing: 1px; }
+#picker-title, #picker-name, #picker-confirm {
+    -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset");
+    -unity-font-style: normal;
+}
+#picker-title { font-size: 31px; height: 50px; }
+#picker-name { font-size: 52px; height: 68px; color: #eafa52; }
+#picker-style { font-size: 16px; height: 32px; margin-bottom: 13px; }
+#picker-stage { flex-grow: 1; flex-shrink: 1; min-height: 160px; }
+#picker-portrait, #picker-sun { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.picker-button {
+    height: 48px; min-width: 48px; padding: 0; margin: 0; flex-shrink: 0;
+    -unity-text-align: middle-center; color: #fff3dc;
+    border-radius: 7px; background-color: #413442;
+}
+#picker-back { background-color: rgba(0,0,0,0); min-width: 65px; -unity-text-align: middle-left; }
+#picker-confirm { height: 58px; background-color: #eafa52; color: #211c26; font-size: 29px; }
+.picker-button:active, #picker-back:active, #picker-confirm:active { background-color: #ff7b56; color: #211c26; }
+.picker-trait { min-height: 52px; border-top-width: 1px; border-top-color: #614855; }
+#picker-layer .picker-heading { width: 92px; font-size: 14px; -unity-text-align: middle-left; color: #ff9675; }
+#picker-layer .picker-detail { flex-grow: 1; flex-shrink: 1; flex-basis: 0; white-space: normal; -unity-text-align: middle-left; }
+#picker-motion { white-space: normal; font-size: 13px; color: #ead2c7; height: 48px; }

@@ -8,10 +8,8 @@ using SquashClash.Runtime.App;
 using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
-#if UNITY_EDITOR || SQUASH_DEV
 using SquashClash.Core.Players;
 using SquashClash.Runtime.Players;
-#endif
 namespace SquashClash.Runtime.Rally
 {
     public enum RallyPhase { Off, HumanReception, RivalReception, PointOver, MatchOver }
@@ -54,9 +52,9 @@ namespace SquashClash.Runtime.Rally
         private bool resetEnergy=true;
         private double? testEnergy;
         private bool? pendingVolley;
-#if UNITY_EDITOR || SQUASH_DEV
         private PlayerProfile matchPlayerProfile;
-#endif
+        internal string MatchProfileId => matchPlayerProfile?.Id ?? PlayerCatalog.ReferenceId;
+        internal AiShot RivalVisualIntent => pendingShot;
         public FatigueState HumanEnergy {get;private set;}
         public FatigueState RivalEnergy {get;private set;}
         public FatigueSettings FatigueSettings=>context?.Fatigue;
@@ -166,7 +164,9 @@ namespace SquashClash.Runtime.Rally
         private MatchScore NewMatch()
         {
 #if UNITY_EDITOR || SQUASH_DEV
-            matchPlayerProfile = app.DevTools ? MatchPlayerMobility.ProfileForNewMatch() : null;
+            matchPlayerProfile = app.DevTools ? MatchPlayerMobility.ProfileForNewMatch() : MatchPlayerMobility.Selected;
+#else
+            matchPlayerProfile = MatchPlayerMobility.Selected;
 #endif
             return new MatchScore((int)Params.MatchTarget, (int)Params.MatchMargin, PlayerId.Human);
         }
@@ -269,9 +269,7 @@ namespace SquashClash.Runtime.Rally
             resetEnergy=false;testEnergy=null;HumanEnergy.BeginPoint();RivalEnergy.BeginPoint();
             rivalBrain=RivalAi.For(context,Level,Style,MatchSeed+PointsPlayed*7919L);
             var humanMovement = context.Move;
-#if UNITY_EDITOR || SQUASH_DEV
             if (Match != null) humanMovement = PlayerTrials.MovementFor(matchPlayerProfile, humanMovement);
-#endif
             Human=new PlayerBody(PlayerId.Human,Human?.Position??context.WaitPosition(PlayerId.Human),humanMovement);
             Rival=new PlayerBody(PlayerId.Rival,Rival?.Position??RivalWait(),context.Move);
             Rival.MoveTo(RivalWait(),0,BodyPhase.Recovering,BodyPhase.Waiting);
