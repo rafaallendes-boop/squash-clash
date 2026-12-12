@@ -44,6 +44,7 @@ namespace SquashClash.Core.Diagnostics
             double at=readTime();Session("end",at,Math.Max(0,at-phaseAt));sessionOpen=false;
         }
         public void Menu(string screen,string action)=>Emit("menu",new MenuLine{screen=screen,action=action});
+        public void StoreReviewRequested()=>write("review-prompt","{}");
         public void BeginTutorialStep(int value){step=value;stepAt=readTime();}
         public void EndTutorialStep(bool completed,bool skipped)
         {

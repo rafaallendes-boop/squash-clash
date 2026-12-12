@@ -59,7 +59,15 @@ namespace SquashClash.EditorTools
         private static void AfterBuild(BuildTarget target, string projectPath)
         {
             if (target != BuildTarget.iOS) return;
+
             UpdatePlist(projectPath);
+
+            // Unity resolves SKStoreReviewController at runtime, so StoreKit must be loaded by the exported app.
+            string path = PBXProject.GetPBXProjectPath(projectPath);
+            var project = new PBXProject();
+            project.ReadFromFile(path);
+            project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "StoreKit.framework", false);
+            project.WriteToFile(path);
             if (GameCenterExport) AddGameCenterCapability(projectPath);
         }
 

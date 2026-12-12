@@ -32,7 +32,10 @@ namespace SquashClash.Runtime.Tests
             new PhoneScreen("SE-375x667",750,1334,0,0),
             new PhoneScreen("Mini-375x812",1125,2436,150,102),
             new PhoneScreen("Pro-402x874",1206,2622,186,102),
-            new PhoneScreen("ProMax-430x932",1290,2796,177,102)
+            new PhoneScreen("ProMax-430x932",1290,2796,177,102),
+            // Xcode Simulator (iOS 26.5), portrait with the status bar hidden.
+            new PhoneScreen("ProMax-440x956",1320,2868,186,102), // iPhone 17 Pro Max
+            new PhoneScreen("iPhone16-393x852",1179,2556,177,102)
         };
         protected PhoneScreen phone;
         protected AppBootstrap app;protected ShotController controller;protected RallyDirector rally;protected RallyHud hud;protected FirstRunFlow flow;protected SquashClash.Runtime.Audio.AudioScape scape;protected VisualElement root;

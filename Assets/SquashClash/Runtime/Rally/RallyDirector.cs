@@ -8,6 +8,10 @@ using SquashClash.Runtime.App;
 using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
+#if UNITY_EDITOR || SQUASH_DEV
+using SquashClash.Core.Players;
+using SquashClash.Runtime.Players;
+#endif
 namespace SquashClash.Runtime.Rally
 {
     public enum RallyPhase { Off, HumanReception, RivalReception, PointOver, MatchOver }
@@ -50,6 +54,9 @@ namespace SquashClash.Runtime.Rally
         private bool resetEnergy=true;
         private double? testEnergy;
         private bool? pendingVolley;
+#if UNITY_EDITOR || SQUASH_DEV
+        private PlayerProfile matchPlayerProfile;
+#endif
         public FatigueState HumanEnergy {get;private set;}
         public FatigueState RivalEnergy {get;private set;}
         public FatigueSettings FatigueSettings=>context?.Fatigue;
@@ -156,7 +163,13 @@ namespace SquashClash.Runtime.Rally
             Style=StyleOverride??(RandomStyles?RivalStyle.FromSeed(MatchSeed):RivalStyleId.Fondista);RivalVolleys=0;
         }
         private Vector2 RivalWait()=>rivalBrain is IRallyPositioning p?p.Wait:context.WaitPosition(PlayerId.Rival);
-        private MatchScore NewMatch()=>new MatchScore((int)Params.MatchTarget,(int)Params.MatchMargin,PlayerId.Human);
+        private MatchScore NewMatch()
+        {
+#if UNITY_EDITOR || SQUASH_DEV
+            matchPlayerProfile = app.DevTools ? MatchPlayerMobility.ProfileForNewMatch() : null;
+#endif
+            return new MatchScore((int)Params.MatchTarget, (int)Params.MatchMargin, PlayerId.Human);
+        }
         // Skips the rest of the pause between points; the next tick starts the point.
         public void SkipWait(){if(Active&&Phase==RallyPhase.PointOver)waited=double.MaxValue/4;}
         public void StopMode()=>StopMode(true);
@@ -255,7 +268,11 @@ namespace SquashClash.Runtime.Rally
             RivalEnergy=new FatigueState(context.Fatigue,rivalStart);
             resetEnergy=false;testEnergy=null;HumanEnergy.BeginPoint();RivalEnergy.BeginPoint();
             rivalBrain=RivalAi.For(context,Level,Style,MatchSeed+PointsPlayed*7919L);
-            Human=new PlayerBody(PlayerId.Human,Human?.Position??context.WaitPosition(PlayerId.Human),context.Move);
+            var humanMovement = context.Move;
+#if UNITY_EDITOR || SQUASH_DEV
+            if (Match != null) humanMovement = PlayerTrials.MovementFor(matchPlayerProfile, humanMovement);
+#endif
+            Human=new PlayerBody(PlayerId.Human,Human?.Position??context.WaitPosition(PlayerId.Human),humanMovement);
             Rival=new PlayerBody(PlayerId.Rival,Rival?.Position??RivalWait(),context.Move);
             Rival.MoveTo(RivalWait(),0,BodyPhase.Recovering,BodyPhase.Waiting);
             humanBrain=new BotBrain(context,AutopilotTimingSigmaMs,Seed*31+PointsPlayed*104729L,AutopilotLine,ShotHeight.Mid,AutopilotPower);
