@@ -1,3 +1,4 @@
+using SquashClash.Core.Localization;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -109,7 +110,7 @@ namespace SquashClash.Runtime.Shot
         public bool WaitingForContact {get;private set;}
         public bool PracticeEnabled=>Snapshot?.Reception.GetBool("practice.enabled")??false;
         public bool Available=>PracticeEnabled&&app.Host.ActiveConfig.Backend=="P2-Analytic";
-        public string UnavailableReason=>PracticeEnabled&&!Available?"First Shot no disponible con P1":"";
+        public string UnavailableReason=>PracticeEnabled&&!Available?Loc.Get("shot.p1Unavailable"):"";
         public string LastDiscardReason {get;private set;}
         public event Action<ShotRecord> GestureClosed;
         public event Action<ShotRecord> ShotResolved;

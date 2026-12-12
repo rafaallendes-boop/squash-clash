@@ -1,0 +1,236 @@
+using System.Collections.Generic;
+namespace SquashClash.Core.Localization
+{
+    // The texts themselves, one key per line in both languages. Spanish is the game's text as it was before English (spec 2026-12-11-ingles).
+    internal static class LocStrings
+    {
+        internal static readonly Dictionary<string,string> Spanish=new Dictionary<string,string>(),English=new Dictionary<string,string>();
+        private static void T(string key,string spanish,string english){Spanish.Add(key,spanish);English.Add(key,english);}
+        static LocStrings()
+        {
+            // Core: players, sides and point causes (RallyText)
+            T("player.you","Tú","You");
+            T("player.rival","Rival","Rival");
+            T("box.right","der.","right");
+            T("box.left","izq.","left");
+            T("cause.doubleBounce","doble bote","double bounce");
+            T("cause.doubleBounceWith","doble bote ({0})","double bounce ({0})");
+            T("cause.tin","tin","tin");
+            T("cause.out","fuera","out");
+            T("cause.notUp","no llegó al frontis","not up");
+            T("cause.launchFault","lanzamiento nulo","void feed");
+            T("cause.serviceFault","saque fallado","fault");
+            T("cause.shotLimit","tope de golpes","shot limit");
+            T("reception.air","temprano","early");
+            T("reception.late","tarde","late");
+            T("reception.unreachable","no llega","too far");
+            T("reception.noSwing","sin golpe","no swing");
+            T("reception.systemFault","falla del sistema","system fault");
+            T("reception.notEvaluable","no evaluable","not judged");
+            T("reception.contact","contacto","contact");
+            T("style.fondista","Fondista","Retriever");
+            T("style.definidor","Definidor","Attacker");
+            T("style.completo","Completo","All-rounder");
+            T("vs.you","TÚ","YOU");
+            T("vs.versus","vs","vs");
+            T("vs.rival","RIVAL","RIVAL");
+            T("serve.hint","Toca el frontis: arriba globo, abajo drive","Tap the front wall: high for a lob, low for a drive");
+            // Core: referee
+            T("referee.tin","¡Tin!","Tin!");
+            T("referee.matchBall","Match ball","Match ball");
+            // Core: levels
+            T("level.easy","Fácil","Easy");
+            T("level.medium","Media","Medium");
+            T("level.hard","Difícil","Hard");
+            // Core: Camino a Lima
+            T("career.title","Camino a Lima","Road to Lima");
+            T("career.champion","¡Campeón en Lima!","Champion in Lima!");
+            T("career.state.won","Ganada","Won");
+            T("career.state.open","Por jugar","To play");
+            T("career.state.locked","Bloqueada","Locked");
+            T("career.lead","Etapa {0} de {1}. Gana el partido para abrir la siguiente.","Stage {0} of {1}. Win the match to unlock the next one.");
+            T("career.lead.final","Etapa {0} de {1}. Gana la final para ser campeón en Lima.","Stage {0} of {1}. Win the final to become champion in Lima.");
+            T("career.stageWon","¡Etapa {0} superada! Se abre la etapa {1}: {2}.","Stage {0} cleared! Stage {1} unlocked: {2}.");
+            T("career.lost","{0} · Etapa {1}: vuelve a intentarlo.","{0} · Stage {1}: try again.");
+            T("career.wonAgain","{0} · Etapa {1} ganada otra vez.","{0} · Stage {1} won again.");
+            T("career.event.1","Liga del barrio","Neighborhood League");
+            T("career.event.2","Abierto de verano","Summer Open");
+            T("career.event.3","Copa del Biobío","Biobío Cup");
+            T("career.event.4","Regional Metropolitano","Metropolitan Regional");
+            T("career.event.5","Abierto de Cuyo","Cuyo Open");
+            T("career.event.6","Nacional","Nationals");
+            T("career.event.7","Semifinal sudamericana","South American Semifinal");
+            T("career.event.8","Final sudamericana","South American Final");
+            // Core: result card lines
+            T("summary.points","Tus puntos: {0}","Your points: {0}");
+            T("summary.long.one","1 largo","1 deep");
+            T("summary.long.other","{0} largos","{0} deep");
+            T("summary.short.one","1 corto","1 short");
+            T("summary.short.other","{0} cortos","{0} short");
+            T("summary.error.one","1 error del rival","1 rival error");
+            T("summary.error.other","{0} errores del rival","{0} rival errors");
+            T("highlight.perfects","Golpe del partido: {0} Perfectos","Shot of the match: {0} Perfects");
+            T("highlight.boasts","Golpe del partido: {0} dos paredes ganadores","Shot of the match: {0} boast winners");
+            T("highlight.volleys","Golpe del partido: {0} voleas","Shot of the match: {0} volleys");
+            // Core: drills and stroke grades
+            T("drill.drive","Drive","Drive");
+            T("drill.volley","Volea","Volley");
+            T("drill.serve","Recepción","Return");
+            T("grade.perfect","Perfecto","Perfect");
+            T("grade.valid","Válido","Good");
+            T("grade.early","¡Temprano!","Too early!");
+            T("grade.late","¡Tarde!","Too late!");
+            T("grade.noSwing","Sin golpe","No swing");
+            T("grade.afterBounce","Después del bote","After the bounce");
+            T("grade.others","Otros","Other");
+            T("grade.split","Adelantado {0} · Atrasado {1}","Early {0} · Late {1}");
+            // Runtime: stroke note
+            T("note.validEarly","Adelantado","A bit early");
+            T("note.validLate","Atrasado","A bit late");
+            T("note.unreachable","No llega","Too far");
+            T("note.notEvaluable","No evaluable","Not judged");
+            T("note.systemFault","Fallo del sistema","System fault");
+            // Runtime: reception rule
+            T("rule.amber","Anillo ámbar: toca y volea en el aire.","Amber ring: tap and volley it in the air.");
+            T("rule.white","Anillo blanco: espera el bote y golpea.","White ring: wait for the bounce, then hit.");
+            // Runtime: first-match hints
+            T("hint.serveWindow","Sacas tú: toca el frontis antes de que se acabe la barra. Si no tocas, sale un globo.","Your serve: tap the front wall before the bar runs out. No tap means a lob.");
+            T("hint.serve","Cuando saques tú, toca el frontis durante la pausa: arriba sale un globo; abajo, un saque rápido.","When it's your serve, tap the front wall during the pause: high for a lob, low for a drive.");
+            T("hint.boast","Dos paredes: si tocas alto en la lateral, puede quedar larga.","Boast: tap high on the side wall and it may go long.");
+            T("hint.boastCross","Pared lateral cerca de ti: la pelota cruza al otro lado.","Side wall near you: the ball crosses to the other side.");
+            // Runtime: system pause
+            T("resume.tap","Toca para continuar","Tap to continue");
+            // Runtime: menu
+            T("menu.tagline","Apunta, carga y suelta.","Aim, pull down, release.");
+            T("menu.play","Jugar","Play");
+            T("menu.drills","Entrena tu golpe","Train your shot");
+            T("menu.difficulty","Dificultad","Difficulty");
+            T("menu.difficultyLevel","Dificultad: {0}","Difficulty: {0}");
+            T("menu.howTo","¿Cómo se juega?","How to play");
+            T("menu.records","Récords","Records");
+            T("menu.credits","Créditos","Credits");
+            T("menu.soundOn","Sonido: sí","Sound: on");
+            T("menu.soundOff","Sonido: no","Sound: off");
+            T("menu.musicOn","Música: sí","Music: on");
+            T("menu.musicOff","Música: no","Music: off");
+            T("menu.handLeft","Mano: zurdo","Hand: left");
+            T("menu.handRight","Mano: diestro","Hand: right");
+            T("common.back","Volver","Back");
+            // Runtime: credits
+            T("credits.typeface","Tipografía","Typeface");
+            T("credits.font","Rubik, de Hubert & Fischer.","Rubik, by Hubert & Fischer.");
+            T("credits.license","Se usa con la licencia SIL Open Font License 1.1 (scripts.sil.org/OFL).","Used under the SIL Open Font License 1.1 (scripts.sil.org/OFL).");
+            T("credits.sound","Sonido y música","Sound and music");
+            T("credits.audio","Los efectos y la música se compusieron y generaron con código para Squash Clash en 2026, sin grabaciones, samples ni bibliotecas de sonido externas.","The sound effects and music were composed and generated in code for Squash Clash in 2026, with no recordings, samples or external sound libraries.");
+            // Runtime: difficulty
+            T("difficulty.lead","Elige el nivel del rival.","Choose your rival's level.");
+            // Runtime: records
+            T("records.title","Tus récords","Your records");
+            T("records.longestRally","Rally más largo","Longest rally");
+            T("records.winStreak","Racha de victorias","Win streak");
+            T("records.pointStreak","Racha de puntos","Point streak");
+            T("records.winsByLevel","Victorias por nivel","Wins by level");
+            T("records.biggestMargin","Mayor diferencia en una victoria","Biggest winning margin");
+            T("records.fastestWin","Victoria más rápida","Fastest win");
+            T("records.bestCurrent","Mejor {0} · Actual {1}","Best {0} · Current {1}");
+            T("records.best","Mejor {0}","Best {0}");
+            T("records.drillBest","{0} de {1}","{0} of {1}");
+            T("records.new","¡Nuevo récord! {0}","New record! {0}");
+            T("records.line.longestRally","Rally más largo: {0}","Longest rally: {0}");
+            T("records.line.bestStreak","Mejor racha: {0}","Best streak: {0}");
+            T("records.line.margin","Mayor diferencia: {0}","Biggest margin: {0}");
+            T("records.line.fastestWin","Victoria más rápida: {0}","Fastest win: {0}");
+            T("records.line.pointStreak","Racha de puntos: {0}","Point streak: {0}");
+            T("records.inARow","{0} seguidos","{0} in a row");
+            T("unit.wins.one","1 victoria","1 win");
+            T("unit.wins.other","{0} victorias","{0} wins");
+            T("unit.points.one","1 punto","1 point");
+            T("unit.points.other","{0} puntos","{0} points");
+            T("unit.perfects.one","1 Perfecto","1 Perfect");
+            T("unit.perfects.other","{0} Perfectos","{0} Perfects");
+            T("unit.strokes.one","1 golpe","1 shot");
+            T("unit.strokes.other","{0} golpes","{0} shots");
+            // Runtime: drills
+            T("drills.lead","Elige una tanda.","Choose a drill.");
+            T("drills.error","No se pudo empezar la tanda. Vuelve al menú e inténtalo otra vez.","The drill couldn't start. Go back to the menu and try again.");
+            T("drills.start","Empezar","Start");
+            T("drills.exit","Salir","Exit");
+            T("drills.done","TANDA TERMINADA","DRILL COMPLETE");
+            T("drills.repeat","Repetir","Repeat");
+            T("drills.choose","Elegir otra tanda","Choose another drill");
+            T("drills.playAgain","Volver a jugar","Play again");
+            T("drills.toMenu","Volver al menú","Back to menu");
+            T("drills.detail.serve","{0} saques del rival, globo y rápido, desde los dos cuadros. Espera el bote.","{0} rival serves, lob and drive, from both boxes. Let them bounce.");
+            T("drills.detail.volley","{0} pelotas altas. Pégales antes del bote.","{0} high balls. Hit them before the bounce.");
+            T("drills.detail.drive","{0} pelotas: desde la T, desde el fondo y adelante.","{0} balls: from the T, from the back and up front.");
+            T("drills.played","{0} pelotas jugadas.","{0} balls played.");
+            T("drills.record.new","¡Nuevo récord! {0}","New record! {0}");
+            T("drills.record.best","Tu récord: {0}","Your record: {0}");
+            T("drills.cut","Tanda cortada","Drill stopped");
+            T("drills.ball","Pelota {0} de {1}","Ball {0} of {1}");
+            // Runtime: tutorial
+            T("tutorial.step","{0} de {1}","{0} of {1}");
+            T("tutorial.title.aim","Apunta","Aim");
+            T("tutorial.title.pull","Carga y suelta","Pull and release");
+            T("tutorial.title.timing","Suelta a tiempo","Release on time");
+            T("tutorial.title.volley","Volea","Volley");
+            T("tutorial.title.boast","Dos paredes","Boast");
+            T("tutorial.title.serve","Saque","Serve");
+            T("tutorial.body.aim","Apoya el dedo en la pared del frente, justo donde quieres mandar la pelota. Ese punto queda fijo mientras no levantes el dedo.","Put your finger on the front wall, right where you want the ball to go. That spot stays fixed until you lift your finger.");
+            T("tutorial.body.pull","Sin levantar el dedo, tira hacia abajo: mientras más tiras, más fuerte sale el golpe. Suelta para pegar. Si te arrepientes, vuelve a subir el dedo hasta donde lo apoyaste y suelta: no pegas.","Keep your finger on the screen and pull down: the further you pull, the harder the shot. Release to hit. Changed your mind? Slide back up to where you started and release: no shot.");
+            T("tutorial.body.timing","Cuando la pelota viene hacia ti aparece un triángulo donde le vas a pegar y un anillo que se achica. Suelta justo cuando el anillo calce dentro del triángulo. Tienes un solo intento por pelota.","When the ball comes to you, a triangle shows where you'll hit it and a ring starts to shrink. Release just as the ring fits inside the triangle. One try per ball.");
+            T("tutorial.body.boast","Toca la pared lateral: la pelota pega ahí y luego en el frontis (frente). Tócala bajo: si no, pega alto y puede quedar larga. Una marca muestra más o menos dónde. No en el saque.","Tap the side wall: the ball hits it, then the front wall. Tap low: otherwise it hits high and may go long. A mark shows roughly where. Not on the serve.");
+            T("tutorial.body.serve","Empiezas sacando tú. Toca el frontis: arriba de la línea, globo; abajo, drive. Si no tocas, globo. Cada rally es un punto y saca quien lo gana. Partido a {0}, con {1} de ventaja.","You serve first. Tap the front wall: above the line for a lob, below for a drive. No tap means a lob. Every rally is a point and the winner serves. First to {0}, win by {1}.");
+            T("tutorial.perfect","Perfecto: justo a tiempo. Destello dorado.","Perfect: right on time. Gold flash.");
+            T("tutorial.valid","Válido: un poco antes o después. Destello blanco.","Good: a little early or late. White flash.");
+            T("tutorial.failed","Fallido: demasiado antes o demasiado tarde. Sin destello: no le pegas.","Missed: far too early or too late. No flash: no shot.");
+            T("tutorial.skip","Saltar","Skip");
+            T("tutorial.next","Siguiente","Next");
+            T("tutorial.play","¡A jugar!","Let's play!");
+            T("tutorial.done","Listo","Done");
+            // Runtime: pause card
+            T("pause.title","PAUSA","PAUSED");
+            T("pause.continue","Continuar","Resume");
+            T("pause.menu","Salir al menú","Quit to menu");
+            // Runtime: match HUD
+            T("hud.you","TÚ","YOU");
+            T("hud.rival","RIVAL","RIVAL");
+            T("hud.pause","Pausa","Pause");
+            T("hud.resume","Reanudar","Resume");
+            T("hud.next","Seguir","Next");
+            T("hud.serveLob","Toca arriba: globo","Tap high: lob");
+            T("hud.serveDrive","Toca abajo: saque rápido","Tap low: drive serve");
+            T("banner.yourPoint","PUNTO PARA TI","YOUR POINT");
+            T("banner.rivalPoint","PUNTO RIVAL","RIVAL'S POINT");
+            T("banner.noPoint","SIN PUNTO","NO POINT");
+            T("banner.serves","Saca {0} ({1})","{0} to serve ({1})");
+            // Runtime: result card
+            T("result.kicker","FIN DEL PARTIDO","MATCH OVER");
+            T("result.victory","VICTORIA","VICTORY");
+            T("result.defeat","DERROTA","DEFEAT");
+            T("result.won","¡Ganaste el partido!","You won the match!");
+            T("result.lost","Partido para Rival","Rival wins the match");
+            T("result.lastPoint","Último punto: {0}","Last point: {0}");
+            T("result.duration","Duración: {0}","Time: {0}");
+            T("result.longestRally","Rally más largo: {0}","Longest rally: {0}");
+            T("result.rematch","Revancha","Rematch");
+            T("result.rematchScore","Revancha {0}–{1}","Rematch {0}–{1}");
+            T("result.menu","Volver al inicio","Main menu");
+            T("result.menuShort","Inicio","Menu");
+            T("result.practiceReception","Practicar recepción","Practice returns");
+            T("result.practiceVolley","Practicar volea","Practice volleys");
+            // Runtime: replay
+            T("replay.best","Mejor punto","Best point");
+            T("replay.longest","Rally más largo","Longest rally");
+            T("replay.open","Ver repetición","Watch replay");
+            T("replay.slow","Cámara lenta","Slow motion");
+            T("replay.skip","Saltar","Skip");
+            T("replay.point","Punto {0} · {1}","Point {0} · {1}");
+            T("shot.p1Unavailable","First Shot no disponible con P1","First Shot unavailable with P1");
+            T("sling.cancel.card","✕ Cancelar {0}\nLímite {1} mm\ndesde donde fijaste\n{2}","✕ Cancel {0}\nLimit {1} mm\nfrom where you locked\n{2}");
+            T("sling.cancel.inside","DENTRO: suelta","INSIDE: release");
+            T("sling.cancel.outside","FUERA: cruza el límite","OUTSIDE: cross the limit");
+            T("replay.title","REPETICIÓN · Punto {0} · {1}","REPLAY · Point {0} · {1}");
+        }
+    }
+}
