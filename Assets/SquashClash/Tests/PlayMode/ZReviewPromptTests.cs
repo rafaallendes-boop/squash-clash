@@ -103,6 +103,18 @@ namespace SquashClash.Runtime.Tests
             .Select(JsonUtility.FromJson<Line>).Where(line => line.kind == "review-prompt").Select(line => line.payload).ToArray();
 
         [UnityTest]
+        public IEnumerator CorruptSavedProgress_FallsBackToEmptyHistory_WithoutBreakingTheHud()
+        {
+            PlayerPrefs.SetString(ProgressKey, "{not json");
+            Assert.DoesNotThrow(() => Attach(), "a corrupt history must not break the caller");
+            Click("menu-play");
+            Finish(PlayerId.Human);
+            yield return SettleResult();
+            Assert.That(requester.Requests, Is.Zero, "an empty history is not engaged yet");
+            Assert.That(PlayerPrefs.GetString(ProgressKey), Does.Contain("\"completedMatches\":1"), "counting restarts from zero");
+        }
+
+        [UnityTest]
         public IEnumerator EligibleWinWaitsForVisibleCardAndRequestsOnlyOnce()
         {
             Attach();
