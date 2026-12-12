@@ -5,19 +5,21 @@ namespace SquashClash.Core.Rally
 {
     public enum ChallengeOutcome { Won, Lost, Tied }
     // «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md, decisions DELEGADAS a Claude): what one finished menu match hands a friend,
-    // as eight characters. It carries the rival (level and style), the challenger's score and, when it fits, the match number that seeds
+    // as a compact or extended code. It carries the rival (level and style), the challenger's score and, when it fits, the match number that seeds
     // the rival's random stream (RallyDirector: MatchSeed comes from the menu's match counter), so the friend meets the same rival draws.
     //
-    // Format, 40 bits written as 8 base-32 characters, most significant first:
+    // Compact format, 40 bits written as 8 base-32 characters, most significant first:
     //   32 bits of payload, mixed by a fixed invertible hash so neighbouring challenges look unrelated, then an 8-bit CRC of those 32 bits.
     //   Payload: version (2, today 1) · level (2) · style (2) · challenger's points (5) · rival's points (5) · seeded (1) · match number (15).
     // The CRC (x^8+x^2+x+1) covers the characters as sent, so any one mistyped character is always caught (a burst of 5 bits or fewer).
+    // Extended format, 20 base-32 characters: level/style/seed flag (1), match number (3), both scores (7 each), CRC-8 (2).
     // The alphabet has no 0, 1, O or I, the characters people confuse.
     public readonly struct ChallengeCode : IEquatable<ChallengeCode>
     {
-        public const int Length=8,MaxPoints=31,MaxMatchNumber=32767,NoMatchNumber=-1;
+        public const int Length=8,MaxMatchNumber=32767,NoMatchNumber=-1;
         public const string Alphabet="23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-        private const int Version=1;
+        private const int Version=1,MaxCompactScore=31;
+        private const int ExtendedPayloadLength=18,ExtendedLength=20;
         public readonly AiLevel Level;public readonly RivalStyleId Style;
         // The challenger's own score: Human for the challenger, Rival for the rival they played.
         public readonly int Human,Rival;
@@ -26,29 +28,42 @@ namespace SquashClash.Core.Rally
         public bool Seeded=>MatchNumber>=0;
         public bool ChallengerWon=>Human>Rival;
         private ChallengeCode(AiLevel level,RivalStyleId style,int human,int rival,int matchNumber){Level=level;Style=style;Human=human;Rival=rival;MatchNumber=matchNumber;}
-        // False for what a code cannot carry: a level or style the game lacks, points outside 0..31, or a tie (no finished match is tied).
+        // False for a level or style the game lacks, negative points, or a tie (no finished match is tied).
         // A match number outside 0..MaxMatchNumber is dropped: the challenge still works, without the seed.
         public static bool TryCreate(AiLevel level,RivalStyleId style,int human,int rival,int matchNumber,out ChallengeCode code)
         {
             code=default;
             if((int)level<0||(int)level>2||(int)style<0||(int)style>2)return false;
-            if(human<0||rival<0||human>MaxPoints||rival>MaxPoints||human==rival)return false;
+            if(human<0||rival<0||human==rival)return false;
             code=new ChallengeCode(level,style,human,rival,matchNumber>=0&&matchNumber<=MaxMatchNumber?matchNumber:NoMatchNumber);
             return true;
         }
-        public string Encode()=>FromPayload(Payload(Version,(int)Level,(int)Style,Human,Rival,Seeded,Seeded?MatchNumber:0));
+        public string Encode()
+        {
+            int number = Seeded ? MatchNumber : 0;
+            if (Math.Max(Human, Rival) <= MaxCompactScore)
+                return FromPayload(Payload(Version, (int)Level, (int)Style, Human, Rival, Seeded, number));
+
+            var text = new char[ExtendedLength];
+            text[0] = Alphabet[(int)Level << 3 | (int)Style << 1 | (Seeded ? 1 : 0)];
+            WriteBase32(text, 1, 3, (uint)number);
+            WriteBase32(text, 4, 7, (uint)Human);
+            WriteBase32(text, 11, 7, (uint)Rival);
+            WriteBase32(text, ExtendedPayloadLength, 2, ExtendedCrc(text));
+            return new string(text);
+        }
         // Takes what the friend typed or pasted: the code alone (any case, with spaces or hyphens) or the whole shared message, whose last
-        // eight-character word that is a valid code wins. False for anything else.
+        // word that is a valid code wins. False for anything else.
         public static bool TryDecode(string input,out ChallengeCode code)
         {
             code=default;
             if(input==null)return false;
             var compact=new StringBuilder();
             foreach(char c in input)if(!char.IsWhiteSpace(c)&&c!='-')compact.Append(char.ToUpperInvariant(c));
-            if(compact.Length==Length&&TryDecodeExact(compact.ToString(),out code))return true;
+            if(IsCodeLength(compact.Length)&&TryDecodeExact(compact.ToString(),out code))return true;
             var words=Words(input);
             for(int i=words.Count-1;i>=0;i--)
-                if(words[i].Length==Length&&TryDecodeExact(words[i].ToUpperInvariant(),out code))return true;
+                if(IsCodeLength(words[i].Length)&&TryDecodeExact(words[i].ToUpperInvariant(),out code))return true;
             code=default;return false;
         }
         // The friend's result against this challenge: the bigger margin (points for minus points against) wins; with the same margin,
@@ -76,19 +91,18 @@ namespace SquashClash.Core.Rally
             uint mixed=Mix(payload);
             ulong value=(ulong)mixed<<8|Crc(mixed);
             var text=new char[Length];
-            for(int i=0;i<Length;i++)text[i]=Alphabet[(int)(value>>(5*(Length-1-i))&31)];
+            WriteBase32(text, 0, Length, value);
             return new string(text);
         }
+        private static bool IsCodeLength(int length) => length == Length || length == ExtendedLength;
+
         private static bool TryDecodeExact(string text,out ChallengeCode code)
         {
             code=default;
-            ulong value=0;
-            foreach(char c in text)
-            {
-                int digit=Alphabet.IndexOf(c);
-                if(digit<0)return false;
-                value=value<<5|(uint)digit;
-            }
+            if (text.Length == ExtendedLength)
+                return TryDecodeExtended(text, out code);
+            if (!TryReadBase32(text, 0, Length, out ulong value))
+                return false;
             uint mixed=(uint)(value>>8);
             if((byte)value!=Crc(mixed))return false;
             uint payload=Unmix(mixed);
@@ -97,16 +111,70 @@ namespace SquashClash.Core.Rally
             if(version!=Version||(!seeded&&number!=0))return false;
             return TryCreate((AiLevel)level,(RivalStyleId)style,human,rival,seeded?number:NoMatchNumber,out code);
         }
+        private static bool TryDecodeExtended(string text, out ChallengeCode code)
+        {
+            code = default;
+            int flags = Alphabet.IndexOf(text[0]);
+            if (flags < 0 ||
+                !TryReadBase32(text, 1, 3, out ulong number) ||
+                !TryReadBase32(text, 4, 7, out ulong human) ||
+                !TryReadBase32(text, 11, 7, out ulong rival) ||
+                !TryReadBase32(text, ExtendedPayloadLength, 2, out ulong crc) ||
+                crc != ExtendedCrc(text.AsSpan()))
+                return false;
+
+            bool seeded = (flags & 1) != 0;
+            if ((!seeded && number != 0) || Math.Max(human, rival) <= MaxCompactScore ||
+                human > int.MaxValue || rival > int.MaxValue)
+                return false;
+
+            return TryCreate((AiLevel)(flags >> 3), (RivalStyleId)(flags >> 1 & 3),
+                (int)human, (int)rival, seeded ? (int)number : NoMatchNumber, out code);
+        }
+
+        private static void WriteBase32(char[] text, int start, int count, ulong value)
+        {
+            for (int i = start + count - 1; i >= start; i--)
+            {
+                text[i] = Alphabet[(int)(value & 31)];
+                value >>= 5;
+            }
+        }
+
+        private static bool TryReadBase32(string text, int start, int count, out ulong value)
+        {
+            value = 0;
+            for (int i = start; i < start + count; i++)
+            {
+                int digit = Alphabet.IndexOf(text[i]);
+                if (digit < 0) return false;
+                value = value << 5 | (uint)digit;
+            }
+            return true;
+        }
+
+        private static byte ExtendedCrc(ReadOnlySpan<char> text)
+        {
+            int crc = 0x5A;
+            for (int i = 0; i < ExtendedPayloadLength; i++)
+                crc = UpdateCrc(crc, text[i]);
+            return (byte)crc;
+        }
+
         // CRC-8, polynomial 0x07, over the four bytes most significant first; a non-zero start so "22222222" is not a code.
         private static byte Crc(uint data)
         {
             int crc=0x5A;
             for(int shift=24;shift>=0;shift-=8)
-            {
-                crc^=(int)(data>>shift&0xFF);
-                for(int bit=0;bit<8;bit++)crc=(crc&0x80)!=0?(crc<<1^0x07)&0xFF:crc<<1&0xFF;
-            }
+                crc=UpdateCrc(crc,(int)(data>>shift&0xFF));
             return (byte)crc;
+        }
+        private static int UpdateCrc(int crc, int nextByte)
+        {
+            crc ^= nextByte;
+            for (int bit = 0; bit < 8; bit++)
+                crc = (crc & 0x80) != 0 ? (crc << 1 ^ 0x07) & 0xFF : crc << 1 & 0xFF;
+            return crc;
         }
         // A fixed invertible 32-bit mix (xor-shift and odd multipliers) and its inverse.
         private const uint MulA=0x7FEB352Du,MulB=0x846CA68Bu;
@@ -128,7 +196,7 @@ namespace SquashClash.Core.Rally
         }
         public bool Equals(ChallengeCode other)=>Level==other.Level&&Style==other.Style&&Human==other.Human&&Rival==other.Rival&&MatchNumber==other.MatchNumber;
         public override bool Equals(object obj)=>obj is ChallengeCode other&&Equals(other);
-        public override int GetHashCode()=>((((int)Level*3+(int)Style)*32+Human)*32+Rival)*65536+MatchNumber;
+        public override int GetHashCode()=>HashCode.Combine(Level,Style,Human,Rival,MatchNumber);
         public override string ToString()=>Level+" "+Style+" "+Human+"-"+Rival+(Seeded?" #"+MatchNumber:"");
     }
 }
