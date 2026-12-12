@@ -122,6 +122,8 @@ namespace SquashClash.Core.Localization
             T("credits.license","Se usa con la licencia SIL Open Font License 1.1 (scripts.sil.org/OFL).","Used under the SIL Open Font License 1.1 (scripts.sil.org/OFL).");
             T("credits.sound","Sonido y música","Sound and music");
             T("credits.audio","Los efectos y la música se compusieron y generaron con código para Squash Clash en 2026, sin grabaciones, samples ni bibliotecas de sonido externas.","The sound effects and music were composed and generated in code for Squash Clash in 2026, with no recordings, samples or external sound libraries.");
+            // The font's legal notice is verbatim in both languages.
+            T("credits.copyright","Copyright (c) 2015 by Hubert & Fischer. All rights reserved. Hebrew characters (c) 2016 by Meir Sadan.","Copyright (c) 2015 by Hubert & Fischer. All rights reserved. Hebrew characters (c) 2016 by Meir Sadan.");
             // Runtime: difficulty
             T("difficulty.lead","Elige el nivel del rival.","Choose your rival's level.");
             // Runtime: records
