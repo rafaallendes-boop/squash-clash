@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 using SquashClash.Core.Config;
+using SquashClash.Core.Players;
+using SquashClash.Runtime.Players;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Menu;
@@ -68,6 +70,21 @@ namespace SquashClash.Capture
             File.WriteAllBytes(path,image.EncodeToPNG());UnityEngine.Object.Destroy(image);written.Add(path);
         }
         [UnityTest] public IEnumerator CaptureAll()
+        {
+            const string key=PlayerSelection.PreferenceKey;
+            string saved=PlayerPrefs.HasKey(key)?PlayerPrefs.GetString(key):null;
+            try
+            {
+                PlayerPrefs.SetString(key,PlayerCatalog.ReferenceId);
+                yield return CaptureReferencePlayer();
+            }
+            finally
+            {
+                if(saved!=null)PlayerPrefs.SetString(key,saved);else PlayerPrefs.DeleteKey(key);
+                PlayerPrefs.Save();
+            }
+        }
+        private IEnumerator CaptureReferencePlayer()
         {
             Application.targetFrameRate=60;
             string set=Environment.GetEnvironmentVariable("SQUASH_CAPTURE_SET");if(string.IsNullOrEmpty(set))set="scratch";

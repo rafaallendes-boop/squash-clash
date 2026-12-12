@@ -3,6 +3,8 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using SquashClash.Core.Localization;
+using SquashClash.Core.Players;
+using SquashClash.Runtime.Players;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
 using SquashClash.DevPanel;
@@ -35,7 +37,7 @@ namespace SquashClash.Runtime.Tests
 
         private static readonly string[] Layers =
         {
-            Menu, Tutorial, Result, Drills, DrillEnd, "records-layer", "credits-layer",
+            Menu, Tutorial, "picker-layer", Result, Drills, DrillEnd, "records-layer", "credits-layer",
             "career-layer", "difficulty-layer", Pause, Replay, Resume, DrillBar
         };
 
@@ -88,6 +90,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find<Button>("menu-play").text, Is.EqualTo(language == Language.English ? "Play" : "Jugar"));
             Assert.That(PlayerPrefs.HasKey(FirstRunFlow.TutorialSeenKey), Is.False);
 
+            PlayerPrefs.DeleteKey(PlayerSelection.PreferenceKey);
             Press("menu-play");
             int steps = FirstRunFlow.TutorialSteps + 1; // The shipped new serve adds its own step.
             for (int step = 1; step <= steps; step++)
@@ -98,6 +101,13 @@ namespace SquashClash.Runtime.Tests
                 Press("tutorial-next");
             }
 
+            yield return Show("picker-layer");
+            Assert.That(rally.Active, Is.False);
+            Assert.That(app.Clock.Paused, Is.True);
+            Assert.That(Find<Label>("picker-name").text, Is.EqualTo(Loc.Get("picker.all-round.name").ToUpperInvariant()));
+            AssertFits("picker-layer", language + " " + phone);
+            Press("picker-confirm");
+            Assert.That(PlayerPrefs.GetString(PlayerSelection.PreferenceKey), Is.EqualTo(PlayerCatalog.ReferenceId));
             yield return ShowMatch();
             Assert.That(PlayerPrefs.GetInt(FirstRunFlow.TutorialSeenKey), Is.EqualTo(1));
             yield return FinishMatch();

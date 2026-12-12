@@ -5,6 +5,8 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using SquashClash.Core.Config;
+using SquashClash.Core.Players;
+using SquashClash.Runtime.Players;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
@@ -47,6 +49,10 @@ namespace SquashClash.Runtime.Tests
             if(savedLevel.HasValue)PlayerPrefs.SetInt("sc.firstRun.level",savedLevel.Value);
             if(openAtBoot.HasValue)FirstRunFlow.OpenAtBoot=openAtBoot.Value;else FirstRunFlow.ResetOpenAtBoot();
             yield return PlayModeTestWorld.ClearApp();
+            // Existing menu scenarios assume a returning player with the neutral profile. The first-pick
+            // cases explicitly clear this key. MobilityPreferenceIsolation restores the editor's value.
+            if(openAtBoot==true&&!PlayerPrefs.HasKey(PlayerSelection.PreferenceKey))
+                PlayerPrefs.SetString(PlayerSelection.PreferenceKey,PlayerCatalog.ReferenceId);
 #if UNITY_EDITOR
             UseNativeGameView();yield return null;yield return null;yield return null;
 #endif

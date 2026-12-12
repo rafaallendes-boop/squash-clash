@@ -26,9 +26,12 @@ namespace SquashClash.Editor
                 return b.ToString();
             }
         }
-        public static void Generate()
+        // Cobre adds only one display face. Regenerating it must not reserialize the two existing Rubik atlases.
+        public static void GenerateDisplay()=>Bake(new[]{"BarlowCondensed-ExtraBoldItalic"});
+        public static void Generate()=>Bake(Faces);
+        private static void Bake(string[] faces)
         {
-            foreach(var face in Faces)
+            foreach(var face in faces)
             {
                 var font=AssetDatabase.LoadAssetAtPath<Font>(Folder+"/"+face+".ttf");
                 if(font==null)throw new FileNotFoundException(face+".ttf");
