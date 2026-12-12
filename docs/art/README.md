@@ -2,6 +2,8 @@
 
 Una tarde de torneo en un club andino. El sol se repite en el icono, en el cartel del menú y detrás del jugador que eliges. La pelota cruza esa misma silueta al arrancar la app.
 
+[Comparar las pantallas del SE y el 16 Pro](capturas/README.md) · [Ver un peloteo](capturas/cobre/rally.mp4)
+
 ![Tres canchas de muestra con su pelota y sus cuatro tintas principales](paletas.svg)
 
 **Elegimos Cobre.** El terracota separa la pared de los laterales oscuros y del fresno miel. El amarillo cítrico contrasta con la arcilla y el contorno de tinta lo separa de la chapa, las líneas y la camiseta clara del rival. En Basalto la cancha y Estratega compiten por el violeta. Salina obliga a bajar el brillo de buena parte del frontis para destacar el marcador y el uniforme visitante. Falta probar a pleno sol en un teléfono.
@@ -22,6 +24,6 @@ Una tarde de torneo en un club andino. El sol se repite en el icono, en el carte
 | Definidor | Bermellón `#FB462D` | Cresta clara, barba, hombros anchos y raqueta alta. |
 | Estratega | Violeta `#8B54D9` | Visera, coleta baja y raqueta cruzada. |
 
-El rival viste de visitante, con base clara. Mantener las 15 piezas del grabador. La volea acorta el gesto, el globo termina arriba y el drop amortigua. La pose lee la orden y el contacto existentes. La clasificación visual nunca vuelve a la simulación. Solo la aceleración y la velocidad máxima dependen del perfil, según `PlayerTrials`.
+El rival viste de visitante, con base clara. Mantener las 15 piezas del grabador. La volea acorta el gesto, el globo termina arriba y el drop amortigua. Al devolver en partido, la raqueta alcanza el punto de contacto registrado y el cuerpo se inclina para conservar el agarre. La clasificación visual nunca vuelve a la simulación. Solo la aceleración y la velocidad máxima dependen del perfil, según `PlayerTrials`.
 
 [Recursos y licencias](CREDITS.md)
