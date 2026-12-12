@@ -417,41 +417,9 @@ namespace SquashClash.Runtime.Visual
             pitch -= 5 * stretch + 42 * dip;
             if (striking && !missed) pitch += (soft ? -6 : liftShot ? 13 : punch ? 4 : 0) * lunge;
             var spine = lean * Quaternion.Euler(pitch, yaw, 0);
-            torso.localPosition=hip;torso.localRotation=spine;
-
-            var headAt=hip+spine*new Vector3(0,.745f,0);
-            float look=0;
-            if(!waitingToServe&&host!=null&&host.ActiveConfig!=null)
-            {
-                var to=transform.InverseTransformPoint(host.RenderPosition)-headAt;
-                look=Mathf.Clamp(Mathf.Atan2(-to.x,-to.z)*Mathf.Rad2Deg,-70,70);
-            }
-            headYaw=waitingToServe?0:Mathf.Lerp(headYaw,look,1-Mathf.Exp(-dt*10));
-            head.localPosition=headAt;head.localRotation=Quaternion.Euler(missed?-4+16*lunge:-4,headYaw,0);
-
-            // Legs: the stride is bounded (it gets quicker, not longer, at top speed) and shortens going back.
-            footSwing=Mathf.Min(MaxFootSwing,stride*.18f)*Mathf.Lerp(1,.8f,backpedal);
-            float lift=Mathf.Lerp(.17f,.07f,backpedal),stance=Mathf.Lerp(Mathf.Lerp(.22f,.12f,move),.20f,backpedal)+.05f*ready*(1-move)+.05f*hop;
-            for(int i=0;i<2;i++)
-            {
-                float s=i==0?-1:1,phase=runPhase+(i==0?Mathf.PI:0);
-                var joint=hip+turn*new Vector3(s*.095f,0,0);
-                var foot=new Vector3(s*stance,.05f+Mathf.Max(0,Mathf.Cos(phase))*lift*move,.02f)+along*(Mathf.Sin(phase)*footSwing*move);
-                // The foot on the racket side steps into the stroke.
-                if (s == sign && !missed)
-                {
-                    foot.x += sign * (.20f * stretch + .067f * load);
-                    foot.z -= (.10f + .14f * power) * lunge + .14f * stretch;
-                }
-                var knee=VisualKit.Joint(joint,foot+Vector3.up*.03f,Thigh,Shin,new Vector3(s*.25f,0,-1),out var ankle);
-                VisualKit.Bone(thigh[i],joint,knee);VisualKit.Bone(shin[i],knee,ankle);
-                shoe[i].localPosition=ankle+new Vector3(0,-.03f,-.05f);
-            }
-
             // Hand-specific preparation and finish are visual only. The contact interval bypasses smoothing
             // and offsets completely; its target is transformed from the untouched SwingView rig.
             int racketArm=holds>0?1:0;RacketHand=racketArm==1?-1:1;
-            shoulderRacket=hip+spine*new Vector3(holds*.205f,.50f,0);
             Vector3 target;float rate;
             var rest=body==null?(human?ReadyPose(holds):RelaxedPose(holds)):bodyPhase==BodyPhase.Waiting?ReadyPose(holds):RelaxedPose(holds);
             // Reaching across, the racket is taken back close to the far shoulder, where the arm can hold it.
@@ -494,6 +462,45 @@ namespace SquashClash.Runtime.Visual
             else if(prepare){target=Vector3.Lerp(rest,back,human?wind:1);rate=9;}
             else{target=rest;rate=7;}
             racketPosition=contactLock||preContactReference?target:Vector3.Lerp(racketPosition,target,1-Mathf.Exp(-dt*rate));
+
+            var shoulderOffset = new Vector3(holds * .205f, .50f, 0);
+            var plant = Vector3.zero;
+            if (swingDriven && swingPhase == SwingPhase.Impact && body != null)
+                plant = ReachForGrip(racketPosition, shoulderOffset, ref hip, ref spine);
+            torso.localPosition=hip;torso.localRotation=spine;
+
+            var headAt=hip+spine*new Vector3(0,.745f,0);
+            float look=0;
+            if(!waitingToServe&&host!=null&&host.ActiveConfig!=null)
+            {
+                var to=transform.InverseTransformPoint(host.RenderPosition)-headAt;
+                look=Mathf.Clamp(Mathf.Atan2(-to.x,-to.z)*Mathf.Rad2Deg,-70,70);
+            }
+            headYaw=waitingToServe?0:Mathf.Lerp(headYaw,look,1-Mathf.Exp(-dt*10));
+            head.localPosition=headAt;head.localRotation=Quaternion.Euler(missed?-4+16*lunge:-4,headYaw,0);
+
+            // Legs: the stride is bounded (it gets quicker, not longer, at top speed) and shortens going back.
+            footSwing=Mathf.Min(MaxFootSwing,stride*.18f)*Mathf.Lerp(1,.8f,backpedal);
+            float lift=Mathf.Lerp(.17f,.07f,backpedal),stance=Mathf.Lerp(Mathf.Lerp(.22f,.12f,move),.20f,backpedal)+.05f*ready*(1-move)+.05f*hop;
+            for(int i=0;i<2;i++)
+            {
+                float s=i==0?-1:1,phase=runPhase+(i==0?Mathf.PI:0);
+                var joint=hip+turn*new Vector3(s*.095f,0,0);
+                var foot=new Vector3(s*stance,.05f+Mathf.Max(0,Mathf.Cos(phase))*lift*move,.02f)+along*(Mathf.Sin(phase)*footSwing*move);
+                // The foot on the racket side steps into the stroke.
+                if (s == sign && !missed)
+                {
+                    foot.x += sign * (.20f * stretch + .067f * load);
+                    foot.z -= (.10f + .14f * power) * lunge + .14f * stretch;
+                    foot.x += plant.x;
+                    foot.z += plant.z;
+                }
+                var knee=VisualKit.Joint(joint,foot+Vector3.up*.03f,Thigh,Shin,new Vector3(s*.25f,0,-1),out var ankle);
+                VisualKit.Bone(thigh[i],joint,knee);VisualKit.Bone(shin[i],knee,ankle);
+                shoe[i].localPosition=ankle+new Vector3(0,-.03f,-.05f);
+            }
+
+            shoulderRacket = hip + spine * shoulderOffset;
             var reach=racketPosition-shoulderRacket;float length=reach.magnitude;
             var aim=length>1e-4f?reach/length:Vector3.forward;
             // The strings face the camera behind the court, so the racket never shows edge-on at the contact.
@@ -540,6 +547,25 @@ namespace SquashClash.Runtime.Visual
             }
             PaintTrail(dt,striking||swingDriven&&swingPhase==SwingPhase.Intention,missed,power,contactLock||!human&&swingClock>=0&&swingClock<=.13f);
         }
+
+        // A low return can be beyond the reach of an upright drawing. Lean from
+        // the hips first, then bring the lead foot and hips through the remaining
+        // distance. The root and the racket stay fixed. Only the model bends.
+        private static Vector3 ReachForGrip(Vector3 target, Vector3 shoulder, ref Vector3 hip, ref Quaternion spine)
+        {
+            const float radius = UpperArm + Forearm + GripBack - .005f;
+            var offset = spine * shoulder;
+            float extra = (target - hip - offset).magnitude - radius;
+            if (extra <= 0) return Vector3.zero;
+
+            var tilt = Quaternion.FromToRotation(offset, target - hip);
+            spine = Quaternion.RotateTowards(Quaternion.identity, tilt, Mathf.Min(38, extra * 90)) * spine;
+            var gap = target - hip - spine * shoulder;
+            var shift = gap - Vector3.ClampMagnitude(gap, radius);
+            hip += shift;
+            return shift;
+        }
+
         private void PosePortrait(float dt)
         {
             idle += dt;
