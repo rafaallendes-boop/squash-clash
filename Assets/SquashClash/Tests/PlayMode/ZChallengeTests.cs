@@ -138,13 +138,23 @@ namespace SquashClash.Runtime.Tests
             [Values(false, true)] bool needsPlayerConfirmation)
         {
             yield return OpenMenu(Phones[0], Language.Spanish);
-            const int localCounter = 17;
             const int savedCounter = 3;
             const int friendCounter = 42;
             const string key = FirstRunFlow.RivalMatchesKey;
-            if (hasSavedCounter) PlayerPrefs.SetInt(key, savedCounter);
+            if (hasSavedCounter)
+            {
+                PlayerPrefs.SetInt(key, savedCounter);
+                rally.StyleCounter = 17;
+                rally.RandomStyles = true;
+            }
+            else
+            {
+                Assert.That(rally.StyleCounter, Is.Zero, "No previous menu match");
+                Assert.That(rally.RandomStyles, Is.False, "A fresh DEV match uses the fixed seed");
+            }
+            int localCounter = rally.StyleCounter;
+            bool localRandomStyles = rally.RandomStyles;
             if (needsPlayerConfirmation) PlayerPrefs.DeleteKey(PlayerSelection.PublicPreferenceKey);
-            rally.StyleCounter = localCounter;
             Assert.That(ChallengeCode.TryCreate(AiLevel.Hard, RivalStyleId.Completo, 7, 4, friendCounter, out var friend), Is.True);
 
             Click("menu-challenge");
@@ -190,7 +200,13 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Shown(Find("rally-match")), Is.True);
             Click("rally-match");
             Assert.That(rally.Active, Is.True);
-            Assert.That(rally.MatchSeed, Is.EqualTo((long)(new RallyRng(rally.Seed * 1000003L + localCounter).NextBits() >> 2)));
+            long expectedSeed = localRandomStyles
+                ? (long)(new RallyRng(rally.Seed * 1000003L + localCounter).NextBits() >> 2)
+                : rally.Seed;
+            int expectedCounter = localRandomStyles ? localCounter + 1 : localCounter;
+            Assert.That((rally.RandomStyles, rally.StyleCounter, rally.MatchSeed),
+                Is.EqualTo((localRandomStyles, expectedCounter, expectedSeed)),
+                "The next DEV match uses its own style setting, counter and seed");
         }
 
         [UnityTest]
