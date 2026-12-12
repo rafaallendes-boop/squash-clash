@@ -1,5 +1,6 @@
 using System.Collections;
 using NUnit.Framework;
+using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Rally;
@@ -13,7 +14,20 @@ namespace SquashClash.Runtime.Tests
     // indicator, leaves the screen, gets squashed or overlaps another button.
     public sealed class ZDeviceLayoutTests : ZDeviceFixture
     {
-        [UnityTearDown] public IEnumerator Cleanup()=>Shutdown();
+        private (Language language, int? stored)? previousLanguage;
+
+        [UnityTearDown] public IEnumerator Cleanup()
+        {
+            if(previousLanguage is { } previous)
+            {
+                Loc.Current=previous.language;
+                if(previous.stored.HasValue)PlayerPrefs.SetInt(LanguageSettings.Key,previous.stored.Value);
+                else PlayerPrefs.DeleteKey(LanguageSettings.Key);
+                PlayerPrefs.Save();
+                previousLanguage=null;
+            }
+            yield return Shutdown();
+        }
         private IEnumerator Settle(){Refresh();yield return null;yield return null;Refresh();yield return null;}
         private IEnumerator StartMatch()
         {
@@ -103,6 +117,37 @@ namespace SquashClash.Runtime.Tests
                 app.DevTools=dev;yield return Settle();
                 AssertFits("menu-layer",phone+(dev?" dev":" prod"));
             }
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsFitOnTheSE([Values(false,true)] bool dev,[Values(Language.Spanish,Language.English)] Language language)
+        {
+            previousLanguage=(Loc.Current,PlayerPrefs.HasKey(LanguageSettings.Key)?PlayerPrefs.GetInt(LanguageSettings.Key):(int?)null);
+            yield return Boot(Phones[0],true);
+            app.DevTools=dev;
+            string context=$"{phone}, {(dev?"dev":"prod")}, {language}";
+            yield return Settle();
+
+            Click("menu-settings");
+            Click(language==Language.English?"settings-language-english":"settings-language-spanish");
+            yield return Settle();
+            Assert.That(Find<Label>("settings-title").text,Is.EqualTo(Loc.Get("menu.settings",language)));
+            AssertFits("settings-layer",context);
+            foreach(var choice in LanguageSettings.Choices)
+            {
+                var segment=Find<Button>("settings-language-"+choice.ToString().ToLowerInvariant());
+                var size=segment.MeasureTextSize(segment.text,0,VisualElement.MeasureMode.Undefined,0,VisualElement.MeasureMode.Undefined);
+                Assert.That(size.x,Is.LessThanOrEqualTo(segment.contentRect.width+1.5f),context+": "+segment.text+" fits its segment");
+            }
+
+            Click("settings-back");
+            yield return Settle();
+            var pill=Find<Button>("menu-settings");
+            var wordmark=Find("menu-wordmark");
+            Assert.That(Shown(pill)&&Shown(wordmark),Is.True,context);
+            Assert.That(pill.text,Is.EqualTo(Loc.Get("menu.settings",language)));
+            Assert.That(pill.worldBound.yMax,Is.LessThanOrEqualTo(wordmark.worldBound.yMin),context+": "+pill.worldBound+" overlaps "+wordmark.worldBound);
+            AssertFits("menu-layer",context);
         }
         // Menu redesign (19 nov): the credits screen, from the 16:9 SE to the Pro Max.
         [UnityTest] public IEnumerator Credits_FitInsideTheSafeArea([ValueSource(nameof(Phones))] PhoneScreen screen)
