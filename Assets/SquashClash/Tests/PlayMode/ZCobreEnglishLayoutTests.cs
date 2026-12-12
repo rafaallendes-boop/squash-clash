@@ -51,7 +51,7 @@ namespace SquashClash.Runtime.Tests
             time = 1000;
             VsPlate.Now = () => time;
             RallyHud.VsPlateOn = true;
-            PlayerPrefs.SetString(PlayerSelection.PreferenceKey, PlayerCatalog.ReferenceId);
+            PlayerPrefs.SetString(PlayerSelection.PublicPreferenceKey, PlayerCatalog.ReferenceId);
             SceneManager.sceneLoaded += UseEnglish;
         }
 

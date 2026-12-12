@@ -38,7 +38,7 @@ namespace SquashClash.Capture
                 FirstRunFlow.ReceivingPracticeSeenKey, Handedness.Key
             };
             var previous = keys.ConvertAll(key => PlayerPrefs.HasKey(key) ? (int?)PlayerPrefs.GetInt(key) : null);
-            string selection = PlayerPrefs.GetString(PlayerSelection.PreferenceKey, "");
+            string selection = PlayerPrefs.GetString(PlayerSelection.PublicPreferenceKey, "");
             string reviews = PlayerPrefs.GetString("sc.review.progress", "");
             bool records = PersonalRecords.Enabled;
             var oldLanguage = Loc.Current;
@@ -63,7 +63,7 @@ namespace SquashClash.Capture
                     index = 0;
                     foreach (string key in keys) PlayerPrefs.DeleteKey(key);
                     PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey, 1);
-                    PlayerPrefs.SetString(PlayerSelection.PreferenceKey, PlayerCatalog.ReferenceId);
+                    PlayerPrefs.SetString(PlayerSelection.PublicPreferenceKey, PlayerCatalog.ReferenceId);
                     double vs = 0;
                     VsPlate.Now = () => vs;
                     yield return Boot();
@@ -182,7 +182,7 @@ namespace SquashClash.Capture
                     else PlayerPrefs.SetString(key,value);
                 }
                 Restore("sc.review.progress", reviews);
-                Restore(PlayerSelection.PreferenceKey, selection);
+                Restore(PlayerSelection.PublicPreferenceKey, selection);
                 PlayerPrefs.Save();
             }
         }

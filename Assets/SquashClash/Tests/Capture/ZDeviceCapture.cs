@@ -108,13 +108,13 @@ namespace SquashClash.Capture
             string dir=Environment.GetEnvironmentVariable("SQUASH_CAPTURE_DIR");
             if(string.IsNullOrEmpty(dir))dir=Path.Combine(Directory.GetParent(Application.dataPath).FullName,"Logs","capture");
             directory=Path.Combine(dir,set);Directory.CreateDirectory(directory);
-            string saved = PlayerPrefs.GetString(SquashClash.Runtime.Players.PlayerSelection.PreferenceKey, "");
-            PlayerPrefs.SetString(SquashClash.Runtime.Players.PlayerSelection.PreferenceKey, SquashClash.Core.Players.PlayerCatalog.ReferenceId);
+            string saved = PlayerPrefs.GetString(SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey, "");
+            PlayerPrefs.SetString(SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey, SquashClash.Core.Players.PlayerCatalog.ReferenceId);
             try { yield return StandardScreens(set); }
             finally
             {
-                if (saved.Length == 0) PlayerPrefs.DeleteKey(SquashClash.Runtime.Players.PlayerSelection.PreferenceKey);
-                else PlayerPrefs.SetString(SquashClash.Runtime.Players.PlayerSelection.PreferenceKey, saved);
+                if (saved.Length == 0) PlayerPrefs.DeleteKey(SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey);
+                else PlayerPrefs.SetString(SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey, saved);
                 PlayerPrefs.Save();
             }
         }

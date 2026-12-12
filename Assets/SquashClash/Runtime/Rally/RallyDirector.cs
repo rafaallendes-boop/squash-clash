@@ -164,9 +164,9 @@ namespace SquashClash.Runtime.Rally
         private MatchScore NewMatch()
         {
 #if UNITY_EDITOR || SQUASH_DEV
-            matchPlayerProfile = app.DevTools ? MatchPlayerMobility.ProfileForNewMatch() : MatchPlayerMobility.Selected;
+            matchPlayerProfile = app.DevTools ? MatchPlayerMobility.ProfileForNewMatch() : MatchPlayerMobility.PublicProfile;
 #else
-            matchPlayerProfile = MatchPlayerMobility.Selected;
+            matchPlayerProfile = MatchPlayerMobility.PublicProfile;
 #endif
             return new MatchScore((int)Params.MatchTarget, (int)Params.MatchMargin, PlayerId.Human);
         }

@@ -18,10 +18,12 @@ namespace SquashClash.Runtime.Players
             PlayerCatalog.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, CatalogFile)));
 #endif
 
-        public static PlayerProfile Selected => Catalog.Resolve(PlayerPrefs.GetString(PlayerSelection.PreferenceKey, ""));
+        public static PlayerProfile PublicProfile => Catalog.Resolve(PlayerPrefs.GetString(PlayerSelection.PublicPreferenceKey, ""));
 
 #if UNITY_EDITOR || SQUASH_DEV
-        // Only the lab may opt out. A player's choice always applies in production.
+        public static PlayerProfile Selected => Catalog.Resolve(PlayerPrefs.GetString(PlayerSelection.PreferenceKey, ""));
+
+        // Only the lab may opt out. Production uses the public pick.
         public static bool Enabled
         {
             get => PlayerPrefs.GetInt(EnabledKey, 0) == 1;

@@ -36,7 +36,7 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator FirstCareerStage_WaitsForThePlayerChoice_AndCancellingClearsThePendingStart()
         {
             yield return Boot(true);
-            const string choice = SquashClash.Runtime.Players.PlayerSelection.PreferenceKey;
+            const string choice = SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey;
             PlayerPrefs.DeleteKey(choice);
             Click("menu-career");
             Click("career-stage-1");

@@ -90,7 +90,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find<Button>("menu-play").text, Is.EqualTo(language == Language.English ? "Play" : "Jugar"));
             Assert.That(PlayerPrefs.HasKey(FirstRunFlow.TutorialSeenKey), Is.False);
 
-            PlayerPrefs.DeleteKey(PlayerSelection.PreferenceKey);
+            PlayerPrefs.DeleteKey(PlayerSelection.PublicPreferenceKey);
             Press("menu-play");
             int steps = FirstRunFlow.TutorialSteps + 1; // The shipped new serve adds its own step.
             for (int step = 1; step <= steps; step++)
@@ -107,7 +107,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find<Label>("picker-name").text, Is.EqualTo(Loc.Get("picker.all-round.name").ToUpperInvariant()));
             AssertFits("picker-layer", language + " " + phone);
             Press("picker-confirm");
-            Assert.That(PlayerPrefs.GetString(PlayerSelection.PreferenceKey), Is.EqualTo(PlayerCatalog.ReferenceId));
+            Assert.That(PlayerPrefs.GetString(PlayerSelection.PublicPreferenceKey), Is.EqualTo(PlayerCatalog.ReferenceId));
             yield return ShowMatch();
             Assert.That(PlayerPrefs.GetInt(FirstRunFlow.TutorialSeenKey), Is.EqualTo(1));
             yield return FinishMatch();

@@ -71,7 +71,7 @@ namespace SquashClash.Capture
         }
         [UnityTest] public IEnumerator CaptureAll()
         {
-            const string key=PlayerSelection.PreferenceKey;
+            const string key=PlayerSelection.PublicPreferenceKey;
             string saved=PlayerPrefs.HasKey(key)?PlayerPrefs.GetString(key):null;
             try
             {

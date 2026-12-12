@@ -25,9 +25,9 @@ namespace SquashClash.Runtime.Menu
         private RenderTexture portrait;
         private int current;
 
-        public static string SavedId => MatchPlayerMobility.Selected.Id;
+        public static string SavedId => MatchPlayerMobility.PublicProfile.Id;
         public static Color Shirt(string id) => AthleteModel.Kit(id).Shirt;
-        public bool Confirmed => PlayerPrefs.GetString(PlayerSelection.PreferenceKey, "") == SavedId;
+        public bool Confirmed => PlayerPrefs.GetString(PlayerSelection.PublicPreferenceKey, "") == SavedId;
 
         public PlayerPicker(AppBootstrap app, VisualElement root, Action<bool> closed)
         {
@@ -96,7 +96,7 @@ namespace SquashClash.Runtime.Menu
         public void Show()
         {
             if (studio != null) return;
-            selection = new PlayerSelection(catalog);
+            selection = new PlayerSelection(catalog, PlayerSelection.PublicPreferenceKey);
             current = 0;
             while (catalog.Players[current] != selection.Saved) current++;
             layer.style.display = DisplayStyle.Flex;
@@ -153,7 +153,11 @@ namespace SquashClash.Runtime.Menu
         {
             selection.Confirm();
 #if UNITY_EDITOR || SQUASH_DEV
-            if (app.DevTools) MatchPlayerMobility.Enabled = true;
+            if (app.DevTools)
+            {
+                PlayerPrefs.SetString(PlayerSelection.PreferenceKey, selection.Saved.Id);
+                MatchPlayerMobility.Enabled = true;
+            }
 #endif
             closed(true);
         }

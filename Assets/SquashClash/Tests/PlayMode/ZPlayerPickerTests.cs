@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using NUnit.Framework;
 using SquashClash.Core.Config;
 using SquashClash.Core.Localization;
@@ -7,6 +8,7 @@ using SquashClash.Core.Players;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Simulation;
 using SquashClash.Runtime.App;
+using SquashClash.Runtime.Audio;
 using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Players;
 using SquashClash.Runtime.Visual;
@@ -19,7 +21,28 @@ namespace SquashClash.Runtime.Tests
 {
     public sealed class ZPlayerPickerTests : ZDeviceFixture
     {
+        private readonly Dictionary<string, int?> savedInts = new();
+        private string savedLabProfile, savedPublicProfile;
+        private bool previousSound;
+        private float previousVolume;
         private Language language, previous;
+
+        [SetUp]
+        public void SavePreferences()
+        {
+            if (savedInts.Count != 0) return;
+            previous = Loc.Current;
+            previousSound = AudioScape.SoundOn;
+            previousVolume = AudioListener.volume;
+            savedLabProfile = ReadProfile(PlayerSelection.PreferenceKey);
+            savedPublicProfile = ReadProfile(PlayerSelection.PublicPreferenceKey);
+            foreach (string key in new[] { FirstRunFlow.TutorialSeenKey, AudioScape.SoundKey, MusicPlayer.MusicKey,
+                Handedness.Key, FirstRunFlow.LevelKey, FirstRunFlow.RivalMatchesKey, FirstRunFlow.ReceivingPracticeSeenKey,
+                MatchPlayerMobility.EnabledKey })
+            {
+                savedInts[key] = PlayerPrefs.HasKey(key) ? PlayerPrefs.GetInt(key) : (int?)null;
+            }
+        }
 
         private void UsePlayerProfile(Scene scene, LoadSceneMode mode)
         {
@@ -30,13 +53,12 @@ namespace SquashClash.Runtime.Tests
 
         private IEnumerator OpenMenu(PhoneScreen screen, Language selected)
         {
-            previous = Loc.Current;
             language = selected;
             SceneManager.sceneLoaded += UsePlayerProfile;
             yield return Boot(screen, true);
             SceneManager.sceneLoaded -= UsePlayerProfile;
             PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey, 1);
-            PlayerPrefs.DeleteKey(PlayerSelection.PreferenceKey);
+            PlayerPrefs.DeleteKey(PlayerSelection.PublicPreferenceKey);
             Refresh();
             yield return null;
         }
@@ -47,6 +69,33 @@ namespace SquashClash.Runtime.Tests
             SceneManager.sceneLoaded -= UsePlayerProfile;
             Loc.Current = previous;
             yield return Shutdown();
+            RestorePreferences();
+        }
+
+        // Unity still runs fixture teardown if a nested shutdown assertion interrupted the case teardown.
+        [OneTimeTearDown]
+        public void RestorePreferences()
+        {
+            if (savedInts.Count == 0) return;
+            AudioScape.SoundOn = previousSound;
+            AudioListener.volume = previousVolume;
+            foreach (var entry in savedInts)
+            {
+                if (entry.Value.HasValue) PlayerPrefs.SetInt(entry.Key, entry.Value.Value);
+                else PlayerPrefs.DeleteKey(entry.Key);
+            }
+            RestoreProfile(PlayerSelection.PreferenceKey, savedLabProfile);
+            RestoreProfile(PlayerSelection.PublicPreferenceKey, savedPublicProfile);
+            PlayerPrefs.Save();
+            savedInts.Clear();
+        }
+
+        private static string ReadProfile(string key) => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
+
+        private static void RestoreProfile(string key, string saved)
+        {
+            if (saved != null) PlayerPrefs.SetString(key, saved);
+            else PlayerPrefs.DeleteKey(key);
         }
 
         [UnityTest]
@@ -91,7 +140,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(portrait.ProfileId, Is.EqualTo(PlayerCatalog.TacticianId));
             Click("picker-back");
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu));
-            Assert.That(PlayerPrefs.HasKey(PlayerSelection.PreferenceKey), Is.False);
+            Assert.That(PlayerPrefs.HasKey(PlayerSelection.PublicPreferenceKey), Is.False);
             Assert.That(target.IsCreated(), Is.False);
             yield return null;
             Assert.That(portrait == null, Is.True);
@@ -119,6 +168,7 @@ namespace SquashClash.Runtime.Tests
             yield return null;
             Assert.That(rally.Match, Is.Not.Null);
             Assert.That(PlayerPicker.SavedId, Is.EqualTo(id));
+            Assert.That(PlayerPrefs.GetString(PlayerSelection.PublicPreferenceKey), Is.EqualTo(id));
             Assert.That(app.Players.Human.GetComponentInChildren<CharacterView>(true).ProfileId, Is.EqualTo(id));
             Assert.That(app.transform.Find("Player studio"), Is.Null);
             var context = new RallyContext(EffectiveConfig.From(app.Tuning.Applied), rally.Params,
@@ -131,10 +181,31 @@ namespace SquashClash.Runtime.Tests
         }
 
         [UnityTest]
+        public IEnumerator LabPreferenceDoesNotPickAPlayerInProduction()
+        {
+            yield return OpenMenu(Phones[0], Language.English);
+            Assert.That(app.DevTools, Is.False);
+            PlayerPrefs.SetString(PlayerSelection.PreferenceKey, PlayerCatalog.RetrieverId);
+            PlayerPrefs.SetInt(MatchPlayerMobility.EnabledKey, 0);
+
+            Assert.That(rally.StartMatch(), Is.True);
+            var context = new RallyContext(EffectiveConfig.From(app.Tuning.Applied), rally.Params,
+                new AnalyticBallSimulationFactory(UnityEngine.Physics.bounceThreshold));
+            CompareSteps(rally.Human, context.Move);
+            rally.StopMode();
+
+            Click("menu-play");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Player));
+            Assert.That(rally.Active, Is.False);
+            Assert.That(PlayerPicker.SavedId, Is.EqualTo(PlayerCatalog.ReferenceId));
+            Assert.That(Find<Label>("picker-name").text, Is.EqualTo(Loc.Get("picker.all-round.name").ToUpperInvariant()));
+            Assert.That(PlayerPrefs.GetString(PlayerSelection.PreferenceKey), Is.EqualTo(PlayerCatalog.RetrieverId));
+        }
+
+        [UnityTest]
         public IEnumerator OpeningTheLabReflectsTheLastMenuSelection()
         {
-            previous = Loc.Current;
-            PlayerPrefs.SetString(PlayerSelection.PreferenceKey, PlayerCatalog.ReferenceId);
+            PlayerPrefs.SetString(PlayerSelection.PreferenceKey, PlayerCatalog.TacticianId);
             yield return Boot(Phones[0], true);
             Assert.That(app.DevTools, Is.True);
             Click("menu-player");
@@ -146,7 +217,10 @@ namespace SquashClash.Runtime.Tests
             lab.Toggle();
             Assert.That(lab.IsOpen, Is.True);
             Assert.That(Find<Toggle>("player-mobility-enabled").value, Is.True);
-            Assert.That(Find<DropdownField>("player-mobility-profile").value, Is.EqualTo(PlayerCatalog.RetrieverId));
+            var profiles = Find<DropdownField>("player-mobility-profile");
+            Assert.That(profiles.value, Is.EqualTo(PlayerCatalog.RetrieverId));
+            profiles.value = PlayerCatalog.FinisherId;
+            Assert.That(PlayerPrefs.GetString(PlayerSelection.PublicPreferenceKey), Is.EqualTo(PlayerCatalog.RetrieverId));
             lab.Toggle();
         }
 
