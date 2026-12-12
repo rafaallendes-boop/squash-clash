@@ -13,6 +13,7 @@ using SquashClash.Runtime.App;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 namespace SquashClash.Capture
 {
     // Editor-only measurement for the art pass: a rally in Demo running freely (no frame cap) with the real components.
@@ -28,14 +29,40 @@ namespace SquashClash.Capture
             if(string.IsNullOrEmpty(root))root=Path.Combine(Directory.GetParent(Application.dataPath).FullName,"Logs","capture");
             Directory.CreateDirectory(root);
             if(AppBootstrap.Instance!=null){UnityEngine.Object.Destroy(AppBootstrap.Instance.gameObject);yield return null;}
-            yield return SceneManager.LoadSceneAsync("Main");yield return null;yield return null;
+            bool match = set.StartsWith("match-", StringComparison.Ordinal);
+            void PlayerView(Scene scene, LoadSceneMode mode)
+            {
+                if (scene.name == "Main") AppBootstrap.Instance.DevTools = false;
+            }
+            if (match) SceneManager.sceneLoaded += PlayerView;
+            try { yield return SceneManager.LoadSceneAsync("Main"); }
+            finally { SceneManager.sceneLoaded -= PlayerView; }
+            yield return null;yield return null;
             var app=AppBootstrap.Instance;app.GetComponent<ResumeOverlay>().Continue();app.Clock.Paused=false;
             app.Tuning.LoadPreset(PresetCodec.FromSet(app.Tuning.Defaults,"Perf",app.Build.Label),new List<string>());
             app.Tuning.Set("launcher.repeatSeconds",0);app.LaunchCurrent();
             var rally=app.Rally;rally.Autopilot=true;rally.AutopilotTimingSigmaMs=15;rally.Level=AiLevel.Medium;rally.Seed=5;
-            Assert.That(rally.StartMode(),Is.True);
+            if (match)
+            {
+                // Player HUD, neutral movement and score enabled. The other mode retains
+                // the historical unrestricted Demo for comparable measurements.
+                rally.AutopilotTimingSigmaMs = 30;
+                rally.Seed = 9;
+                const string key = SquashClash.Runtime.Players.PlayerSelection.PreferenceKey;
+                var saved = PlayerPrefs.GetString(key, "");
+                PlayerPrefs.SetString(key, SquashClash.Core.Players.PlayerCatalog.ReferenceId);
+                try { Assert.That(rally.StartMatch(), Is.True); }
+                finally
+                {
+                    if (saved.Length == 0) PlayerPrefs.DeleteKey(key);
+                    else PlayerPrefs.SetString(key, saved);
+                }
+            }
+            else Assert.That(rally.StartMode(),Is.True);
             var camera=UnityEngine.Camera.main;var target=new RenderTexture(1206,2622,24);target.Create();
             camera.targetTexture=target;camera.aspect=1206f/2622;
+            var panel = app.GetComponent<UIDocument>().panelSettings;
+            if (match) panel.targetTexture = target;
             QualitySettings.vSyncCount=0;
             for(int i=0;i<120;i++)yield return null; // warm-up at the app's 60 fps cap
             Application.targetFrameRate=-1;
@@ -54,6 +81,7 @@ namespace SquashClash.Capture
             using var textures = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Texture Memory");
             long drawCalls=0, peakTextures=0;
             app.FrameStats.ResetSession();
+            long firstFlight = app.Host.LaunchId;
             double started=Time.realtimeSinceStartupAsDouble;
             while(frames<capacity&&Time.realtimeSinceStartupAsDouble-started<seconds)
             {
@@ -119,9 +147,10 @@ namespace SquashClash.Capture
                 ",\"batchesAvg\":"+F(batches/(double)frames)+",\"batchesMax\":"+maxBatches+",\"setPassAvg\":"+F(setPass/(double)frames)+",\"trianglesAvg\":"+F(triangles/(double)frames)+
                 ",\"renderers\":"+renderers+",\"gcBytesPerFrameAvg\":"+F(bytes/(double)frames)+",\"gcBytesPerFrameMax\":"+maxBytes+",\"gen0Collections\":"+collections+
                 ",\"feelViews\":"+ticks.Count+",\"feelTickMicrosPerFrame\":"+F(feelMicros)+",\"feelTickBytesPerFrame\":"+feelBytes+",\"figures\":"+figures+",\"figurePoseMicrosPerFrame\":"+F(figureMicros)+",\"figurePoseBytesPerFrame\":"+figureBytes+
-                ",\"pointsPlayed\":"+rally.PointsPlayed+",\"unity\":\""+Application.unityVersion+"\",\"device\":\""+SystemInfo.deviceModel+"\"}";
+                ",\"launches\":"+(app.Host.LaunchId-firstFlight)+",\"pointsPlayed\":"+rally.PointsPlayed+",\"unity\":\""+Application.unityVersion+"\",\"device\":\""+SystemInfo.deviceModel+"\"}";
             File.WriteAllText(Path.Combine(root,"perf-"+set+".json"),json+"\n");
             UnityEngine.Debug.Log("[SquashClash] perf "+json);
+            if (match) panel.targetTexture = null;
             camera.targetTexture=null;target.Release();UnityEngine.Object.Destroy(target);
             string metrics=app.Metrics?.CurrentFilePath;UnityEngine.Object.Destroy(app.gameObject);yield return null;
             if(metrics!=null&&File.Exists(metrics))File.Delete(metrics);
