@@ -1,3 +1,4 @@
+using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Visual;
@@ -15,7 +16,11 @@ namespace SquashClash.Runtime.Rally
     // The buttons of the replay write no «menu» line: the only line the replay adds is «replay» (8.8), when it ends.
     public sealed partial class RallyHud
     {
-        public const string ReplayBestLabel="Mejor punto",ReplayLongestLabel="Rally más largo",ReplayOpenText="Ver repetición",ReplaySlowText="Cámara lenta",ReplaySkipText="Saltar";
+        public static string ReplayBestLabel=>Loc.Get("replay.best");
+        public static string ReplayLongestLabel=>Loc.Get("replay.longest");
+        public static string ReplayOpenText=>Loc.Get("replay.open");
+        public static string ReplaySlowText=>Loc.Get("replay.slow");
+        public static string ReplaySkipText=>Loc.Get("replay.skip");
         private VisualElement replayRow,replayLayer,replayDot;
         private Button replayButton,replaySlowButton,replaySkipButton;
         private Label replayKind,replayPoint,replayTitle;
@@ -88,7 +93,7 @@ namespace SquashClash.Runtime.Rally
             if(eligible)
             {
                 var tally=replayRecorder.Tally;
-                string kind=tally.Kind==BestPointKind.LongestRally?ReplayLongestLabel:ReplayBestLabel,point="Punto "+tally.PointNumber+" · "+StrokesText(tally.Shots);
+                string kind=tally.Kind==BestPointKind.LongestRally?ReplayLongestLabel:ReplayBestLabel,point=Loc.Format("replay.point",tally.PointNumber,StrokesText(tally.Shots));
                 if(kind!=replayKindShown){replayKindShown=kind;replayKind.text=kind;}
                 if(point!=replayPointShown){replayPointShown=point;replayPoint.text=point;}
             }
@@ -105,7 +110,7 @@ namespace SquashClash.Runtime.Rally
             replayOpen=true;replaySlow=false;replaySlowButton.RemoveFromClassList("sc-replay-slow--on");
             // The metrics keep the match this replay was opened on, whatever the match id becomes before it ends.
             app.UserEvents?.BeginReplay(kind,point,shots);
-            replayTitle.text="REPETICIÓN · Punto "+point+" · "+StrokesText(shots);
+            replayTitle.text=Loc.Format("replay.title",point,StrokesText(shots));
             // Like the result layer: it starts under the header, whose buttons stay usable.
             var head=replayLayer.parent.Q("boot-header");
             if(head!=null&&!float.IsNaN(head.worldBound.yMax))replayLayer.style.top=head.worldBound.yMax-replayLayer.parent.worldBound.yMin+8;

@@ -1,9 +1,18 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+#if UNITY_EDITOR || SQUASH_DEV
+using NUnit.Framework.Interfaces;
+using SquashClash.Core.Players;
+using SquashClash.Runtime.Players;
+using UnityEngine.TestRunner;
+#endif
 using SquashClash.Runtime.App;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if UNITY_EDITOR || SQUASH_DEV
+[assembly: TestRunCallback(typeof(SquashClash.Runtime.Tests.PlayModeTestWorld.MobilityPreferenceIsolation))]
+#endif
 namespace SquashClash.Runtime.Tests {
     internal static class PlayModeTestWorld {
         internal static IEnumerator ClearApp() {
@@ -15,5 +24,58 @@ namespace SquashClash.Runtime.Tests {
             Assert.That(HasPhysicsScenes(),Is.False,"Previous app-owned physics scenes must unload.");
         }
         private static bool HasPhysicsScenes()=>Enumerable.Range(0,SceneManager.sceneCount).Select(SceneManager.GetSceneAt).Any(s=>s.name.StartsWith("P1-PhysX-"));
+
+#if UNITY_EDITOR || SQUASH_DEV
+        // The runner brackets each case, including its setup and teardown and any assertion failure.
+        [UnityEngine.Scripting.Preserve]
+        public sealed class MobilityPreferenceIsolation : ITestRunCallback
+        {
+            private string testId;
+            private int? enabled;
+            private string profile;
+
+            public void RunStarted(ITest testsToRun) { }
+            public void RunFinished(ITestResult testResults) => Restore();
+
+            public void TestStarted(ITest test)
+            {
+                if (test.IsSuite || test.TypeInfo?.Type.Assembly != typeof(PlayModeTestWorld).Assembly) return;
+                testId = test.Id;
+                enabled = ReadEnabled();
+                profile = ReadProfile();
+                if (enabled.GetValueOrDefault() != 0) PlayerPrefs.SetInt(MatchPlayerMobility.EnabledKey, 0);
+            }
+
+            public void TestFinished(ITestResult result)
+            {
+                if (result.Test.Id == testId) Restore();
+            }
+
+            private void Restore()
+            {
+                if (testId == null) return;
+                bool restoreEnabled = ReadEnabled() != enabled;
+                bool restoreProfile = ReadProfile() != profile;
+                if (restoreEnabled)
+                {
+                    if (enabled.HasValue) PlayerPrefs.SetInt(MatchPlayerMobility.EnabledKey, enabled.Value);
+                    else PlayerPrefs.DeleteKey(MatchPlayerMobility.EnabledKey);
+                }
+                if (restoreProfile)
+                {
+                    if (profile != null) PlayerPrefs.SetString(PlayerSelection.PreferenceKey, profile);
+                    else PlayerPrefs.DeleteKey(PlayerSelection.PreferenceKey);
+                }
+                if (restoreEnabled || restoreProfile) PlayerPrefs.Save();
+                testId = null;
+            }
+
+            private static int? ReadEnabled() => PlayerPrefs.HasKey(MatchPlayerMobility.EnabledKey)
+                ? PlayerPrefs.GetInt(MatchPlayerMobility.EnabledKey) : (int?)null;
+
+            private static string ReadProfile() => PlayerPrefs.HasKey(PlayerSelection.PreferenceKey)
+                ? PlayerPrefs.GetString(PlayerSelection.PreferenceKey) : null;
+        }
+#endif
     }
 }

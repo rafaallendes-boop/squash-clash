@@ -3,6 +3,7 @@ using System.IO;
 using System.Globalization;
 using System.Text;
 using SquashClash.Core.Diagnostics;
+using SquashClash.Runtime.Players;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -12,19 +13,25 @@ namespace SquashClash.EditorTools
 {
     public static class BuildScript
     {
-        public static void BuildIos()
+        public static void BuildIos() => ExportIos();
+
+        public static void BuildMobilityTrialIos() => ExportIos(mobilityTrial: true);
+
+        private static void ExportIos(bool mobilityTrial = false)
         {
             try
             {
                 var profile = Environment.GetEnvironmentVariable("BUILD_PROFILE");
                 if (profile != "dev" && profile != "prod" && profile != "debug")
                     throw new InvalidOperationException("BUILD_PROFILE must be dev, prod or debug.");
+                if (mobilityTrial && profile != "dev")
+                    throw new InvalidOperationException("The mobility trial requires BUILD_PROFILE=dev.");
                 var target = NamedBuildTarget.iOS;
                 var bundle = Environment.GetEnvironmentVariable("BUNDLE_ID");
                 if (string.IsNullOrWhiteSpace(bundle) || PlayerSettings.GetApplicationIdentifier(target) != bundle)
                     throw new InvalidOperationException("BUNDLE_ID must match the configured iOS application identifier.");
                 var root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-                var output = Path.Combine(root, "Builds", "iOS-" + profile);
+                var output = Path.Combine(root, "Builds", mobilityTrial ? "iOS-mobility-dev" : "iOS-" + profile);
                 if (Directory.Exists(output)) Directory.Delete(output, true);
 
                 var info = new BuildInfo
@@ -111,6 +118,17 @@ namespace SquashClash.EditorTools
                 if (process.ExitCode != 0) throw new InvalidOperationException("git " + arguments + ": " + error);
                 return output.Trim();
             }
+        }
+    }
+
+    internal sealed class PlayerMobilityBuildAssets : BuildPlayerProcessor
+    {
+        public override void PrepareForBuild(BuildPlayerContext context)
+        {
+            var defines = context.BuildPlayerOptions.extraScriptingDefines ?? Array.Empty<string>();
+            if (Array.IndexOf(defines, "SQUASH_DEV") >= 0)
+                context.AddAdditionalPathToStreamingAssets(
+                    Path.Combine(Application.dataPath, MatchPlayerMobility.EditorCatalogPath), MatchPlayerMobility.CatalogFile);
         }
     }
 }

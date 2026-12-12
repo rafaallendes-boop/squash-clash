@@ -58,7 +58,16 @@ namespace SquashClash.EditorTools
         [PostProcessBuild(1000)]
         private static void AfterBuild(BuildTarget target, string projectPath)
         {
-            if (target == BuildTarget.iOS) UpdatePlist(projectPath);
+            if (target != BuildTarget.iOS) return;
+
+            UpdatePlist(projectPath);
+
+            // Unity resolves SKStoreReviewController at runtime, so StoreKit must be loaded by the exported app.
+            string path = PBXProject.GetPBXProjectPath(projectPath);
+            var project = new PBXProject();
+            project.ReadFromFile(path);
+            project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "StoreKit.framework", false);
+            project.WriteToFile(path);
         }
 
         public static void UpdatePlist(string projectPath)
@@ -69,6 +78,11 @@ namespace SquashClash.EditorTools
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             plist.root.SetBoolean("UIFileSharingEnabled", true);
             plist.root.SetBoolean("LSSupportsOpeningDocumentsInPlace", true);
+            // English (spec 2026-12-11-ingles): Spanish is the base language and the bundle declares Spanish and English.
+            plist.root.SetString("CFBundleDevelopmentRegion", "es");
+            var languages = plist.root.CreateArray("CFBundleLocalizations");
+            languages.AddString("es");
+            languages.AddString("en");
             // Xcode compiles this named asset catalog into the final icon resources.
             foreach (var key in new[] { "CFBundleIcons", "CFBundleIcons~ipad" })
             {

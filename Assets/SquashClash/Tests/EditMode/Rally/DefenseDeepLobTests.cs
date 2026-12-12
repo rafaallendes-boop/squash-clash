@@ -110,7 +110,7 @@ namespace SquashClash.Core.Tests.Rally
         // Review of #188, item 5: the volley's own slack belongs to the deep defensive lob, so switching the lob off (DefenseDeepLob 0, or Hard
         // with DefenseDeepLobHard 0) restores main's decision even with DefenseVolleyOwnSlack 1.
         [Test] public void Off_WithVolleyOwnSlackOn_DecidesBitForBitLikeMain()
-            =>AssertLikeMain(Context(p=>{p.DefenseDeepLob=0;p.DefenseVolleyOwnSlack=1;}),new[]{.02,.05,.35});
+            =>AssertLikeMain(Context(p=>{p.DefenseDeepLob=0;p.DefenseVolleyOwnSlack=1;}),new[]{.02,.05,.35},AllLevels);
         [Test] public void Hard_OffByDefault_WithVolleyOwnSlackOn_DecidesBitForBitLikeMain()
         {
             var c=Context(p=>p.DefenseVolleyOwnSlack=1);var o=Observe(c,new Vector2(3.6f,5.2f));
@@ -184,13 +184,15 @@ namespace SquashClash.Core.Tests.Rally
         }
         // (2) Switched off, the rival is main's: same options, same draws in the same order, under pressure or not, with a volley or not.
         [Test] public void Off_DecidesBitForBitLikeMain()
-            =>AssertLikeMain(Context(p=>p.DefenseDeepLob=0),new[]{.02,.05,.35});
-        // Only pressure changes anything: with the feature on and no pressure, the rival is still main's.
+            =>AssertLikeMain(Context(p=>p.DefenseDeepLob=0),new[]{.02,.05,.35},AllLevels);
+        // Only pressure changes anything: with the feature on and no pressure, the rival is still main's. Easy and Medium only: those are
+        // the levels where the lob is on by default (Hard keeps it off, DefenseDeepLobHard 0).
         [Test] public void On_WithoutPressure_DecidesBitForBitLikeMain()
-            =>AssertLikeMain(Context(),new[]{.35});
-        // (3) When no defensive option can reach DefenseDeepZ, the choice is main's set (without the added lobs), bit for bit.
+            =>AssertLikeMain(Context(),new[]{.35},LobOnLevels);
+        // (3) When no defensive option can reach DefenseDeepZ, the choice is main's set (without the added lobs), bit for bit. Easy and
+        // Medium, where the lob is on.
         [Test] public void On_NoOptionReachesTheDepth_FallsBackToMainsSet_BitForBit()
-            =>AssertLikeMain(Context(p=>p.DefenseDeepZ=50),new[]{.02,.05});
+            =>AssertLikeMain(Context(p=>p.DefenseDeepZ=50),new[]{.02,.05},LobOnLevels);
         // (4) The existing redraw still holds: when a good allowed option exists, the chosen option's own forecast is good, including when the
         // added lobs are faults (power 1 from the back).
         [TestCase(.65)][TestCase(1.0)]
@@ -237,19 +239,22 @@ namespace SquashClash.Core.Tests.Rally
             var options=ShotOptions.Build(c,at);if(c.BoastOn)ShotOptions.AddBoasts(c,at,options);
             return options.Where(x=>x.Line==ShotLine.Boast||x.Height==ShotHeight.High&&x.Power==ShotPower.Medium&&x.Line!=ShotLine.Drop).Any(x=>Forecast(c,at,x).Good);
         }
-        private static void AssertLikeMain(RallyContext c,double[] slacks)
+        private static readonly AiLevel[] AllLevels={AiLevel.Easy,AiLevel.Medium,AiLevel.Hard},LobOnLevels={AiLevel.Easy,AiLevel.Medium};
+        // Second review of #188: the rival is built with its level, as the game does. Without it the level counts as Hard and the lob is off,
+        // so a test that claims to run with the lob on would not.
+        private static void AssertLikeMain(RallyContext c,double[] slacks,AiLevel[] levels)
         {
             var o=Observe(c,new Vector2(3.6f,5.2f));
             var contacts=Back.Concat(new[]{new Vector3(1.6f,.8f,6.5f),new Vector3(4.6f,.9f,3.5f)});
             foreach(var style in Styles)
-            foreach(var level in new[]{AiLevel.Easy,AiLevel.Medium,AiLevel.Hard})
+            foreach(var level in levels)
             foreach(var slack in slacks)
             foreach(var at in contacts)
             foreach(bool withVolley in new[]{false,true})
             {
                 var own=OwnPlan(c,slack,at);if(withVolley)own=WithVolley(c,own,new Vector3(at.x,1.2f,at.z-1.2f));
                 var difficulty=AiDifficulty.For(c.Params,level);long seed=11+(long)style*7+(long)level;
-                var ai=new RivalAi(c,difficulty,style,seed);var main=new MainReference(c,difficulty,style,seed);
+                var ai=new RivalAi(c,difficulty,style,seed,level);var main=new MainReference(c,difficulty,style,seed);
                 for(int i=0;i<40;i++)
                     Assert.That(Fields(ai.Decide(o,own)),Is.EqualTo(Fields(main.Decide(o,own))),style+" "+level+" slack "+slack+" "+at+" volley "+withVolley+" decision "+i);
             }

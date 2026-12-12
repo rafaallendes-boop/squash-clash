@@ -1,3 +1,4 @@
+using SquashClash.Core.Localization;
 namespace SquashClash.Core.Rally
 {
     // The player's best stroke of a match for the result card (spec 2026-11-25). Pure tally: the view feeds it each resolved stroke and each
@@ -22,9 +23,9 @@ namespace SquashClash.Core.Rally
         // The first kind, in this order, that reaches MinCount; "" when none does.
         public static string Line(int perfects,int boastWinners,int volleys)
         {
-            if(perfects>=MinCount)return "Golpe del partido: "+perfects+" Perfectos";
-            if(boastWinners>=MinCount)return "Golpe del partido: "+boastWinners+" dos paredes ganadores";
-            if(volleys>=MinCount)return "Golpe del partido: "+volleys+" voleas";
+            if(perfects>=MinCount)return Loc.Format("highlight.perfects",perfects);
+            if(boastWinners>=MinCount)return Loc.Format("highlight.boasts",boastWinners);
+            if(volleys>=MinCount)return Loc.Format("highlight.volleys",volleys);
             return "";
         }
         public string Line()=>Line(Perfects,BoastWinners,Volleys);
