@@ -1,5 +1,4 @@
 using SquashClash.Core.Config;
-using SquashClash.Core.Players;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Simulation;
 using SquashClash.Runtime.Players;
@@ -24,7 +23,7 @@ namespace SquashClash.EditorTools
 
         public static void Compose(VisualElement root)
         {
-            var catalog = PlayerCatalog.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(Folder + "Players.v1.json").text);
+            var catalog = MatchPlayerMobility.Catalog;
             var defaults = PresetCodec.LoadDefault(Resources.Load<TextAsset>("DefaultPreset").text);
             var context = new RallyContext(EffectiveConfig.From(defaults), new RallyParams(),
                 new AnalyticBallSimulationFactory(UnityEngine.Physics.bounceThreshold));

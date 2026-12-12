@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using NUnit.Framework;
 using SquashClash.Core.Players;
@@ -26,8 +25,8 @@ namespace SquashClash.Core.Tests.Rally
         [Test]
         public void OnlyTheHumanGetsTheSelectedMovementAtConstruction()
         {
-            using var retriever = Trial("retriever");
-            using var finisher = Trial("finisher");
+            using var retriever = Trial(PlayerCatalog.RetrieverId);
+            using var finisher = Trial(PlayerCatalog.FinisherId);
             int Steps(PlayerBody body, float meters) =>
                 body.StepsToReach(body.Position + Vector2.up * meters, 0, out _);
             Assert.That(Steps(finisher.Human, 1), Is.LessThan(Steps(retriever.Human, 1)));
@@ -36,14 +35,21 @@ namespace SquashClash.Core.Tests.Rally
             {
                 Assert.That(Steps(finisher.Rival, meters), Is.EqualTo(Steps(retriever.Rival, meters)));
                 Assert.That(Steps(finisher.Human, meters), Is.EqualTo(
-                    PlayerTrials.RunSteps(catalog.Resolve("finisher"), context.Move, meters)));
+                    PlayerTrials.RunSteps(catalog.Resolve(PlayerCatalog.FinisherId), context.Move, meters)));
             }
         }
 
         [Test]
-        public void TacticianStaysInTheSelectorUntilItsStrengthIsPlayable()
+        public void TacticianUsesTheSameMovementInTheSimulatorAndTheLab()
         {
-            Assert.Throws<ArgumentException>(() => { using var trial = Trial("tactician"); });
+            RallySim trial = null;
+            Assert.DoesNotThrow(() => trial = Trial(PlayerCatalog.TacticianId));
+            using var match = trial;
+            foreach (int meters in new[] { 1, 6 })
+            {
+                int steps = match.Human.StepsToReach(match.Human.Position + Vector2.up * meters, 0, out _);
+                Assert.That(steps, Is.EqualTo(PlayerTrials.RunSteps(catalog.Resolve(PlayerCatalog.TacticianId), context.Move, meters)));
+            }
         }
     }
 }
