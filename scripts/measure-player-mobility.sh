@@ -21,7 +21,7 @@ if [[ "$mode" == dev-core ]]; then
     # BuildScript applies SQUASH_DEV only to player compilation. Run its managed Core on
     # the Mac in an empty Unity project so the editor's same-named Core cannot be loaded.
     BUILD_PROFILE=dev "$UNITY" -batchmode -quit -buildTarget iOS -projectPath "$ROOT" \
-        -executeMethod SquashClash.EditorTools.BuildScript.BuildIos -logFile "$SC_MOBILITY_DIR/export.log" \
+        -executeMethod SquashClash.EditorTools.BuildScript.BuildMobilityTrialIos -logFile "$SC_MOBILITY_DIR/export.log" \
         > "$SC_MOBILITY_DIR/export-console.log" 2>&1
     project="$SC_MOBILITY_DIR/host"
     assets="$project/Assets"
@@ -29,7 +29,9 @@ if [[ "$mode" == dev-core ]]; then
         "$project/Packages" "$project/ProjectSettings"
     cp "$ROOT/ProjectSettings/"{ProjectVersion.txt,DynamicsManager.asset} "$project/ProjectSettings/"
     cp "$ROOT/Library/Bee/PlayerScriptAssemblies/SquashClash.Core.dll" "$assets/Plugins/"
-    cp "$ROOT/Assets/SquashClash/Editor/PlayerSelection/Players.v1.json" "$assets/SquashClash/Editor/PlayerSelection/"
+    roster="$(find "$ROOT/Builds/iOS-mobility-dev" -type f -name Players.v1.json -print)"
+    cmp "$ROOT/Assets/SquashClash/Editor/PlayerSelection/Players.v1.json" "$roster"
+    cp "$roster" "$assets/SquashClash/Editor/PlayerSelection/"
     cp "$ROOT/Assets/SquashClash/Runtime/Resources/DefaultPreset.json" "$assets/Resources/"
     cp "$ROOT/Assets/SquashClash/Tests/Experiments/EditMode/"{DevMobilityExperiment,MobilityTrace}.cs "$assets/Study/"
     python3 - "$ROOT" "$project" "$SC_MOBILITY_DIR" <<'HOST'
@@ -71,7 +73,7 @@ if not (result.get('result') == 'Passed' and result.get('passed') == result.get(
     sys.exit('Experimento incompleto o fallido.')
 if re.search(r'error CS\d+|Scripts have compiler errors', (root / 'unity.log').read_text(errors='replace')):
     sys.exit('Error de compilación.')
-for filename, expected in [('receptions.tsv', 8), ('matches.tsv', 16)]:
+for filename, expected in [('receptions.tsv', 480), ('matches.tsv', 240)]:
     with (root / filename).open() as table:
         count = sum(1 for _ in csv.DictReader(table, delimiter='\t'))
     if count != expected:

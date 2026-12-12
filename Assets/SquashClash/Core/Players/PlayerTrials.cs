@@ -11,6 +11,7 @@ namespace SquashClash.Core.Players
 
         public static MoveSettings MovementFor(PlayerProfile profile, MoveSettings baseline)
         {
+            if (profile == null || profile.Id == PlayerCatalog.ReferenceId) return baseline;
             return new MoveSettings(
                 baseline.Accel * (1f + .12f * Offset(profile, PlayerAttribute.Acceleration)),
                 baseline.MaxSpeed * (1f + .12f * Offset(profile, PlayerAttribute.Speed)),
