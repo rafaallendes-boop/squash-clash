@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using NUnit.Framework;
 using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
@@ -38,6 +39,7 @@ namespace SquashClash.Runtime.Tests
             "career-layer", "difficulty-layer", Pause, Replay, Resume, DrillBar
         };
 
+        private readonly List<string> appErrors = new List<string>();
         private Language language;
         private Language previousLanguage;
         private bool restorePending;
@@ -57,6 +59,9 @@ namespace SquashClash.Runtime.Tests
         public IEnumerator PlayerWalkthrough([Values(Language.Spanish, Language.English)] Language testLanguage,
             [Values(false, true)] bool useSE)
         {
+            appErrors.Clear();
+            Application.logMessageReceived -= CaptureError;
+            Application.logMessageReceived += CaptureError;
             language = testLanguage;
             if (!restorePending)
             {
@@ -313,7 +318,7 @@ namespace SquashClash.Runtime.Tests
             foreach (string layer in Layers)
                 Assert.That(Shown(Find(layer)), Is.EqualTo(layer == visible || layer == alsoVisible),
                     $"{language} {phone}: {layer} at {visible ?? "the court"}");
-            LogAssert.NoUnexpectedReceived();
+            Assert.That(appErrors, Is.Empty, "the app logged an error");
         }
 
         private IEnumerator Settle()
@@ -340,13 +345,20 @@ namespace SquashClash.Runtime.Tests
             if (player != null) player.Cut();
             yield return Shutdown();
             RestoreState();
-            LogAssert.NoUnexpectedReceived();
+            Assert.That(appErrors, Is.Empty, "the app logged an error during the walkthrough or shutdown");
+        }
+
+        private void CaptureError(string message, string stackTrace, LogType type)
+        {
+            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+                appErrors.Add($"{type}: {message}\n{stackTrace}");
         }
 
         // Unity may skip the rest of the teardown iterator if its nested shutdown fails.
         [OneTimeTearDown]
         public void RestoreState()
         {
+            Application.logMessageReceived -= CaptureError;
             if (!restorePending) return;
             Loc.Current = previousLanguage;
             FirstRunFlow.ResetOpenAtBoot();
