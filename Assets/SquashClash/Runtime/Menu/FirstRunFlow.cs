@@ -230,10 +230,9 @@ namespace SquashClash.Runtime.Menu
             var back=Add(settings,"settings-back",Loc.Get("common.back"),CloseSettings);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
             settings.Add(Decor("settings-tin","sc-menu-tin"));
             // What the screen shows as chosen. In the Editor and batch the game starts in Spanish whatever is stored, so it shows Automático there.
-            ChosenLanguage=EditorOrBatch?LanguageChoice.Automatic:LanguageSettings.FromStored(PlayerPrefs.GetInt(LanguageSettings.Key,0));
+            ChosenLanguage=AppBootstrap.EditorOrBatch?LanguageChoice.Automatic:LanguageSettings.FromStored(PlayerPrefs.GetInt(LanguageSettings.Key,0));
             ShowLanguage();
         }
-        private static bool EditorOrBatch=>Application.isEditor||Application.isBatchMode;
         public void OpenSettings()
         {
             if(app==null||Screen!=FirstRunScreen.Menu)return;
@@ -253,7 +252,7 @@ namespace SquashClash.Runtime.Menu
             if(app==null)return;
             ChosenLanguage=choice;PlayerPrefs.SetInt(LanguageSettings.Key,(int)choice);PlayerPrefs.Save();
             var before=Loc.Current;
-            Loc.Current=LanguageSettings.OnChoose(choice,Application.systemLanguage.ToString(),EditorOrBatch);
+            Loc.Current=LanguageSettings.OnChoose(choice,Application.systemLanguage.ToString(),AppBootstrap.EditorOrBatch);
             if(Loc.Current!=before)Relabel(before);
             ShowLanguage();
         }
@@ -267,6 +266,7 @@ namespace SquashClash.Runtime.Menu
             // Two English texts belong to two entries each ("Next": tutorial.next and hud.next; "Resume": pause.continue and hud.resume), so
             // TryTranslate leaves them alone: the two built once are set again by name. The other two are set each time they show.
             Retext("pause-continue","pause.continue");Retext("rally-next","hud.next");
+            picker.Relabel();
             SelectLevel(Level);ShowSound();shownKey=-1;Refresh();
         }
         private void Retext(string name,string key){var element=root.Q<TextElement>(name);if(element!=null)element.text=Loc.Get(key);}

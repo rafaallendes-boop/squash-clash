@@ -15,7 +15,7 @@ namespace SquashClash.Runtime.Menu
     {
         private readonly AppBootstrap app;
         private readonly VisualElement layer, scenery;
-        private readonly Label index, name, playStyle, plus, minus;
+        private readonly Label index, title, name, playStyle, plus, minus;
         private readonly Image preview;
         private readonly Action<bool> closed;
         private readonly PlayerCatalog catalog = MatchPlayerMobility.Catalog;
@@ -42,7 +42,8 @@ namespace SquashClash.Runtime.Menu
             var bar = Row(layer, "picker-bar");
             Button(bar, "picker-back", Loc.Get("common.back"), () => closed(false));
             index = Label(bar, "picker-index");
-            Label(layer, "picker-title", Loc.Get("picker.title").ToUpperInvariant());
+            title = Label(layer, "picker-title");
+            Relabel();
 
             var stage = Row(layer, "picker-stage");
             scenery = Row(stage, "picker-sun");
@@ -59,6 +60,8 @@ namespace SquashClash.Runtime.Menu
             Label(layer, "picker-motion", Loc.Get("picker.motion"));
             Button(layer, "picker-confirm", Loc.Get("picker.confirm"), Confirm);
         }
+
+        internal void Relabel() => title.text = Loc.Get("picker.title").ToUpperInvariant();
 
         private Label Trait(string key)
         {
