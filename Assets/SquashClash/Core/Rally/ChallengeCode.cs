@@ -28,13 +28,13 @@ namespace SquashClash.Core.Rally
         public bool Seeded=>MatchNumber>=0;
         public bool ChallengerWon=>Human>Rival;
         private ChallengeCode(AiLevel level,RivalStyleId style,int human,int rival,int matchNumber){Level=level;Style=style;Human=human;Rival=rival;MatchNumber=matchNumber;}
-        // False for a level or style the game lacks, negative points, or a tie (no finished match is tied).
+        // A challenge carries only a level, style and final score from the standard match rules.
         // A match number outside 0..MaxMatchNumber is dropped: the challenge still works, without the seed.
         public static bool TryCreate(AiLevel level,RivalStyleId style,int human,int rival,int matchNumber,out ChallengeCode code)
         {
             code=default;
             if((int)level<0||(int)level>2||(int)style<0||(int)style>2)return false;
-            if(human<0||rival<0||human==rival)return false;
+            if(!MatchScore.IsFinalScore(human,rival,RallyParams.DefaultMatchTarget,RallyParams.DefaultMatchMargin))return false;
             code=new ChallengeCode(level,style,human,rival,matchNumber>=0&&matchNumber<=MaxMatchNumber?matchNumber:NoMatchNumber);
             return true;
         }

@@ -5,6 +5,7 @@ using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Menu;
+using SquashClash.Runtime.Players;
 using SquashClash.Runtime.Rally;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -129,6 +130,88 @@ namespace SquashClash.Runtime.Tests
             yield return FinishWin(32, 30);
             Assert.That(Find<Label>("match-result-challenge-line").text,
                 Is.EqualTo("Tu amigo: 32–30. Tú: 32–30. Empate en el reto."));
+        }
+
+        [UnityTest]
+        public IEnumerator SeededChallenge_PreservesTheLocalCounter(
+            [Values(false, true)] bool hasSavedCounter,
+            [Values(false, true)] bool needsPlayerConfirmation)
+        {
+            yield return OpenMenu(Phones[0], Language.Spanish);
+            const int localCounter = 17;
+            const int savedCounter = 3;
+            const int friendCounter = 42;
+            const string key = FirstRunFlow.RivalMatchesKey;
+            if (hasSavedCounter) PlayerPrefs.SetInt(key, savedCounter);
+            if (needsPlayerConfirmation) PlayerPrefs.DeleteKey(PlayerSelection.PublicPreferenceKey);
+            rally.StyleCounter = localCounter;
+            Assert.That(ChallengeCode.TryCreate(AiLevel.Hard, RivalStyleId.Completo, 7, 4, friendCounter, out var friend), Is.True);
+
+            Click("menu-challenge");
+            flow.AcceptChallenge(friend.Encode());
+            if (needsPlayerConfirmation)
+            {
+                Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Player));
+                Click("picker-back");
+                Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu));
+                Assert.That(rally.StyleCounter, Is.EqualTo(localCounter), "Cancel before confirmation");
+                Assert.That(PlayerPrefs.HasKey(key), Is.EqualTo(hasSavedCounter));
+                Click("menu-challenge");
+                flow.AcceptChallenge(friend.Encode());
+                Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Player));
+                Click("picker-confirm");
+            }
+            Assert.That(flow.ChallengePlaying, Is.EqualTo(friend));
+            long matchSeed = rally.MatchSeed;
+            Assert.That(matchSeed, Is.EqualTo((long)(new RallyRng(rally.Seed * 1000003L + friendCounter).NextBits() >> 2)));
+            if (hasSavedCounter)
+            {
+                yield return FinishWin(7, 0);
+                Click("match-result-rematch");
+                Assert.That(rally.MatchSeed, Is.EqualTo(matchSeed));
+                Assert.That(flow.ChallengePlaying, Is.EqualTo(friend));
+                yield return FinishWin(7, 0);
+                Click("match-result-menu");
+            }
+            else
+            {
+                flow.OpenMenu();
+            }
+            yield return Settle();
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu));
+            Assert.That(PlayerPrefs.HasKey(key), Is.EqualTo(hasSavedCounter), "Challenge must preserve whether the key exists");
+            if (hasSavedCounter) Assert.That(PlayerPrefs.GetInt(key), Is.EqualTo(savedCounter));
+            Assert.That(rally.StyleCounter, Is.EqualTo(localCounter), "Challenge must preserve the practice counter");
+
+            app.DevTools = true;
+            yield return Settle();
+            Click("menu-practice");
+            yield return Settle();
+            Assert.That(Shown(Find("rally-match")), Is.True);
+            Click("rally-match");
+            Assert.That(rally.Active, Is.True);
+            Assert.That(rally.MatchSeed, Is.EqualTo((long)(new RallyRng(rally.Seed * 1000003L + localCounter).NextBits() >> 2)));
+        }
+
+        [UnityTest]
+        public IEnumerator InvalidCodeMessage_FitsTheSE([Values(Language.Spanish, Language.English)] Language selected)
+        {
+            yield return OpenMenu(Phones[0], selected);
+            Click("menu-challenge");
+            Find<TextField>("challenge-input").value = "incorrecto";
+            Click("challenge-play");
+            yield return Settle();
+
+            var error = Find<Label>("challenge-error");
+            Assert.That(Shown(error), Is.True);
+            Assert.That(error.text, Is.EqualTo(selected == Language.Spanish
+                ? "Código inválido. Revisa el código del mensaje."
+                : "Invalid code. Check the code in the message."));
+            AssertFits("challenge-layer", phone + " " + selected);
+            var measured = error.MeasureTextSize(error.text, error.contentRect.width, VisualElement.MeasureMode.Exactly,
+                0, VisualElement.MeasureMode.Undefined);
+            Assert.That(error.contentRect.height, Is.GreaterThanOrEqualTo(measured.y - .5f));
+            Assert.That(error.worldBound.yMax, Is.LessThanOrEqualTo(Find("challenge-play").worldBound.yMin + .5f));
         }
 
         [UnityTest]

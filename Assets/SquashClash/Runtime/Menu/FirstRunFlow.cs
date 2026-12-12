@@ -900,6 +900,7 @@ namespace SquashClash.Runtime.Menu
             // The previous stage or challenge ends here, so the restart inside rally.StartMatch() leaves this start's level alone.
             careerStage=-1;challengePlaying=null;
             int ownCounter=PlayerPrefs.GetInt(RivalMatchesKey,0);bool seeded=challengeCode.HasValue&&challengeCode.Value.Seeded;
+            int previousCounter=rally.StyleCounter;
             Screen=FirstRunScreen.None;app.Clock.Paused=false;
             rally.Level=challengeCode.HasValue?challengeCode.Value.Level:careerMatch!=null?careerMatch.Level:Level;
             rally.RandomStyles=true;rally.StyleCounter=seeded?challengeCode.Value.MatchNumber:ownCounter;
@@ -910,13 +911,15 @@ namespace SquashClash.Runtime.Menu
             if(challengeCode.HasValue)rally.StyleOverride=challengeCode.Value.Style;
             bool started=rally.StartMatch();
             rally.StyleOverride=styleOverride;
+            int nextCounter=rally.StyleCounter;
+            if(seeded||!started)rally.StyleCounter=previousCounter;
             if(!started){OpenMenu();return;}
             careerStage=stage;challengePlaying=challengeCode;
             // RallyDirector seeds the match from the counter, then counts it: the number this match was played with is one less.
-            matchNumber=rally.StyleCounter-1;
+            matchNumber=nextCounter-1;
             if(fromPlay&&!FirstMatchEvaluated&&!OldServe){firstMatch=rally.Match;firstMatchMisses=0;}
             hud.MenuMatch=true;hud.Hints?.BeginMatch();
-            PlayerPrefs.SetInt(RivalMatchesKey,seeded?ownCounter:rally.StyleCounter);PlayerPrefs.Save();
+            if(!seeded){PlayerPrefs.SetInt(RivalMatchesKey,nextCounter);PlayerPrefs.Save();}
             app.UserEvents?.Menu("game","open");hud.ShowVsPlate();Refresh();hud.Refresh();
         }
         // Dev only: leave the menu for the practice court and the developer tools.
