@@ -69,6 +69,11 @@ namespace SquashClash.EditorTools
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             plist.root.SetBoolean("UIFileSharingEnabled", true);
             plist.root.SetBoolean("LSSupportsOpeningDocumentsInPlace", true);
+            // English (spec 2026-12-11-ingles): Spanish is the base language and the bundle declares Spanish and English.
+            plist.root.SetString("CFBundleDevelopmentRegion", "es");
+            var languages = plist.root.CreateArray("CFBundleLocalizations");
+            languages.AddString("es");
+            languages.AddString("en");
             // Xcode compiles this named asset catalog into the final icon resources.
             foreach (var key in new[] { "CFBundleIcons", "CFBundleIcons~ipad" })
             {

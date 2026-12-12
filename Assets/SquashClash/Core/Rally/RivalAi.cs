@@ -58,6 +58,8 @@ namespace SquashClash.Core.Rally
         }
         public static RivalStyleId FromSeed(long seed)=>(RivalStyleId)(int)(new RallyRng(seed).NextBits()%3);
         public static string Name(RivalStyleId id)=>id==RivalStyleId.Definidor?"Definidor":id==RivalStyleId.Completo?"Completo":"Fondista";
+        // Name is also the metrics' and the DEV panel's label, so it never changes; DisplayName is what the player reads (spec 2026-12-11-ingles).
+        public static string DisplayName(RivalStyleId id)=>Localization.Loc.Get(id==RivalStyleId.Definidor?"style.definidor":id==RivalStyleId.Completo?"style.completo":"style.fondista");
     }
     // Optional for a brain: where it waits and where it recovers after its own stroke. A brain without it uses RallyContext.WaitPosition.
     public interface IRallyPositioning

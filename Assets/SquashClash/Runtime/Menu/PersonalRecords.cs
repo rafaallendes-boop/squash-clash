@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
 using SquashClash.Runtime.Rally;
@@ -43,9 +44,9 @@ namespace SquashClash.Runtime.Menu
         public static float FastestWin=>PlayerPrefs.GetFloat(FastestWinKey,0f);
         public static int Wins(AiLevel level)=>PlayerPrefs.GetInt(WinsKeyPrefix+LevelKeys[(int)level],0);
         public static void Clear(){foreach(var key in AllKeys())PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();}
-        public static string StreakText(int wins)=>wins==1?"1 victoria":wins+" victorias";
-        public static string PointsText(int points)=>points==1?"1 punto":points+" puntos";
-        private static string PointStreakText(int streak)=>streak+" seguidos";
+        public static string StreakText(int wins)=>Loc.Count("unit.wins",wins);
+        public static string PointsText(int points)=>Loc.Count("unit.points",points);
+        private static string PointStreakText(int streak)=>Loc.Format("records.inARow",streak);
         // Writes the finished match and returns one line per record it broke ("Rally más largo: 23 golpes").
         public static List<string> Apply(MatchSummary match)
         {
@@ -53,7 +54,7 @@ namespace SquashClash.Runtime.Menu
             if(!Enabled)return broken;
             if(match.LongestRally>LongestRally)
             {
-                PlayerPrefs.SetInt(LongestRallyKey,match.LongestRally);broken.Add("Rally más largo: "+RallyHud.StrokesText(match.LongestRally));
+                PlayerPrefs.SetInt(LongestRallyKey,match.LongestRally);broken.Add(Loc.Format("records.line.longestRally",RallyHud.StrokesText(match.LongestRally)));
             }
             if(match.HumanWon)
             {
@@ -63,20 +64,20 @@ namespace SquashClash.Runtime.Menu
                 {
                     PlayerPrefs.SetInt(BestStreakKey,streak);
                     // A first win is a streak of one: not worth a celebration.
-                    if(streak>=2)broken.Add("Mejor racha: "+StreakText(streak));
+                    if(streak>=2)broken.Add(Loc.Format("records.line.bestStreak",StreakText(streak)));
                 }
                 var winsKey=WinsKeyPrefix+LevelKeys[(int)match.Level];PlayerPrefs.SetInt(winsKey,PlayerPrefs.GetInt(winsKey,0)+1);
                 int margin=match.Human-match.Rival;
-                if(margin>BestMargin){PlayerPrefs.SetInt(BestMarginKey,margin);broken.Add("Mayor diferencia: "+PointsText(margin));}
+                if(margin>BestMargin){PlayerPrefs.SetInt(BestMarginKey,margin);broken.Add(Loc.Format("records.line.margin",PointsText(margin)));}
                 float fastest=FastestWin;
-                if(match.Seconds>0&&(fastest<=0||match.Seconds<fastest)){PlayerPrefs.SetFloat(FastestWinKey,match.Seconds);broken.Add("Victoria más rápida: "+RallyHud.DurationText(match.Seconds));}
+                if(match.Seconds>0&&(fastest<=0||match.Seconds<fastest)){PlayerPrefs.SetFloat(FastestWinKey,match.Seconds);broken.Add(Loc.Format("records.line.fastestWin",RallyHud.DurationText(match.Seconds)));}
             }
             else PlayerPrefs.SetInt(StreakKey,0);
             if(match.PointStreak>BestPointStreak)
             {
                 PlayerPrefs.SetInt(BestPointStreakKey,match.PointStreak);
                 if(match.PointStreak>=MinPointStreakToCelebrate)
-                    broken.Add("Racha de puntos: "+PointStreakText(match.PointStreak));
+                    broken.Add(Loc.Format("records.line.pointStreak",PointStreakText(match.PointStreak)));
             }
             PlayerPrefs.Save();
             return broken;
@@ -93,7 +94,7 @@ namespace SquashClash.Runtime.Menu
             if(broken||!best.HasValue){PlayerPrefs.SetInt(DrillKey(drillId),perfect);PlayerPrefs.Save();best=perfect;}
             return (broken,best.Value);
         }
-        public static string PerfectsText(int perfects)=>perfects==1?"1 Perfecto":perfects+" Perfectos";
-        public static string CardLine(List<string> broken)=>broken==null||broken.Count==0?"":"¡Nuevo récord! "+string.Join(" · ",broken);
+        public static string PerfectsText(int perfects)=>Loc.Count("unit.perfects",perfects);
+        public static string CardLine(List<string> broken)=>broken==null||broken.Count==0?"":Loc.Format("records.new",string.Join(" · ",broken));
     }
 }

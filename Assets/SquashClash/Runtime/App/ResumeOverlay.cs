@@ -19,7 +19,7 @@ namespace SquashClash.Runtime.App
             layer.style.position = Position.Absolute; layer.style.left=0; layer.style.right=0; layer.style.top=0; layer.style.bottom=0;
             layer.style.justifyContent=Justify.Center; layer.style.alignItems=Align.Center;
             layer.style.backgroundColor=new Color(0.015f,0.03f,0.04f,0.85f);
-            var label = new Label("Toca para continuar") { pickingMode=PickingMode.Ignore };
+            var label = new Label(SquashClash.Core.Localization.Loc.Get("resume.tap")) { pickingMode=PickingMode.Ignore };
             label.style.color=Color.white; label.style.fontSize=24; layer.Add(label);
             layer.RegisterCallback<PointerDownEvent>(evt => { Continue(); evt.StopPropagation(); });
             GetComponent<UIDocument>().rootVisualElement.Add(layer);
