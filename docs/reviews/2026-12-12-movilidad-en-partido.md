@@ -1,6 +1,6 @@
 # Movilidad humana en partido · tramo DEV
 
-Alcance **DELEGADO a Claude** e implementación de Codex sobre `34e64e66`. En DEV › Parámetros, el interruptor viene apagado y el selector guarda el ID en `sc.players.selection.v1`. La selección se fija al iniciar un partido o una revancha. Director y `RallySim` usan la misma transformación de velocidad y aceleración base (±12 %) en el cuerpo humano. El catálogo se incluye en el paquete DEV de iOS. La activación para jugadores queda pendiente de Rafael y la revisión cruzada queda pendiente.
+Alcance **DELEGADO a Claude** e implementación de Codex sobre `34e64e66`. En DEV › Parámetros, el interruptor viene apagado y el selector guarda el ID en `sc.players.selection.v1`. La selección se fija al iniciar un partido o una revancha. Director y `RallySim` usan la misma transformación de velocidad y aceleración base (±12 %) en el cuerpo humano. El catálogo se incluye en el paquete DEV de iOS. La activación para jugadores queda pendiente de Rafael. La revisión cruzada de la primera entrega pidió los cambios de la ronda 2.
 
 **Neutralidad.** Los dos casos congelados de `Off_ReplaysTheFrozenMainReference_BitForBit` pasan contra las firmas de `main`. En la medición, los SHA-256 de las 48 trazas de Completo coincidieron con los de sus controles apagados. Las trazas incluyen los pasos de pelota, cuerpo, energía y resultados registrados.
 
@@ -32,3 +32,15 @@ Blanco común a 1,00 m y 4,63 m. A 120 Hz, Fondista ganó 29 ms en largo y Defin
 **Evidencia local.** En `Logs/evidence/2026-12-12-movilidad-en-partido/` quedan los XML de los RED por aserción (`red-editmode`, 53/54 y `red-playmode`, 1/4), los GREEN focalizados (86/86 y 6/6), las puertas y el resumen del estudio. AutoQA queda en `Logs/autoqa/20261212T002047Z-3800e6c3-v-21508/`. El XML y las tablas de Editor están en `Logs/experiments/mobility/run-sbQz5Wli/`.
 
 El Core administrado exportado para iOS con `SQUASH_DEV` reprodujo ambas tablas byte a byte en `Logs/experiments/mobility/run-RKkNfKYm/`. La exportación experimental usa `Builds/iOS-mobility-dev`. Los 3.040 archivos de `Builds/iOS-dev` conservaron contenido y fecha de modificación.
+
+## Ronda 2
+
+**Aislamiento en PlayMode.** Antes de cada caso, el arnés guarda el interruptor y el ID de perfil, y desactiva la movilidad. Al terminar los restaura, también tras un fallo del caso. El RED del partido con Fondista guardado observó 181 pasos donde el cuerpo neutral requería 186. El GREEN acreditó los 186 pasos y restauró ambas preferencias.
+
+**Volea v2 en partido.** Definidor recibió con cansancio activo, 60 puntos de energía y factor de cansancio 0,143. Hasta el paso anterior al contacto, la posición, la velocidad y los marcos de contacto coincidieron con la cinemática del perfil. La velocidad se distinguió de la referencia neutral y el golpe usó los marcos de esa misma carrera. El toque eligió la volea y la orden se aplicó como Perfect en el paso 108, antes del bote previsto en el 129. Se cobró el coste de volea y hubo cero fallos de sistema.
+
+**Catálogo.** RED retroactivo sobre `7a155abe`, con solo `BuildScript.cs` sustituido temporalmente en el árbol por la versión de `34e64e66`. DEV falló por aserción al faltar el registro del catálogo y prod pasó. Se restauró el archivo con `git checkout` y ambos casos pasaron. La prueba consulta el contexto de compilación de Unity mediante reflexión. [Código de referencia de Unity 6000.3](https://github.com/Unity-Technologies/UnityCsReference/blob/6000.3/Editor/Mono/BuildPipeline/BuildPlayerContext.cs)
+
+**Puertas completas en `15194f23`, árbol limpio.** EditMode 1.322/1.322 y PlayMode 1.481/1.481 en el Mac del PO. `check-release` dev y prod OK, build 1686. El catálogo exportado en DEV es idéntico al original y prod no lo incluye. AutoQA MVP V dio 18 PASS, 0 FAIL, 0 inconclusos y 0 sin evaluar, nivel 1 y salida 0. Los dos casos congelados de neutralidad volvieron a pasar.
+
+**Evidencia local.** En `Logs/evidence/2026-12-12-movilidad-en-partido/ronda-2/` quedan `red-isolation.xml`, `red-catalog-retroactive.xml`, los GREEN focalizados (`green-mobility.xml` 6/6 y `green-catalog.xml` 2/2), los XML completos y la salida de ambas exportaciones. AutoQA queda en `Logs/autoqa/20261212T022350Z-15194f23-v-17906/`. La revisión de esta ronda queda pendiente.
