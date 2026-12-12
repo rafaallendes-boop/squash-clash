@@ -47,7 +47,7 @@ Corte del 11 dic 2026, con `main` en `295aa980` (instalado como la 1676; su cód
 
 ## En curso
 
-- Nada en curso. «Practicar volea» quedó fusionada en [#184](https://github.com/rafaallendes-boop/squash-clash/pull/184), y los tests intermitentes de EditMode se estabilizaron en [#185](https://github.com/rafaallendes-boop/squash-clash/pull/185). Falta verla en el iPhone (criterios 26–27).
+- **Movilidad humana en partido.** Tramo DEV con cuatro perfiles y apagado por defecto. Pendiente de revisión cruzada y de la decisión de activación de Rafael. [Informe y medición](reviews/2026-12-12-movilidad-en-partido.md)
 
 ## Pendiente
 
