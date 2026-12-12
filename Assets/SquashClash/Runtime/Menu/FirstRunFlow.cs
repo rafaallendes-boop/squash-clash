@@ -168,7 +168,7 @@ namespace SquashClash.Runtime.Menu
             var body=Row(credits,"credits-body","sc-credits-body");
             body.Add(Text(Loc.Get("credits.typeface"),"sc-credits-section"));
             Named(body,"credits-font",Loc.Get("credits.font"),"sc-credits-lead");
-            Named(body,"credits-font-copyright",RubikCopyright,"sc-credits-fine");
+            Named(body,"credits-font-copyright",Loc.Get("credits.copyright"),"sc-credits-fine");
             Named(body,"credits-font-license",Loc.Get("credits.license"),"sc-credits-text");
             body.Add(Text(Loc.Get("credits.sound"),"sc-credits-section"));
             Named(body,"credits-audio",Loc.Get("credits.audio"),"sc-credits-text");
