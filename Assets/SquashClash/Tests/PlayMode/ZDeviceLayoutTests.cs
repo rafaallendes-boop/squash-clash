@@ -184,6 +184,10 @@ namespace SquashClash.Runtime.Tests
             AssertFits("boot-header",phone+" dev header");
             app.DevTools=false;yield return Settle();
             AssertFits("boot-header",phone+" player header");
+            var score=Find("rally-score").worldBound;
+            var pauseButton=Find("rally-pause").worldBound;
+            Assert.That(score.xMax,Is.LessThanOrEqualTo(pauseButton.xMin+.5f),phone+": score and pause have separate columns");
+            Assert.That(score.center.y,Is.InRange(pauseButton.yMin,pauseButton.yMax),phone+": one row above the wall");
             var header=Find("boot-header");
 
             Click("rally-pause");yield return Settle();
@@ -230,7 +234,7 @@ namespace SquashClash.Runtime.Tests
             finally {VsPlate.Now=()=>Time.unscaledTimeAsDouble;}
         }
         // SET38c: the style name stays at 34 and fits inside its half (measured text width, no wrap, no cut) for every style on every phone.
-        [UnityTest] public IEnumerator VsPlate_StyleStaysAt34_AndFitsItsHalf([ValueSource(nameof(Phones))] PhoneScreen screen,[Values("Fondista","Definidor","Completo")] string styleName)
+        [UnityTest] public IEnumerator VsPlate_StyleStaysAt34_AndFitsItsHalf([ValueSource(nameof(Phones))] PhoneScreen screen,[Values("Fondista","Definidor","Completo","Retriever","Attacker","All-rounder")] string styleName)
         {
             yield return Boot(screen,true);
             double clock=1000;VsPlate.Now=()=>clock;

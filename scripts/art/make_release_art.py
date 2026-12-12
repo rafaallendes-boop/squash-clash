@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
-"""Arte de release de Squash Clash: icono 1024x1024 e imagen de pantalla de carga.
+"""Arte original de Cobre para el icono y la pantalla de carga.
 
-Original de este proyecto, generado por este script (solo biblioteca estandar de Python 3, sin
-imagenes, fuentes ni assets de terceros). Mismo motivo que el emblema del menu de inicio: el frontis
-con sus lineas rojas, la pelota negra de doble punto amarillo y la estela dorada del golpe.
-
-Uso:  python3 scripts/art/make_release_art.py [directorio_de_salida]
-Salida por defecto: Assets/SquashClash/Art/Release/{icon-1024.png,launch-screen.png}
-Los PNG son RGB de 8 bits, sin canal alfa y sin esquinas redondeadas (el sistema las recorta).
-Es determinista: dos corridas con la misma version de Python/zlib dan los mismos bytes; imprime el SHA-256.
+python3 scripts/art/make_release_art.py [directorio_de_salida]
+Genera icon-1024.png y launch-screen.png en Assets/SquashClash/Art/Release si no se indica otra carpeta.
+PNG RGB de 8 bits, sin transparencia ni recorte. Utiliza solo la biblioteca estándar de Python 3.
+Una misma versión de Python y zlib produce los mismos bytes y el mismo SHA-256.
 """
 import hashlib
 import math
@@ -17,14 +13,12 @@ import sys
 import zlib
 from pathlib import Path
 
-CREAM_TOP, CREAM_BOTTOM = (243, 236, 221), (228, 218, 196)
-WOOD_TOP, WOOD_BOTTOM = (212, 160, 100), (184, 130, 74)
-TIN_TOP, TIN_BOTTOM = (176, 188, 200), (140, 154, 170)
-RED = (216, 40, 31)
-GOLD = (255, 210, 63)
-BALL, BALL_LIGHT = (20, 23, 29), (86, 96, 112)
-NAVY_TOP, NAVY_BOTTOM = (8, 13, 22), (18, 35, 59)
-WHITE = (255, 255, 255)
+INK = (33, 28, 38)
+NIGHT = (24, 19, 32)
+CLAY = (180, 63, 45)
+CORAL = (255, 123, 86)
+CHALK = (255, 243, 220)
+CITRON = (234, 250, 82)
 
 
 def clamp01(v):
@@ -74,14 +68,6 @@ class Canvas:
         return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b'')
 
 
-def rounded_rect(cx, cy, half_w, half_h, radius):
-    def cover(x, y):
-        qx, qy = abs(x - cx) - (half_w - radius), abs(y - cy) - (half_h - radius)
-        outside = math.hypot(max(qx, 0), max(qy, 0)) + min(max(qx, qy), 0) - radius
-        return clamp01(.5 - outside)
-    return cover
-
-
 def disc(cx, cy, radius):
     return lambda x, y: clamp01(.5 - (math.hypot(x - cx, y - cy) - radius))
 
@@ -90,118 +76,77 @@ def band(y0, y1):
     return lambda x, y: clamp01(y - y0 + .5) * clamp01(y1 - y + .5)
 
 
-def both(a, b):
-    return lambda x, y: a(x, y) * b(x, y)
+def emblem(canvas, extent):
+    """An Andean sunset crossed by a rising drive. The wordmark lives in the game only."""
+    scale = extent / 1024
+    left, top = (canvas.w - extent) / 2, (canvas.h - extent) / 2
 
+    def point(x, y):
+        return left + x * scale, top + y * scale
 
-def stroke(points, radii, alphas=None):
-    """Round-capped polyline whose half-width (and optional opacity) is interpolated along its length."""
-    segments = []
-    for i in range(len(points) - 1):
-        (ax, ay), (bx, by) = points[i], points[i + 1]
-        dx, dy = bx - ax, by - ay
-        segments.append((ax, ay, dx, dy, dx * dx + dy * dy or 1e-9, radii[i], radii[i + 1],
-                         alphas[i] if alphas else 1.0, alphas[i + 1] if alphas else 1.0))
+    def dot(x, y, radius, color):
+        cx, cy = point(x, y)
+        r = radius * scale
+        canvas.paint((cx-r-1, cy-r-1, cx+r+1, cy+r+1), disc(cx, cy, r), color)
 
-    def cover(x, y):
-        best = 0.0
-        for ax, ay, dx, dy, length2, r0, r1, a0, a1 in segments:
-            t = ((x - ax) * dx + (y - ay) * dy) / length2
-            t = 0.0 if t < 0 else 1.0 if t > 1 else t
-            d = math.hypot(x - ax - dx * t, y - ay - dy * t) - (r0 + (r1 - r0) * t)
-            if d < .5:
-                value = clamp01(.5 - d) * (a0 + (a1 - a0) * t)
-                if value > best:
-                    best = value
-        return best
-    reach = max(radii) + 1
-    xs, ys = [p[0] for p in points], [p[1] for p in points]
-    return cover, (min(xs) - reach, min(ys) - reach, max(xs) + reach, max(ys) + reach)
+    def streak(a, b, start, end, color):
+        ax, ay = point(*a)
+        bx, by = point(*b)
+        dx, dy = bx-ax, by-ay
+        length2 = dx*dx + dy*dy
 
+        def cover(x, y):
+            t = clamp01(((x-ax)*dx + (y-ay)*dy) / length2)
+            distance = math.hypot(x-ax-dx*t, y-ay-dy*t)
+            return clamp01(.5 + (start + (end-start)*t) * scale - distance)
 
-def bezier(p0, p1, p2, count):
-    return [((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
-             (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]) for t in (i / count for i in range(count + 1))]
+        r = max(start, end) * scale + 1
+        canvas.paint((min(ax,bx)-r, min(ay,by)-r, max(ax,bx)+r, max(ay,by)+r), cover, color)
 
+    # Broken rays. The service lines at the foot of the sun leave plenty of contrast
+    # for the ink outline of the ball even when the icon is reduced to 40 pixels.
+    for i in range(24):
+        if i in (9, 10, 19, 20, 21, 22, 23):  # Clearance for the ball and the outgoing streak.
+            continue
+        angle = math.pi * i / 12
+        dx, dy = math.cos(angle), math.sin(angle)
+        length = 432 if i % 3 else 457
+        streak((496 + dx * 394, 530 + dy * 394), (496 + dx * length, 530 + dy * length),
+               11, 11, CORAL if i % 3 == 0 else CLAY)
+    dot(496, 530, 350, lambda x, y: mix(CORAL, CLAY, clamp01((y - top) / extent - .2)))
+    solar_disk = disc(*point(496, 530), 351 * scale)
+    for i in range(5):
+        y0 = top + scale * (483 + i * 80)
+        y1 = y0 + scale * (15 + i * 6)
+        cut = band(y0, y1)
+        canvas.paint((left + 120*scale, y0-1, left + 880*scale, y1+1),
+                     lambda x, y: cut(x, y) * solar_disk(x, y), INK)
 
-def motif(canvas, x, y, w, h, clip=None):
-    """The front wall with its lines, the floor, the gold streak of a stroke and the double-yellow ball."""
-    inside = clip or (lambda px, py: 1.0)
-    box = (x, y, x + w, y + h)
-    floor = y + h * .80
-    canvas.paint(box, inside, lambda px, py: mix(CREAM_TOP, CREAM_BOTTOM, (py - y) / h))
-    canvas.paint((x, floor, x + w, y + h), both(inside, band(floor, y + h + 2)),
-                 lambda px, py: mix(WOOD_TOP, WOOD_BOTTOM, (py - floor) / (y + h - floor)))
-    tin = y + h * .715
-    canvas.paint((x, tin, x + w, floor + 1), both(inside, band(tin, floor)),
-                 lambda px, py: mix(TIN_TOP, TIN_BOTTOM, (py - tin) / (floor - tin)))
-    line = h * .024
-    for at in (.115, .415, .715):
-        canvas.paint((x, y + h * at - line, x + w, y + h * at + line), both(inside, band(y + h * at - line / 2, y + h * at + line / 2)), RED)
-    # The stroke: a streak that widens and brightens toward the ball.
-    cx, cy, radius = x + w * .615, y + h * .525, h * .205
-    path = bezier((x + w * .06, y + h * .44), (x + w * .30, y + h * .13), (cx - radius * .25, cy - radius * .25), 28)
-    count = len(path) - 1
-    cover, reach = stroke(path, [h * (.012 + .100 * (i / count) ** 1.3) for i in range(count + 1)],
-                          [.10 + .88 * (i / count) ** .8 for i in range(count + 1)])
-    canvas.paint(reach, both(inside, cover), GOLD)
-    canvas.paint((cx - radius * 1.4, cy - radius * 1.2, cx + radius * 1.6, cy + radius * 1.7),
-                 both(inside, lambda px, py: .20 * clamp01(1.25 - math.hypot((px - cx - radius * .14) / (radius * 1.12), (py - cy - radius * .20) / (radius * 1.12))) ** 1.5), (30, 24, 14))
-
-    def shade(px, py):
-        glow = math.exp(-((px - cx + radius * .34) ** 2 + (py - cy + radius * .38) ** 2) / (2 * (radius * .42) ** 2))
-        edge = clamp01((math.hypot(px - cx, py - cy) / radius - .72) / .28)
-        return mix(mix(BALL, BALL_LIGHT, .85 * glow), (8, 9, 12), .55 * edge)
-    canvas.paint((cx - radius - 1, cy - radius - 1, cx + radius + 1, cy + radius + 1), both(inside, disc(cx, cy, radius)), shade)
-    for dx in (.05, .37):
-        canvas.paint((cx - radius, cy - radius, cx + radius, cy + radius), both(inside, disc(cx + radius * dx, cy + radius * .06, radius * .105)), GOLD)
-
-
-def arc(cx, cy, rx, ry, start, end, count):
-    return [(cx + rx * math.cos(math.radians(start + (end - start) * i / count)),
-             cy + ry * math.sin(math.radians(start + (end - start) * i / count))) for i in range(count + 1)]
-
-
-# A stroke alphabet for the wordmark: polylines on a unit box (x right, y down), drawn by this script.
-LETTERS = {
-    'S': [arc(.5, .26, .36, .26, -35, -270, 14) + arc(.5, .74, .36, .26, -90, 145, 14)],
-    'Q': [arc(.5, .5, .42, .5, 0, 360, 28), [(.56, .70), (.92, 1.04)]],
-    'U': [[(.08, 0)] + arc(.5, .62, .42, .38, 180, 0, 14) + [(.92, 0)]],
-    'A': [[(.04, 1), (.5, 0), (.96, 1)], [(.21, .66), (.79, .66)]],
-    'H': [[(.08, 0), (.08, 1)], [(.92, 0), (.92, 1)], [(.08, .5), (.92, .5)]],
-    'C': [arc(.5, .5, .42, .5, -42, -318, 22)],
-    'L': [[(.10, 0), (.10, 1), (.86, 1)]],
-}
-
-
-def wordmark(canvas, text, centre_x, top, height, weight, color):
-    width, gap, space = height * .70, height * .26, height * .50
-    total = sum(space if ch == ' ' else width for ch in text) + gap * (len(text) - 1)
-    x = centre_x - total / 2
-    for ch in text:
-        if ch != ' ':
-            for line in LETTERS[ch]:
-                points = [(x + px * width, top + py * height) for px, py in line]
-                cover, reach = stroke(points, [weight / 2] * len(points))
-                canvas.paint(reach, cover, color)
-        x += (space if ch == ' ' else width) + gap
+    # Two tapers beyond the bounce and a third glint of chalk under the impact.
+    cx, cy = 685, 334
+    streak((119, 807), (cx, cy), 9, 174, INK)
+    streak((119, 807), (cx, cy), 4, 132, CITRON)
+    streak((166, 588), (590, 303), 3, 48, INK)
+    streak((190, 579), (570, 319), 2, 25, CHALK)
+    streak((423, 785), (746, 404), 6, 59, INK)
+    streak((450, 766), (736, 420), 2, 22, CHALK)
+    dot(cx, cy, 221, INK)
+    dot(cx, cy, 190, CITRON)
+    dot(cx+12, cy-51, 34, INK)
+    dot(cx+93, cy+30, 34, INK)
 
 
 def icon():
     canvas = Canvas(1024, 1024)
-    motif(canvas, 0, 0, 1024, 1024)
+    canvas.vertical_gradient(INK, INK)
+    emblem(canvas, 1024)
     return canvas
 
 
 def launch_screen():
     canvas = Canvas(1290, 2796)
-    canvas.vertical_gradient(NAVY_TOP, NAVY_BOTTOM)
-    w, h = 690, 438
-    x, y = (canvas.w - w) / 2, 980
-    cx, cy = x + w / 2, y + h / 2
-    canvas.paint((x - 14, y - 14, x + w + 14, y + h + 14), rounded_rect(cx, cy, w / 2 + 12, h / 2 + 12, 58), GOLD)
-    motif(canvas, x, y, w, h, rounded_rect(cx, cy, w / 2, h / 2, 46))
-    wordmark(canvas, 'SQUASH CLASH', canvas.w / 2, y + h + 150, 86, 17, WHITE)
+    canvas.vertical_gradient(NIGHT, INK)
+    emblem(canvas, 752)
     return canvas
 
 

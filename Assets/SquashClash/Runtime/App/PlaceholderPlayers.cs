@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using SquashClash.Core.Config;
+using SquashClash.Core.Players;
+using SquashClash.Core.Rally;
+using SquashClash.Runtime.Visual;
 using UnityEngine;
 
 namespace SquashClash.Runtime.App
@@ -11,6 +14,14 @@ namespace SquashClash.Runtime.App
         private Mesh capsule;
         public Transform Human => human != null ? human.transform : null;
         public Transform Rival => rival != null ? rival.transform : null;
+        internal void DressForMatch(string profile, RivalStyleId style)
+        {
+            Human?.GetComponentInChildren<CharacterView>(true)?.SetProfile(profile);
+            var opponent = style == RivalStyleId.Definidor ? PlayerCatalog.FinisherId :
+                style == RivalStyleId.Fondista ? PlayerCatalog.RetrieverId : PlayerCatalog.ReferenceId;
+            Rival?.GetComponentInChildren<CharacterView>(true)?.SetProfile(opponent);
+        }
+
         // Gameplay owns where the bodies are; this only draws them (floor x, z in metres).
         public void Place(Vector2 humanXZ, Vector2 rivalXZ)
         {

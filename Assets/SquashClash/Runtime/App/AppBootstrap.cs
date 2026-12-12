@@ -260,7 +260,7 @@ namespace SquashClash.Runtime.App
             header.style.paddingBottom = 8;
             header.style.backgroundColor = new Color(0.025f, 0.06f, 0.08f, 0.85f);
             root.Add(header);
-            var title = new Label("Squash Clash — First Ball") { name = "boot-title", pickingMode = PickingMode.Ignore };
+            var title = new Label(GameBrand.Title + " — First Ball") { name = "boot-title", pickingMode = PickingMode.Ignore };
             title.style.fontSize = 18;
             title.style.color = Color.white;
             header.Add(title);
@@ -369,6 +369,7 @@ namespace SquashClash.Runtime.App
         private void OnUserRallyStarted()
         {
             var match=userRally.Match;if(match==null||ReferenceEquals(match,userMatch))return;
+            placeholderPlayers.DressForMatch(userRally.MatchProfileId, userRally.Style);
             userMatch=match;UserEvents.BeginMatch(userRally.Level.ToString(),SquashClash.Runtime.Visual.Handedness.Left?"left":"right");
         }
         private void OnUserPointEnded(SquashClash.Runtime.Rally.PointResult point)

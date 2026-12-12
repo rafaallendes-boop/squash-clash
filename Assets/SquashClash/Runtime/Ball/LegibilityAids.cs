@@ -39,7 +39,7 @@ namespace SquashClash.Runtime.Ball
             var trailObject = new GameObject("Ball trail"); trailObject.transform.SetParent(transform, false);
             trail = trailObject.AddComponent<LineRenderer>(); trail.sharedMaterial = strokeMaterial;
             trail.useWorldSpace = true; trail.numCapVertices = 2;
-            trail.startColor = new Color(.05f, .08f, .09f, 0); trail.endColor = new Color(.05f, .08f, .09f, .62f);
+            trail.startColor = new Color32(243, 140, 38, 0); trail.endColor = new Color32(247, 255, 102, 215);
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; trail.receiveShadows = false;
             var lineObject = new GameObject("Ball prediction"); lineObject.transform.SetParent(transform, false);
             prediction = lineObject.AddComponent<LineRenderer>(); prediction.sharedMaterial = strokeMaterial;
@@ -75,7 +75,7 @@ namespace SquashClash.Runtime.Ball
             bool showTrail = tuning.Applied.GetBool("aids.trail") && trailSeconds > 0;
             if (!showTrail) ClearTrail();
             trail.enabled = showTrail;
-            trail.startWidth = 0; trail.endWidth = view.transform.lossyScale.x * .8f;
+            trail.startWidth = 0; trail.endWidth = view.transform.lossyScale.x * 1.4f;
             if (!tuning.Applied.GetBool("aids.impactMarks")) ClearMarks();
             prediction.enabled = tuning.Applied.GetBool("aids.prediction");
             prediction.positionCount = prediction.enabled ? host.Prediction.States.Count : 0;
@@ -131,7 +131,7 @@ namespace SquashClash.Runtime.Ball
         }
         private void PaintMark(MeshRenderer renderer, float age)
         {
-            block.SetColor("_BaseColor", new Color(.03f, .25f, .3f, .55f * (1 - age / 1.5f))); renderer.SetPropertyBlock(block);
+            block.SetColor("_BaseColor", new Color(.10f, .075f, .14f, .55f * (1 - age / 1.5f))); renderer.SetPropertyBlock(block);
         }
         private void RemoveMark(int index)
         {
