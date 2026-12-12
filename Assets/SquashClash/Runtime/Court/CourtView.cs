@@ -19,8 +19,8 @@ namespace SquashClash.Runtime.Court
             geometry = new GameObject("Geometry");
             geometry.transform.SetParent(transform, false);
 
-            // Keep the individual, named planes and bands inspectable. The opaque draw
-            // takes its vertices from exactly these meshes, including their 1 mm insets.
+            // Keep the individual, named planes and bands inspectable. The rear glass
+            // (including its inward-facing out line) must not obscure the spectator view.
             var club = new CobreClub();
             Surface(SurfaceId.Floor, d.Width, d.Length, CobreClub.Floor);
             Surface(SurfaceId.FrontWall, d.Width, d.WallHeight, CobreClub.Front);
@@ -40,7 +40,7 @@ namespace SquashClash.Runtime.Court
                     World(band.Surface, band.B, d) + offset,
                     World(band.Surface, band.B + growth, d) + offset,
                     World(band.Surface, band.A + growth, d) + offset },
-                    normal, CobreClub.White, new Color32(255, 242, 215, 255));
+                    normal, CobreClub.White, new Color32(255, 242, 215, 255), band.Surface != SurfaceId.BackWall);
             }
 
             Quad("TinPanel", geometry.transform, new[] {

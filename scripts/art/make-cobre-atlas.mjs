@@ -115,10 +115,14 @@ patch(512, 672, 512, 224, (u, v, x, y) => {
     let color = tint([38, 31, 57], [228, 110, 71], bell((v - h) * 3.7));
     const cloud = noise(u * 21, v * 75) + .45 * noise(u * 41, v * 287);
     color = scale(color, 1, cloud * 11 + hash(x, y) * 4);
-    if (hypot((u - .68) * 2.8, v - .41) < .072) color = [251, 183, 111];
+    // Compensate for the oblique view from the gallery and feather the horizon
+    // in the texture itself. No extra passes for the small distant silhouette.
+    const dy = v - .41;
+    const d = hypot((u - .68 + .072 * dy) * 2.04, dy);
+    color = tint(color, [251, 183, 111], edge(.055 - d, .012));
     for (let i = 0; i < 3; i++) {
         const mountain = .36 - .101 * i + .24 * noise(u * 21, i + 8) + .072 * noise(u * 110, i);
-        if (v < mountain) color = [[117, 62, 74], [73, 45, 62], [47, 36, 52]][i];
+        color = tint(color, [[117, 62, 74], [73, 45, 62], [47, 36, 52]][i], edge(mountain - v, .010));
     }
     return color;
 });
