@@ -1,6 +1,6 @@
 # Roadmap de trabajo — Squash Clash
 
-Corte del 11 dic 2026, con `main` en `295aa980` (instalado como la 1676; su código es el de `5e834c4`, porque #186 solo cambió documentación). Fusiones comprobadas con `git log --first-parent 7f58679..5e834c4` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
+Corte del 12 dic 2026, con `main` en `fa62e195`. El iPhone sigue con la 1676 (`295aa980`, código de `5e834c4`); nada de lo fusionado el 11 y 12 dic está instalado. Fusiones comprobadas con `git log --first-parent` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
 
 ## Hecho desde el 25 nov
 
@@ -45,18 +45,24 @@ Corte del 11 dic 2026, con `main` en `295aa980` (instalado como la 1676; su cód
 - Saque globo P1b a 13,0 m/s, con segundo bote junto al fondo y sin tocar el vidrio. [#173](https://github.com/rafaallendes-boop/squash-clash/pull/173)
 - Aplauso al cerrar un punto con ganador y al menos 12 golpes legales. [#179](https://github.com/rafaallendes-boop/squash-clash/pull/179)
 
+- «Camino a Lima»: escalera de 8 etapas contra rivales inventados, del club a la final en Lima, con progreso guardado en el teléfono. [#190](https://github.com/rafaallendes-boop/squash-clash/pull/190) · [spec](superpowers/specs/2026-12-11-camino-a-lima.md)
+- Inglés según el idioma del iPhone, con tabla de textos propia en el núcleo. [#192](https://github.com/rafaallendes-boop/squash-clash/pull/192) · [spec](superpowers/specs/2026-12-11-ingles.md)
+- Auditoría pre-TestFlight (solo documentación, propuestas para Rafael). [#197](https://github.com/rafaallendes-boop/squash-clash/pull/197) · [informe](reviews/2026-12-12-auditoria-pre-testflight.md)
+- Movilidad humana en partido: tramo DEV con cuatro perfiles, apagado por defecto. [#198](https://github.com/rafaallendes-boop/squash-clash/pull/198) · [informe](reviews/2026-12-12-movilidad-en-partido.md)
+- Recorrido del revisor de App Store: PlayMode del perfil de jugador en español e inglés, en SE y Pro, que falla ante cualquier error. [#199](https://github.com/rafaallendes-boop/squash-clash/pull/199)
+- Matriz de layout con iPhone 17 Pro Max (1320×2868) e iPhone 16 (1179×2556). [#200](https://github.com/rafaallendes-boop/squash-clash/pull/200)
+- Inglés completo con guarda: recorrido bilingüe que falla si aparece texto del otro idioma; el aviso de la fuente pasa por `Loc`. [#201](https://github.com/rafaallendes-boop/squash-clash/pull/201)
+- Petición nativa de reseña de la App Store tras victorias elegibles (3 partidos en 2 días, una vez por versión, 120 días). [#202](https://github.com/rafaallendes-boop/squash-clash/pull/202)
+
 ## En curso
 
-- **Movilidad humana en partido.** Tramo DEV con cuatro perfiles y apagado por defecto. Pendiente de revisión cruzada y de la decisión de activación de Rafael. [Informe y medición](reviews/2026-12-12-movilidad-en-partido.md)
-- **Recorrido de revisión de App Store.** Prueba PlayMode del perfil de jugador en español e inglés, con pantallas Pro y SE simuladas. [#199](https://github.com/rafaallendes-boop/squash-clash/pull/199)
-- **«Camino a Lima».** Escalera de 8 partidos contra rivales inventados, del club a la final en Lima; ganar abre la siguiente etapa y el progreso se guarda en el teléfono. Rama `feat/camino-a-lima`, [#190](https://github.com/rafaallendes-boop/squash-clash/pull/190); faltan la revisión cruzada y las puertas en el Mac. [Spec](superpowers/specs/2026-12-11-camino-a-lima.md)
-- **Inglés.** El juego sale en inglés si el iPhone está en inglés; si no, en español como hoy. Tabla de textos propia en el núcleo, con tests. Rama `feat/ingles` (sobre `feat/camino-a-lima`), [#192](https://github.com/rafaallendes-boop/squash-clash/pull/192); faltan la revisión cruzada, las puertas en el Mac y probarlo en un iPhone en inglés. [Spec](superpowers/specs/2026-12-11-ingles.md)
-- **Inglés completo, con guarda.** Recorrido PlayMode bilingüe que falla si un iPhone en inglés muestra español o al revés; el aviso de la fuente pasa por `Loc`. Rama `codex/english-sweep`, borrador [#201](https://github.com/rafaallendes-boop/squash-clash/pull/201); falta la revisión cruzada de Codex.
-- Reseña de la App Store tras victorias elegibles: [#202](https://github.com/rafaallendes-boop/squash-clash/pull/202) (borrador).
-- **iPhone actuales.** La matriz de PlayMode cubre también el iPhone 17 Pro Max y el iPhone 16. [#200](https://github.com/rafaallendes-boop/squash-clash/pull/200)
+- Nada en curso en `main`. Las PR abiertas sin revisar están en [AGENTS §6](../AGENTS.md#6-estado-actual-12-dic-2026).
 
 ## Pendiente
 
+- **Ver en el iPhone lo del 11 y 12 dic.** Instalar una build con #190, #192, #201 y #202 en una ventana §8 y comprobar: Camino a Lima, el arranque en inglés, español y un tercer idioma, el aviso de reseña (solo en prod) y los desbordes en inglés del SE: «All-rounder» a lo ancho en la placa «vs» y en el marcador, y los dudosos «Too early!», «Too late!» y «Your record: 0 Perfects». [#201](https://github.com/rafaallendes-boop/squash-clash/pull/201)
+- **Movilidad en partido.** Decidir si se activa fuera de DEV y con qué perfiles (decisión de Rafael). [#198](https://github.com/rafaallendes-boop/squash-clash/pull/198)
+- **Versión para la tienda.** `bundleVersion` sigue en `0.1.0`; la reseña «una vez por versión» y la carga a App Store Connect exigen subirla en cada publicación. [#202](https://github.com/rafaallendes-boop/squash-clash/pull/202), [#197](https://github.com/rafaallendes-boop/squash-clash/pull/197)
 - **Renovar el perfil.** El perfil vigente `133c6cfb` vence el 16 dic a las 12:34 Chile ([AGENTS §8](../AGENTS.md#8-firma-e-instalación)); hay que renovarlo antes de esa hora. Desde el 11 dic el iPhone tiene la 1676 (`295aa98`), instalada por wifi con ese perfil. Falta ver en el teléfono «Practicar volea» y «Practicar recepción».
 - **Medir el búfer de 60 s en iPhone.** Medir eventos, CPU y pico de memoria con una ventana §8 y la aprobación de la pregunta 2. Rafael aprobó el tope para la propuesta. La implementación requiere su propia aprobación. [#174](https://github.com/rafaallendes-boop/squash-clash/pull/174), [registro del 9 dic](reviews/2026-11-18-po-approvals.md).
 - **Prueba presencial con 3–5 personas.** Estado «Esperando a Rafael». La sesión y sus resultados siguen pendientes. [RAL-132](https://linear.app/rallyiq/issue/RAL-132/ola0-prueba-presencial-con-3-a-5-personas), [prueba de producto de #178](https://github.com/rafaallendes-boop/squash-clash/pull/178).
