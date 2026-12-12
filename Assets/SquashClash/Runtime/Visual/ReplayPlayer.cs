@@ -36,6 +36,7 @@ namespace SquashClash.Runtime.Visual
         public event Action<bool> Ended;
         private AppBootstrap app;private RallyDirector rally;private ReplayRecorder recorder;private BallView ball;private PlaceholderPlayers players;
         private AimReticleView reticle;private LegibilityAids aids;private Func<Vector3?> previousStandIn,ownStandIn;private RivalServeRitualView ritual;
+        private ReplayLens lens;
         private ReplayBuffer buffer;private readonly ReplayPose pose=new ReplayPose();private float eventsDone;private bool atEnd;private float slowFrom=float.NaN,slowTo=float.NaN;
         public void Initialize(AppBootstrap app,RallyDirector rally,ReplayRecorder recorder,BallView ball,PlaceholderPlayers players,LegibilityAids aids)
         {
@@ -70,6 +71,8 @@ namespace SquashClash.Runtime.Visual
             Cut();
             var stage=ReplayStage.TryCreate(ball,players);
             if(stage==null)return false;
+            var camera = UnityEngine.Camera.main;
+            if (camera != null) lens = new ReplayLens(camera, app.Config.Court, buffer, pose);
             Stage=stage;this.buffer=buffer;Speed=speed;Duration=buffer.Duration;Head=0f;eventsDone=-1f;atEnd=false;Playing=true;
             AutoSlowActive=autoSlow&&ReplaySlowWindow.Find(buffer,AutoSlowBefore,AutoSlowMaxAfter,out slowFrom,out slowTo);
             if(!AutoSlowActive){slowFrom=float.NaN;slowTo=float.NaN;}
@@ -154,6 +157,7 @@ namespace SquashClash.Runtime.Visual
             if(players!=null)players.SetHidden(false);
             if(reticle!=null){reticle.SetHidden(false);reticle=null;}
             if(Stage!=null){Stage.Dispose();Stage=null;}
+            lens?.Dispose();lens=null;
             buffer=null;
             if(ritual!=null){ritual.Suppressed=false;ritual=null;}
         }
