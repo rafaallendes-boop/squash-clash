@@ -803,12 +803,12 @@ namespace SquashClash.Runtime.Menu
         {
             if(!picker.Confirmed)
             {
-                ShowPlayer(()=>LaunchMatch(fromPlay,stage));
+                ShowPlayer(()=>LaunchMatch(fromPlay,stage,challengeCode));
                 return;
             }
-            LaunchMatch(fromPlay,stage);
+            LaunchMatch(fromPlay,stage,challengeCode);
         }
-        private void LaunchMatch(bool fromPlay,int stage)
+        private void LaunchMatch(bool fromPlay,int stage,ChallengeCode? challengeCode)
         {
             var careerMatch=stage>=0?CareerLadder.Stages[stage]:null;
             // The previous stage or challenge ends here, so the restart inside rally.StartMatch() leaves this start's level alone.
