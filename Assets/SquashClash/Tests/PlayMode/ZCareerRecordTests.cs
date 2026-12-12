@@ -19,13 +19,12 @@ namespace SquashClash.Runtime.Tests
     {
         [Serializable] private sealed class Line {public string kind,payload;}
         [Serializable] private sealed class Payload {public string screen,action;}
-        private bool hadCareer;private string savedCareer;
-        [SetUp] public void SaveCareer(){hadCareer=PlayerPrefs.HasKey(CareerProgress.Key);savedCareer=PlayerPrefs.GetString(CareerProgress.Key,"");PlayerPrefs.DeleteKey(CareerProgress.Key);}
+        private ZCareerPrefs prefs;
+        [SetUp] public void SavePrefs(){prefs=ZCareerPrefs.SaveAndClear();}
         [UnityTearDown] public IEnumerator Cleanup()
         {
             yield return Shutdown();
-            if(hadCareer)PlayerPrefs.SetString(CareerProgress.Key,savedCareer);else PlayerPrefs.DeleteKey(CareerProgress.Key);
-            PlayerPrefs.Save();
+            prefs.Restore();
         }
         private int baseline;
         private List<string> CareerActions()=>File.ReadAllLines(app.Metrics.CurrentFilePath).Skip(baseline).Select(JsonUtility.FromJson<Line>)
@@ -134,6 +133,32 @@ namespace SquashClash.Runtime.Tests
             Finish(PlayerId.Human);yield return KeepUpdating();
             Assert.That(CareerActions(),Is.Empty);Assert.That(Won,Is.EqualTo(0));
             Assert.That(root.Q("match-result-career"),Is.Null);
+        }
+        private int CareerLines()=>root.Query<Label>("match-result-career").ToList().Count;
+        // One scene, one card: the stage line shows on a stage card, never stays on an ordinary one, and a rematch does not repeat it.
+        [UnityTest] public IEnumerator StageLine_FollowsEachCard_NeverStaysOnAnOrdinaryOne_AndIsNeverDuplicated()
+        {
+            yield return OpenCareerMenu();yield return StartStage(0);
+            Finish(PlayerId.Human);yield return KeepUpdating();
+            Assert.That(CareerLines(),Is.EqualTo(1),"stage card");
+            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("¡Etapa 1 superada! Se abre la etapa 2: Abierto de verano."));
+            Click("match-result-menu");Refresh();yield return null;
+            Click("menu-play");Refresh();yield return null;
+            Assert.That(flow.CareerStagePlaying,Is.EqualTo(-1));
+            Finish(PlayerId.Human);yield return KeepUpdating();
+            Assert.That(CareerLines(),Is.EqualTo(0),"ordinary card after a stage card");
+            Click("match-result-rematch");Refresh();yield return null;
+            Finish(PlayerId.Rival);yield return KeepUpdating();
+            Assert.That(CareerLines(),Is.EqualTo(0),"ordinary rematch");
+            Click("match-result-menu");Refresh();yield return null;
+            yield return StartStage(0);
+            Finish(PlayerId.Rival);yield return KeepUpdating();
+            Assert.That(CareerLines(),Is.EqualTo(1),"second stage card");
+            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("Camino a Lima · Etapa 1: vuelve a intentarlo."));
+            Click("match-result-rematch");Refresh();yield return null;
+            Finish(PlayerId.Rival);yield return KeepUpdating();
+            Assert.That(CareerLines(),Is.EqualTo(1),"stage rematch: one line, not two");
+            Assert.That(CareerActions(),Is.EqualTo(new[]{"stage-1-stagewon","stage-1-lost","stage-1-lost"}),"the ordinary matches registered nothing");
         }
         [UnityTest] public IEnumerator LeavingMidMatch_RegistersNothing()
         {
