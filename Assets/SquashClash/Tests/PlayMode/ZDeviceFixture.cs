@@ -70,7 +70,7 @@ namespace SquashClash.Runtime.Tests
             yield return PlayModeTestWorld.ClearApp();
             // Existing menu scenarios assume a returning player with the neutral profile. The first-pick
             // cases explicitly clear this key. MobilityPreferenceIsolation restores the editor's value.
-            if(openAtBoot==true&&!PlayerPrefs.HasKey(PlayerSelection.PreferenceKey))
+            if(openAtBoot==true)
                 PlayerPrefs.SetString(PlayerSelection.PreferenceKey,PlayerCatalog.ReferenceId);
 #if UNITY_EDITOR
             UseNativeGameView();yield return null;yield return null;yield return null;

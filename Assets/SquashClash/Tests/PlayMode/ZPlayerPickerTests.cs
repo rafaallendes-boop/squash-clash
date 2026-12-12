@@ -130,6 +130,26 @@ namespace SquashClash.Runtime.Tests
             CompareSteps(rally.Human, context.Move);
         }
 
+        [UnityTest]
+        public IEnumerator OpeningTheLabReflectsTheLastMenuSelection()
+        {
+            previous = Loc.Current;
+            PlayerPrefs.SetString(PlayerSelection.PreferenceKey, PlayerCatalog.ReferenceId);
+            yield return Boot(Phones[0], true);
+            Assert.That(app.DevTools, Is.True);
+            Click("menu-player");
+            yield return null;
+            Click("picker-next");
+            Click("picker-confirm");
+            yield return null;
+            var lab = UnityEngine.Object.FindFirstObjectByType<SquashClash.DevPanel.DevPanelView>();
+            lab.Toggle();
+            Assert.That(lab.IsOpen, Is.True);
+            Assert.That(Find<Toggle>("player-mobility-enabled").value, Is.True);
+            Assert.That(Find<DropdownField>("player-mobility-profile").value, Is.EqualTo(PlayerCatalog.RetrieverId));
+            lab.Toggle();
+        }
+
         private static void CompareSteps(PlayerBody live, MoveSettings settings)
         {
             var body = live.Clone();
