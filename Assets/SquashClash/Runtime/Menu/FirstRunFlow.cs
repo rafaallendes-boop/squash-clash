@@ -158,7 +158,6 @@ namespace SquashClash.Runtime.Menu
         }
         // Credits (19 nov), owed before publishing: the font and its licence, as the font's own name table states them, and
         // where the sound comes from (Resources/Audio/PROVENANCE.md).
-        public const string RubikCopyright="Copyright (c) 2015 by Hubert & Fischer. All rights reserved. Hebrew characters (c) 2016 by Meir Sadan.";
         private void BuildCredits()
         {
             credits=new VisualElement{name="credits-layer"};credits.AddToClassList("sc-menu-layer");credits.AddToClassList("sc-credits");credits.AddToClassList("sc-wall");credits.style.display=DisplayStyle.None;root.Add(credits);

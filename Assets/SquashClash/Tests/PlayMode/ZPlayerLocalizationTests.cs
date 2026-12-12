@@ -23,7 +23,7 @@ namespace SquashClash.Runtime.Tests
 {
     public sealed class ZPlayerLocalizationTests : ZDeviceFixture
     {
-        // The editor loads the DEV assembly even in this player-profile walkthrough.
+        // Developer-only elements (DEV line and panel). Each must be hidden in the player profile; they are never read for text.
         private static readonly HashSet<string> DevOnly = new HashSet<string>
         {
             "rally-status", "rally-toggle", "rally-match", "rally-demo", "rally-rematch",
@@ -32,7 +32,10 @@ namespace SquashClash.Runtime.Tests
         };
         private static readonly Regex SpanishText = new Regex(
             @"[áéíóúüñ¿¡]|\b(?:apunta|bote|camino|dificultad|etapa|ganaste|golpes?|jugar|listo|pared(?:es)?|partido|" +
-            @"pausa|pelota|revancha|salir|saque|siguiente|suelta|tanda|volea|volver)\b",
+            @"pausa|pelota|revancha|salir|saque|siguiente|suelta|tanda|volea|volver|" +
+            // Frequent interface words that carry no accent, so the character test cannot catch them.
+            @"inicio|saltar|continuar|derrota|victoria|practicar|practica|puntos?|reanudar|repetir|repeticion|empezar|" +
+            @"comenzar|cerrar|etapas?|nivel|facil|dificil|creditos|sonido|musica|diestro|zurdo|ganaste|perdiste)\b",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex FormatSlot = new Regex(@"\{\d+\}");
         private static readonly Regex[] EnglishText = EnglishPatterns();
@@ -338,10 +341,14 @@ namespace SquashClash.Runtime.Tests
             foreach (string name in required)
                 Assert.That(Shown(Find(name)), Is.True, screen + " / " + name + " must be visible");
 
+            // Developer-only elements are not excluded by name: the player profile must keep them hidden.
+            foreach (string name in DevOnly)
+                if (Shown(root.Q(name))) problems.Add(screen + " / " + name + ": developer element is visible in the player profile");
+
             int read = 0;
             foreach (var element in root.Query<VisualElement>().ToList().OfType<TextElement>())
             {
-                if (!Shown(element) || string.IsNullOrWhiteSpace(element.text) || IsDevOnly(element)) continue;
+                if (!Shown(element) || string.IsNullOrWhiteSpace(element.text)) continue;
                 read++;
                 string context = screen + " / " + ElementPath(element) + ": " + element.text;
                 if (language == Language.English)
@@ -357,13 +364,6 @@ namespace SquashClash.Runtime.Tests
                 }
             }
             Assert.That(read, Is.GreaterThan(0), screen + " must expose player text");
-        }
-
-        private static bool IsDevOnly(VisualElement element)
-        {
-            for (var ancestor = element; ancestor != null; ancestor = ancestor.parent)
-                if (DevOnly.Contains(ancestor.name)) return true;
-            return false;
         }
 
         private static string ElementPath(VisualElement element)
