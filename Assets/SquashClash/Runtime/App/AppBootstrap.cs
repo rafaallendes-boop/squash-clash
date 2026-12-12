@@ -191,6 +191,7 @@ namespace SquashClash.Runtime.App
         private CourtDimensions shownCourt;
         [SerializeField] private PlaceholderPlayers placeholderPlayers;
         [SerializeField] private CourtCameraRig cameraRig;
+        private SquashClash.Runtime.Court.ArenaView arena;
 
         private Label fpsLabel;
         private int frames;
@@ -240,6 +241,9 @@ namespace SquashClash.Runtime.App
         {
             if (courtView == null || placeholderPlayers == null || cameraRig == null || ballView == null)
                 throw new InvalidOperationException("The main scene must reference court, camera and players.");
+            // Arena pass: the stands around the court, a view built after each launch once the camera is placed (OnLaunched).
+            arena = new GameObject("Arena").AddComponent<SquashClash.Runtime.Court.ArenaView>();
+            arena.transform.SetParent(courtView.transform, false);
 
             var root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear();
@@ -336,6 +340,7 @@ namespace SquashClash.Runtime.App
             var court=cfg.Court;
             if (shownCourt==null || !shownCourt.Equals(court)) { courtView.Build(court); shownCourt=court; }
             placeholderPlayers.Apply(cfg.Source); cameraRig.Apply(cfg.Source,court);
+            if (arena != null) arena.Build(court, cameraRig.GetComponent<UnityEngine.Camera>(), cfg.Source.Get("camera.mode")==1 ? (float)cfg.Source.Get("camera.followMaxOffset") : 0);
         }
         private void OnApplicationPause(bool paused)
         {
