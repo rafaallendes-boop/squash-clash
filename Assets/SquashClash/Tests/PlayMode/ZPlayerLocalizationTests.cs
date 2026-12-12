@@ -333,13 +333,13 @@ namespace SquashClash.Runtime.Tests
 
             var playAgain = Find<Button>("drill-end-play");
             Assert.That(Shown(playAgain), Is.True);
-            Assert.Multiple(() =>
+            Assert.That(new[] { playAgain.text, offerText, challengeText, copiedText }, Is.EqualTo(new[]
             {
-                Assert.That(playAgain.text, Is.EqualTo("Play again"), "linked drill action");
-                Assert.That(offerText, Is.EqualTo(Loc.Get("result.practiceReception", Language.English)), "practice offer");
-                Assert.That(challengeText, Is.EqualTo(Loc.Get("result.challenge", Language.English)), "challenge action");
-                Assert.That(copiedText, Is.EqualTo(Loc.Get("challenge.copied", Language.English)), "copy notice");
-            });
+                "Play again",
+                Loc.Get("result.practiceReception", Language.English),
+                Loc.Get("result.challenge", Language.English),
+                Loc.Get("challenge.copied", Language.English)
+            }), "linked drill action, practice offer, challenge action and copy notice");
             Click("drill-end-play");
             Assert.That(rally.Active, Is.True);
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None));
