@@ -19,7 +19,7 @@ namespace SquashClash.Capture
     // (iPhone SE 375x667 pt and Pro Max 430x932 pt), with the safe area of each simulated. The Dynamic Island and the
     // home indicator are drawn on top as flat shapes so what they would hide can be judged by eye.
     // Run with scripts/capture.sh <set> <dir> ZDeviceCapture.
-    public sealed class ZDeviceCapture
+    public sealed partial class ZDeviceCapture
     {
         private struct Phone
         {
@@ -108,6 +108,18 @@ namespace SquashClash.Capture
             string dir=Environment.GetEnvironmentVariable("SQUASH_CAPTURE_DIR");
             if(string.IsNullOrEmpty(dir))dir=Path.Combine(Directory.GetParent(Application.dataPath).FullName,"Logs","capture");
             directory=Path.Combine(dir,set);Directory.CreateDirectory(directory);
+            string saved = PlayerPrefs.GetString(SquashClash.Runtime.Players.PlayerSelection.PreferenceKey, "");
+            PlayerPrefs.SetString(SquashClash.Runtime.Players.PlayerSelection.PreferenceKey, SquashClash.Core.Players.PlayerCatalog.ReferenceId);
+            try { yield return StandardScreens(set); }
+            finally
+            {
+                if (saved.Length == 0) PlayerPrefs.DeleteKey(SquashClash.Runtime.Players.PlayerSelection.PreferenceKey);
+                else PlayerPrefs.SetString(SquashClash.Runtime.Players.PlayerSelection.PreferenceKey, saved);
+                PlayerPrefs.Save();
+            }
+        }
+        private IEnumerator StandardScreens(string set)
+        {
             bool seen=PlayerPrefs.GetInt("sc.firstRun.tutorialSeen",0)==1;
             foreach(var each in Phones)
             {

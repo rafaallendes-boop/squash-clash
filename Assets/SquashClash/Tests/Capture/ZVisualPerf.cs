@@ -6,6 +6,8 @@ using System.Globalization;
 using System.IO;
 using NUnit.Framework;
 using SquashClash.Core.Config;
+using SquashClash.Core.Diagnostics;
+using Unity.Profiling;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
 using UnityEngine;
@@ -42,10 +44,29 @@ namespace SquashClash.Capture
             const int capacity=400000;const double seconds=20;var ms=new double[capacity];int frames=0;long batches=0,setPass=0,triangles=0,maxBatches=0;
             long bytes=0,maxBytes=0;int gen0=GC.CollectionCount(0);
             var gc=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory,"GC Allocated In Frame");
+            var cpu = new FrameTimeStats();
+            var gpu = new FrameTimeStats();
+            var main = new FrameTimeStats();
+            var sampler = app.GetComponent<FrameTimingSampler>();
+            var lastSample = sampler.SampleSerial;
+            using var thread = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread");
+            using var calls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
+            using var textures = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Texture Memory");
+            long drawCalls=0, peakTextures=0;
+            app.FrameStats.ResetSession();
             double started=Time.realtimeSinceStartupAsDouble;
             while(frames<capacity&&Time.realtimeSinceStartupAsDouble-started<seconds)
             {
                 yield return null;ms[frames++]=Time.unscaledDeltaTime*1000.0;
+                if (sampler.SampleSerial != lastSample)
+                {
+                    lastSample = sampler.SampleSerial;
+                    if (!double.IsNaN(sampler.CpuMs)) cpu.Add(sampler.CpuMs);
+                    if (!double.IsNaN(sampler.GpuMs)) gpu.Add(sampler.GpuMs);
+                }
+                if (thread.Valid && thread.LastValue > 0) main.Add(thread.LastValue / 1e6);
+                if (calls.Valid) drawCalls += calls.LastValue;
+                if (textures.Valid) peakTextures = Math.Max(peakTextures, textures.LastValue);
                 long frameBytes=gc.Valid?gc.LastValue:-1;bytes+=frameBytes;maxBytes=Math.Max(maxBytes,frameBytes);
 #if UNITY_EDITOR
                 batches+=UnityEditor.UnityStats.batches;setPass+=UnityEditor.UnityStats.setPassCalls;triangles+=UnityEditor.UnityStats.triangles;
@@ -87,7 +108,14 @@ namespace SquashClash.Capture
                 watch.Stop();feelBytes=(GC.GetAllocatedBytesForCurrentThread()-before)/loops;feelMicros=watch.Elapsed.TotalMilliseconds*1000/loops;
             }
             string F(double v)=>v.ToString("0.###",CultureInfo.InvariantCulture);
+            string P95(FrameTimeStats stats) => stats.SessionFrames > 0 && !double.IsInfinity(stats.SessionPercentile(95))
+                ? F(stats.SessionPercentile(95)) : "null";
             string json="{\"set\":\""+set+"\",\"seconds\":"+F(seconds)+",\"frames\":"+frames+",\"frameMsP50\":"+F(ms[frames/2])+",\"frameMsP95\":"+F(ms[(int)(frames*.95)])+",\"frameMsP99\":"+F(ms[(int)(frames*.99)])+
+                ",\"statsFrames\":"+app.FrameStats.SessionFrames+",\"statsP95Ms\":"+P95(app.FrameStats)+
+                ",\"mainThreadP95Ms\":"+P95(main)+",\"cpuSamples\":"+cpu.SessionFrames+",\"cpuP95Ms\":"+P95(cpu)+
+                ",\"gpuSamples\":"+gpu.SessionFrames+",\"gpuP95Ms\":"+P95(gpu)+
+                ",\"drawCallsAvg\":"+(drawCalls>0?F(drawCalls/(double)frames):"null")+
+                ",\"texturePeakBytes\":"+(peakTextures>0?peakTextures.ToString():"null")+",\"textureCurrentBytes\":"+Texture.currentTextureMemory+
                 ",\"batchesAvg\":"+F(batches/(double)frames)+",\"batchesMax\":"+maxBatches+",\"setPassAvg\":"+F(setPass/(double)frames)+",\"trianglesAvg\":"+F(triangles/(double)frames)+
                 ",\"renderers\":"+renderers+",\"gcBytesPerFrameAvg\":"+F(bytes/(double)frames)+",\"gcBytesPerFrameMax\":"+maxBytes+",\"gen0Collections\":"+collections+
                 ",\"feelViews\":"+ticks.Count+",\"feelTickMicrosPerFrame\":"+F(feelMicros)+",\"feelTickBytesPerFrame\":"+feelBytes+",\"figures\":"+figures+",\"figurePoseMicrosPerFrame\":"+F(figureMicros)+",\"figurePoseBytesPerFrame\":"+figureBytes+
