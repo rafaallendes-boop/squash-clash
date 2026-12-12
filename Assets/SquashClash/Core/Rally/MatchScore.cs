@@ -13,14 +13,23 @@ namespace SquashClash.Core.Rally
         public PlayerId Server {get;private set;}
         public ServiceBox Box {get;private set;}
         public int PointsPlayed {get;private set;}
-        public bool Finished=>Math.Max(Human,Rival)>=target&&Math.Abs(Human-Rival)>=margin;
+        public bool Finished=>Closes(Math.Max(Human,Rival),Math.Min(Human,Rival));
         public int Target=>target;
         public int Margin=>margin;
         // True when one more point by either player would end the game (target and margin are the match's own).
         public bool MatchBall=>!Finished&&(Closes(Human+1,Rival)||Closes(Rival+1,Human));
         // True when both players have reached target-1, the game is tied and no point can close it: it is played by margin.
         public bool TiedAtTarget=>!Finished&&!MatchBall&&Human==Rival&&Human>=target-1;
-        private bool Closes(int a,int b)=>a>=target&&a-b>=margin;
+        private bool Closes(int a,int b)=>Closes(a,b,target,margin);
+        private static bool Closes(int a,int b,int target,int margin)=>a>=target&&a-b>=margin;
+        internal static bool IsFinalScore(int human, int rival, int target, int margin)
+        {
+            int winner = Math.Max(human, rival);
+            int loser = Math.Min(human, rival);
+            // The winning point must end the match for the first time.
+            return loser >= 0 && Closes(winner, loser, target, margin)
+                && !Closes(winner - 1, loser, target, margin);
+        }
         public PlayerId? Winner=>!Finished?(PlayerId?)null:Human>Rival?PlayerId.Human:PlayerId.Rival;
         public MatchScore(int target,int margin,PlayerId firstServer)
         {

@@ -57,17 +57,38 @@ namespace SquashClash.Core.Tests.Rally
         }
 
         [Test]
-        public void RoundTrip_EveryScoreUpTo31()
+        public void RoundTrip_EveryFinishedScoreUpTo31()
         {
             for (int human = 0; human <= 31; human++)
                 for (int rival = 0; rival <= 31; rival++)
                 {
-                    if (human == rival) continue;
+                    int winner = Math.Max(human, rival);
+                    int loser = Math.Min(human, rival);
+                    if (!(winner == 7 && loser <= 5) && !(winner > 7 && winner - loser == 2)) continue;
                     var code = Make(AiLevel.Medium, RivalStyleId.Completo, human, rival, 300);
                     Assert.That(ChallengeCode.TryDecode(code.Encode(), out var back), Is.True, code.ToString());
                     Assert.That(back.Human, Is.EqualTo(human));
                     Assert.That(back.Rival, Is.EqualTo(rival));
                 }
+        }
+
+        [TestCase(6, 0)]
+        [TestCase(7, 6)]
+        [TestCase(0, 31)]
+        [TestCase(31, 0)]
+        [TestCase(31, 28)]
+        [TestCase(30, 31)]
+        public void Decode_RejectsImpossibleCompactScoreWithValidChecksum(int human, int rival)
+        {
+            string code = ChallengeCode.FromPayload(ChallengeCode.Payload(1, 1, 0, human, rival, true, 5));
+            Assert.That(ChallengeCode.TryDecode(code, out _), Is.False, human + "–" + rival);
+        }
+
+        [Test]
+        public void Decode_RejectsImpossibleExtendedScoreWithValidChecksum()
+        {
+            // Medium, Fondista, seed 5, score 32–0, with the extended-format checksum.
+            Assert.That(ChallengeCode.TryDecode("B2272222232222222258", out _), Is.False, "32–0");
         }
 
         [TestCase(32, 30, 5)]
