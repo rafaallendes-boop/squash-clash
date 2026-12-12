@@ -10,7 +10,7 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Tests
 {
-    // Spec 2026-12-10-aplauso-rally-largo, criteria (b)-(i): a short club applause after a rally of 12 strokes or more, after the
+    // A club applause after a point with a winner, after the
     // end-of-point jingle and never while the ball is in play. Like the rest of the court sound these check what is asked for, not
     // what comes out of the speaker. The applause is ticked by hand (DriveWithApplause), as the fixture does with the scape.
     public sealed class ZRallyApplauseTests : ZFirstRunFixture
@@ -85,15 +85,13 @@ namespace SquashClash.Runtime.Tests
             Assert.That(applause.Sounding,Is.False,"it ends with its clip");
         }
         // (c) and (d)
-        [UnityTest] public IEnumerator InADemoMatch_EveryPointApplaudsIfAndOnlyIfItWasLong_AndNeverDuringPlay()
+        [UnityTest] public IEnumerator InADemoMatch_EveryPointWithAWinnerApplauds_AndNeverDuringPlay()
         {
             var failures=new List<string>();
             int atEnd=-1,longChecked=0,shortChecked=0,playSteps=0;bool expect=false,shortWithWinner=false;string last="";
             rally.PointEnded+=p=>
             {
-                bool literal=p.Winner.HasValue&&p.Shots>=12;
-                if(LongRally.Applauds(p.Winner,p.Shots)!=literal)failures.Add($"rule against the PO's literal: winner {p.Winner}, {p.Shots} strokes");
-                expect=literal;shortWithWinner=p.Winner.HasValue&&p.Shots<12;atEnd=applause.Requests;last=$"winner {p.Winner}, {p.Shots} strokes";
+                expect=p.Winner.HasValue;shortWithWinner=expect&&p.Shots<12;atEnd=applause.Requests;last=$"winner {p.Winner}, {p.Shots} strokes";
             };
             rally.RallyStarted+=()=>
             {
@@ -102,7 +100,7 @@ namespace SquashClash.Runtime.Tests
                 if(grew!=(expect?1:0))failures.Add($"point ({last}): {grew} applause asked, expected {(expect?1:0)}");
                 if(applause.Sounding||applause.Pending)failures.Add($"point ({last}): still sounding or pending when the next rally starts");
                 // The budget counts only points with a winner: a «Sin punto» (no winner) is neither long nor short (Codex review of #179, P3).
-                if(expect)longChecked++;else if(shortWithWinner)shortChecked++;
+                if(shortWithWinner)shortChecked++;else if(expect)longChecked++;
                 atEnd=-1;
             };
             yield return StartMatch();
@@ -126,6 +124,31 @@ namespace SquashClash.Runtime.Tests
             Assert.That(longChecked,Is.GreaterThanOrEqualTo(1),"budget: a point of 12 strokes or more with a winner was checked");
             Assert.That(shortChecked,Is.GreaterThanOrEqualTo(1),"budget: a point under 12 strokes with a winner was checked");
             Assert.That(playSteps,Is.GreaterThan(0));
+        }
+        [UnityTest] public IEnumerator TheClipFollowsTheStrokeBands_AndTheFinalPointGetsTheOvation()
+        {
+            yield return ToPointOver();
+            var source=app.transform.Find("Applause").GetComponent<AudioSource>();
+            foreach(var winner in new[]{PlayerId.Human,PlayerId.Rival})
+            {
+                foreach(var (shots,clip) in new[]{
+                    (0,"scape-applause-light"),(3,"scape-applause-light"),(4,"scape-applause-medium"),
+                    (11,"scape-applause-medium"),(12,"scape-applause"),(200,"scape-applause")})
+                {
+                    applause.Cut();
+                    applause.PointClosed(new PointResult(winner,PointEndCause.DoubleBounce,shots,null));
+                    TickFor(RallyApplause.Delay+.05f);
+                    Assert.That(applause.Sounding,Is.True,$"{winner} with {shots} strokes");
+                    Assert.That(source.clip.name,Is.EqualTo(clip),$"{winner} with {shots} strokes");
+                }
+            }
+            applause.Cut();
+            applause.PointClosed(new PointResult(null,PointEndCause.DoubleBounce,200,null));
+            Assert.That(applause.Pending,Is.False,"no applause without a winner");
+            Assert.That(Drive(()=>rally.Phase==RallyPhase.MatchOver,600),Is.True);
+            TickFor(RallyApplause.Delay+.05f);
+            Assert.That(applause.Sounding,Is.True);
+            Assert.That(source.clip.name,Is.EqualTo("scape-applause-ovation"));
         }
         // (d)
         [UnityTest] public IEnumerator NextPoint_CutsASoundingApplause_AndDropsAPendingOne()
