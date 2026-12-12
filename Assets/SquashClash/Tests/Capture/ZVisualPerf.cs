@@ -22,6 +22,51 @@ namespace SquashClash.Capture
     // p95 is measured on the device by the PO.
     public sealed class ZVisualPerf
     {
+        private AppBootstrap app;
+        private UnityEngine.Camera camera;
+        private PanelSettings panel;
+        private RenderTexture target, previousCameraTarget, previousPanelTarget;
+        private float previousAspect;
+        private int previousVSync, previousFrameRate;
+        private bool match;
+
+        [SetUp]
+        public void SaveFrameSettings()
+        {
+            previousVSync = QualitySettings.vSyncCount;
+            previousFrameRate = Application.targetFrameRate;
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name != "Main") return;
+            app = AppBootstrap.Instance;
+            if (match) app.DevTools = false;
+        }
+
+        [UnityTearDown]
+        public IEnumerator RestoreMeasurementState()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            QualitySettings.vSyncCount = previousVSync;
+            Application.targetFrameRate = previousFrameRate;
+            if (panel != null) panel.targetTexture = previousPanelTarget;
+            if (camera != null && target != null)
+            {
+                camera.targetTexture = previousCameraTarget;
+                camera.aspect = previousAspect;
+            }
+            if (target != null)
+            {
+                target.Release();
+                UnityEngine.Object.Destroy(target);
+            }
+            string metrics = app != null ? app.Metrics?.CurrentFilePath : null;
+            if (app != null) UnityEngine.Object.Destroy(app.gameObject);
+            yield return null;
+            if (metrics != null && File.Exists(metrics)) File.Delete(metrics);
+        }
+
         [UnityTest] public IEnumerator Measure()
         {
             string set=Environment.GetEnvironmentVariable("SQUASH_CAPTURE_SET");if(string.IsNullOrEmpty(set))set="scratch";
@@ -29,16 +74,12 @@ namespace SquashClash.Capture
             if(string.IsNullOrEmpty(root))root=Path.Combine(Directory.GetParent(Application.dataPath).FullName,"Logs","capture");
             Directory.CreateDirectory(root);
             if(AppBootstrap.Instance!=null){UnityEngine.Object.Destroy(AppBootstrap.Instance.gameObject);yield return null;}
-            bool match = set.StartsWith("match-", StringComparison.Ordinal);
-            void PlayerView(Scene scene, LoadSceneMode mode)
-            {
-                if (scene.name == "Main") AppBootstrap.Instance.DevTools = false;
-            }
-            if (match) SceneManager.sceneLoaded += PlayerView;
-            try { yield return SceneManager.LoadSceneAsync("Main"); }
-            finally { SceneManager.sceneLoaded -= PlayerView; }
+            match = set.StartsWith("match-", StringComparison.Ordinal);
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            yield return SceneManager.LoadSceneAsync("Main");
+            SceneManager.sceneLoaded -= OnSceneLoaded;
             yield return null;yield return null;
-            var app=AppBootstrap.Instance;app.GetComponent<ResumeOverlay>().Continue();app.Clock.Paused=false;
+            app.GetComponent<ResumeOverlay>().Continue();app.Clock.Paused=false;
             app.Tuning.LoadPreset(PresetCodec.FromSet(app.Tuning.Defaults,"Perf",app.Build.Label),new List<string>());
             app.Tuning.Set("launcher.repeatSeconds",0);app.LaunchCurrent();
             var rally=app.Rally;rally.Autopilot=true;rally.AutopilotTimingSigmaMs=15;rally.Level=AiLevel.Medium;rally.Seed=5;
@@ -48,21 +89,30 @@ namespace SquashClash.Capture
                 // the historical unrestricted Demo for comparable measurements.
                 rally.AutopilotTimingSigmaMs = 30;
                 rally.Seed = 9;
-                const string key = SquashClash.Runtime.Players.PlayerSelection.PreferenceKey;
-                var saved = PlayerPrefs.GetString(key, "");
+                const string key = SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey;
+                var saved = PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
                 PlayerPrefs.SetString(key, SquashClash.Core.Players.PlayerCatalog.ReferenceId);
                 try { Assert.That(rally.StartMatch(), Is.True); }
                 finally
                 {
-                    if (saved.Length == 0) PlayerPrefs.DeleteKey(key);
+                    if (saved == null) PlayerPrefs.DeleteKey(key);
                     else PlayerPrefs.SetString(key, saved);
                 }
             }
             else Assert.That(rally.StartMode(),Is.True);
-            var camera=UnityEngine.Camera.main;var target=new RenderTexture(1206,2622,24);target.Create();
-            camera.targetTexture=target;camera.aspect=1206f/2622;
-            var panel = app.GetComponent<UIDocument>().panelSettings;
-            if (match) panel.targetTexture = target;
+            camera = UnityEngine.Camera.main;
+            previousCameraTarget = camera.targetTexture;
+            previousAspect = camera.aspect;
+            target = new RenderTexture(1206, 2622, 24);
+            target.Create();
+            camera.targetTexture = target;
+            camera.aspect = 1206f / 2622;
+            if (match)
+            {
+                panel = app.GetComponent<UIDocument>().panelSettings;
+                previousPanelTarget = panel.targetTexture;
+                panel.targetTexture = target;
+            }
             QualitySettings.vSyncCount=0;
             for(int i=0;i<120;i++)yield return null; // warm-up at the app's 60 fps cap
             Application.targetFrameRate=-1;
@@ -70,7 +120,7 @@ namespace SquashClash.Capture
             // Twenty seconds of real time, so whole points are played whatever the frame rate.
             const int capacity=400000;const double seconds=20;var ms=new double[capacity];int frames=0;long batches=0,setPass=0,triangles=0,maxBatches=0;
             long bytes=0,maxBytes=0;int gen0=GC.CollectionCount(0);
-            var gc=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory,"GC Allocated In Frame");
+            using var gc=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory,"GC Allocated In Frame");
             var cpu = new FrameTimeStats();
             var gpu = new FrameTimeStats();
             var main = new FrameTimeStats();
@@ -101,7 +151,7 @@ namespace SquashClash.Capture
                 maxBatches=Math.Max(maxBatches,UnityEditor.UnityStats.batches);
 #endif
             }
-            gc.Dispose();int collections=GC.CollectionCount(0)-gen0;
+            int collections=GC.CollectionCount(0)-gen0;
             Array.Resize(ref ms,frames);
             Array.Sort(ms);
             int renderers=UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Length;
@@ -150,11 +200,6 @@ namespace SquashClash.Capture
                 ",\"launches\":"+(app.Host.LaunchId-firstFlight)+",\"pointsPlayed\":"+rally.PointsPlayed+",\"unity\":\""+Application.unityVersion+"\",\"device\":\""+SystemInfo.deviceModel+"\"}";
             File.WriteAllText(Path.Combine(root,"perf-"+set+".json"),json+"\n");
             UnityEngine.Debug.Log("[SquashClash] perf "+json);
-            if (match) panel.targetTexture = null;
-            camera.targetTexture=null;target.Release();UnityEngine.Object.Destroy(target);
-            string metrics=app.Metrics?.CurrentFilePath;UnityEngine.Object.Destroy(app.gameObject);yield return null;
-            if(metrics!=null&&File.Exists(metrics))File.Delete(metrics);
-            Application.targetFrameRate=60;
         }
     }
 }
