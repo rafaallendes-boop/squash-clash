@@ -39,7 +39,8 @@ namespace SquashClash.Runtime.Menu
             this.version = version;
             this.now = now;
             this.userEvents = userEvents;
-            progress = JsonUtility.FromJson<Progress>(PlayerPrefs.GetString(ProgressKey)) ?? new Progress();
+            try { progress = JsonUtility.FromJson<Progress>(PlayerPrefs.GetString(ProgressKey)) ?? new Progress(); }
+            catch (ArgumentException) { progress = new Progress(); }
             progress.requestedVersions ??= new List<string>();
         }
 
