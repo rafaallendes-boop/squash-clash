@@ -12,13 +12,12 @@ namespace SquashClash.Runtime.Tests
     // DEV «Partido» reached through «Práctica (dev)» does not inherit it.
     public sealed class ZCareerLevelTests : ZFirstRunFixture
     {
-        private bool hadCareer;private string savedCareer;
-        [SetUp] public void SaveCareer(){hadCareer=PlayerPrefs.HasKey(CareerProgress.Key);savedCareer=PlayerPrefs.GetString(CareerProgress.Key,"");PlayerPrefs.DeleteKey(CareerProgress.Key);}
+        private ZCareerPrefs prefs;
+        [SetUp] public void SavePrefs(){prefs=ZCareerPrefs.SaveAndClear();}
         [UnityTearDown] public IEnumerator Cleanup()
         {
             yield return Shutdown();
-            if(hadCareer)PlayerPrefs.SetString(CareerProgress.Key,savedCareer);else PlayerPrefs.DeleteKey(CareerProgress.Key);
-            PlayerPrefs.Save();
+            prefs.Restore();
         }
         // The player chose «Difícil»; stage 1 is «Fácil».
         private IEnumerator PlayStageOneWithHardChosen()
