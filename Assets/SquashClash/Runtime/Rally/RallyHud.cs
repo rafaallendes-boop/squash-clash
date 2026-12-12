@@ -1,6 +1,7 @@
 using SquashClash.Core.Config;
 using SquashClash.Core.Court;
 using SquashClash.Core.Localization;
+using SquashClash.Core.Players;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
 using SquashClash.Runtime.App;
@@ -54,8 +55,8 @@ namespace SquashClash.Runtime.Rally
         private Label rivalName;private string rivalNameShown;
         private Label status,humanPoints,rivalPoints,resultTitle,resultScore,resultKicker,bootTitle,fps,buildLabel,resultDuration,resultLongest,resultHighlight,resultRecord,resultCareer;
         private Button resultRematch;
-        public const string DevTitle="Squash Clash — First Ball",PlayerTitle="Squash Clash";
-        private VisualElement score,humanServe,rivalServe,result,scoreTie;
+        public const string DevTitle=GameBrand.Title+" — First Ball",PlayerTitle=GameBrand.Title;
+        private VisualElement score,humanChip,humanServe,rivalServe,result,scoreTie;
         private Button toggle,match,pause,next,rematch,demo,leave;
         // First run: true only while the game is paused by the player's own Pausa button (not by the dev tools or the system).
         public bool PausedByPlayer {get;private set;}
@@ -90,7 +91,7 @@ namespace SquashClash.Runtime.Rally
         private int human=-1,rival=-1,shots=-1,played=-1,buttons=-1;
         private PlayerId toHit;
         public const float PulseSeconds=.45f,BannerInSeconds=.18f,ServePulseSeconds=.6f,ResultInSeconds=.28f;
-        private static readonly Color Gold=new Color(1f,.82f,.25f);
+        private static readonly Color Gold=new Color32(234,250,82,255);
         private VisualElement banner,bannerCard,resultCard;private Label bannerTitle,bannerCause,bannerNext,resultLast;
         private const float ServeGuideLineHeight = 3, ServeGuideLabelGap = 6;
         private VisualElement serveGuide, serveGuideLine;
@@ -136,12 +137,12 @@ namespace SquashClash.Runtime.Rally
             box.style.alignItems=Align.Center;box.style.marginTop=6;box.style.maxWidth=Length.Percent(100);box.style.flexShrink=1;parent.Add(box);
             // Score: big digits between the two shirt colours; the yellow dot marks the server during a match.
             score=new VisualElement{name="rally-score",pickingMode=PickingMode.Ignore};score.AddToClassList("sc-score");score.style.display=DisplayStyle.None;box.Add(score);
-            score.Add(Chip("sc-chip--human"));score.Add(NameColumn(Loc.Get("hud.you"),"human",humanBar));humanServe=Chip("sc-serve");score.Add(humanServe);
+            humanChip=Chip("sc-chip--human");score.Add(humanChip);score.Add(NameColumn(Loc.Get("hud.you"),"human",humanBar));humanServe=Chip("sc-serve");score.Add(humanServe);
             humanPoints=Text("0","sc-score-points");humanPoints.name="rally-score-human";score.Add(humanPoints);var dash=Text("–","sc-score-dash");score.Add(dash);
             rivalPoints=Text("0","sc-score-points");rivalPoints.name="rally-score-rival";score.Add(rivalPoints);
             rivalServe=Chip("sc-serve");score.Add(rivalServe);var rivalColumn=NameColumn(Loc.Get("hud.rival"),"rival",rivalBar);score.Add(rivalColumn);
-            // The match's rival style under its energy line (design 2026-11-19), small enough for the fixed 60 px column.
-            rivalName=Text("","sc-score-name");rivalName.name="rally-rival-style";rivalName.style.fontSize=9;rivalName.style.unityTextAlign=TextAnchor.MiddleCenter;rivalName.style.marginLeft=0;rivalName.style.display=DisplayStyle.None;rivalColumn.Add(rivalName);score.Add(Chip("sc-chip--rival"));
+            // The condensed display face keeps "All-rounder" in the 60 px column without squeezing.
+            rivalName=Text("","sc-score-name");rivalName.name="rally-rival-style";rivalName.AddToClassList("sc-score-style");rivalName.style.display=DisplayStyle.None;rivalColumn.Add(rivalName);score.Add(Chip("sc-chip--rival"));
             // Spec 2026-11-30: a silent diamond centred above the dash while the game is tied and played by margin (6-6, 7-7, ...).
             // Absolute, out of the flow, so no sibling moves. It is not a child of the dash: a child would stop the label from measuring its text.
             scoreTie=new VisualElement{name="rally-score-tie",pickingMode=PickingMode.Ignore};scoreTie.AddToClassList("sc-score-tie");scoreTie.style.display=DisplayStyle.None;score.Add(scoreTie);
@@ -391,6 +392,9 @@ namespace SquashClash.Runtime.Rally
         }
         private void OnStrokePointStarted()
         {
+            // The director has already frozen this match's kit. A DEV choice mid-point waits for
+            // the rematch, and a standalone rally always wears the reference shirt.
+            humanChip.style.backgroundColor = PlayerPicker.Shirt(rally.Match == null ? PlayerCatalog.ReferenceId : rally.MatchProfileId);
             SyncStrokes();
             if (strokesMatch == null) return;
             missedStrokes.BeginPoint(strokesMatch.Server, rally.SystemFaults);
@@ -677,6 +681,7 @@ namespace SquashClash.Runtime.Rally
             int key=(active?1:0)|(canStart?2:0)|(paused?4:0)|(auto?8:0)|((int)rally.Phase<<4)|(dev?1<<10:0);
             if(key!=buttons)
             {
+                header.EnableInClassList("sc-header--match",active&&!dev);
                 buttons=key;
                 toggle.text=active?"Práctica":"Rally";toggle.SetEnabled(canStart);
                 var visible=active?DisplayStyle.Flex:DisplayStyle.None;

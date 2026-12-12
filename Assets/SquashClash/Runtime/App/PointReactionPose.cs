@@ -121,12 +121,23 @@ namespace SquashClash.Runtime.App
                 for(int i=0;i<6&&Current==Role.Loser&&shoulder.y+(Quaternion.AngleAxis(degrees,axis)*reach).y<floor;i++)degrees*=.5f;
                 var turn=Quaternion.AngleAxis(degrees,axis);
                 // A rigid block around the shoulder: the hand keeps its grip on the racket, so no IK is redone.
-                foreach(var part in new[]{upper[arm],lower[arm],racket})
+                void Rotate(Transform part)
                 {
                     part.position=shoulder+turn*(part.position-shoulder);part.rotation=turn*part.rotation;
                 }
+                Rotate(upper[arm]); Rotate(lower[arm]); Rotate(racket);
             }
-            if(Current==Role.Loser)head.localRotation=head.localRotation*Quaternion.Euler(-LoserHeadDegrees*weight,0,0);
+            // Pump the off-hand fist above the elbow after a winner. Open the arm and
+            // look away after an error. Both gestures dissolve on the existing envelope.
+            int free = 1 - arm;
+            float side = free == 0 ? -1 : 1;
+            bool won = Current == Role.Winner;
+            Vector3 direction = won ? new Vector3(side * .3f, 1, -.3f) : new Vector3(side, -.72f, .3f);
+            var forearm = lower[free];
+            Quaternion bend = Quaternion.FromToRotation(forearm.localRotation * Vector3.up, direction);
+            forearm.localRotation = Quaternion.Slerp(Quaternion.identity, bend, weight) * forearm.localRotation;
+            if (!won)
+                head.localRotation *= Quaternion.Euler(-LoserHeadDegrees * weight, side * 17 * weight, -side * 8 * weight);
         }
     }
 }

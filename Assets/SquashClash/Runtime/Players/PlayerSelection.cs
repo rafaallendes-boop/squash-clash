@@ -6,6 +6,7 @@ namespace SquashClash.Runtime.Players
     public sealed class PlayerSelection
     {
         public const string PreferenceKey = "sc.players.selection.v1";
+        public const string PublicPreferenceKey = "sc.players.picker.v1";
         private readonly PlayerCatalog catalog;
         private readonly string key;
         public PlayerProfile Saved { get; private set; }

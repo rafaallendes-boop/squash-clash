@@ -29,7 +29,7 @@ namespace SquashClash.Runtime.Visual
             if(this.app!=null)return;this.app=app;host=app.Host;this.rig=rig;
             block=new MaterialPropertyBlock();quad=VisualKit.BillboardQuad("Impact quad");
             ring=VisualKit.RingTexture("Impact ring",.62f,.96f,.14f);
-            puff=VisualKit.NewFx("Impact puff",Color.white,false);ripple=VisualKit.NewFx("Impact ripple",Color.white,false,ring);
+            puff=VisualKit.NewFx("Impact puff",Color.white,true);ripple=VisualKit.NewFx("Impact ripple",Color.white,true,ring);
             for(int i=0;i<PoolSize;i++)
             {
                 var renderer=VisualKit.Part("Impact",transform,quad,puff);renderer.gameObject.SetActive(false);
@@ -49,7 +49,7 @@ namespace SquashClash.Runtime.Visual
             float strength=Mathf.Clamp01(speed/14f);
             bool floor=contact.Surface==SurfaceId.Floor;
             Spawn(contact.Point+contact.Normal*.006f,contact.Normal,floor?puff:ripple,floor?PuffSeconds:RippleSeconds,
-                floor?.07f:.08f,floor?.20f+.16f*strength:.26f+.22f*strength,floor?.30f+.25f*strength:.45f+.35f*strength);
+                floor?.18f:.14f,floor?.34f+.18f*strength:.31f+.22f*strength,floor?.66f+.25f*strength:.55f+.35f*strength);
         }
         private void Spawn(Vector3 position,Vector3 normal,Material material,float life,float from,float to,float alpha)
         {
@@ -63,7 +63,9 @@ namespace SquashClash.Runtime.Visual
         {
             float t=Mathf.Clamp01(slot.Age/slot.Life),ease=1-(1-t)*(1-t);
             slot.Transform.localScale=Vector3.one*Mathf.Lerp(slot.From,slot.To,ease);
-            block.SetColor("_BaseColor",new Color(1,1,1,slot.Alpha*(1-t)));slot.Renderer.SetPropertyBlock(block);
+            // Ivory spark cooling to amber on the same pooled quad.
+            block.SetColor("_BaseColor",new Color(1,1-.42f*ease,.85f-.68f*ease,slot.Alpha*(1-t)));
+            slot.Renderer.SetPropertyBlock(block);
         }
         public void Tick(float dt)
         {
