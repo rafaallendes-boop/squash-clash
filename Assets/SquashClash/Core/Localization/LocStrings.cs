@@ -8,6 +8,31 @@ namespace SquashClash.Core.Localization
         private static void T(string key,string spanish,string english){Spanish.Add(key,spanish);English.Add(key,english);}
         static LocStrings()
         {
+            T("credits.display","Barlow Condensed","Barlow Condensed");
+            const string displayCopyright = "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)";
+            T("credits.displayCopyright",displayCopyright,displayCopyright);
+            T("menu.player","Tu jugador","Your player");
+            T("picker.title","Elige a tu jugador","Choose your player");
+            T("picker.confirm","Elegir","Select");
+            T("picker.strength","Fortaleza","Strength");
+            T("picker.weakness","Debilidad","Weakness");
+            T("picker.motion","Solo cambian la aceleración y la velocidad máxima.","Only acceleration and top speed change.");
+            T("picker.all-round.name","Completo","All-rounder");
+            T("picker.all-round.style","Alterna ataque y defensa.","Switch between attack and defence.");
+            T("picker.all-round.plus","Buen equilibrio en toda la cancha.","Balanced movement across the court.");
+            T("picker.all-round.minus","Sin ventaja en un sprint.","No sprint advantage.");
+            T("picker.retriever.name","Fondista","Retriever");
+            T("picker.retriever.style","Alarga el punto desde el fondo.","Keep the rally going from the back.");
+            T("picker.retriever.plus","Mayor velocidad en carreras largas.","Higher top speed on long runs.");
+            T("picker.retriever.minus","Arranque más lento.","Slower off the mark.");
+            T("picker.finisher.name","Definidor","Attacker");
+            T("picker.finisher.style","Ataca la pelota antes del bote.","Take the ball before the bounce.");
+            T("picker.finisher.plus","Acelera rápido en distancias cortas.","Quick first steps over short distances.");
+            T("picker.finisher.minus","Menos velocidad en carreras largas.","Lower top speed on long runs.");
+            T("picker.tactician.name","Estratega","Tactician");
+            T("picker.tactician.style","Abre la cancha y varía el largo.","Open up the court and vary the length.");
+            T("picker.tactician.plus","Arranca antes que el Fondista.","Quicker starts than the Retriever.");
+            T("picker.tactician.minus","Necesita anticipar las carreras largas.","Needs a head start on long runs.");
             // Core: players, sides and point causes (RallyText)
             T("player.you","Tú","You");
             T("player.rival","Rival","Rival");
@@ -121,7 +146,7 @@ namespace SquashClash.Core.Localization
             T("credits.font","Rubik, de Hubert & Fischer.","Rubik, by Hubert & Fischer.");
             T("credits.license","Se usa con la licencia SIL Open Font License 1.1 (scripts.sil.org/OFL).","Used under the SIL Open Font License 1.1 (scripts.sil.org/OFL).");
             T("credits.sound","Sonido y música","Sound and music");
-            T("credits.audio","Los efectos y la música se compusieron y generaron con código para Squash Clash en 2026, sin grabaciones, samples ni bibliotecas de sonido externas.","The sound effects and music were composed and generated in code for Squash Clash in 2026, with no recordings, samples or external sound libraries.");
+            T("credits.audio","Los efectos y la música se compusieron y generaron con código para " + GameBrand.Title + " en 2026, sin grabaciones, samples ni bibliotecas de sonido externas.","The sound effects and music were composed and generated in code for " + GameBrand.Title + " in 2026, with no recordings, samples or external sound libraries.");
             // The font's legal notice is verbatim in both languages.
             T("credits.copyright","Copyright (c) 2015 by Hubert & Fischer. All rights reserved. Hebrew characters (c) 2016 by Meir Sadan.","Copyright (c) 2015 by Hubert & Fischer. All rights reserved. Hebrew characters (c) 2016 by Meir Sadan.");
             // Runtime: difficulty

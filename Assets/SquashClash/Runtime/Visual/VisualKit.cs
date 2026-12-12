@@ -17,7 +17,13 @@ namespace SquashClash.Runtime.Visual
         {
             get
             {
-                if(toon==null)toon=new Material(ToonShader){name="Art toon",hideFlags=HideFlags.HideAndDontSave};
+                if (toon == null)
+                {
+                    toon = new Material(ToonShader) { name = "Cobre · athletes", hideFlags = HideFlags.HideAndDontSave };
+                    toon.SetVector("_LightDir", new Vector4(-.45f, .85f, .30f, 0));
+                    toon.SetColor("_ShadeColor", new Color(.68f, .62f, .71f));
+                    toon.SetColor("_RimColor", new Color(1f, .88f, .72f, .34f));
+                }
                 return toon;
             }
         }
@@ -148,22 +154,40 @@ namespace SquashClash.Runtime.Visual
         // long axis +Z, handle running back along -Z to the grip.
         public static Mesh Racket(string name,Color frame,Color grip,Color strings,bool openFace=false)
         {
-            const int sides=20;const float outer=.5f,inner=.36f,half=.5f;
+            const int sides=24;const float outer=.5f,inner=.39f,half=.39f;
             var v=new List<Vector3>();var n=new List<Vector3>();var c=new List<Color>();var t=new List<int>();
             void Quad(Vector3 a,Vector3 b,Vector3 d,Vector3 e,Vector3 normal,Color color)
             {
                 int i=v.Count;v.Add(a);v.Add(b);v.Add(d);v.Add(e);for(int k=0;k<4;k++){n.Add(normal);c.Add(color);}
                 t.Add(i);t.Add(i+1);t.Add(i+2);t.Add(i);t.Add(i+2);t.Add(i+3);t.Add(i);t.Add(i+2);t.Add(i+1);t.Add(i);t.Add(i+3);t.Add(i+2);
             }
+            // The hoop narrows into the throat. Leave the centre clear so the ball
+            // remains visible at impact, with a few strings at the edges of the sweet spot.
+            Vector3 Hoop(float a) => new Vector3(Mathf.Cos(a)*outer*(1+.23f*Mathf.Sin(a)),0,Mathf.Sin(a)*outer);
             for(int s=0;s<sides;s++)
             {
                 float a0=s*2*Mathf.PI/sides,a1=(s+1)*2*Mathf.PI/sides;
-                var o0=new Vector3(Mathf.Cos(a0)*outer,0,Mathf.Sin(a0)*outer);var o1=new Vector3(Mathf.Cos(a1)*outer,0,Mathf.Sin(a1)*outer);
+                var o0=Hoop(a0);var o1=Hoop(a1);
                 var i0=o0*(inner/outer);var i1=o1*(inner/outer);var up=Vector3.up*half;
-                Quad(i0+up,o0+up,o1+up,i1+up,Vector3.up,frame);Quad(i0-up,o0-up,o1-up,i1-up,Vector3.down,frame);
-                Quad(o0-up,o0+up,o1+up,o1-up,(o0+o1).normalized,frame);
+                var paint=s>=4&&s<8||s>=16&&s<20?grip:s==3||s==8||s==15||s==20?strings:frame;
+                Quad(i0+up,o0+up,o1+up,i1+up,Vector3.up,paint);Quad(i0-up,o0-up,o1-up,i1-up,Vector3.down,paint);
+                Quad(o0-up,o0+up,o1+up,o1-up,(o0+o1).normalized,paint);
+                Quad(i0-up,i0+up,i1+up,i1-up,-(i0+i1).normalized,grip);
                 // Strings: a pale fan, thin enough to read as a mesh of strings at game distance.
                 if(!openFace)Quad(Vector3.zero,i0*.999f,i1*.999f,Vector3.zero,Vector3.up,strings);
+            }
+            if (openFace)
+            {
+                for (int s = -1; s <= 1; s += 2)
+                for (int k = 0; k < 2; k++)
+                {
+                    float offset = s * (.23f + .075f * k);
+                    float length = Mathf.Sqrt(inner * inner - offset * offset);
+                    void String(Vector3 a, Vector3 b, Vector3 width)
+                        => Quad(a - width, a + width, b + width, b - width, Vector3.up, strings);
+                    String(new Vector3(-length * (1 + .5f * offset), 0, offset), new Vector3(length * (1 + .5f * offset), 0, offset), .008f * Vector3.forward);
+                    String(new Vector3(offset * (1 - .5f * length), 0, -length), new Vector3(offset * (1 + .5f * length), 0, length), .008f * Vector3.right);
+                }
             }
             // Handle from the head to the grip (0.32 m behind the head centre = -1.07 units of the 0.30 m box).
             const float hx=.085f,z0=-.48f,z1=-.78f,z2=-1.12f;
@@ -174,7 +198,7 @@ namespace SquashClash.Runtime.Visual
                 Quad(a+up,b+up,d+up,e+up,Vector3.up,color);Quad(a-up,b-up,d-up,e-up,Vector3.down,color);
                 Quad(a-up,a+up,e+up,e-up,Vector3.left,color);Quad(b-up,b+up,d+up,d-up,Vector3.right,color);
             }
-            Bar(z0,z1,hx*.8f,frame);Bar(z1,z2,hx,grip);
+            Bar(z0,z1,hx*.74f,frame);Bar(z1,z1-.07f,hx,strings);Bar(z1-.07f,z2,hx,grip);Bar(z2,z2-.045f,hx*1.2f,frame);
             var mesh=new Mesh{name=name};mesh.SetVertices(v);mesh.SetNormals(n);mesh.SetColors(c);mesh.SetTriangles(t,0);mesh.RecalculateBounds();return mesh;
         }
         // Two-bone IK: the joint between root and target for bone lengths l1, l2, bending toward hint.

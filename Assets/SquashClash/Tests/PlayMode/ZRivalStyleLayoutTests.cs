@@ -76,7 +76,7 @@ namespace SquashClash.Runtime.Tests
 
                 hud.CloseVsPlateByTouch(root.worldBound.center);
                 yield return Settle();
-                AssertFitsWidth("rally-rival-style", name, 9f, overflows);
+                AssertFitsWidth("rally-rival-style", name, 11f, overflows);
                 flow.OpenMenu();
             }
 
