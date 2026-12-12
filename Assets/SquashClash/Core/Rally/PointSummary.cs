@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SquashClash.Core.Localization;
 namespace SquashClash.Core.Rally
 {
     // Result card line (spec 2026-12-02, 5): how the player's points of one match were won, counted in memory from the
@@ -13,10 +14,10 @@ namespace SquashClash.Core.Rally
             get
             {
                 var parts = new List<string>();
-                if (longs > 0) parts.Add(longs == 1 ? "1 largo" : longs + " largos");
-                if (shorts > 0) parts.Add(shorts == 1 ? "1 corto" : shorts + " cortos");
-                if (errors > 0) parts.Add(errors == 1 ? "1 error del rival" : errors + " errores del rival");
-                return parts.Count == 0 ? "" : "Tus puntos: " + string.Join(" · ", parts);
+                if (longs > 0) parts.Add(Loc.Count("summary.long", longs));
+                if (shorts > 0) parts.Add(Loc.Count("summary.short", shorts));
+                if (errors > 0) parts.Add(Loc.Count("summary.error", errors));
+                return parts.Count == 0 ? "" : Loc.Format("summary.points", string.Join(" · ", parts));
             }
         }
 

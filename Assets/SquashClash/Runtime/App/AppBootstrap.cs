@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using SquashClash.Core.Diagnostics;
 using SquashClash.Core.Config;
+using SquashClash.Core.Localization;
 using SquashClash.Runtime.Court;
 using SquashClash.Runtime.Ball;
 using SquashClash.Runtime.Physics;
@@ -200,6 +201,8 @@ namespace SquashClash.Runtime.App
         private void Awake()
         {
             Instance = this;
+            // English (spec 2026-12-11-ingles): a device build follows the iPhone's language; the editor, the tests and AutoQA stay in Spanish.
+            Loc.Current = Application.isEditor || Application.isBatchMode ? SquashClash.Core.Localization.Language.Spanish : Loc.FromSystem(Application.systemLanguage.ToString());
             Application.targetFrameRate = 60;
             startedAt = Time.realtimeSinceStartupAsDouble;
             var metadata = Resources.Load<TextAsset>("BuildInfo");
@@ -230,7 +233,7 @@ namespace SquashClash.Runtime.App
 #else
             const bool squashDev = false;
 #endif
-            Debug.Log($"[SquashClash] boot {Build.Label} devpanel={(hasPanel ? "present" : "absent")} development={Debug.isDebugBuild} squashDev={squashDev} unity={Application.unityVersion}");
+            Debug.Log($"[SquashClash] boot {Build.Label} devpanel={(hasPanel ? "present" : "absent")} development={Debug.isDebugBuild} squashDev={squashDev} unity={Application.unityVersion} lang={Loc.Current}");
         }
 
         private void Start()

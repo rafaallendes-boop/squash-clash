@@ -1,3 +1,4 @@
+using SquashClash.Core.Localization;
 using SquashClash.Core.Shot;
 using SquashClash.Runtime.App;
 using UnityEngine;
@@ -30,8 +31,8 @@ namespace SquashClash.Runtime.Shot
         // A volley reads the same words: since 19 nov (PO) it gets a figure at the contact (VolleyBurstView), not a «Volea · » prefix.
         public void Show(ShotRecord r)
         {
-            string text=r.Result=="Perfect"?"Perfecto":r.Result=="Valid"?(r.DeltaMs<0?"Adelantado":"Atrasado"):
-                r.Result=="Failed"?(r.Fail=="Air"?"¡Temprano!":"¡Tarde!"):r.Result=="Unreachable"?"No llega":r.Result=="NoOrder"?"Sin golpe":r.Result=="NotEvaluable"?"No evaluable":"Fallo del sistema";
+            string text=Loc.Get(r.Result=="Perfect"?"grade.perfect":r.Result=="Valid"?(r.DeltaMs<0?"note.validEarly":"note.validLate"):
+                r.Result=="Failed"?(r.Fail=="Air"?"grade.early":"grade.late"):r.Result=="Unreachable"?"note.unreachable":r.Result=="NoOrder"?"grade.noSwing":r.Result=="NotEvaluable"?"note.notEvaluable":"note.systemFault");
             Present(text,r.Result=="Perfect"?0:r.Result=="Valid"?1:r.Result=="Failed"?2:3);
         }
         public void ShowText(string text)=>Present(text,3);

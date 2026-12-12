@@ -361,6 +361,8 @@
 .sc-menu-links { flex-direction: row; flex-shrink: 0; margin-bottom: 10px; }
 .sc-wall .unity-button.sc-menu-link, .sc-wall .unity-button.sc-menu-drill { flex-grow: 1; flex-basis: 0; height: 48px; font-size: 15px; margin: 0; border-width: 0; border-radius: 12px; background-color: rgba(24, 34, 44, 0.07); }
 .sc-wall .unity-button.sc-menu-drill { flex-grow: 0; flex-shrink: 0; flex-basis: auto; align-self: stretch; margin-bottom: 10px; }
+/* «Camino a Lima» sits above «Entrena tu golpe»: 0.4 px more height keeps the 48 px plate under it off the .5 px rounding edge on the SE (ZShotDrillMenuLayoutTests). */
+.sc-wall .unity-button.sc-menu-career { height: 48.4px; }
 .sc-wall .unity-button.sc-menu-link--first { margin-right: 8px; }
 /* Three plates in the row: "¿Cómo se juega?" is the longest, so it takes twice the room of the other two. */
 .sc-wall .unity-button.sc-menu-link--wide { flex-grow: 2; }
@@ -394,6 +396,12 @@
 .sc-drill-end-pair { flex-direction: row; align-self: stretch; flex-shrink: 0; }
 .sc-wall .sc-drill-end-pair .unity-button.sc-drills-action { flex-grow: 1; flex-basis: 0; }
 .sc-wall .sc-drill-end-pair #drill-end-play.sc-drills-action { margin-right: 8px; }
+/* «Camino a Lima» (11 dic): one quiet plate per stage, like «Entrena tu golpe», with two lines (event, then rival · style · level · state).
+   A won stage keeps the ball's yellow on its left edge; the stage to play next is outlined in ink; a locked one is the disabled plate. */
+.sc-career-stages { flex-shrink: 0; }
+.sc-wall .unity-button.sc-career-stage { height: 50px; flex-shrink: 0; align-self: stretch; margin: 0; margin-bottom: 6px; padding-left: 14px; padding-right: 10px; font-size: 13px; white-space: normal; -unity-text-align: middle-left; border-width: 0; border-radius: 12px; background-color: rgba(24, 34, 44, 0.07); }
+.sc-wall .unity-button.sc-career-stage--won { border-left-width: 6px; border-color: var(--dot); }
+.sc-wall .unity-button.sc-career-stage--next { border-width: 2px; border-color: var(--ink); }
 .sc-drill-bar { flex-direction: row; align-items: center; justify-content: center; flex-shrink: 0; }
 .sc-drill-bar-name {
     font-size: 15px;
