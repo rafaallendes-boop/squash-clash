@@ -305,6 +305,10 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find<Label>("settings-title").text, Is.EqualTo("Settings"));
             Click("settings-back");
             Assert.That(Find<Button>("menu-play").text, Is.EqualTo(Loc.Get("menu.play", Language.English)));
+            Assert.That(Find<Button>("menu-challenge").text, Is.EqualTo("Accept challenge"));
+            Click("menu-challenge");
+            Assert.That(Find<Label>("challenge-title").text, Is.EqualTo("Challenge"));
+            Click("challenge-back");
 
             PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey, 1);
             Click("menu-play");
@@ -322,6 +326,8 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Shown(challenge), Is.True);
             string offerText = offer.text;
             string challengeText = challenge.text;
+            Click("match-result-challenge");
+            string copiedText = Find<Label>("match-result-copied").text;
             Click("match-result-practice-reception");
             yield return FinishDrill();
 
@@ -332,6 +338,7 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(playAgain.text, Is.EqualTo("Play again"), "linked drill action");
                 Assert.That(offerText, Is.EqualTo(Loc.Get("result.practiceReception", Language.English)), "practice offer");
                 Assert.That(challengeText, Is.EqualTo(Loc.Get("result.challenge", Language.English)), "challenge action");
+                Assert.That(copiedText, Is.EqualTo(Loc.Get("challenge.copied", Language.English)), "copy notice");
             });
             Click("drill-end-play");
             Assert.That(rally.Active, Is.True);
