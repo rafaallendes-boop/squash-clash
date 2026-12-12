@@ -45,6 +45,25 @@ Mismo arnés .NET 8 que la revisión del globo defensivo, un `RivalAi` por parti
 - N2 (200 partidos, novato) contra la base de `main`: PASA, máximo −4,57 pp en Medio Fondista (la rama base daba −4,37). Contra la rama base: máximo −1,76 pp (Fácil Definidor; antes de leer solo golpes legales, −1,92). bot30 sin cambio.
 - Medido de nuevo tras leer solo golpes legales (`7a09a26`): solo cambian Completo P=0,85 (79,2 → 79,1) y los dos σ110 por unas pocas jugadas (Completo 56,7 → 56,4). Contra la medición anterior de esta rama, N2 se mueve como máximo 0,41 pp.
 
+### Pila completa contra `main` (segunda revisión cruzada, 12 dic)
+
+Base `main` `4cc2133` (en el arnés da cifras idénticas a `1444760`); pila = esta rama con `feat/globo-defensivo` y `main` integrados (`0f5b0bc`). Mismo arnés, 100 partidos, % de puntos del humano (`main` → #188 → pila):
+
+| Nivel y estilo | Fondo P=1 | Fondo P=0,85 | Fondo σ110 |
+|---|---|---|---|
+| Medio Fondista | 94,0 → 93,5 → 88,9 | 93,3 → 93,8 → 78,2 | 72,9 → 69,3 → 58,2 |
+| Medio Definidor | 89,9 → 91,6 → 86,0 | 87,6 → 84,0 → 73,2 | 65,1 → 60,9 → 46,9 |
+| Medio Completo | 94,7 → 94,1 → 90,0 | 94,1 → 92,8 → 79,1 | 72,8 → 66,6 → 56,4 |
+| Fácil Fondista | 93,6 → 94,2 → 93,0 | 90,9 → 94,2 → 88,2 | 74,4 → 78,8 → 74,3 |
+| Fácil Definidor | 92,2 → 92,6 → 91,9 | 92,8 → 89,1 → 82,9 | 74,5 → 76,1 → 72,6 |
+| Fácil Completo | 95,4 → 95,4 → 93,7 | 91,0 → 93,1 → 92,6 | 80,0 → 80,5 → 78,3 |
+
+- **Medio, contra `main`:** P=0,85 baja −15,1 / −14,4 / −15,0 pp (Fondista / Definidor / Completo) y P=1 baja en los tres (−5,1 / −3,9 / −4,7 pp). Confirma las cifras de la revisión cruzada. El −10,8 pp del Definidor citado arriba usa #188 como base.
+- **Fácil, contra `main`:** el efecto es mucho menor. P=0,85 baja −2,7 pp en Fondista y −9,9 pp en Definidor, y **sube +1,6 pp en Completo**. P=1 baja entre 0,3 y 1,7 pp. Contra #188, esta rama baja P=0,85 −6,0 / −6,2 / −0,5 pp. D4 se declaró solo para Medio; en Fácil no hay criterio predeclarado y esto se informa, no se juzga.
+- Medio suave y drop: iguales a #188 en Fácil y Medio. Faltas del sistema 0 en todas las celdas.
+- N2 de la pila (200 partidos, novato) contra `main`: PASA, máximo −4,57 pp en Medio Fondista. Contra #188: máximo −1,76 pp (Fácil Definidor). bot30 sin cambio contra #188.
+- `RallyDirector` resuelve el conflicto con `main` conservando las dos cosas al empezar el punto: la movilidad humana DEV de #198 y el traspaso de la lectura del rival. El arnés no compila `Runtime`, así que compilarlo queda para las puertas en el Mac.
+
 ## Hashes (propuestos, confirmar en Unity)
 
 - RallyParams `813cdcf6d0f2` → `188e3c238238`; con «Saque nuevo» apagado `772af20f5ef7` → `39bfc6642a1d` (`RivalAiTests.cs:66-67`).
