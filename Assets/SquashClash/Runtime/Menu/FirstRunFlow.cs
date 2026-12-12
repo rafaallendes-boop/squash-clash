@@ -815,6 +815,7 @@ namespace SquashClash.Runtime.Menu
             careerStage=-1;challengePlaying=null;
             int ownCounter=PlayerPrefs.GetInt(RivalMatchesKey,0);bool seeded=challengeCode.HasValue&&challengeCode.Value.Seeded;
             int previousCounter=rally.StyleCounter;
+            bool previousRandomStyles=rally.RandomStyles;
             Screen=FirstRunScreen.None;app.Clock.Paused=false;
             rally.Level=challengeCode.HasValue?challengeCode.Value.Level:careerMatch!=null?careerMatch.Level:Level;
             rally.RandomStyles=true;rally.StyleCounter=seeded?challengeCode.Value.MatchNumber:ownCounter;
@@ -826,7 +827,11 @@ namespace SquashClash.Runtime.Menu
             bool started=rally.StartMatch();
             rally.StyleOverride=styleOverride;
             int nextCounter=rally.StyleCounter;
-            if(seeded||!started)rally.StyleCounter=previousCounter;
+            if(seeded||!started)
+            {
+                rally.StyleCounter=previousCounter;
+                rally.RandomStyles=previousRandomStyles;
+            }
             if(!started){OpenMenu();return;}
             careerStage=stage;challengePlaying=challengeCode;
             // RallyDirector seeds the match from the counter, then counts it: the number this match was played with is one less.
