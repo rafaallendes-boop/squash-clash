@@ -423,6 +423,8 @@
 }
 .sc-menu-controls .unity-button.sc-menu-link--first { margin-right: 6px; }
 .sc-menu-controls .unity-button.sc-menu-link--wide { flex-grow: 2; }
+/* 48.3 and not 48: on the iPhone SE (dev) the fractional position left by the row made Unity snap the Entrena entry to 48.52 u; a fractional height moves the snap (same trick as .sc-menu-pair). */
+.sc-menu-controls .sc-menu-more .unity-button.sc-menu-link { height: 48.3px; }
 .sc-menu-controls .unity-button.sc-menu-link:hover { background-color: #382d3a; }
 .sc-menu-switches { margin-bottom: 8px; }
 .sc-menu-controls .unity-button.sc-menu-switch {
