@@ -52,6 +52,7 @@ namespace SquashClash.Runtime.Rally
         public static string StrokesText(int strokes)=>Loc.Count("unit.strokes",strokes);
         private AppBootstrap app;
         private RallyDirector rally;
+        private ReviewPrompt reviewPrompt;
         private Label rivalName;private string rivalNameShown;
         private Label status,humanPoints,rivalPoints,resultTitle,resultScore,resultKicker,bootTitle,fps,buildLabel,resultDuration,resultLongest,resultHighlight,resultRecord,resultCareer;
         private Button resultRematch;
@@ -122,6 +123,7 @@ namespace SquashClash.Runtime.Rally
         public void Initialize(AppBootstrap app,RallyDirector rally,VisualElement parent)
         {
             this.app=app;this.rally=rally;Hints=new FirstMatchHints(app,rally,app.GetComponent<SquashClash.Runtime.Shot.ShotController>());
+            reviewPrompt=ReviewPrompt.Create(app.UserEvents);
             strokesController=app.GetComponent<SquashClash.Runtime.Shot.ShotController>();if(strokesController!=null)strokesController.ShotResolved+=OnStrokeResolved;rally.PointEnded+=OnStrokePointEnded;
             rally.RallyStarted += OnStrokePointStarted;
             rally.PointEnded+=OnVsPointEnded;if(app.Host!=null)app.Host.Launched+=OnVsHostLaunched;
@@ -175,8 +177,8 @@ namespace SquashClash.Runtime.Rally
             resultLongest=Text("","sc-result-last");resultLongest.name="match-result-longest";card.Add(resultLongest);
             resultHighlight=Text("","sc-result-highlight");resultHighlight.name="match-result-highlight";resultHighlight.style.display=DisplayStyle.None;card.Add(resultHighlight);
             resultRecord=Text("","sc-result-record");resultRecord.name="match-result-record";card.Add(resultRecord);
-            // «Camino a Lima»: what a stage match did to the ladder (FirstRunFlow.CareerResult); hidden on any other match.
-            resultCareer=Text("","sc-result-record");resultCareer.name="match-result-career";resultCareer.style.display=DisplayStyle.None;card.Add(resultCareer);
+            // «Camino a Lima»: the stage line (FirstRunFlow.CareerResult) is built when a stage match ends and sits in the card only then (ShowCareerLine);
+            // any other card keeps main's tree.
             var actions=new VisualElement{pickingMode=PickingMode.Ignore};actions.AddToClassList("sc-result-buttons");card.Add(actions);
             resultRematch=Add(actions,"match-result-rematch",Loc.Get("result.rematch"),()=>{rally.Rematch();Refresh();});resultRematch.AddToClassList("sc-button--primary");
             // Built once, but only in the row while it is offered (ShowPracticeOffer): any other card keeps main's tree.
@@ -483,6 +485,13 @@ namespace SquashClash.Runtime.Rally
         private static VisualElement Chip(string style){var chip=new VisualElement{pickingMode=PickingMode.Ignore};chip.AddToClassList("sc-chip");chip.AddToClassList(style);return chip;}
         public void ToggleMode(){if(rally.Active)rally.StopMode();else rally.StartMode();Refresh();}
         public void StartMatch(){rally.StartMatch();Refresh();}
+        private void ShowCareerLine(string line)
+        {
+            if(line.Length==0){resultCareer?.RemoveFromHierarchy();return;}
+            if(resultCareer==null){resultCareer=Text("","sc-result-record");resultCareer.name="match-result-career";}
+            resultCareer.text=line;
+            if(resultCareer.parent==null)resultRecord.parent.Insert(resultRecord.parent.IndexOf(resultRecord)+1,resultCareer);
+        }
         public void TogglePause()=>TogglePause("player");
         public void TogglePause(string reason)
         {
@@ -582,6 +591,23 @@ namespace SquashClash.Runtime.Rally
                 resultAge=Mathf.Min(ResultInSeconds,resultAge+dt);float k=Ease(resultAge/ResultInSeconds),scale=.88f+.12f*k;
                 resultCard.style.opacity=k;resultCard.style.scale=new Scale(new Vector3(scale,scale,1));
             }
+            TickReviewPrompt(dt);
+        }
+        private void TickReviewPrompt(float dt)
+        {
+            if (reviewPrompt?.Pending != true) return;
+            if (!rally.Active || rally.Phase != RallyPhase.MatchOver || replayOpen || rally.Autopilot ||
+                app.FirstRun?.Screen != FirstRunScreen.None || !app.DevHasInputFocus)
+            {
+                reviewPrompt.Cancel();
+                return;
+            }
+
+            // Wait for the rendered card after its entrance, and leave its controls available during the wait.
+            if (resultAge >= ResultInSeconds && result.style.display.value == DisplayStyle.Flex &&
+                resultCard.panel != null && resultCard.resolvedStyle.visibility == Visibility.Visible &&
+                resultCard.resolvedStyle.opacity >= 1f && resultCard.worldBound.width > 0 && resultCard.worldBound.height > 0)
+                reviewPrompt.TickVisibleResult(rally.Match, dt);
         }
         public PointStreak PointStreak { get; } = new PointStreak();
         // Tally each completed point for records. A rematch or leaving clears the match totals.
@@ -697,8 +723,9 @@ namespace SquashClash.Runtime.Rally
                     resultRematch.text=resultRematchText=extended?RematchText(over==1,rally.Match.Human,rally.Match.Rival):Loc.Get("result.rematch");
                     var summary=new MatchSummary(over==1,rally.Level,rally.Match.Human,rally.Match.Rival,LongestRally,MatchSeconds,Strokes.Perfects,Strokes.BoastWinners,Strokes.Volleys,pointStreak:PointStreak.Best);
                     bool counted=MenuMatch&&!autopilotSeen&&!rally.Autopilot;
+                    reviewPrompt?.ObserveResult(rally.Match,counted);
                     var broken=counted?PersonalRecords.Apply(summary):null;
-                    string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";resultCareer.text=careerLine;resultCareer.style.display=careerLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
+                    string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";ShowCareerLine(careerLine);
                     // Game Center: after the records and the ladder are written, like them only for a counted match. Not signed in, the
                     // achievements wait on the device (GameCenterService); off the device, nothing.
                     if(counted&&GameCenterService.Active)

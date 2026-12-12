@@ -1,3 +1,4 @@
+using SquashClash.Core.Localization;
 using System.Collections.Generic;
 using SquashClash.Core.Config;
 using SquashClash.Core.Court;
@@ -104,7 +105,7 @@ namespace SquashClash.Runtime.Shot
             }
             if(found)
             {
-                card.text=$"✕ Cancelar {arrow}\nLímite {limit:F0} mm\ndesde donde fijaste\n{(inside?"DENTRO: suelta":"FUERA: cruza el límite")}";
+                card.text=Loc.Format("sling.cancel.card",arrow,limit.ToString("F0",System.Globalization.CultureInfo.InvariantCulture),Loc.Get(inside?"sling.cancel.inside":"sling.cancel.outside"));
                 card.style.borderLeftColor=card.style.borderRightColor=card.style.borderTopColor=card.style.borderBottomColor=color;
                 Place(card,selected);
             }
