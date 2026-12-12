@@ -147,9 +147,9 @@ namespace SquashClash.Runtime.Menu
             // «Camino a Lima» and «Aceptar reto» share one row of two, so the menu keeps its height on the iPhone SE (docs/reviews/2026-12-11-reto.md).
             var pair=Row(controls,"menu-pair","sc-menu-links");
             menuCareer=Add(pair,"menu-career",CareerLadder.Title,OpenCareer);
-            menuCareer.AddToClassList("sc-menu-link");menuCareer.AddToClassList("sc-menu-link--first");
+            menuCareer.AddToClassList("sc-menu-link");menuCareer.AddToClassList("sc-menu-link--first");menuCareer.AddToClassList("sc-menu-career");
             menuChallenge=Add(pair,"menu-challenge",Loc.Get("menu.challenge"),OpenChallenge);
-            menuChallenge.AddToClassList("sc-menu-link");
+            menuChallenge.AddToClassList("sc-menu-link");menuChallenge.AddToClassList("sc-menu-career");
             menuDrill=Add(controls,"menu-drill",Loc.Get("menu.drills"),OpenDrills);
             menuDrill.AddToClassList("sc-menu-drill");
             // The level is chosen on a screen of its own (Jugar uses the saved one): the entry says which one is saved.
@@ -275,13 +275,6 @@ namespace SquashClash.Runtime.Menu
             app.UserEvents?.Menu("career","stage-"+(careerStage+1)+"-"+outcome.ToString().ToLowerInvariant());
             return CareerLadder.ResultLine(careerStage,outcome);
         }
-        // A stage match set rally.Level to the stage's level; once it ends, the court goes back to the level the player chose, so a later
-        // DEV «Partido» (which starts at rally.Level) does not inherit the stage's difficulty (review of #190, item 6).
-        private void EndCareerStage()
-        {
-            if(careerStage>=0&&rally!=null)rally.Level=Level;
-            careerStage=-1;
-        }
         // «Reto entre compañeros»: a field for the friend's code (or the whole message it came in), «Jugar el reto» and «Volver».
         // A wrong code says so under the field and keeps the panel open; a good one starts the match at once, with that rival.
         private void BuildChallenge()
@@ -340,6 +333,13 @@ namespace SquashClash.Runtime.Menu
             var played=challengePlaying.Value;
             if(rally.Level!=played.Level||rally.Style!=played.Style)return "";
             return played.ResultLine(human,rival);
+        }
+        // A stage or a friend's challenge set rally.Level to its own level; once that match ends, the court goes back to the level the
+        // player chose, so a later DEV «Partido» (which starts at rally.Level) does not inherit it (review of #190, item 6).
+        private void EndFixedLevelMatch()
+        {
+            if((careerStage>=0||challengePlaying.HasValue)&&rally!=null)rally.Level=Level;
+            careerStage=-1;challengePlaying=null;
         }
         // Personal records (20 nov): "Tus récords", a plain list of the player's own bests (PersonalRecords), one tap from the menu.
         private Label recordRally,recordStreak,recordWins,recordMargin,recordFastest;
@@ -789,7 +789,7 @@ namespace SquashClash.Runtime.Menu
             if(drillMode!=null)drillMode.Stop();
             drillSession=false;
             practiceLinked=false;hud.ReceptionPracticeMatch=null;volleyPracticeMatch=null;
-            EndCareerStage();tutorialStage=-1;challengePlaying=tutorialChallenge=null;
+            EndFixedLevelMatch();tutorialStage=-1;tutorialChallenge=null;
             if(Screen==FirstRunScreen.Tutorial)SkipTutorialMetrics();
             if(Screen!=FirstRunScreen.Menu)app.UserEvents?.Menu("menu","open");
             if(rally.Active)rally.StopMode();
@@ -817,8 +817,8 @@ namespace SquashClash.Runtime.Menu
         private void StartMatch(bool fromPlay,int stage=-1,ChallengeCode? challengeCode=null)
         {
             var careerMatch=stage>=0?CareerLadder.Stages[stage]:null;
-            // The previous stage ends here, so the restart inside rally.StartMatch() leaves this start's level alone.
-            careerStage=-1;
+            // The previous stage or challenge ends here, so the restart inside rally.StartMatch() leaves this start's level alone.
+            careerStage=-1;challengePlaying=null;
             int ownCounter=PlayerPrefs.GetInt(RivalMatchesKey,0);bool seeded=challengeCode.HasValue&&challengeCode.Value.Seeded;
             Screen=FirstRunScreen.None;app.Clock.Paused=false;
             rally.Level=challengeCode.HasValue?challengeCode.Value.Level:careerMatch!=null?careerMatch.Level:Level;
@@ -1028,7 +1028,7 @@ namespace SquashClash.Runtime.Menu
             // Another mode took the court, so the drill is no longer linked to a match.
             if(active)practiceLinked=false;
             // The court left the match: no stage is being played any more (StartMatch sets the stage after its own restart).
-            if(!active){EndCareerStage();challengePlaying=null;matchNumber=-1;}
+            if(!active){EndFixedLevelMatch();matchNumber=-1;}
             if(!active||!drillSession)return;
             // The drill may already have finished its last reception. In that case the core
             // keeps Current for the end card, but the rally now owns the court and practice.
