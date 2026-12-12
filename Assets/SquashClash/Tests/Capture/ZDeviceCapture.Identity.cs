@@ -92,18 +92,29 @@ namespace SquashClash.Capture
                     yield return Shoot("pause");
                     Click("pause-continue");
 
-                    // Complete a genuine non-Demo point for the replay button. Seed the score as in the reviewer walkthrough.
-                    var match = rally.Match;
-                    while (match.Rival < match.Target - 1) Assert.That(match.PointWon(PlayerId.Rival), Is.True);
-                    for (int i=0; i<2400 && rally.Phase!=RallyPhase.MatchOver; ++i)
+                    // Play the whole match without Demo so the score and replay are the production HUD's.
+                    for (int i=0; i<4800 && rally.Phase!=RallyPhase.MatchOver; ++i)
                     {
                         Step(6);
                         yield return null;
                     }
                     Assert.That(rally.Phase, Is.EqualTo(RallyPhase.MatchOver));
-                    yield return new WaitForSecondsRealtime(.68f);
+                    // The host and director are stepped by hand. The bodies must actually walk back to
+                    // their waiting positions before the racket greeting (and then the replay) can start.
+                    var greeting = app.Players.Human.GetComponentInChildren<RacketGreetingPose>(true);
+                    for (int i=0; i<600 && greeting.RacketWeight < .9f; ++i)
+                    {
+                        Step(3);
+                        yield return null;
+                    }
                     yield return Shoot("result");
-                    yield return new WaitForSecondsRealtime(.84f);
+                    var button = root.Q<Button>("match-result-replay");
+                    for (int i=0; i<600 && !button.enabledInHierarchy; ++i)
+                    {
+                        Step(2);
+                        yield return null;
+                    }
+                    Assert.That(button.enabledInHierarchy, Is.True, "replay unlocks after the greeting");
                     Click("match-result-replay");
                     Assert.That(hud.ReplayOpen, Is.True);
                     var replay = app.GetComponent<ReplayPlayer>();
