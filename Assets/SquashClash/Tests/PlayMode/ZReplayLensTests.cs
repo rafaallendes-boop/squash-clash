@@ -13,7 +13,8 @@ namespace SquashClash.Runtime.Tests
         [UnityTearDown] public IEnumerator CleanUp() => Shutdown();
 
         [UnityTest]
-        public IEnumerator ReplayFitsBothBackCornersAndRestoresTheOnlyGameView([Values(0, 2)] int device)
+        public IEnumerator ReplayFitsContactsAndRestoresTheOnlyGameView(
+            [Values(0, 2)] int device, [Values(true, false)] bool backCorners)
         {
             yield return Boot(Phones[device], false);
             var player = app.GetComponent<ReplayPlayer>();
@@ -23,12 +24,15 @@ namespace SquashClash.Runtime.Tests
             int mask = input.cullingMask;
             var clip = new ReplayBuffer(3, 5, 2);
             var court = app.Config.Court;
-            foreach (var x in new[]{0f, court.Width})
+            var path = backCorners
+                ? new[]{new Vector3(0, .06f, court.Length), new Vector3(court.Width, .06f, court.Length)}
+                : new[]{new Vector3(.6f, 1, 8.6f), new Vector3(.02f, 1, 8.6f), new Vector3(.6f, 1, 8.6f)};
+            foreach (var point in path)
             {
-                clip.Append(.1f, new Vector3(x, .06f, court.Length), false);
+                clip.Append(.05f, point, false);
                 for (int f=0; f<ReplayBuffer.Figures; f++)
                 {
-                    clip.SetRoot(f, new Vector3(1 + f * 4, 0, 5), Quaternion.identity);
+                    clip.SetRoot(f, new Vector3(2.2f + f * 2, 0, 5), Quaternion.identity);
                     for (int i=0; i<ReplayBuffer.Parts; i++)
                         clip.SetPart(f, i, Vector3.zero, Quaternion.identity, Vector3.one);
                 }
@@ -39,9 +43,9 @@ namespace SquashClash.Runtime.Tests
             Assert.That(view.transform.position.y, Is.LessThan(input.transform.position.y));
             Assert.That(view.cullingMask, Is.EqualTo(mask));
             Assert.That(input.cullingMask, Is.Zero);
-            foreach (float x in new[]{0f, court.Width})
+            foreach (var point in path)
             {
-                var panel = view.WorldToViewportPoint(new Vector3(x, .06f, court.Length));
+                var panel = view.WorldToViewportPoint(point);
                 Assert.That(panel.x, Is.InRange(0f,1f));
                 Assert.That(panel.y, Is.InRange(0f,1f));
             }

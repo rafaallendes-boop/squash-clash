@@ -72,7 +72,7 @@ namespace SquashClash.Runtime.Visual
             var stage=ReplayStage.TryCreate(ball,players);
             if(stage==null)return false;
             var camera = UnityEngine.Camera.main;
-            if (camera != null) lens = new ReplayLens(camera, app.Config.Court, buffer, pose);
+            if (camera != null) lens = new ReplayLens(camera, app.Config.Court, buffer);
             Stage=stage;this.buffer=buffer;Speed=speed;Duration=buffer.Duration;Head=0f;eventsDone=-1f;atEnd=false;Playing=true;
             AutoSlowActive=autoSlow&&ReplaySlowWindow.Find(buffer,AutoSlowBefore,AutoSlowMaxAfter,out slowFrom,out slowTo);
             if(!AutoSlowActive){slowFrom=float.NaN;slowTo=float.NaN;}
