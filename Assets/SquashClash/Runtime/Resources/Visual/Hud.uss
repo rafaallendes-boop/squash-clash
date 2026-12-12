@@ -361,6 +361,8 @@
 .sc-menu-links { flex-direction: row; flex-shrink: 0; margin-bottom: 10px; }
 .sc-wall .unity-button.sc-menu-link, .sc-wall .unity-button.sc-menu-drill { flex-grow: 1; flex-basis: 0; height: 48px; font-size: 15px; margin: 0; border-width: 0; border-radius: 12px; background-color: rgba(24, 34, 44, 0.07); }
 .sc-wall .unity-button.sc-menu-drill { flex-grow: 0; flex-shrink: 0; flex-basis: auto; align-self: stretch; margin-bottom: 10px; }
+/* «Camino a Lima» sits above «Entrena tu golpe»: 0.4 px more height keeps the 48 px plate under it off the .5 px rounding edge on the SE (ZShotDrillMenuLayoutTests). */
+.sc-wall .unity-button.sc-menu-career { height: 48.4px; }
 .sc-wall .unity-button.sc-menu-link--first { margin-right: 8px; }
 /* Three plates in the row: "¿Cómo se juega?" is the longest, so it takes twice the room of the other two. */
 .sc-wall .unity-button.sc-menu-link--wide { flex-grow: 2; }

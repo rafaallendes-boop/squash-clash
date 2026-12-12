@@ -138,7 +138,7 @@ namespace SquashClash.Runtime.Menu
             var controls=Row(menu,"menu-controls","sc-menu-controls");
             play=Add(controls,"menu-play",Loc.Get("menu.play"),Play);play.AddToClassList("sc-button--primary");play.AddToClassList("sc-menu-play");
             menuCareer=Add(controls,"menu-career",CareerLadder.Title,OpenCareer);
-            menuCareer.AddToClassList("sc-menu-drill");
+            menuCareer.AddToClassList("sc-menu-drill");menuCareer.AddToClassList("sc-menu-career");
             menuDrill=Add(controls,"menu-drill",Loc.Get("menu.drills"),OpenDrills);
             menuDrill.AddToClassList("sc-menu-drill");
             // The level is chosen on a screen of its own (Jugar uses the saved one): the entry says which one is saved.
