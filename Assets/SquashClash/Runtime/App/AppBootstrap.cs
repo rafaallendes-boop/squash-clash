@@ -198,12 +198,21 @@ namespace SquashClash.Runtime.App
         private double startedAt;
         private bool reportedDisplay;
 
+#if UNITY_EDITOR
+        internal static bool? EditorOrBatchOverride { get; set; }
+#endif
+        internal static bool EditorOrBatch =>
+#if UNITY_EDITOR
+            EditorOrBatchOverride ??
+#endif
+            (Application.isEditor || Application.isBatchMode);
+
         private void Awake()
         {
             Instance = this;
             // English (spec 2026-12-11-ingles): a device build follows the iPhone's language; the editor, the tests and AutoQA stay in Spanish.
             // «Ajustes» (docs/reviews/2026-12-11-ajustes.md): on a device, the player's stored choice (Español / English) wins over the iPhone.
-            Loc.Current = LanguageSettings.AtBoot(PlayerPrefs.GetInt(LanguageSettings.Key, 0), Application.systemLanguage.ToString(), Application.isEditor || Application.isBatchMode);
+            Loc.Current = LanguageSettings.AtBoot(PlayerPrefs.GetInt(LanguageSettings.Key, 0), Application.systemLanguage.ToString(), EditorOrBatch);
             Application.targetFrameRate = 60;
             startedAt = Time.realtimeSinceStartupAsDouble;
             var metadata = Resources.Load<TextAsset>("BuildInfo");

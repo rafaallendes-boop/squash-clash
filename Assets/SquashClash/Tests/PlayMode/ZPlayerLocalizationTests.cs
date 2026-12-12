@@ -48,6 +48,7 @@ namespace SquashClash.Runtime.Tests
         private readonly HashSet<string> problems = new HashSet<string>();
         private readonly HashSet<string> overflow = new HashSet<string>();
         private Language language, previousLanguage;
+        private bool overrideBootLanguage;
         private ReplayRecorder recorder;
         private double replayNow, lastCapture;
         private Func<double> previousReplayNow, previousVsNow;
@@ -60,12 +61,14 @@ namespace SquashClash.Runtime.Tests
         private bool previousHapticsEnabled;
         private FieldInfo hapticsSessionPreference;
         private object previousHapticsSession;
+        private PropertyInfo bootEnvironmentOverride;
+        private object previousBootEnvironment;
 
         // Awake has selected the editor's Spanish. Start builds the UI, including the labels that are only read once.
         private void SelectPlayerProfile(Scene scene, LoadSceneMode mode)
         {
             if (scene.name != "Main") return;
-            Loc.Current = language;
+            if (overrideBootLanguage) Loc.Current = language;
             AppBootstrap.Instance.DevTools = false;
         }
 
@@ -73,7 +76,6 @@ namespace SquashClash.Runtime.Tests
         public IEnumerator Cleanup()
         {
             SceneManager.sceneLoaded -= SelectPlayerProfile;
-            SceneManager.sceneLoaded -= SelectSavedPlayerLanguage;
             RestoreSettings();
             Loc.Current = previousLanguage;
             ReplayRecorder.Now = previousReplayNow;
@@ -98,7 +100,7 @@ namespace SquashClash.Runtime.Tests
             ZCareerPrefs.Restore();
         }
 
-        private IEnumerator BootPlayer(Language selected)
+        private IEnumerator BootPlayer(Language? selected = null)
         {
             previousSound = AudioScape.SoundOn;
             previousMusic = MusicPlayer.MusicOn;
@@ -107,7 +109,8 @@ namespace SquashClash.Runtime.Tests
             ZCareerPrefs.SaveAndClear();
             problems.Clear();
             overflow.Clear();
-            language = selected;
+            overrideBootLanguage = selected.HasValue;
+            language = selected ?? Language.Spanish;
             previousLanguage = Loc.Current;
             previousReplayNow = ReplayRecorder.Now;
             previousRecording = ReplayRecorder.Enabled;
@@ -126,7 +129,7 @@ namespace SquashClash.Runtime.Tests
             SceneManager.sceneLoaded += SelectPlayerProfile;
             yield return Boot(Phones[0], true);
             SceneManager.sceneLoaded -= SelectPlayerProfile;
-            Assert.That(Loc.Current, Is.EqualTo(selected));
+            Assert.That(Loc.Current, Is.EqualTo(selected ?? Language.Spanish));
             Assert.That(app.DevTools, Is.False);
             var editorToggle = root.Q("dev-toggle");
             if (editorToggle != null) editorToggle.style.display = DisplayStyle.None;
@@ -346,11 +349,28 @@ namespace SquashClash.Runtime.Tests
         }
 
         [UnityTest]
+        public IEnumerator SettingsRelabelThePlayerPicker()
+        {
+            SaveLanguagePreference();
+            yield return BootPlayer();
+            Click("menu-player");
+            var title = Find<Label>("picker-title");
+            Assert.That(title.text, Is.EqualTo(Loc.Get("picker.title", Language.Spanish).ToUpperInvariant()));
+            Click("picker-back");
+            Click("menu-settings");
+            Click("settings-language-english");
+            Click("settings-back");
+            Click("menu-player");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Player));
+            Assert.That(title.text, Is.EqualTo(Loc.Get("picker.title", Language.English).ToUpperInvariant()));
+        }
+
+        [UnityTest]
         public IEnumerator SettingsKeepTheSavedLanguageAndStopVibration()
         {
             SaveLanguagePreference();
             SaveHaptics();
-            yield return BootPlayer(Language.Spanish);
+            yield return BootPlayer();
             var backend = new RecordingHaptics();
             Haptics.Backend = backend;
             Haptics.Enabled = true;
@@ -367,22 +387,45 @@ namespace SquashClash.Runtime.Tests
             Assert.That(PlayerPrefs.GetInt(LanguageSettings.Key, -1), Is.EqualTo((int)LanguageChoice.English));
 
             var firstFlow = flow;
+            // Leave the running language in Spanish and the next launch's stored choice in English.
+            Click("settings-language-spanish");
+            PlayerPrefs.SetInt(LanguageSettings.Key, (int)LanguageChoice.English);
+            PlayerPrefs.Save();
             yield return Shutdown();
-            SceneManager.sceneLoaded += SelectSavedPlayerLanguage;
+            hapticsSessionPreference.SetValue(null, null);
+            bootEnvironmentOverride = typeof(AppBootstrap).GetProperty("EditorOrBatchOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            previousBootEnvironment = bootEnvironmentOverride.GetValue(null);
+            bootEnvironmentOverride.SetValue(null, false);
             yield return Boot(Phones[0], true);
-            SceneManager.sceneLoaded -= SelectSavedPlayerLanguage;
             Assert.That(flow, Is.Not.SameAs(firstFlow));
             Assert.That(PlayerPrefs.GetInt(Haptics.PlayerKey, -1), Is.Zero);
-            Assert.That(Find<Button>("menu-settings").text, Is.EqualTo("Settings"));
+            string menuText = Find<Button>("menu-settings").text;
             Click("menu-settings");
+            Assert.That(Loc.Current, Is.EqualTo(Language.English), "Awake applies the stored language");
+            Assert.That(menuText, Is.EqualTo("Settings"), "Start builds the menu in the boot language");
+            Assert.That(Haptics.PlayerOn, Is.False, "Awake applies the stored vibration preference");
             Assert.That(Find<Button>("settings-vibration").text, Is.EqualTo(Loc.Get("settings.vibrationOff", Language.English)));
         }
 
-        // The editor boots in Spanish by design. Apply the player's boot policy before Main builds its UI.
-        private void SelectSavedPlayerLanguage(Scene scene, LoadSceneMode mode)
+        [UnityTest]
+        public IEnumerator SavedVibrationDoesNotMuteTheEditor([Values(false, true)] bool batchMode)
         {
-            if (scene.name != "Main") return;
-            Loc.Current = LanguageSettings.AtBoot(PlayerPrefs.GetInt(LanguageSettings.Key, 0), "French", false);
+            SaveHaptics();
+            yield return BootPlayer();
+            PlayerPrefs.SetInt(Haptics.PlayerKey, 0);
+            hapticsSessionPreference.SetValue(null, null);
+            var read = typeof(Haptics).GetMethod("ReadPlayerPreference", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.That((bool)read.Invoke(null, new object[] { true, batchMode }), Is.True,
+                "The Editor ignores the stored value, including during interactive PlayMode");
+
+            var backend = new RecordingHaptics();
+            Haptics.Backend = backend;
+            Haptics.Enabled = true;
+            Haptics.Impact(HapticStyle.Firm);
+            Assert.That(backend.Firm, Is.EqualTo(1));
+            Haptics.PlayerOn = false;
+            Haptics.Impact(HapticStyle.Firm);
+            Assert.That(backend.Firm, Is.EqualTo(1), "A change made during this session still mutes impacts");
         }
 
         private void SaveLanguagePreference()
@@ -403,6 +446,11 @@ namespace SquashClash.Runtime.Tests
 
         private void RestoreSettings()
         {
+            if (bootEnvironmentOverride != null)
+            {
+                bootEnvironmentOverride.SetValue(null, previousBootEnvironment);
+                bootEnvironmentOverride = null;
+            }
             if (restoreLanguagePreference)
             {
                 RestorePreference(LanguageSettings.Key, previousLanguagePreference);

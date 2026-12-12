@@ -31,8 +31,10 @@ namespace SquashClash.Runtime.Feedback
         private static bool? playerOn;
         public static bool PlayerOn
         {
-            get=>playerOn??(Application.isBatchMode||PlayerPrefs.GetInt(PlayerKey,1)==1);
+            get=>playerOn??ReadPlayerPreference(Application.isEditor,Application.isBatchMode);
             set{playerOn=value;PlayerPrefs.SetInt(PlayerKey,value?1:0);PlayerPrefs.Save();}
         }
+        private static bool ReadPlayerPreference(bool isEditor, bool isBatchMode)
+            => isBatchMode || PlayerPrefs.GetInt(PlayerKey, 1) == 1;
     }
 }
