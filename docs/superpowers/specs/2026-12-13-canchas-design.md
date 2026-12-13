@@ -74,3 +74,15 @@
 ## 7. Queda para quien construye
 
 Los detalles de los panoramas: forma del horizonte, número de palmeras, textura del yeso. También la tipografía y los banderines del público, y el texto exacto de «Cancha» en Ajustes (ES/EN). Todo dentro de las reglas de §2.
+
+## 8. Implementado
+
+13 dic, rama `feat/court-themes` (plan `docs/superpowers/plans/2026-12-13-canchas.md`). Autoría: Claude (Sonnet), así que la revisión de Claude no es independiente. Todas las decisiones de abajo son **DELEGADAS a Claude** (delegación del 10 dic) y Rafael puede cambiarlas.
+
+- **Hecho:** `CourtThemes` (reglas, núcleo), `CourtPalette` (colores de vértice, público, torres y aplauso por tema), tres atlas de 1024² (`Cobre.png` intacto, `Court-barrio.png`, `Court-noche.png`) generados por `scripts/art/make-cobre-atlas.mjs --theme …`, `CourtView.Build(d, tema)`, cambio de cancha solo al empezar un partido o un entrenamiento, «Cancha» en Ajustes y el volumen del aplauso según el público.
+- **Cobre idéntico:** un test fija el hash SHA-256 de la malla del club y del vidrio (medido sobre `bec9cdae`) y el del archivo `Cobre.png`.
+- **Legibilidad:** la regla se mide sobre la zona jugable de cada parche (frontis bajo el friso, piso entero, lateral bajo el revestimiento inclinado), porque `CourtView` pinta esas superficies con tinte de vértice blanco: el atlas es lo único que cuenta. Cuenta el mejor contraste WCAG entre el relleno de la pelota y su borde de tinta. Barrio y Noche quedan sobre Cobre en las tres superficies; Noche usa paredes laterales oscuras para ganar contraste con el relleno cítrico.
+- **Rendimiento (editor, no iPhone):** dentro de ±5 % de Cobre en cuadro p95, GPU p95 y llamadas de dibujo. La medición en el iPhone queda para la ventana §8.
+- **Peso:** los PNG fuente pesan 1,26 MB (Barrio) y 1,07 MB (Noche). En iOS la importación usa ASTC 6x6: unos 0,6 MB por atlas en la build. No se hizo build nativa; el delta real se mide con la próxima build.
+- **Aplauso:** ×0,6 en Barrio, ×1 en Cobre y ×1,25 en Noche, con tope en el nivel más alto que ya prueba el test de mezcla de N1 (`.11`).
+- **Pendiente conocido, anterior a este cambio:** en el Pro (402 pt) y en español, el segmento «Automático (iPhone)» de Ajustes queda cortado (155,5 contra 147,0). Se midió sobre el commit anterior al botón. No se tocó.
