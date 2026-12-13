@@ -75,3 +75,15 @@ Generado originalmente para este proyecto por Claude Sonnet 5.5 el 2026-12-10 (s
 | `scape-applause.wav` | 1,40 s | Aplauso corto y discreto de club al cerrar un rally de 12 golpes o más (`RallyApplause`) | `b7f4f5889d12ae08157329e66b194f2fe2c030c5f108c7eca584a60ba93b5913` |
 
 Mezcla: fuente propia (hijo `"Applause"` de la app, no ignora el volumen del oyente) con volumen propio por nivel DEV: bajo 0,07, **medio 0,09 (por defecto)** y alto 0,11. Con el pico del archivo (0,60), pico en juego 0,042 / 0,054 / 0,066. Contra `impact-valid` (pico 0,286): el medio queda unos 14,5 dB por debajo, y todos los niveles bajo la mitad (0,143). Contra el jingle más bajo en juego (`scape-point-lost`, 0,343 × 0,30 = 0,103): el medio queda unos 5,6 dB por debajo, y todos los niveles bajo el 75 % (0,077, 2,5 dB). Lo comprueba `ZRallyApplauseTests.Mix_EveryLevelStaysUnderTheContactAndUnderTheJingle` con el pico tal como lo importa Unity. Suena a los 0,65 s del fin del punto (el jingle termina a los 0,60 s) y termina a los 2,05 s, antes de la pausa del partido (2,5 s). **Nadie lo ha escuchado todavía en el iPhone:** si suena a aplauso de club, si queda por debajo del jingle y si el corte hace clic se juzga ahí.
+
+# Palmas, aplauso y ovación (12 dic 2026)
+
+Sintetizados para Squash Clash por Codex con `scripts/audio/make_audioscape.py` y la biblioteca estándar de Python. La síntesis usa ruido filtrado y envolventes del aplauso largo original. Cada fila fija el número de personas, semilla, tiempo de la última palma, tramo de nivel sostenido y constante de caída. Cada palma dura 60 ms, con filtrado entre 700 y 3200 Hz. El cierre coseno dura 40 ms. La salida es PCM mono a 22050 Hz y 16 bits.
+
+| Archivo | Duración | Personas | Semilla | Última palma | Sostén | Caída | Pico WAV | SHA-256 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `scape-applause-light.wav` | 0,58 s | 2 | 101 | 0,47 s | 0,24 s | 0,21 s | 0,36 | `3ea8703cce31172adab7f3ec089b58bca36bf754b5df533f347b941cdcef626f` |
+| `scape-applause-medium.wav` | 1,02 s | 7 | 131 | 0,82 s | 0,36 s | 0,27 s | 0,48 | `09b054c31682886b922f49285509c84c874afb72d62e24c26567bff7442da258` |
+| `scape-applause-ovation.wav` | 2,70 s | 32 | 171 | 2,57 s | 0,96 s | 0,62 s | 0,57 | `e3467cf97a50ed8a30c46d1c43018403b14e07058c4a4a84fa9a8ae58b126a91` |
+
+Las 16 pistas `scape-*` anteriores son idénticas byte a byte, incluida `scape-applause.wav`. Los picos teóricos de las tres nuevas al volumen máximo de fuente (0,11) son 0,040, 0,053 y 0,063. Las pruebas miden también los picos importados por Unity con los topes de mezcla vigentes. El tono varía hasta ±3,5 %. El ambiente baja de 0,14 a 0,055 en 0,5 s mientras se juega el punto y recupera el nivel entre puntos.

@@ -28,7 +28,7 @@ namespace SquashClash.DevPanel
             squeak=new Button(()=>DevControlLog.Run(app,"audio-squeak-toggle",()=>{AudioScape.SqueakOn=!AudioScape.SqueakOn;squeak.text=SqueakText();})){name="audio-squeak-toggle",text=SqueakText()};
             squeak.style.minHeight=44;squeak.style.whiteSpace=WhiteSpace.Normal;Root.Add(squeak);
             Button applause=null;
-            string ApplauseText()=>"Aplauso de rally largo: "+(RallyApplause.On?"sí":"no");
+            string ApplauseText()=>"Aplauso del público: "+(RallyApplause.On?"sí":"no");
             applause=new Button(()=>DevControlLog.Run(app,"audio-applause-toggle",()=>{RallyApplause.On=!RallyApplause.On;applause.text=ApplauseText();})){name="audio-applause-toggle",text=ApplauseText()};
             applause.style.minHeight=44;applause.style.whiteSpace=WhiteSpace.Normal;Root.Add(applause);
             Button applauseVolume=null;
