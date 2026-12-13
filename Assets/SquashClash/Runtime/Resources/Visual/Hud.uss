@@ -408,7 +408,8 @@
 .sc-menu-play .sc-menu-symbol { left: auto; right: 20px; top: 24px; }
 .sc-menu-pair { flex-direction: row; flex-shrink: 0; height: 48.4px; margin-bottom: 10px; }
 .sc-menu-pair .unity-button.sc-button { flex-basis: 0; flex-grow: 1; padding-left: 37px; padding-right: 4px; font-size: 14px; }
-.sc-menu-pair .unity-button.sc-menu-career { margin-right: 8px; }
+/* «Camino a Los Ángeles» is longer than the old name: it may wrap to two lines inside the 48 px button (13 dic). */
+.sc-menu-pair .unity-button.sc-menu-career { margin-right: 8px; white-space: normal; padding-top: 2px; padding-bottom: 2px; }
 .sc-menu-pair .sc-menu-symbol { left: 9px; }
 .sc-menu-controls .unity-button.sc-menu-drill {
     padding-left: 48px;
@@ -465,6 +466,15 @@
 .sc-career-stages { flex-shrink: 0; }
 .sc-wall .unity-button.sc-career-stage { height: 50px; flex-shrink: 0; align-self: stretch; margin: 0; margin-bottom: 6px; padding: 3px 10px 3px 14px; font-size: 13px; white-space: normal; -unity-text-align: middle-left; border-width: 0; border-radius: 4px; background-color: rgba(43, 26, 35, 0.07); }
 .sc-wall .unity-button.sc-career-stage--won { border-left-width: 6px; border-color: var(--dot); }
+/* The foot (13 dic): «Volver» and «Empezar de nuevo» in one row; the question and its two answers take its place. */
+.sc-career-foot { flex-shrink: 0; }
+.sc-career-foot-row { flex-direction: row; flex-shrink: 0; }
+.sc-wall .sc-career-foot-row .unity-button.sc-credits-back { flex-grow: 1; flex-basis: 0; margin-left: 0; margin-right: 0; padding-left: 6px; padding-right: 6px; white-space: normal; }
+.sc-wall .sc-career-foot-row .unity-button.sc-career-restart { margin-left: 8px; }
+.sc-wall .sc-career-foot-row .unity-button.sc-career-restart--first { margin-left: 0; }
+.sc-wall .unity-button.sc-career-restart { font-size: 16px; border-width: 2px; border-bottom-width: 2px; border-color: var(--ink-line); background-color: rgba(0, 0, 0, 0); color: var(--ink); }
+.sc-wall .unity-button.sc-career-restart.sc-button--primary { background-color: var(--dot); border-color: var(--dot); border-bottom-width: 4px; border-bottom-color: #a6b538; }
+.sc-career-ask { font-size: 16px; color: var(--ink); white-space: normal; margin-top: 8px; -unity-text-align: middle-center; }
 .sc-wall .unity-button.sc-career-stage--next { border-width: 2px; border-color: var(--ink); }
 /* «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md). The code field: large centred type, ink on a light plate, so eight characters read at a glance. */
 .sc-wall .sc-challenge-input { flex-shrink: 0; margin: 8px 0 6px 0; }

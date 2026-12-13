@@ -41,7 +41,7 @@ namespace SquashClash.Runtime.Menu
         private VisualElement playerSwatch;
         private System.Action afterSelection;
         // «Camino a Los Ángeles» (spec 2026-12-11): the stage list, its rows, and the stage whose match is on the court (-1: none).
-        private VisualElement career;private Label careerLead;private Button menuCareer;private Button[] careerStages;
+        private VisualElement career;private Label careerLead;private Button menuCareer;private Button[] careerStages;private Button careerBack,careerRestart,careerRestartYes,careerRestartNo;private Label careerAsk;
         private int careerStage=-1,tutorialStage=-1;
         public int CareerStagePlaying=>careerStage;
         // «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md): the panel where a friend's code is typed, the challenge whose match is on
@@ -118,7 +118,7 @@ namespace SquashClash.Runtime.Menu
             root=app.GetComponent<UIDocument>().rootVisualElement;
             header=root.Q("boot-header");
             picker=new PlayerPicker(app,root,ClosePlayer);
-            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildSettings();SelectLevel(Level);hud.MenuRequested+=OpenMenu;
+            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildSettings();SelectLevel(Level);hud.MenuRequested+=OpenMenu;hud.NextStageRequested+=PlayNextStage;
             rally.ModeChanged+=OnDrillRallyModeChanged;
             rally.RallyStarted+=OnFirstMatchRallyStarted;rally.PointEnded+=OnFirstMatchPointEnded;hud.PracticeRequested+=OpenOfferedPractice;
             // Device robustness: the layers cover the whole screen; what they show stays inside the safe area.
@@ -318,14 +318,39 @@ namespace SquashClash.Runtime.Menu
                 int index=i;
                 careerStages[i]=Add(list,"career-stage-"+(i+1),"",()=>PlayStage(index));careerStages[i].AddToClassList("sc-career-stage");
             }
-            var back=Add(career,"career-back",Loc.Get("common.back"),CloseCareer);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
+            // The foot (13 dic): «Volver» and «Empezar de nuevo» side by side, so the eight stages keep their room on the SE. «Empezar de nuevo» asks
+            // in this same screen: the question and «Sí, empezar de nuevo» / «Cancelar» take the row's place until one is tapped (no native dialog).
+            var foot=Row(career,"career-foot","sc-career-foot");
+            careerAsk=Text(CareerLadder.RestartConfirmText,"sc-career-ask");careerAsk.name="career-restart-confirm";foot.Add(careerAsk);
+            var footRow=Row(foot,"career-foot-row","sc-career-foot-row");
+            careerBack=Add(footRow,"career-back",Loc.Get("common.back"),CloseCareer);careerBack.AddToClassList("sc-button--primary");careerBack.AddToClassList("sc-credits-back");
+            careerRestart=Add(footRow,"career-restart",CareerLadder.RestartText,()=>SetCareerAsking(true));careerRestart.AddToClassList("sc-credits-back");careerRestart.AddToClassList("sc-career-restart");
+            careerRestartYes=Add(footRow,"career-restart-yes",CareerLadder.RestartYesText,RestartCareer);careerRestartYes.AddToClassList("sc-credits-back");careerRestartYes.AddToClassList("sc-career-restart");careerRestartYes.AddToClassList("sc-career-restart--first");careerRestartYes.AddToClassList("sc-button--primary");
+            careerRestartNo=Add(footRow,"career-restart-no",CareerLadder.RestartNoText,()=>SetCareerAsking(false));careerRestartNo.AddToClassList("sc-credits-back");careerRestartNo.AddToClassList("sc-career-restart");
             career.Add(Decor("career-tin","sc-menu-tin"));
+        }
+        // won: the saved ladder has a stage won (the only time «Empezar de nuevo» shows). asking: the question is up instead of «Volver» and it.
+        private void SetCareerAsking(bool asking){careerAsking=asking;ShowCareerFoot(CareerProgress.Load().Won>0);}
+        private bool careerAsking;
+        private void ShowCareerFoot(bool anyWon)
+        {
+            bool ask=careerAsking&&anyWon;
+            careerAsk.style.display=ask?DisplayStyle.Flex:DisplayStyle.None;
+            careerBack.style.display=ask?DisplayStyle.None:DisplayStyle.Flex;
+            careerRestart.style.display=anyWon&&!ask?DisplayStyle.Flex:DisplayStyle.None;
+            careerRestartYes.style.display=careerRestartNo.style.display=ask?DisplayStyle.Flex:DisplayStyle.None;
+        }
+        // «Sí, empezar de nuevo»: the ladder goes back to stage 1 and is saved; the records are not touched.
+        private void RestartCareer()
+        {
+            var ladder=CareerProgress.Load();ladder.Restart();CareerProgress.Save(ladder);
+            careerAsking=false;ShowCareer();
         }
         // Read from the device every time it opens, so it always shows what is saved.
         private void ShowCareer()
         {
             var ladder=CareerProgress.Load();
-            careerLead.text=ladder.Lead;
+            careerLead.text=ladder.Lead;ShowCareerFoot(ladder.Won>0);
             for(int i=0;i<careerStages.Length;i++)
             {
                 var state=ladder.State(i);var row=careerStages[i];
@@ -337,7 +362,7 @@ namespace SquashClash.Runtime.Menu
         public void OpenCareer()
         {
             if(app==null||Screen!=FirstRunScreen.Menu||!rally.CanStart)return;
-            ShowCareer();Screen=FirstRunScreen.Career;app.UserEvents?.Menu("career","open");Refresh();
+            careerAsking=false;ShowCareer();Screen=FirstRunScreen.Career;app.UserEvents?.Menu("career","open");Refresh();
         }
         public void CloseCareer()
         {
@@ -353,8 +378,11 @@ namespace SquashClash.Runtime.Menu
         }
         // Called once by the result card of a finished match (RallyHud): counted is the card's own rule for records (a menu match never
         // played by the autopilot). A stage match writes its result and returns the card's line; any other match returns "".
+        // CareerNextStageReady: that same result also leaves the stage after it open, so the card offers «Siguiente etapa».
+        internal bool CareerNextStageReady {get;private set;}
         internal string CareerResult(bool humanWon,bool counted)
         {
+            CareerNextStageReady=false;
             if(app==null||careerStage<0||!counted)return "";
             var stage=CareerLadder.Stages[careerStage];
             if(rally.Level!=stage.Level||rally.Style!=stage.Style)return "";
@@ -362,7 +390,19 @@ namespace SquashClash.Runtime.Menu
             var outcome=ladder.Record(careerStage,humanWon);
             if(outcome==CareerOutcome.StageWon||outcome==CareerOutcome.Champion)CareerProgress.Save(ladder);
             app.UserEvents?.Menu("career","stage-"+(careerStage+1)+"-"+outcome.ToString().ToLowerInvariant());
+            CareerNextStageReady=humanWon&&ladder.HasOpenStageAfter(careerStage);
             return CareerLadder.ResultLine(careerStage,outcome);
+        }
+        // «Siguiente etapa» on the result card: the stage after the one just played, started at once through the same StartMatch as the list
+        // (its level and style, the overrides put back). Only while the card's own CareerResult said it is open.
+        public void PlayNextStage()
+        {
+            if(app==null||careerStage<0||!CareerNextStageReady||!rally.CanStart)return;
+            int next=careerStage+1;
+            if(!CareerProgress.Load().IsUnlocked(next)||next>=CareerLadder.Stages.Count)return;
+            CareerNextStageReady=false;
+            app.UserEvents?.Menu("career","career-next-stage-"+(next+1));
+            StartMatch(false,next);
         }
         // «Reto entre compañeros»: a field for the friend's code (or the whole message it came in), «Jugar el reto» and «Volver».
         // A wrong code says so under the field and keeps the panel open; a good one starts the match at once, with that rival.
@@ -1237,7 +1277,7 @@ namespace SquashClash.Runtime.Menu
         }
         private void OnDestroy()
         {
-            if(hud!=null){hud.MenuRequested-=OpenMenu;hud.PracticeRequested-=OpenOfferedPractice;}
+            if(hud!=null){hud.MenuRequested-=OpenMenu;hud.NextStageRequested-=PlayNextStage;hud.PracticeRequested-=OpenOfferedPractice;}
             if(rally!=null){rally.ModeChanged-=OnDrillRallyModeChanged;rally.RallyStarted-=OnFirstMatchRallyStarted;rally.PointEnded-=OnFirstMatchPointEnded;}
             if(safeArea!=null)safeArea.Changed-=PlaceBuild;
             picker?.Dispose();

@@ -69,8 +69,8 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator Yes_ClearsTheLadder_SavesIt_RedrawsTheList_AndLeavesTheRecords()
         {
-            PlayerPrefs.SetInt(PersonalRecords.LongestRallyKey,9);PlayerPrefs.SetInt(PersonalRecords.WinsKeyPrefix+"easy",4);PlayerPrefs.Save();
             yield return OpenList(5);
+            PlayerPrefs.SetInt(PersonalRecords.LongestRallyKey,9);PlayerPrefs.SetInt(PersonalRecords.WinsKeyPrefix+"easy",4);PlayerPrefs.Save();
             Click("career-restart");Refresh();yield return null;
             Click("career-restart-yes");Refresh();yield return null;
             Assert.That(Won,Is.EqualTo(0),"saved at zero");
@@ -87,7 +87,8 @@ namespace SquashClash.Runtime.Tests
         {
             yield return OpenList(2);
             Click("career-restart");Refresh();yield return null;
-            Click("career-back");Refresh();yield return null;
+            Assert.That(Visible("career-back"),Is.False,"«Volver» gives way to the question");
+            flow.CloseCareer();Refresh();yield return null;
             Click("menu-career");Refresh();yield return null;
             Assert.That(Visible("career-restart-yes"),Is.False,"reopened: no pending question");
             Assert.That(Visible("career-restart"),Is.True);
