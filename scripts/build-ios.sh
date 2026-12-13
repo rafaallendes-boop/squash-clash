@@ -33,7 +33,14 @@ if ! xcodebuild -project "$ROOT/Builds/iOS-$profile/Unity-iPhone.xcodeproj" \
     printf 'Falló xcodebuild. Log: %s\n' "$xcode_log" >&2
     exit 1
 fi
-app="$ROOT/Builds/DerivedData-$profile/Build/Products/$configuration-iphoneos/SquashClash.app"
+products="$ROOT/Builds/DerivedData-$profile/Build/Products/$configuration-iphoneos"
+# The app is named after productName (Squash Titans → SquashTitans.app); take the only one there instead of a fixed name.
+apps=("$products"/*.app)
+if [[ ${#apps[@]} != 1 || ! -d "${apps[0]}" ]]; then
+    printf 'Se esperaba una sola app en %s.\n' "$products" >&2
+    exit 1
+fi
+app="${apps[0]}"
 python3 - "$app" "$BUNDLE_ID" <<'PY'
 import sys,plistlib
 from pathlib import Path
