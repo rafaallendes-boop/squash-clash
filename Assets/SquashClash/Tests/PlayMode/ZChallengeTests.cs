@@ -88,6 +88,29 @@ namespace SquashClash.Runtime.Tests
         }
 
         [UnityTest]
+        public IEnumerator Challenge_AcceptsALegacyShareMessageInSpanish() => AcceptLegacyMessage(Language.Spanish,
+            "Te reto en Squash Clash: le gané 7–4 al Fondista (Media). Código: 32Y8SZXS");
+
+        [UnityTest]
+        public IEnumerator Challenge_AcceptsALegacyShareMessageInEnglish() => AcceptLegacyMessage(Language.English,
+            "I challenge you in Squash Clash: I beat the Retriever 7–4 (Medium). Code: 32Y8SZXS");
+
+        private IEnumerator AcceptLegacyMessage(Language selected, string message)
+        {
+            yield return OpenMenu(Phones[0], selected);
+            Click("menu-challenge");
+            yield return Settle();
+            Find<TextField>("challenge-input").value = message;
+            Click("challenge-play");
+            yield return Settle();
+            Assert.That(ChallengeCode.TryCreate(AiLevel.Medium, RivalStyleId.Fondista, 7, 4, 12, out var expected), Is.True);
+            Assert.That(flow.ChallengePlaying, Is.EqualTo(expected));
+            Assert.That(rally.Match, Is.Not.Null, "accepting the old message starts a real match");
+            Assert.That(rally.Level, Is.EqualTo(expected.Level));
+            Assert.That(rally.Style, Is.EqualTo(expected.Style));
+        }
+
+        [UnityTest]
         public IEnumerator Challenge_AcceptsSharesAndComparesAnExtendedScore()
         {
             yield return OpenMenu(Phones[0], Language.Spanish);

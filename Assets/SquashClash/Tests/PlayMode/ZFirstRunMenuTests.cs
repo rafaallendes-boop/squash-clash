@@ -61,7 +61,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Menu));
             Assert.That(Shown(Find("menu-layer")),Is.True);
             Assert.That(app.Clock.Paused,Is.True,"nothing plays behind the menu");Assert.That(rally.Active,Is.False);
-            Assert.That(Find<Label>("menu-title").text,Is.EqualTo("SQUASH CLASH"));
+            Assert.That(Find<Label>("menu-title").text,Is.EqualTo("SQUASH TITANS"));
             Assert.That(Find<Button>("menu-play").text,Is.EqualTo("Jugar"));
             Assert.That(Find<Button>("menu-howto").text,Is.EqualTo("¿Cómo se juega?"));
             Assert.That(Find<Label>("menu-build").text,Is.EqualTo("v"+app.Build.Label));
@@ -78,7 +78,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None));Assert.That(app.Clock.Paused,Is.False);
             Assert.That(Shown(Find("menu-layer")),Is.False);
             Assert.That(app.Host.ActiveConfig.Hash,Is.EqualTo("ec3ff68ebdfa"));
-            Assert.That(Find<Label>("boot-title").text,Is.EqualTo("Squash Clash — First Ball"));
+            Assert.That(Find<Label>("boot-title").text,Is.EqualTo("Squash Titans — First Ball"));
             Assert.That(Shown(Find("rally-toggle")),Is.True);
         }
         [UnityTest] public IEnumerator Play_StartsAMatchAgainstTheChosenLevel_AndTheMenuIsGone()
@@ -124,7 +124,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Shown(Find("menu-practice")),Is.True,"dev can leave the menu for practice");
             app.DevTools=false;Refresh();yield return null;
             Assert.That(Shown(Find("menu-practice")),Is.False);
-            Assert.That(Find<Label>("boot-title").text,Is.EqualTo("Squash Clash"));
+            Assert.That(Find<Label>("boot-title").text,Is.EqualTo("Squash Titans"));
             Assert.That(Shown(Find("fps-label")),Is.False);
             PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);
             Click("menu-play");Refresh();yield return null;
@@ -135,7 +135,7 @@ namespace SquashClash.Runtime.Tests
             app.DevTools=true;Refresh();yield return null;
             Assert.That(Shown(Find("rally-status")),Is.True,"dev shows the strokes and turn line");
             foreach(var name in new[]{"rally-toggle","rally-demo","rally-rematch"})Assert.That(Shown(Find(name)),Is.True,name);
-            Assert.That(Find<Label>("boot-title").text,Is.EqualTo("Squash Clash — First Ball"));
+            Assert.That(Find<Label>("boot-title").text,Is.EqualTo("Squash Titans — First Ball"));
         }
         [UnityTest] public IEnumerator DevPracticeButton_ClosesTheMenu_IntoTheOldPractice()
         {
