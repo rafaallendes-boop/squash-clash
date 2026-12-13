@@ -178,7 +178,7 @@ namespace SquashClash.Runtime.Rally
             resultLongest=Text("","sc-result-last");resultLongest.name="match-result-longest";card.Add(resultLongest);
             resultHighlight=Text("","sc-result-highlight");resultHighlight.name="match-result-highlight";resultHighlight.style.display=DisplayStyle.None;card.Add(resultHighlight);
             resultRecord=Text("","sc-result-record");resultRecord.name="match-result-record";card.Add(resultRecord);
-            // «Camino a Lima»: the stage line (FirstRunFlow.CareerResult) is built when a stage match ends and sits in the card only then (ShowCareerLine);
+            // «Camino a Los Ángeles»: the stage line (FirstRunFlow.CareerResult) is built when a stage match ends and sits in the card only then (ShowCareerLine);
             // any other card keeps main's tree.
             BuildChallengeLine(card); // «Reto entre compañeros» (RallyHud.Challenge.cs)
             var actions=new VisualElement{pickingMode=PickingMode.Ignore};actions.AddToClassList("sc-result-buttons");card.Add(actions);

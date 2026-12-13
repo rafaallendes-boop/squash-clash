@@ -2,7 +2,7 @@ using SquashClash.Core.Rally;
 using UnityEngine;
 namespace SquashClash.Runtime.Menu
 {
-    // «Camino a Lima»: where the device keeps the ladder. Like PersonalRecords, only PlayerPrefs remembers it (sc.career.*); the
+    // «Camino a Los Ángeles»: where the device keeps the ladder. Like PersonalRecords, only PlayerPrefs remembers it (sc.career.*); the
     // stored text is CareerLadder's own versioned format, and missing or corrupt data reads as a new ladder.
     public static class CareerProgress
     {

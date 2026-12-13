@@ -460,7 +460,7 @@
 .sc-drill-end-pair { flex-direction: row; align-self: stretch; flex-shrink: 0; }
 .sc-wall .sc-drill-end-pair .unity-button.sc-drills-action { flex-grow: 1; flex-basis: 0; }
 .sc-wall .sc-drill-end-pair #drill-end-play.sc-drills-action { margin-right: 8px; }
-/* «Camino a Lima» (11 dic): one quiet plate per stage, like «Entrena tu golpe», with two lines (event, then rival · style · level · state).
+/* «Camino a Los Ángeles» (11 dic): one quiet plate per stage, like «Entrena tu golpe», with two lines (event, then rival · style · level · state).
    A won stage keeps the ball's yellow on its left edge; the stage to play next is outlined in ink; a locked one is the disabled plate. */
 .sc-career-stages { flex-shrink: 0; }
 .sc-wall .unity-button.sc-career-stage { height: 50px; flex-shrink: 0; align-self: stretch; margin: 0; margin-bottom: 6px; padding: 3px 10px 3px 14px; font-size: 13px; white-space: normal; -unity-text-align: middle-left; border-width: 0; border-radius: 4px; background-color: rgba(43, 26, 35, 0.07); }

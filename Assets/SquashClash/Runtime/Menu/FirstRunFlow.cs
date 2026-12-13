@@ -40,7 +40,7 @@ namespace SquashClash.Runtime.Menu
         private PlayerPicker picker;
         private VisualElement playerSwatch;
         private System.Action afterSelection;
-        // «Camino a Lima» (spec 2026-12-11): the stage list, its rows, and the stage whose match is on the court (-1: none).
+        // «Camino a Los Ángeles» (spec 2026-12-11): the stage list, its rows, and the stage whose match is on the court (-1: none).
         private VisualElement career;private Label careerLead;private Button menuCareer;private Button[] careerStages;
         private int careerStage=-1,tutorialStage=-1;
         public int CareerStagePlaying=>careerStage;
@@ -302,7 +302,7 @@ namespace SquashClash.Runtime.Menu
             if(Screen!=FirstRunScreen.Difficulty)return;
             Screen=FirstRunScreen.Menu;app.UserEvents?.Menu("menu","open");Refresh();
         }
-        // «Camino a Lima» (spec 2026-12-11): eight stages, one plate each; a tap on an open or won stage starts its match at once.
+        // «Camino a Los Ángeles» (spec 2026-12-11): eight stages, one plate each; a tap on an open or won stage starts its match at once.
         private void BuildCareer()
         {
             career=new VisualElement{name="career-layer"};career.AddToClassList("sc-menu-layer");career.AddToClassList("sc-credits");career.AddToClassList("sc-wall");career.style.display=DisplayStyle.None;root.Add(career);
@@ -881,7 +881,7 @@ namespace SquashClash.Runtime.Menu
             StartMatch(true);
         }
         // fromPlay: started by Jugar (directly or at the end of its tutorial), so it may be the first match evaluated for reception practice.
-        // stage: a «Camino a Lima» stage (-1: none). Its level and style are the stage's; the style goes through the DEV override for this
+        // stage: a «Camino a Los Ángeles» stage (-1: none). Its level and style are the stage's; the style goes through the DEV override for this
         // one start only (RallyDirector picks the style in StartMatch and keeps it for the rematch), then the override is put back.
         // challenge: a friend's code. Its level and style, like a stage's; with a seed, the friend's match number stands in for this install's
         // counter for this one start (RallyDirector derives MatchSeed from it), and the install's own counter is left as it was.

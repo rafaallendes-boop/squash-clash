@@ -67,25 +67,30 @@ namespace SquashClash.Core.Localization
             T("level.easy","Fácil","Easy");
             T("level.medium","Media","Medium");
             T("level.hard","Difícil","Hard");
-            // Core: Camino a Lima
-            T("career.title","Camino a Lima","Road to Lima");
-            T("career.champion","¡Campeón en Lima!","Champion in Lima!");
+            // Core: Camino a Los Ángeles (no year and no event brand: trademarks)
+            T("career.title","Camino a Los Ángeles","Road to Los Angeles");
+            T("career.champion","¡Campeón en Los Ángeles!","Champion in Los Angeles!");
             T("career.state.won","Ganada","Won");
             T("career.state.open","Por jugar","To play");
             T("career.state.locked","Bloqueada","Locked");
             T("career.lead","Etapa {0} de {1}. Gana el partido para abrir la siguiente.","Stage {0} of {1}. Win the match to unlock the next one.");
-            T("career.lead.final","Etapa {0} de {1}. Gana la final para ser campeón en Lima.","Stage {0} of {1}. Win the final to become champion in Lima.");
+            T("career.lead.final","Etapa {0} de {1}. Gana la final para ser campeón en Los Ángeles.","Stage {0} of {1}. Win the final to become champion in Los Angeles.");
             T("career.stageWon","¡Etapa {0} superada! Se abre la etapa {1}: {2}.","Stage {0} cleared! Stage {1} unlocked: {2}.");
             T("career.lost","{0} · Etapa {1}: vuelve a intentarlo.","{0} · Stage {1}: try again.");
             T("career.wonAgain","{0} · Etapa {1} ganada otra vez.","{0} · Stage {1} won again.");
+            T("career.next","Siguiente etapa","Next stage");
+            T("career.restart","Empezar de nuevo","Start over");
+            T("career.restart.confirm","¿Borrar tu avance del camino?","Erase your progress on the road?");
+            T("career.restart.yes","Sí, empezar de nuevo","Yes, start over");
+            T("career.restart.no","Cancelar","Cancel");
             T("career.event.1","Liga del barrio","Neighborhood League");
             T("career.event.2","Abierto de verano","Summer Open");
             T("career.event.3","Copa del Biobío","Biobío Cup");
             T("career.event.4","Regional Metropolitano","Metropolitan Regional");
             T("career.event.5","Abierto de Cuyo","Cuyo Open");
             T("career.event.6","Nacional","Nationals");
-            T("career.event.7","Semifinal sudamericana","South American Semifinal");
-            T("career.event.8","Final sudamericana","South American Final");
+            T("career.event.7","Semifinal internacional","International Semifinal");
+            T("career.event.8","Gran final","Grand Final");
             // Core: result card lines
             T("summary.points","Tus puntos: {0}","Your points: {0}");
             T("summary.long.one","1 largo","1 deep");
