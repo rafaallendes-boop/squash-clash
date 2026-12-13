@@ -1,0 +1,41 @@
+using SquashClash.Core.Localization;
+using SquashClash.Core.Rally;
+namespace SquashClash.Core.Court
+{
+    // The three court looks (spec 2026-12-13-canchas). Looks only: every court measures the same, so nothing here touches the game.
+    public enum CourtThemeId { Barrio, Cobre, Noche }
+
+    // Rules only: which court a career stretch plays on, which ones the player has reached, and how a saved choice is read.
+    public static class CourtThemes
+    {
+        // The order «Cancha» cycles in Settings.
+        private static readonly CourtThemeId[] CycleOrder={CourtThemeId.Cobre,CourtThemeId.Barrio,CourtThemeId.Noche};
+        // The stage that opens a court is the first of its stretch (index 6 = stage 7 for Noche).
+        private const int NocheStage=6;
+        // Stages 1-3 the neighborhood club, 4-6 Cobre, 7-8 the night in Los Angeles.
+        public static CourtThemeId ForStage(int stageIndex)=>stageIndex<3?CourtThemeId.Barrio:stageIndex<NocheStage?CourtThemeId.Cobre:CourtThemeId.Noche;
+        // Cobre and Barrio always; Noche once stage 7 is open.
+        public static bool IsUnlocked(CourtThemeId id,CareerLadder ladder)=>id!=CourtThemeId.Noche||ladder.IsUnlocked(NocheStage);
+        public static string Key(CourtThemeId id)=>id==CourtThemeId.Barrio?"barrio":id==CourtThemeId.Noche?"noche":"cobre";
+        // Unknown, empty or another version's value: Cobre.
+        public static CourtThemeId Parse(string s)=>s=="barrio"?CourtThemeId.Barrio:s=="noche"?CourtThemeId.Noche:CourtThemeId.Cobre;
+        // What is saved, or Cobre when it is not (or no longer) unlocked, e.g. after starting the road over.
+        public static CourtThemeId Selected(string saved,CareerLadder ladder)
+        {
+            var id=Parse(saved);
+            return IsUnlocked(id,ladder)?id:CourtThemeId.Cobre;
+        }
+        // The next unlocked court in the order Cobre, Barrio, Noche, Cobre.
+        public static CourtThemeId Next(CourtThemeId current,CareerLadder ladder)
+        {
+            int at=System.Array.IndexOf(CycleOrder,current);
+            for(int step=1;step<=CycleOrder.Length;step++)
+            {
+                var candidate=CycleOrder[(at+step)%CycleOrder.Length];
+                if(IsUnlocked(candidate,ladder))return candidate;
+            }
+            return CourtThemeId.Cobre;
+        }
+        public static string DisplayName(CourtThemeId id)=>Loc.Get("court.theme."+Key(id));
+    }
+}

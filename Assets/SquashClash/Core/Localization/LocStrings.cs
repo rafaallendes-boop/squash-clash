@@ -276,6 +276,9 @@ namespace SquashClash.Core.Localization
             T("settings.switches","Sonido, vibración y mano","Sound, vibration and hand");
             T("settings.vibrationOn","Vibración: sí","Vibration: on");
             T("settings.vibrationOff","Vibración: no","Vibration: off");
+            T("court.theme.barrio","Club del barrio","Neighborhood club");
+            T("court.theme.cobre","Cobre","Copper");
+            T("court.theme.noche","Noche en Los Ángeles","Night in Los Angeles");
             T("settings.language","Idioma","Language");
             T("settings.language.auto","Automático (iPhone)","Automatic (iPhone)");
             T("settings.language.spanish","Español","Español");
