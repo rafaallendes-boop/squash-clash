@@ -421,3 +421,9 @@ Corrección de registro, no una decisión nueva. La entrada «9 dic 2026, 10:08�
 - 13:09: Rafael desbloqueó el iPhone («listo»). 13:10:03–13:10:13: `scripts/install-ios.sh dev` una vez, exit 0, instalada y lanzada. Cotejo: presets 6/6 idénticos; métricas 31/32 idénticas (rotó la más antigua, queda en el respaldo) y la nueva trae `0.1.0+08f17eb dev`.
 - Fuente: `/Users/rafaallendes/sc-briefs/2026-12-09-plan-estado.md`, líneas 22–30 (bitácora de SC-PM, fuera del repositorio), y el perfil instalado en el Mac, verificado por Claude el 10 dic con `security cms -D`.
 - Lo detectó Rafael el 10 dic, en la sesión de Claude Code (literal: «El perfil de firma tengo entendido que lo renovamos ayer»). AGENTS §6 y §8 y `docs/roadmap.md` se corrigen en la misma PR.
+
+## 12 dic 2026 — Nombre provisional «Squash Titans»
+
+Por la noche, Claude preguntó «¿Qué nombre dejamos como provisional: Squash Cóndor o Squash Titans?». Rafael respondió literalmente: «Squash Titans».
+
+El nombre queda provisional. La búsqueda preliminar se hizo para orientar la elección y queda pendiente una consulta legal antes de publicar en la tienda. Los ajustes de código, editor y borrador de ficha del encargo Q son **DELEGADOS a Claude**.
