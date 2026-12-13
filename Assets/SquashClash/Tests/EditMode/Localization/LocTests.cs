@@ -112,7 +112,7 @@ namespace SquashClash.Core.Tests.Localization
             {"credits.font","Rubik, de Hubert & Fischer."},
             {"credits.license","Se usa con la licencia SIL Open Font License 1.1 (scripts.sil.org/OFL)."},
             {"credits.sound","Sonido y música"},
-            {"credits.audio","Los efectos y la música se compusieron y generaron con código para Squash Clash en 2026, sin grabaciones, samples ni bibliotecas de sonido externas."},
+            {"credits.audio","Los efectos y la música se compusieron y generaron con código para Squash Titans en 2026, sin grabaciones, samples ni bibliotecas de sonido externas."},
             {"difficulty.lead","Elige el nivel del rival."},
             {"records.title","Tus récords"},
             {"records.longestRally","Rally más largo"},

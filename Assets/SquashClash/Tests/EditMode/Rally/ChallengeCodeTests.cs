@@ -239,18 +239,18 @@ namespace SquashClash.Core.Tests.Rally
         public void ShareText_NamesTheScoreTheRivalAndTheCode_InSpanish()
         {
             var won = Make(AiLevel.Medium, RivalStyleId.Fondista, 7, 4, 12);
-            Assert.That(won.ShareText, Is.EqualTo("Te reto en Squash Clash: le gané 7–4 al Fondista (Media). Código: " + won.Encode()));
+            Assert.That(won.ShareText, Is.EqualTo("Te reto en Squash Titans: le gané 7–4 al Fondista (Media). Código: " + won.Encode()));
             var lost = Make(AiLevel.Hard, RivalStyleId.Definidor, 4, 7, 12);
-            Assert.That(lost.ShareText, Is.EqualTo("Te reto en Squash Clash: perdí 4–7 con el Definidor (Difícil). ¿Lo haces mejor? Código: " + lost.Encode()));
+            Assert.That(lost.ShareText, Is.EqualTo("Te reto en Squash Titans: perdí 4–7 con el Definidor (Difícil). ¿Lo haces mejor? Código: " + lost.Encode()));
         }
 
         [Test]
         public void ShareText_InEnglish() => InEnglish(() =>
         {
             var won = Make(AiLevel.Medium, RivalStyleId.Fondista, 7, 4, 12);
-            Assert.That(won.ShareText, Is.EqualTo("I challenge you in Squash Clash: I beat the Retriever 7–4 (Medium). Code: " + won.Encode()));
+            Assert.That(won.ShareText, Is.EqualTo("I challenge you in Squash Titans: I beat the Retriever 7–4 (Medium). Code: " + won.Encode()));
             var lost = Make(AiLevel.Hard, RivalStyleId.Definidor, 4, 7, 12);
-            Assert.That(lost.ShareText, Is.EqualTo("I challenge you in Squash Clash: I lost 4–7 to the Attacker (Hard). Can you do better? Code: " + lost.Encode()));
+            Assert.That(lost.ShareText, Is.EqualTo("I challenge you in Squash Titans: I lost 4–7 to the Attacker (Hard). Can you do better? Code: " + lost.Encode()));
         });
 
         [Test]
