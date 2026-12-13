@@ -51,7 +51,7 @@ namespace SquashClash.Runtime.Menu
         private ChallengeCode? challengePlaying,tutorialChallenge;private int matchNumber=-1;
         public ChallengeCode? ChallengePlaying=>challengePlaying;
         // «Ajustes» (docs/reviews/2026-12-11-ajustes.md): the entry in the menu's corner, the screen, its four switches and the language choice.
-        private VisualElement settings;private Button menuSettings,settingsSound,settingsMusic,settingsVibration,settingsHand;
+        private VisualElement settings;private Button menuSettings,settingsSound,settingsMusic,settingsVibration,settingsHand,settingsCourt;
         private readonly Button[] languages=new Button[3];
         public LanguageChoice ChosenLanguage {get;private set;}
         public int MatchNumber=>matchNumber;
@@ -218,6 +218,8 @@ namespace SquashClash.Runtime.Menu
             var second=Row(body,"settings-switches-2","sc-menu-switches");
             settingsVibration=Add(second,"settings-vibration","",ToggleVibration);settingsVibration.AddToClassList("sc-menu-switch");settingsVibration.AddToClassList("sc-settings-switch");
             settingsHand=Add(second,"settings-hand","",ToggleHand);settingsHand.AddToClassList("sc-menu-switch");settingsHand.AddToClassList("sc-settings-switch");settingsHand.AddToClassList("sc-menu-switch--last");
+            var third=Row(body,"settings-switches-3","sc-menu-switches");
+            settingsCourt=Add(third,"settings-court","",ToggleCourt);settingsCourt.AddToClassList("sc-menu-switch");settingsCourt.AddToClassList("sc-settings-switch");settingsCourt.AddToClassList("sc-menu-switch--last");
             Named(body,"settings-language-title",Loc.Get("settings.language"),"sc-credits-section");
             var row=Row(body,"settings-languages","sc-level-row");
             for(int i=0;i<languages.Length;i++)
@@ -237,7 +239,7 @@ namespace SquashClash.Runtime.Menu
         public void OpenSettings()
         {
             if(app==null||Screen!=FirstRunScreen.Menu)return;
-            ShowSound();ShowLanguage();Screen=FirstRunScreen.Settings;app.UserEvents?.Menu("settings","open");Refresh();
+            ShowSound();ShowCourt();ShowLanguage();Screen=FirstRunScreen.Settings;app.UserEvents?.Menu("settings","open");Refresh();
         }
         public void CloseSettings()
         {
@@ -245,6 +247,16 @@ namespace SquashClash.Runtime.Menu
             Screen=FirstRunScreen.Menu;app.UserEvents?.Menu("menu","open");Refresh();
         }
         // «Vibración»: the player's switch on top of feedback.haptics (Haptics.PlayerOn); it never writes the preset.
+        // «Cancha»: each tap picks the next court reached so far (CourtThemes.Next). Saved at once; the court itself changes only when the next
+        // match or drill starts, never under a match in progress.
+        public void ToggleCourt()
+        {
+            if(app==null)return;
+            var next=CourtThemes.Next(CourtChoice.Current,CareerProgress.Load());
+            CourtChoice.Set(next);ShowCourt();
+            app.UserEvents?.Menu("settings","court-"+CourtThemes.Key(next));
+        }
+        private void ShowCourt(){if(settingsCourt!=null)settingsCourt.text=Loc.Format("settings.court",CourtThemes.DisplayName(CourtChoice.Current));}
         public void ToggleVibration(){Haptics.PlayerOn=!Haptics.PlayerOn;ShowSound();}
         // Saved at once, and applied at once: everything already on screen is relabeled in the new language (Loc.TryTranslate), the texts
         // built from a template are built again, and every other screen builds its texts when it opens.
@@ -268,7 +280,7 @@ namespace SquashClash.Runtime.Menu
             // TryTranslate leaves them alone: the two built once are set again by name. The other two are set each time they show.
             Retext("pause-continue","pause.continue");Retext("rally-next","hud.next");
             picker.Relabel();
-            SelectLevel(Level);ShowSound();shownKey=-1;Refresh();
+            SelectLevel(Level);ShowSound();ShowCourt();shownKey=-1;Refresh();
         }
         private void Retext(string name,string key){var element=root.Q<TextElement>(name);if(element!=null)element.text=Loc.Get(key);}
         private void ShowLanguage()
