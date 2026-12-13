@@ -50,12 +50,11 @@ namespace SquashClash.Runtime.Tests
         private string CourtText=>Find<Button>("settings-court").text;
         private static string Name(CourtThemeId id,Language language)=>Loc.Get("court.theme."+CourtThemes.Key(id),language);
 
-        [UnityTest] public IEnumerator SettingsCourt_CyclesUnlockedOnly([Values(0,6)] int stagesWon)
+        // 13 Dec (PO: «Abierta desde el inicio»): the three courts cycle on a fresh install and after the road alike.
+        [UnityTest] public IEnumerator SettingsCourt_CyclesAllThree([Values(0,6)] int stagesWon)
         {
             yield return OpenSettings(Phones[2],stagesWon);
-            var expected=stagesWon==0
-                ?new[]{CourtThemeId.Cobre,CourtThemeId.Barrio,CourtThemeId.Cobre,CourtThemeId.Barrio}
-                :new[]{CourtThemeId.Cobre,CourtThemeId.Barrio,CourtThemeId.Noche,CourtThemeId.Cobre};
+            var expected=new[]{CourtThemeId.Cobre,CourtThemeId.Barrio,CourtThemeId.Noche,CourtThemeId.Cobre};
             for(int i=0;i<expected.Length;i++)
             {
                 Assert.That(CourtText,Is.EqualTo("Cancha: "+Name(expected[i],Language.Spanish)),"step "+i);

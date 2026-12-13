@@ -16,7 +16,7 @@ namespace SquashClash.Runtime.Tests
     // The backup is static and taken once while pending: a skipped Restore leaves the true original for the next test and for the safety net.
     public sealed class ZCareerPrefs
     {
-        private static readonly string[] Keys=new[]{CareerProgress.Key,CourtChoice.Key,FirstRunFlow.ReceivingPracticeSeenKey,FirstRunFlow.RivalMatchesKey,FirstRunFlow.LevelKey,FirstRunFlow.TutorialSeenKey,"sc.firstRun.sound","sc.music","sc.hand"}
+        private static readonly string[] Keys=new[]{CareerProgress.Key,CourtChoice.Key,FirstRunFlow.ReceivingPracticeSeenKey,FirstRunFlow.RivalMatchesKey,FirstRunFlow.LevelKey,FirstRunFlow.TutorialSeenKey,MatchSetup.Key,"sc.firstRun.sound","sc.music","sc.hand"}
             .Concat(PersonalRecords.AllKeys()).Concat(FirstMatchHints.AllKeys()).Distinct().ToArray();
         private static Dictionary<string,(bool exists,string text,int whole,float number)> pending;
         public static void SaveAndClear()

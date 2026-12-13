@@ -277,6 +277,11 @@ namespace SquashClash.Core.Localization
             T("settings.vibrationOn","Vibración: sí","Vibration: on");
             T("settings.vibrationOff","Vibración: no","Vibration: off");
             T("settings.court","Cancha: {0}","Court: {0}");
+            T("matchSetup.title","Prepara el partido","Match setup");
+            T("matchSetup.court","Cancha","Court");
+            T("matchSetup.showOn","Mostrar antes de jugar: sí","Show before playing: on");
+            T("matchSetup.showOff","Mostrar antes de jugar: no","Show before playing: off");
+            T("matchSetup.skip","Saltar","Skip");
             T("court.theme.barrio","Club del barrio","Neighborhood club");
             T("court.theme.cobre","Cobre","Copper");
             T("court.theme.noche","Noche en Los Ángeles","Night in Los Angeles");

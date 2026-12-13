@@ -38,32 +38,32 @@ namespace SquashClash.Core.Tests.Court
         }
 
         [Test]
-        public void Noche_LockedUntilStageSevenOpens()
+        public void AllThreeCourts_AreOpenFromTheStart()
         {
-            Assert.That(CourtThemes.IsUnlocked(CourtThemeId.Noche, CareerLadder.Parse("1:5")), Is.False);
-            Assert.That(CourtThemes.IsUnlocked(CourtThemeId.Noche, CareerLadder.Parse("1:6")), Is.True);
-            Assert.That(CourtThemes.IsUnlocked(CourtThemeId.Cobre, CareerLadder.Parse("1:0")), Is.True);
-            Assert.That(CourtThemes.IsUnlocked(CourtThemeId.Barrio, CareerLadder.Parse("1:0")), Is.True);
+            // PO, 13 Dec 2026: «Abierta desde el inicio» (the Los Angeles court), on a fresh install and at any point of the road.
+            foreach (var ladder in new[] { CareerLadder.Parse("1:0"), CareerLadder.Parse("1:5"), CareerLadder.Parse("1:6") })
+                foreach (CourtThemeId id in new[] { CourtThemeId.Barrio, CourtThemeId.Cobre, CourtThemeId.Noche })
+                    Assert.That(CourtThemes.IsUnlocked(id, ladder), Is.True, id + " with " + ladder);
         }
 
         [Test]
-        public void Selected_FallsBackToCobre_WhenNoLongerUnlocked()
+        public void Selected_ReadsWhatWasSaved_AndFallsBackToCobreWhenUnknown()
         {
-            Assert.That(CourtThemes.Selected("noche", CareerLadder.Parse("1:0")), Is.EqualTo(CourtThemeId.Cobre));
+            Assert.That(CourtThemes.Selected("noche", CareerLadder.Parse("1:0")), Is.EqualTo(CourtThemeId.Noche));
             Assert.That(CourtThemes.Selected("noche", CareerLadder.Parse("1:6")), Is.EqualTo(CourtThemeId.Noche));
             Assert.That(CourtThemes.Selected("barrio", CareerLadder.Parse("1:0")), Is.EqualTo(CourtThemeId.Barrio));
             Assert.That(CourtThemes.Selected("luna", CareerLadder.Parse("1:6")), Is.EqualTo(CourtThemeId.Cobre));
         }
 
         [Test]
-        public void Next_SkipsLocked()
+        public void Next_CyclesCobreBarrioNocheCobre_WhateverTheRoad()
         {
-            var locked = CareerLadder.Parse("1:0");
-            Assert.That(CourtThemes.Next(CourtThemeId.Cobre, locked), Is.EqualTo(CourtThemeId.Barrio));
-            Assert.That(CourtThemes.Next(CourtThemeId.Barrio, locked), Is.EqualTo(CourtThemeId.Cobre));
-            var open = CareerLadder.Parse("1:6");
-            Assert.That(CourtThemes.Next(CourtThemeId.Barrio, open), Is.EqualTo(CourtThemeId.Noche));
-            Assert.That(CourtThemes.Next(CourtThemeId.Noche, open), Is.EqualTo(CourtThemeId.Cobre));
+            foreach (var ladder in new[] { CareerLadder.Parse("1:0"), CareerLadder.Parse("1:6") })
+            {
+                Assert.That(CourtThemes.Next(CourtThemeId.Cobre, ladder), Is.EqualTo(CourtThemeId.Barrio));
+                Assert.That(CourtThemes.Next(CourtThemeId.Barrio, ladder), Is.EqualTo(CourtThemeId.Noche));
+                Assert.That(CourtThemes.Next(CourtThemeId.Noche, ladder), Is.EqualTo(CourtThemeId.Cobre));
+            }
         }
 
         [Test]

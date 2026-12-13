@@ -101,12 +101,13 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Court.Theme,Is.EqualTo(CourtThemeId.Cobre),"a challenge uses the court chosen in Settings, not the last stage's");
         }
 
-        [UnityTest] public IEnumerator ChoiceNotUnlocked_PlaysCobre()
+        [UnityTest] public IEnumerator NocheChosenAtTheStartOfTheRoad_PlaysNoche_AndAnUnknownValuePlaysCobre()
         {
+            // 13 Dec: all three courts are open from the start (PO: «Abierta desde el inicio»).
             PlayerPrefs.SetString(CourtChoice.Key,"noche");
             yield return OpenMenu(0);
             yield return StartPlay();
-            Assert.That(Court.Theme,Is.EqualTo(CourtThemeId.Cobre),"Noche is locked at the start of the road");
+            Assert.That(Court.Theme,Is.EqualTo(CourtThemeId.Noche),"Noche is open from the start of the road");
             flow.OpenMenu();Refresh();yield return null;
             PlayerPrefs.SetString(CourtChoice.Key,"luna");
             yield return StartPlay();
