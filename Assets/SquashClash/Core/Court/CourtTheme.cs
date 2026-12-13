@@ -10,16 +10,16 @@ namespace SquashClash.Core.Court
     {
         // The order «Cancha» cycles in Settings.
         private static readonly CourtThemeId[] CycleOrder={CourtThemeId.Cobre,CourtThemeId.Barrio,CourtThemeId.Noche};
-        // The stage that opens a court is the first of its stretch (index 6 = stage 7 for Noche).
         private const int NocheStage=6;
         // Stages 1-3 the neighborhood club, 4-6 Cobre, 7-8 the night in Los Angeles.
         public static CourtThemeId ForStage(int stageIndex)=>stageIndex<3?CourtThemeId.Barrio:stageIndex<NocheStage?CourtThemeId.Cobre:CourtThemeId.Noche;
-        // Cobre and Barrio always; Noche once stage 7 is open.
-        public static bool IsUnlocked(CourtThemeId id,CareerLadder ladder)=>id!=CourtThemeId.Noche||ladder.IsUnlocked(NocheStage);
+        // All three are open from the start (PO, 13 Dec 2026: «Abierta desde el inicio»). The road still plays each on its own stretch (ForStage).
+        // The ladder stays in the signature so a court can be locked again without changing every caller.
+        public static bool IsUnlocked(CourtThemeId id,CareerLadder ladder)=>true;
         public static string Key(CourtThemeId id)=>id==CourtThemeId.Barrio?"barrio":id==CourtThemeId.Noche?"noche":"cobre";
         // Unknown, empty or another version's value: Cobre.
         public static CourtThemeId Parse(string s)=>s=="barrio"?CourtThemeId.Barrio:s=="noche"?CourtThemeId.Noche:CourtThemeId.Cobre;
-        // What is saved, or Cobre when it is not (or no longer) unlocked, e.g. after starting the road over.
+        // What is saved, or Cobre when it is unknown or not unlocked.
         public static CourtThemeId Selected(string saved,CareerLadder ladder)
         {
             var id=Parse(saved);

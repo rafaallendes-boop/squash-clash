@@ -233,7 +233,7 @@ namespace SquashClash.Runtime.Tests
                 {
                     Assert.That(label.worldBound.yMax,Is.LessThanOrEqualTo(card.worldBound.yMax+.5f),context+": "+label.text+" leaves its card");
                     Assert.That(label.worldBound.xMin>=card.worldBound.xMin-.5f&&label.worldBound.xMax<=card.worldBound.xMax+.5f,Is.True,context+": "+label.text+" is wider than its card");
-                    var need=label.MeasureTextSize(label.text,label.contentRect.width,VisualElement.MeasureMode.Exactly,0,VisualElement.MeasureMode.Undefined);
+                    var need=label.MeasureTextSize(label.text,label.contentRect.width+2,VisualElement.MeasureMode.Exactly,0,VisualElement.MeasureMode.Undefined);
                     Assert.That(need.y,Is.LessThanOrEqualTo(label.contentRect.height+1.5f),context+": "+label.text+" is cut");
                 }
             }

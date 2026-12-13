@@ -36,7 +36,7 @@
 | Acento | Verde cancha | Cobre / bronce (actual) | Dorado (final) |
 | Tono | Humilde, de barrio | Cálido, andino | Grande, de final |
 
-**Juego libre («Jugar»).** Cobre sigue siendo la cancha por defecto. Al llegar a una etapa del camino (abrirla, no ganarla) se desbloquea su cancha, y en «Ajustes» aparece «Cancha» con las desbloqueadas. La elección se guarda en el teléfono (`sc.court.theme`). El menú de inicio mantiene su póster actual.
+**Juego libre («Jugar»).** Cobre sigue siendo la cancha por defecto. **Actualizado el 13 dic (PO):** las tres canchas están abiertas desde el inicio. Tras probar la build 1884, Rafael dijo, literal: «En ajustes solo hay 2 canchas. Falta la de Los Ángeles. Además, podría ser que al iniciar el juego te aparezca el selector de personaje, y selector de cancha. Con la opción de saltárselo». A «¿Cuándo se abre la cancha de Los Ángeles?» eligió «Abierta desde el inicio», y a «¿Cuándo aparece el selector?», «Al tocar «Jugar»». «Cancha» en Ajustes recorre Cobre → Barrio → Noche → Cobre; el camino sigue usando la cancha de su tramo (`ForStage`). La elección se guarda en el teléfono (`sc.court.theme`). El menú de inicio mantiene su póster actual.
 
 **Audio (opcional, misma rama).** El volumen de los aplausos sigue el tamaño del público: ×0,6 en Club del barrio, ×1 en Cobre y ×1,25 en Noche, sin superar el tope de mezcla de N1.
 
@@ -86,3 +86,14 @@ Los detalles de los panoramas: forma del horizonte, número de palmeras, textura
 - **Peso:** los PNG fuente pesan 1,26 MB (Barrio) y 1,07 MB (Noche). En iOS la importación usa ASTC 6x6: unos 0,6 MB por atlas en la build. No se hizo build nativa; el delta real se mide con la próxima build.
 - **Aplauso:** ×0,6 en Barrio, ×1 en Cobre y ×1,25 en Noche, con tope en el nivel más alto que ya prueba el test de mezcla de N1 (`.11`).
 - **Pendiente conocido, anterior a este cambio:** en el Pro (402 pt) y en español, el segmento «Automático (iPhone)» de Ajustes queda cortado (155,5 contra 147,0). Se midió sobre el commit anterior al botón. No se tocó.
+
+## 9. Cambios del 13 dic (encargo T)
+
+Rama `feat/match-setup`, sobre `feat/court-themes`. Autoría: Claude (Sonnet), así que la revisión de Claude no es independiente. Decisiones **DELEGADAS a Claude**:
+
+- **Canchas abiertas:** `CourtThemes.IsUnlocked` devuelve verdadero para las tres (cita del PO en §3 y en `docs/reviews/2026-11-18-po-approvals.md`). El parámetro del camino se conserva en la firma para poder cerrar una cancha de nuevo sin tocar a los llamadores.
+- **«Prepara el partido»** (`match-setup-layer`): aparece solo al tocar «Jugar» en el menú, nunca antes de ver el tutorial (la primera partida sigue el flujo de siempre) y no en Camino, Entrena tu golpe, Revancha ni Reto. «Jugar» guarda y empieza; «Saltar» empieza con lo guardado y descarta lo no confirmado; «Volver» regresa al menú. El interruptor «Mostrar antes de jugar» (`sc.match.setup`, por defecto sí) se guarda al tocarlo, también si luego se pulsa «Saltar», y está además en Ajustes.
+- **Jugador:** fila compacta con flechas en vez del selector completo, que tiene un estudio 3D con cámara y textura propias y no cabe bajo el selector de cancha en el SE. Usa el mismo `PlayerSelection`, la misma clave y el mismo guardado (`PlayerPicker.Commit`), sin duplicar lógica.
+- **Cancha:** tres tarjetas con una muestra de su paleta (acento, lámpara y tono más oscuro). Guardan en `sc.court.theme` al pulsar «Jugar».
+- **Métricas** (`match-setup`): `open`, `play`, `skip`, `back`, `player-<id>`, `court-<clave>` (las dos, al jugar) y `show-on|off`.
+- **Ajustes:** el segmento «Automático (iPhone)» se cortaba en el Pro en español (155,5 frente a 147,0). Se corrigió con tipo de 14 px y un `flex-grow` de 2,2 en ese segmento; un test mide los tres segmentos en las dos pantallas y los dos idiomas.

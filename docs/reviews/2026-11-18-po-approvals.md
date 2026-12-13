@@ -427,3 +427,11 @@ Corrección de registro, no una decisión nueva. La entrada «9 dic 2026, 10:08�
 Por la noche, Claude preguntó «¿Qué nombre dejamos como provisional: Squash Cóndor o Squash Titans?». Rafael respondió literalmente: «Squash Titans».
 
 El nombre queda provisional. La búsqueda preliminar se hizo para orientar la elección y queda pendiente una consulta legal antes de publicar en la tienda. Los ajustes de código, editor y borrador de ficha del encargo Q son **DELEGADOS a Claude**.
+
+## 13 dic 2026 — Las tres canchas abiertas y «Prepara el partido» (encargo T)
+
+Tras probar la build 1884, Rafael dijo literalmente: «En ajustes solo hay 2 canchas. Falta la de Los Ángeles. Además, podría ser que al iniciar el juego te aparezca el selector de personaje, y selector de cancha. Con la opción de saltárselo. El resto hasta ahora lo he visto bien».
+
+Respondió a dos preguntas de Claude, elegidas por él: la cancha de Los Ángeles queda «Abierta desde el inicio», y el selector aparece «Al tocar «Jugar»» (opción: «Una pantalla antes de cada partido libre, con tu jugador y la cancha. «Saltar» juega con la última elección, y puedes marcar que no vuelva a aparecer.»).
+
+Efecto: las tres canchas están abiertas desde el inicio y «Jugar» abre «Prepara el partido». Los detalles de diseño (fila compacta para el jugador, que no aparezca antes del tutorial, el interruptor guardado al tocarlo, métricas) son **DELEGADOS a Claude** y constan en la spec de canchas, §9. No cambia física, solver, `DefaultPreset.json`, SimulationKey, timing ni `RallyParams`: ningún hash de AGENTS §5 cambia.

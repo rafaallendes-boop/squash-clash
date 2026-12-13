@@ -24,7 +24,7 @@ namespace SquashClash.Runtime.Menu
     // Pauses made by the dev tools or by the system (ResumeOverlay) do not open the card.
     // The layers exist only while the game is paused (display none otherwise), so they never take a touch during play.
     // Batch mode keeps the previous boot (straight into practice), which is what the tests and AutoQA drive.
-    public sealed class FirstRunFlow : MonoBehaviour
+    public sealed partial class FirstRunFlow : MonoBehaviour
     {
         private static bool? openAtBoot;
         // A normal launch opens the menu. Tests set it to exercise that path under batch mode.
@@ -119,7 +119,7 @@ namespace SquashClash.Runtime.Menu
             root=app.GetComponent<UIDocument>().rootVisualElement;
             header=root.Q("boot-header");
             picker=new PlayerPicker(app,root,ClosePlayer);
-            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildSettings();SelectLevel(Level);hud.MenuRequested+=OpenMenu;hud.NextStageRequested+=PlayNextStage;
+            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildSettings();BuildMatchSetup();SelectLevel(Level);hud.MenuRequested+=OpenMenu;hud.NextStageRequested+=PlayNextStage;
             rally.ModeChanged+=OnDrillRallyModeChanged;
             rally.RallyStarted+=OnFirstMatchRallyStarted;rally.PointEnded+=OnFirstMatchPointEnded;hud.PracticeRequested+=OpenOfferedPractice;
             // Device robustness: the layers cover the whole screen; what they show stays inside the safe area.
@@ -133,6 +133,7 @@ namespace SquashClash.Runtime.Menu
                 safeArea.Fit(career,MenuTop,MenuBottom);
                 safeArea.Fit(challenge,MenuTop,MenuBottom);
                 safeArea.Fit(settings,MenuTop,MenuBottom);
+                safeArea.Fit(matchSetup,MenuTop,MenuBottom);
                 safeArea.Changed+=PlaceBuild;PlaceBuild();
             }
             Refresh();
@@ -220,6 +221,7 @@ namespace SquashClash.Runtime.Menu
             settingsHand=Add(second,"settings-hand","",ToggleHand);settingsHand.AddToClassList("sc-menu-switch");settingsHand.AddToClassList("sc-settings-switch");settingsHand.AddToClassList("sc-menu-switch--last");
             var third=Row(body,"settings-switches-3","sc-menu-switches");
             settingsCourt=Add(third,"settings-court","",ToggleCourt);settingsCourt.AddToClassList("sc-menu-switch");settingsCourt.AddToClassList("sc-settings-switch");settingsCourt.AddToClassList("sc-menu-switch--last");
+            AddSettingsMatchSetup(Row(body,"settings-switches-4","sc-menu-switches"));
             Named(body,"settings-language-title",Loc.Get("settings.language"),"sc-credits-section");
             var row=Row(body,"settings-languages","sc-level-row");
             for(int i=0;i<languages.Length;i++)
@@ -239,7 +241,7 @@ namespace SquashClash.Runtime.Menu
         public void OpenSettings()
         {
             if(app==null||Screen!=FirstRunScreen.Menu)return;
-            ShowSound();ShowCourt();ShowLanguage();Screen=FirstRunScreen.Settings;app.UserEvents?.Menu("settings","open");Refresh();
+            ShowSound();ShowCourt();ShowMatchSetupSwitch();ShowLanguage();Screen=FirstRunScreen.Settings;app.UserEvents?.Menu("settings","open");Refresh();
         }
         public void CloseSettings()
         {
@@ -280,7 +282,7 @@ namespace SquashClash.Runtime.Menu
             // TryTranslate leaves them alone: the two built once are set again by name. The other two are set each time they show.
             Retext("pause-continue","pause.continue");Retext("rally-next","hud.next");
             picker.Relabel();
-            SelectLevel(Level);ShowSound();ShowCourt();shownKey=-1;Refresh();
+            SelectLevel(Level);ShowSound();ShowCourt();ShowMatchSetupSwitch();shownKey=-1;Refresh();
         }
         private void Retext(string name,string key){var element=root.Q<TextElement>(name);if(element!=null)element.text=Loc.Get(key);}
         private void ShowLanguage()
@@ -797,6 +799,7 @@ namespace SquashClash.Runtime.Menu
             FirstRunScreen.Player=>"player",
             FirstRunScreen.Challenge=>"challenge",
             FirstRunScreen.Settings=>"settings",
+            FirstRunScreen.MatchSetup=>"match-setup",
             _=>drillSession?"drill":PauseVisible?"pause":"game"
         };
         private void ShowStep()
@@ -931,6 +934,7 @@ namespace SquashClash.Runtime.Menu
         {
             if(app==null||Screen!=FirstRunScreen.Menu||!rally.CanStart)return;
             if(!TutorialSeen){OpenTutorial(true);return;}
+            if(MatchSetup.Show){OpenMatchSetup();return;}
             StartMatch(true);
         }
         // fromPlay: started by Jugar (directly or at the end of its tutorial), so it may be the first match evaluated for reception practice.
@@ -1271,6 +1275,7 @@ namespace SquashClash.Runtime.Menu
             career.style.display=Screen==FirstRunScreen.Career?DisplayStyle.Flex:DisplayStyle.None;
             challenge.style.display=Screen==FirstRunScreen.Challenge?DisplayStyle.Flex:DisplayStyle.None;
             settings.style.display=Screen==FirstRunScreen.Settings?DisplayStyle.Flex:DisplayStyle.None;
+            matchSetup.style.display=Screen==FirstRunScreen.MatchSetup?DisplayStyle.Flex:DisplayStyle.None;
             drillError.style.display=drillStartFailed?DisplayStyle.Flex:DisplayStyle.None;
             PlaceDrillEndActions(linkedEnd);
             drillBar.style.display=showDrillBar?DisplayStyle.Flex:DisplayStyle.None;
@@ -1298,7 +1303,7 @@ namespace SquashClash.Runtime.Menu
             if(safeArea!=null)safeArea.Changed-=PlaceBuild;
             picker?.Dispose();
             menu?.RemoveFromHierarchy();tutorial?.RemoveFromHierarchy();credits?.RemoveFromHierarchy();records?.RemoveFromHierarchy();pause?.RemoveFromHierarchy();
-            drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();challenge?.RemoveFromHierarchy();
+            drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();challenge?.RemoveFromHierarchy();matchSetup?.RemoveFromHierarchy();
         }
     }
 }

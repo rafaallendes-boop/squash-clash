@@ -36,8 +36,12 @@ namespace SquashClash.Capture
         private UnityEngine.Camera camera;private RenderTexture target;private PanelSettings settings;
         private string directory;private int index;private double StepReal=>1d/app.Config.Physics.StepHz/app.Config.Tempo;
         private readonly List<string> written=new List<string>();
+        // «Prepara el partido» is off for the captures that tap Jugar to reach a match; MatchSetupScreens turns it on.
+        private bool setupOn;private int? setupBefore;
         private IEnumerator Boot()
         {
+            setupBefore=PlayerPrefs.HasKey(MatchSetup.Key)?PlayerPrefs.GetInt(MatchSetup.Key):(int?)null;
+            if(setupOn)PlayerPrefs.DeleteKey(MatchSetup.Key);else PlayerPrefs.SetInt(MatchSetup.Key,0);
             if(AppBootstrap.Instance!=null){UnityEngine.Object.Destroy(AppBootstrap.Instance.gameObject);yield return null;}
             FirstRunFlow.OpenAtBoot=true;
             SafeAreaLayout.Simulate(new Vector2(phone.Width,phone.Height),new Rect(0,phone.Bottom,phone.Width,phone.Height-phone.Top-phone.Bottom));
@@ -73,6 +77,7 @@ namespace SquashClash.Capture
         private IEnumerator Shutdown()
         {
             FirstRunFlow.ResetOpenAtBoot();SafeAreaLayout.StopSimulating();
+            if(setupBefore.HasValue)PlayerPrefs.SetInt(MatchSetup.Key,setupBefore.Value);else PlayerPrefs.DeleteKey(MatchSetup.Key);
             if(settings!=null)settings.targetTexture=null;
             if(camera!=null)camera.targetTexture=null;
             if(target!=null){target.Release();UnityEngine.Object.Destroy(target);target=null;}

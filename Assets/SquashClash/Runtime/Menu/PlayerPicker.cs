@@ -50,8 +50,8 @@ namespace SquashClash.Runtime.Menu
             scenery.generateVisualContent += DrawSun;
             preview = new Image { name = "picker-portrait", scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             stage.Add(preview);
-            Button(stage, "picker-prev", "", () => Browse(-1)).generateVisualContent += c => Arrow(c, -1);
-            Button(stage, "picker-next", "", () => Browse(1)).generateVisualContent += c => Arrow(c, 1);
+            Button(stage, "picker-prev", "", () => Browse(-1)).generateVisualContent += c => Arrow(c, -1, new Color32(255, 243, 220, 255));
+            Button(stage, "picker-next", "", () => Browse(1)).generateVisualContent += c => Arrow(c, 1, new Color32(255, 243, 220, 255));
 
             name = Label(layer, "picker-name");
             playStyle = Label(layer, "picker-style");
@@ -154,6 +154,13 @@ namespace SquashClash.Runtime.Menu
 
         private void Confirm()
         {
+            Commit(app, selection);
+            closed(true);
+        }
+
+        // Saves the previewed player as the chosen one. Shared with «Prepara el partido», which chooses in a compact row.
+        internal static void Commit(AppBootstrap app, PlayerSelection selection)
+        {
             selection.Confirm();
 #if UNITY_EDITOR || SQUASH_DEV
             if (app.DevTools)
@@ -162,15 +169,16 @@ namespace SquashClash.Runtime.Menu
                 MatchPlayerMobility.Enabled = true;
             }
 #endif
-            closed(true);
         }
 
-        private static void Arrow(MeshGenerationContext context, int direction)
+        internal static PlayerCatalog Catalog => MatchPlayerMobility.Catalog;
+
+        internal static void Arrow(MeshGenerationContext context, int direction, Color32 color)
         {
             var p = context.painter2D;
             var c = context.visualElement.contentRect.center;
             p.lineWidth = 3;
-            p.strokeColor = new Color32(255, 243, 220, 255);
+            p.strokeColor = color;
             p.BeginPath();
             p.MoveTo(c + new Vector2(-direction * 4, -9));
             p.LineTo(c + new Vector2(direction * 5, 0));
