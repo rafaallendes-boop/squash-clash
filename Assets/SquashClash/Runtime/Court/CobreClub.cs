@@ -18,8 +18,10 @@ namespace SquashClash.Runtime.Court
         private static Rect Tile(int x, int y, int w, int h) =>
             new Rect((x + 8f) / 1024, (y + 8f) / 1024, (w - 16f) / 1024, (h - 16f) / 1024);
 
-        private static readonly Color32 Charcoal = Rgb(0x1a1924), Brass = Rgb(0xb56d44), Lamp = Rgb(0xffd69a);
-        private static Color32 Rgb(uint c) => new Color32((byte)(c >> 16), (byte)(c >> 8), (byte)c, 255);
+        private static Color32 Charcoal => CourtThemeSpike.Charcoal;
+        private static Color32 Brass => CourtThemeSpike.Brass;
+        private static Color32 Lamp => CourtThemeSpike.Lamp;
+        private static Color32 Rgb(uint c) => CourtThemeSpike.Grade(new Color32((byte)(c >> 16), (byte)(c >> 8), (byte)c, 255));
         private readonly List<Vector3> vertices = new List<Vector3>();
         private readonly List<Color32> colors = new List<Color32>();
         private readonly List<Vector2> uv = new List<Vector2>();
@@ -95,21 +97,11 @@ namespace SquashClash.Runtime.Court
             // Gallery behind the head wall and short returns down both flanks.
             var random = new System.Random(6411); // Local sequence, never consumes simulation or Unity randomness.
             Gallery(edge + center - forward * .74f, right, -forward, 28, random);
+            if (CourtThemeSpike.Bunting) Bunting(edge + center - forward * .74f, right, -forward, 28);
             Gallery(edge - right * .74f + forward * 2.6f, forward, -right, 8, random);
             Gallery(edge + width + right * .74f + forward * 2.6f, forward, right, 8, random);
 
-            for (int side = -1; side <= 1; side += 2)
-            {
-                var post = center + edge + right * (side * 4.6f) - forward * 3.8f;
-                Panel(post - right * .08f, right * .16f, up * 4, Charcoal, Rgb(0x553037));
-                var box = post + up * 3.5f - right * .8f + forward * .04f;
-                Panel(box, right * 1.6f, up * .84f, Charcoal, Rgb(0x955034));
-                for (int i = 0; i < 8; i++)
-                {
-                    var lamp = box + right * (.09f + .37f * (i % 4)) + up * (.09f + .37f * (i / 4));
-                    Panel(lamp + forward * .015f, right * .29f, up * .29f, Lamp, Rgb(0xfff4ce));
-                }
-            }
+            Lights(d, edge, center);
 
             // Last in the opaque draw, so the panorama shades only the remaining sky.
             var horizon = center + up * 2 - forward * 9;
@@ -118,22 +110,82 @@ namespace SquashClash.Runtime.Court
             return Finish("Cobre club", hasCrowd: true);
         }
 
+        private void Lights(CourtDimensions d, Vector3 edge, Vector3 center)
+        {
+            var right = Vector3.right; var forward = Vector3.forward; var up = Vector3.up;
+            var theme = CourtThemeSpike.Current;
+            if (theme == SpikeCourt.Barrio)
+            {
+                // Two bare fluorescent tubes hung on rods, no towers.
+                for (int k = 0; k < 2; k++)
+                {
+                    var mid = center + edge - forward * 3.8f + up * (2.9f + .55f * k);
+                    Panel(mid - right * 2.9f, right * 5.8f, up * .16f, Charcoal, Rgb(0x6b7a70));
+                    Panel(mid - right * 2.75f + forward * .02f + up * .045f, right * 5.5f, up * .07f, Lamp, Color.white);
+                    for (int s = -1; s <= 1; s += 2)
+                        Panel(mid + right * (s * 2.4f) - right * .015f, right * .03f, up * -1.2f, Charcoal, Charcoal);
+                }
+                return;
+            }
+            bool night = theme == SpikeCourt.Noche;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var post = center + edge + right * (side * (night ? 5.6f : 4.6f)) - forward * 3.8f;
+                float h = night ? 5.6f : 4f;
+                Panel(post - right * .08f, right * .16f, up * h, Charcoal, Rgb(0x553037));
+                float bw = night ? 2.4f : 1.6f; int cols = night ? 6 : 4, rowsN = night ? 3 : 2;
+                var box = post + up * (h - .5f) - right * (bw * .5f) + forward * .04f;
+                float bh = night ? 1.3f : .84f;
+                Panel(box, right * bw, up * bh, Charcoal, night ? Rgb(0x2a3550) : Rgb(0x955034));
+                float cell = night ? bw / cols : .37f, lampW = night ? cell - .08f : .29f;
+                for (int i = 0; i < cols * rowsN; i++)
+                {
+                    var lamp = box + right * (.09f + cell * (i % cols)) + up * (.09f + .37f * (i / cols));
+                    Panel(lamp + forward * .015f, right * lampW, up * .29f, Lamp, night ? Color.white : Rgb(0xfff4ce));
+                }
+            }
+        }
+
+        // Textless pennant strings over the crowd (night only).
+        private void Bunting(Vector3 front, Vector3 across, Vector3 away, int seats)
+        {
+            var up = Vector3.up;
+            var span = across * (.65f * seats);
+            var start = front - span * .5f + up * 2.55f - away * .3f;
+            uint[] flags = { 0xe0463c, 0xf2c230, 0x2fb4a6, 0xf4f4f0, 0x3a6ee0, 0xe8742a, 0xc23a9a };
+            // One string only (flags every other span), kept inexpensive.
+            int count = 60;
+            for (int i = 0; i < count; i++)
+            {
+                float t0 = (i + .12f) / count, t1 = (i + .88f) / count, tm = (t0 + t1) * .5f;
+                float Sag(float t) => -.5f * Mathf.Sin(Mathf.PI * Mathf.Repeat(t * 4f, 1f));
+                var p0 = start + span * t0 + up * Sag(t0);
+                var p1 = start + span * t1 + up * Sag(t1);
+                var pm = start + span * tm + up * (Sag(tm) - .38f);
+                uint f = flags[(i * 5 + i / 7) % flags.Length];
+                var c = new Color32((byte)(f >> 16), (byte)(f >> 8), (byte)f, 255);
+                Face(p0, p1, pm, pm, c, c, White);
+            }
+        }
+
         private void Gallery(Vector3 front, Vector3 across, Vector3 away, int seats, System.Random random)
         {
             var up = Vector3.up;
             const float spacing = .65f;
+            var gaps = new System.Random(77);
             var span = across * (spacing * seats);
             var rail = front - span * .5f - away * .35f - up * .48f;
             Panel(rail, span, up * .65f, Charcoal, Rgb(0x613e39));
             Panel(rail + up * .17f, span, up * .035f, Brass, Lamp);
-            for (int row = 0; row < 4; row++)
+            for (int row = 0; row < CourtThemeSpike.Rows; row++)
             {
                 var start = front - span * .5f + row * (away * .68f + up * .45f) - up * .32f;
                 Panel(start - away * .18f, span, away * .68f, Rgb(0x362833), Charcoal);
                 Panel(start + away * .5f, span, up * .45f, Charcoal, Rgb(0x402739));
                 for (int i = 0; i < seats; i++)
                 {
-                    if (i % 9 == 0) continue; // aisle
+                    if (CourtThemeSpike.Aisles && i % 9 == 0) continue; // aisle
+                    if (CourtThemeSpike.GapChance > 0 && gaps.NextDouble() < CourtThemeSpike.GapChance) continue;
                     float jitter = .11f * (float)random.NextDouble();
                     var position = start + across * ((i + .4f) * spacing + jitter) + up * jitter;
                     Spectator(position, across, -away, random);
@@ -141,7 +193,7 @@ namespace SquashClash.Runtime.Court
             }
         }
 
-        private static readonly uint[] Shirts = { 0x368179, 0xba664f, 0x875777, 0x986043, 0x514e6e, 0xba957b, 0x78353c, 0x635e56, 0x9c7c48 };
+        private static uint[] Shirts => CourtThemeSpike.Shirts;
         private static readonly uint[] Skin = { 0x96573e, 0xc5805d, 0x844532, 0xc89678 };
         private static readonly uint[] Hair = { 0x211e26, 0x42282d, 0x342128, 0x774839 };
 
@@ -222,6 +274,22 @@ namespace SquashClash.Runtime.Court
                 pane.Panel(edge + inward * .16f, inward * .20f, reflection,
                     new Color32(255, 236, 206, 17), clear);
                 pane.Panel(edge + inward * .45f, inward * .04f, reflection, glint, clear);
+            }
+            if (CourtThemeSpike.Current == SpikeCourt.Noche)
+            {
+                // Soft halos around the cold floodlights (same transparent draw as the glass).
+                var ctr = Vector3.right * (d.Width * .5f) + Vector3.up * d.WallHeight - Vector3.forward * 3.8f;
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    var mid = ctr + Vector3.right * (sign * 5.6f) + Vector3.up * 5.65f + Vector3.forward * .1f;
+                    foreach (var (hw, hh, a) in new[] { (3.4f, 2.6f, 18), (1.9f, 1.5f, 44) })
+                    {
+                        var clr = new Color32(210, 230, 255, 0);
+                        var peak = new Color32(210, 230, 255, (byte)a);
+                        pane.Panel(mid - Vector3.right * hw - Vector3.up * hh, Vector3.right * hw * 2, Vector3.up * hh, clr, peak);
+                        pane.Panel(mid - Vector3.right * hw, Vector3.right * hw * 2, Vector3.up * hh, peak, clr);
+                    }
+                }
             }
             return pane.Finish("Cobre glass");
         }

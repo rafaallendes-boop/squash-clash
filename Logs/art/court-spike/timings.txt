@@ -1,0 +1,6 @@
+cobre 402x874 avg frame ms (editor, 120 frames): 16.58
+cobre 375x667 avg frame ms (editor, 120 frames): 16.54
+barrio 402x874 avg frame ms (editor, 120 frames): 16.54
+barrio 375x667 avg frame ms (editor, 120 frames): 16.54
+noche 402x874 avg frame ms (editor, 120 frames): 16.58
+noche 375x667 avg frame ms (editor, 120 frames): 16.54

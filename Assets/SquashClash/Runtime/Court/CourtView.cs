@@ -108,7 +108,7 @@ namespace SquashClash.Runtime.Court
                     World(band.Surface, band.B, d) + offset,
                     World(band.Surface, band.B + growth, d) + offset,
                     World(band.Surface, band.A + growth, d) + offset },
-                    normal, CobreClub.White, new Color32(255, 242, 215, 255), band.Surface != SurfaceId.BackWall);
+                    normal, CobreClub.White, CourtThemeSpike.Line, band.Surface != SurfaceId.BackWall);
             }
 
             Quad("TinPanel", geometry.transform, new[] {
@@ -117,7 +117,7 @@ namespace SquashClash.Runtime.Court
                 Vector3.forward, CobreClub.Tin, Color.white);
 
             courtMaterial = Keep(new Material(Resources.Load<Shader>("Visual/CobreCourt")) { name = "Cobre" });
-            courtMaterial.SetTexture("_BaseMap", Resources.Load<Texture2D>("Visual/Cobre"));
+            courtMaterial.SetTexture("_BaseMap", Resources.Load<Texture2D>(CourtThemeSpike.Atlas));
             courtMaterial.SetVector(CrowdMotion, crowdState);
             Draw(club.Build(d), courtMaterial);
             var glass = Keep(VisualKit.NewFx("Reflections", Color.white, false, Texture2D.whiteTexture));
