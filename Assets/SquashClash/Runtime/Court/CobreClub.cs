@@ -167,15 +167,23 @@ namespace SquashClash.Runtime.Court
             }
         }
 
+        // Two bare fluorescent tubes hung from a steel beam on two columns, so the lights have a visible frame and do not float in the sky.
         private void TubeRig(Vector3 center, Vector3 edge)
         {
             var right = Vector3.right; var forward = Vector3.forward; var up = Vector3.up;
             var mid = center + edge - forward * 3.8f;
+            const float beamY = 4f;
+            for (int side = -1; side <= 1; side += 2)
+                Panel(mid + right * (side * 3.3f) - right * .07f, right * .14f, up * (beamY + .16f), Charcoal, palette.TubeHousing);
+            Panel(mid + up * beamY - right * 3.4f, right * 6.8f, up * .16f, Charcoal, palette.TubeHousing);
             for (int k = 0; k < 2; k++)
             {
-                var m = mid + up * (2.9f + .55f * k);
+                float y = 2.9f + .55f * k;
+                var m = mid + up * y;
                 Panel(m - right * 2.9f, right * 5.8f, up * .16f, Charcoal, palette.TubeHousing);
                 Panel(m - right * 2.75f + forward * .02f + up * .045f, right * 5.5f, up * .07f, Lamp, Color.white);
+                for (int side = -1; side <= 1; side += 2)
+                    Panel(m + up * .16f + right * (side * 2.4f) - right * .015f, right * .03f, up * (beamY - y - .16f), Charcoal, Charcoal);
             }
         }
 

@@ -174,7 +174,7 @@ const barrio = {
     pano: () => {
         // Midday behind the one-row crowd: pale blue sky, a clean cordillera with simple snow caps, and a hillside of zinc roofs.
         // Everything is low-frequency on purpose: the panel is magnified about four times on a phone.
-        const ridge = (i, u) => [.52, .43, .34][i] + [.10, .08, .06][i] * (noise(u * 3.0 + i * 7, 2 + i) * 2 + 1.1 * noise(u * 8 + i * 3, 9 + i)) + .012 * noise(u * 40, i);
+        const ridge = (i, u) => [.50, .42, .35][i] + [.07, .06, .045][i] * (noise(u * 3.0 + i * 7, 2 + i) * 2 + 1.1 * noise(u * 8 + i * 3, 9 + i)) + .012 * noise(u * 40, i);
         return (u, v, x, y) => {
             let color = tint([74, 140, 214], [204, 230, 247], bell((v - .22) * 2.0));
             const cloud = noise(u * 5 + 3, v * 16) + .4 * noise(u * 11, v * 30);
@@ -189,9 +189,9 @@ const barrio = {
                 color = tint(color, rock, inside);
             }
             // Houses on the lower hillside: 16-texel lots, walls and gabled roofs in zinc, terracotta and blue.
-            const bw = 22, n = floor(x / bw), lx = x - n * bw;
-            const ground = (.10 + .03 * noise(u * 6, 5)) * 224;
-            const wallH = 12 + hash(n, 91) * 9, roofH = 8 + hash(n, 92) * 5;
+            const bw = 26, n = floor(x / bw), lx = x - n * bw;
+            const ground = (.13 + .03 * noise(u * 6, 5)) * 224;
+            const wallH = 18 + hash(n, 91) * 10, roofH = 11 + hash(n, 92) * 6;
             const gable = ground + wallH + roofH * (1 - abs(lx - bw / 2 + .5) / (bw / 2 + 1));
             if (y < ground) color = tint([92, 124, 88], [70, 98, 72], clamp((ground - y) / 30));
             else if (y < gable && hash(n, 95) > .12) {
@@ -243,10 +243,10 @@ const noche = {
     pano: () => {
         const w = 512, h = 224;
         const palms = new Float32Array(w * SS * h * SS);
-        [[40, 58, -12], [92, 74, 10], [150, 62, -14], [214, 80, 12], [278, 56, -10], [344, 72, 14],
-         [410, 64, -12], [468, 78, 10]].forEach(([cx, ht, lean], i) => palm(palms, w, h, cx, ht, lean, 1));
-        const far = skyline(w, 11, 30, 70, 7, 18), near = skyline(w, 23, 20, 58, 9, 24);
-        const tower = skyline(w, 37, 50, 96, 14, 22);
+        [[40, 104, -12], [92, 122, 10], [150, 108, -14], [214, 126, 12], [278, 100, -10], [344, 120, 14],
+         [410, 110, -12], [468, 124, 10]].forEach(([cx, ht, lean], i) => palm(palms, w, h, cx, ht, lean, 1));
+        const far = skyline(w, 11, 84, 120, 7, 18), near = skyline(w, 23, 74, 108, 9, 24);
+        const tower = skyline(w, 37, 96, 150, 14, 22);
         return (u, v, x, y) => {
             let color = tint([6, 9, 26], [36, 46, 88], bell((v - .26) * 2.6) * .9 + .1 * (1 - v));
             color = tint(color, [112, 84, 96], .28 * bell((v - .20) * 5));
