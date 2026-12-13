@@ -81,15 +81,20 @@ namespace SquashClash.Runtime.Court
             courtMaterial.SetVector(CrowdMotion, motion);
         }
 
-        public void Build(CourtDimensions d)
+        // The court look this view was built with (set at the top of every Build).
+        public CourtThemeId Theme { get; private set; } = CourtThemeId.Cobre;
+        public void Build(CourtDimensions d) => Build(d, CourtThemeId.Cobre);
+        public void Build(CourtDimensions d, CourtThemeId theme)
         {
+            Theme = theme;
+            var palette = CourtPalette.For(theme);
             Clear();
             geometry = new GameObject("Geometry");
             geometry.transform.SetParent(transform, false);
 
             // Keep the individual, named planes and bands inspectable. The rear glass
             // (including its inward-facing out line) must not obscure the spectator view.
-            var club = new CobreClub();
+            var club = new CobreClub(palette);
             Surface(SurfaceId.Floor, d.Width, d.Length, CobreClub.Floor);
             Surface(SurfaceId.FrontWall, d.Width, d.WallHeight, CobreClub.Front);
             Surface(SurfaceId.LeftWall, d.Length, d.WallHeight, CobreClub.Side);
@@ -108,7 +113,7 @@ namespace SquashClash.Runtime.Court
                     World(band.Surface, band.B, d) + offset,
                     World(band.Surface, band.B + growth, d) + offset,
                     World(band.Surface, band.A + growth, d) + offset },
-                    normal, CobreClub.White, new Color32(255, 242, 215, 255), band.Surface != SurfaceId.BackWall);
+                    normal, CobreClub.White, palette.Line, band.Surface != SurfaceId.BackWall);
             }
 
             Quad("TinPanel", geometry.transform, new[] {
@@ -117,11 +122,11 @@ namespace SquashClash.Runtime.Court
                 Vector3.forward, CobreClub.Tin, Color.white);
 
             courtMaterial = Keep(new Material(Resources.Load<Shader>("Visual/CobreCourt")) { name = "Cobre" });
-            courtMaterial.SetTexture("_BaseMap", Resources.Load<Texture2D>("Visual/Cobre"));
+            courtMaterial.SetTexture("_BaseMap", Resources.Load<Texture2D>(CourtPalette.AtlasPath(theme)));
             courtMaterial.SetVector(CrowdMotion, crowdState);
             Draw(club.Build(d), courtMaterial);
             var glass = Keep(VisualKit.NewFx("Reflections", Color.white, false, Texture2D.whiteTexture));
-            Draw(CobreClub.Glass(d, CourtPalette.For(CourtThemeId.Cobre)), glass);
+            Draw(CobreClub.Glass(d, palette), glass);
 
             void Surface(SurfaceId id, float width, float height, Rect patch)
             {

@@ -344,12 +344,26 @@ namespace SquashClash.Runtime.App
             }
         }
 
+        // The court look on screen. It changes only through SetCourtTheme, which the menu calls when a match or a drill starts, never mid-point.
+        public CourtThemeId ActiveCourtTheme { get; private set; } = CourtThemeId.Cobre;
+        public void SetCourtTheme(CourtThemeId id)
+        {
+            if (id == ActiveCourtTheme) return;
+            ActiveCourtTheme = id;
+            if (shownCourt != null) BuildCourt(shownCourt);
+        }
+        private void BuildCourt(CourtDimensions court)
+        {
+            courtView.Build(court, ActiveCourtTheme);
+            shownCourt = court;
+            UserEvents?.Menu("court", "theme-" + CourtThemes.Key(ActiveCourtTheme));
+        }
         private void OnLaunched(EffectiveConfig cfg)
         {
             FlushFrames();repeatElapsed=0;Clock.DebugSlowMotion=cfg.Source.Get("debug.slowMotion");Config=cfg; Params=cfg.Source;segmentConfig=cfg;ResetSegment();timing.RestartCapture();
             Metrics.Write("launch",cfg,ActivePresetName,ActivePresetFileHash,Tuning.PendingKeys.Count,MetricsSeed,Comparable(0),Host.Clock.DroppedSinceRestart,"{}");
             var court=cfg.Court;
-            if (shownCourt==null || !shownCourt.Equals(court)) { courtView.Build(court); shownCourt=court; }
+            if (shownCourt==null || !shownCourt.Equals(court) || courtView.Theme!=ActiveCourtTheme) BuildCourt(court);
             placeholderPlayers.Apply(cfg.Source); cameraRig.Apply(cfg.Source,court);
         }
         private void OnApplicationPause(bool paused)

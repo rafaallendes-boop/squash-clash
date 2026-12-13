@@ -25,7 +25,17 @@ namespace SquashClash.Runtime.Audio
         // DEV switch (default on) and DEV level (default medium): not remembered between launches and not DefaultPreset keys.
         public static bool On=true;
         public static int Level=1;
-        public float Volume=>Levels[Mathf.Clamp(Level,0,Levels.Count-1)];
+        // The crowd's size scales the volume (CourtPalette.ApplauseGain: sparse Barrio softer, full Noche louder), never above the loudest
+        // level, which the mix tests already keep under the contact and the jingle.
+        public float Volume
+        {
+            get
+            {
+                float level=Levels[Mathf.Clamp(Level,0,Levels.Count-1)];
+                float gain=app!=null?SquashClash.Runtime.Court.CourtPalette.For(app.ActiveCourtTheme).ApplauseGain:1f;
+                return Mathf.Min(level*gain,Levels[Levels.Count-1]);
+            }
+        }
         public AudioClip Clip {get;private set;}
         // Applause asked (counted in batch mode too), applause that reached the source (always zero in batch mode), and cuts of a sounding one.
         public int Requests {get;private set;}

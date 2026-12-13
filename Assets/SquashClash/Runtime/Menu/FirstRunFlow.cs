@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SquashClash.Core.Court;
 using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
@@ -950,6 +951,8 @@ namespace SquashClash.Runtime.Menu
             var styleOverride=rally.StyleOverride;
             if(careerMatch!=null)rally.StyleOverride=careerMatch.Style;
             if(challengeCode.HasValue)rally.StyleOverride=challengeCode.Value.Style;
+            // The court look is decided here, between matches: a stage's stretch, or the one chosen in Settings.
+            app.SetCourtTheme(stage>=0?CourtThemes.ForStage(stage):CourtChoice.Current);
             bool started=rally.StartMatch();
             rally.StyleOverride=styleOverride;
             int nextCounter=rally.StyleCounter;
@@ -1022,6 +1025,7 @@ namespace SquashClash.Runtime.Menu
             Screen=FirstRunScreen.None;
             app.Clock.Paused=false;
             var drill=ShotDrills.All[selectedDrill];
+            if(!rally.Active)app.SetCourtTheme(CourtChoice.Current);
             bool begun;
             try{begun=drillMode!=null&&drillMode.Begin(drill);}
             catch
