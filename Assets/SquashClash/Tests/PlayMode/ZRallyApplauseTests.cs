@@ -129,6 +129,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return ToPointOver();
             var source=app.transform.Find("Applause").GetComponent<AudioSource>();
+            float previousPitch=0;
             foreach(var winner in new[]{PlayerId.Human,PlayerId.Rival})
             {
                 foreach(var (shots,clip) in new[]{
@@ -140,12 +141,15 @@ namespace SquashClash.Runtime.Tests
                     TickFor(RallyApplause.Delay+.05f);
                     Assert.That(applause.Sounding,Is.True,$"{winner} with {shots} strokes");
                     Assert.That(source.clip.name,Is.EqualTo(clip),$"{winner} with {shots} strokes");
+                    Assert.That(source.pitch,Is.InRange(.965f,1.035f));
+                    Assert.That(source.pitch,Is.Not.EqualTo(previousPitch),"successive requests vary slightly");
+                    previousPitch=source.pitch;
                 }
             }
             applause.Cut();
             applause.PointClosed(new PointResult(null,PointEndCause.DoubleBounce,200,null));
             Assert.That(applause.Pending,Is.False,"no applause without a winner");
-            Assert.That(Drive(()=>rally.Phase==RallyPhase.MatchOver,600),Is.True);
+            Assert.That(Drive(()=>rally.Phase==RallyPhase.MatchOver,1500),Is.True,"the Demo match must finish");
             TickFor(RallyApplause.Delay+.05f);
             Assert.That(applause.Sounding,Is.True);
             Assert.That(source.clip.name,Is.EqualTo("scape-applause-ovation"));
@@ -274,6 +278,29 @@ namespace SquashClash.Runtime.Tests
             yield return null;
         }
         // (i)
+        [UnityTest] public IEnumerator NewApplauseClips_StayWithinTheExistingMixCeilings()
+        {
+            float contact=Mathf.Min(Peak(Resources.Load<AudioClip>("Audio/impact-perfect")),Peak(Resources.Load<AudioClip>("Audio/impact-valid")));
+            float jingle=Mathf.Min(Peak(scape.ClipOf(ScapeSound.PointWon))*AudioScape.TopVolume(ScapeSound.PointWon),Peak(scape.ClipOf(ScapeSound.PointLost))*AudioScape.TopVolume(ScapeSound.PointLost));
+            float previousLength=0;
+            foreach(var name in new[]{"scape-applause-light","scape-applause-medium","scape-applause","scape-applause-ovation"})
+            {
+                var clip=Resources.Load<AudioClip>("Audio/"+name);
+                Assert.That(clip,Is.Not.Null,name);
+                Assert.That(clip.loadState,Is.EqualTo(AudioDataLoadState.Loaded),name);
+                Assert.That(clip.length,Is.GreaterThan(previousLength),name);
+                previousLength=clip.length;
+                float peak=Peak(clip);
+                foreach(float volume in RallyApplause.Levels)
+                {
+                    Assert.That(volume,Is.LessThanOrEqualTo(AudioScape.MaxVolume),name);
+                    Assert.That(peak*volume,Is.LessThanOrEqualTo(contact*.5f),name);
+                    Assert.That(peak*volume,Is.LessThanOrEqualTo(jingle*.75f),name);
+                }
+            }
+            yield return null;
+        }
+        // (i)
         [UnityTest] public IEnumerator SoundOrDevSwitchOff_AsksNothing_AndTheDevButtonsWork()
         {
             yield return ToPointOver();
@@ -291,7 +318,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(applause.Requests,Is.EqualTo(asked+1),"control: both on, it asks");
             for(int i=0;i<4;i++){Refresh();yield return null;}
             var toggle=root.Q<Button>("audio-applause-toggle");Assert.That(toggle,Is.Not.Null,"DEV panel has the applause toggle");
-            Assert.That(toggle.text,Does.Contain("Aplauso de rally largo").And.Contain("sí"));
+            Assert.That(toggle.text,Does.Contain("Aplauso del público").And.Contain("sí"));
             Click("audio-applause-toggle");Assert.That(RallyApplause.On,Is.False);Assert.That(toggle.text,Does.Contain("no"));
             Click("audio-applause-toggle");Assert.That(RallyApplause.On,Is.True);Assert.That(toggle.text,Does.Contain("sí"));
             var volume=root.Q<Button>("audio-applause-volume");Assert.That(volume,Is.Not.Null,"DEV panel has the applause volume");

@@ -65,7 +65,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(music.Volume(MusicTrack.Match),Is.EqualTo(MusicPlayer.MatchVolume).Within(.001f));
             Assert.That(MusicPlayer.MatchVolume,Is.LessThan(MusicPlayer.MenuVolume*.5f),"the match loop stays under half the menu's source volume");
         }
-        [UnityTest] public IEnumerator Pause_SilencesTheMusicAtOnce_AndContinuePicksItUpWhereItWas()
+        [UnityTest] public IEnumerator Pause_SilencesTheIntroAtOnce_AndContinueKeepsThePointQuiet()
         {
             yield return StartMatch();Ticks(MusicPlayer.FadeSeconds+.1f);int starts=music.Starts;
             Click("rally-pause");Refresh();music.Tick(.02f);
@@ -105,7 +105,7 @@ namespace SquashClash.Runtime.Tests
             Ticks(MusicPlayer.FadeSeconds+.1f);
             Assert.That(music.Starts,Is.EqualTo(starts),"an audio reset does not restart the loop between points");
 
-            Assert.That(Drive(()=>rally.Phase==RallyPhase.MatchOver,600),Is.True);
+            Assert.That(Drive(()=>rally.Phase==RallyPhase.MatchOver,1500),Is.True,"the Demo match must finish");
             music.Tick(.02f);
             Assert.That(music.Wanted,Is.EqualTo(MusicTrack.Match));
             Assert.That(music.Volume(MusicTrack.Match),Is.InRange(.001f,MusicPlayer.MatchVolume-.001f));

@@ -7,8 +7,8 @@ namespace SquashClash.Runtime.Audio
 {
     public enum MusicTrack {None,Menu,Match}
     // Device robustness, block B: original music, synthesized by scripts/audio/make_music.py. One loop for the start
-    // menu and its tutorial, and a quiet one while a rally or match is being played. It only reads state (which
-    // screen is open, whether a rally is active, whether the clock is paused): it subscribes to no gameplay event and
+    // menu and its tutorial, and a quiet one for the match introduction and result. It only reads view and rally state:
+    // it subscribes to no gameplay event and
     // never touches the contact audio (ShotFeedback) or the court sounds (AudioScape).
     // Silence in pause: the playing loop is paused on the spot, with no fade tail, and picked up where it was.
     // Between menu and match the loops cross-fade. The "Música" switch is its own: the two sources ignore the listener
@@ -32,7 +32,7 @@ namespace SquashClash.Runtime.Audio
             set{musicOn=value;PlayerPrefs.SetInt(MusicKey,value?1:0);PlayerPrefs.Save();}
         }
         private readonly AudioSource[] sources=new AudioSource[2];private readonly int[] state=new int[2];private readonly float[] gain=new float[2];
-        private AppBootstrap app;private FirstRunFlow flow;private RallyDirector rally;private ResumeOverlay overlay;
+        private AppBootstrap app;private FirstRunFlow flow;private RallyDirector rally;private RallyHud hud;private ResumeOverlay overlay;
         private bool audioReset;
         private ReplayPlayer replay;private float duck=1;
         public bool ClipsLoaded
@@ -57,7 +57,9 @@ namespace SquashClash.Runtime.Audio
                 if(flow==null)flow=app.FirstRun;
                 if(overlay!=null&&overlay.IsVisible)return MusicTrack.None;
                 if(flow!=null&&flow.Screen!=FirstRunScreen.None)return MusicTrack.Menu;
-                return rally!=null&&rally.Active&&!Waiting?MusicTrack.Match:MusicTrack.None;
+                if(rally==null||!rally.Active||Waiting)return MusicTrack.None;
+                bool introduction=rally.PointsPlayed==0&&(rally.Phase==RallyPhase.Off||hud!=null&&hud.VsPlateVisible);
+                return rally.Match==null||introduction||rally.Phase==RallyPhase.MatchOver?MusicTrack.Match:MusicTrack.None;
             }
         }
         public bool Sounding(MusicTrack track)=>track!=MusicTrack.None&&state[(int)track-1]==On;
@@ -66,7 +68,7 @@ namespace SquashClash.Runtime.Audio
         public AudioClip ClipOf(MusicTrack track)=>track==MusicTrack.None||sources[(int)track-1]==null?null:sources[(int)track-1].clip;
         public void Initialize(AppBootstrap app)
         {
-            if(this.app!=null)return;this.app=app;rally=app.Rally;flow=app.FirstRun;overlay=app.GetComponent<ResumeOverlay>();
+            if(this.app!=null)return;this.app=app;rally=app.Rally;flow=app.FirstRun;hud=app.GetComponent<RallyHud>();overlay=app.GetComponent<ResumeOverlay>();
             // Sources live on their own child: the app object keeps only the contact audio's source.
             var holder=new GameObject("Music");holder.transform.SetParent(transform,false);
             for(int i=0;i<2;i++)
@@ -109,8 +111,8 @@ namespace SquashClash.Runtime.Audio
                         if(gain[i]<=0){state[i]=Off;if(audible)source.Stop();}
                     }
                 }
-                // A loop held by a pause is dropped once the music is switched off or another one takes over.
-                else if(state[i]==Held&&(!on||want!=MusicTrack.None)){state[i]=Off;gain[i]=0;if(audible)source.Stop();}
+                // Drop a held loop if it is disabled or no longer wanted on resume.
+                else if(state[i]==Held&&(!on||!waiting||want!=MusicTrack.None)){state[i]=Off;gain[i]=0;if(audible)source.Stop();}
                 source.volume=FullVolume[i]*gain[i]*duck;
             }
         }

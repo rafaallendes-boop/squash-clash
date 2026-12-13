@@ -24,6 +24,7 @@ namespace SquashClash.Runtime.Audio
         // PitchSpread: random shift per repeat (+-). PowerPitch: total shift from the softest to the hardest contact.
         public const float PitchSpread=.05f,PowerPitch=.06f,MaxVolume=.35f,StepMeters=.9f,JingleDelay=.18f,QuietSpeed=1.2f,AmbienceVolume=.14f;
         private const float FullSpeed=24f,FullRun=4.8f,TeleportMeters=.5f;
+        private const float InPlayAmbienceVolume=.055f,AmbienceFadeSeconds=.5f;
         private static readonly string[] ClipNames={"scape-bounce-floor","scape-bounce-wall","scape-front-wall","scape-rival-step","scape-rival-racket","scape-point-won","scape-point-lost","scape-ui-click","scape-bounce-glass","scape-rival-breath-1","scape-rival-breath-2","scape-rival-breath-3","scape-squeak"};
         // Source volume at full power; the softest contact plays at 60 % of it.
         // Set against the quietest contact clip (impact-valid, peak 0.29 at full volume): each sound at its loudest
@@ -212,6 +213,12 @@ namespace SquashClash.Runtime.Audio
                 if(host.ActiveConfig!=null)RequestScaled(ScapeSound.RivalRacket,host.Current.Velocity.magnitude/(float)host.ActiveConfig.Source.Get("shot.vMax"));
             }
             bool paused=app.Clock==null||app.Clock.Paused,want=AmbienceWanted&&ambience.clip!=null,audible=!Application.isBatchMode;
+            if(want&&dt>0)
+            {
+                bool ballInPlay=rally.Phase==RallyPhase.HumanReception||rally.Phase==RallyPhase.RivalReception;
+                float targetVolume=ballInPlay?InPlayAmbienceVolume:AmbienceVolume;
+                ambience.volume=Mathf.MoveTowards(ambience.volume,targetVolume,(AmbienceVolume-InPlayAmbienceVolume)*dt/AmbienceFadeSeconds);
+            }
             if(audioReset){audioReset=false;ambienceOn=false;}
             if(want!=ambienceOn)
             {
