@@ -130,27 +130,27 @@ def squeak(peak=.70):  # chirrido de zapatilla al estirarse: goma que se pega y 
     return [v / top * peak for v in raw]
 
 
-def applause():  # aplauso corto de club al cerrar un rally largo: unas 14 personas, sin publico grande
-    """14 aplaudidores con ritmo, primera palma, ganancia y desfase sacados de un LCG de semilla 71 (u = (x + 1) / 2): ritmo
+def applause(seconds=1.40, people=14, last_clap=1.15, seed=71, peak=.60, sustain=.45, decay=.32):
+    """Aplaudidores con ritmo, primera palma, ganancia y desfase sacados de un LCG (u = (x + 1) / 2): ritmo
     3,6 + 1,4 u palmas/s, primera palma en u / ritmo, ganancia 0,6 + 0,4 u, desfase de cada palma +-12 ms (2 u - 1), palmas solo
-    hasta 1,15 s. Cada palma es el ruido blanco continuo del aplaudidor k (semilla 80 + k) en banda (paso bajo 3,2 kHz menos paso
+    hasta last_clap. Cada palma es el ruido blanco continuo del aplaudidor k (semilla seed + 9 + k) en banda (paso bajo 3,2 kHz menos paso
     bajo 0,7 kHz) con envolvente (1 - e^(-t/0,0015)) e^(-t/0,013) durante 60 ms. Envolvente global: min(1, t/0,12)^2 hasta 0,45 s,
     despues e^(-(t-0,45)/0,32), y un cierre coseno a 0 en los ultimos 40 ms. 1,40 s, normalizado a pico 0,60 para que el nivel en
     juego lo fije solo el volumen de la fuente (RallyApplause)."""
-    seconds, close, length = 1.40, .040, int(.060 * RATE)
+    close, length = .040, int(.060 * RATE)
     count = int(round(seconds * RATE))
-    params = Lcg(71)
+    params = Lcg(seed)
     def u():
         return (params() + 1) / 2
     mix = [0.0] * count
-    for k in range(14):
+    for k in range(people):
         rate = 3.6 + 1.4 * u()
         first, gain = u() / rate, .6 + .4 * u()
-        source = Lcg(80 + k)
+        source = Lcg(seed + 9 + k)
         white = [source() for _ in range(count + length)]
         clap = [h - l for h, l in zip(lowpass(white, 3200), lowpass(white, 700))]
         at = first
-        while at <= 1.15:
+        while at <= last_clap:
             start = int(round((at + (u() * 2 - 1) * .012) * RATE))
             for j in range(length):
                 i = start + j
@@ -160,13 +160,13 @@ def applause():  # aplauso corto de club al cerrar un rally largo: unas 14 perso
             at += 1 / rate
 
     def envelope(t):
-        e = min(1.0, t / .12) ** 2 if t <= .45 else math.exp(-(t - .45) / .32)
+        e = min(1.0, t / .12) ** 2 if t <= sustain else math.exp(-(t - sustain) / decay)
         if t > seconds - close:
             e *= .5 * (1 + math.cos(math.pi * (t - (seconds - close)) / close))
         return e
     raw = [mix[i] * envelope(i / RATE) for i in range(count)]
     top = max(abs(v) for v in raw)
-    return [v / top * .60 for v in raw]
+    return [v / top * peak for v in raw]
 
 def two_notes(first_hz, second_hz, level, decay):
     def note(t, hz):
@@ -206,7 +206,10 @@ CLIPS = (('scape-bounce-floor', bounce_floor), ('scape-bounce-wall', bounce_wall
          ('scape-rival-step', rival_step), ('scape-rival-racket', rival_racket), ('scape-point-won', point_won),
          ('scape-point-lost', point_lost), ('scape-ui-click', ui_click), ('scape-ambience', ambience), ('scape-bounce-glass', bounce_glass), ('scape-perfect-own', perfect_own),
          ('scape-rival-breath-1', rival_breath_1), ('scape-rival-breath-2', rival_breath_2), ('scape-rival-breath-3', rival_breath_3),
-         ('scape-squeak', squeak), ('scape-applause', applause))
+         ('scape-squeak', squeak), ('scape-applause', applause),
+         ('scape-applause-light', lambda: applause(.58, 2, .47, 101, .36, .24, .21)),
+         ('scape-applause-medium', lambda: applause(1.02, 7, .82, 131, .48, .36, .27)),
+         ('scape-applause-ovation', lambda: applause(2.70, 32, 2.57, 171, .57, .96, .62)))
 
 
 def main():

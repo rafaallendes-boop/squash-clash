@@ -1,4 +1,4 @@
-# Squash Clash
+# Squash Titans
 
 Prototipo de squash para iPhone en Unity 6.3 LTS. First Ball está cerrado y se aceptó con la desviación H17: el p95 sigue en Fail (17,2/16,8 ms frente a ≤16,7 ms), sin cambiar el umbral ([registro de aprobaciones, 24 oct 2026](docs/reviews/2026-10-21-first-ball-po-approvals.md#revisión-final-claude-y-aceptación-po-de-first-ball--2026-10-24); también el cierre I7a/Etapa 7 en [AGENTS.md](AGENTS.md) y el [informe I7a](docs/reviews/2026-10-24-first-ball-i7a-validation.md#revisión-de-claude-y-decisión-del-po--2026-10-24)). First Shot se cerró el 16 de noviembre; el estado vigente está abajo y en [AGENTS.md](AGENTS.md) §6.
 

@@ -67,25 +67,30 @@ namespace SquashClash.Core.Localization
             T("level.easy","Fácil","Easy");
             T("level.medium","Media","Medium");
             T("level.hard","Difícil","Hard");
-            // Core: Camino a Lima
-            T("career.title","Camino a Lima","Road to Lima");
-            T("career.champion","¡Campeón en Lima!","Champion in Lima!");
+            // Core: Camino a Los Ángeles (no year and no event brand: trademarks)
+            T("career.title","Camino a Los Ángeles","Road to Los Angeles");
+            T("career.champion","¡Campeón en Los Ángeles!","Champion in Los Angeles!");
             T("career.state.won","Ganada","Won");
             T("career.state.open","Por jugar","To play");
             T("career.state.locked","Bloqueada","Locked");
             T("career.lead","Etapa {0} de {1}. Gana el partido para abrir la siguiente.","Stage {0} of {1}. Win the match to unlock the next one.");
-            T("career.lead.final","Etapa {0} de {1}. Gana la final para ser campeón en Lima.","Stage {0} of {1}. Win the final to become champion in Lima.");
+            T("career.lead.final","Etapa {0} de {1}. Gana la final para ser campeón en Los Ángeles.","Stage {0} of {1}. Win the final to become champion in Los Angeles.");
             T("career.stageWon","¡Etapa {0} superada! Se abre la etapa {1}: {2}.","Stage {0} cleared! Stage {1} unlocked: {2}.");
             T("career.lost","{0} · Etapa {1}: vuelve a intentarlo.","{0} · Stage {1}: try again.");
             T("career.wonAgain","{0} · Etapa {1} ganada otra vez.","{0} · Stage {1} won again.");
+            T("career.next","Siguiente etapa","Next stage");
+            T("career.restart","Empezar de nuevo","Start over");
+            T("career.restart.confirm","¿Borrar tu avance del camino?","Erase your progress on the road?");
+            T("career.restart.yes","Sí, empezar de nuevo","Yes, start over");
+            T("career.restart.no","Cancelar","Cancel");
             T("career.event.1","Liga del barrio","Neighborhood League");
             T("career.event.2","Abierto de verano","Summer Open");
             T("career.event.3","Copa del Biobío","Biobío Cup");
             T("career.event.4","Regional Metropolitano","Metropolitan Regional");
             T("career.event.5","Abierto de Cuyo","Cuyo Open");
             T("career.event.6","Nacional","Nationals");
-            T("career.event.7","Semifinal sudamericana","South American Semifinal");
-            T("career.event.8","Final sudamericana","South American Final");
+            T("career.event.7","Semifinal internacional","International Semifinal");
+            T("career.event.8","Gran final","Grand Final");
             // Core: result card lines
             T("summary.points","Tus puntos: {0}","Your points: {0}");
             T("summary.long.one","1 largo","1 deep");
@@ -247,8 +252,12 @@ namespace SquashClash.Core.Localization
             T("result.practiceReception","Practicar recepción","Practice returns");
             T("result.practiceVolley","Practicar volea","Practice volleys");
             // Core and Runtime: «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md). {0}–{1}: the challenger's score; {2}: style; {3}: level; {4}: code.
-            T("challenge.text.won","Te reto en Squash Clash: le gané {0}–{1} al {2} ({3}). Código: {4}","I challenge you in Squash Clash: I beat the {2} {0}–{1} ({3}). Code: {4}");
-            T("challenge.text.lost","Te reto en Squash Clash: perdí {0}–{1} con el {2} ({3}). ¿Lo haces mejor? Código: {4}","I challenge you in Squash Clash: I lost {0}–{1} to the {2} ({3}). Can you do better? Code: {4}");
+            T("challenge.text.won",
+                "Te reto en " + GameBrand.Title + ": le gané {0}–{1} al {2} ({3}). Código: {4}",
+                "I challenge you in " + GameBrand.Title + ": I beat the {2} {0}–{1} ({3}). Code: {4}");
+            T("challenge.text.lost",
+                "Te reto en " + GameBrand.Title + ": perdí {0}–{1} con el {2} ({3}). ¿Lo haces mejor? Código: {4}",
+                "I challenge you in " + GameBrand.Title + ": I lost {0}–{1} to the {2} ({3}). Can you do better? Code: {4}");
             // {0}–{1}: the friend who sent the code; {2}–{3}: the player who took it.
             T("challenge.result.won","Tu amigo: {0}–{1}. Tú: {2}–{3}. ¡Ganaste el reto!","Your friend: {0}–{1}. You: {2}–{3}. You won the challenge!");
             T("challenge.result.lost","Tu amigo: {0}–{1}. Tú: {2}–{3}. Perdiste el reto.","Your friend: {0}–{1}. You: {2}–{3}. You lost the challenge.");
@@ -267,6 +276,15 @@ namespace SquashClash.Core.Localization
             T("settings.switches","Sonido, vibración y mano","Sound, vibration and hand");
             T("settings.vibrationOn","Vibración: sí","Vibration: on");
             T("settings.vibrationOff","Vibración: no","Vibration: off");
+            T("settings.court","Cancha: {0}","Court: {0}");
+            T("matchSetup.title","Prepara el partido","Match setup");
+            T("matchSetup.court","Cancha","Court");
+            T("matchSetup.showOn","Mostrar antes de jugar: sí","Show before playing: on");
+            T("matchSetup.showOff","Mostrar antes de jugar: no","Show before playing: off");
+            T("matchSetup.skip","Saltar","Skip");
+            T("court.theme.barrio","Club del barrio","Neighborhood club");
+            T("court.theme.cobre","Cobre","Copper");
+            T("court.theme.noche","Noche en Los Ángeles","Night in Los Angeles");
             T("settings.language","Idioma","Language");
             T("settings.language.auto","Automático (iPhone)","Automatic (iPhone)");
             T("settings.language.spanish","Español","Español");

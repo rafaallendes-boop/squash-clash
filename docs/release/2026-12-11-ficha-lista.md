@@ -1,8 +1,10 @@
-# Ficha de App Store lista para cargar
+# Borrador de ficha de App Store
 
 11 dic 2026 · Rama `docs/ficha-app-store`, base `main` `1444760`. Redactó Claude (subagente, Opus) bajo la delegación del 10 dic (AGENTS §2). Solo documentación: sin cambios de código, presets, física ni hashes de §5. Nada se ha creado ni enviado en App Store Connect.
 
-**Alcance.** La ficha de App Store es exclusiva del PO (AGENTS §7) y la delegación del 10 dic no la cubre expresamente. Por eso este documento deja todo listo para copiar, pero **los textos, la categoría, Kids, la clasificación por edades y las respuestas de App Privacy son propuestas de Claude hasta que Rafael las apruebe**. Las elecciones de Claude van marcadas **Propuesta de Claude, pendiente de aprobación del PO**. La única decisión del PO registrada aquí es el precio de la 1.0 (§5), con su texto literal. Esta ficha reemplazará los §1–§4 del [borrador del 21 nov](2026-11-21-app-store-ficha.md) solo cuando el PO la apruebe. Hasta entonces el borrador sigue como está, y su §5 (texto de la política), §7 (pasos) y §8 (decisiones del PO) siguen vigentes.
+**Actualización del 12 dic.** «Squash Titans» es el nombre provisional elegido por Rafael. Queda pendiente la consulta legal antes de la tienda. [Registro del PO](../reviews/2026-11-18-po-approvals.md#12-dic-2026--nombre-provisional-squash-titans).
+
+**Alcance.** La ficha de App Store es exclusiva del PO (AGENTS §7) y la delegación del 10 dic no la cubre expresamente. Por eso este documento deja todo listo para copiar, pero **los textos, la categoría, Kids, la clasificación por edades y las respuestas de App Privacy son propuestas de Claude hasta que Rafael las apruebe**. Las elecciones de Claude van marcadas **Propuesta de Claude, pendiente de aprobación del PO**. El precio de la 1.0 se registra con el texto literal del PO en §5. Esta ficha reemplazará los §1–§4 del [borrador del 21 nov](2026-11-21-app-store-ficha.md) solo cuando el PO la apruebe. Hasta entonces el borrador sigue como está, y su §5 (texto de la política), §7 (pasos) y §8 (decisiones del PO) siguen vigentes.
 
 **Qué entra en la 1.0.** Lo que está en `main`. Desde `1444760`, `main` avanzó a `34e64e6` solo con #194 (AGENTS condensado, documentación), que no cambia la ficha. Estas PR siguen abiertas al 11 dic y cambiarían la ficha si entran:
 
@@ -23,7 +25,7 @@ Localizaciones: **Español (México)**, que App Store Connect usa para las tiend
 
 <!-- campo:es.nombre max:30 -->
 ```text
-Squash Clash
+Squash Titans
 ```
 
 <!-- campo:es.subtitulo max:30 -->
@@ -51,11 +53,11 @@ raqueta,deporte,pelota,rally,volea,partido,entrenar,arcade,pared,rival,saque,can
 raqueta,deporte,pelota,rally,volea,partido,torneo,entrenar,arcade,pared,rival,saque,cancha,zurdo
 ```
 
-Las palabras clave no repiten «squash», «clash», «3D», «solo» ni «dedo», que ya están en el nombre y el subtítulo. La variante B cambia «golpe» por «torneo». Si entra #193, cambiar «cancha» por «logros» en la variante que se use (mismo largo; **Propuesta de Claude, pendiente de aprobación del PO**).
+Las palabras clave no repiten «squash», «titans», «3D», «solo» ni «dedo», que ya están en el nombre y el subtítulo. La variante B cambia «golpe» por «torneo». Si entra #193, cambiar «cancha» por «logros» en la variante que se use (mismo largo; **Propuesta de Claude, pendiente de aprobación del PO**).
 
 <!-- campo:es.descripcion max:4000 -->
 ```text
-Squash Clash es squash en 3D para iPhone que se juega con un solo dedo. Apunta, tira hacia atrás para cargar el golpe y suelta. Si sueltas justo a tiempo, el golpe sale «Perfecto».
+Squash Titans es squash en 3D para iPhone que se juega con un solo dedo. Apunta, tira hacia atrás para cargar el golpe y suelta. Si sueltas justo a tiempo, el golpe sale «Perfecto».
 
 PARTIDOS
 • Partidos a 7 puntos, con 2 de diferencia, contra un rival que controla el juego.
@@ -134,7 +136,7 @@ Primera versión: partidos contra rivales de tres estilos en tres niveles, Camin
 
 <!-- campo:en.name max:30 -->
 ```text
-Squash Clash
+Squash Titans
 ```
 
 <!-- campo:en.subtitle max:30 -->
@@ -162,11 +164,11 @@ racquet,sport,ball,rally,volley,match,training,arcade,wall,rival,serve,court,sho
 racquet,sport,ball,rally,volley,match,tournament,training,arcade,wall,rival,serve,court,lefty
 ```
 
-Las palabras clave no repiten «squash», «clash», «one», «finger» ni «3D», que ya están en el nombre y el subtítulo. La variante B cambia «shot» y «offline» por «tournament». Si entra #193, cambiar «court» por «ranking» en la variante que se use (**Propuesta de Claude, pendiente de aprobación del PO**; recuento en 1.3). «offline» sigue siendo cierto con Game Center, porque el juego no lo necesita.
+Las palabras clave no repiten «squash», «titans», «one», «finger» ni «3D», que ya están en el nombre y el subtítulo. La variante B cambia «shot» y «offline» por «tournament». Si entra #193, cambiar «court» por «ranking» en la variante que se use (**Propuesta de Claude, pendiente de aprobación del PO**; recuento en 1.3). «offline» sigue siendo cierto con Game Center, porque el juego no lo necesita.
 
 <!-- campo:en.description max:4000 -->
 ```text
-Squash Clash is 3D squash for iPhone, played with one finger. Aim, pull back to load the shot and release. Let go right on time and the shot is “Perfect”.
+Squash Titans is 3D squash for iPhone, played with one finger. Aim, pull back to load the shot and release. Let go right on time and the shot is “Perfect”.
 
 MATCHES
 • Games to 7 points, win by 2, against a rival controlled by the game.
@@ -254,16 +256,16 @@ Contado con el script del apéndice sobre este mismo archivo (`len()` de Python 
 
 | Campo | ES | EN | Límite |
 |---|---|---|---|
-| Nombre | 12 | 12 | 30 |
+| Nombre | 13 | 13 | 30 |
 | Subtítulo | 26 | 20 | 30 |
 | Texto promocional | 155 | 146 | 170 |
 | Texto promocional B | 137 | 116 | 170 |
 | Palabras clave, bytes UTF-8 | 95 | 95 | 100 bytes |
 | Palabras clave B, bytes UTF-8 | 96 | 93 | 100 bytes |
 | Palabras clave con #193 (A / B), bytes UTF-8 | 95 / 96 | 97 / 95 | 100 bytes |
-| Descripción | 1.696 | 1.582 | 4.000 |
-| Descripción B | 1.894 | 1.780 | 4.000 |
-| Descripción, peor caso | 2.458 | 2.469 | 4.000 |
+| Descripción | 1.697 | 1.583 | 4.000 |
+| Descripción B | 1.895 | 1.781 | 4.000 |
+| Descripción, peor caso | 2.459 | 2.470 | 4.000 |
 | Novedades (no va en la 1.0) | 209 | 209 | 4.000 |
 | Novedades B (no va en la 1.0) | 233 | 235 | 4.000 |
 
@@ -271,7 +273,7 @@ El script también comprueba que las palabras clave, con y sin el cambio de #193
 
 ### 1.4 Por qué estos textos (propuesta de Claude, pendiente de aprobación del PO)
 
-- **Nombre «Squash Clash»**, el del proyecto (`productName` en `ProjectSettings.asset`). Apple exige nombres únicos en la tienda; no se puede comprobar hasta crear el registro de la app (pregunta abierta 1).
+- **Nombre provisional «Squash Titans»**, el del proyecto (`productName` en `ProjectSettings.asset`). Quedan pendientes la consulta legal y la disponibilidad en la tienda (pregunta abierta 1).
 - **Subtítulo.** El del 21 nov («Squash de un dedo, bola a bola») ya no describe el juego, que hoy tiene partidos, entrenamiento y repetición. «3D» y «un solo dedo» son lo que distingue al juego y se pueden comprobar en la primera captura.
 - **Solo lo que el código respalda.** Cada punto de la descripción sale de `main`: marcador a 7 con 2 de diferencia (`RallyParams.MatchTarget`/`MatchMargin`), estilos (`RivalAi.Name`), niveles (`FirstRunFlow.LevelTexts`), tandas (`ShotDrills`: Drive, Volea, Recepción), récords (`PersonalRecords`), vibración solo en «Perfecto» y válido (`FeedbackMap.TryHaptic`), audio original y fuente OFL (`FirstRunFlow.BuildCredits`, `Resources/Audio/PROVENANCE.md`). Sin «el mejor», sin marcas ni jugadores reales, sin cifras de rendimiento.
 - **El rival no se llama «IA».** El texto dice «un rival que controla el juego», que es exacto y no promete nada más.
@@ -324,7 +326,7 @@ Base verificada en `main` `1444760` el 11 dic:
   Nada de esto cambia la respuesta de App Privacy en la lectura de esta propuesta: Apple llama «recopilar» a lo que la app transmite de forma que el desarrollador o sus socios puedan acceder a los datos, y aquí la app no transmite nada. Por eso la ficha dice que el juego no envía los datos a ningún servidor, y no que nunca salen del iPhone.
 - **Política publicada** en la rama `gh-pages` (`663d913`, 5 dic, autor Rafael): coincide con esta respuesta para `main` en que la app no recopila ni transmite datos, pero dice «Estos datos nunca salen del dispositivo, salvo que tú los copies», y los respaldos de iOS en iCloud o en un computador también los sacan. Necesita la misma corrección que la ficha; hacerla es decisión del PO (pregunta abierta 7). Si entra #193 o #195 deja de calzar en parte, porque dice «no recopila, transmite ni comparte datos personales», «funciona sin conexión» y «no incluye cuentas, anuncios, analítica ni servicios de terceros». Ajustarla es del PO (pregunta abierta 7).
 
-Comprobación recomendada en el iPhone, sin herramientas nuevas: activar **Ajustes › Privacidad y seguridad › Informe de privacidad de apps**, jugar un partido y una tanda, y revisar que Squash Clash no aparezca con actividad de red. Esto cubre lo que el código no puede probar: si el motor de Unity envía algo por su cuenta (el informe del 21 nov no pudo confirmar en fuentes oficiales qué controla `submitAnalytics`). Si la build lleva Game Center (#193), anotar los dominios que aparezcan y revisar que sean de Apple antes de responder; cualquier otro dominio invalida la respuesta. Pregunta abierta 5.
+Comprobación recomendada en el iPhone, sin herramientas nuevas: activar **Ajustes › Privacidad y seguridad › Informe de privacidad de apps**, jugar un partido y una tanda, y revisar que Squash Titans no aparezca con actividad de red. Esto cubre lo que el código no puede probar: si el motor de Unity envía algo por su cuenta (el informe del 21 nov no pudo confirmar en fuentes oficiales qué controla `submitAnalytics`). Si la build lleva Game Center (#193), anotar los dominios que aparezcan y revisar que sean de Apple antes de responder; cualquier otro dominio invalida la respuesta. Pregunta abierta 5.
 
 **Si entra #193 (Game Center): sin respuesta propuesta; la decide el PO sobre la build aprobada.** Con sesión iniciada, el juego envía a Game Center los logros y dos puntajes (etapas de «Camino a Lima» y mejor racha de victorias) con la Social API de Unity, que en iOS es Game Center (`GameCenterService.cs` de la rama). Según la rama, no envía nada a un servidor propio ni a terceros y no lee el nombre ni el identificador del jugador. Antes de responder, el PO revisa:
 
@@ -447,7 +449,7 @@ Todo esto es **de Rafael**; nadie más lo hace ni lo da por hecho. El orden deta
 
 El precio quedó decidido por el PO (§5). El idioma principal y la ficha en inglés quedaron resueltos con #192 (1.2 y 1.4) y lo que declara la app pasó a §8 como comprobación. Las demás siguen abiertas.
 
-1. **Nombre disponible.** Si «Squash Clash» está tomado en la tienda, ¿qué alternativa? Propuesta: «Squash Clash: Rally 3D» (22 caracteres).
+1. **Nombre disponible.** Si «Squash Titans» está tomado en la tienda, la alternativa de borrador es «Squash Titans: Rally 3D» (23 caracteres). **Propuesta de Claude, pendiente de aprobación del PO.**
 2. **Número de versión.** `bundleVersion` es `0.1.0`. ¿La primera versión de la tienda sale como 1.0? Cambiarlo es un encargo aparte (toca la etiqueta del menú y `BuildInfo`).
 3. **Qué PR entran en la 1.0.** ¿Entran «Camino a Lima» (#190), el inglés (#192) y el reto (#195) antes de subir la build? Hoy están apiladas: #192 va sobre #190, #193 sobre #192 y #195 sobre #193. Define la variante A o B, los bloques opcionales de 1.1 y 1.2, la captura 6 y las notas de 5.1.
 4. **Game Center en la 1.0** (#193). ¿Sale la 1.0 con Game Center? Si sale, el PO tiene que crear en App Store Connect los 10 logros y las 2 tablas con los IDs exactos del [documento de la rama](https://github.com/rafaallendes-boop/squash-clash/blob/feat/game-center/docs/release/2026-12-11-game-center.md), con título y descripciones en los dos idiomas y una imagen por logro, y activar Game Center en la versión. Además: responder App Privacy con Game Center sobre la build aprobada (§3, sin respuesta propuesta) y confirmar la respuesta de Concursos (§2). Si no sale, la build no debería llevar la rama o debería exportarse sin `SQUASH_GAMECENTER=1`, que hoy fija `scripts/release-ios.sh` en esa rama.

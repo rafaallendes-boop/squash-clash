@@ -314,7 +314,9 @@ namespace SquashClash.Runtime.App
             gameObject.AddComponent<SquashClash.Runtime.Visual.ImpactFx>().Initialize(this,cameraRig);
             gameObject.AddComponent<SquashClash.Runtime.Visual.StrokeFx>().Initialize(this,cameraRig);
             var replayRecorder=gameObject.AddComponent<SquashClash.Runtime.Visual.ReplayRecorder>();replayRecorder.Initialize(this,rally,shot,ballView,placeholderPlayers);
-            gameObject.AddComponent<SquashClash.Runtime.Visual.ReplayPlayer>().Initialize(this,rally,replayRecorder,ballView,placeholderPlayers,aids);
+            var replayPlayer=gameObject.AddComponent<SquashClash.Runtime.Visual.ReplayPlayer>();
+            replayPlayer.Initialize(this,rally,replayRecorder,ballView,placeholderPlayers,aids);
+            courtView.BindCrowd(this,rally,replayPlayer);
             if(Config.Source.GetBool("practice.enabled"))LaunchCurrent();
             // Last: the start menu opens over a court that is already running (and pauses it) on a normal launch.
             gameObject.AddComponent<SquashClash.Runtime.Audio.AudioScape>().Initialize(this);
@@ -342,12 +344,26 @@ namespace SquashClash.Runtime.App
             }
         }
 
+        // The court look on screen. It changes only through SetCourtTheme, which the menu calls when a match or a drill starts, never mid-point.
+        public CourtThemeId ActiveCourtTheme { get; private set; } = CourtThemeId.Cobre;
+        public void SetCourtTheme(CourtThemeId id)
+        {
+            if (id == ActiveCourtTheme) return;
+            ActiveCourtTheme = id;
+            if (shownCourt != null) BuildCourt(shownCourt);
+        }
+        private void BuildCourt(CourtDimensions court)
+        {
+            courtView.Build(court, ActiveCourtTheme);
+            shownCourt = court;
+            UserEvents?.Menu("court", "theme-" + CourtThemes.Key(ActiveCourtTheme));
+        }
         private void OnLaunched(EffectiveConfig cfg)
         {
             FlushFrames();repeatElapsed=0;Clock.DebugSlowMotion=cfg.Source.Get("debug.slowMotion");Config=cfg; Params=cfg.Source;segmentConfig=cfg;ResetSegment();timing.RestartCapture();
             Metrics.Write("launch",cfg,ActivePresetName,ActivePresetFileHash,Tuning.PendingKeys.Count,MetricsSeed,Comparable(0),Host.Clock.DroppedSinceRestart,"{}");
             var court=cfg.Court;
-            if (shownCourt==null || !shownCourt.Equals(court)) { courtView.Build(court); shownCourt=court; }
+            if (shownCourt==null || !shownCourt.Equals(court) || courtView.Theme!=ActiveCourtTheme) BuildCourt(court);
             placeholderPlayers.Apply(cfg.Source); cameraRig.Apply(cfg.Source,court);
         }
         private void OnApplicationPause(bool paused)

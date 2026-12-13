@@ -82,6 +82,9 @@ namespace SquashClash.Capture
             app.GetComponent<ResumeOverlay>().Continue();app.Clock.Paused=false;
             app.Tuning.LoadPreset(PresetCodec.FromSet(app.Tuning.Defaults,"Perf",app.Build.Label),new List<string>());
             app.Tuning.Set("launcher.repeatSeconds",0);app.LaunchCurrent();
+            // Court looks (spec 2026-12-13-canchas): SQUASH_PERF_THEME=barrio|cobre|noche measures that court; unset, nothing changes.
+            string theme=Environment.GetEnvironmentVariable("SQUASH_PERF_THEME");
+            if(!string.IsNullOrEmpty(theme))app.SetCourtTheme(SquashClash.Core.Court.CourtThemes.Parse(theme));
             var rally=app.Rally;rally.Autopilot=true;rally.AutopilotTimingSigmaMs=15;rally.Level=AiLevel.Medium;rally.Seed=5;
             if (match)
             {
@@ -197,7 +200,7 @@ namespace SquashClash.Capture
                 ",\"batchesAvg\":"+F(batches/(double)frames)+",\"batchesMax\":"+maxBatches+",\"setPassAvg\":"+F(setPass/(double)frames)+",\"trianglesAvg\":"+F(triangles/(double)frames)+
                 ",\"renderers\":"+renderers+",\"gcBytesPerFrameAvg\":"+F(bytes/(double)frames)+",\"gcBytesPerFrameMax\":"+maxBytes+",\"gen0Collections\":"+collections+
                 ",\"feelViews\":"+ticks.Count+",\"feelTickMicrosPerFrame\":"+F(feelMicros)+",\"feelTickBytesPerFrame\":"+feelBytes+",\"figures\":"+figures+",\"figurePoseMicrosPerFrame\":"+F(figureMicros)+",\"figurePoseBytesPerFrame\":"+figureBytes+
-                ",\"launches\":"+(app.Host.LaunchId-firstFlight)+",\"pointsPlayed\":"+rally.PointsPlayed+",\"unity\":\""+Application.unityVersion+"\",\"device\":\""+SystemInfo.deviceModel+"\"}";
+                ",\"launches\":"+(app.Host.LaunchId-firstFlight)+",\"pointsPlayed\":"+rally.PointsPlayed+",\"courtTheme\":\""+app.ActiveCourtTheme+"\",\"unity\":\""+Application.unityVersion+"\",\"device\":\""+SystemInfo.deviceModel+"\"}";
             File.WriteAllText(Path.Combine(root,"perf-"+set+".json"),json+"\n");
             UnityEngine.Debug.Log("[SquashClash] perf "+json);
         }

@@ -4,6 +4,17 @@
 import { crc32, deflateSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 
+// --theme cobre|barrio|noche (default cobre). Barrio and Noche live in court-theme-atlas.mjs and write Visual/Court-<theme>.png;
+// the Cobre path below is untouched, so Visual/Cobre.png regenerates byte for byte.
+const themeArg = process.argv.indexOf('--theme');
+const theme = themeArg > 0 ? process.argv[themeArg + 1] : 'cobre';
+if (theme !== 'cobre') {
+    if (theme !== 'barrio' && theme !== 'noche') { console.error('Unknown theme: ' + theme); process.exit(1); }
+    const { buildTheme } = await import('./court-theme-atlas.mjs');
+    buildTheme(theme);
+    process.exit(0);
+}
+
 const size = 1024;
 const pixels = Buffer.alloc(size * (size * 3 + 1));
 const { sin, cos, abs, exp, min, max, floor, hypot, atan2, PI } = Math;

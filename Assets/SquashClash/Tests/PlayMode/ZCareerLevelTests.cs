@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 namespace SquashClash.Runtime.Tests
 {
-    // «Camino a Lima», review of #190 (item 6, commit 376ecda1): a stage match plays at the stage's level, and when the stage ends (leaving through
+    // «Camino a Los Ángeles», review of #190 (item 6, commit 376ecda1): a stage match plays at the stage's level, and when the stage ends (leaving through
     // the pause card, through the result card, or the court leaving the match mode) the court is given back the level chosen on «Dificultad», so the
     // DEV «Partido» reached through «Práctica (dev)» does not inherit it.
     public sealed class ZCareerLevelTests : ZFirstRunFixture

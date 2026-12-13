@@ -12,7 +12,7 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Tests
 {
-    // «Camino a Lima», review of #190 (finding 5): a finished match writes to the ladder once, and only a stage match does. The count is read from the
+    // «Camino a Los Ángeles», review of #190 (finding 5): a finished match writes to the ladder once, and only a stage match does. The count is read from the
     // metrics file («menu/career/stage-N-<outcome>», one line per registration) and from the saved ladder. The score is set through the public
     // MatchScore.PointWon on the running match (7-0): the point in play then ends on its own and the director closes the match.
     public sealed class ZCareerRecordTests : ZFirstRunFixture
@@ -77,7 +77,7 @@ namespace SquashClash.Runtime.Tests
             yield return KeepUpdating();
             Assert.That(Won,Is.EqualTo(0),"a defeat opens nothing");
             Assert.That(CareerActions(),Is.EqualTo(new[]{"stage-1-lost"}),"one registration");
-            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("Camino a Lima · Etapa 1: vuelve a intentarlo."));
+            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("Camino a Los Ángeles · Etapa 1: vuelve a intentarlo."));
         }
         [UnityTest] public IEnumerator Rematch_OfAStage_IsRecordedAsAMatchOfItsOwn()
         {
@@ -93,7 +93,7 @@ namespace SquashClash.Runtime.Tests
             Finish(PlayerId.Human);yield return KeepUpdating();
             Assert.That(CareerActions(),Is.EqualTo(new[]{"stage-1-stagewon","stage-1-lost","stage-1-wonagain"}));
             Assert.That(Won,Is.EqualTo(1));
-            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("Camino a Lima · Etapa 1 ganada otra vez."));
+            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("Camino a Los Ángeles · Etapa 1 ganada otra vez."));
         }
         // Same level and style as stage 1 (Fácil, Fondista): the ladder must still not count it.
         [UnityTest] public IEnumerator Jugar_WithTheLevelAndStyleOfAStage_RegistersNothing()
@@ -156,7 +156,7 @@ namespace SquashClash.Runtime.Tests
             yield return StartStage(0);
             Finish(PlayerId.Rival);yield return KeepUpdating();
             Assert.That(CareerLines(),Is.EqualTo(1),"second stage card");
-            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("Camino a Lima · Etapa 1: vuelve a intentarlo."));
+            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("Camino a Los Ángeles · Etapa 1: vuelve a intentarlo."));
             Click("match-result-rematch");Refresh();yield return null;
             Finish(PlayerId.Rival);yield return KeepUpdating();
             Assert.That(CareerLines(),Is.EqualTo(1),"stage rematch: one line, not two");

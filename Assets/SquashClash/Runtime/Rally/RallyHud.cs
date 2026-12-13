@@ -62,6 +62,9 @@ namespace SquashClash.Runtime.Rally
         public bool PausedByPlayer {get;private set;}
         // First run: the result card's "Volver al inicio".
         public event System.Action MenuRequested;
+        // «Camino a Los Ángeles»: the result card's «Siguiente etapa» (the menu flow starts the next stage).
+        public event System.Action NextStageRequested;
+        private Button resultNext;
         // First run: the start menu sets the first match whose result card offers «Practicar recepción»; the button shows only on that match's
         // result (a rematch or any other match is a new MatchScore) and raises the request, the menu flow does the rest.
         public MatchScore ReceptionPracticeMatch {get;set;}
@@ -178,11 +181,13 @@ namespace SquashClash.Runtime.Rally
             resultLongest=Text("","sc-result-last");resultLongest.name="match-result-longest";card.Add(resultLongest);
             resultHighlight=Text("","sc-result-highlight");resultHighlight.name="match-result-highlight";resultHighlight.style.display=DisplayStyle.None;card.Add(resultHighlight);
             resultRecord=Text("","sc-result-record");resultRecord.name="match-result-record";card.Add(resultRecord);
-            // «Camino a Lima»: the stage line (FirstRunFlow.CareerResult) is built when a stage match ends and sits in the card only then (ShowCareerLine);
+            // «Camino a Los Ángeles»: the stage line (FirstRunFlow.CareerResult) is built when a stage match ends and sits in the card only then (ShowCareerLine);
             // any other card keeps main's tree.
             BuildChallengeLine(card); // «Reto entre compañeros» (RallyHud.Challenge.cs)
             var actions=new VisualElement{pickingMode=PickingMode.Ignore};actions.AddToClassList("sc-result-buttons");card.Add(actions);
             resultRematch=Add(actions,"match-result-rematch",Loc.Get("result.rematch"),()=>{rally.Rematch();Refresh();});resultRematch.AddToClassList("sc-button--primary");
+            // Built once, in the row only while a counted stage win leaves the next stage open (ShowNextStage): any other card keeps main's tree.
+            resultNext=Add(actions,"match-result-next-stage",CareerLadder.NextStageText,()=>{NextStageRequested?.Invoke();Refresh();});resultNext.AddToClassList("sc-button--primary");resultNext.RemoveFromHierarchy();
             // Built once, but only in the row while it is offered (ShowPracticeOffer): any other card keeps main's tree.
             resultPracticeReception = AddPracticeOffer(actions, FirstRunFlow.ReceptionDrillId, "match-result-practice-reception", Loc.Get("result.practiceReception"));
             resultPracticeVolley = AddPracticeOffer(actions, FirstRunFlow.VolleyDrillId, "match-result-practice-volley", Loc.Get("result.practiceVolley"));
@@ -491,6 +496,15 @@ namespace SquashClash.Runtime.Rally
         private static VisualElement Chip(string style){var chip=new VisualElement{pickingMode=PickingMode.Ignore};chip.AddToClassList("sc-chip");chip.AddToClassList(style);return chip;}
         public void ToggleMode(){if(rally.Active)rally.StopMode();else rally.StartMode();Refresh();}
         public void StartMatch(){rally.StartMatch();Refresh();}
+        // «Siguiente etapa» takes the primary place in front of «Revancha», which turns secondary; off, the card is main's again.
+        private void ShowNextStage(bool on)
+        {
+            resultNext.RemoveFromHierarchy();
+            resultRematch.EnableInClassList("sc-button--primary",!on);
+            if(!on)return;
+            resultNext.text=CareerLadder.NextStageText;
+            resultActions.Insert(resultActions.IndexOf(resultRematch),resultNext);
+        }
         private void ShowCareerLine(string line)
         {
             if(line.Length==0){resultCareer?.RemoveFromHierarchy();return;}
@@ -731,7 +745,7 @@ namespace SquashClash.Runtime.Rally
                     bool counted=MenuMatch&&!autopilotSeen&&!rally.Autopilot;
                     reviewPrompt?.ObserveResult(rally.Match,counted);
                     var broken=counted?PersonalRecords.Apply(summary):null;
-                    string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";ShowCareerLine(careerLine);
+                    string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";ShowCareerLine(careerLine);ShowNextStage(over==1&&app.FirstRun?.CareerNextStageReady==true);
                     ShowChallenge(counted,rally.Match.Human,rally.Match.Rival);
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     string recordLine=PersonalRecords.CardLine(broken);resultRecord.text=recordLine;resultRecord.style.display=recordLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;

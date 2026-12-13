@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using SquashClash.Core.Court;
+using SquashClash.Core.Rally;
+using SquashClash.Runtime.App;
 using SquashClash.Runtime.Physics;
+using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -10,18 +13,88 @@ namespace SquashClash.Runtime.Court
 {
     public sealed class CourtView : MonoBehaviour
     {
+        private static readonly int CrowdMotion = Shader.PropertyToID("_CrowdMotion");
+        private const float SitBeforeServeSeconds = .5f;
         private GameObject geometry;
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
+        private Material courtMaterial;
+        private AppBootstrap app;
+        private RallyDirector rally;
+        private ReplayPlayer replay;
+        private ResumeOverlay resume;
+        private Vector4 crowdState;
+        private RallyPhase lastCrowdPhase;
+        private int lastCrowdPoint;
+        private float breathingTime, reactionAge;
 
-        public void Build(CourtDimensions d)
+        internal void BindCrowd(AppBootstrap app, RallyDirector rally, ReplayPlayer replay)
         {
+            this.app = app;
+            this.rally = rally;
+            this.replay = replay;
+            resume = app.GetComponent<ResumeOverlay>();
+        }
+
+        private void LateUpdate() => TickCrowd(Mathf.Min(Time.unscaledDeltaTime, .05f));
+
+        public void TickCrowd(float dt)
+        {
+            if (courtMaterial == null || app == null) return;
+            if (replay.Playing || !rally.Active)
+            {
+                SetCrowdMotion(Vector4.zero);
+                return;
+            }
+            if (app.Clock.Paused || resume.IsVisible) return;
+
+            var phase = rally.Phase;
+            if (lastCrowdPhase != phase || lastCrowdPoint != rally.PointsPlayed)
+            {
+                lastCrowdPhase = phase;
+                lastCrowdPoint = rally.PointsPlayed;
+                reactionAge = 0;
+            }
+
+            breathingTime = Mathf.Repeat(breathingTime + dt, 2f);
+            float participation = 0, standing = 1;
+            if ((phase == RallyPhase.PointOver || phase == RallyPhase.MatchOver) &&
+                rally.LastPoint is PointResult point && point.Winner.HasValue)
+            {
+                reactionAge = Mathf.Min(reactionAge + dt, 4f);
+                if (phase == RallyPhase.MatchOver)
+                {
+                    participation = .9f;
+                }
+                else
+                {
+                    participation = point.Shots <= 3 ? .27f : point.Shots < LongRally.ApplauseShots ? .43f : .63f;
+                    standing = Mathf.Clamp01((float)(rally.WaitBetweenPoints - rally.PauseElapsed) / SitBeforeServeSeconds);
+                }
+            }
+            SetCrowdMotion(new Vector4(breathingTime, participation, reactionAge, standing));
+        }
+
+        private void SetCrowdMotion(Vector4 motion)
+        {
+            if (crowdState == motion) return;
+            crowdState = motion;
+            courtMaterial.SetVector(CrowdMotion, motion);
+        }
+
+        // The court look this view was built with (set at the top of every Build).
+        public CourtThemeId Theme { get; private set; } = CourtThemeId.Cobre;
+        public void Build(CourtDimensions d) => Build(d, CourtThemeId.Cobre);
+        public void Build(CourtDimensions d, CourtThemeId theme)
+        {
+            Theme = theme;
+            var palette = CourtPalette.For(theme);
             Clear();
             geometry = new GameObject("Geometry");
             geometry.transform.SetParent(transform, false);
 
             // Keep the individual, named planes and bands inspectable. The rear glass
             // (including its inward-facing out line) must not obscure the spectator view.
-            var club = new CobreClub();
+            var club = new CobreClub(palette);
             Surface(SurfaceId.Floor, d.Width, d.Length, CobreClub.Floor);
             Surface(SurfaceId.FrontWall, d.Width, d.WallHeight, CobreClub.Front);
             Surface(SurfaceId.LeftWall, d.Length, d.WallHeight, CobreClub.Side);
@@ -40,7 +113,7 @@ namespace SquashClash.Runtime.Court
                     World(band.Surface, band.B, d) + offset,
                     World(band.Surface, band.B + growth, d) + offset,
                     World(band.Surface, band.A + growth, d) + offset },
-                    normal, CobreClub.White, new Color32(255, 242, 215, 255), band.Surface != SurfaceId.BackWall);
+                    normal, CobreClub.White, palette.Line, band.Surface != SurfaceId.BackWall);
             }
 
             Quad("TinPanel", geometry.transform, new[] {
@@ -48,11 +121,12 @@ namespace SquashClash.Runtime.Court
                 new Vector3(d.Width, d.TinTop, .0005f), new Vector3(0, d.TinTop, .0005f) },
                 Vector3.forward, CobreClub.Tin, Color.white);
 
-            var court = Keep(new Material(Resources.Load<Shader>("Visual/CobreCourt")) { name = "Cobre" });
-            court.SetTexture("_BaseMap", Resources.Load<Texture2D>("Visual/Cobre"));
-            Draw(club.Build(d), court);
+            courtMaterial = Keep(new Material(Resources.Load<Shader>("Visual/CobreCourt")) { name = "Cobre" });
+            courtMaterial.SetTexture("_BaseMap", Resources.Load<Texture2D>(CourtPalette.AtlasPath(theme)));
+            courtMaterial.SetVector(CrowdMotion, crowdState);
+            Draw(club.Build(d), courtMaterial);
             var glass = Keep(VisualKit.NewFx("Reflections", Color.white, false, Texture2D.whiteTexture));
-            Draw(CobreClub.Glass(d), glass);
+            Draw(CobreClub.Glass(d, palette), glass);
 
             void Surface(SurfaceId id, float width, float height, Rect patch)
             {
@@ -109,6 +183,7 @@ namespace SquashClash.Runtime.Court
 
         private void Clear()
         {
+            courtMaterial = null;
             if (geometry != null)
             {
                 geometry.SetActive(false);
