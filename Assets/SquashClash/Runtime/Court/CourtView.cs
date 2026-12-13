@@ -121,7 +121,7 @@ namespace SquashClash.Runtime.Court
             courtMaterial.SetVector(CrowdMotion, crowdState);
             Draw(club.Build(d), courtMaterial);
             var glass = Keep(VisualKit.NewFx("Reflections", Color.white, false, Texture2D.whiteTexture));
-            Draw(CobreClub.Glass(d), glass);
+            Draw(CobreClub.Glass(d, CourtPalette.For(CourtThemeId.Cobre)), glass);
 
             void Surface(SurfaceId id, float width, float height, Rect patch)
             {
