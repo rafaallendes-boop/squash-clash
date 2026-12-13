@@ -36,6 +36,14 @@ namespace SquashClash.Core.Rally
             new CareerStage(8,"Final sudamericana","Lima","Lucho Paredes",RivalStyleId.Completo,AiLevel.Hard)
         };
         private static readonly string[] LevelKeys={"level.easy","level.medium","level.hard"};
+        // STUB for the RED run: replaced by the real members right after.
+        public void Restart(){}
+        public bool HasOpenStageAfter(int index)=>false;
+        public static string NextStageText=>"";
+        public static string RestartText=>"";
+        public static string RestartConfirmText=>"";
+        public static string RestartYesText=>"";
+        public static string RestartNoText=>"";
         public int Won {get;private set;}
         public bool Complete=>Won==Stages.Count;
         // The stage to play next: the first one not won yet; -1 once the final is won.
