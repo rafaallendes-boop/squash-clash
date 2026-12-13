@@ -314,7 +314,9 @@ namespace SquashClash.Runtime.App
             gameObject.AddComponent<SquashClash.Runtime.Visual.ImpactFx>().Initialize(this,cameraRig);
             gameObject.AddComponent<SquashClash.Runtime.Visual.StrokeFx>().Initialize(this,cameraRig);
             var replayRecorder=gameObject.AddComponent<SquashClash.Runtime.Visual.ReplayRecorder>();replayRecorder.Initialize(this,rally,shot,ballView,placeholderPlayers);
-            gameObject.AddComponent<SquashClash.Runtime.Visual.ReplayPlayer>().Initialize(this,rally,replayRecorder,ballView,placeholderPlayers,aids);
+            var replayPlayer=gameObject.AddComponent<SquashClash.Runtime.Visual.ReplayPlayer>();
+            replayPlayer.Initialize(this,rally,replayRecorder,ballView,placeholderPlayers,aids);
+            courtView.BindCrowd(this,rally,replayPlayer);
             if(Config.Source.GetBool("practice.enabled"))LaunchCurrent();
             // Last: the start menu opens over a court that is already running (and pauses it) on a normal launch.
             gameObject.AddComponent<SquashClash.Runtime.Audio.AudioScape>().Initialize(this);

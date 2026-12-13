@@ -189,14 +189,14 @@ namespace SquashClash.Capture
 
 #if UNITY_EDITOR
         // Optional video of the same seeded game. No packages, player code or iOS build required.
-        private IEnumerator RecordRally()
+        private IEnumerator RecordRally(string fileName = "rally.mp4", int seconds = 10)
         {
             const int width=720, height=1280, fps=30;
             var video = new VideoTrackAttributes
             {
                 width=width, height=height, frameRate=new MediaRational(fps), includeAlpha=false
             };
-            using var writer = new MediaEncoder(Path.Combine(directory, "rally.mp4"), video);
+            using var writer = new MediaEncoder(Path.Combine(directory, fileName), video);
             var pixels = new Texture2D(width, height, TextureFormat.RGBA32, false);
             var small = RenderTexture.GetTemporary(width, height);
             float previous = Time.captureDeltaTime;
@@ -204,7 +204,7 @@ namespace SquashClash.Capture
             {
                 Time.captureDeltaTime = 1f/fps;
                 double elapsed = 0;
-                for (int i=0; i<fps*10; i++)
+                for (int i=0; i<fps*seconds; i++)
                 {
                     elapsed += 1d/fps;
                     while (elapsed >= StepReal)
