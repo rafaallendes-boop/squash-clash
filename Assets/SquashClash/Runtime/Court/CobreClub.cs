@@ -23,6 +23,7 @@ namespace SquashClash.Runtime.Court
         private readonly List<Vector3> vertices = new List<Vector3>();
         private readonly List<Color32> colors = new List<Color32>();
         private readonly List<Vector2> uv = new List<Vector2>();
+        private readonly List<Vector4> crowd = new List<Vector4>();
         private readonly List<int> indices = new List<int>();
 
         public void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color32 bottom, Color32 top, Rect patch)
@@ -32,6 +33,7 @@ namespace SquashClash.Runtime.Court
             colors.Add(bottom); colors.Add(bottom); colors.Add(top); colors.Add(top);
             uv.Add(patch.min); uv.Add(new Vector2(patch.xMax, patch.yMin));
             uv.Add(patch.max); uv.Add(new Vector2(patch.xMin, patch.yMax));
+            crowd.Add(Vector4.zero); crowd.Add(Vector4.zero); crowd.Add(Vector4.zero); crowd.Add(Vector4.zero);
             indices.Add(n); indices.Add(n + 1); indices.Add(n + 2);
             indices.Add(n); indices.Add(n + 2); indices.Add(n + 3);
         }
@@ -39,12 +41,13 @@ namespace SquashClash.Runtime.Court
         private void Panel(Vector3 origin, Vector3 span, Vector3 rise, Color32 bottom, Color32 top) =>
             Face(origin, origin + span, origin + span + rise, origin + rise, bottom, top, White);
 
-        private Mesh Finish(string name)
+        private Mesh Finish(string name, bool hasCrowd = false)
         {
             var mesh = new Mesh { name = name };
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
             mesh.SetUVs(0, uv);
+            if (hasCrowd) mesh.SetUVs(1, crowd);
             mesh.SetTriangles(indices, 0);
             mesh.UploadMeshData(true);
             return mesh;
@@ -112,7 +115,7 @@ namespace SquashClash.Runtime.Court
             var horizon = center + up * 2 - forward * 9;
             Face(horizon - right * 21, horizon + right * 21, horizon + right * 21 + up * 18,
                 horizon - right * 21 + up * 18, Color.white, Color.white, Andes);
-            return Finish("Cobre club");
+            return Finish("Cobre club", hasCrowd: true);
         }
 
         private void Gallery(Vector3 front, Vector3 across, Vector3 away, int seats, System.Random random)
@@ -133,37 +136,70 @@ namespace SquashClash.Runtime.Court
                     if (i % 9 == 0) continue; // aisle
                     float jitter = .11f * (float)random.NextDouble();
                     var position = start + across * ((i + .4f) * spacing + jitter) + up * jitter;
-                    Spectator(position, across, random);
+                    Spectator(position, across, -away, random);
                 }
             }
         }
 
-        private static readonly uint[] Shirts = { 0x368179, 0xba664f, 0x875777, 0x986043, 0x514e6e, 0xba957b, 0x78353c };
+        private static readonly uint[] Shirts = { 0x368179, 0xba664f, 0x875777, 0x986043, 0x514e6e, 0xba957b, 0x78353c, 0x635e56, 0x9c7c48 };
         private static readonly uint[] Skin = { 0x96573e, 0xc5805d, 0x844532, 0xc89678 };
         private static readonly uint[] Hair = { 0x211e26, 0x42282d, 0x342128, 0x774839 };
 
-        // Chiselled busts with varying shoulders, hair, caps and raised arms. Darker
-        // than the court and facing inward. Each takes at most 16 triangles.
-        private void Spectator(Vector3 seat, Vector3 axis, System.Random random)
+        // Chiselled busts facing inward. The accessory and the two arms use the
+        // original optional faces, keeping the 16-triangle budget per spectator.
+        private void Spectator(Vector3 seat, Vector3 axis, Vector3 inward, System.Random random)
         {
+            int firstVertex = vertices.Count;
             Color32 shirt = Rgb(Shirts[random.Next(Shirts.Length)]);
             Color32 skin = Rgb(Skin[random.Next(Skin.Length)]);
             Color32 hair = Rgb(Hair[random.Next(Hair.Length)]);
-            float scale = .89f + .18f * (float)random.NextDouble();
-            float w = .18f + .055f * (float)random.NextDouble();
-            Vector3 P(float x, float y) => seat + (axis * x + Vector3.up * y) * scale;
+            float size = (float)random.NextDouble(), posture = (float)random.NextDouble();
+            float scale = .89f + .18f * size, w = .18f + .055f * posture;
+            float lean = (size - .5f) * .15f;
+            float phase = .001f + .998f * Mathf.Repeat(size * 1.73f + posture * 2.11f, 1f);
+            Vector3 P(float x, float y) => seat + (axis * (x + y * lean) + Vector3.up * y) * scale;
             Face(P(-.17f, .08f), P(.17f, .08f), P(w, .52f), P(-w, .52f), Charcoal, shirt, White);
             Face(P(-w, .52f), P(w, .52f), P(.10f, .59f), P(-.10f, .59f), shirt, shirt, White);
             Face(P(-.07f, .59f), P(.07f, .59f), P(.137f, .71f), P(-.137f, .71f), hair, skin, White);
             Face(P(-.137f, .71f), P(.137f, .71f), P(.125f, .82f), P(-.125f, .82f), skin, skin, White);
             Face(P(-.125f, .82f), P(.125f, .82f), P(.09f, .91f), P(-.09f, .91f), hair, hair, White);
             if (random.Next(4) == 0)
-                Face(P(-.139f, .79f), P(.17f, .79f), P(.11f, .88f), P(-.124f, .88f), shirt, shirt, White);
+            {
+                Vector3 trim = inward * .006f;
+                if (posture < .34f)
+                    Face(P(-.139f, .79f) + trim, P(.17f, .79f) + trim, P(.11f, .88f) + trim, P(-.124f, .88f) + trim, shirt, shirt, White);
+                else if (posture < .67f)
+                    Face(P(-.109f, .747f) + trim, P(.109f, .747f) + trim, P(.11f, .78f) + trim, P(-.11f, .78f) + trim, Charcoal, hair, White);
+                else
+                    Face(P(-.085f, .55f) + trim, P(.11f, .55f) + trim, P(.07f, .63f) + trim, P(-.08f, .63f) + trim, Brass, shirt, White);
+            }
+
+            int firstArm = vertices.Count;
+            int firstSide = 1;
             if (random.Next(3) == 0)
             {
-                int s = random.Next(2) == 0 ? 1 : -1;
-                Face(P(s * .14f, .47f), P(s * .21f, .40f), P(s * .32f, .70f), P(s * .25f, .72f), shirt, skin, White);
-                Face(P(s * .25f, .72f), P(s * .32f, .70f), P(s * .35f, .94f), P(s * .26f, .94f), skin, skin, White);
+                firstSide = random.Next(2) == 0 ? 1 : -1;
+                Vector3 trim = inward * .01f;
+                for (int i = 0; i < 2; i++)
+                {
+                    int side = i == 0 ? firstSide : -firstSide;
+                    float handY = .32f + (i == 0 ? .09f * posture : .06f * size);
+                    Face(P(side * .14f, .46f) + trim, P(side * .23f, .39f) + trim,
+                        P(side * .24f, handY) + trim, P(side * .17f, handY - .04f) + trim,
+                        shirt, skin, White);
+                }
+            }
+
+            // Signed phase also selects the horizontal axis. The other three
+            // channels are body height, signed hand weight and arm lift.
+            float signedPhase = axis.x > .5f ? phase : -phase;
+            for (int i = firstVertex; i < vertices.Count; i++)
+            {
+                float body = Mathf.Clamp01((vertices[i].y - seat.y) / (.62f * scale));
+                int armVertex = i - firstArm;
+                bool hand = armVertex >= 0 && armVertex % 4 >= 2;
+                float side = armVertex < 4 ? firstSide : -firstSide;
+                crowd[i] = new Vector4(signedPhase, body, hand ? side : 0, hand ? 1 : 0);
             }
         }
 
