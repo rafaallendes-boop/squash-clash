@@ -1,0 +1,98 @@
+using System.IO;
+using NUnit.Framework;
+using SquashClash.Core.Players;
+using SquashClash.Core.Rally;
+using UnityEngine;
+
+namespace SquashClash.Core.Tests.Players
+{
+    public class PlayerTraitsTests
+    {
+        private PlayerCatalog catalog;
+
+        [SetUp]
+        public void SetUp() => catalog = PlayerCatalog.Parse(File.ReadAllText(Path.Combine(Application.dataPath,
+            "SquashClash/Editor/PlayerSelection/Players.v1.json")));
+
+        [Test]
+        public void ReferenceAndNullAreExactlyNeutral()
+        {
+            foreach (var traits in new[] { PlayerTraits.For(catalog.Resolve(PlayerCatalog.ReferenceId)), PlayerTraits.For(null), PlayerTraits.Neutral, default })
+            {
+                Assert.That(traits.IsNeutral, Is.True);
+                Assert.That(traits.SpeedFactor, Is.EqualTo(1f));
+                Assert.That(traits.EnduranceCostFactor, Is.EqualTo(1f));
+                Assert.That(traits.PowerFraction, Is.EqualTo(0f));
+                Assert.That(traits.ControlFactor, Is.EqualTo(1f));
+                Assert.That(traits.VolleySprintFactor, Is.EqualTo(1f));
+                Assert.That(traits.RecoveryFactor, Is.EqualTo(1f));
+                Assert.That(traits.Sprint(2f), Is.EqualTo(2f));
+                var move = new MoveSettings(3f, 5f, 4f, .05f, 60);
+                Assert.That(traits.Movement(move), Is.EqualTo(move));
+            }
+        }
+
+        [Test]
+        public void RetrieverValues()
+        {
+            var t = PlayerTraits.For(catalog.Resolve(PlayerCatalog.RetrieverId));
+            Assert.That(t.IsNeutral, Is.False);
+            Assert.That(t.SpeedFactor, Is.EqualTo(1.15f).Within(1e-5f));
+            Assert.That(t.EnduranceCostFactor, Is.EqualTo(.58f).Within(1e-5f));
+            Assert.That(t.PowerFraction, Is.EqualTo(-.06f).Within(1e-5f));
+            Assert.That(t.VolleySprintFactor, Is.EqualTo(.6f).Within(1e-5f));
+        }
+
+        [Test]
+        public void FinisherValues()
+        {
+            var t = PlayerTraits.For(catalog.Resolve(PlayerCatalog.FinisherId));
+            Assert.That(t.PowerFraction, Is.EqualTo(.09f).Within(1e-5f));
+            Assert.That(t.VolleySprintFactor, Is.EqualTo(1.48f).Within(1e-5f));
+            Assert.That(t.RecoveryFactor, Is.EqualTo(.76f).Within(1e-5f));
+            Assert.That(t.EnduranceCostFactor, Is.EqualTo(1.30f).Within(1e-5f));
+        }
+
+        [Test]
+        public void TacticianValues()
+        {
+            var t = PlayerTraits.For(catalog.Resolve(PlayerCatalog.TacticianId));
+            Assert.That(t.ControlFactor, Is.EqualTo(.64f).Within(1e-5f));
+            Assert.That(t.RecoveryFactor, Is.EqualTo(1.16f).Within(1e-5f));
+            Assert.That(t.SpeedFactor, Is.EqualTo(.91f).Within(1e-5f));
+        }
+
+        [Test]
+        public void EveryPlayerSpendsTheSameSixAxisBudget()
+        {
+            Assert.That(PlayerTraits.Axes.Length, Is.EqualTo(6));
+            foreach (var player in catalog.Players)
+            {
+                int sum = 0;
+                foreach (var axis in PlayerTraits.Axes) sum += player.Rating(axis);
+                Assert.That(sum, Is.EqualTo(300), player.Id);
+            }
+        }
+
+        [Test]
+        public void VolleySprintNeverDropsBelowWalking()
+        {
+            var weak = PlayerTraits.For(catalog.Resolve(PlayerCatalog.RetrieverId));
+            Assert.That(weak.Sprint(2f), Is.EqualTo(1.6f).Within(1e-5f));
+            Assert.That(weak.Sprint(1f), Is.EqualTo(1f));
+            Assert.That(weak.Sprint(1.1f), Is.GreaterThanOrEqualTo(1f));
+            var strong = PlayerTraits.For(catalog.Resolve(PlayerCatalog.FinisherId));
+            Assert.That(strong.Sprint(2f), Is.EqualTo(2.48f).Within(1e-5f));
+        }
+
+        [Test]
+        public void MovementScalesSpeedAndAccelerationTogether()
+        {
+            var move = new MoveSettings(3f, 5f, 4f, .05f, 60);
+            var scaled = PlayerTraits.For(catalog.Resolve(PlayerCatalog.RetrieverId)).Movement(move);
+            Assert.That(scaled.Accel, Is.EqualTo(3f * 1.15f).Within(1e-5f));
+            Assert.That(scaled.MaxSpeed, Is.EqualTo(5f * 1.15f).Within(1e-5f));
+            Assert.That(scaled.Brake, Is.EqualTo(4f));
+        }
+    }
+}
