@@ -418,6 +418,8 @@ namespace SquashClash.Runtime.Rally
         }
         // f_s of the human at its contact step. The preview (contact still ahead) uses the energy as it is now; the authoritative
         // solve first brings bodies and energy up to that very step, exactly what the next StepBodies would do, only earlier.
+        // The human's arm as the contact preview sees it (two-wall forecast): the player type's power bonus rides on it.
+        public FatigueArm HumanPreviewArm()=>context==null||HumanEnergy==null?FatigueArm.None:HumanStrikerArm(0,false);
         private FatigueArm HumanStrikerArm(long step,bool authoritative)
         {
             if(!authoritative)return context.Fatigue.Arm(HumanEnergy.Energy).WithPlayer(humanTraits);
