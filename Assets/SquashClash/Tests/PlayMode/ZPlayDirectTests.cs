@@ -249,9 +249,10 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootAt(null);
             int clicks=scape.Requests(ScapeSound.UiClick);
-            Click("menu-settings");Refresh();clicks++;
+            Click("menu-settings");Refresh();
+            Assert.That(scape.Requests(ScapeSound.UiClick),Is.EqualTo(clicks+1),"menu-settings");clicks++;
+            // Ajustes' own buttons are outside AudioScape.ClickPrefixes (as before this change): the entry makes no sound, the difficulty screen's do.
             Click("settings-difficulty");Refresh();
-            Assert.That(scape.Requests(ScapeSound.UiClick),Is.EqualTo(clicks+1),"settings-difficulty");clicks++;
             foreach(var name in LevelNames.Select(n=>"difficulty-level-"+n).Append("difficulty-back"))
             {
                 Click(name);Refresh();

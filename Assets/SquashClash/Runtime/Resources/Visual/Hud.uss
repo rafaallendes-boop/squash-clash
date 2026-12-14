@@ -495,6 +495,7 @@
 .sc-match-who { flex-grow: 1; flex-shrink: 1; flex-direction: row; align-items: center; justify-content: center; padding-left: 4px; padding-right: 4px; }
 .sc-match-swatch { width: 22px; height: 22px; flex-shrink: 0; margin-right: 10px; border-radius: 11px; border-width: 2px; border-color: var(--ink); }
 .sc-match-name { font-size: 20px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: var(--ink); flex-shrink: 1; white-space: normal; }
+.sc-match-levels { margin-bottom: 10px; }
 .sc-match-courts { flex-direction: row; flex-shrink: 0; margin-bottom: 10px; border-width: 2px; border-color: var(--ink); border-radius: 4px; overflow: hidden; }
 .sc-wall .unity-button.sc-match-court { transition-property: none; height: auto; min-height: 84px; flex-direction: column; align-items: center; justify-content: flex-start; padding: 12px 4px 8px 4px; }
 .sc-match-sample { flex-direction: row; flex-shrink: 0; width: 66px; height: 18px; margin-bottom: 8px; border-width: 2px; border-color: var(--ink-line); border-radius: 3px; overflow: hidden; }

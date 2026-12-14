@@ -1,12 +1,13 @@
 using SquashClash.Core.Court;
 using SquashClash.Core.Localization;
+using SquashClash.Core.Rally;
 using SquashClash.Runtime.Court;
 using SquashClash.Runtime.Players;
 using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
 {
-    // «Prepara el partido» (brief 2026-12-13-t, PO 13 Dec): Jugar opens a screen with the player and the court before a free match. Jugar plays with
+    // «Prepara el partido» (brief 2026-12-13-t, PO 13 Dec; the level joined it on 14 Dec, brief W): Jugar opens a screen with the player, the rival's level and the court before a free match. Jugar plays with
     // what is chosen and saves it; Saltar plays with what was saved and drops what was not confirmed; Volver goes back to the menu; «Mostrar antes
     // de jugar» turns the screen off (Settings has the same switch). Only the menu's Jugar opens it, and never before the tutorial has been seen.
     // The player is chosen in a compact row, not the full picker: the picker's 3D studio (its own camera and render texture) does not fit under a
@@ -15,11 +16,12 @@ namespace SquashClash.Runtime.Menu
     {
         private static readonly CourtThemeId[] SetupCourts={CourtThemeId.Barrio,CourtThemeId.Cobre,CourtThemeId.Noche};
         private VisualElement matchSetup;
-        private Label setupTitle,setupPlayerHeading,setupCourtHeading,setupPlayerName;
+        private Label setupTitle,setupPlayerHeading,setupLevelHeading,setupCourtHeading,setupPlayerName;
         private VisualElement setupSwatch;
         private TraitRadar setupRadar;
         private Button setupPrev,setupNext,setupShow,setupPlay,setupSkip,setupBack,settingsMatchSetup;
-        private readonly Button[] setupCards=new Button[3];
+        private readonly Button[] setupCards=new Button[3],setupLevels=new Button[3];
+        private AiLevel setupLevel;
         private readonly Label[] setupCardNames=new Label[3];
         private PlayerSelection setupSelection;
         private int setupPlayer;
@@ -48,6 +50,15 @@ namespace SquashClash.Runtime.Menu
             setupRadar=new TraitRadar(false,false){name="match-setup-radar"};setupRadar.AddToClassList("sc-match-radar");who.Add(setupRadar);
             setupNext=SetupButton(player,"match-setup-next",()=>BrowseSetupPlayer(1));setupNext.AddToClassList("sc-match-arrow");setupNext.AddToClassList("sc-match-arrow--last");
             setupNext.generateVisualContent+=c=>PlayerPicker.Arrow(c,1,new Color32(33,28,38,255));
+            // The rival's level (14 Dec), between the player and the court: the same segmented control as the difficulty screen's.
+            setupLevelHeading=Text("","sc-credits-section");setupLevelHeading.name="match-setup-level-title";body.Add(setupLevelHeading);
+            var levelRow=Row(body,"match-setup-levels","sc-level-row");levelRow.AddToClassList("sc-match-levels");
+            for(int i=0;i<setupLevels.Length;i++)
+            {
+                var level=(AiLevel)i;
+                setupLevels[i]=SetupButton(levelRow,"match-setup-level-"+LevelNames[i],()=>ChooseSetupLevel(level));
+                setupLevels[i].AddToClassList("sc-level");if(i>0)setupLevels[i].AddToClassList("sc-level--divided");
+            }
             setupCourtHeading=Text("","sc-credits-section");setupCourtHeading.name="match-setup-court-title";body.Add(setupCourtHeading);
             var courts=Row(body,"match-setup-courts","sc-match-courts");
             for(int i=0;i<SetupCourts.Length;i++)
@@ -99,13 +110,15 @@ namespace SquashClash.Runtime.Menu
             setupSelection=new PlayerSelection(PlayerPicker.Catalog,PlayerSelection.PublicPreferenceKey);
             var players=PlayerPicker.Catalog.Players;
             setupPlayer=0;while(setupPlayer<players.Count-1&&players[setupPlayer].Id!=setupSelection.Saved.Id)setupPlayer++;
-            setupCourt=CourtChoice.Current;
+            setupCourt=CourtChoice.Current;setupLevel=Level;
             setupTitle.text=Loc.Get("matchSetup.title");
             setupPlayerHeading.text=Loc.Get("menu.player");
+            setupLevelHeading.text=Loc.Get("menu.difficulty");
+            for(int i=0;i<setupLevels.Length;i++)setupLevels[i].text=CareerLadder.LevelName((AiLevel)i);
             setupCourtHeading.text=Loc.Get("matchSetup.court");
             setupPlay.text=Loc.Get("menu.play");setupSkip.text=Loc.Get("matchSetup.skip");setupBack.text=Loc.Get("common.back");
             for(int i=0;i<SetupCourts.Length;i++)setupCardNames[i].text=CourtThemes.DisplayName(SetupCourts[i]);
-            ShowSetupPlayer();ShowSetupCourt();ShowMatchSetupSwitch();
+            ShowSetupPlayer();ShowSetupLevel();ShowSetupCourt();ShowMatchSetupSwitch();
             Screen=FirstRunScreen.MatchSetup;app.UserEvents?.Menu("match-setup","open");Refresh();
         }
         private void BrowseSetupPlayer(int delta)
@@ -122,6 +135,15 @@ namespace SquashClash.Runtime.Menu
             setupSwatch.style.backgroundColor=PlayerPicker.Shirt(id);
             setupRadar.Show(setupSelection.Preview);
         }
+        private void ChooseSetupLevel(AiLevel level)
+        {
+            if(Screen!=FirstRunScreen.MatchSetup)return;
+            setupLevel=level;ShowSetupLevel();
+        }
+        private void ShowSetupLevel()
+        {
+            for(int i=0;i<setupLevels.Length;i++)setupLevels[i].EnableInClassList("sc-level--selected",i==(int)setupLevel);
+        }
         private void ChooseSetupCourt(CourtThemeId id)
         {
             if(Screen!=FirstRunScreen.MatchSetup)return;
@@ -137,8 +159,9 @@ namespace SquashClash.Runtime.Menu
         {
             if(Screen!=FirstRunScreen.MatchSetup||!rally.CanStart)return;
             PlayerPicker.Commit(app,setupSelection);
-            CourtChoice.Set(setupCourt);
+            CourtChoice.Set(setupCourt);SelectLevel(setupLevel);
             app.UserEvents?.Menu("match-setup","player-"+setupSelection.Saved.Id);
+            app.UserEvents?.Menu("match-setup","level-"+LevelNames[(int)setupLevel]);
             app.UserEvents?.Menu("match-setup","court-"+CourtThemes.Key(setupCourt));
             app.UserEvents?.Menu("match-setup","play");
             StartMatch(true);
