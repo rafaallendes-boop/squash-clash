@@ -29,7 +29,9 @@ namespace SquashClash.Core.Tests.Rally
             using var finisher = Trial(PlayerCatalog.FinisherId);
             int Steps(PlayerBody body, float meters) =>
                 body.StepsToReach(body.Position + Vector2.up * meters, 0, out _);
-            Assert.That(Steps(finisher.Human, 1), Is.LessThan(Steps(retriever.Human, 1)));
+            // Player types (2026-12-13): Speed alone moves the run, so the profile with the larger SpeedFactor is faster at every distance.
+            Assert.That(PlayerTraits.For(catalog.Resolve(PlayerCatalog.RetrieverId)).SpeedFactor, Is.GreaterThan(PlayerTraits.For(catalog.Resolve(PlayerCatalog.FinisherId)).SpeedFactor));
+            Assert.That(Steps(retriever.Human, 1), Is.LessThan(Steps(finisher.Human, 1)));
             Assert.That(Steps(retriever.Human, 6), Is.LessThan(Steps(finisher.Human, 6)));
             foreach (int meters in new[] { 1, 6 })
             {

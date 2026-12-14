@@ -1,5 +1,6 @@
 using System.IO;
 using NUnit.Framework;
+using SquashClash.Core.Localization;
 using SquashClash.Core.Players;
 using SquashClash.Core.Rally;
 using UnityEngine;
@@ -48,7 +49,9 @@ namespace SquashClash.Core.Tests.Players
         {
             var t = PlayerTraits.For(catalog.Resolve(PlayerCatalog.FinisherId));
             Assert.That(t.PowerFraction, Is.EqualTo(.09f).Within(1e-5f));
-            Assert.That(t.VolleySprintFactor, Is.EqualTo(1.48f).Within(1e-5f));
+            Assert.That(t.VolleySprintFactor, Is.EqualTo(1.32f).Within(1e-5f));
+            Assert.That(t.ControlFactor, Is.EqualTo(.88f).Within(1e-5f));
+            Assert.That(t.SpeedFactor, Is.EqualTo(.97f).Within(1e-5f));
             Assert.That(t.RecoveryFactor, Is.EqualTo(.76f).Within(1e-5f));
             Assert.That(t.EnduranceCostFactor, Is.EqualTo(1.30f).Within(1e-5f));
         }
@@ -82,7 +85,7 @@ namespace SquashClash.Core.Tests.Players
             Assert.That(weak.Sprint(1f), Is.EqualTo(1f));
             Assert.That(weak.Sprint(1.1f), Is.GreaterThanOrEqualTo(1f));
             var strong = PlayerTraits.For(catalog.Resolve(PlayerCatalog.FinisherId));
-            Assert.That(strong.Sprint(2f), Is.EqualTo(2.48f).Within(1e-5f));
+            Assert.That(strong.Sprint(2f), Is.EqualTo(2.32f).Within(1e-5f));
         }
 
         [Test]
@@ -93,6 +96,25 @@ namespace SquashClash.Core.Tests.Players
             Assert.That(scaled.Accel, Is.EqualTo(3f * 1.15f).Within(1e-5f));
             Assert.That(scaled.MaxSpeed, Is.EqualTo(5f * 1.15f).Within(1e-5f));
             Assert.That(scaled.Brake, Is.EqualTo(4f));
+        }
+
+        [Test]
+        public void PlayerTextsAreQualitativeAndTheEnduranceAxisIsCalledResistance()
+        {
+            foreach (var player in catalog.Players)
+            {
+                foreach (string text in new[] { player.Identity, player.Strength, player.Weakness })
+                    Assert.That(text, Does.Not.Contain("%"), player.Id);
+                foreach (var language in new[] { Language.Spanish, Language.English })
+                    foreach (string part in new[] { "style", "plus", "minus" })
+                        Assert.That(Loc.Get("picker." + player.Id + "." + part, language), Does.Not.Contain("%"), player.Id + " " + part + " " + language);
+            }
+            Assert.That(Loc.Get("trait.endurance", Language.Spanish), Is.EqualTo("Resistencia"));
+            Assert.That(Loc.Get("trait.endurance", Language.English), Is.EqualTo("Stamina"));
+            Assert.That(Loc.Get("picker.finisher.plus", Language.Spanish), Is.EqualTo("Pega más fuerte, con buen control, y llega a más voleas."));
+            Assert.That(Loc.Get("picker.retriever.minus", Language.Spanish), Is.EqualTo("Pega más suave y le cuesta llegar a la volea."));
+            Assert.That(Loc.Get("picker.motion", Language.Spanish), Does.Contain("suman lo mismo"));
+            Assert.That(Loc.Get("picker.motion", Language.English), Does.Contain("same total"));
         }
     }
 }
