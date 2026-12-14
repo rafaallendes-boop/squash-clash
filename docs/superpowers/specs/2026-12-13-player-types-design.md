@@ -36,7 +36,7 @@ Claude preguntó: «¿Incluyo también la potencia y la precisión del golpe, o 
 | Eje visible | Atributo | Efecto en el partido (solo el humano) |
 |---|---|---|
 | Velocidad | `Speed` | `Accel` y `MaxSpeed` × (1 + 0,30·o) |
-| Aguante | `Endurance` | Todo el gasto de energía (por metro, golpe fuerte y volea) × (1 − 0,60·o) |
+| Resistencia | `Endurance` | Todo el gasto de energía (por metro, golpe fuerte y volea) × (1 − 0,60·o) |
 | Potencia | `Power` | Vector causal «player-power» con `DeltaSpeedFraction` = +0,15·o. `shot.vCap` sigue limitando |
 | Control | `Control` | Los vectores «stretch» y «jam» × (1 − 0,60·o), además de la ganancia del cansancio |
 | Volea | `Volley` | Extra del sprint de volea: `1 + (s − 1)·(1 + 0,80·o)`, sobre el sprint ya limitado por el cansancio, con piso 1 |
@@ -48,19 +48,19 @@ Los otros 16 atributos se quedan en el catálogo sin efecto ni presencia en la i
 
 Cada perfil reparte el mismo presupuesto (suma 300 en los seis ejes, igual que Completo) para que ninguno sea simplemente mejor.
 
-| Perfil | Vel | Aguante | Potencia | Control | Volea | Colocación |
+| Perfil | Vel | Resistencia | Potencia | Control | Volea | Colocación |
 |---|---|---|---|---|---|---|
 | Completo | 50 | 50 | 50 | 50 | 50 | 50 |
 | Fondista | 75 | 85 | 30 | 45 | 25 | 40 |
-| Definidor | 55 | 25 | 80 | 40 | 80 | 20 |
+| Definidor | 45 | 25 | 80 | 60 | 70 | 20 |
 | Estratega | 35 | 45 | 30 | 80 | 40 | 70 |
 
 **Cómo se traduce en la cancha:**
 - **Fondista:** corre un 15 % más rápido, gasta un 42 % menos de energía, pega un 6 % más suave y el extra de su sprint de volea baja un 40 %. Gana los puntos largos.
-- **Definidor:** pega un 9 % más fuerte y su sprint de volea rinde un 48 % más. Gasta un 30 % más de energía y vuelve a la T un 24 % más lento. Gana los puntos cortos.
+- **Definidor:** pega un 9 % más fuerte, sus errores por mal parado bajan un 12 % y su sprint de volea rinde un 32 % más. Corre un 3 % más lento, gasta un 30 % más de energía y vuelve a la T un 24 % más lento. Gana los puntos cortos. (Estos porcentajes son notas de diseño; los textos del juego no los dan.)
 - **Estratega:** sus errores por estar mal parado bajan un 36 % y vuelve a la T un 16 % más rápido. Corre un 9 % más lento y pega un 6 % más suave. Gana con la colocación.
 
-Los textos de identidad, fuerte y débil del catálogo (y su versión en inglés) se reescriben para decir esto en palabras simples. La «Aceleración» deja de tener efecto propio: Velocidad mueve las dos.
+Los textos de identidad, fuerte y débil del catálogo (y su versión en inglés) se reescriben para decir esto en palabras simples y sin porcentajes (PO, segunda ronda). La «Aceleración» deja de tener efecto propio: Velocidad mueve las dos.
 
 ## 6. Selector: el rombo
 
@@ -101,3 +101,10 @@ Hecha por Claude (Sonnet) en `feat/player-traits`; la revisión de Opus no es in
 - `PlayerTraits` (Core/Players), aplicado al humano en `RallySim.ForPlayer` y en `RallyDirector`: costo de energía (`FatigueState.CostFactor`), vector «player-power» y escala de stretch/jam (`FatigueArm.WithPlayer`), sprint de volea (`PlayerTraits.Sprint`, `HumanVolley.OfferDetail`) y velocidad de vuelta a la T (`PlayerBody.RecoveryFactor`, solo en `Recovering`). Con Completo o `null` todo toma la rama neutra y devuelve los valores originales.
 - Radar `TraitRadar` en el selector (con nombres y números) y en «Prepara el partido» (pequeño). Se reutilizó `picker-motion` como leyenda de la escala.
 - Desviaciones y tests existentes que fallan por el cambio del catálogo: ver el informe `sc-briefs/2026-12-13-u-result.md`.
+
+### Segunda ronda (13 dic)
+
+Rafael aprobó actualizar las cuatro pruebas que fijaban el modelo viejo y pidió: textos sin porcentajes, más control para el Definidor, «Resistencia» en vez de «Aguante» y que los cuatro sumen el mismo total (registro en `docs/reviews/2026-11-18-po-approvals.md`). Hecho:
+- Definidor: Velocidad 45, Resistencia 25, Potencia 80, Control 60, Volea 70, Colocación 20 (suma 300). Factores: velocidad 0,97, control 0,88, volea 1,32, potencia +0,09, recuperación 0,76, costo de energía 1,30.
+- Textos de los jugadores cualitativos (es y en); leyenda del radar: todos suman lo mismo, la línea tenue es Completo.
+- Pruebas actualizadas: `InvalidCatalogIsRejected` (literal `[75, 35,`), `MovementTrialUsesTheActualBodyAndRewardsDifferentDistances` y `OnlyTheHumanGetsTheSelectedMovementAtConstruction` (orden por `PlayerTraits.SpeedFactor`), `MatchVolleyV2UsesTheActiveProfileWhileFatigued` (costo de volea × `EnduranceCostFactor`).

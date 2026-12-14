@@ -445,3 +445,7 @@ Tras fusionar #215, Rafael dijo literal: «Yo iría mejorando a los tipos de jug
 - Sin cambios en el solver, la física P2, `DefaultPreset.json`, SimulationKey ni `RallyParams`, ni en sus hashes.
 
 El diseño (coeficientes, perfiles, radar de 0 a 100) es **DELEGADO a Claude** y consta en `docs/superpowers/specs/2026-12-13-player-types-design.md`.
+
+**Segunda ronda (13 dic).** Tras la primera implementación, cuatro pruebas existentes fijaban el modelo viejo (catálogo anterior, orden por Aceleración, sprint de volea sin perfil). Claude preguntó: «¿Actualizo esas cuatro pruebas al modelo nuevo, o prefieres que las revisemos antes?». Rafael respondió literalmente: «Si, me parece. Lo que sí en los textos no es necesario dar el %, solo decir que es más potente etc. el definidor debería tener más control. En vez de aguante déjalo como físico o resistencia. Resistencia creo que mejor. Y los 4 quizás deberían sumar un total que sean iguales, solo que algunos tendrán mejores estadísticas que otros, pero el final será igual».
+
+Efecto: las cuatro pruebas se actualizaron al modelo nuevo con su aprobación (es un cambio de requisito, no un ajuste para que pasen). Los valores del Definidor (Velocidad 45, Resistencia 25, Potencia 80, Control 60, Volea 70, Colocación 20; suma 300, igual que los otros tres), los textos sin porcentajes y la leyenda del radar son **DELEGADOS a Claude**. El eje «Aguante» pasa a llamarse «Resistencia» (en inglés, «Stamina»).
