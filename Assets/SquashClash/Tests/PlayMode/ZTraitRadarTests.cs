@@ -126,6 +126,7 @@ namespace SquashClash.Runtime.Tests
         public IEnumerator Match_GivesTheHumanTheChosenTraitsAndTheRivalNone([Values(PlayerCatalog.ReferenceId, PlayerCatalog.FinisherId)] string id)
         {
             yield return OpenMenu(Phones[2], Language.Spanish);
+            app.DevTools = false;
             PlayerPrefs.SetString(PlayerSelection.PublicPreferenceKey, id);
             Assert.That(rally.StartMatch(), Is.True);
             var expected = PlayerTraits.For(MatchPlayerMobility.Catalog.Resolve(id));

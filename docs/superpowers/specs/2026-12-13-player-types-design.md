@@ -93,3 +93,11 @@ Los textos de identidad, fuerte y débil del catálogo (y su versión en inglés
 - Jugadores con mejor revés que derecho, la idea de Rafael para más adelante («Pero como idea. Vamos paso a paso»).
 - Recalibrar al rival según el tipo del humano. Las dificultades se calibraron con Completo, y la desviación se mira en TestFlight.
 - Cambiar el aspecto 3D de cada tipo.
+
+## 10. Implementación
+
+Hecha por Claude (Sonnet) en `feat/player-traits`; la revisión de Opus no es independiente. Estado al terminar la implementación, antes de las puertas finales:
+
+- `PlayerTraits` (Core/Players), aplicado al humano en `RallySim.ForPlayer` y en `RallyDirector`: costo de energía (`FatigueState.CostFactor`), vector «player-power» y escala de stretch/jam (`FatigueArm.WithPlayer`), sprint de volea (`PlayerTraits.Sprint`, `HumanVolley.OfferDetail`) y velocidad de vuelta a la T (`PlayerBody.RecoveryFactor`, solo en `Recovering`). Con Completo o `null` todo toma la rama neutra y devuelve los valores originales.
+- Radar `TraitRadar` en el selector (con nombres y números) y en «Prepara el partido» (pequeño). Se reutilizó `picker-motion` como leyenda de la escala.
+- Desviaciones y tests existentes que fallan por el cambio del catálogo: ver el informe `sc-briefs/2026-12-13-u-result.md`.
