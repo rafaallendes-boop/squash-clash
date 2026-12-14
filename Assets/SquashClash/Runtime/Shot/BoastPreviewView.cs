@@ -52,7 +52,7 @@ namespace SquashClash.Runtime.Shot
             if(schedule.ShouldSolve(Now(),app.Host.LaunchId,plan.PStar,m.Side,m.P))
             {
                 long start=Stopwatch.GetTimestamp();
-                var s=BoastPreview.Estimate(plan.PStar,m.Side,m.P,app.Host.ActiveConfig,factory,ShotIntentSolver.DefaultFootprintRadius,out var info);
+                var s=BoastPreview.Estimate(plan.PStar,m.Side,m.P,app.Host.ActiveConfig,factory,ShotIntentSolver.DefaultFootprintRadius,app.Rally!=null?app.Rally.HumanPreviewArm():FatigueArm.None,out var info);
                 LastCostMs=(Stopwatch.GetTimestamp()-start)*1000d/Stopwatch.Frequency;MaxCostMs=Math.Max(MaxCostMs,LastCostMs);
                 solved=s.Solved&&info.Solved;if(solved)Front=info.Front;
             }

@@ -223,6 +223,69 @@ namespace SquashClash.Runtime.Tests
             }
             finally{ShotController.FrontDeepDriveOn=saved;}
         }
+        // Lob guard (design 2026-12-14-guardia-globo): a full-power lob from the back of the court, with the DEV switch off and on.
+        private bool PickBackContact()
+        {
+            for(int i=0;i<6;i++)
+            {
+                app.Tuning.Set("practice.launch",i);app.LaunchCurrent();
+                if(controller.Plan.Exists&&controller.Plan.PStar.z>=5.8f)return true;
+            }
+            return false;
+        }
+        private static bool FloorBeforeBackWall(Trajectory prediction)
+        {
+            bool front=false;
+            foreach(var e in prediction.Contacts)
+            {
+                if(e.Persistent)continue;
+                if(e.Surface==SquashClash.Core.Court.SurfaceId.FrontWall)front=true;
+                else if(front&&e.Surface==SquashClash.Core.Court.SurfaceId.Floor)return true;
+                else if(front&&e.Surface==SquashClash.Core.Court.SurfaceId.BackWall)return false;
+            }
+            return false;
+        }
+        [Test] public void LobGuard_DevSwitch_ComparesTheSameLobWithAndWithout()
+        {
+            bool saved=ShotController.LobGuardOn;
+            try
+            {
+                Assert.That(PickBackContact(),Is.True,"fixture: a practice launch with the contact in the back of the court");
+                var aim=new Vector2(3.2f,4.0f);
+                ShotController.LobGuardOn=false;app.LaunchCurrent();
+                var off=Submit(Star(),p:1f,aim:aim);Assert.That(off.Applied,Is.True,off.Reason);
+                Assert.That(controller.LastSolution.Reason,Is.Not.EqualTo(LobGuard.ReasonActed));
+                Assert.That(BitConverter.SingleToInt32Bits(off.VelocityX),Is.EqualTo(BitConverter.SingleToInt32Bits(controller.LastCausal.Solution.Velocity.x)),"off: the causal solution as before");
+                Assert.That(FloorBeforeBackWall(app.Host.Prediction),Is.False,"fixture: off goes out or into the back wall before the bounce");
+                ShotController.LobGuardOn=true;app.LaunchCurrent();
+                var on=Submit(Star(),p:1f,aim:aim);Assert.That(on.Applied,Is.True,on.Reason);
+                Assert.That(new Vector3(on.ContactX,on.ContactY,on.ContactZ),Is.EqualTo(new Vector3(off.ContactX,off.ContactY,off.ContactZ)));
+                Assert.That(controller.LastSolution.Reason,Is.EqualTo(LobGuard.ReasonActed));
+                Assert.That(on.Speed,Is.LessThan(off.Speed));Assert.That(on.TargetUsedX,Is.EqualTo(off.TargetUsedX).Within(1e-3f));Assert.That(on.TargetUsedY,Is.EqualTo(off.TargetUsedY).Within(1e-3f));
+                Assert.That(FloorBeforeBackWall(app.Host.Prediction),Is.True,"on: bounces before the back wall");
+                var reticle=app.GetComponentInChildren<AimReticleView>(true);
+                Assert.That(reticle.FeasibleVisible,Is.True);Assert.That(reticle.FeasibleAim,Is.EqualTo(new Vector2(on.TargetUsedX,on.TargetUsedY)));
+                Assert.That(app.Host.PredictionMatchesBitwise,Is.True);
+                Assert.That(File.ReadAllText(app.Metrics.CurrentFilePath),Does.Contain("lob-guard"));
+            }
+            finally{ShotController.LobGuardOn=saved;}
+        }
+        [Test] public void LobGuard_TwoWallShot_NeverGoesThroughTheGuard()
+        {
+            bool saved=ShotController.LobGuardOn;
+            try
+            {
+                Assert.That(PickBackContact(),Is.True,"fixture: a practice launch with the contact in the back of the court");
+                ShotController.LobGuardOn=true;app.LaunchCurrent();
+                var p=controller.Plan.PStar;var wall=SquashClash.Core.Shot.SideAim.NearWall(p.x,app.Host.ActiveConfig.Court);var side=new SquashClash.Core.Shot.SideAim(wall,Mathf.Max(.5f,p.z-1f),3.5f);
+                double star=Star();At(star);
+                controller.Enqueue(new ClosedGesture(app.Host.LaunchId,Guid.NewGuid().ToString("N"),1,app.Host.LaunchRealTime+.01,star,true,GestureOutcome.Swing,side.UV,1f,app.Host.ActiveConfig.Source,"fixture",star,side:side));
+                controller.ProcessPending();Assert.That(controller.LastRecord,Is.Not.Null);
+                Assert.That(controller.LastSolution.Reason,Is.Not.EqualTo(LobGuard.ReasonActed));
+                Assert.That(File.ReadAllText(app.Metrics.CurrentFilePath),Does.Not.Contain("lob-guard"));
+            }
+            finally{ShotController.LobGuardOn=saved;}
+        }
         [Test] public void PanelChange_MidReception_DoesNotAffectCurrentShot()
         {
             double end=Star()-.15;var body=controller.Snapshot.Body;app.Tuning.Set("timing.validLimit",0);app.Tuning.Set("shot.vMax",10);app.Tuning.Set("human.x",4);
