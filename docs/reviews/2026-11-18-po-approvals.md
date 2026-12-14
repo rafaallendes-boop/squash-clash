@@ -435,3 +435,17 @@ Tras probar la build 1884, Rafael dijo literalmente: «En ajustes solo hay 2 can
 Respondió a dos preguntas de Claude, elegidas por él: la cancha de Los Ángeles queda «Abierta desde el inicio», y el selector aparece «Al tocar «Jugar»» (opción: «Una pantalla antes de cada partido libre, con tu jugador y la cancha. «Saltar» juega con la última elección, y puedes marcar que no vuelva a aparecer.»).
 
 Efecto: las tres canchas están abiertas desde el inicio y «Jugar» abre «Prepara el partido». Los detalles de diseño (fila compacta para el jugador, que no aparezca antes del tutorial, el interruptor guardado al tocarlo, métricas) son **DELEGADOS a Claude** y constan en la spec de canchas, §9. No cambia física, solver, `DefaultPreset.json`, SimulationKey, timing ni `RallyParams`: ningún hash de AGENTS §5 cambia.
+
+## 13 dic 2026 — Tipos de jugador distintos, con potencia y precisión del golpe (reserva §4)
+
+Tras fusionar #215, Rafael dijo literal: «Yo iría mejorando a los tipos de jugadores, ya que hasta ahora no veo una diferencia entre uno y otro la verdad». Claude preguntó: «¿Incluyo también la potencia y la precisión del golpe, o hago solo lo seguro (carrera, cansancio, volea y vuelta a la T)?». Rafael respondió literalmente: «Si, me parece. Y al revisar los jugadores podría ser como tipo esos rombos con los distintos porcentajes mostrando de 0 a 100, o de 1 a 5. Luego agregaría también algunos con mejor revés que derecho. Pero como idea. Vamos paso a paso. Avanza con eso. Y tu toma las decisiones.»
+
+**Alcance autorizado dentro de la reserva de §4:**
+- Solo para el jugador humano, un vector causal de potencia y la escala de los vectores de mala posición, compuestos antes del solver.
+- Sin cambios en el solver, la física P2, `DefaultPreset.json`, SimulationKey ni `RallyParams`, ni en sus hashes.
+
+El diseño (coeficientes, perfiles, radar de 0 a 100) es **DELEGADO a Claude** y consta en `docs/superpowers/specs/2026-12-13-player-types-design.md`.
+
+**Segunda ronda (13 dic).** Tras la primera implementación, cuatro pruebas existentes fijaban el modelo viejo (catálogo anterior, orden por Aceleración, sprint de volea sin perfil). Claude preguntó: «¿Actualizo esas cuatro pruebas al modelo nuevo, o prefieres que las revisemos antes?». Rafael respondió literalmente: «Si, me parece. Lo que sí en los textos no es necesario dar el %, solo decir que es más potente etc. el definidor debería tener más control. En vez de aguante déjalo como físico o resistencia. Resistencia creo que mejor. Y los 4 quizás deberían sumar un total que sean iguales, solo que algunos tendrán mejores estadísticas que otros, pero el final será igual».
+
+Efecto: las cuatro pruebas se actualizaron al modelo nuevo con su aprobación (es un cambio de requisito, no un ajuste para que pasen). Los valores del Definidor (Velocidad 45, Resistencia 25, Potencia 80, Control 60, Volea 70, Colocación 20; suma 300, igual que los otros tres), los textos sin porcentajes y la leyenda del radar son **DELEGADOS a Claude**. El eje «Aguante» pasa a llamarse «Resistencia» (en inglés, «Stamina»).

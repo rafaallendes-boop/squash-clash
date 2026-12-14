@@ -33,6 +33,13 @@ namespace SquashClash.Core.Rally
             get=>sprint;
             set {if(float.IsNaN(value)||value<1)throw new ArgumentOutOfRangeException(nameof(value));sprint=value;}
         }
+        // Player types: the human's positioning scales the top speed while Recovering (the walk back to the T) only. 1 is the old arithmetic.
+        private float recoveryFactor=1;
+        public float RecoveryFactor
+        {
+            get=>recoveryFactor;
+            set {if(float.IsNaN(value)||value<=0)throw new ArgumentOutOfRangeException(nameof(value));recoveryFactor=value;}
+        }
         public PlayerId Id {get;}
         public Vector2 Position {get;private set;}
         public Vector2 Velocity {get;private set;}
@@ -47,7 +54,7 @@ namespace SquashClash.Core.Rally
         {Id=id;this.settings=settings;Position=Target=start;Phase=arrivedPhase=BodyPhase.Waiting;}
         private PlayerBody(PlayerBody other)
         {
-            Id=other.Id;settings=other.settings;movementFactor=other.movementFactor;sprint=other.sprint;Position=other.Position;Velocity=other.Velocity;Phase=other.Phase;Target=other.Target;
+            Id=other.Id;settings=other.settings;movementFactor=other.movementFactor;sprint=other.sprint;recoveryFactor=other.recoveryFactor;Position=other.Position;Velocity=other.Velocity;Phase=other.Phase;Target=other.Target;
             arrivedPhase=other.arrivedPhase;pendingMoving=other.pendingMoving;pendingArrived=other.pendingArrived;pendingTarget=other.pendingTarget;pendingDelay=other.pendingDelay;
         }
         public Vector2[] PositionsAfter(int count)
@@ -75,7 +82,8 @@ namespace SquashClash.Core.Rally
             var direction=to/distance;float dt=1f/settings.StepHz;
             // Speed along the new heading only: a turn sheds lateral speed (no extra assist either way).
             float speed=Mathf.Max(0,Vector2.Dot(Velocity,direction));
-            float desired=Mathf.Min(settings.MaxSpeed*movementFactor*sprint,Mathf.Sqrt(2*settings.Brake*distance));
+            float top=settings.MaxSpeed*movementFactor*sprint;if(Phase==BodyPhase.Recovering&&recoveryFactor!=1f)top*=recoveryFactor;
+            float desired=Mathf.Min(top,Mathf.Sqrt(2*settings.Brake*distance));
             speed=speed<desired?Mathf.Min(desired,speed+settings.Accel*movementFactor*sprint*dt):Mathf.Max(desired,speed-settings.Brake*dt);
             float travel=speed*dt;
             if(travel>=distance){Position=Target;Velocity=Vector2.zero;Phase=arrivedPhase;return;}

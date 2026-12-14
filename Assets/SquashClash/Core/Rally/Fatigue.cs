@@ -75,6 +75,10 @@ namespace SquashClash.Core.Rally
             public readonly double Meters;public readonly BodyPhase Phase;public readonly float Speed;public readonly bool Reacting;
             public Sample(double meters,BodyPhase phase,float speed,bool reacting){Meters=meters;Phase=phase;Speed=speed;Reacting=reacting;}
         }
+        // Player types: the human's endurance scales movement, strong-stroke and volley costs; never recovery. 1 is the old arithmetic.
+        public double CostFactor {get;set;}=1;
+        // Calibration 14 Dec: the human's endurance also scales the recovery between points (never the quiet recovery). 1 is the old arithmetic.
+        public double RecoverFactor {get;set;}=1;
         public double Energy {get;private set;}
         public FatiguePoint Point {get;private set;}
         public FatigueState(FatigueSettings settings,double energy=100)
@@ -84,7 +88,7 @@ namespace SquashClash.Core.Rally
         public void Step(double meters,BodyPhase phase,float speed,bool reacting)
         {
             if(!open||!settings.Enabled)return;
-            Point.Meters+=meters;double cost=settings.CostPerMeter*meters;Point.MovementCost+=cost;Energy=Clamp(Energy-cost);
+            Point.Meters+=meters;double cost=settings.CostPerMeter*meters;if(CostFactor!=1)cost*=CostFactor;Point.MovementCost+=cost;Energy=Clamp(Energy-cost);
             Point.Minimum=Math.Min(Point.Minimum,Energy);
             if((phase==BodyPhase.Waiting||phase==BodyPhase.Set)&&speed<.05f&&!reacting)
             {double before=Energy;Energy=Clamp(Energy+settings.RecoverPerS/settings.StepHz);Point.QuietRecovered+=Energy-before;}
@@ -93,20 +97,21 @@ namespace SquashClash.Core.Rally
         public void Strike(double power)
         {
             if(!open||!settings.Enabled||power<=settings.StrongFrom)return;
-            double cost=settings.StrongCost*(power-settings.StrongFrom)/(1-settings.StrongFrom);
+            double cost=settings.StrongCost*(power-settings.StrongFrom)/(1-settings.StrongFrom);if(CostFactor!=1)cost*=CostFactor;
             Point.StrongCost+=cost;Energy=Clamp(Energy-cost);Point.Minimum=Math.Min(Point.Minimum,Energy);Point.End=Point.AfterRecovery=Energy;
         }
         // A volley contact: its extra cost, charged at the contact itself after the stroke's own cost. Zero costs nothing.
         public void Volley(double cost)
         {
             if(!open||!settings.Enabled||cost<=0)return;
+            if(CostFactor!=1)cost*=CostFactor;
             Point.VolleyCost+=cost;Energy=Clamp(Energy-cost);Point.Minimum=Math.Min(Point.Minimum,Energy);Point.End=Point.AfterRecovery=Energy;
         }
         public void ClosePoint()
         {
             if(!open)return;open=false;
             Point.End=Energy;
-            if(settings.Enabled){double before=Energy;Energy=Clamp(Energy+settings.RecoverBetween*(100-Energy));Point.BetweenRecovered=Energy-before;}
+            if(settings.Enabled){double before=Energy;double rb=settings.RecoverBetween;if(RecoverFactor!=1)rb*=RecoverFactor;Energy=Clamp(Energy+rb*(100-Energy));Point.BetweenRecovered=Energy-before;}
             Point.AfterRecovery=Energy;
         }
         public void BeginFlight(long step)

@@ -37,7 +37,7 @@ namespace SquashClash.Runtime.Menu
         private ShotController shotController;
         private VisualElement drills,drillEnd,drillBar,drillEndSummary;
         private Label drillDetail,drillError,drillBarName,drillBarCount,drillEndTitle,drillEndText,drillEndRecord;
-        private Button menuDrill,menuDifficulty;
+        private Button menuDrill,settingsDifficulty;
         private PlayerPicker picker;
         private VisualElement playerSwatch;
         private System.Action afterSelection;
@@ -158,10 +158,7 @@ namespace SquashClash.Runtime.Menu
             menuDrill=Add(controls,"menu-drill",Loc.Get("menu.drills"),OpenDrills);
             menuDrill.AddToClassList("sc-menu-drill");
             CobrePoster.AddSymbol(menuDrill,CobrePoster.Target);
-            // The level is chosen on a screen of its own (Jugar uses the saved one).
-            menuDifficulty=Add(controls,"menu-difficulty",Loc.Get("menu.difficulty"),OpenDifficulty);
-            menuDifficulty.AddToClassList("sc-menu-drill");
-            CobrePoster.AddSymbol(menuDifficulty,CobrePoster.Level);
+            // The level is chosen in «Prepara el partido» (14 Dec); Ajustes keeps an entry to its own screen for when that one is off.
             var links=Row(controls,"menu-links","sc-menu-links");
             var howto=Add(links,"menu-howto",Loc.Get("menu.howTo"),()=>OpenTutorial(false));howto.AddToClassList("sc-menu-link");howto.AddToClassList("sc-menu-link--first");howto.AddToClassList("sc-menu-link--wide");
             var recordsLink=Add(links,"menu-records",Loc.Get("menu.records"),OpenRecords);recordsLink.AddToClassList("sc-menu-link");recordsLink.AddToClassList("sc-menu-link--first");
@@ -222,6 +219,8 @@ namespace SquashClash.Runtime.Menu
             var third=Row(body,"settings-switches-3","sc-menu-switches");
             settingsCourt=Add(third,"settings-court","",ToggleCourt);settingsCourt.AddToClassList("sc-menu-switch");settingsCourt.AddToClassList("sc-settings-switch");settingsCourt.AddToClassList("sc-menu-switch--last");
             AddSettingsMatchSetup(Row(body,"settings-switches-4","sc-menu-switches"));
+            var fifth=Row(body,"settings-switches-5","sc-menu-switches");
+            settingsDifficulty=Add(fifth,"settings-difficulty","",OpenDifficulty);settingsDifficulty.AddToClassList("sc-menu-switch");settingsDifficulty.AddToClassList("sc-settings-switch");settingsDifficulty.AddToClassList("sc-menu-switch--last");
             Named(body,"settings-language-title",Loc.Get("settings.language"),"sc-credits-section");
             var row=Row(body,"settings-languages","sc-level-row");
             for(int i=0;i<languages.Length;i++)
@@ -289,7 +288,8 @@ namespace SquashClash.Runtime.Menu
         {
             for(int i=0;i<languages.Length;i++)if(languages[i]!=null)languages[i].EnableInClassList("sc-level--selected",LanguageSettings.Choices[i]==ChosenLanguage);
         }
-        // Difficulty (7 Dec, SP-53): the rival's level, one tap from the menu. Tapping a level marks and saves it; the screen stays open until Volver.
+        // Difficulty (7 Dec, SP-53): the rival's level. Since 14 Dec it is chosen in «Prepara el partido» and this screen is reached from Ajustes
+        // (the only way in when the setup is off). Tapping a level marks and saves it; the screen stays open until Volver, which goes back to Ajustes.
         private void BuildDifficulty()
         {
             difficulty=new VisualElement{name="difficulty-layer"};difficulty.AddToClassList("sc-menu-layer");difficulty.AddToClassList("sc-credits");difficulty.AddToClassList("sc-wall");difficulty.style.display=DisplayStyle.None;root.Add(difficulty);
@@ -309,13 +309,13 @@ namespace SquashClash.Runtime.Menu
         }
         public void OpenDifficulty()
         {
-            if(app==null||Screen!=FirstRunScreen.Menu)return;
+            if(app==null||Screen!=FirstRunScreen.Settings)return;
             Screen=FirstRunScreen.Difficulty;app.UserEvents?.Menu("difficulty","open");Refresh();
         }
         public void CloseDifficulty()
         {
             if(Screen!=FirstRunScreen.Difficulty)return;
-            Screen=FirstRunScreen.Menu;app.UserEvents?.Menu("menu","open");Refresh();
+            Screen=FirstRunScreen.Settings;app.UserEvents?.Menu("settings","open");Refresh();
         }
         // «Camino a Los Ángeles» (spec 2026-12-11): eight stages, one plate each; a tap on an open or won stage starts its match at once.
         private void BuildCareer()
@@ -902,7 +902,7 @@ namespace SquashClash.Runtime.Menu
             Level=level;
             PlayerPrefs.SetInt(LevelKey,(int)level);PlayerPrefs.Save();
             for(int i=0;i<levels.Length;i++)if(levels[i]!=null)levels[i].EnableInClassList("sc-level--selected",i==(int)level);
-            if(menuDifficulty!=null)menuDifficulty.text=Loc.Format("menu.difficultyLevel",CareerLadder.LevelName(level));
+            if(settingsDifficulty!=null)settingsDifficulty.text=Loc.Format("menu.difficultyLevel",CareerLadder.LevelName(level));
         }
         // Choosing a player from the menu never launches a match. At first play (including a career
         // stage) resume the pending request only on confirmation, with no simulation running behind it.

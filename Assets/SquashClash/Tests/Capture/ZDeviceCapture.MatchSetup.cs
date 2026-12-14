@@ -12,7 +12,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 namespace SquashClash.Capture
 {
-    // «Prepara el partido» with each court selected, and Ajustes with the new switch, at 402x874 and 375x667 in both languages (brief 2026-12-13-t).
+    // «Prepara el partido» with each court selected (and the level row, brief W 14 Dec), the menu without the difficulty button, and Ajustes with its entry, at 402x874 and 375x667 in both languages (brief 2026-12-13-t).
     // Not a regression test: scripts/capture.sh match-setup-<sha> Logs/art SquashClash.Capture.ZDeviceCapture.MatchSetupScreens (never versioned).
     public sealed partial class ZDeviceCapture
     {
@@ -46,7 +46,8 @@ namespace SquashClash.Capture
                         yield return Frames(30);
                         yield return Shoot("settings");
                         Click("settings-back");
-                        yield return Frames(2);
+                        yield return Frames(30);
+                        yield return Shoot("menu");
                         Click("menu-play");
                         yield return Frames(30);
                         Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.MatchSetup));

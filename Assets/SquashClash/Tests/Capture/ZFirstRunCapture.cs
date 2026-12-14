@@ -95,7 +95,7 @@ namespace SquashClash.Capture
 
             // 1. Start menu as a player sees it (prod) and with the developer exit (dev).
             yield return Boot(false);yield return Shoot("menu-prod");
-            Click("menu-difficulty");Click("difficulty-level-hard");yield return Shoot("difficulty-level-hard");Click("difficulty-back");
+            Click("menu-settings");Click("settings-difficulty");Click("difficulty-level-hard");yield return Shoot("difficulty-level-hard");Click("difficulty-back");Click("settings-back");
             yield return Shutdown();
             yield return Boot(true);yield return Shoot("menu-dev");yield return Shutdown();
             // 1a. The same phone with its real insets (Dynamic Island, home indicator), and the credits.
