@@ -498,6 +498,7 @@
 .sc-match-courts { flex-direction: row; flex-shrink: 0; margin-bottom: 10px; border-width: 2px; border-color: var(--ink); border-radius: 4px; overflow: hidden; }
 .sc-wall .unity-button.sc-match-court { transition-property: none; height: auto; min-height: 84px; flex-direction: column; align-items: center; justify-content: flex-start; padding: 12px 4px 8px 4px; }
 .sc-match-sample { flex-direction: row; flex-shrink: 0; width: 66px; height: 18px; margin-bottom: 8px; border-width: 2px; border-color: var(--ink-line); border-radius: 3px; overflow: hidden; }
+.sc-match-radar { width: 44px; height: 44px; flex-shrink: 0; margin-left: 10px; }
 .sc-match-tone { flex-grow: 1; flex-basis: 0; }
 .sc-match-court-name { font-size: 13px; white-space: normal; -unity-text-align: upper-center; flex-shrink: 1; }
 .sc-wall .unity-button.sc-match-show { flex-grow: 0; flex-basis: auto; align-self: stretch; margin-right: 0; margin-bottom: 4px; }

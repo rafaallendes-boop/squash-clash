@@ -121,6 +121,24 @@ namespace SquashClash.Runtime.Tests
             Assert.That(seen.Distinct().Count(), Is.EqualTo(MatchPlayerMobility.Catalog.Players.Count), "each player draws its own shape");
         }
 
+        // Written after the director wiring (not RED first): the human of a match carries the chosen type, the rival and practice carry none.
+        [UnityTest]
+        public IEnumerator Match_GivesTheHumanTheChosenTraitsAndTheRivalNone([Values(PlayerCatalog.ReferenceId, PlayerCatalog.FinisherId)] string id)
+        {
+            yield return OpenMenu(Phones[2], Language.Spanish);
+            PlayerPrefs.SetString(PlayerSelection.PublicPreferenceKey, id);
+            Assert.That(rally.StartMatch(), Is.True);
+            var expected = PlayerTraits.For(MatchPlayerMobility.Catalog.Resolve(id));
+            Assert.That(rally.HumanTraits.IsNeutral, Is.EqualTo(expected.IsNeutral));
+            Assert.That(rally.Human.RecoveryFactor, Is.EqualTo(expected.RecoveryFactor));
+            Assert.That(rally.HumanEnergy.CostFactor, Is.EqualTo((double)expected.EnduranceCostFactor).Within(1e-9));
+            Assert.That(rally.Rival.RecoveryFactor, Is.EqualTo(1f));
+            Assert.That(rally.RivalEnergy.CostFactor, Is.EqualTo(1.0));
+            rally.StopMode();
+            Assert.That(rally.StartMode(), Is.True);
+            Assert.That(rally.HumanTraits.IsNeutral, Is.True, "practice stays neutral");
+        }
+
         private bool Inside(Rect r) => r.xMin >= Safe.xMin - .5f && r.xMax <= Safe.xMax + .5f && r.yMin >= Safe.yMin - .5f && r.yMax <= Safe.yMax + .5f;
     }
 }

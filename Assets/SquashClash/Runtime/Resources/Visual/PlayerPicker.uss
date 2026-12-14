@@ -33,3 +33,11 @@
 #picker-layer .picker-heading { width: 92px; font-size: 14px; -unity-text-align: middle-left; color: #ff9675; }
 #picker-layer .picker-detail { flex-grow: 1; flex-shrink: 1; flex-basis: 0; white-space: normal; -unity-text-align: middle-left; }
 #picker-motion { white-space: normal; font-size: 13px; color: #ead2c7; height: 48px; }
+.trait-radar { align-self: stretch; height: 150px; flex-shrink: 1; min-height: 96px; margin-bottom: 4px; }
+#picker-radar { margin-top: 2px; }
+.trait-row { flex-direction: row; align-items: center; justify-content: center; }
+#picker-layer .trait-name { font-size: 11px; color: #ead2c7; margin-right: 4px; flex-shrink: 0; }
+#picker-layer .trait-value {
+    font-size: 14px; color: #eafa52; flex-shrink: 0;
+    -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal;
+}

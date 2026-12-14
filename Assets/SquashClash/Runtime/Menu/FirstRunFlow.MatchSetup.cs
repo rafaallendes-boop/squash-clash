@@ -17,6 +17,7 @@ namespace SquashClash.Runtime.Menu
         private VisualElement matchSetup;
         private Label setupTitle,setupPlayerHeading,setupCourtHeading,setupPlayerName;
         private VisualElement setupSwatch;
+        private TraitRadar setupRadar;
         private Button setupPrev,setupNext,setupShow,setupPlay,setupSkip,setupBack,settingsMatchSetup;
         private readonly Button[] setupCards=new Button[3];
         private readonly Label[] setupCardNames=new Label[3];
@@ -43,6 +44,8 @@ namespace SquashClash.Runtime.Menu
             var who=Row(player,"match-setup-who","sc-match-who");
             setupSwatch=Row(who,"match-setup-swatch","sc-match-swatch");
             setupPlayerName=Text("","sc-match-name");setupPlayerName.name="match-setup-player-name";who.Add(setupPlayerName);
+            // The player's six ratings as a small shape, no names or numbers (the full radar is in «Tu jugador»).
+            setupRadar=new TraitRadar(false,false){name="match-setup-radar"};setupRadar.AddToClassList("sc-match-radar");who.Add(setupRadar);
             setupNext=SetupButton(player,"match-setup-next",()=>BrowseSetupPlayer(1));setupNext.AddToClassList("sc-match-arrow");setupNext.AddToClassList("sc-match-arrow--last");
             setupNext.generateVisualContent+=c=>PlayerPicker.Arrow(c,1,new Color32(33,28,38,255));
             setupCourtHeading=Text("","sc-credits-section");setupCourtHeading.name="match-setup-court-title";body.Add(setupCourtHeading);
@@ -117,6 +120,7 @@ namespace SquashClash.Runtime.Menu
             var id=setupSelection.Preview.Id;
             setupPlayerName.text=Loc.Get("picker."+id+".name");
             setupSwatch.style.backgroundColor=PlayerPicker.Shirt(id);
+            setupRadar.Show(setupSelection.Preview);
         }
         private void ChooseSetupCourt(CourtThemeId id)
         {
