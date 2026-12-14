@@ -449,3 +449,17 @@ El diseño (coeficientes, perfiles, radar de 0 a 100) es **DELEGADO a Claude** y
 **Segunda ronda (13 dic).** Tras la primera implementación, cuatro pruebas existentes fijaban el modelo viejo (catálogo anterior, orden por Aceleración, sprint de volea sin perfil). Claude preguntó: «¿Actualizo esas cuatro pruebas al modelo nuevo, o prefieres que las revisemos antes?». Rafael respondió literalmente: «Si, me parece. Lo que sí en los textos no es necesario dar el %, solo decir que es más potente etc. el definidor debería tener más control. En vez de aguante déjalo como físico o resistencia. Resistencia creo que mejor. Y los 4 quizás deberían sumar un total que sean iguales, solo que algunos tendrán mejores estadísticas que otros, pero el final será igual».
 
 Efecto: las cuatro pruebas se actualizaron al modelo nuevo con su aprobación (es un cambio de requisito, no un ajuste para que pasen). Los valores del Definidor (Velocidad 45, Resistencia 25, Potencia 80, Control 60, Volea 70, Colocación 20; suma 300, igual que los otros tres), los textos sin porcentajes y la leyenda del radar son **DELEGADOS a Claude**. El eje «Aguante» pasa a llamarse «Resistencia» (en inglés, «Stamina»).
+
+
+## 14 dic 2026 — Guardia de globo del humano (encargo X)
+
+Tras probar la build 1909, Rafael dijo literal: «Al lanzar globos ahí a veces se me va muy lejos la pelota. O con los dos paredes pero son cosas que pueden ser mejorables.» El diagnóstico (encargo X, solo medición) encontró la causa en la potencia y no en la puntería. Lejos del frontis la velocidad es 6 + 22·P m/s, sin tope para un apuntado alto, y el 82 % de sus golpes sale con P = 1. Con un apuntado ≥ 3 m y P = 1, todos los globos salen fuera o pegan en el fondo sin botar.
+
+Claude preguntó: «¿Apruebas la guardia del globo, o prefieres dejarlo como está?». Antes se la describió así: solo para el humano, como la de «Drive adelante». Si un apuntado alto va a salir o pegar en el fondo sin botar, se mantiene el punto del frontis y se baja la velocidad justo lo necesario para que bote adentro. No cambia la física ni los valores por defecto, pero sí el resultado del golpe del humano, y hace el globo más fácil. Rafael respondió, literal: «Sí, apruébala».
+
+**Alcance autorizado:**
+- Una guardia nueva, solo para el humano, compuesta después de `CausalQuality.Solve`, en el mismo sitio que la guardia de «Drive adelante».
+- Sin cambios en el solver, la física P2, M2-4, `DefaultPreset.json`, SimulationKey ni `RallyParams`, ni en sus hashes.
+- Sin cambios en el timing ni en `pullFullMm`.
+
+Los detalles (umbral de apuntado, criterio de «adentro», bisección y traza en métricas) son **DELEGADOS a Claude**. También lo es la propuesta 2, la vista previa del dos paredes con el bono del jugador, porque es solo vista.
