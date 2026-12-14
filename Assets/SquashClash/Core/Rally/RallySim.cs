@@ -132,7 +132,7 @@ namespace SquashClash.Core.Rally
         private FatigueState NewHumanEnergy(double energy)
         {
             var state=new FatigueState(context.Fatigue,energy);
-            if(!traits.IsNeutral)state.CostFactor=traits.EnduranceCostFactor;
+            if(!traits.IsNeutral){state.CostFactor=traits.EnduranceCostFactor;state.RecoverFactor=traits.RecoveryBetweenFactor;}
             return state;
         }
         private PlayerBody Body(PlayerId who)=>who==PlayerId.Human?Human:Rival;

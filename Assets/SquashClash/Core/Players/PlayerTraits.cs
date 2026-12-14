@@ -7,7 +7,7 @@ namespace SquashClash.Core.Players
     // its original values, never multiply by 1, so the reference match stays bit for bit the old one.
     public readonly struct PlayerTraits
     {
-        public const float SpeedCoefficient = .30f, EnduranceCoefficient = .60f, PowerCoefficient = .15f,
+        public const float SpeedCoefficient = .30f, EnduranceCoefficient = 1.0f, EnduranceRecoveryCoefficient = .50f, PowerCoefficient = .15f,
             ControlCoefficient = .60f, VolleyCoefficient = .80f, PositioningCoefficient = .40f;
 
         // Display order of the radar.
@@ -18,7 +18,7 @@ namespace SquashClash.Core.Players
         };
 
         private readonly bool active;
-        private readonly float speed, enduranceCost, power, control, volley, recovery;
+        private readonly float speed, enduranceCost, power, control, volley, recovery, recoveryBetween;
 
         public static PlayerTraits Neutral => default;
         public bool IsNeutral => !active;
@@ -28,13 +28,14 @@ namespace SquashClash.Core.Players
         public float ControlFactor => active ? control : 1f;
         public float VolleySprintFactor => active ? volley : 1f;
         public float RecoveryFactor => active ? recovery : 1f;
-        public float RecoveryBetweenFactor => 1f; // stub for the RED commit
+        public float RecoveryBetweenFactor => active ? recoveryBetween : 1f;
 
         private PlayerTraits(PlayerProfile p)
         {
             active = true;
             speed = 1f + SpeedCoefficient * Offset(p, PlayerAttribute.Speed);
-            enduranceCost = 1f - EnduranceCoefficient * Offset(p, PlayerAttribute.Endurance);
+            enduranceCost = (float)System.Math.Exp(-EnduranceCoefficient * Offset(p, PlayerAttribute.Endurance));
+            recoveryBetween = 1f + EnduranceRecoveryCoefficient * Offset(p, PlayerAttribute.Endurance);
             power = PowerCoefficient * Offset(p, PlayerAttribute.Power);
             control = 1f - ControlCoefficient * Offset(p, PlayerAttribute.Control);
             volley = 1f + VolleyCoefficient * Offset(p, PlayerAttribute.Volley);

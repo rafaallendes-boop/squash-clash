@@ -55,7 +55,7 @@
       "identity": "Abre la cancha y cambia la profundidad.",
       "strength": "Falla menos cuando le pega mal parado y vuelve antes a la T.",
       "weakness": "Corre más lento y pega más suave.",
-      "ratings": [35, 39, 50, 45, 40, 80, 30, 38, 71, 40, 40, 80, 50, 50, 50, 70, 60, 50, 50, 50, 50, 55]
+      "ratings": [40, 39, 50, 45, 40, 80, 30, 38, 71, 40, 40, 80, 50, 50, 50, 65, 60, 50, 50, 50, 50, 55]
     }
   ]
 }

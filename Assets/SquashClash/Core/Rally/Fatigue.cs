@@ -77,7 +77,8 @@ namespace SquashClash.Core.Rally
         }
         // Player types: the human's endurance scales movement, strong-stroke and volley costs; never recovery. 1 is the old arithmetic.
         public double CostFactor {get;set;}=1;
-        public double RecoverFactor {get;set;}=1; // stub for the RED commit
+        // Calibration 14 Dec: the human's endurance also scales the recovery between points (never the quiet recovery). 1 is the old arithmetic.
+        public double RecoverFactor {get;set;}=1;
         public double Energy {get;private set;}
         public FatiguePoint Point {get;private set;}
         public FatigueState(FatigueSettings settings,double energy=100)
@@ -110,7 +111,7 @@ namespace SquashClash.Core.Rally
         {
             if(!open)return;open=false;
             Point.End=Energy;
-            if(settings.Enabled){double before=Energy;Energy=Clamp(Energy+settings.RecoverBetween*(100-Energy));Point.BetweenRecovered=Energy-before;}
+            if(settings.Enabled){double before=Energy;double rb=settings.RecoverBetween;if(RecoverFactor!=1)rb*=RecoverFactor;Energy=Clamp(Energy+rb*(100-Energy));Point.BetweenRecovered=Energy-before;}
             Point.AfterRecovery=Energy;
         }
         public void BeginFlight(long step)

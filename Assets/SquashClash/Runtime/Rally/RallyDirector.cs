@@ -270,7 +270,7 @@ namespace SquashClash.Runtime.Rally
             // Player types (spec 2026-12-13): only the human of a match carries its traits; practice and the rival stay neutral.
             humanTraits=Match!=null?PlayerTraits.For(matchPlayerProfile):PlayerTraits.Neutral;
             HumanEnergy=new FatigueState(context.Fatigue,humanStart);
-            if(!humanTraits.IsNeutral)HumanEnergy.CostFactor=humanTraits.EnduranceCostFactor;
+            if(!humanTraits.IsNeutral){HumanEnergy.CostFactor=humanTraits.EnduranceCostFactor;HumanEnergy.RecoverFactor=humanTraits.RecoveryBetweenFactor;}
             RivalEnergy=new FatigueState(context.Fatigue,rivalStart);
             resetEnergy=false;testEnergy=null;HumanEnergy.BeginPoint();RivalEnergy.BeginPoint();
             rivalBrain=RivalAi.For(context,Level,Style,MatchSeed+PointsPlayed*7919L);
