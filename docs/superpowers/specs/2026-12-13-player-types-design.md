@@ -36,7 +36,7 @@ Claude preguntó: «¿Incluyo también la potencia y la precisión del golpe, o 
 | Eje visible | Atributo | Efecto en el partido (solo el humano) |
 |---|---|---|
 | Velocidad | `Speed` | `Accel` y `MaxSpeed` × (1 + 0,30·o) |
-| Resistencia | `Endurance` | Todo el gasto de energía (por metro, golpe fuerte y volea) × (1 − 0,60·o) |
+| Resistencia | `Endurance` | Todo el gasto de energía (por metro, golpe fuerte y volea) × exp(−1,0·o), y la recuperación entre puntos (`recoverBetween`) × (1 + 0,50·o). La recuperación en reposo dentro del punto no se escala (calibración del 14 dic, sección 11) |
 | Potencia | `Power` | Vector causal «player-power» con `DeltaSpeedFraction` = +0,15·o. `shot.vCap` sigue limitando |
 | Control | `Control` | Los vectores «stretch» y «jam» × (1 − 0,60·o), además de la ganancia del cansancio |
 | Volea | `Volley` | Extra del sprint de volea: `1 + (s − 1)·(1 + 0,80·o)`, sobre el sprint ya limitado por el cansancio, con piso 1 |
@@ -53,12 +53,12 @@ Cada perfil reparte el mismo presupuesto (suma 300 en los seis ejes, igual que C
 | Completo | 50 | 50 | 50 | 50 | 50 | 50 |
 | Fondista | 75 | 85 | 30 | 45 | 25 | 40 |
 | Definidor | 45 | 25 | 80 | 60 | 70 | 20 |
-| Estratega | 35 | 45 | 30 | 80 | 40 | 70 |
+| Estratega | 40 | 45 | 30 | 80 | 40 | 65 |
 
 **Cómo se traduce en la cancha:**
-- **Fondista:** corre un 15 % más rápido, gasta un 42 % menos de energía, pega un 6 % más suave y el extra de su sprint de volea baja un 40 %. Gana los puntos largos.
-- **Definidor:** pega un 9 % más fuerte, sus errores por mal parado bajan un 12 % y su sprint de volea rinde un 32 % más. Corre un 3 % más lento, gasta un 30 % más de energía y vuelve a la T un 24 % más lento. Gana los puntos cortos. (Estos porcentajes son notas de diseño; los textos del juego no los dan.)
-- **Estratega:** sus errores por estar mal parado bajan un 36 % y vuelve a la T un 16 % más rápido. Corre un 9 % más lento y pega un 6 % más suave. Gana con la colocación.
+- **Fondista:** corre un 15 % más rápido, gasta la mitad de energía y se recupera más entre puntos, pega un 6 % más suave y el extra de su sprint de volea baja un 40 %. Gana los puntos largos.
+- **Definidor:** pega un 9 % más fuerte, sus errores por mal parado bajan un 12 % y su sprint de volea rinde un 32 % más. Corre un 3 % más lento, gasta un 65 % más de energía, se recupera un 25 % menos entre puntos y vuelve a la T un 24 % más lento. Gana los puntos cortos. (Estos porcentajes son notas de diseño; los textos del juego no los dan.)
+- **Estratega:** sus errores por estar mal parado bajan un 36 % y vuelve a la T un 12 % más rápido. Corre un 6 % más lento y pega un 6 % más suave. Gana con la colocación.
 
 Los textos de identidad, fuerte y débil del catálogo (y su versión en inglés) se reescriben para decir esto en palabras simples y sin porcentajes (PO, segunda ronda). La «Aceleración» deja de tener efecto propio: Velocidad mueve las dos.
 
@@ -108,3 +108,22 @@ Rafael aprobó actualizar las cuatro pruebas que fijaban el modelo viejo y pidi�
 - Definidor: Velocidad 45, Resistencia 25, Potencia 80, Control 60, Volea 70, Colocación 20 (suma 300). Factores: velocidad 0,97, control 0,88, volea 1,32, potencia +0,09, recuperación 0,76, costo de energía 1,30.
 - Textos de los jugadores cualitativos (es y en); leyenda del radar: todos suman lo mismo, la línea tenue es Completo.
 - Pruebas actualizadas: `InvalidCatalogIsRejected` (literal `[75, 35,`), `MovementTrialUsesTheActualBodyAndRewardsDifferentDistances` y `OnlyTheHumanGetsTheSelectedMovementAtConstruction` (orden por `PlayerTraits.SpeedFactor`), `MatchVolleyV2UsesTheActiveProfileWhileFatigued` (costo de volea × `EnduranceCostFactor`).
+
+## 11. Calibración del 14 dic (fase B, DELEGADA a Claude)
+
+Rafael probó la build 1899 y dijo, literal: «aún pasa por ejemplo que el definidor tiene harta resistencia. No lo vi cansado en ningún instante y se nota que pega más fuerte». Opus aprobó (DELEGADA a Claude, no es un sí de Rafael) la propuesta medida en la fase A (informe `sc-briefs/2026-12-14-v-result-A.md`). Cambios: costo de energía `exp(−1,0·o)` (antes `1 − 0,60·o`), recuperación entre puntos × (1 + 0,50·o) (`FatigueState.RecoverFactor`, solo humano y partido, ramificada como `CostFactor`; con 1 la aritmética es la de antes), y Estratega con Velocidad 40 y Colocación 65 (suma 300). Los `fatigue.*` globales, `DefaultPreset.json`, RallyParams, la física y el solver no cambian. Los textos siguen siendo ciertos (el Estratega corre más lento, 0,94, y vuelve antes a la T, 1,12).
+
+**Por qué el Definidor no se cansaba.** El costo ×1,30 se compensaba con la recuperación entre puntos, proporcional al déficit: el déficit de equilibrio es costo/0,08. Y los efectos globales del cansancio son pequeños (piernas ≤ 6 % incluso en rojo).
+
+**Telemetría real usada.** 534 puntos con evento `fatigue` y 817 `rally-point` de los respaldos de `Logs/evidence/install-*` (humano con Completo): mediana de 3 golpes por punto (media 4,1), 11–14 m, volea 1,7 y golpe fuerte 1,6 de costo por punto, el humano gana ~39 % de los puntos. Energía media al terminar el punto: 93,5 / 81,0 / 65,7 / 50,3 en los puntos 1–3 / 4–6 / 7–9 / 10–13.
+
+**Escenario R.** Experimento `PlayerCalibrationExperiment` (Explicit, fuera de la regresión): humano casual (`hum30q0.2`: deja pasar el 20 % de las bolas, mezcla de intenciones, volea y golpe fuerte), rival Medium con los tres estilos, sesiones de 14 puntos, 120 partidos, defaults `207da8f2c636`. Un multiplicador de carga solo del experimento (×1,6 sobre todo costo del humano, también Completo) iguala la curva de Completo a la real (sim 90 / 77 / 66 / 57).
+
+| Perfil | % puntos bajo 70 (antes → después) | % puntos bajo 25 | Mínima media por partido |
+|---|---|---|---|
+| Completo | 54 → 54 | 0,7 → 0,7 | 47 → 47 |
+| Fondista | 5 → 0 | 0 → 0 | 74 → 82 |
+| Definidor | 63 → 75 | 3,8 → 27 | 36 → 12 |
+| Estratega | 58 → 61 | 0,2 → 1,5 | 44 → 39 |
+
+**Límites.** El humano casual pierde el 85 % de los puntos (el real, 61 %), así que no sirve para puntos ganados: para eso se usó un escenario de mezcla (puntos largos, carga ×0,8), donde el Definidor baja de 59,6 % a 53,2 % de los puntos, Fondista 60,4 % y Estratega 40,6 % (Completo 50,4 %). La carga ×1,6 es un artificio para igualar la telemetría. Sensibilidad: con carga ×1,2 el Definidor queda en 63 % ámbar y 6 % rojo; con ×2,0, en 82 % y 46 %. No hay telemetría real de perfiles no neutros. No se simuló un efecto mayor del cansancio sobre piernas, brazo y reacción (no aprobado) ni la recuperación en reposo dentro del punto. Pruebas actualizadas al modelo nuevo (aprobación DELEGADA de Opus): `PlayerTraitsTests` (Fondista, Definidor, Estratega) y `PlayerTraitsMatchTests` (la prueba de costos pasa a «escala costos y recuperación entre puntos, no la de reposo»; nueva: Completo y `null` no tocan la recuperación, bit a bit).

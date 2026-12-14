@@ -30,6 +30,7 @@ namespace SquashClash.Experiments.EditMode
         {
             public string name;
             public float endCoef = .6f;      // CostFactor = 1 - endCoef * o  (production .60)
+            public bool production;          // true: use the traits the game ships (no overrides); only the experiment load applies
             public float endExp;             // >0: CostFactor = exp(-endExp * o) instead of the linear form
             public float restCoef;           // between-point recovery x (1 + restCoef * o)
             public float load = 1f;          // experiment-only multiplier on every human energy cost, to match the real iPhone telemetry
@@ -117,7 +118,7 @@ namespace SquashClash.Experiments.EditMode
                         var style = (RivalStyleId)(m % 3);
                         var rival = RivalAi.For(ctx, AiLevel.Medium, style, seed + 1);
                         using var sim = RallySim.ForPlayer(ctx, human, rival, profile);
-                        double cf() => variant.load * (traits.IsNeutral ? 1 : variant.endExp > 0 ? Math.Exp(-variant.endExp * o(PlayerAttribute.Endurance)) : 1 - variant.endCoef * o(PlayerAttribute.Endurance));
+                        double cf() => variant.load * (traits.IsNeutral ? 1 : variant.production ? traits.EnduranceCostFactor : variant.endExp > 0 ? Math.Exp(-variant.endExp * o(PlayerAttribute.Endurance)) : 1 - variant.endCoef * o(PlayerAttribute.Endurance));
                         if (traits.IsNeutral ? variant.load != 1 : true) sim.HumanEnergy.CostFactor = cf();
                         var score = new MatchScore((int)ctx.Params.MatchTarget, (int)ctx.Params.MatchMargin, m % 2 == 0 ? PlayerId.Human : PlayerId.Rival);
                         int index = 0, replays = 0; double minMatch = 100;
