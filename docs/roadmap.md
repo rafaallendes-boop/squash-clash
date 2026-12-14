@@ -1,6 +1,6 @@
 # Roadmap de trabajo — Squash Clash
 
-Corte del 13 dic 2026 por la noche, con `main` en `7984ba02` (merge de #215). El iPhone tiene la 1886 (`0.1.0+43bf4f6e prod`), con el mismo código que `main`. Fusiones comprobadas con `git log --first-parent` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
+Corte del 14 dic 2026, con `main` en `14a18ef3` (merge de #217). El iPhone tiene la 1909 (`0.1.0+70041189 prod`), con el mismo código que `main`. Fusiones comprobadas con `git log --first-parent` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
 
 ## Hecho desde el 25 nov
 
@@ -64,10 +64,11 @@ Corte del 13 dic 2026 por la noche, con `main` en `7984ba02` (merge de #215). El
 - Tres canchas: Club del barrio (etapas 1–3), Cobre (4–6) y Noche en Los Ángeles (7–8), todas elegibles desde el inicio en Ajustes; Cobre queda idéntico. [#215](https://github.com/rafaallendes-boop/squash-clash/pull/215) · [spec](superpowers/specs/2026-12-13-canchas-design.md)
 - «Prepara el partido» al tocar «Jugar»: jugador, cancha, «Saltar» y «Mostrar antes de jugar». [#215](https://github.com/rafaallendes-boop/squash-clash/pull/215)
 - `build-ios.sh` e `install-ios.sh` buscan la app por su nombre de producto (`SquashTitans.app`). [#215](https://github.com/rafaallendes-boop/squash-clash/pull/215)
+- Tipos de jugador distintos: seis atributos con efecto real en el partido del humano (velocidad, resistencia, potencia, control, volea y colocación), radar de seis ejes en el selector y en «Prepara el partido», y calibración del 14 dic (el Definidor se cansa y recupera menos; el Fondista casi no se cansa). [#217](https://github.com/rafaallendes-boop/squash-clash/pull/217) · [spec](superpowers/specs/2026-12-13-player-types-design.md)
+- La dificultad se elige en «Prepara el partido», entre el jugador y la cancha; sale del menú y queda un acceso en Ajustes. [#217](https://github.com/rafaallendes-boop/squash-clash/pull/217)
 
 ## En curso
 
-- **Tipos de jugador distintos** (rama `feat/player-traits`): seis atributos con efecto real en el partido (velocidad, aguante, potencia, control, volea y colocación) y un radar de 0 a 100 en el selector. Rafael autorizó tocar la potencia y la precisión del golpe del humano (13 dic). [spec](superpowers/specs/2026-12-13-player-types-design.md) · [registro](reviews/2026-11-18-po-approvals.md)
 - #188, #189 y #193 siguen abiertas, fuera de las builds.
 
 ## Pendiente
@@ -77,4 +78,5 @@ Corte del 13 dic 2026 por la noche, con `main` en `7984ba02` (merge de #215). El
 - **Renovar el perfil.** El perfil vigente `133c6cfb` vence el 16 dic a las 12:34 Chile ([AGENTS §8](../AGENTS.md#8-firma-e-instalación)); hay que renovarlo antes de esa hora, o pasar a la firma del equipo pagado. Falta ver en el teléfono «Practicar volea» y «Practicar recepción».
 - **Medir el búfer de 60 s en iPhone.** Medir eventos, CPU y pico de memoria con una ventana §8 y la aprobación de la pregunta 2. Rafael aprobó el tope para la propuesta. La implementación requiere su propia aprobación. [#174](https://github.com/rafaallendes-boop/squash-clash/pull/174), [registro del 9 dic](reviews/2026-11-18-po-approvals.md).
 - **Prueba presencial con 3–5 personas.** Estado «Esperando a Rafael». La sesión y sus resultados siguen pendientes. [RAL-132](https://linear.app/rallyiq/issue/RAL-132/ola0-prueba-presencial-con-3-a-5-personas), [prueba de producto de #178](https://github.com/rafaallendes-boop/squash-clash/pull/178).
-- **TestFlight.** Rafael pagó el Apple Developer Program el 13 dic a las 11:42 Chile; la cuenta sigue en «enrollment pending» hasta el correo de Apple. Después: aceptar los acuerdos y crear la app en App Store Connect (Rafael), decidir el bundle ID, firmar con el equipo pagado, subir la build y responder las preguntas de privacidad. La ficha todavía dice «Camino a Lima». El pago, la ficha y TestFlight son exclusivos del PO. [AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes)
+- **Globo y «Dos paredes».** Rafael, 14 dic, sobre la 1909: a veces el globo se va muy lejos y «Dos paredes» se puede mejorar. Sin diagnosticar.
+- **TestFlight.** Rafael pagó el Apple Developer Program el 13 dic a las 11:42 Chile y la cuenta quedó activa el 14 dic. Falta: aceptar los acuerdos y crear la app en App Store Connect (Rafael), decidir el bundle ID, firmar con el equipo pagado, subir la build y responder las preguntas de privacidad. La ficha todavía dice «Camino a Lima». El pago, la ficha y TestFlight son exclusivos del PO. [AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes)
