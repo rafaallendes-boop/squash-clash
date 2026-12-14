@@ -10,6 +10,8 @@ namespace SquashClash.Core.Shot
     public static class BoastPreview
     {
         public static ShotSolution Estimate(Vector3 contact,in SideAim side,float power,EffectiveConfig config,IBallSimulationFactory factory,float footprintRadius,out BoastInfo info)
+            =>Estimate(contact,side,power,config,factory,footprintRadius,FatigueArm.None,out info);
+        public static ShotSolution Estimate(Vector3 contact,in SideAim side,float power,EffectiveConfig config,IBallSimulationFactory factory,float footprintRadius,in FatigueArm arm,out BoastInfo info)
         {
             if(config==null){info=default;return default;}
             var pace=ShotPaceSettings.From(config.Source);
