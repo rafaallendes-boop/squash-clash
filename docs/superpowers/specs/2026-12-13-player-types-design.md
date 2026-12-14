@@ -1,0 +1,95 @@
+# Tipos de jugador que se sienten distintos — diseño
+
+13 dic 2026. Autor: Claude (Opus), product lead por la delegación del 10 dic. Las decisiones de este documento son **DELEGADAS a Claude** salvo las citas literales de Rafael.
+
+## 1. Intención
+
+Rafael probó la build 1886 y dijo, literal: «Yo iría mejorando a los tipos de jugadores, ya que hasta ahora no veo una diferencia entre uno y otro la verdad».
+
+Hoy cada jugador del catálogo (`Players.v1.json`) tiene 22 atributos, pero el juego solo lee dos: velocidad y aceleración. Además, el efecto es de ±6 % en la carrera (`PlayerTrials.MovementFor`, coeficiente 0,12). El resto solo aparece en el texto del selector.
+
+**Objetivo:** que cada tipo se note en los primeros puntos, con una ventaja y un costo claros, y que el selector muestre de forma honesta qué hace cada uno.
+
+**Anti-objetivos:**
+- Mostrar números que no hacen nada en el juego, que es justo el problema de hoy.
+- Romper el jugador de referencia «Completo»: con él, todo debe quedar idéntico bit a bit.
+- Tocar al rival, los umbrales, el timing o el contrato de contacto.
+
+## 2. Autorización del PO
+
+Claude preguntó: «¿Incluyo también la potencia y la precisión del golpe, o hago solo lo seguro (carrera, cansancio, volea y vuelta a la T)?». Rafael respondió, literal: «Si, me parece. Y al revisar los jugadores podría ser como tipo esos rombos con los distintos porcentajes mostrando de 0 a 100, o de 1 a 5. Luego agregaría también algunos con mejor revés que derecho. Pero como idea. Vamos paso a paso. Avanza con eso. Y tu toma las decisiones.»
+
+**Alcance de ese sí, dentro de la reserva de AGENTS §4:**
+- Solo para el jugador humano, se puede añadir un vector causal de potencia y escalar los vectores de mala posición («stretch», «jam») antes del solver.
+- No cambian el solver, la física P2, `DefaultPreset.json`, SimulationKey ni `RallyParams`, ni sus hashes.
+
+## 3. Enfoques considerados
+
+1. **Solo exagerar la carrera.** Es barato, pero un solo eje sigue sintiéndose parecido entre tipos. Descartado.
+2. **Seis atributos visibles, cada uno con un efecto en un sistema distinto** (carrera, cansancio, golpe, volea y vuelta a la T). **Elegido.** Cada tipo se nota de una forma distinta, y lo que se ve en el gráfico es exactamente lo que actúa.
+3. **Los 22 atributos influyendo en todo.** Es difícil de balancear, invisible para el jugador y toca más zonas protegidas. Descartado.
+
+## 4. Los seis atributos y su efecto
+
+`o = (rating − 50) / 50`, en [−1, 1]. Con `o = 0` el efecto es nulo y exacto. Los coeficientes son constantes de código en `Core/Players/PlayerTraits.cs`, no claves de preset.
+
+| Eje visible | Atributo | Efecto en el partido (solo el humano) |
+|---|---|---|
+| Velocidad | `Speed` | `Accel` y `MaxSpeed` × (1 + 0,30·o) |
+| Aguante | `Endurance` | Todo el gasto de energía (por metro, golpe fuerte y volea) × (1 − 0,60·o) |
+| Potencia | `Power` | Vector causal «player-power» con `DeltaSpeedFraction` = +0,15·o. `shot.vCap` sigue limitando |
+| Control | `Control` | Los vectores «stretch» y «jam» × (1 − 0,60·o), además de la ganancia del cansancio |
+| Volea | `Volley` | Extra del sprint de volea: `1 + (s − 1)·(1 + 0,80·o)`, sobre el sprint ya limitado por el cansancio, con piso 1 |
+| Colocación | `Positioning` | Velocidad máxima durante la fase `Recovering` (vuelta a la T) × (1 + 0,40·o) |
+
+Los otros 16 atributos se quedan en el catálogo sin efecto ni presencia en la interfaz.
+
+## 5. Los perfiles
+
+Cada perfil reparte el mismo presupuesto (suma 300 en los seis ejes, igual que Completo) para que ninguno sea simplemente mejor.
+
+| Perfil | Vel | Aguante | Potencia | Control | Volea | Colocación |
+|---|---|---|---|---|---|---|
+| Completo | 50 | 50 | 50 | 50 | 50 | 50 |
+| Fondista | 75 | 85 | 30 | 45 | 25 | 40 |
+| Definidor | 55 | 25 | 80 | 40 | 80 | 20 |
+| Estratega | 35 | 45 | 30 | 80 | 40 | 70 |
+
+**Cómo se traduce en la cancha:**
+- **Fondista:** corre un 15 % más rápido, gasta un 42 % menos de energía, pega un 6 % más suave y el extra de su sprint de volea baja un 40 %. Gana los puntos largos.
+- **Definidor:** pega un 9 % más fuerte y su sprint de volea rinde un 48 % más. Gasta un 30 % más de energía y vuelve a la T un 24 % más lento. Gana los puntos cortos.
+- **Estratega:** sus errores por estar mal parado bajan un 36 % y vuelve a la T un 16 % más rápido. Corre un 9 % más lento y pega un 6 % más suave. Gana con la colocación.
+
+Los textos de identidad, fuerte y débil del catálogo (y su versión en inglés) se reescriben para decir esto en palabras simples. La «Aceleración» deja de tener efecto propio: Velocidad mueve las dos.
+
+## 6. Selector: el rombo
+
+- **«Tu jugador»:** un gráfico de radar de seis ejes, dibujado con `Painter2D`. Lleva cada eje con su nombre y su valor de 0 a 100. Debajo, en tono tenue, va el hexágono de Completo (50) como referencia, para que se vea qué está por encima o por debajo de la media. Reemplaza las líneas que hoy describen ventajas sin efecto; se conservan la identidad, el fuerte y el débil.
+- **«Prepara el partido»:** un radar pequeño, sin nombres ni números, junto al nombre del jugador. Debe caber en el iPhone SE (375×667) sin scroll. Si no cabe, se omite allí y se declara.
+- Se elige 0–100 y no 1–5 porque el catálogo ya usa esa escala y distingue mejor 75 de 85.
+- Los nombres de los ejes van en `LocStrings`, en español e inglés.
+
+## 7. Dónde se aplica
+
+- Una sola fuente: `PlayerTraits.For(PlayerProfile)` devuelve los seis multiplicadores. Con `null` o Completo devuelve la identidad exacta.
+- Se aplica al humano en `RallyDirector` (partido) y en `RallySim`, para que los tests puedan simular. El rival nunca la recibe.
+- Prácticas y entrenamientos quedan como hoy, con el humano neutro. El partido libre, el camino, la revancha y los retos usan el jugador elegido, como hoy con la movilidad.
+- Reemplaza a `PlayerTrials.MovementFor` en el partido. `PlayerTrials` queda solo para la ventana DEV, que se actualiza para usar `PlayerTraits`.
+
+## 8. Criterios de aceptación
+
+1. Con Completo, o sin perfil, la partida es idéntica bit a bit. Lo prueba un test que compara `RallySim` con y sin perfil de referencia, golpe por golpe y energía por energía.
+2. Fondista termina una simulación fija de 10 puntos con más energía que Definidor.
+3. Con la misma entrada, el golpe de Definidor sale más rápido que el de Completo, y el de Fondista, más lento.
+4. Con la misma mala posición, el error de altura de Estratega es menor que el de Completo.
+5. Definidor alcanza un `S'` de volea igual o posterior al de Completo, y Fondista, igual o anterior. En la oferta de prueba fija, la diferencia es estricta.
+6. Desde el mismo punto, Estratega vuelve a la T en menos pasos que Completo.
+7. Los hashes de AGENTS §5 no cambian.
+8. El radar se ve completo y legible en 402×874 y en el SE, con capturas de `ZDeviceCapture`.
+9. EditMode, PlayMode y check-release en verde, y AutoQA PASS nivel 1, porque se toca la composición del golpe.
+
+## 9. Fuera de alcance
+
+- Jugadores con mejor revés que derecho, la idea de Rafael para más adelante («Pero como idea. Vamos paso a paso»).
+- Recalibrar al rival según el tipo del humano. Las dificultades se calibraron con Completo, y la desviación se mira en TestFlight.
+- Cambiar el aspecto 3D de cada tipo.
