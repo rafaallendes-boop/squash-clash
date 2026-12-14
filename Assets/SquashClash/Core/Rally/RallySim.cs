@@ -107,6 +107,8 @@ namespace SquashClash.Core.Rally
             return new RallySim(context, human, rival, Players.PlayerTrials.MovementFor(profile, context.Move));
         }
 #endif
+        public static RallySim ForPlayer(RallyContext context, IRallyBrain human, IRallyBrain rival, Players.PlayerProfile profile)
+            =>new RallySim(context, human, rival, null);
         public RallySim(RallyContext context,IRallyBrain human,IRallyBrain rival) : this(context, human, rival, null) { }
         private RallySim(RallyContext context, IRallyBrain human, IRallyBrain rival, MoveSettings? humanMovement)
         {

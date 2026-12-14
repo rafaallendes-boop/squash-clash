@@ -32,7 +32,7 @@ namespace SquashClash.Core.Rally
         // fatigue: the human's fatigue factor f at the reception start; it limits the sprint (fatigue feel, section 1). 0: the full sprint.
         public static VolleyOpportunity Offer(RallyContext context,Trajectory trajectory,PointRules rulesAtStart,PlayerBody bodyAtStart,int delaySteps,int version,double fatigue=0)
             =>OfferDetail(context,trajectory,rulesAtStart,bodyAtStart,delaySteps,version,fatigue).Offer;
-        public static VolleyOfferDetail OfferDetail(RallyContext context,Trajectory trajectory,PointRules rulesAtStart,PlayerBody bodyAtStart,int delaySteps,int version,double fatigue=0)
+        public static VolleyOfferDetail OfferDetail(RallyContext context,Trajectory trajectory,PointRules rulesAtStart,PlayerBody bodyAtStart,int delaySteps,int version,double fatigue=0,Players.PlayerTraits traits=default)
         {
             if(context==null||bodyAtStart==null)throw new ArgumentNullException(nameof(context));
             if(trajectory==null||trajectory.States.Count<2)return VolleyOfferDetail.None("no-trajectory");

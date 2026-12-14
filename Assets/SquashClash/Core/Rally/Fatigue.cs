@@ -75,6 +75,7 @@ namespace SquashClash.Core.Rally
             public readonly double Meters;public readonly BodyPhase Phase;public readonly float Speed;public readonly bool Reacting;
             public Sample(double meters,BodyPhase phase,float speed,bool reacting){Meters=meters;Phase=phase;Speed=speed;Reacting=reacting;}
         }
+        public double CostFactor {get;set;}=1;
         public double Energy {get;private set;}
         public FatiguePoint Point {get;private set;}
         public FatigueState(FatigueSettings settings,double energy=100)

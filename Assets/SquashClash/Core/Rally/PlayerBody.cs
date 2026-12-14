@@ -33,6 +33,7 @@ namespace SquashClash.Core.Rally
             get=>sprint;
             set {if(float.IsNaN(value)||value<1)throw new ArgumentOutOfRangeException(nameof(value));sprint=value;}
         }
+        public float RecoveryFactor {get;set;}=1;
         public PlayerId Id {get;}
         public Vector2 Position {get;private set;}
         public Vector2 Velocity {get;private set;}

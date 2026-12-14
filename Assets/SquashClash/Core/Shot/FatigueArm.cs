@@ -7,5 +7,7 @@ namespace SquashClash.Core.Shot
         public FatigueArm(float speedLoss,float positionGain,double factor=0){SpeedLoss=speedLoss;PositionGain=positionGain;Factor=factor;}
         public static readonly FatigueArm None=default;
         public bool Active=>SpeedLoss>0||PositionGain>0;
+        public float PowerFraction=>0;public float ControlFactor=>1;
+        public FatigueArm WithPlayer(in SquashClash.Core.Players.PlayerTraits traits)=>this;
     }
 }
