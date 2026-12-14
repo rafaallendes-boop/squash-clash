@@ -77,6 +77,7 @@ namespace SquashClash.Core.Rally
         }
         // Player types: the human's endurance scales movement, strong-stroke and volley costs; never recovery. 1 is the old arithmetic.
         public double CostFactor {get;set;}=1;
+        public double RecoverFactor {get;set;}=1; // stub for the RED commit
         public double Energy {get;private set;}
         public FatiguePoint Point {get;private set;}
         public FatigueState(FatigueSettings settings,double energy=100)

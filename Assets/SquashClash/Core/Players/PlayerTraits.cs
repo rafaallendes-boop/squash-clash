@@ -28,6 +28,7 @@ namespace SquashClash.Core.Players
         public float ControlFactor => active ? control : 1f;
         public float VolleySprintFactor => active ? volley : 1f;
         public float RecoveryFactor => active ? recovery : 1f;
+        public float RecoveryBetweenFactor => 1f; // stub for the RED commit
 
         private PlayerTraits(PlayerProfile p)
         {

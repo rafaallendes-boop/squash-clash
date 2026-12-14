@@ -27,6 +27,7 @@ namespace SquashClash.Core.Tests.Players
                 Assert.That(traits.ControlFactor, Is.EqualTo(1f));
                 Assert.That(traits.VolleySprintFactor, Is.EqualTo(1f));
                 Assert.That(traits.RecoveryFactor, Is.EqualTo(1f));
+                Assert.That(traits.RecoveryBetweenFactor, Is.EqualTo(1f));
                 Assert.That(traits.Sprint(2f), Is.EqualTo(2f));
                 var move = new MoveSettings(3f, 5f, 4f, .05f, 60);
                 Assert.That(traits.Movement(move), Is.EqualTo(move));
@@ -39,7 +40,8 @@ namespace SquashClash.Core.Tests.Players
             var t = PlayerTraits.For(catalog.Resolve(PlayerCatalog.RetrieverId));
             Assert.That(t.IsNeutral, Is.False);
             Assert.That(t.SpeedFactor, Is.EqualTo(1.15f).Within(1e-5f));
-            Assert.That(t.EnduranceCostFactor, Is.EqualTo(.58f).Within(1e-5f));
+            Assert.That(t.EnduranceCostFactor, Is.EqualTo((float)System.Math.Exp(-.7)).Within(1e-5f));
+            Assert.That(t.RecoveryBetweenFactor, Is.EqualTo(1.35f).Within(1e-5f));
             Assert.That(t.PowerFraction, Is.EqualTo(-.06f).Within(1e-5f));
             Assert.That(t.VolleySprintFactor, Is.EqualTo(.6f).Within(1e-5f));
         }
@@ -53,7 +55,8 @@ namespace SquashClash.Core.Tests.Players
             Assert.That(t.ControlFactor, Is.EqualTo(.88f).Within(1e-5f));
             Assert.That(t.SpeedFactor, Is.EqualTo(.97f).Within(1e-5f));
             Assert.That(t.RecoveryFactor, Is.EqualTo(.76f).Within(1e-5f));
-            Assert.That(t.EnduranceCostFactor, Is.EqualTo(1.30f).Within(1e-5f));
+            Assert.That(t.EnduranceCostFactor, Is.EqualTo((float)System.Math.Exp(.5)).Within(1e-5f));
+            Assert.That(t.RecoveryBetweenFactor, Is.EqualTo(.75f).Within(1e-5f));
         }
 
         [Test]
@@ -61,8 +64,10 @@ namespace SquashClash.Core.Tests.Players
         {
             var t = PlayerTraits.For(catalog.Resolve(PlayerCatalog.TacticianId));
             Assert.That(t.ControlFactor, Is.EqualTo(.64f).Within(1e-5f));
-            Assert.That(t.RecoveryFactor, Is.EqualTo(1.16f).Within(1e-5f));
-            Assert.That(t.SpeedFactor, Is.EqualTo(.91f).Within(1e-5f));
+            Assert.That(t.RecoveryFactor, Is.EqualTo(1.12f).Within(1e-5f));
+            Assert.That(t.SpeedFactor, Is.EqualTo(.94f).Within(1e-5f));
+            Assert.That(t.EnduranceCostFactor, Is.EqualTo((float)System.Math.Exp(.1)).Within(1e-5f));
+            Assert.That(t.RecoveryBetweenFactor, Is.EqualTo(.95f).Within(1e-5f));
         }
 
         [Test]

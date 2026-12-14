@@ -111,13 +111,14 @@ namespace SquashClash.Core.Tests.Players
             Assert.That(a.HumanEnergy.Energy, Is.GreaterThan(b.HumanEnergy.Energy), "energy left after 10 points");
         }
 
+        // Calibration of 14 Dec (spec section 11): Resistance scales the costs and the recovery between points, never the quiet recovery inside a point.
         [Test]
-        public void EnduranceCostFactor_ScalesMovementStrongAndVolleyButNotRecovery()
+        public void EnduranceFactors_ScaleCostsAndTheRecoveryBetweenPointsButNotTheQuietRecovery()
         {
             var settings = FatigueSettings.From(ConfigFixtures.Default());
-            FatigueState Run(double factor)
+            FatigueState Run(double factor, double recover)
             {
-                var s = new FatigueState(settings, 100) { CostFactor = factor };
+                var s = new FatigueState(settings, 100) { CostFactor = factor, RecoverFactor = recover };
                 s.BeginPoint();
                 s.Step(2.0, BodyPhase.Approaching, 3f, false);
                 s.Strike(1);
@@ -125,15 +126,43 @@ namespace SquashClash.Core.Tests.Players
                 for (int i = 0; i < 120; i++) s.Step(0, BodyPhase.Waiting, 0, false);
                 return s;
             }
-            var neutral = Run(1);
-            var half = Run(.5);
+            var neutral = Run(1, 1);
+            var half = Run(.5, 1);
             Assert.That(half.Point.MovementCost, Is.EqualTo(neutral.Point.MovementCost * .5).Within(1e-9));
             Assert.That(half.Point.StrongCost, Is.EqualTo(neutral.Point.StrongCost * .5).Within(1e-9));
             Assert.That(half.Point.VolleyCost, Is.EqualTo(neutral.Point.VolleyCost * .5).Within(1e-9));
-            Assert.That(half.Point.QuietRecovered, Is.EqualTo(neutral.Point.QuietRecovered).Within(1e-9), "recovery is never scaled");
+            Assert.That(half.Point.QuietRecovered, Is.EqualTo(neutral.Point.QuietRecovered).Within(1e-9), "quiet recovery is never scaled");
+            var fast = Run(1, 1.35);
+            var slow = Run(1, .75);
+            Assert.That(fast.Point.QuietRecovered, Is.EqualTo(neutral.Point.QuietRecovered).Within(1e-9));
             neutral.ClosePoint();
-            half.ClosePoint();
-            Assert.That(half.Energy, Is.GreaterThan(neutral.Energy));
+            fast.ClosePoint();
+            slow.ClosePoint();
+            Assert.That(fast.Point.BetweenRecovered, Is.EqualTo(neutral.Point.BetweenRecovered * 1.35).Within(1e-9));
+            Assert.That(slow.Point.BetweenRecovered, Is.EqualTo(neutral.Point.BetweenRecovered * .75).Within(1e-9));
+            Assert.That(fast.Energy, Is.GreaterThan(neutral.Energy));
+            Assert.That(slow.Energy, Is.LessThan(neutral.Energy));
+        }
+
+        [Test]
+        public void TheReferenceProfileAndNullNeverTouchTheRecovery_BitForBit()
+        {
+            var ctx = RallyFixtures.Context();
+            foreach (bool noProfile in new[] { true, false })
+            {
+                using var sim = Sim(ctx, noProfile ? null : Reference, noProfile, 20261214, false);
+                Assert.That(sim.HumanEnergy.RecoverFactor, Is.EqualTo(1.0));
+                var bits = new List<long>();
+                for (int k = 0; k < 6; k++)
+                {
+                    var o = sim.PlayPoint(k % 2 == 0 ? PlayerId.Rival : PlayerId.Human, ServiceBox.Right);
+                    bits.Add(System.BitConverter.DoubleToInt64Bits(o.HumanFatigue.BetweenRecovered));
+                    // The old arithmetic of ClosePoint, recomputed from the point's own numbers.
+                    double before = o.HumanFatigue.End;
+                    double expected = System.Math.Max(0, System.Math.Min(100, before + ctx.Fatigue.RecoverBetween * (100 - before))) - before;
+                    Assert.That(System.BitConverter.DoubleToInt64Bits(o.HumanFatigue.BetweenRecovered), Is.EqualTo(System.BitConverter.DoubleToInt64Bits(expected)), "point " + k);
+                }
+            }
         }
 
         [Test]
@@ -141,12 +170,15 @@ namespace SquashClash.Core.Tests.Players
         {
             var ctx = RallyFixtures.Context();
             using var sim = Sim(ctx, Finisher, false, 20261213, false);
-            Assert.That(sim.HumanEnergy.CostFactor, Is.EqualTo(1.30).Within(1e-5));
+            Assert.That(sim.HumanEnergy.CostFactor, Is.EqualTo(System.Math.Exp(.5)).Within(1e-5));
+            Assert.That(sim.HumanEnergy.RecoverFactor, Is.EqualTo(.75).Within(1e-5));
             Assert.That(sim.RivalEnergy.CostFactor, Is.EqualTo(1.0));
+            Assert.That(sim.RivalEnergy.RecoverFactor, Is.EqualTo(1.0));
             Assert.That(sim.Human.RecoveryFactor, Is.EqualTo(.76f).Within(1e-5f));
             Assert.That(sim.Rival.RecoveryFactor, Is.EqualTo(1f));
             sim.SetEnergy(80, 80);
-            Assert.That(sim.HumanEnergy.CostFactor, Is.EqualTo(1.30).Within(1e-5));
+            Assert.That(sim.HumanEnergy.CostFactor, Is.EqualTo(System.Math.Exp(.5)).Within(1e-5));
+            Assert.That(sim.HumanEnergy.RecoverFactor, Is.EqualTo(.75).Within(1e-5));
             using var plain = Sim(ctx, Reference, false, 20261213, false);
             Assert.That(plain.HumanEnergy.CostFactor, Is.EqualTo(1.0));
             Assert.That(plain.Human.RecoveryFactor, Is.EqualTo(1f));
