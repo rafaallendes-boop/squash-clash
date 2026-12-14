@@ -86,6 +86,9 @@ namespace SquashClash.Runtime.Shot
         // Front deep drive (design 2026-11-20): DEV switch to compare with and without the human side-wall guard. Default on,
         // not remembered between launches and not a DefaultPreset key.
         public static bool FrontDeepDriveOn=true;
+        // Lob guard (design 2026-12-14-guardia-globo): DEV switch for the human guard that slows a lob (aim of 3 m or more) that would go out or hit
+        // the back wall before its first bounce. Default on, not remembered between launches and not a DefaultPreset key.
+        public static bool LobGuardOn=true;
         // Two-wall shot (design 2026-11-20-boast-predeclaration): the director opens the side-wall aim for Rally/Match play. Never while the
         // human chooses the serve (ServeAim), and never in practice, SL or AutoQA, where no gate is set.
         public Func<bool> SideAimGate {get;set;}
