@@ -122,18 +122,21 @@ namespace SquashClash.Core.Shot
             return new CausalShotResult(front.Vectors,front.Input,front.Solution,front.Pace,boast,aim,true);
         }
         // The striker's arm (spec 4): position vectors (stretch, jam) grow by (1+gain); timing and the aim are untouched; one power
-        // vector «fatigue» is added. Nothing to apply returns the very same array, so the off path stays bit for bit identical.
+        // vector «fatigue» is added, and a human's player type may add one «player-power» vector and scale stretch and jam by its control. Nothing to apply returns the very same array, so the off path stays bit for bit identical.
         public static CausalVector[] ApplyFatigue(CausalVector[] vectors,in FatigueArm arm)
         {
             if(vectors==null||!arm.Active)return vectors;
-            float gain=1+arm.PositionGain;var list=new List<CausalVector>(vectors.Length+1);
+            float gain=1+arm.PositionGain;var list=new List<CausalVector>(vectors.Length+2);
+            // Player types: a human's control scales the same two vectors on top of the fatigue gain; without it the old arithmetic is kept.
+            float scale=arm.HasPlayer?gain*arm.ControlFactor:gain;
             foreach(var vector in vectors)
             {
                 var v=vector;
-                if(v.Cause=="stretch"||v.Cause=="jam"){v.DeltaHeight*=gain;v.DeltaSpeedFraction*=gain;}
+                if(v.Cause=="stretch"||v.Cause=="jam"){v.DeltaHeight*=scale;v.DeltaSpeedFraction*=scale;}
                 list.Add(v);
             }
             if(arm.SpeedLoss>0)list.Add(new CausalVector(0f,-arm.SpeedLoss,"fatigue"));
+            if(arm.PowerFraction!=0)list.Add(new CausalVector(0f,arm.PowerFraction,"player-power"));
             return list.ToArray();
         }
         public static CausalReference Prepare(Trajectory trajectory,ContactPlan plan,ClockMap clock,TimingSettings timing,double presented,double tempo,Func<long,BodyFrame> bodyAt=null)
