@@ -172,10 +172,10 @@ namespace SquashClash.Runtime.Tests
             Click("menu-records");
             yield return Inspect("Empty records", "records-title", "records-drills-value");
             Click("records-back");
-            Click("menu-difficulty");
+            Click("menu-settings");Click("settings-difficulty");
             yield return Inspect("Difficulty", "difficulty-level-easy", "difficulty-level-medium", "difficulty-level-hard");
             Click("difficulty-level-medium");
-            Click("difficulty-back");
+            Click("difficulty-back");Click("settings-back");
 
             Click("menu-play");
             for (int step = 1; step <= FirstRunFlow.TutorialSteps + 1; step++)

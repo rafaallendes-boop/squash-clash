@@ -39,7 +39,7 @@ namespace SquashClash.Runtime.Tests
             };
             foreach(var pair in expected)Assert.That(FontName(Find(pair.Key)),Is.EqualTo(pair.Value),pair.Key);
             // The level buttons live on the difficulty screen (SP-53): measured with it open, same font as before.
-            Click("menu-difficulty");yield return null;
+            Click("menu-settings");Click("settings-difficulty");yield return null;
             Assert.That(FontName(Find("difficulty-level-easy")),Is.EqualTo("Rubik-Bold"),"difficulty-level-easy");
         }
         // Front 4, criterion C8: the «vs» plate uses the poster face, and its centre line is copper.
