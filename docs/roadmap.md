@@ -1,6 +1,6 @@
 # Roadmap de trabajo — Squash Clash
 
-Corte del 15 dic 2026, con `main` en `1cc54d5c` (merge de #223). El iPhone tiene la 1924 (`0.1.0+52e64df3 prod`), con la guardia de globo de #219 y sin #221–#223. Fusiones comprobadas con `git log --first-parent` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
+Corte del 15 dic 2026, con `main` en `e310e0ec` (merge de #224, solo documentación). El iPhone tiene la 1924 (`0.1.0+52e64df3 prod`), con la guardia de globo de #219 y sin #221–#223. Fusiones comprobadas con `git log --first-parent` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
 
 ## Hecho desde el 25 nov
 
@@ -74,7 +74,9 @@ Corte del 15 dic 2026, con `main` en `1cc54d5c` (merge de #223). El iPhone tiene
 ## En curso
 
 - #188 y #189 (globo defensivo y alcance del rival) quedaron al día con `main` el 15 dic, pero el PlayMode de la pila da 1901/1912: 11 tests de pantallas que esperan que el rival llegue a sacar en una partida con piloto automático ya no llegan. D4 sin confirmar para Completo. #188 sola ya da 14 fallos, así que la causa está en #188. Fuera de la build. [informe](https://github.com/rafaallendes-boop/squash-clash/pull/189)
-- #193 (Game Center) sigue abierta, fuera de las builds.
+- #193 (Game Center) sigue abierta, fuera de las builds. Rafael la dejó fuera por ahora.
+
+PRs abiertas al 15 dic: [#188](https://github.com/rafaallendes-boop/squash-clash/pull/188) (globo defensivo del rival), [#189](https://github.com/rafaallendes-boop/squash-clash/pull/189) (alcance del rival, va sobre #188) y [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193) (Game Center).
 
 ## Pendiente
 
@@ -84,4 +86,4 @@ Corte del 15 dic 2026, con `main` en `1cc54d5c` (merge de #223). El iPhone tiene
 - **Medir el búfer de 60 s en iPhone.** Medir eventos, CPU y pico de memoria con una ventana §8 y la aprobación de la pregunta 2. Rafael aprobó el tope para la propuesta. La implementación requiere su propia aprobación. [#174](https://github.com/rafaallendes-boop/squash-clash/pull/174), [registro del 9 dic](reviews/2026-11-18-po-approvals.md).
 - **Prueba presencial con 3–5 personas.** Estado «Esperando a Rafael». La sesión y sus resultados siguen pendientes. [RAL-132](https://linear.app/rallyiq/issue/RAL-132/ola0-prueba-presencial-con-3-a-5-personas), [prueba de producto de #178](https://github.com/rafaallendes-boop/squash-clash/pull/178).
 - **«Dos paredes».** Rafael probó la 1924 y dijo, literal: «Ahora si, se siente mucho mejor el dos paredes.» [#219](https://github.com/rafaallendes-boop/squash-clash/pull/219)
-- **TestFlight.** El 14 dic Rafael creó la app «Squash Titans» en App Store Connect (bundle ID `cl.rafaallendes.squashclash`, equipo pagado `PYXNMVF47Z`), aceptó los acuerdos y decidió que la app es gratis. Falta: llenar los datos con él en el Mac, generar el archivo firmado con el equipo pagado (autorizado: «Si. Con mi cuenta pagada cuando esté la última build.») y que él lo suba. Antes de la tienda hay que actualizar la política de privacidad y la página de soporte publicadas, que todavía dicen que los archivos se ven en Archivos y que la versión está en el menú. [AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes)
+- **TestFlight.** Activo: Rafael subió la app «Squash Titans» a TestFlight (15 dic). Build y versión subidas: (por confirmar con Rafael); ningún documento de `main` `e310e0ec` las registra. La ronda de pruebas con los textos de «Qué probar» está en la [ficha §9](release/2026-12-11-ficha-lista.md#9-testflight-textos-de-la-primera-build). Antes de la tienda, Rafael tiene que actualizar la política de privacidad y la página de soporte publicadas, que todavía dicen que los archivos se ven en Archivos y que la versión está en el menú, y decidir las preguntas abiertas de la ficha. [AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes)
