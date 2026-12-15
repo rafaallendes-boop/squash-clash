@@ -67,7 +67,7 @@ namespace SquashClash.Runtime.Tests
             yield return Boot(true,showMenuVersion:false);
             Assert.That(root.Q("menu-build"),Is.Null,"the public start menu has no technical version");
             Click("menu-settings");Refresh();
-            Assert.That(Shown(Find("settings-layer")),Is.True);
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Settings));
             Assert.That(Find<Label>("settings-version").text,Is.EqualTo("v"+app.Build.Label));
         }
         [UnityTest] public IEnumerator SettingsVersion_IsAlsoShownInDev()
