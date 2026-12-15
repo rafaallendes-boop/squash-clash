@@ -134,6 +134,12 @@ namespace SquashClash.Experiments.EditMode
         // The reference bots have no serve choice, so they serve the lob; the rival chooses by its style. Nothing is recalibrated.
         [Test,Explicit,Category("Experiments"),Timeout(14400000)]
         public void ConfirmPerStyleNewServe()=>ConfirmPerStyle("confirm-new-serve",new RallyParams{ServeKindOn=1});
+        // Y2 (14 dic): the same run on the head of the stack with the rival's new features switched off, so "main" is measured on the same code,
+        // the same player types and the same seeds. MainParity: no deep lob, no follow (decides like main). LobOnly: #188 alone.
+        [Test,Explicit,Category("Experiments"),Timeout(14400000)]
+        public void ConfirmPerStyleNewServeMainParity()=>ConfirmPerStyle("confirm-new-serve-main-parity",new RallyParams{ServeKindOn=1,DefenseDeepLob=0,RivalFollowGain=0});
+        [Test,Explicit,Category("Experiments"),Timeout(14400000)]
+        public void ConfirmPerStyleNewServeLobOnly()=>ConfirmPerStyle("confirm-new-serve-lob-only",new RallyParams{ServeKindOn=1,RivalFollowGain=0});
         // Two-wall shot (design 2026-11-20-boast-predeclaration, M4): the same run, same seeds, with the rival's boast off (identity with
         // confirm01) and on. A newcomer share that moves more than 3 pp at any difficulty leaves «Dos paredes» off by default; nothing is
         // recalibrated. Named Boast* so the ConfirmPerStyle filter never picks them up.
