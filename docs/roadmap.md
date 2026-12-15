@@ -1,6 +1,6 @@
 # Roadmap de trabajo — Squash Titans
 
-Corte del 15 dic 2026 (tarde), con `main` en `28b8f80f` (merge de #226). El iPhone tiene la build 1954 (`28b8f80f`) por TestFlight; antes tenía la 1924 por cable. El nombre oficial del juego es «Squash Titans» desde el 15 dic. Fusiones comprobadas con `git log --first-parent` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
+Corte del 15 dic 2026 (tarde), con `main` en `84fb868e` (merge de #229, solo documentación; el último cambio de juego es #226, `28b8f80f`). El iPhone tiene la build 1954 (`28b8f80f`) por TestFlight; antes tenía la 1924 por cable. El nombre oficial del juego es «Squash Titans» desde el 15 dic. Fusiones comprobadas con `git log --first-parent` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
 
 ## Hecho desde el 25 nov
 
@@ -45,7 +45,7 @@ Corte del 15 dic 2026 (tarde), con `main` en `28b8f80f` (merge de #226). El iPho
 - Saque globo P1b a 13,0 m/s, con segundo bote junto al fondo y sin tocar el vidrio. [#173](https://github.com/rafaallendes-boop/squash-clash/pull/173)
 - Aplauso al cerrar un punto con ganador y al menos 12 golpes legales. [#179](https://github.com/rafaallendes-boop/squash-clash/pull/179)
 
-- «Camino a Lima»: escalera de 8 etapas contra rivales inventados, del club a la final en Lima, con progreso guardado en el teléfono. [#190](https://github.com/rafaallendes-boop/squash-clash/pull/190) · [spec](superpowers/specs/2026-12-11-camino-a-lima.md)
+- «Camino a Los Ángeles»: escalera de 8 etapas contra rivales inventados, del club a la final en Los Ángeles, con progreso guardado en el teléfono. [#190](https://github.com/rafaallendes-boop/squash-clash/pull/190) · [spec](superpowers/specs/2026-12-11-camino-a-lima.md)
 - Inglés según el idioma del iPhone, con tabla de textos propia en el núcleo. [#192](https://github.com/rafaallendes-boop/squash-clash/pull/192) · [spec](superpowers/specs/2026-12-11-ingles.md)
 - Auditoría pre-TestFlight (solo documentación, propuestas para Rafael). [#197](https://github.com/rafaallendes-boop/squash-clash/pull/197) · [informe](reviews/2026-12-12-auditoria-pre-testflight.md)
 - Movilidad humana en partido: tramo DEV con cuatro perfiles, apagado por defecto. [#198](https://github.com/rafaallendes-boop/squash-clash/pull/198) · [informe](reviews/2026-12-12-movilidad-en-partido.md)
@@ -77,7 +77,17 @@ Corte del 15 dic 2026 (tarde), con `main` en `28b8f80f` (merge de #226). El iPho
 ## En curso
 
 - #188 y #189 (globo defensivo y alcance del rival) quedaron al día con `main` el 15 dic, pero el PlayMode de la pila da 1901/1912: 11 tests de pantallas que esperan que el rival llegue a sacar en una partida con piloto automático ya no llegan. D4 sin confirmar para Completo. #188 sola ya da 14 fallos, así que la causa está en #188. Fuera de la build. [informe](https://github.com/rafaallendes-boop/squash-clash/pull/189)
-- #193 (Game Center) sigue abierta, fuera de las builds.
+- #193 (Game Center) sigue abierta, fuera de las builds. Rafael la dejó fuera por ahora.
+
+PRs abiertas al 15 dic: [#188](https://github.com/rafaallendes-boop/squash-clash/pull/188) (globo defensivo del rival), [#189](https://github.com/rafaallendes-boop/squash-clash/pull/189) (alcance del rival, va sobre #188) y [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193) (Game Center).
+
+## Después de TestFlight
+
+En cola para después de la ronda de TestFlight; sin desarrollo por ahora (SC-Lead, 15 dic).
+
+- Devolver el reto.
+- Puntos por lado en porcentaje.
+- Línea con el informe del rival en la placa de la etapa.
 
 ## Pendiente
 
@@ -87,4 +97,9 @@ Corte del 15 dic 2026 (tarde), con `main` en `28b8f80f` (merge de #226). El iPho
 - **Medir el búfer de 60 s en iPhone.** Medir eventos, CPU y pico de memoria con una ventana §8 y la aprobación de la pregunta 2. Rafael aprobó el tope para la propuesta. La implementación requiere su propia aprobación. [#174](https://github.com/rafaallendes-boop/squash-clash/pull/174), [registro del 9 dic](reviews/2026-11-18-po-approvals.md).
 - **Prueba presencial con 3–5 personas.** Estado «Esperando a Rafael». La sesión y sus resultados siguen pendientes. [RAL-132](https://linear.app/rallyiq/issue/RAL-132/ola0-prueba-presencial-con-3-a-5-personas), [guion de la prueba](release/2026-12-15-guion-prueba-presencial.md), [prueba de producto de #178](https://github.com/rafaallendes-boop/squash-clash/pull/178).
 - **«Dos paredes».** Rafael probó la 1924 y dijo, literal: «Ahora si, se siente mucho mejor el dos paredes.» [#219](https://github.com/rafaallendes-boop/squash-clash/pull/219)
-- **Pruebas externas en preparación (15 dic).** Grupo externo con link público creado y textos de la beta al día en App Store Connect. La política y el soporte corregidos se publicaron en `gh-pages` el 15 dic, con el sí de Rafael. Falta que Rafael agregue la 1954 al grupo externo y la envíe a la revisión beta. [AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes)
+- **TestFlight (15 dic, datos de App Store Connect de las 15:35 Chile).** App «Squash Titans», versión 0.1.0. La ronda recién empieza: todavía no hay instalaciones de probadores, fallos ni comentarios.
+  - **Build 1954** (`28b8f80f`, merge de #226): en revisión beta de Apple («Waiting for Review»). Está en los grupos «Equipo» (interno) y «Probadores externos». 1 invitación, sin instalaciones de probadores. Es la build instalada en el iPhone de Rafael, por TestFlight (Rafael, 15:36: «ya mandé a review la build 1954. También es la que está instalada en mi telefono»).
+  - **Build 1946** (`e310e0ec`, merge de #224): «Ready to Submit», solo en el grupo «Equipo» (interno). 1 invitación, sin instalaciones.
+  - **Pruebas externas:** cuando Apple apruebe la 1954, Rafael buscará probadores con un video en Instagram (15:36: «cuando se apruebe, crearé un video en instagram para bsucar gente que quiera probarla»). El grupo externo con link público y los textos de la beta ya están en App Store Connect.
+  - **Política de privacidad y página de soporte:** listas y publicadas con las correcciones y el nombre «Squash Titans» (Rafael, 15 dic, 15:37: «si, ya está lista la pagina de privacidad y soporte»). Ya no están pendientes antes de la tienda.
+  - Correspondencia de builds y commits según [AGENTS §6](../AGENTS.md#6-estado-actual-15-dic-2026-tarde). Qué probar: [ficha §9](release/2026-12-11-ficha-lista.md#9-testflight-textos-de-la-primera-build). [AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes)
