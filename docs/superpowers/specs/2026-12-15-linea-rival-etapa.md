@@ -2,24 +2,24 @@
 
 15 dic 2026. Base `main` `59301ae7`, rama `sc/linea-rival-spec`. Solo spec: no hay código, RED, tests, builds ni instalaciones.
 
-**Estado: pendiente de aprobación literal de Rafael.** Los criterios de §3, las líneas de §6 y las decisiones P de §7 los aprueba Rafael con un sí literal. Hoy no hay delegación para esta función. Escribió la spec Claude (Opus).
+**Estado: pendiente de aprobación literal de Rafael.** Los criterios de §3, las líneas de §6 y las decisiones P de §7 los aprueba Rafael con un sí literal. Hoy no hay delegación para esta función. Escribió la spec Claude (Opus). La revisó Codex en solo lectura (ronda 1, CAMBIOS SOLICITADOS); los cambios están en §9.
 
 ## 1. Contexto y alcance
 
-**Pedido.** Rafael, 15 dic, 17:51 Chile, literal: «Perfecto. Avanza en esas mejoras.» Es la prioridad 4 de SC-Lead: «Una línea sobre el rival antes de cada etapa del Camino (ojo con ZCareerLayoutTests)». En Linear es [RAL-200](https://linear.app/rallyiq/issue/RAL-200), «Línea con el informe del rival en la placa de la etapa», y en [docs/roadmap.md](../../roadmap.md) aparece en la lista «En cola para después de la ronda de TestFlight». La idea es de SC-Creativo: antes de jugar una etapa, el jugador lee un consejo de squash real según el estilo del rival.
+**Pedido.** Rafael, 15 dic, 17:51 Chile, literal: «Perfecto. Avanza en esas mejoras.» Es la prioridad 4 de SC-Lead: «Una línea sobre el rival antes de cada etapa del Camino (ojo con ZCareerLayoutTests)». En Linear es [RAL-200](https://linear.app/rallyiq/issue/RAL-200), «Línea con el informe del rival en la placa de la etapa», y en [docs/roadmap.md](../../roadmap.md) está en la lista «En cola para después de la ronda de TestFlight». La idea es de SC-Creativo: antes de jugar una etapa, el jugador lee un consejo de squash real según el estilo del rival.
 
 **Alcance.**
 
 - Una línea de consejo por etapa (8 en total), en español y en inglés, en la placa de la etapa de la lista «Camino a Los Ángeles» (§2).
 - Claves nuevas en `LocStrings.cs` y un acceso de solo lectura en `CareerLadder`/`CareerStage` que las lea.
 - La vista de la línea en `FirstRunFlow` (lista del camino) y su estilo en `Hud.uss`.
-- Tests nuevos de EditMode y PlayMode (§4).
+- Tests nuevos de EditMode y PlayMode (§3, §4).
 
 **Fuera de alcance.**
 
 - El comportamiento del rival: `RivalAi`, `RallyParams`, estilos, niveles, ruido y sus hashes (§5 de AGENTS). La línea describe lo que el rival ya hace y no lo cambia.
-- La placa «vs» del inicio del partido (`RallyHud.VsPlate.cs`), la tarjeta de resultado y «Siguiente etapa».
-- Una pantalla intermedia entre la fila y el partido. `PlayStage` sigue arrancando el partido directo desde la fila.
+- La placa «vs» del inicio del partido (`RallyHud.VsPlate.cs`) y la tarjeta de resultado, «Siguiente etapa» incluida (P4).
+- Una pantalla intermedia entre la fila y el partido. El toque en la placa sigue el flujo de hoy: `PlayStage`, con el tutorial y la primera elección de jugador cuando tocan (criterio 7).
 - Rivales de «Jugar», del Reto y de las prácticas, cuyo estilo sale de la semilla o del código, y no de una etapa.
 - `RowText` y sus dos líneas, que fijan `CareerLadderTests` y `CoreEnglishTests`, no cambian.
 - Métricas nuevas (`UserEvents`), arte nuevo, íconos y fuentes nuevas.
@@ -27,9 +27,9 @@
 
 ## 2. Dónde va la línea
 
-**La placa de la etapa** es la fila `career-stage-N` de la lista del camino: un `Button` con la clase `sc-career-stage`, que muestra `CareerLadder.RowText(i)` en dos líneas («4. Regional Metropolitano · Santiago» y «Feña Riquelme · Definidor · Media · Por jugar»). La spec del camino la llama así: «una placa por etapa con dos líneas» (`2026-12-11-camino-a-lima.md`, §4). En `Hud.uss` mide 50 px de alto, con 6 px de margen inferior, letra de 13 px y relleno `3px 10px 3px 14px`. Al tocarla, `PlayStage(i)` arranca el partido.
+**La placa de la etapa** es la fila `career-stage-N` de la lista del camino: un `Button` con la clase `sc-career-stage`, que muestra `CareerLadder.RowText(i)` en dos líneas («4. Regional Metropolitano · Santiago» y «Feña Riquelme · Definidor · Media · Por jugar»). La spec del camino la llama así: «una placa por etapa con dos líneas» (`2026-12-11-camino-a-lima.md`, §4). En `Hud.uss` mide 50 px de alto, con 6 px de margen inferior, letra de 13 px, relleno `3px 10px 3px 14px` y texto centrado en vertical (`middle-left`). Al tocarla, `PlayStage(i)` arranca el flujo de la etapa. La próxima etapa por jugar ya se marca con `sc-career-stage--next`.
 
-**Por qué importa el alto.** En el SE (375×667) el panel mide unos 430×765 u: `AppPanelSettings`, referencia 390×844, *match* 0,5. Sin recortes de área segura y con `MenuTop` 10 y `MenuBottom` 23, quedan unas 732 u útiles. Una estimación hecha leyendo el USS, **no medida en Unity**, da para la lista:
+**Por qué importa el alto.** En el SE (375×667) el panel mide unas 428×761 u con el escalado del proyecto (`AppPanelSettings`, referencia 390×844, *match* 0,5; cifra de la revisión de Codex, §9). `SafeAreaLayout.Fit` pone arriba `max(MinTop 12, inset) + MenuTop 10` y abajo `inset + MenuBottom 23`. Así quedan unas **716 u útiles**. Una estimación hecha leyendo el USS, **no medida en Unity**, da para la lista:
 
 | Elemento | u aprox. |
 |---|---|
@@ -37,130 +37,182 @@
 | Línea guía (2 líneas) | ~50 |
 | 8 placas de 50 + 6 | 448 |
 | Pie: «Volver», o «Volver» y «Empezar de nuevo» | ~68 |
-| Total, sin la pregunta | ~670 de 732 |
-| Con la pregunta «¿Borrar tu avance del camino?» | ~700 de 732 |
+| Total, sin la pregunta | ~670 de 716 |
+| Con la pregunta «¿Borrar tu avance del camino?» | ~700 de 716 |
+| Con la pregunta y una placa con consejo (+~18) | **~718 de 716** |
 
-Una tercera línea en las 8 placas (unas +17 u cada una, +136 en total) no cabe en el SE. Una tercera línea solo en la placa de la próxima etapa (unas +18 u) sí cabe según la estimación, pero con poco margen cuando también se ve la pregunta. La medición real es la de PlayMode (§3, criterios 8 a 10).
+Una tercera línea en las 8 placas (unas +136 u) no cabe en el SE. Una tercera línea solo en la placa de la próxima etapa cabe con la pregunta cerrada (~688). Con la pregunta abierta queda justo en el límite, o 2 u por encima, según la estimación. Solo PlayMode lo decide (criterios 8 a 11). Si no cabe, se registra, se detiene el trabajo y se lleva a Rafael (§5). No se achica nada por cuenta propia.
 
 **Opciones (P1):**
 
-- **A. Tercera línea solo en la placa de la próxima etapa** (`sc-career-stage--next`, la que ya tiene borde de tinta). Esa placa crece de 50 a unas 68 u (el valor lo fija la implementación) y las demás no cambian. La línea es un `Label` hijo de la placa, `career-stage-N-scout`, con `pickingMode` `Ignore`, para que tocarla sea tocar la placa. Va con `white-space: nowrap` y sin elipsis, así que `AssertFits` detecta solo si se corta. Con el camino completo (8 ganadas) no hay próxima etapa y no se ve ninguna línea. **Recomendada.**
-- **B. Tercera línea en todas las placas abiertas o ganadas.** Con 7 ganadas, son 8 placas más altas: según la estimación no cabe en el SE sin achicar la letra o agregar desplazamiento. Cualquiera de los dos cambia el diseño de la lista y lo que hoy comprueba `ZCareerLayoutTests` (todas las filas a la vista sin desplazamiento). No recomendada.
-- **C. En la línea guía** (`career-lead`): «Etapa 4 de 8. Volea a media altura: juégale globos al fondo.» en lugar de «Gana el partido para abrir la siguiente.». No cambia el alto, pero la línea queda lejos de la placa y se pierde la explicación de cómo se abre la siguiente etapa. Es la alternativa si A no cabe.
-- **D. En la placa «vs» del inicio del partido.** Se ve mientras vuela el primer saque, cuando el jugador debe preparar la recepción. Además, cambia una pieza que filtra toques (`GesturePreview`, `VsPlateBlocksTouch`), cerca de la zona de gesto. No recomendada.
+- **A. Tercera línea solo en la placa de la próxima etapa** (`sc-career-stage--next`). Esa placa crece de 50 a unas 68 u (el valor lo fija la implementación) y las demás no cambian. El consejo va en un `Label` hijo de la placa, `career-stage-N-scout`, con `pickingMode` `Ignore` para que tocarlo sea tocar la placa (criterio 7). Va con `white-space: nowrap` y sin elipsis. Como hoy el texto del botón se centra en vertical, la implementación tiene que reservarle a las dos líneas originales su propia zona encima del consejo: por ejemplo, con relleno inferior o con las dos líneas en un `Label` propio. Los criterios 9 y 10 comprueban que no se pisen. Con el camino completo (8 ganadas) no hay próxima etapa y no se ve ningún consejo. **Recomendada**, con el encaje del SE pendiente de PlayMode.
+- **B. Tercera línea en todas las placas abiertas o ganadas.** No cabe en el SE sin achicar la letra o agregar desplazamiento, y cualquiera de los dos cambia el diseño de la lista y lo que hoy comprueba `ZCareerLayoutTests` (todas las filas a la vista, sin desplazamiento). No recomendada.
+- **C. En la línea guía** (`career-lead`): «Etapa 4 de 8. Busca la volea: juégale globos altos al fondo.» en lugar de «Gana el partido para abrir la siguiente.». No cambia el alto, pero el consejo queda lejos de la placa y se pierde la explicación de cómo se abre la siguiente etapa. Es la alternativa si A no cabe, siempre con un nuevo sí de Rafael.
+- **D. En la placa «vs» del inicio del partido.** Se ve mientras vuela el primer saque, cuando el jugador tiene que preparar la recepción. Además, cambia una pieza que filtra toques (`GesturePreview`, `VsPlateBlocksTouch`), cerca de la zona de gesto. No recomendada.
 
 ## 3. Criterios de aceptación
 
-Los criterios valen para la opción A. Si Rafael elige otra opción en P1, se reescriben antes de implementar.
+Valen para la opción A. Si Rafael elige otra opción en P1, se reescriben antes de implementar. Los criterios 6 a 12 van en tests **nuevos** de PlayMode (en `ZCareerLayoutTests.cs` o en un `ZCareerScoutTests.cs` nuevo), nunca como `[Values]` agregados a tests existentes.
 
-**Contenido**
+**Contenido (EditMode)**
 
-1. Cada una de las 8 etapas tiene su línea en español y en inglés, en claves `career.scout.1` a `career.scout.8` de `LocStrings.cs`. Ninguna está vacía y `Loc.Has` es verdadero para las 16.
-2. Los textos son literalmente los de §6, en los dos idiomas. Un test de EditMode los fija.
-3. Ninguna línea pasa de 46 caracteres en ninguno de los dos idiomas (P8). Un test de EditMode lo comprueba.
-4. Las líneas pasan el test que ya existe contra marcas protegidas (§8 de la spec del camino), sin cambiarlo.
+1. Cada una de las 8 etapas tiene su consejo en las claves `career.scout.1` a `career.scout.8` de `LocStrings.cs`. Para las 8, `Loc.Has(clave, Language.Spanish)` y `Loc.Has(clave, Language.English)` son verdaderos, y `Loc.Get(clave, idioma)` no está vacío.
+2. Los textos son literalmente los de §6, en los dos idiomas.
+3. Ningún consejo pasa de 46 caracteres en ninguno de los dos idiomas (P8).
+4. Los consejos pasan el test que ya existe contra marcas protegidas (§8 de la spec del camino), sin cambiarlo.
 5. `CareerLadder.RowText` no cambia. `CareerLadderTests` y `CoreEnglishTests` siguen en verde sin editarse.
 
-**Comportamiento de la lista**
+**Comportamiento de la lista (PlayMode)**
 
-6. Con 0 a 7 etapas ganadas, la placa de la próxima etapa (`NextStage`) muestra `career-stage-N-scout` con la línea de esa etapa en el idioma activo. Ninguna otra placa muestra línea. Con 8 ganadas no se ve ninguna.
-7. Tocar la línea arranca la etapa igual que tocar la placa (`PlayStage(i)`, misma métrica `career`). La línea no recibe toques propios.
+6. Con 0 a 7 etapas ganadas, la placa de la próxima etapa (`NextStage`) muestra `career-stage-N-scout` con el consejo de esa etapa en el idioma activo. Ninguna otra placa muestra consejo. Con 8 ganadas no se ve ninguno.
+7. **Tocar el consejo es tocar la placa, con el flujo real.**
+   - El test toca en el centro del `worldBound` de `career-stage-N-scout` a través del panel, con un toque que pasa por el *picking* (por ejemplo, `PointerDown`/`PointerUp` enviados al panel en esas coordenadas). No sirve el `Click` del fixture, que manda un `NavigationSubmitEvent` directo al botón y se salta esa comprobación.
+   - El panel debe resolver ese punto a la placa `career-stage-N`: el elemento elegido es la placa o un descendiente cuyo `Button` más cercano es la placa.
+   - El toque registra una sola vez el mismo evento que hoy, pantalla `career` y control `career-stage-N` (helper `Add` de `FirstRunFlow`), y sigue el mismo camino que `PlayStage(i)`. Se prueba en tres casos:
+     - **(a) Tutorial sin ver:** vuelve al menú y abre el tutorial con esa etapa pendiente, como hoy.
+     - **(b) Tutorial visto y jugador sin confirmar:** abre la elección de jugador (`ShowPlayer`) antes del partido.
+     - **(c) Los dos hechos:** arranca el partido de esa etapa con su nivel y su estilo (`CareerStagePlaying` = i).
 
-**Layout**
+**Layout (PlayMode)**
 
-8. En los 6 teléfonos de `ZDeviceFixture.Phones` (SE-375x667, Mini-375x812, Pro-402x874, ProMax-430x932, ProMax-440x956, iPhone16-393x852), con 0, 3, 6 y 7 etapas ganadas, en español y en inglés, `AssertFits("career-layer", …)` pasa. Así, la línea y la placa quedan dentro del área segura, la línea no se aplasta ni se corta, y las placas y botones no se solapan.
-9. Lo mismo vale con la pregunta de «Empezar de nuevo» abierta y la línea a la vista (7 ganadas, `career-restart` tocado), en los 6 teléfonos y los dos idiomas. Es el caso más alto de la lista.
-10. La línea queda entera dentro de su placa: su `worldBound` está contenido en el de `career-stage-N`, y la placa sigue midiendo 43,5 u o más.
-11. `ZCareerLayoutTests` y `ZDeviceFixture` siguen en verde **sin cambiar ninguno de sus tests, umbrales ni márgenes** (43,5 u de botón, ±0,5 u de área segura, +1,5 u de corte de texto, alto ≥ tamaño de letra). Los casos nuevos de 8 y 9 van en tests nuevos (en el mismo archivo o en `ZCareerScoutTests`), no como `[Values]` agregados a tests existentes.
+8. **Matriz completa.** Los 6 teléfonos de `ZDeviceFixture.Phones` (SE-375x667, Mini-375x812, Pro-402x874, ProMax-430x932, ProMax-440x956, iPhone16-393x852), con 0, 3, 6 y 7 etapas ganadas, en español y en inglés, con la pregunta de «Empezar de nuevo» cerrada y abierta (abierta solo cuando hay alguna ganada). En cada caso:
+   - `AssertFits("career-layer", …)` pasa.
+   - Además, el test comprueba explícitamente que se ven (`Shown`) y están dentro del área segura: `career-title`, `career-lead`, las 8 placas y el pie que corresponda («Volver», «Empezar de nuevo», o la pregunta con «Sí, empezar de nuevo» y «Cancelar»). `AssertFits` solo revisa lo visible y solo detecta solapes entre botones, así que no basta para esto.
+9. **Las dos líneas originales se leen completas y sin pisarse.** En la placa con consejo, el texto de `RowText` cabe en el ancho de su zona sin partirse en más de dos líneas. Se comprueba así:
+   - Lo mide `MeasureTextSize` con el ancho de contenido de esa zona.
+   - El alto medido no pasa del alto de la zona.
+   - El borde inferior de la zona queda en o sobre el borde superior del consejo (±0,5 u).
+   - Lo mismo vale para las placas sin consejo: sus dos líneas siguen enteras.
+10. **El consejo queda entero dentro de su placa y debajo de las dos líneas.** Su `worldBound` está contenido en el de `career-stage-N`. No se corta: con `nowrap` y sin elipsis, `AssertFits` mide el ancho. La placa sigue midiendo 43,5 u o más.
+11. **Las 8 frases en los dos idiomas, al menos en el SE.** Para cada etapa i (con i−1 ganadas, así que i es la próxima), en el SE-375x667, en español y en inglés, y con la pregunta abierta cuando i > 1: pasan los criterios 8, 9 y 10. Son 16 casos con la pregunta cerrada y 14 con la pregunta abierta. El SE es el más angosto y el más bajo de la lista.
+12. `ZCareerLayoutTests` y `ZDeviceFixture` siguen en verde **sin cambiar ninguno de sus tests, umbrales ni márgenes**: 43,5 u de botón, ±0,5 u de área segura, +1,5 u de corte de texto y alto ≥ tamaño de letra.
 
 **Puertas**
 
-12. Puertas completas sobre el head exacto, integrado con `main`, antes de fusionar: EditMode y PlayMode completos y `check-release`. No aplica AutoQA, porque no toca timing, gesto ni contrato (§3 de AGENTS).
-13. No cambia ningún hash de §5 de AGENTS. `RallyParams`, `DefaultPreset.json` y SimulationKey no se tocan.
+13. Puertas completas sobre el head exacto, integrado con `main`, antes de fusionar: EditMode y PlayMode completos y `check-release`. No aplica AutoQA, porque no toca timing, gesto ni contrato (§3 de AGENTS).
+14. No cambia ningún hash de §5 de AGENTS. Se comprueba en las puertas del Mac: el diff no toca `RallyParams.cs`, `DefaultPreset.json` ni SimulationKey, y el EditMode completo, que incluye los tests que fijan esos hashes (`RivalAiTests`, `ServeReceptionMarginTests`, `ServeTests`), queda en verde.
 
 ## 4. Qué se prueba sin iPhone y qué necesita iPhone
 
-**Sin iPhone, en el Mac de Rafael con `scripts/test.sh`:**
+**Sin iPhone, en el Mac de Rafael con `scripts/test.sh` y `scripts/check-release.sh`:**
 
-- EditMode: criterios 1 a 5 (claves, textos literales en ES/EN, largo, marcas, `RowText` sin cambios).
-- PlayMode: criterios 6 a 11 en los 6 tamaños simulados de `ZDeviceFixture`, incluido el SE (375×667), que nadie tiene físicamente.
-- `check-release`, criterio 12.
+- EditMode: criterios 1 a 5, y la parte de hashes del criterio 14.
+- PlayMode: criterios 6 a 12, en los 6 tamaños simulados de `ZDeviceFixture`, incluido el SE (375×667), que nadie tiene físicamente.
+- `check-release`, criterio 13.
 
 **Necesita iPhone** (una build de TestFlight, §8 de AGENTS; Rafael tiene un iPhone 16 Pro):
 
-- Que la línea se lea bien a 13 px y que se vea como parte de la placa y no como un botón aparte.
-- Que el consejo se sienta verdadero al jugar la etapa: si al seguirlo el partido se vuelve más fácil o, al menos, más entendible. Esto no lo mide ningún test. Lo juzga Rafael.
-- El SE y el Mini no se pueden ver en el teléfono: quedan cubiertos solo por PlayMode.
+- Que el consejo se lea bien a 13 px y que se vea como parte de la placa, y no como un botón aparte.
+- Que el consejo se sienta verdadero al jugar la etapa: si seguirlo hace el partido más fácil o, al menos, más entendible. Ningún test lo mide; lo juzga Rafael. La eficacia de los consejos tácticos de §6 (globos altos y largos contra el Definidor y el Completo) queda por observar ahí.
+- El SE y el Mini no se pueden ver en el teléfono: los cubre solo PlayMode.
+
+**Cuándo (P10).** La lectura y la utilidad en el iPhone se revisan **después de fusionar**, en la siguiente build de TestFlight, y quedan como pendiente en el roadmap hasta que Rafael las vea. No bloquean la fusión, que exige los criterios 1 a 14. Es la práctica de #223 y #226.
 
 ## 5. Reglas de AGENTS.md que aplican
 
 - **§3 TDD.** RED válido por aserción, guardado antes de implementar, y luego GREEN con `scripts/test.sh editmode|playmode [filtro]`. Cero tests, un XML viejo, errores CS o `NotEvaluated` no cuentan como aprobado.
-- **§3 Criterios.** No se cambian umbrales ni criterios para que algo pase, tampoco los de `ZDeviceFixture` ni los de `ZCareerLayoutTests` (criterio 11). Si el SE no da con la opción A, se registra, se detiene el trabajo y se lleva a Rafael. No se achica nada por cuenta propia para obtener un Pass.
+- **§3 Criterios.** No se cambian umbrales ni criterios para que algo pase, tampoco los de `ZDeviceFixture` ni los de `ZCareerLayoutTests` (criterio 12). Si el SE no da con la opción A, se registra, se detiene el trabajo y se lleva a Rafael.
 - **§3 Un solo Unity**, con el lock `/Users/rafaallendes/sc-unity.lock`.
 - **§3 Idiomas.** Código, identificadores y commits en inglés; documentación en español.
 - **§3/§4.** No se toca física, timing, contrato, reloj, `DefaultPreset.json`, SimulationKey ni `RallyParams`.
-- **§2 Autoría.** Desde el 13 dic implementa un subagente de Claude (Sonnet) y revisa Opus, y esa revisión **no es independiente**: se declara en la PR. Sin Codex.
+- **§2 Autoría.** Desde el 13 dic implementa un subagente de Claude (Sonnet) y revisa Opus, y esa revisión **no es independiente**: se declara en la PR. Si se usa Codex para una revisión cruzada, como en esta spec, se declara.
 - **§2 Incremento.** Una rama y una PR, con commits pequeños. La fusión sigue las reglas de §2: head exacto, merge commit, `--match-head-commit`.
 - **§2 Decisiones.** El sí de Rafael a esta spec se cita literal en la PR y en el [registro](../../reviews/2026-11-18-po-approvals.md). Lo que Claude decida después sin delegación no se presenta como un sí de Rafael.
-- **§2 Defectos.** Ante un defecto o una sorpresa se registra y se detiene el trabajo. Una repetición única de PlayMode solo se hace con autorización expresa, y se registra.
+- **§2 Defectos y repeticiones.** Ante un defecto o una sorpresa se registra y se detiene el trabajo. Una repetición única de PlayMode solo se hace con autorización expresa, y se registra. Excepción de §3: si la prueba (a) de `ZReplayRecorderTests` falla en un PlayMode completo, cuenta como fallo. No se declara verde ni se repite para obtener un Pass (decisión del PO del 6 dic).
 - **§8.** Rafael lo prueba por TestFlight. No hay instalación por cable: el perfil gratuito vence el 16 dic.
 
 ## 6. Las 8 líneas
 
-**Qué hace cada estilo en el código** (`RivalAi.cs`, `RallyParams.cs`, valores por defecto en `main` `59301ae7`). Un estilo cambia solo cómo elige el rival: nunca su velocidad, su alcance, la física ni las reglas (comentario de `RallyParams`, spec 11.2). Por eso ninguna línea dice que un rival corre más o se cansa menos. La idea de SC-Creativo «Corre todo» queda descartada por eso.
+**Qué hace cada estilo en el código.** Valores por defecto de `RallyParams` en `main` `59301ae7`, con «Saque nuevo» y «Dos paredes» encendidos, como en §5 de AGENTS; lógica en `RivalAi.cs`. Un estilo cambia solo cómo elige el rival: nunca su velocidad, su alcance, la física ni las reglas (comentario de `RallyParams`, spec 11.2). Por eso ninguna línea dice que un rival corre más o se cansa menos, y la idea de SC-Creativo «Corre todo» queda descartada.
+
+El rival elige por **utilidad**: suma pesos y bonos, resta penalizaciones y sortea con una temperatura. Casi todo lo de abajo son **preferencias**, no reglas: un golpe penalizado puede salir igual.
 
 | | Fondista | Definidor | Completo |
 |---|---|---|---|
 | Espera tras la T (`WaitBehindT`) | 0,5 m, la más atrás | 0, en la T | 0,2 m |
 | Peso del golpe largo | 1,2, el más alto | 0,5 | 1,0 |
 | Aversión al riesgo | 1,6, la más alta | 0,6, la más baja | 1,1 |
-| Corto (drop) | Solo con el rival atrás (`DropZoneAhead` −∞) | Peso 1,6; abierto si pega hasta 1 m tras la T; bono de ataque 0,8 + 0,4·adelante | Peso 1,1; abierto delante de la T; bono de ataque 1·adelante |
-| Volea | La evita (sesgo −1) | La busca (sesgo +0,8, ventana mínima 0,05 s) | Solo si gana tiempo (sesgo −0,8, robo 0,6) |
-| Se pone a la defensiva con margen de | 0,12 s | 0,06 s (aguanta atacando) | 0,12 s |
-| Saque | 75 % globo | 75 % drive | 50/50 |
+| Corto: cuándo «se abre» | Solo si el humano está a más de 0,5 m tras la T y le sobra margen (≥ 0,3 s) | Por esa misma vía, o si su contacto está hasta 1 m tras la T | Por esa misma vía, o si su contacto está delante de la T |
+| Corto: peso abierto / cerrado | 0,9 / −4 | 1,6 + bono de ataque 0,8 + 0,4·adelante / −4 | 1,1 + bono de ataque 1·adelante / −4 |
+| Volea, si existe su ventana | Penalizada (sesgo −1, ventana ≥ 0,10 s) | Favorecida (sesgo +0,8, ventana ≥ 0,05 s) | Penalizada (sesgo −0,8, ventana ≥ 0,08 s); si también puede jugar al bote, suma hasta +0,6 según el tiempo que gana |
+| Pasa a la defensiva con margen menor que | 0,12 s | 0,06 s (aguanta más atacando) | 0,12 s |
+| Saque (con «Saque nuevo»; apagado, el saque es automático) | 75 % globo | 75 % drive | 50/50 |
 | Ruido (k) Fácil / Media / Difícil | 1,5 / 1,75 / 2,5 | 1,25 / 1 / 1 | 1,5 / 1,5 / 1,25 |
 
-**Lo que agregaron #217, #223 y #231.**
+«Adelante» va de 0 a 1 según cuánto delante de la T está el contacto del rival, en 2 m. El bono de ataque se suma también a los golpes bajos, no solo al corto.
 
-- Los **tipos de jugador** (#217, #223: `PlayerTraits`, `PlayerCatalog`) cambian solo al humano: velocidad, resistencia, potencia y control. No prohíben ningún golpe, así que la línea no cambia con el tipo elegido (P6). Ojo: tres tipos del humano se llaman igual que los estilos del rival (Fondista, Definidor, Completo). Por eso ninguna línea nombra un estilo; la placa ya lo dice.
-- **#231** suma dos cosas:
-  - **Globo defensivo profundo:** bajo presión, el rival solo elige golpes al frontis que botan a 7 m o más. Está en **Fácil y Media** (`DefenseDeepLobHard` 0).
-  - **Recuperación más atrás:** el rival lee si el humano juega largo y, tras su propio golpe profundo, espera más atrás. Está en los **tres niveles** (`RivalFollowEasy` 1, `RivalFollowHard` 1).
+**Nivel.** La temperatura con que elige baja de 1,2 en Fácil a 0,6 en Media y 0,3 en Difícil. En Fácil el estilo se nota menos y en Difícil el rival elige más a menudo su mejor opción. El ruido de ejecución (`AimSigma` y otros) es el del nivel por k. Definidor en Difícil tiene el menor ruido configurado del camino (σ de puntería 0,08), pero eso no acredita que «casi no falle», así que ninguna línea lo dice.
 
-  El encargo lo describía como «en Fácil y Medio»; eso vale solo para el globo. La línea 5 usa la recuperación, que también existe en Fácil. Ninguna línea promete que un rival de Difícil defienda corto.
-- **Medición de referencia** (`docs/reviews/2026-12-11-rival-alcanza.md`, Media, 100 partidos, bots del humano, % de puntos del humano con la pila): contra el juego corto, Fondista 52,1, Completo 36,7 y Definidor 13,9. Con largos al fondo: 88,9, 90,0 y 86,0. Es evidencia de bots, no de personas, pero apoya «corto contra el Fondista» y «largo contra el Definidor».
+**Lo que agregaron #217, #223, #226 y #231.**
 
-**Nivel.** La temperatura de elección baja de 1,2 en Fácil a 0,6 en Media y 0,3 en Difícil: en Fácil el estilo se nota menos y en Difícil se nota más. Las líneas de Fácil dan el consejo base, las de Media agregan un matiz y las de Difícil hablan de precisión o de riesgo. Ninguna da cifras.
+- **Tipos de jugador** (#217, #223, #226: `PlayerTraits`, `PlayerCatalog`). Cambian solo al humano:
+  - velocidad;
+  - costo de resistencia y recuperación entre puntos;
+  - potencia y control (incluido el vector de timing desde #226);
+  - impulso de volea y recuperación de posición;
+  - potencia y control por lado (Derecha/Revés).
 
-**Vocabulario.** Se usan las palabras que el juego ya usa: «largo/corto» y «deep/short» (resumen), «globo» y «lob», «volea» y «volley», «la T» y «the T». No se usa «drop», que no aparece en los textos del juego (P7). Español neutro con «tú», sin voseo ni chilenismos. En inglés, «him», porque los 8 rivales son personajes masculinos inventados.
+  No prohíben ningún golpe, así que el consejo no cambia con el tipo elegido (P6). Algunos tipos tendrán más difícil seguir un consejo: con menos control, el corto es más arriesgado. Ninguna línea le pide al humano volear. Tres tipos del humano se llaman igual que los estilos del rival (Fondista, Definidor, Completo), así que ninguna línea nombra un estilo; la placa ya lo dice.
+- **#231. Globo defensivo profundo**, solo en **Fácil y Media** (`DefenseDeepLobHard` 0). Bajo presión, el rival suma dos globos defensivos. Si alguna de sus opciones defensivas al frontis tiene un pronóstico bueno que bota a 7 m o más, descarta las que botan más cerca. Si no hay ninguna tan profunda, conserva las opciones de antes, sin los globos agregados. El dos paredes sigue disponible siempre.
+- **#231. Recuperación más atrás**, en los **tres niveles** (`RivalFollowEasy` 1, `RivalFollowHard` 1). Funciona así:
+  - Después de un golpe propio cuyo primer bote cae a 6 m o más, el rival se recupera más atrás que su espera: hasta 1,5 m más.
+  - Esa distancia se escala por su lectura del humano: un promedio de si sus golpes botan a 6,5 m o más. Parte en 0,6 y no actúa hasta pasar 0,75.
+  - Depende a la vez de la lectura acumulada y del bote de su propio golpe.
+- **Medición de referencia** (`docs/reviews/2026-12-11-rival-alcanza.md`, Media, 100 partidos, bots del humano, % de puntos del humano con la pila). Contra el juego corto: Fondista 52,1, Completo 36,7 y Definidor 13,9. Con largos al fondo: 88,9, 90,0 y 86,0. Es evidencia de bots, no de personas, pero apoya «corto contra el Fondista» y «largo contra el Definidor».
 
-| Etapa | Rival · estilo · nivel | Español | Inglés | Por qué es verdad en el código |
+**Vocabulario.** Se usan las palabras que el juego ya usa: «largo/corto» y «deep/short» (resumen), «globo» y «lob», «volea» y «volley», «la T» y «the T». No se usa «drop», que no aparece en los textos del juego (P7). Español neutro con «tú», sin voseo, chilenismos ni giros coloquiales. En inglés, «him», porque los 8 rivales son personajes masculinos inventados, y cada instrucción dice qué hacer, no qué evitar a medias.
+
+| Etapa | Rival · estilo · nivel | Español | Inglés | Qué del código lo respalda |
 |---|---|---|---|---|
-| 1 | Checho Valdivia · Fondista · Fácil | Espera lejos de la T: tírale una corta. | Waits far behind the T: play it short. | Espera 0,5 m tras la T, la espera más atrás; casi no volea. |
-| 2 | Nico Araneda · Definidor · Fácil | Vive en la T y ataca lo corto: juega largo. | Lives on the T and attacks short: go deep. | Espera en la T; el corto le abre su ataque (peso 1,6 y bono 0,8). |
-| 3 | Pancho Sanhueza · Completo · Fácil | De todo un poco: mantenlo detrás de la T. | A bit of everything: keep him behind the T. | Pesos intermedios; su ataque crece cuanto más adelante de la T pega. |
-| 4 | Feña Riquelme · Definidor · Media | Volea a media altura: juégale globos al fondo. | Volleys at mid height: lob him deep. | Busca la volea (sesgo +0,8). Solo volea si la pelota pasa a su alcance: un globo alto le da menos ocasiones (razonamiento, no medido). |
-| 5 | Facu Giménez · Fondista · Media | Lee tus largos y se va atrás: juega corto. | Reads your deep game and drops back: go short. | `RivalFollow*`: si lee que juegas largo, espera hasta 1,5 m más atrás. |
-| 6 | Cote Errázuriz · Completo · Media | Delante de la T te ataca: tenlo en el fondo. | In front of the T he attacks: keep him deep. | Bono de ataque 1·adelante; su corto solo se abre delante de la T. |
-| 7 | Juanca Villacís · Definidor · Difícil | Arriesga y casi no falla: no le dejes cortas. | Takes risks and rarely misses: nothing short. | Aversión al riesgo 0,6; en Difícil, ruido k 1, el rival más preciso del camino. |
-| 8 | Lucho Paredes · Completo · Difícil | Volea si gana tiempo: juégale alto y largo. | Steals time on the volley: play high and deep. | Volea cuando le roba tiempo al bote (robo 0,6); si no, la evita (sesgo −0,8). Que alto y largo le quite voleas es razonamiento, no medición. |
+| 1 | Checho Valdivia · Fondista · Fácil | Espera lejos de la T: juega corto. | Waits deep behind the T: play short. | Espera 0,5 m tras la T, la más atrás de los tres. El consejo de jugar corto es táctico; lo apoya la medición de bots. |
+| 2 | Nico Araneda · Definidor · Fácil | Vive en la T y castiga lo corto: juega largo. | On the T, he attacks short balls: hit deep. | Espera en la T. Contra un golpe corto del humano, su contacto queda cerca o delante de la T: el corto se le abre y suma el bono de ataque (preferencia, no regla). |
+| 3 | Pancho Sanhueza · Completo · Fácil | De todo un poco: mantenlo detrás de la T. | A bit of everything: keep him behind the T. | Pesos intermedios entre los otros dos. Su bono de ataque crece cuanto más adelante de la T pega. |
+| 4 | Feña Riquelme · Definidor · Media | Busca la volea: juégale globos altos al fondo. | Looks for the volley: lob him high and deep. | «Busca la volea»: sesgo +0,8 y la ventana mínima más corta (0,05 s). El globo alto y profundo es un consejo táctico; su eficacia queda por observar (§4). |
+| 5 | Facu Giménez · Fondista · Media | Lee tus largos y se va atrás: juega corto. | Reads your deep game and drops back: go short. | `RivalFollow*`: con la lectura alta y tras su propio golpe profundo, espera hasta 1,5 m más atrás. |
+| 6 | Cote Errázuriz · Completo · Media | Delante de la T te ataca: tenlo en el fondo. | In front of the T he attacks: keep him deep. | Bono de ataque 1·adelante en golpes bajos y cortos; su corto se abre delante de la T (y también si el humano está atrás). |
+| 7 | Juanca Villacís · Definidor · Difícil | El que más arriesga: mantén tus golpes largos. | Takes the most risks: keep your shots deep. | Aversión al riesgo 0,6, la más baja de los tres, y pasa a la defensiva más tarde (0,06 s). Largo por lo mismo que en la etapa 2. |
+| 8 | Lucho Paredes · Completo · Difícil | Elige bien cada golpe: juégale alto y largo. | Picks every shot well: play high and deep. | En Difícil, temperatura 0,3: elige más a menudo su mejor opción. «Alto y largo» lo mantiene atrás, donde su bono de ataque es menor; su eficacia queda por observar. |
 
-Largos: español 39, 43, 41, 46, 42, 44, 45, 43; inglés 38, 42, 43, 36, 46, 44, 45, 46. Todos caben en el tope de 46 (P8).
+Largos: español 34, 45, 41, 46, 42, 44, 46, 44; inglés 36, 43, 43, 44, 46, 44, 43, 42. Todos caben en el tope de 46 (P8).
 
-**Estilo repetido (P2).** Fondista aparece 2 veces y Definidor y Completo, 3 cada uno. Se propone variar la línea en cada etapa: el núcleo del consejo es el mismo por estilo (corto contra el Fondista; largo o alto contra el Definidor y el Completo) y cada etapa suma un matiz. Así, quien avanza lee algo nuevo en cada placa.
+**Estilo repetido (P2).** Fondista aparece 2 veces y Definidor y Completo, 3 cada uno. Se propone variar el consejo en cada etapa: el núcleo es el mismo por estilo (corto contra el Fondista; largo o alto contra el Definidor y el Completo) y cada etapa suma un matiz. Así, quien avanza lee algo nuevo en cada placa.
 
 ## 7. Decisiones P
 
-- **P1. Ubicación.** A, tercera línea solo en la placa de la próxima etapa (§2). **Recomendación: A.** C queda como alternativa si A no cabe en el SE, y se vuelve a Rafael antes de cambiar.
-- **P2. Estilo repetido.** Variar la línea por etapa o repetirla por estilo. **Recomendación: variar** (8 líneas distintas, mismo núcleo por estilo, §6).
-- **P3. Matiz por nivel.** Que el nivel cambie solo el matiz del texto, sin cifras ni nombres de nivel en la línea (la placa ya dice el nivel). **Recomendación: sí.**
-- **P4. Etapas ganadas y camino completo.** Con la opción A, quien repite una etapa ganada no ve su línea, y con 8 ganadas no se ve ninguna. **Recomendación: aceptarlo** en esta versión; mostrarla también en las ganadas es la opción B y no cabe en el SE.
-- **P5. Aspecto.** Misma letra de la placa (13 px), en un color de tinta más suave que las dos líneas de arriba, sin ícono ni comillas. **Recomendación: así**, con el color exacto elegido entre las variables que ya existen en `Hud.uss` (sin colores nuevos).
-- **P6. Tipo de jugador.** La línea no depende del tipo de jugador elegido. **Recomendación: sí**, porque los tipos no prohíben golpes y una línea por combinación multiplica los textos por 4.
-- **P7. Vocabulario.** «corta/corto», «largo», «globo», «volea» y «la T», y en inglés «short», «deep», «lob», «volley» y «the T», sin «drop». **Recomendación: sí**, porque son las palabras que el juego ya enseña.
-- **P8. Tope de largo.** 46 caracteres por línea y por idioma, como test de EditMode, además del control de corte de PlayMode. **Recomendación: sí.** Sale de unas 354 u de ancho de texto en la placa del SE con borde de 2 px, en Rubik a 13 px; es una estimación, y el control real es el de PlayMode.
+- **P1. Ubicación.** A: tercera línea solo en la placa de la próxima etapa (§2). **Recomendación: A**, con el encaje del SE pendiente de PlayMode. Si no cabe, se vuelve a Rafael con C.
+- **P2. Estilo repetido.** Variar el consejo por etapa o repetirlo por estilo. **Recomendación: variar** (8 líneas distintas, mismo núcleo por estilo, §6).
+- **P3. Matiz por nivel.** El nivel cambia solo el matiz del texto, sin cifras ni nombres de nivel en el consejo, porque la placa ya dice el nivel. **Recomendación: sí.**
+- **P4. Cuándo no se ve el consejo.** Con la opción A no se ve en tres casos, y Rafael debe aceptarlos expresamente:
+  - quien repite una etapa ya ganada no ve su consejo;
+  - con 8 ganadas no se ve ninguno;
+  - «Siguiente etapa», en la tarjeta de resultado, arranca el partido sin pasar por la lista, así que quien avanza por ahí no ve el consejo de esa etapa.
+
+  **Recomendación: aceptar los tres** en esta versión. Mostrar el consejo en la tarjeta de resultado o en las placas ganadas queda para otra entrega.
+- **P5. Aspecto.** Misma letra de la placa (13 px), en un color de tinta más suave que las dos líneas de arriba, sin ícono ni comillas. **Recomendación: así**, con el color elegido entre las variables que ya existen en `Hud.uss` (sin colores nuevos).
+- **P6. Tipo de jugador.** El consejo no depende del tipo de jugador elegido. **Recomendación: sí**, porque los tipos no prohíben golpes y una línea por combinación multiplica los textos por 4.
+- **P7. Vocabulario.** «corto», «largo», «globo», «volea» y «la T»; en inglés, «short», «deep», «lob», «volley» y «the T»; sin «drop». **Recomendación: sí**, porque son las palabras que el juego ya enseña.
+- **P8. Tope de largo.** 46 caracteres por línea y por idioma, como test de EditMode, además del control de corte de PlayMode. **Recomendación: sí.** Sale de unas 354 u de ancho de texto en la placa del SE con borde de 2 px, en Rubik a 13 px. Es una estimación; el control real es el de PlayMode.
 - **P9. Las 8 líneas de §6**, tal como están, en los dos idiomas. **Recomendación: aprobarlas**, o corregirlas aquí antes de implementar, porque el criterio 2 las fija literalmente.
+- **P10. Revisión en el iPhone.** Lectura y utilidad se revisan después de fusionar, en la siguiente build de TestFlight, y quedan como pendiente en el roadmap (§4). **Recomendación: sí.** La alternativa es revisarlas antes de fusionar, con una build de prueba de la rama.
 
 ## 8. Estado
 
-**Pendiente de aprobación literal de Rafael.** Sin su sí a P1–P9 y a los criterios de §3 no se escribe RED ni código.
+**Pendiente de aprobación literal de Rafael.** Sin su sí a P1–P10 y a los criterios de §3 no se escribe RED ni código.
+
+## 9. Historial de revisión
+
+**Ronda 1, Codex** (gpt-6.2-sol, high, solo lectura), sobre `3fc0d000`: CAMBIOS SOLICITADOS ([comentario en #234](https://github.com/rafaallendes-boop/squash-clash/pull/234#issuecomment-7749845190)). Claude comprobó cada hallazgo contra el código antes de aceptarlo. Los ocho aplican.
+
+1. **Recortes y solapes.** Comprobado en `ZDeviceFixture.AssertFits`: omite lo no visible, mide el corte solo en textos `nowrap` sin elipsis y busca solapes solo entre botones. Además, `.sc-career-stage` centra su texto en vertical. Criterios 8 a 11 reescritos: elementos visibles de forma explícita, las dos líneas enteras y encima del consejo, las 8 frases en el SE en los dos idiomas, y la matriz de 6 teléfonos con la pregunta abierta.
+2. **Flujo real del toque.** Comprobado: `PlayStage` abre el tutorial si no se vio, `StartMatch` pide jugador si no está confirmado, y `Click` del fixture manda un `NavigationSubmitEvent` directo. El evento es `Menu("career","career-stage-N")`, del helper `Add`. Criterio 7 reescrito con un toque por *picking* y los tres casos.
+3. **Líneas 4, 7 y 8.** Comprobado:
+   - `VolleyWanted` no mira la altura;
+   - el ruido bajo de Difícil no acredita «casi no falla»;
+   - el robo de tiempo del Completo es un bono que solo existe si también hay opción al bote.
+
+   Líneas nuevas: 4 «Busca la volea: …», 7 «El que más arriesga: …», 8 «Elige bien cada golpe: …», con los globos marcados como táctica por observar.
+4. **Preferencias convertidas en reglas.** Comprobado en `Utility` (el corto cerrado vale −4, no está prohibido, y la vía «humano atrás» vale para los tres estilos) y en `Decide` y `Follow` (#231). Tabla y justificaciones reescritas. Se quitó el «solo» de la etapa 6 y se precisaron el globo profundo y la recuperación.
+5. **Margen del SE.** Comprobado `SafeAreaLayout.MinTop` = 12. Se adopta la cifra de Codex: unas 428×761 u y ~716 u útiles. Su cálculo del escalado de Unity no lo reproduje. Con la pregunta y el consejo, la estimación queda en ~718: P1-A se mantiene, pero solo PlayMode decide.
+6. **Defaults, tipos e idioma.** Comprobado que `ServeTypeOf` usa el estilo solo con «Saque nuevo» encendido, y el resto de `PlayerTraits`. Se precisaron los defaults y se completaron los efectos de los tipos. «Tírale una corta» pasa a «juega corto». En inglés, la 2 pasa a «he attacks short balls: hit deep» y la 7 a «keep your shots deep».
+7. **P4, `Loc.Has`, hashes y TestFlight.** Comprobado `Loc.Has(string, Language)`. P4 ahora incluye «Siguiente etapa». El criterio 1 usa los dos idiomas. El criterio 14 y §4 asignan los hashes a las puertas del Mac. Se agregó P10 sobre cuándo se revisa en el iPhone.
+8. **Repeticiones.** §5 cita la excepción de `ZReplayRecorderTests` de §3 de AGENTS.
