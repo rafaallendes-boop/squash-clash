@@ -58,6 +58,7 @@ Corte del 15 dic 2026 (tarde), con `main` en `84fb868e` (merge de #229, solo doc
 - Identidad visual «Cobre»: paleta, menú, personajes y poses nuevas, y selector de jugador con movilidad. [#207](https://github.com/rafaallendes-boop/squash-clash/pull/207)
 - Reto entre compañeros: «Retar a un amigo» copia un mensaje con un código y «Aceptar reto» permite jugar contra el mismo rival (nivel, estilo y semilla) y comparar los resultados. [#208](https://github.com/rafaallendes-boop/squash-clash/pull/208) · [informe](reviews/2026-12-11-reto.md)
 - Ajustes: sonido, música, mano, vibración e idioma. [#209](https://github.com/rafaallendes-boop/squash-clash/pull/209), dentro de #208 · [informe](reviews/2026-12-11-ajustes.md)
+- Rival: en Fácil y Medio, cuando está apurado, defiende con un globo profundo, y se recupera más atrás ante quien insiste en pegar al fondo (en Medio sus drives ganadores bajan unos 15 pp en la medición del 12 dic). Para probar en la beta si el rival se siente predecible. [#231](https://github.com/rafaallendes-boop/squash-clash/pull/231), que lleva [#188](https://github.com/rafaallendes-boop/squash-clash/pull/188) y [#189](https://github.com/rafaallendes-boop/squash-clash/pull/189)
 - «Retar a un amigo» abre la hoja de compartir de iOS. [#211](https://github.com/rafaallendes-boop/squash-clash/pull/211)
 - Puntos en silencio y aplausos según el largo del rally, público vivo en las gradas y nombre provisional «Squash Titans». [#212](https://github.com/rafaallendes-boop/squash-clash/pull/212), [#213](https://github.com/rafaallendes-boop/squash-clash/pull/213) y [#214](https://github.com/rafaallendes-boop/squash-clash/pull/214), dentro de #215
 - «Camino a Los Ángeles»: el camino se renombra sin año ni marcas, las etapas 7 y 8 pasan a Los Ángeles, la tarjeta de resultado ofrece «Siguiente desafío» tras ganar y la lista tiene «Volver a empezar» con confirmación. [#215](https://github.com/rafaallendes-boop/squash-clash/pull/215) · [spec §8](superpowers/specs/2026-12-11-camino-a-lima.md)
@@ -76,10 +77,9 @@ Corte del 15 dic 2026 (tarde), con `main` en `84fb868e` (merge de #229, solo doc
 
 ## En curso
 
-- #188 y #189 (globo defensivo y alcance del rival) quedaron al día con `main` el 15 dic, pero el PlayMode de la pila da 1901/1912: 11 tests de pantallas que esperan que el rival llegue a sacar en una partida con piloto automático ya no llegan. D4 sin confirmar para Completo. #188 sola ya da 14 fallos, así que la causa está en #188. Fuera de la build. [informe](https://github.com/rafaallendes-boop/squash-clash/pull/189) En diagnóstico en la sesión de Claude de Rafael (no tomar); Rafael, 15 dic, 15:37: «188 y 189 también ya está en diagnostico en la sesión de claude».
 - #193 (Game Center) sigue abierta, fuera de las builds. Rafael la dejó fuera por ahora.
 
-PRs abiertas al 15 dic: [#188](https://github.com/rafaallendes-boop/squash-clash/pull/188) (globo defensivo del rival), [#189](https://github.com/rafaallendes-boop/squash-clash/pull/189) (alcance del rival, va sobre #188), ambas en diagnóstico en la sesión de Claude de Rafael (no tomar), y [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193) (Game Center).
+PRs abiertas al 15 dic: [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193) (Game Center).
 
 ## Después de TestFlight
 

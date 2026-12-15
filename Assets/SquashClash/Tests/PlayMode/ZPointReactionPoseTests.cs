@@ -75,9 +75,9 @@ namespace SquashClash.Runtime.Tests
         private void AssertNeutral(string why){for(int i=0;i<2;i++){Assert.That(poses[i].Weight,Is.EqualTo(0f),why+" (weight "+i+")");Assert.That(IsNeutral(i),Is.True,why+" (pose "+i+")");}}
         private bool Until(Func<bool> done,int guard=600000){for(int i=0;i<guard;i++){if(done())return true;Step();}return done();}
         private float MaxWeight(int i)=>poses[i].Weight;
-        private void StartMatchAuto()
+        private void StartMatchAuto(long seed=3)
         {
-            flow.ClosePractice();rally.Autopilot=true;rally.AutopilotTimingSigmaMs=0;rally.Level=AiLevel.Easy;rally.Seed=3;rally.AutoRestart=true;
+            flow.ClosePractice();rally.Autopilot=true;rally.AutopilotTimingSigmaMs=0;rally.Level=AiLevel.Easy;rally.Seed=seed;rally.AutoRestart=true;
             Assert.That(rally.StartMatch(),Is.True);
         }
         private void StartRallyAuto()
@@ -178,7 +178,8 @@ namespace SquashClash.Runtime.Tests
             }
             Assert.That(max,Is.GreaterThanOrEqualTo(.99f),"it did react in this pause");Assert.That(lastChecked,Is.True);
         }
-        [Test] public void NaturalEnd_MatchPause_RivalServes(){StartMatchAuto();CheckNaturalEnd(()=>rally.RivalServePause,2.5,true);}
+        [Test] public void NaturalEnd_MatchPause_RivalServes(){StartMatchAuto(16);// seed 16: a rival serve comes under the rival stack too (B1, PO yes of 15 dec)
+            CheckNaturalEnd(()=>rally.RivalServePause,2.5,true);}
         [Test] public void NaturalEnd_MatchPause_HumanServes(){StartMatchAuto();CheckNaturalEnd(()=>rally.HumanServePause,3,false);}
         [Test] public void NaturalEnd_RallyWithoutMatch(){StartRallyAuto();CheckNaturalEnd(()=>true,1.6,false);}
         [Test] public void LastFrameBeforeTheServe_IsNeutral()

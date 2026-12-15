@@ -75,6 +75,24 @@ namespace SquashClash.Core.Rally
                     options.Add(new ShotOption(height,power,side,Mathf.Clamp01((float)(power==ShotPower.Strong?p.PowerStrong:p.PowerMedium)),zone));
                 }
         }
+        // Deep defensive lob (review 2026-11-26-fondo-gana, option 4): with DefenseDeepLob on and under pressure, the straight and the cross
+        // lob at DefenseLobAim with DefenseLobPower, appended last (High, Medium: the defensive class). Same lines, elevation cap and clamp as Build.
+        public static void AddDefenseLobs(RallyContext context,Vector3 contact,List<ShotOption> options)
+        {
+            var p=context.Params;var court=context.Court;
+            float inset=(float)p.CornerInset;bool nearIsRight=contact.x<court.Width*.5f;
+            float nearX=nearIsRight?inset:court.Width-inset,farX=nearIsRight?court.Width-inset:inset;
+            float Through(float cornerX)=>contact.x+(cornerX-contact.x)*contact.z/(contact.z+court.Length);
+            var deep=court.Length-1f;
+            foreach(ShotLine line in new[]{ShotLine.Straight,ShotLine.Cross})
+            {
+                float corner=line==ShotLine.Straight?nearX:farX;
+                var aim=new Vector2(Through(corner),(float)p.DefenseLobAim);
+                float distance=Mathf.Sqrt((aim.x-contact.x)*(aim.x-contact.x)+contact.z*contact.z);
+                aim.y=Mathf.Min(aim.y,contact.y+Mathf.Tan((float)p.MaxAimElevationDeg*Mathf.Deg2Rad)*distance);
+                options.Add(new ShotOption(line,ShotHeight.High,ShotPower.Medium,ClampAim(context,aim),Mathf.Clamp01((float)p.DefenseLobPower),new Vector2(corner,deep)));
+            }
+        }
         // A boast's side-wall point stays on its wall, inside the court length and between the floor and the side out line.
         public static SideAim ClampSide(RallyContext context,SideAim side)
         {

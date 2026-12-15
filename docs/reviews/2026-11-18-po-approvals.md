@@ -487,3 +487,16 @@ Efecto:
 - El cambio se aplica a los textos públicos: la página de GitHub Pages (`gh-pages`), App Store Connect y TestFlight.
 - El repositorio, los identificadores de código y el bundle ID siguen con `squash-clash` y `squashclash`.
 - La consulta legal de marca que se mencionó el 12 dic no consta como hecha.
+
+## 15 dic 2026 — El rival nuevo (#188 + #189) entra en las builds de las pruebas externas
+
+Rafael dijo, literal: «Lo del rival del saque si podría ir. Igual se puede probar dentro de las pruebas». Esto reemplaza su decisión del 12 dic («Perfecto. Me parece») de dejar #188 y #189 fuera hasta después de la primera prueba con usuarios.
+
+Luego Claude le pidió dos sí: cambiar la semilla de los tests de PlayMode que esperan un saque del rival, si la causa era la semilla, y aceptar que D4 quede sin confirmar para el estilo Completo (−9,0 pp con el experimento del 14 dic, frente a −10). Rafael respondió, literal: «Si, apruebo ambas».
+
+Efecto:
+- La pila #188 + #189 llega a `main` con #231. El rival nuevo se prueba con los probadores externos de TestFlight.
+- En 4 grupos de tests de PlayMode la semilla pasa de 3 a 16, sin cambiar aserciones.
+- D4 queda aceptado sin confirmar para Completo.
+- D8 (#188 y #189 se entregan juntas) se cumple porque entran en la misma fusión.
+

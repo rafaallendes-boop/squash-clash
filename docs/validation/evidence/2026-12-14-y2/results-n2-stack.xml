@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-15 02:38:01Z" end-time="2026-12-15 02:58:05Z" duration="1203.567486">
+  <test-suite type="TestSuite" id="1000" name="Squash Titans" fullname="Squash Titans" runstate="Runnable" testcasecount="1628" result="Failed" site="Child" start-time="2026-12-15 02:38:01Z" end-time="2026-12-15 02:58:05Z" duration="1203.567486" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2968" name="SquashClash.EditMode.Experiments.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-rival-reach/Library/ScriptAssemblies/SquashClash.EditMode.Experiments.dll" runstate="Runnable" testcasecount="73" result="Failed" site="Child" start-time="2026-12-15 02:38:01Z" end-time="2026-12-15 02:58:05Z" duration="1203.554260" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="70401" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2969" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="73" result="Failed" site="Child" start-time="2026-12-15 02:38:01Z" end-time="2026-12-15 02:58:05Z" duration="1203.553745" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2970" name="Experiments" fullname="SquashClash.Experiments" runstate="Runnable" testcasecount="73" result="Failed" site="Child" start-time="2026-12-15 02:38:01Z" end-time="2026-12-15 02:58:05Z" duration="1203.553294" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2971" name="EditMode" fullname="SquashClash.Experiments.EditMode" runstate="Runnable" testcasecount="73" result="Failed" site="Child" start-time="2026-12-15 02:38:01Z" end-time="2026-12-15 02:58:05Z" duration="1203.552831" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2919" name="RivalStylesCalibrationExperiment" fullname="SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment" classname="SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment" runstate="Runnable" testcasecount="10" result="Failed" site="Child" start-time="2026-12-15 02:38:01Z" end-time="2026-12-15 02:58:05Z" duration="1203.550889" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2922" name="ConfirmPerStyleNewServe" fullname="SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment.ConfirmPerStyleNewServe" methodname="ConfirmPerStyleNewServe" classname="SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment" runstate="Explicit" seed="1259175944" result="Passed" start-time="2026-12-15 02:38:01Z" end-time="2026-12-15 02:58:05Z" duration="1203.536725" asserts="0">
+                <properties>
+                  <property name="Category" value="Experiments" />
+                  <property name="Timeout" value="14400000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2924" name="ConfirmPerStyleNewServeLobOnly" fullname="SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment.ConfirmPerStyleNewServeLobOnly" methodname="ConfirmPerStyleNewServeLobOnly" classname="SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment" runstate="Explicit" seed="187488117" result="Failed" start-time="2026-12-15 02:58:05Z" end-time="2026-12-15 02:58:05Z" duration="0.005488" asserts="0">
+                <properties>
+                  <property name="Category" value="Experiments" />
+                  <property name="Timeout" value="14400000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Never overwrite evidence.
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment.ConfirmPerStyle (System.String defaultRun, SquashClash.Core.Rally.RallyParams parameters, System.Int64 hardSeeds, System.Int64 confirmSeeds) [0x0003a] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-rival-reach/Assets/SquashClash/Tests/Experiments/EditMode/RivalStylesCalibrationExperiment.cs:160
+at SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment.ConfirmPerStyleNewServeLobOnly () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-rival-reach/Assets/SquashClash/Tests/Experiments/EditMode/RivalStylesCalibrationExperiment.cs:142
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="2923" name="ConfirmPerStyleNewServeMainParity" fullname="SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment.ConfirmPerStyleNewServeMainParity" methodname="ConfirmPerStyleNewServeMainParity" classname="SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment" runstate="Explicit" seed="1137280082" result="Failed" start-time="2026-12-15 02:58:05Z" end-time="2026-12-15 02:58:05Z" duration="0.000543" asserts="0">
+                <properties>
+                  <property name="Category" value="Experiments" />
+                  <property name="Timeout" value="14400000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Never overwrite evidence.
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment.ConfirmPerStyle (System.String defaultRun, SquashClash.Core.Rally.RallyParams parameters, System.Int64 hardSeeds, System.Int64 confirmSeeds) [0x0003a] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-rival-reach/Assets/SquashClash/Tests/Experiments/EditMode/RivalStylesCalibrationExperiment.cs:160
+at SquashClash.Experiments.EditMode.RivalStylesCalibrationExperiment.ConfirmPerStyleNewServeMainParity () [0x00000] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-rival-reach/Assets/SquashClash/Tests/Experiments/EditMode/RivalStylesCalibrationExperiment.cs:140
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Titans/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
