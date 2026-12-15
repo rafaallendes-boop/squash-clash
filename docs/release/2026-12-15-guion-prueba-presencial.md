@@ -12,7 +12,7 @@ La prueba debe responder:
 2. **¿El rival se siente justo?** ¿Pierden por su error o por algo que no entienden? ¿La dificultad Media es la correcta?
 3. **¿Quieren jugar otro partido?** Sin que se les pida. Es la señal más honesta que hay.
 4. **¿El rival es predecible?** ¿Dicen cosas como «siempre hace lo mismo» o «ya sé dónde va a tirar»? La respuesta sirve para decidir más adelante si se retoman #188 y #189 (cambios del rival). **Esa decisión queda pendiente**: este guion solo junta evidencia.
-5. **¿Se encuentra lo que existe?** «Prepara el partido» (jugador, dificultad, cancha), «Camino a Los Ángeles», «Entrena tu golpe», «Practicar volea» y «Practicar recepción» (aparecen solo después de ciertos partidos), Reto y Ajustes.
+5. **¿Se encuentra lo que existe?** «Prepara el partido» (jugador, dificultad, cancha), «Camino a Los Ángeles», «Entrena tu golpe», «Practicar volea» y «Practicar recepción» (aparecen como botón en la tarjeta de resultado de algunos partidos), Reto y Ajustes.
 6. **¿Hay algo que moleste o confunda?** Textos cortados, sonido, calor del iPhone, tropiezos.
 
 ## 2. Preparación
@@ -26,7 +26,7 @@ La prueba debe responder:
 - Teléfono cargado (mínimo 70 %), modo «No molestar» y sin notificaciones.
 - **Sonido:** volumen medio-alto y el interruptor de silencio del iPhone desactivado. El juego tiene música y sonido de cancha, y parte de la información llega por el oído. Deja claro a quien juegue en su teléfono que debe subir el volumen.
 - Un lugar tranquilo, con la persona sentada o de pie cómoda, sin público que opine.
-- Si usan tu teléfono: borrar los datos de una persona antes de la siguiente no es posible sin reinstalar. Anota quién fue la persona anterior y asume que los **récords y el avance de «Camino a Los Ángeles»** pueden quedar guardados. Si te importa que la siguiente persona parta de cero, usa «Volver a empezar» en Camino a Los Ángeles y reinstala la app entre sesiones, o usa su propio teléfono.
+- Si usan tu teléfono: borrar los datos de una persona antes de la siguiente no es posible sin reinstalar. Anota quién fue la persona anterior y asume que los **récords y el avance de «Camino a Los Ángeles»** pueden quedar guardados. Si te importa que la siguiente persona parta de cero, usa «Empezar de nuevo» en Camino a Los Ángeles y reinstala la app entre sesiones, o usa su propio teléfono.
 - Imprime o abre una copia de la hoja de la §5 por persona, y el cuestionario de la §6. Un cronómetro (el del reloj del teléfono sirve, pero **no en el teléfono que juegan**).
 
 **Consentimiento verbal** (léelo, no lo parafrasees mucho):
@@ -69,7 +69,7 @@ Si el tiempo apremia, el mínimo imprescindible es: tareas 1 y 2 y el cuestionar
 - Se equivoca de botón o no encuentra algo. Anota cuánto tarda en encontrarlo.
 - Dice «esto no sirve». Anótalo textual y pregunta después por qué.
 
-**Interviene** solo cuando:
+**Intervén** solo cuando:
 
 - La app se cuelga, se cierra o queda en negro (anota qué hacía y reiníciala).
 - Lleva más de 2 minutos totalmente atascada sin avanzar y se nota que se frustra de verdad. Da una pista mínima («¿probaste tocar la pantalla?») y **anótalo como «pidió ayuda» o «necesitó ayuda»**.
