@@ -473,4 +473,6 @@ Tras ver la propuesta de la opción B (Control escala también el vector `timing
 - Sin cambios en las ventanas de timing, el contrato de contacto, el reloj, la calificación Perfecto/Válido ni el gesto; sin cambios en el solver, la física P2, M2-4, `DefaultPreset.json`, SimulationKey ni `RallyParams`, ni en sus hashes.
 - Derecha y Revés pasan al radar de análisis del selector (ocho ejes) en lugar de la barra aparte.
 
+A las 09:41 (Chile) Rafael añadió, literal: «En el rombo deberías agregar revés y drive. Así se ve la diferencia entre cada uno de los jugadores». Efecto: el eje del lado derecho se llama «Drive» en español (en inglés, «Forehand») en el radar, la leyenda y los textos de los jugadores.
+
 El coeficiente, la recalibración y el diseño del radar son **DELEGADOS a Claude** y constan en la spec, §13.
