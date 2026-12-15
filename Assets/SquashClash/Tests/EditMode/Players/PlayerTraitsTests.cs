@@ -120,12 +120,14 @@ namespace SquashClash.Core.Tests.Players
             }
             Assert.That(Loc.Get("trait.endurance", Language.Spanish), Is.EqualTo("Resistencia"));
             Assert.That(Loc.Get("trait.endurance", Language.English), Is.EqualTo("Stamina"));
-            Assert.That(Loc.Get("picker.finisher.plus", Language.Spanish), Is.EqualTo("Pega más fuerte, con buen control, y llega a más voleas, sobre todo de derecha."));
+            Assert.That(Loc.Get("picker.finisher.plus", Language.Spanish), Is.EqualTo("Pega más fuerte, sobre todo de derecha, con buen control, y llega a más voleas."));
             Assert.That(Loc.Get("picker.finisher.minus", Language.Spanish), Is.EqualTo("Se cansa antes, vuelve lento a la T y su revés es más flojo que su derecha."));
             Assert.That(Loc.Get("picker.tactician.plus", Language.Spanish), Is.EqualTo("Falla menos mal parado y su revés es mejor que su derecha."));
             Assert.That(Loc.Get("picker.tactician.minus", Language.Spanish), Is.EqualTo("Se cansa antes que Completo, pega más suave y su derecha es más floja que su revés."));
-            Assert.That(Loc.Get("picker.tactician.plus", Language.English), Is.EqualTo("Misses less off balance and its backhand is better than its forehand."));
-            Assert.That(Loc.Get("picker.finisher.minus", Language.English), Is.EqualTo("Tires sooner, is slow getting back to the T and its backhand is weaker than its forehand."));
+            Assert.That(Loc.Get("picker.tactician.plus", Language.English), Is.EqualTo("Misses less off balance and the backhand is better than the forehand."));
+            Assert.That(Loc.Get("picker.finisher.minus", Language.English), Is.EqualTo("Tires sooner, is slow getting back to the T and the backhand is weaker than the forehand."));
+            Assert.That(Loc.Get("picker.finisher.plus", Language.English), Is.EqualTo("Hits harder, especially off the forehand, with good control, and reaches more volleys."));
+            Assert.That(Loc.Get("picker.tactician.minus", Language.English), Is.EqualTo("Tires sooner than the All-rounder, hits softer and the forehand is weaker than the backhand."));
             Assert.That(Loc.Get("picker.motion", Language.Spanish), Does.Contain("Derecha y Revés suman 100"));
             Assert.That(Loc.Get("trait.forehand", Language.English), Is.EqualTo("Forehand"));
             Assert.That(Loc.Get("trait.backhand", Language.Spanish), Is.EqualTo("Revés"));
