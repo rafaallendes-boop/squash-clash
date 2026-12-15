@@ -274,7 +274,8 @@ namespace SquashClash.Core.Tests.Players
             Assert.That(b.DeltaHeight / d.DeltaHeight, Is.EqualTo(.58f / .98f).Within(1e-3f));
             var left = FatigueSettings.From(ConfigFixtures.Default()).Arm(100).WithPlayer(PlayerTraits.For(Tactician), true);
             var mirrored = CausalQuality.Solve(Reference0(), body, new Vector3(2f, .9f, 5.5f), aim, .5f, cfg, Factory, left);
-            Assert.That(mirrored.Vectors.First(v => v.Cause == "stretch").DeltaHeight, Is.EqualTo(b.DeltaHeight).Within(1e-5f), "left-handed: the drive side is the drawn backhand");
+            // Same contact as `drive`: left-handed, the geometric Drive side is the drawn backhand (control .70 - .7 * .4 = .42 instead of .98).
+            Assert.That(mirrored.Vectors.First(v => v.Cause == "stretch").DeltaHeight / d.DeltaHeight, Is.EqualTo(.42f / .98f).Within(1e-3f));
         }
 
         [Test]
