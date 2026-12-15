@@ -77,6 +77,10 @@ namespace SquashClash.Core.Rally
         }
         // The message the challenger sends, in the current language: score, rival, level and the code last, so it can be pasted whole.
         public string ShareText=>Loc.Format(ChallengerWon?"challenge.text.won":"challenge.text.lost",Human,Rival,RivalStyle.DisplayName(Style),CareerLadder.LevelName(Level),Encode());
+        // RED scaffold for «Devolver el reto» (spec 2026-12-15-devolver-reto): signatures only, so the new tests compile and fail by assertion.
+        // Not implemented yet, and nothing calls them.
+        public static (int MatchNumber,int NextCounter) ReturnSeed(int counter,int answered)=>(NoMatchNumber,counter);
+        public string ReturnText(ChallengeCode returned)=>"";
         // The result card's line on the friend's side: both scores and the outcome.
         public string ResultLine(int human,int rival)
         {
