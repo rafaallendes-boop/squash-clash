@@ -30,6 +30,15 @@ namespace SquashClash.Runtime.Menu
         // A normal launch opens the menu. Tests set it to exercise that path under batch mode.
         public static bool OpenAtBoot {get=>openAtBoot??!Application.isBatchMode;set=>openAtBoot=value;}
         public static void ResetOpenAtBoot()=>openAtBoot=null;
+        private static bool? showMenuVersion;
+        // The technical version under the menu (v<build label>) is for DEV builds; the public build shows it only in Settings. Tests set it to check both ways.
+        public static bool ShowMenuVersion {get=>showMenuVersion??DevBuild;set=>showMenuVersion=value;}
+        public static void ResetShowMenuVersion()=>showMenuVersion=null;
+#if SQUASH_DEV
+        private const bool DevBuild=true;
+#else
+        private const bool DevBuild=false;
+#endif
         private static readonly string[] LevelNames={"easy","medium","hard"};
         private AppBootstrap app;private RallyDirector rally;private RallyHud hud;
         private VisualElement root,menu,header,pause,credits,records,difficulty;private Button play,practice,menuSound,pauseSound,menuMusic,pauseMusic,menuHand;private readonly Button[] levels=new Button[3];

@@ -71,7 +71,13 @@ namespace SquashClash.EditorTools
             project.WriteToFile(path);
         }
 
-        public static void UpdatePlist(string projectPath)
+        // Set by scripts/release-ios.sh only: the archive that goes to TestFlight and the App Store.
+        public const string DistributionEnvironmentVariable = "SC_RELEASE_ARCHIVE";
+        public static bool IsDistributionExport() => Environment.GetEnvironmentVariable(DistributionEnvironmentVariable) == "1";
+
+        public static void UpdatePlist(string projectPath) => UpdatePlist(projectPath, IsDistributionExport());
+
+        public static void UpdatePlist(string projectPath, bool distribution)
         {
             var path = Path.Combine(projectPath, "Info.plist");
             var plist = new PlistDocument();

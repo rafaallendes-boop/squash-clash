@@ -29,7 +29,7 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator PlayerSurfaces_DrawWithTheBundledOflFont()
         {
-            yield return Boot(true);yield return null;
+            yield return Boot(true,showMenuVersion:true);yield return null;
             var expected=new Dictionary<string,string>
             {
                 {"menu-title","BarlowCondensed-ExtraBoldItalic"},{"menu-play","BarlowCondensed-ExtraBoldItalic"},{"menu-howto","Rubik-Bold"},
