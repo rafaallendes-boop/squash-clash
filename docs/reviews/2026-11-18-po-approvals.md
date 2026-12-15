@@ -476,3 +476,14 @@ Tras ver la propuesta de la opción B (Control escala también el vector `timing
 A las 09:41 (Chile) Rafael añadió, literal: «En el rombo deberías agregar revés y drive. Así se ve la diferencia entre cada uno de los jugadores». Efecto: el eje del lado derecho se llama «Drive» en español (en inglés, «Forehand») en el radar, la leyenda y los textos de los jugadores.
 
 El coeficiente, la recalibración y el diseño del radar son **DELEGADOS a Claude** y constan en la spec, §13.
+
+
+## 15 dic 2026 — «Squash Titans» es el nombre oficial
+
+Rafael dijo, literal: «Además los textos y demás pásalo a squash titans que es el nombre oficial ahora».
+
+Efecto:
+- Reemplaza el estado provisional de la entrada del 12 dic. «Squash Titans» es el nombre oficial.
+- El cambio se aplica a los textos públicos: la página de GitHub Pages (`gh-pages`), App Store Connect y TestFlight.
+- El repositorio, los identificadores de código y el bundle ID siguen con `squash-clash` y `squashclash`.
+- La consulta legal de marca que se mencionó el 12 dic no consta como hecha.
