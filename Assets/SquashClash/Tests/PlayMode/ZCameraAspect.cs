@@ -19,7 +19,7 @@ namespace SquashClash.Runtime.Tests
         public void Restore()
         {
             if(camera==null)return;
-            camera.aspect=previous;
+            if(wasAutomatic)camera.ResetAspect();else camera.aspect=previous;
         }
         private static bool IsAutomatic(UnityEngine.Camera camera)
         {

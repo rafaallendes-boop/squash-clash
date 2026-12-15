@@ -24,6 +24,9 @@ namespace SquashClash.Runtime.Tests
     public sealed class ZBoastPreviewTests
     {
         private AppBootstrap app;private ShotController controller;private GesturePreview preview;private BoastPreviewView view;private TouchInputAdapter input;private Touchscreen screen;
+        // Z1 (14 dic): the Began goes just inside the reception window, never on its exact edge. At start+0 the Input System's time offset round trip
+        // can return a value one ULP below LaunchRealTime (measured: 6 of 6 lost Beganes, ~1e-15 s under), and CanBegin then rejects it as outside-reception.
+        private const double BeganAt=.001;
         private double start,now;private float mm;
         private IEnumerator Boot()
         {
@@ -60,7 +63,7 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator HeldSideTouch_MarksTheForecastZoneOnTheFrontWall_WithoutTheCross_AndReleaseHidesIt()
         {
             yield return Boot();var at=SideTouch();var reticle=app.GetComponentInChildren<AimReticleView>(true);
-            Send(at,Phase.Began,0);view.Tick();
+            Send(at,Phase.Began,BeganAt);view.Tick();
             Assert.That(preview.M24.Side.Exists,Is.True,"the touch is a side-wall aim");
             Assert.That(view.Visible,Is.False,"no pull yet: no stroke, no zone");
             Send(at,Phase.Moved,.1,12);view.Tick();
@@ -83,11 +86,21 @@ namespace SquashClash.Runtime.Tests
             Assert.That(view.Visible,Is.False,"released: the zone goes, the stroke's own reticle takes over");
             yield return null;
         }
+        // Documents the cause of the old intermittence: a Began one ULP before LaunchRealTime is outside the reception window, so no M24 aim exists.
+        [UnityTest] public IEnumerator ABegan_OneUlpBeforeTheLaunch_IsOutsideTheReception_WhichIsWhyTheFixtureSendsItInside()
+        {
+            yield return Boot();var at=SideTouch();double early=BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(start)-1);
+            Assert.That(controller.CanBegin(early,out var why),Is.False);Assert.That(why,Is.EqualTo("outside-reception"));
+            Assert.That(controller.CanBegin(start+BeganAt,out _),Is.True,"the fixture's Began is inside the window");
+            now=early;InputSystem.QueueStateEvent(screen,new TouchState{touchId=1,phase=Phase.Began,position=at},early);InputSystem.Update();
+            Assert.That(preview.M24,Is.Null,"a Began before the launch never opens the aim");
+            yield return null;
+        }
         [UnityTest] public IEnumerator FrontWallTouch_NeverShowsTheZone()
         {
             yield return Boot();
             var front=(Vector2)UnityEngine.Camera.main.WorldToScreenPoint(new Vector3(3.2f,2.2f,0));
-            Send(front,Phase.Began,0);Send(front,Phase.Moved,.1,12);view.Tick();
+            Send(front,Phase.Began,BeganAt);Send(front,Phase.Moved,.1,12);view.Tick();
             Assert.That(preview.M24.HasAim&&!preview.M24.Side.Exists,Is.True);Assert.That(preview.M24.P,Is.GreaterThan(0));
             Assert.That(view.Visible,Is.False);Assert.That(view.SolveCount,Is.EqualTo(0),"nothing computed for a front-wall aim");
             yield return null;
@@ -95,7 +108,7 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator HeldStill_DoesNotRecompute_AndPullingRecomputesAtMostOncePerInterval()
         {
             yield return Boot();var at=SideTouch();
-            Send(at,Phase.Began,0);Send(at,Phase.Moved,.1,8);view.Tick();
+            Send(at,Phase.Began,BeganAt);Send(at,Phase.Moved,.1,8);view.Tick();
             Assert.That(view.SolveCount,Is.EqualTo(1),$"m24 active={preview.M24?.Active} aim={preview.M24?.HasAim} side={preview.M24?.Side} p={preview.M24?.P} phase={preview.M24?.Phase} consumed={controller.AttemptConsumed} visible={view.Visible}");
             for(int i=1;i<=20;i++){now=start+.1+i*.05;view.Tick();}
             Assert.That(view.SolveCount,Is.EqualTo(1),"finger still for a second: no recompute");
@@ -112,7 +125,7 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator TheView_OnlyReads_TheGestureAndTheController_AndWritesNoMetrics()
         {
             yield return Boot();var at=SideTouch();
-            Send(at,Phase.Began,0);Send(at,Phase.Moved,.1,12);
+            Send(at,Phase.Began,BeganAt);Send(at,Phase.Moved,.1,12);
             string path=app.Metrics?.CurrentFilePath;long length=path!=null&&File.Exists(path)?new FileInfo(path).Length:-1;
             var before=(preview.M24.Phase,preview.M24.P,preview.M24.Side,preview.M24.Aim,controller.AttemptConsumed,controller.LastRecord,controller.LastSolution.Reason,controller.LastBoast.Evaluations);
             for(int i=0;i<5;i++){now=start+.1+i*.2;view.Tick();}

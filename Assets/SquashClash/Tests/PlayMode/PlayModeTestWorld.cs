@@ -32,7 +32,7 @@ namespace SquashClash.Runtime.Tests {
         {
             private string testId;
             private int? enabled;
-            private string labProfile, publicProfile;
+            private string labProfile, publicProfile, reviewProgress;
 
             public void RunStarted(ITest testsToRun) { }
             public void RunFinished(ITestResult testResults) => Restore();
@@ -44,6 +44,7 @@ namespace SquashClash.Runtime.Tests {
                 enabled = ReadEnabled();
                 labProfile = ReadProfile(PlayerSelection.PreferenceKey);
                 publicProfile = ReadProfile(PlayerSelection.PublicPreferenceKey);
+                reviewProgress = ReadProfile(ZPrefsBackup.ReviewProgressKey);
                 if (enabled.GetValueOrDefault() != 0) PlayerPrefs.SetInt(MatchPlayerMobility.EnabledKey, 0);
             }
 
@@ -63,7 +64,9 @@ namespace SquashClash.Runtime.Tests {
                 }
                 bool restoredLab = RestoreProfile(PlayerSelection.PreferenceKey, labProfile);
                 bool restoredPublic = RestoreProfile(PlayerSelection.PublicPreferenceKey, publicProfile);
-                if (restoreEnabled || restoredLab || restoredPublic) PlayerPrefs.Save();
+                // A match played under SQUASH_DEV writes the review progress; the next test must not inherit it.
+                bool restoredReview = RestoreProfile(ZPrefsBackup.ReviewProgressKey, reviewProgress);
+                if (restoreEnabled || restoredLab || restoredPublic || restoredReview) PlayerPrefs.Save();
                 testId = null;
             }
 

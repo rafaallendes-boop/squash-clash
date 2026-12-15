@@ -26,7 +26,7 @@ namespace SquashClash.Capture
         private UnityEngine.Camera camera;
         private PanelSettings panel;
         private RenderTexture target, previousCameraTarget, previousPanelTarget;
-        private float previousAspect;
+        private float previousAspect;private bool aspectWasAutomatic;
         private int previousVSync, previousFrameRate;
         private bool match;
 
@@ -54,7 +54,8 @@ namespace SquashClash.Capture
             if (camera != null && target != null)
             {
                 camera.targetTexture = previousCameraTarget;
-                camera.aspect = previousAspect;
+                // Assigning Camera.aspect fixes it: an aspect that was automatic goes back to automatic.
+                if (aspectWasAutomatic) camera.ResetAspect(); else camera.aspect = previousAspect;
             }
             if (target != null)
             {
@@ -106,6 +107,7 @@ namespace SquashClash.Capture
             camera = UnityEngine.Camera.main;
             previousCameraTarget = camera.targetTexture;
             previousAspect = camera.aspect;
+            aspectWasAutomatic = Mathf.Approximately(previousAspect, previousCameraTarget != null ? previousCameraTarget.width / (float)previousCameraTarget.height : camera.pixelWidth / (float)camera.pixelHeight);
             target = new RenderTexture(1206, 2622, 24);
             target.Create();
             camera.targetTexture = target;
