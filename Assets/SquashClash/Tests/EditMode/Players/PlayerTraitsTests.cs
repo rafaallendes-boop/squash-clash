@@ -39,11 +39,13 @@ namespace SquashClash.Core.Tests.Players
         {
             var t = PlayerTraits.For(catalog.Resolve(PlayerCatalog.RetrieverId));
             Assert.That(t.IsNeutral, Is.False);
-            Assert.That(t.SpeedFactor, Is.EqualTo(1.15f).Within(1e-5f));
-            Assert.That(t.EnduranceCostFactor, Is.EqualTo((float)System.Math.Exp(-.7)).Within(1e-5f));
-            Assert.That(t.RecoveryBetweenFactor, Is.EqualTo(1.35f).Within(1e-5f));
+            Assert.That(t.SpeedFactor, Is.EqualTo(1.09f).Within(1e-5f));
+            Assert.That(t.EnduranceCostFactor, Is.EqualTo((float)System.Math.Exp(-.6)).Within(1e-5f));
+            Assert.That(t.RecoveryBetweenFactor, Is.EqualTo(1.30f).Within(1e-5f));
             Assert.That(t.PowerFraction, Is.EqualTo(-.06f).Within(1e-5f));
-            Assert.That(t.VolleySprintFactor, Is.EqualTo(.6f).Within(1e-5f));
+            Assert.That(t.ControlFactor, Is.EqualTo(1f).Within(1e-5f));
+            Assert.That(t.RecoveryFactor, Is.EqualTo(.96f).Within(1e-5f));
+            Assert.That(t.VolleySprintFactor, Is.EqualTo(.68f).Within(1e-5f));
         }
 
         [Test]
@@ -63,9 +65,11 @@ namespace SquashClash.Core.Tests.Players
         public void TacticianValues()
         {
             var t = PlayerTraits.For(catalog.Resolve(PlayerCatalog.TacticianId));
-            Assert.That(t.ControlFactor, Is.EqualTo(.64f).Within(1e-5f));
-            Assert.That(t.RecoveryFactor, Is.EqualTo(1.12f).Within(1e-5f));
-            Assert.That(t.SpeedFactor, Is.EqualTo(.94f).Within(1e-5f));
+            Assert.That(t.ControlFactor, Is.EqualTo(.70f).Within(1e-5f));
+            Assert.That(t.PowerFraction, Is.EqualTo(-.045f).Within(1e-5f));
+            Assert.That(t.VolleySprintFactor, Is.EqualTo(.84f).Within(1e-5f));
+            Assert.That(t.RecoveryFactor, Is.EqualTo(1.04f).Within(1e-5f));
+            Assert.That(t.SpeedFactor, Is.EqualTo(1f).Within(1e-5f));
             Assert.That(t.EnduranceCostFactor, Is.EqualTo((float)System.Math.Exp(.1)).Within(1e-5f));
             Assert.That(t.RecoveryBetweenFactor, Is.EqualTo(.95f).Within(1e-5f));
         }
@@ -86,7 +90,7 @@ namespace SquashClash.Core.Tests.Players
         public void VolleySprintNeverDropsBelowWalking()
         {
             var weak = PlayerTraits.For(catalog.Resolve(PlayerCatalog.RetrieverId));
-            Assert.That(weak.Sprint(2f), Is.EqualTo(1.6f).Within(1e-5f));
+            Assert.That(weak.Sprint(2f), Is.EqualTo(1.68f).Within(1e-5f));
             Assert.That(weak.Sprint(1f), Is.EqualTo(1f));
             Assert.That(weak.Sprint(1.1f), Is.GreaterThanOrEqualTo(1f));
             var strong = PlayerTraits.For(catalog.Resolve(PlayerCatalog.FinisherId));
@@ -98,8 +102,8 @@ namespace SquashClash.Core.Tests.Players
         {
             var move = new MoveSettings(3f, 5f, 4f, .05f, 60);
             var scaled = PlayerTraits.For(catalog.Resolve(PlayerCatalog.RetrieverId)).Movement(move);
-            Assert.That(scaled.Accel, Is.EqualTo(3f * 1.15f).Within(1e-5f));
-            Assert.That(scaled.MaxSpeed, Is.EqualTo(5f * 1.15f).Within(1e-5f));
+            Assert.That(scaled.Accel, Is.EqualTo(3f * 1.09f).Within(1e-5f));
+            Assert.That(scaled.MaxSpeed, Is.EqualTo(5f * 1.09f).Within(1e-5f));
             Assert.That(scaled.Brake, Is.EqualTo(4f));
         }
 
@@ -116,7 +120,15 @@ namespace SquashClash.Core.Tests.Players
             }
             Assert.That(Loc.Get("trait.endurance", Language.Spanish), Is.EqualTo("Resistencia"));
             Assert.That(Loc.Get("trait.endurance", Language.English), Is.EqualTo("Stamina"));
-            Assert.That(Loc.Get("picker.finisher.plus", Language.Spanish), Is.EqualTo("Pega más fuerte, con buen control, y llega a más voleas."));
+            Assert.That(Loc.Get("picker.finisher.plus", Language.Spanish), Is.EqualTo("Pega más fuerte, con buen control, y llega a más voleas, sobre todo de derecha."));
+            Assert.That(Loc.Get("picker.finisher.minus", Language.Spanish), Is.EqualTo("Se cansa antes, vuelve lento a la T y su revés es más flojo que su derecha."));
+            Assert.That(Loc.Get("picker.tactician.plus", Language.Spanish), Is.EqualTo("Falla menos mal parado y su revés es mejor que su derecha."));
+            Assert.That(Loc.Get("picker.tactician.minus", Language.Spanish), Is.EqualTo("Se cansa antes que Completo, pega más suave y su derecha es más floja que su revés."));
+            Assert.That(Loc.Get("picker.tactician.plus", Language.English), Is.EqualTo("Misses less off balance and its backhand is better than its forehand."));
+            Assert.That(Loc.Get("picker.finisher.minus", Language.English), Is.EqualTo("Tires sooner, is slow getting back to the T and its backhand is weaker than its forehand."));
+            Assert.That(Loc.Get("picker.motion", Language.Spanish), Does.Contain("Derecha y Revés suman 100"));
+            Assert.That(Loc.Get("trait.forehand", Language.English), Is.EqualTo("Forehand"));
+            Assert.That(Loc.Get("trait.backhand", Language.Spanish), Is.EqualTo("Revés"));
             Assert.That(Loc.Get("picker.retriever.minus", Language.Spanish), Is.EqualTo("Pega más suave y le cuesta llegar a la volea."));
             Assert.That(Loc.Get("picker.motion", Language.Spanish), Does.Contain("suman lo mismo"));
             Assert.That(Loc.Get("picker.motion", Language.English), Does.Contain("same total"));

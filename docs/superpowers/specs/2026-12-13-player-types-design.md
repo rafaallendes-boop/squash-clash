@@ -176,7 +176,7 @@ Escenario R de la §11 (14 puntos, carga ×1,6, % de puntos con energía final b
 
 Con el control del Estratega y la opción B de abajo, el error total de altura queda en 11,0 cm de derecha y 8,0 de revés (Completo 11,8 / 13,2).
 
-**Hallazgo clave.** Control hoy solo escala stretch y jam: esos errores promedian 1–2,5 cm, frente a 10–13 cm de error de timing (`T1b`). Por eso Control casi no se nota. **Opción B (pregunta abierta):** que el factor de control escale también el vector `timing`. Sigue siendo precisión por vectores causales antes del solver, pero cambia a Fondista (50→1,0), Definidor (0,88) y Estratega (0,70), así que necesita aprobación explícita y recalibrar. No está incluida en las cifras de la propuesta de perfiles.
+**Hallazgo clave.** Control hoy solo escala stretch y jam: esos errores promedian 1–2,5 cm, frente a 10–13 cm de error de timing (`T1b`). Por eso Control casi no se nota. **Opción B (pregunta abierta):** que el factor de control escale también el vector `timing`. Sigue siendo precisión por vectores causales antes del solver, pero cambiaría el error de timing de Fondista (factor de control 1,00, sin cambio), Definidor (0,88) y Estratega (0,70), así que necesita aprobación explícita y recalibrar. No está incluida en las cifras de la propuesta de perfiles.
 
 ### 12.5 Textos del selector
 - Gráfico: bajo el radar de seis ejes, una barra de dos tramos «Derecha NN · Revés NN» (nombres `trait.forehand`/`trait.backhand`: «Derecha»/«Revés», «Forehand»/«Backhand»). En «Prepara el partido», solo dos números pequeños si cabe en el SE; si no, se omite y se declara.
@@ -187,3 +187,18 @@ Con el control del Estratega y la opción B de abajo, el error total de altura q
 
 ### 12.6 Criterios para la fase 2 (propuestos)
 1. Completo y `null` idénticos bit a bit con el efecto de lado. 2. Definidor: potencia de derecha > potencia de revés con la misma entrada; Estratega al revés. 3. Con la misma mala posición, el error de altura del Estratega de revés < el de derecha. 4. Con `Handedness.Left`, el lado afectado se invierte. 5. Los hashes de §5 no cambian. 6. Los tests de balance del escenario R/M quedan en las bandas de arriba, sin cambiar sus límites.
+
+### 12.7 Decisiones de Opus, 15 dic (DELEGADA a Claude, bajo el consentimiento de Rafael del 14 dic: «Para las mejoras, tienes mi consentimiento para tomar la decisión por mi»; no es un sí de Rafael)
+1. Pesos por lado 0,7 / 0,3 (efecto neto cero): aceptados.
+2. Opción B (Control también sobre el vector `timing`): **rechazada por ahora**. El vector de timing queda fuera de la autorización del PO del 13 dic, que cubre el vector de potencia y stretch/jam, y toca el área de timing. Queda en la spec como propuesta para Rafael y no se implementa.
+3. Las distancias L1 menores en los seis ejes: aceptadas por el balance medido (Fondista 57,8 → 53,5; Estratega 42,9 → 48,6). La tabla de §12.3 vale tal como está.
+4. Textos honestos. Sin la opción B, el revés del Estratega no es «el mejor revés» del catálogo: su velocidad de revés (−6,9 %) queda bajo la del Definidor (+1,1 %). Las afirmaciones de lado se hacen respecto del otro lado del mismo jugador, y cada una la respalda un test o una medición (§12.8).
+5. La barra Derecha/Revés va en el selector. En «Prepara el partido» solo si cabe en el SE sin cambiar otros diseños; si no, se omite y se declara.
+6. Sin quinto perfil.
+Criterios de §12.6 vigentes (el 3 se evalúa solo con stretch/jam).
+
+### 12.8 Textos finales y su respaldo
+- Fondista: «Corre más rápido y casi no se cansa.» (velocidad 1,09; costo de energía e^−0,6) / «Pega más suave y le cuesta llegar a la volea.» (potencia −0,06; sprint de volea 0,68). Sin cambio de texto.
+- Definidor: «Pega más fuerte, con buen control, y llega a más voleas, sobre todo de derecha.» / «Se cansa antes, vuelve lento a la T y su revés es más flojo que su derecha.» Respaldo: potencia +0,09; control 0,88; sprint 1,32; derecha +14,3 pp y revés +6,8 pp de potencia (`PlayerSideTraitsTests`).
+- Estratega: «Falla menos mal parado y su revés es mejor que su derecha.» / «Se cansa antes que Completo, pega más suave y su derecha es más floja que su revés.» Respaldo: control 0,70 (revés 0,58, derecha 0,98); costo e^0,1 y recuperación 0,95; potencia −0,045 (revés −0,015, derecha −0,115).
+- El texto del Estratega ya no dice que vuelve antes a la T (su factor es 1,04, marginal).

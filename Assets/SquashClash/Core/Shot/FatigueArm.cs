@@ -16,7 +16,9 @@ namespace SquashClash.Core.Shot
         public float ControlFactor=>player?controlFactor:1f;
         public bool HasPlayer=>player;
         public bool Active=>SpeedLoss>0||PositionGain>0||player;
-        public FatigueArm WithPlayer(in PlayerTraits traits)
+        public FatigueArm WithPlayer(in PlayerTraits traits,bool leftHanded=false)
             =>traits.IsNeutral?this:new FatigueArm(this,traits.PowerFraction,traits.ControlFactor);
+        // RED stub: the side of the stroke is not read yet.
+        public FatigueArm ForSide(StrokeSide side)=>this;
     }
 }

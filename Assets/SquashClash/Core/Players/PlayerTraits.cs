@@ -42,6 +42,10 @@ namespace SquashClash.Core.Players
             recovery = 1f + PositioningCoefficient * Offset(p, PlayerAttribute.Positioning);
         }
 
+        // Player types 2 (spec 2026-12-13, section 12): stubs for the RED commit, replaced in the GREEN one.
+        public float PowerFractionFor(SquashClash.Core.Shot.StrokeSide side, bool leftHanded) => PowerFraction;
+        public float ControlFactorFor(SquashClash.Core.Shot.StrokeSide side, bool leftHanded) => ControlFactor;
+
         private static float Offset(PlayerProfile p, PlayerAttribute axis) => (p.Rating(axis) - PlayerCatalog.Neutral) / 50f;
 
         public static PlayerTraits For(PlayerProfile profile)
