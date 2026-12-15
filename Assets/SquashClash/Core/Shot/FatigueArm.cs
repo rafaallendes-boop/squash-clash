@@ -7,18 +7,20 @@ namespace SquashClash.Core.Shot
     public readonly struct FatigueArm
     {
         public readonly float SpeedLoss,PositionGain;public readonly double Factor;
-        private readonly bool player;private readonly float powerFraction,controlFactor;
-        public FatigueArm(float speedLoss,float positionGain,double factor=0){SpeedLoss=speedLoss;PositionGain=positionGain;Factor=factor;player=false;powerFraction=0;controlFactor=1;}
-        private FatigueArm(in FatigueArm other,float power,float control)
-        {SpeedLoss=other.SpeedLoss;PositionGain=other.PositionGain;Factor=other.Factor;player=true;powerFraction=power;controlFactor=control;}
+        private readonly bool player,leftHanded;private readonly float powerFraction,controlFactor;private readonly PlayerTraits traits;
+        public FatigueArm(float speedLoss,float positionGain,double factor=0){SpeedLoss=speedLoss;PositionGain=positionGain;Factor=factor;player=false;leftHanded=false;traits=default;powerFraction=0;controlFactor=1;}
+        private FatigueArm(in FatigueArm other,float power,float control,in PlayerTraits playerTraits,bool left)
+        {SpeedLoss=other.SpeedLoss;PositionGain=other.PositionGain;Factor=other.Factor;player=true;powerFraction=power;controlFactor=control;traits=playerTraits;leftHanded=left;}
         public static readonly FatigueArm None=default;
         public float PowerFraction=>player?powerFraction:0f;
         public float ControlFactor=>player?controlFactor:1f;
         public bool HasPlayer=>player;
         public bool Active=>SpeedLoss>0||PositionGain>0||player;
-        public FatigueArm WithPlayer(in PlayerTraits traits,bool leftHanded=false)
-            =>traits.IsNeutral?this:new FatigueArm(this,traits.PowerFraction,traits.ControlFactor);
-        // RED stub: the side of the stroke is not read yet.
-        public FatigueArm ForSide(StrokeSide side)=>this;
+        // leftHanded is the drawn hand (cosmetic): it decides which geometric side counts as the drawn backhand.
+        public FatigueArm WithPlayer(in PlayerTraits playerTraits,bool leftHanded=false)
+            =>playerTraits.IsNeutral?this:new FatigueArm(this,playerTraits.PowerFraction,playerTraits.ControlFactor,playerTraits,leftHanded);
+        // The arm for one stroke: power and control follow the side of the contact. Without a player type it is the very same arm.
+        public FatigueArm ForSide(StrokeSide side)
+            =>!player?this:new FatigueArm(this,traits.PowerFractionFor(side,leftHanded),traits.ControlFactorFor(side,leftHanded),traits,leftHanded);
     }
 }

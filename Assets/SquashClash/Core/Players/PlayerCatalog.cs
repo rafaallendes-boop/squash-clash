@@ -101,6 +101,8 @@ namespace SquashClash.Core.Players
                         throw new InvalidDataException("Invalid rating: " + entry.id + "/" + axes[i]);
                     ratings[(int)axes[i]] = score;
                 }
+                if (ratings[(int)PlayerAttribute.Forehand] + ratings[(int)PlayerAttribute.Backhand] != 2 * Neutral)
+                    throw new InvalidDataException("Forehand and backhand must add up to 100: " + entry.id);
                 var player = new PlayerProfile(entry, ratings);
                 players.Add(player);
                 byId.Add(player.Id, player);

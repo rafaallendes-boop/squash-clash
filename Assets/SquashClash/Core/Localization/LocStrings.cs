@@ -16,13 +16,15 @@ namespace SquashClash.Core.Localization
             T("picker.confirm","Elegir","Select");
             T("picker.strength","Fortaleza","Strength");
             T("picker.weakness","Debilidad","Weakness");
-            T("picker.motion","Escala de 0 a 100. Todos suman lo mismo; la línea tenue es Completo.","Scale of 0 to 100. All four add up to the same total; the faint line is the All-rounder.");
+            T("picker.motion","Escala de 0 a 100. Todos suman lo mismo; la línea tenue es Completo. Derecha y Revés suman 100.","Scale of 0 to 100. All add up to the same total; the faint line is the All-rounder. Forehand and Backhand add up to 100.");
             T("trait.speed","Velocidad","Speed");
             T("trait.endurance","Resistencia","Stamina");
             T("trait.power","Potencia","Power");
             T("trait.control","Control","Control");
             T("trait.volley","Volea","Volley");
             T("trait.positioning","Colocación","Positioning");
+            T("trait.forehand","Derecha","Forehand");
+            T("trait.backhand","Revés","Backhand");
             T("picker.all-round.name","Completo","All-rounder");
             T("picker.all-round.style","Alterna ataque y defensa.","Switch between attack and defence.");
             T("picker.all-round.plus","Sin puntos débiles: rinde igual en todo.","No weak spot: even in everything.");
@@ -33,12 +35,12 @@ namespace SquashClash.Core.Localization
             T("picker.retriever.minus","Pega más suave y le cuesta llegar a la volea.","Hits softer and struggles to reach the volley.");
             T("picker.finisher.name","Definidor","Attacker");
             T("picker.finisher.style","Ataca la pelota antes del bote.","Take the ball before the bounce.");
-            T("picker.finisher.plus","Pega más fuerte, con buen control, y llega a más voleas.","Hits harder, with good control, and reaches more volleys.");
-            T("picker.finisher.minus","Se cansa antes y vuelve lento a la T.","Tires sooner and is slow getting back to the T.");
+            T("picker.finisher.plus","Pega más fuerte, con buen control, y llega a más voleas, sobre todo de derecha.","Hits harder, with good control, and reaches more volleys, especially off the forehand.");
+            T("picker.finisher.minus","Se cansa antes, vuelve lento a la T y su revés es más flojo que su derecha.","Tires sooner, is slow getting back to the T and its backhand is weaker than its forehand.");
             T("picker.tactician.name","Estratega","Tactician");
             T("picker.tactician.style","Abre la cancha y varía el largo.","Open up the court and vary the length.");
-            T("picker.tactician.plus","Falla menos cuando le pega mal parado y vuelve antes a la T.","Misses less when hitting off balance and gets back to the T sooner.");
-            T("picker.tactician.minus","Corre más lento y pega más suave.","Runs slower and hits softer.");
+            T("picker.tactician.plus","Falla menos mal parado y su revés es mejor que su derecha.","Misses less off balance and its backhand is better than its forehand.");
+            T("picker.tactician.minus","Se cansa antes que Completo, pega más suave y su derecha es más floja que su revés.","Tires sooner than the All-rounder, hits softer and its forehand is weaker than its backhand.");
             // Core: players, sides and point causes (RallyText)
             T("player.you","Tú","You");
             T("player.rival","Rival","Rival");

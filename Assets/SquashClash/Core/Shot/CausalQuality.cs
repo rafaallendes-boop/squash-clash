@@ -92,7 +92,7 @@ namespace SquashClash.Core.Shot
             =>Solve(reference,body,contact,aim,power,config,factory,FatigueArm.None);
         public static CausalShotResult Solve(CausalReference reference,BodyFrame body,Vector3 contact,Vector2 aim,float power,EffectiveConfig config,IBallSimulationFactory factory,in FatigueArm arm,float footprintRadius=ShotIntentSolver.DefaultFootprintRadius)
         {
-            var settings=CausalSettings.From(config.Source);var vectors=ApplyFatigue(Evaluate(reference,body,contact,settings),arm);
+            var settings=CausalSettings.From(config.Source);var vectors=ApplyFatigue(Evaluate(reference,body,contact,settings),arm.ForSide(body.SideFor(contact)));
             // Order: pace curve (from the aim requested before this layer) -> causal composition -> legal-front bound -> intention (G1 A2) -> solver.
             var pace=ShotPace.Requested(power,contact,aim,config.Physics.BallRadius,config.Source);float requested=pace.Speed;
             var input=BoundToLegalFront(Apply(aim,requested,vectors,settings),aim,config.Court,config.Physics.BallRadius);
@@ -109,7 +109,7 @@ namespace SquashClash.Core.Shot
         // Without a valid boast the result is the front-wall solve of BoastFallback.Aim (FellBack, FallbackAim), Boast keeps the attempt.
         public static CausalShotResult SolveBoast(CausalReference reference,BodyFrame body,Vector3 contact,in SideAim side,float power,EffectiveConfig config,IBallSimulationFactory factory,in FatigueArm arm,float footprintRadius,out BoastInfo boast)
         {
-            var settings=CausalSettings.From(config.Source);var vectors=ApplyFatigue(Evaluate(reference,body,contact,settings),arm);
+            var settings=CausalSettings.From(config.Source);var vectors=ApplyFatigue(Evaluate(reference,body,contact,settings),arm.ForSide(body.SideFor(contact)));
             var paceSettings=ShotPaceSettings.From(config.Source);
             var pace=ShotPace.Boast(power,contact,side,config.Court,config.Physics.BallRadius,paceSettings);
             var input=Apply(side.UV,pace.Speed,vectors,settings);

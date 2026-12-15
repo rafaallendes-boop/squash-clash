@@ -86,6 +86,17 @@ namespace SquashClash.Runtime.Tests
                     Assert.That(Find<Label>("trait-" + axis + "-value").text, Is.EqualTo(player.Rating(axis).ToString()), context + " " + player.Id + " " + axis);
                     Assert.That(Find<Label>("trait-" + axis + "-name").text, Is.EqualTo(Loc.Get("trait." + axis.ToString().ToLowerInvariant())), context + " " + axis);
                 }
+                // Written after the view (not RED first): the Forehand / Backhand bar shows the catalog pair and fits like the radar.
+                var sides = Find<SideBar>("picker-sides");
+                Assert.That(Shown(sides), Is.True, context + " " + player.Id);
+                Assert.That(Find<Label>("sides-forehand-value").text, Is.EqualTo(player.Rating(PlayerAttribute.Forehand).ToString()), context + " " + player.Id);
+                Assert.That(Find<Label>("sides-backhand-value").text, Is.EqualTo(player.Rating(PlayerAttribute.Backhand).ToString()), context + " " + player.Id);
+                Assert.That(Find<Label>("sides-forehand-name").text, Is.EqualTo(Loc.Get("trait.forehand")), context);
+                Assert.That(Find<Label>("sides-backhand-name").text, Is.EqualTo(Loc.Get("trait.backhand")), context);
+                Assert.That(Overlap(sides.worldBound, radar.worldBound), Is.False, context + ": the bar must not overlap the radar");
+                Assert.That(Overlap(sides.worldBound, Find("picker-stage").worldBound), Is.False, context + ": the bar must not overlap the 3D player");
+                foreach (string control in new[] { "picker-prev", "picker-next", "picker-confirm", "picker-back" })
+                    Assert.That(Overlap(sides.worldBound, Find(control).worldBound), Is.False, context + ": the bar must not overlap " + control);
                 AssertFits("picker-layer", context + " " + player.Id);
                 var area = radar.worldBound;
                 Assert.That(Overlap(area, Find("picker-stage").worldBound), Is.False, context + ": the radar must not overlap the 3D player");
