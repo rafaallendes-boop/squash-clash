@@ -45,7 +45,7 @@ Corte del 15 dic 2026, con `main` en `e310e0ec` (merge de #224, solo documentaci
 - Saque globo P1b a 13,0 m/s, con segundo bote junto al fondo y sin tocar el vidrio. [#173](https://github.com/rafaallendes-boop/squash-clash/pull/173)
 - Aplauso al cerrar un punto con ganador y al menos 12 golpes legales. [#179](https://github.com/rafaallendes-boop/squash-clash/pull/179)
 
-- «Camino a Lima»: escalera de 8 etapas contra rivales inventados, del club a la final en Lima, con progreso guardado en el teléfono. [#190](https://github.com/rafaallendes-boop/squash-clash/pull/190) · [spec](superpowers/specs/2026-12-11-camino-a-lima.md)
+- «Camino a Los Ángeles»: escalera de 8 etapas contra rivales inventados, del club a la final en Lima, con progreso guardado en el teléfono. [#190](https://github.com/rafaallendes-boop/squash-clash/pull/190) · [spec](superpowers/specs/2026-12-11-camino-a-lima.md)
 - Inglés según el idioma del iPhone, con tabla de textos propia en el núcleo. [#192](https://github.com/rafaallendes-boop/squash-clash/pull/192) · [spec](superpowers/specs/2026-12-11-ingles.md)
 - Auditoría pre-TestFlight (solo documentación, propuestas para Rafael). [#197](https://github.com/rafaallendes-boop/squash-clash/pull/197) · [informe](reviews/2026-12-12-auditoria-pre-testflight.md)
 - Movilidad humana en partido: tramo DEV con cuatro perfiles, apagado por defecto. [#198](https://github.com/rafaallendes-boop/squash-clash/pull/198) · [informe](reviews/2026-12-12-movilidad-en-partido.md)
@@ -77,6 +77,14 @@ Corte del 15 dic 2026, con `main` en `e310e0ec` (merge de #224, solo documentaci
 - #193 (Game Center) sigue abierta, fuera de las builds. Rafael la dejó fuera por ahora.
 
 PRs abiertas al 15 dic: [#188](https://github.com/rafaallendes-boop/squash-clash/pull/188) (globo defensivo del rival), [#189](https://github.com/rafaallendes-boop/squash-clash/pull/189) (alcance del rival, va sobre #188) y [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193) (Game Center).
+
+## Después de TestFlight
+
+En cola para después de la ronda de TestFlight; sin desarrollo por ahora (SC-Lead, 15 dic).
+
+- Devolver el reto.
+- Puntos por lado en porcentaje.
+- Línea con el informe del rival en la placa de la etapa.
 
 ## Pendiente
 
