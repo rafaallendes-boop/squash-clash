@@ -8,13 +8,13 @@ namespace SquashClash.Core.Rally
         public const string Prefix="cl.rafaallendes.squashclash.";
         public const string FirstWin=Prefix+"ach.first_win",WinMedium=Prefix+"ach.win_medium",WinHard=Prefix+"ach.win_hard",
             LongRallyPoint=Prefix+"ach.long_rally_point",Shutout=Prefix+"ach.shutout",WinStreak5=Prefix+"ach.win_streak_5",
-            PointStreak5=Prefix+"ach.point_streak_5",DrillPerfect10=Prefix+"ach.drill_perfect_10",LimaStage4=Prefix+"ach.lima_stage_4",
-            LimaChampion=Prefix+"ach.lima_champion";
-        public const string LimaStagesBoard=Prefix+"lb.lima_stages",BestWinStreakBoard=Prefix+"lb.best_win_streak";
+            PointStreak5=Prefix+"ach.point_streak_5",DrillPerfect10=Prefix+"ach.drill_perfect_10",CareerStage4=Prefix+"ach.career_stage_4",
+            CareerChampion=Prefix+"ach.career_champion";
+        public const string CareerStagesBoard=Prefix+"lb.career_stages",BestWinStreakBoard=Prefix+"lb.best_win_streak";
         // The table's order: a report lists what it unlocks in this order.
         public static readonly IReadOnlyList<string> Achievements=new[]
-            {FirstWin,WinMedium,WinHard,LongRallyPoint,Shutout,WinStreak5,PointStreak5,DrillPerfect10,LimaStage4,LimaChampion};
-        public static readonly IReadOnlyList<string> Leaderboards=new[]{LimaStagesBoard,BestWinStreakBoard};
+            {FirstWin,WinMedium,WinHard,LongRallyPoint,Shutout,WinStreak5,PointStreak5,DrillPerfect10,CareerStage4,CareerChampion};
+        public static readonly IReadOnlyList<string> Leaderboards=new[]{CareerStagesBoard,BestWinStreakBoard};
     }
     public readonly struct LeaderboardScore
     {
@@ -33,7 +33,7 @@ namespace SquashClash.Core.Rally
         public readonly bool HumanWon;public readonly AiLevel Level;public readonly int Human,Rival;
         // Strokes of the longest point the player won in this match (PointRules.Shots, the serve not counted), and its best run of points.
         public readonly int LongestRallyWon,PointStreak;
-        // Stored after this match: the best run of wins ever, and «Camino a Lima» stages won.
+        // Stored after this match: the best run of wins ever, and «Camino a Los Ángeles» stages won.
         public readonly int BestWinStreak,CareerStagesWon;
         public MatchAchievementFacts(bool humanWon,AiLevel level,int human,int rival,int longestRallyWon,int pointStreak,int bestWinStreak,int careerStagesWon)
         {HumanWon=humanWon;Level=level;Human=human;Rival=rival;LongestRallyWon=longestRallyWon;PointStreak=pointStreak;BestWinStreak=bestWinStreak;CareerStagesWon=careerStagesWon;}
@@ -43,7 +43,7 @@ namespace SquashClash.Core.Rally
     // so a match played while Game Center was not signed in is caught up by the next one; Game Center ignores a repeat.
     public static class AchievementRules
     {
-        public const int LongRallyShots=LongRally.ApplauseShots,WinStreak=5,PointStreakLength=5,DrillPerfects=10,LimaStage=4;
+        public const int LongRallyShots=LongRally.ApplauseShots,WinStreak=5,PointStreakLength=5,DrillPerfects=10,CareerStage=4;
         public static AchievementReport ForMatch(MatchAchievementFacts facts)
         {
             var unlocked=new HashSet<string>();
@@ -57,10 +57,10 @@ namespace SquashClash.Core.Rally
             if(facts.LongestRallyWon>=LongRallyShots)unlocked.Add(GameCenterIds.LongRallyPoint);
             if(facts.BestWinStreak>=WinStreak)unlocked.Add(GameCenterIds.WinStreak5);
             if(facts.PointStreak>=PointStreakLength)unlocked.Add(GameCenterIds.PointStreak5);
-            if(facts.CareerStagesWon>=LimaStage)unlocked.Add(GameCenterIds.LimaStage4);
-            if(facts.CareerStagesWon>=CareerLadder.Stages.Count)unlocked.Add(GameCenterIds.LimaChampion);
+            if(facts.CareerStagesWon>=CareerStage)unlocked.Add(GameCenterIds.CareerStage4);
+            if(facts.CareerStagesWon>=CareerLadder.Stages.Count)unlocked.Add(GameCenterIds.CareerChampion);
             var scores=new List<LeaderboardScore>();
-            if(facts.CareerStagesWon>0)scores.Add(new LeaderboardScore(GameCenterIds.LimaStagesBoard,facts.CareerStagesWon));
+            if(facts.CareerStagesWon>0)scores.Add(new LeaderboardScore(GameCenterIds.CareerStagesBoard,facts.CareerStagesWon));
             if(facts.BestWinStreak>0)scores.Add(new LeaderboardScore(GameCenterIds.BestWinStreakBoard,facts.BestWinStreak));
             return new AchievementReport(InTableOrder(unlocked),scores);
         }

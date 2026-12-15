@@ -6,16 +6,27 @@ namespace SquashClash.Runtime.App
     // Game Center (docs/release/2026-12-11-game-center.md) through Unity's built-in Social API, which maps to Game Center on iOS; no plugin.
     // One silent sign-in per launch: if it fails or the player cancels, the game goes on and nothing asks again until the next launch.
     // Compiled only into an iOS export that defines SQUASH_GAMECENTER, which BuildScript adds exactly when IosReleaseSettings adds the
-    // capability (GameCenterBuild, SQUASH_GAMECENTER=1): a build without the entitlement never calls Authenticate. A no-op in the
-    // Editor and in batch mode (tests, AutoQA).
+    // capability: the distribution archive of scripts/release-ios.sh (SC_RELEASE_ARCHIVE=1). Every use of Social sits inside that #if,
+    // so any other build (dev, prod, the Editor, the tests) keeps no reference to it and never calls Authenticate. A no-op in batch mode
+    // too (tests, AutoQA).
     // Unity marks Social as deprecated in 6000.3 (still shipped); the warning is silenced here only, the one file that touches it.
 #pragma warning disable CS0618
     public static class GameCenterService
     {
 #if UNITY_IOS && !UNITY_EDITOR && SQUASH_GAMECENTER
         private const bool Compiled=true;
+        private static bool SignedIn=>Social.localUser.authenticated;
+        private static void SignIn(System.Action<bool> done)=>Social.localUser.Authenticate(done);
+        private static void SendScore(LeaderboardScore score)=>Social.ReportScore(score.Value,score.Board,_=>{});
+        private static void SendProgress(string id,System.Action<bool> done)=>Social.ReportProgress(id,100.0,done);
+        private static void OpenAchievements()=>Social.ShowAchievementsUI();
 #else
         private const bool Compiled=false;
+        private static bool SignedIn=>false;
+        private static void SignIn(System.Action<bool> done){}
+        private static void SendScore(LeaderboardScore score){}
+        private static void SendProgress(string id,System.Action<bool> done){}
+        private static void OpenAchievements(){}
 #endif
         private static bool attempted;
         // Ids Game Center accepted this launch (not queued again), and ids sent and not answered yet (not sent twice).
@@ -23,12 +34,12 @@ namespace SquashClash.Runtime.App
         // Achievements earned while not signed in, or whose report failed: kept on the device until Game Center takes them.
         private static PendingAchievements pending;
         public static bool Active=>Compiled&&!Application.isBatchMode&&Application.platform==RuntimePlatform.IPhonePlayer;
-        public static bool Authenticated=>Active&&Social.localUser.authenticated;
+        public static bool Authenticated=>Active&&SignedIn;
         public static void AuthenticateOnce()
         {
             if(!Active||attempted)return;
             attempted=true;
-            Social.localUser.Authenticate(ok=>{Debug.Log("[SquashClash] game-center authenticated="+ok);if(ok)Flush();});
+            SignIn(ok=>{Debug.Log("[SquashClash] game-center authenticated="+ok);if(ok)Flush();});
         }
         private static PendingAchievements Pending
         {
@@ -49,7 +60,7 @@ namespace SquashClash.Runtime.App
             if(queued)SavePending();
             if(!Authenticated)return;
             Flush();
-            foreach(var score in report.Scores)Social.ReportScore(score.Value,score.Board,_=>{});
+            foreach(var score in report.Scores)SendScore(score);
         }
         private static void Flush()
         {
@@ -58,7 +69,7 @@ namespace SquashClash.Runtime.App
             {
                 if(!inFlight.Add(id))continue;
                 string sent=id;
-                Social.ReportProgress(sent,100.0,ok=>
+                SendProgress(sent,ok=>
                 {
                     inFlight.Remove(sent);
                     // A failed report stays pending for the next sign-in or report.
@@ -68,7 +79,7 @@ namespace SquashClash.Runtime.App
         }
         public static void ShowAchievements()
         {
-            if(Authenticated)Social.ShowAchievementsUI();
+            if(Authenticated)OpenAchievements();
         }
     }
 #pragma warning restore CS0618

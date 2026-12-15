@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 namespace SquashClash.Core.Rally
 {
-    // Game Center (docs/release/2026-12-11-game-center.md): the one switch that turns it on in a build. SQUASH_GAMECENTER=1 in the
-    // environment of the export both adds the capability (IosReleaseSettings) and defines SQUASH_GAMECENTER (BuildScript), which is what
-    // GameCenterService compiles on. Without it, dev or prod, the export has no entitlement and the code never calls Authenticate.
+    // Game Center (docs/release/2026-12-11-game-center.md): the define GameCenterService compiles on. The one condition that turns Game
+    // Center on in a build is the distribution archive of scripts/release-ios.sh (SC_RELEASE_ARCHIVE=1, IosReleaseSettings.IsDistributionExport):
+    // it adds the capability and the entitlement (IosReleaseSettings) and defines SQUASH_GAMECENTER (BuildScript). Any other build, dev or
+    // prod, has no entitlement and the code never calls Authenticate.
     public static class GameCenterBuild
     {
-        public const string Define="SQUASH_GAMECENTER",Variable="SQUASH_GAMECENTER";
-        public static bool Export(string variable)=>variable=="1";
+        public const string Define="SQUASH_GAMECENTER";
         public static string[] ScriptingDefines(bool dev,bool gameCenter)
         {
             var defines=new List<string>();

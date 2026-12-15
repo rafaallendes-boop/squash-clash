@@ -72,11 +72,11 @@ namespace SquashClash.EditorTools
             if (GameCenterExport) AddGameCenterCapability(projectPath);
         }
 
-        // Game Center (docs/release/2026-12-11-game-center.md): SQUASH_GAMECENTER=1 marks an export for a team that can sign Game
-        // Center (the paid Developer Program; scripts/release-ios.sh sets it). Without it the export is unchanged, so the free personal
-        // team keeps signing dev builds as before. The same switch defines SQUASH_GAMECENTER (BuildScript), so the code that calls
-        // Game Center exists only in an export that carries the entitlement.
-        public static bool GameCenterExport => SquashClash.Core.Rally.GameCenterBuild.Export(Environment.GetEnvironmentVariable(SquashClash.Core.Rally.GameCenterBuild.Variable));
+        // Game Center (docs/release/2026-12-11-game-center.md): the capability, the entitlement and the SQUASH_GAMECENTER define (BuildScript)
+        // all follow the distribution archive of scripts/release-ios.sh (SC_RELEASE_ARCHIVE=1), the one export signed by the paid team.
+        // build-ios.sh and check-release.sh never set it, so the free personal team keeps signing install builds as before, and the code
+        // that calls Game Center exists only in an export that carries the entitlement.
+        public static bool GameCenterExport => IsDistributionExport();
 
         public static void AddGameCenterCapability(string projectPath)
         {
