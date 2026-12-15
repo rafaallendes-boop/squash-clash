@@ -204,7 +204,7 @@ Criterios de §12.6 vigentes (el 3 se evalúa solo con stretch/jam).
 - El texto del Estratega ya no dice que vuelve antes a la T (su factor es 1,04, marginal).
 
 ### 12.9 Implementación y medición sobre el head final (fase 2, 15 dic)
-Implementó un subagente de Claude Sonnet; la revisión de Opus no es independiente; sin Codex. Código: `PlayerTraits.PowerFractionFor/ControlFactorFor`, `FatigueArm.ForSide` y `WithPlayer(traits, leftHanded)`, `CausalQuality.Solve/SolveBoast` (lado de `body.SideFor(contact)`), `RallyDirector` (mano dibujada), vista previa del dos paredes (`ForSide(plan.Side)`), validación del catálogo (par = 100), `SideBar` en el selector. La barra Derecha/Revés **se omite en «Prepara el partido»** (no se probó su encaje en el SE; ese diseño no se toca). No se tocó timing, contrato, solver, `DefaultPreset.json` ni `RallyParams`; los hashes de §5 no cambian.
+Implementó un subagente de Claude Sonnet; la revisión de Opus no es independiente; sin Codex. Código: `PlayerTraits.PowerFractionFor/ControlFactorFor`, `FatigueArm.ForSide` y `WithPlayer(traits, leftHanded)`, `CausalQuality.Solve/SolveBoast` (lado de `body.SideFor(contact)`), `RallyDirector` (mano dibujada), vista previa del dos paredes (`ForSide(plan.Side)`), validación del catálogo (par = 100), `SideBar` en el selector (retirada en §13). La barra Derecha/Revés **se omite en «Prepara el partido»** (no se probó su encaje en el SE; ese diseño no se toca). No se tocó timing, contrato, solver, `DefaultPreset.json` ni `RallyParams`; los hashes de §5 no cambian.
 
 Medición con el efecto ya activo en la partida (`docs/validation/2026-12-14-y3/final-*`, 120 partidos; las filas «S1» de `final-T` aplican el prototipo encima y no valen):
 - Completo, idéntico a la medición previa (bit a bit en puntos, golpes y energía): 48,17 % de puntos, 16,55 golpes/punto, energía final 64,47.
@@ -213,3 +213,30 @@ Medición con el efecto ya activo en la partida (`docs/validation/2026-12-14-y3/
 - Efecto de lado medido en la partida (σ 150 ms), fracción de velocidad derecha / revés: Definidor +9,7 % / +0,8 %; Estratega −16,1 % / −6,6 %. El Estratega de revés queda bajo la velocidad de revés del Definidor, como dice §12.7.
 
 Criterios de §12.6: 1 `PlayerTraitsMatchTests.NeutralArm_ChangesNothing`, `ReferenceAndNullHaveNoSideEffectAtAll` y las pruebas de partida con Completo; 2 `FinisherHitsHarderOffTheForehandThanOffTheBackhand`, `TacticianHitsBetterOffTheBackhand…`; 3 `Control_TacticianMissesLessOffTheBackhandThanOffTheForehandWhenBadlyPlaced` (stretch/jam); 4 `ALeftHandedDrawnPlayer…` y la misma prueba de `Solve`; 5 las pruebas de hash de la suite; 6 las mediciones de arriba. Pruebas cambiadas, con su motivo, en el informe de la PR.
+
+## 13. Control sobre el timing y Derecha/Revés dentro del rombo (A1, 15 dic; DELEGADA a Claude)
+
+**Autorización del PO (literal, 15 dic, 09:04 Chile):** «Vamos por partes. Primero que todo, me parece que haga esa mejora con el control. Por otro lado, si es que ya hizo una mejora con el revés y el derecho, que aparezca dentro de el rombo de análisis al escoger un jugador.» Esto aprueba la opción B de §12.4 (que §12.7 había dejado como propuesta) y mueve Derecha/Revés al radar. Registro en `docs/reviews/2026-11-18-po-approvals.md`.
+
+Autor: subagente Claude Sonnet; la revisión de Opus no es independiente; sin Codex. Los detalles son **DELEGADOS a Claude**.
+
+### 13.1 Control escala también el vector `timing` (opción B)
+- El vector causal `timing` del humano se escala con el factor **general** de Control, `1 − 0,60·oControl`, sin el término de lado ni la ganancia de cansancio. El efecto Derecha/Revés queda como está (solo stretch y jam).
+- Solo el humano, en `CausalQuality.ApplyFatigue`, antes del solver. No cambian las ventanas de timing, el contrato de contacto, el reloj, la calificación Perfecto/Válido ni el gesto: cambia cuánto desvía el golpe un error de timing ya medido.
+- Completo, `null` y el rival siguen por la rama neutra (mismo arreglo, bit a bit). Un factor general exactamente 1 (Fondista) tampoco toca el vector.
+
+### 13.2 Derecha/Revés dentro del radar
+- `TraitRadar` pasa a ocho ejes: los seis de antes más «Derecha» y «Revés». Se quita la `SideBar` del selector. La leyenda `picker.motion` sigue siendo cierta: los seis ejes suman lo mismo y Derecha y Revés suman 100.
+
+### 13.2b Nombre en español: «Drive» (15 dic, 09:41 Chile)
+Rafael dijo, literal: «En el rombo deberías agregar revés y drive. Así se ve la diferencia entre cada uno de los jugadores». Eso confirma el radar de ocho ejes. En español el eje de la derecha pasa a llamarse **«Drive»** (en el squash en español los dos lados son drive y revés); en inglés sigue «Forehand». Cambian `trait.forehand`, la leyenda `picker.motion` («Drive y Revés suman 100») y los textos del Definidor y el Estratega (`sobre todo de drive`, `su revés es más flojo que su drive`, `su revés es mejor que su drive`, `su drive es más flojo que su revés`), tanto en `LocStrings` como en `Players.v1.json`. Los textos de §12.5/§12.8 que dicen «derecha» se leen ahora «drive». El atributo `PlayerAttribute.Forehand` no cambia; la etiqueta «Derecha» del laboratorio DEV (`PlayerSelectorView`) tampoco, porque ahí «Drive» ya nombra otro atributo (`PlayerAttribute.Drive`).
+
+### 13.3 Mediciones sobre el head final (15 dic)
+Mismo método que §12.9 (experimento `PlayerSideExperiment` sobre la partida con el efecto ya activo, 120 partidos; specs y resultados en `docs/validation/2026-12-15-a1/`, carpetas `a1-M`, `a1-R`, `a1-T`). Completo, idéntico bit a bit a la medición previa (48,17 % de puntos, 16,55 golpes/punto, energía final 64,47; escenario R 54,23 % / 46,9).
+- **Error de timing (σ 150 ms, `a1-T`, cm de altura, derecha / revés):** Completo 10,0 / 10,8; Fondista 9,7 / 11,5 (factor 1,00, sin cambio); Definidor 8,0 / 9,8 (antes 10–13); Estratega 6,8 / 7,5. Error total de altura: Completo 11,8 / 13,2; Definidor 8,9 / 12,4; Estratega 9,1 / 9,2 (con la opción B de §12.4 estimada en 11,0 / 8,0: la medición real queda en el mismo orden).
+- **Puntos ganados, mezcla (`a1-M`)** antes (§12.9) → ahora: Completo 48,2 → 48,2; Fondista 53,5 → 53,5; Definidor 51,2 → 52,9; Estratega 47,6 → 46,8 (partidos ganados 45 / 61 / 57 / 43 %). Las bandas de §12.4/§12.7 (Fondista 53,5, Definidor 51,9, Estratega 48,6) se cumplen dentro de ±2 pp (Definidor +1,0, Estratega −1,8); con ~1.400 puntos por perfil el error típico es ≈1,3 pp. No hizo falta un coeficiente propio para timing.
+- **Escenario R (`a1-R`)**, % de puntos con energía final bajo 70 / mínima media: Completo 54 / 47; Fondista 0,4 / 78; Definidor 75 / 11; Estratega 62 / 40. Sin cambio apreciable respecto de §12.9.
+- Los hashes de §5 no cambian. La vista previa del dos paredes parte del timing nominal (vector `timing` en 0), así que sigue coincidiendo con el golpe real (`BoastPreviewTests`).
+
+### 13.4 Tests
+Nuevos: `PlayerTimingControlTests` (timing escala con el factor general en ambos lados y para zurdo/diestro, sin la ganancia de cansancio; Fondista, Completo y `null` bit a bit; `Solve` con un contacto tardío: error de altura del Estratega = 0,70 × Completo y del Definidor = 0,88 ×), `PlayerSideTraitsTests.TheRadarHasEightAxes…`. Cambiados por la nueva regla: `PlayerSideTraitsTests.StretchAndJamScaleBySideAndTimingOnlyByTheGeneralFactor` (antes «timing nunca se toca») y `PlayerTraitsMatchTests.Control_ScalesStretchAndJamOnTopOfTheFatigueGain` (la aserción de timing); `ZTraitRadarTests` (ocho ejes en lugar de seis y sin `SideBar`).

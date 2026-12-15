@@ -5,17 +5,18 @@ using UnityEngine.UIElements;
 
 namespace SquashClash.Runtime.Players
 {
-    // The six visible ratings of a player (0-100) as a radar, with the reference player (50 on every axis) as a faint hexagon underneath, so
-    // what is above or below average reads at a glance. Only the six axes that act in the match are drawn (spec 2026-12-13, section 6).
+    // The eight visible ratings of a player (0-100) as a radar, with the reference player (50 on every axis) as a faint octagon underneath, so
+    // what is above or below average reads at a glance. The six ratings plus Forehand and Backhand (the pair adds up to 100) are drawn: all act in the match (spec 2026-12-13, sections 6 and 13).
     // With labels, each axis shows its name and its number (trait-<axis>-name / trait-<axis>-value); without them it is just the shape.
     public sealed class TraitRadar : VisualElement
     {
-        private const float LabelHeight = 15f, LabelGap = 3f, SideGap = 6f;
+        private const float LabelHeight = 15f, LabelGap = 3f, SideGap = 6f, SideReserve = 58f;
+        private const int N = 8;
         private static readonly Color32 DarkInk = new Color32(255, 243, 220, 255), Lime = new Color32(234, 250, 82, 255), Ink = new Color32(33, 28, 38, 255);
         private readonly bool labels, onDark;
-        private readonly VisualElement[] rows = new VisualElement[6];
-        private readonly Label[] names = new Label[6], values = new Label[6];
-        private readonly int[] ratings = new int[6];
+        private readonly VisualElement[] rows = new VisualElement[N];
+        private readonly Label[] names = new Label[N], values = new Label[N];
+        private readonly int[] ratings = new int[N];
 
         public TraitRadar(bool labels, bool onDark = true)
         {
@@ -25,9 +26,9 @@ namespace SquashClash.Runtime.Players
             AddToClassList("trait-radar");
             generateVisualContent += Draw;
             if (!labels) return;
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < N; i++)
             {
-                string axis = PlayerTraits.Axes[i].ToString();
+                string axis = PlayerTraits.RadarAxes[i].ToString();
                 var row = new VisualElement { name = "trait-" + axis, pickingMode = PickingMode.Ignore };
                 row.AddToClassList("trait-row");
                 names[i] = new Label { name = "trait-" + axis + "-name", pickingMode = PickingMode.Ignore };
@@ -44,13 +45,13 @@ namespace SquashClash.Runtime.Players
 
         public int Rating(PlayerAttribute axis)
         {
-            int at = System.Array.IndexOf(PlayerTraits.Axes, axis);
+            int at = System.Array.IndexOf(PlayerTraits.RadarAxes, axis);
             return at < 0 ? PlayerCatalog.Neutral : ratings[at];
         }
 
         public void Show(PlayerProfile profile)
         {
-            for (int i = 0; i < 6; i++) ratings[i] = profile == null ? PlayerCatalog.Neutral : profile.Rating(PlayerTraits.Axes[i]);
+            for (int i = 0; i < N; i++) ratings[i] = profile == null ? PlayerCatalog.Neutral : profile.Rating(PlayerTraits.RadarAxes[i]);
             Relabel();
             MarkDirtyRepaint();
         }
@@ -58,9 +59,9 @@ namespace SquashClash.Runtime.Players
         public void Relabel()
         {
             if (!labels) return;
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < N; i++)
             {
-                names[i].text = Loc.Get("trait." + PlayerTraits.Axes[i].ToString().ToLowerInvariant());
+                names[i].text = Loc.Get("trait." + PlayerTraits.RadarAxes[i].ToString().ToLowerInvariant());
                 values[i].text = ratings[i].ToString();
             }
         }
@@ -71,21 +72,22 @@ namespace SquashClash.Runtime.Players
             var r = contentRect;
             center = r.size * .5f;
             radius = labels ? (r.height - 2 * (LabelHeight + LabelGap)) * .5f : Mathf.Min(r.width, r.height) * .44f;
-            radius = Mathf.Max(8f, Mathf.Min(radius, r.width * .5f));
+            // The east and west axes reach the full radius, so with labels the width also leaves room for their names.
+            float widthLimit = labels ? r.width * .5f - SideGap - SideReserve : r.width * .5f;
+            radius = Mathf.Max(8f, Mathf.Min(radius, widthLimit));
         }
 
         private static Vector2 Vertex(Vector2 center, float radius, int axis)
         {
-            float angle = (-90f + 60f * axis) * Mathf.Deg2Rad;
+            float angle = (-90f + 360f / N * axis) * Mathf.Deg2Rad;
             return center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
         }
 
-        // Axis 0 at the top, then clockwise: 1 upper right, 2 lower right, 3 bottom, 4 lower left, 5 upper left.
+        // Axis 0 at the top, then clockwise every 45 degrees: 1 upper right, 2 right, 3 lower right, 4 bottom, 5 lower left, 6 left, 7 upper left.
         private void Layout()
         {
             Geometry(out var c, out float radius);
-            float side = Mathf.Cos(30f * Mathf.Deg2Rad) * radius;
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < N; i++)
             {
                 var row = rows[i];
                 row.style.position = Position.Absolute;
@@ -94,7 +96,7 @@ namespace SquashClash.Runtime.Players
                 row.style.right = StyleKeyword.Null;
                 row.style.top = StyleKeyword.Null;
                 row.style.bottom = StyleKeyword.Null;
-                if (i == 0 || i == 3)
+                if (i == 0 || i == N / 2)
                 {
                     row.style.left = 0;
                     row.style.right = 0;
@@ -102,16 +104,16 @@ namespace SquashClash.Runtime.Players
                     if (i == 0) row.style.top = 0; else row.style.bottom = 0;
                     continue;
                 }
-                float y = Vertex(c, radius, i).y - LabelHeight * .5f;
-                row.style.top = y;
-                if (i == 1 || i == 2)
+                var v = Vertex(c, radius, i);
+                row.style.top = v.y - LabelHeight * .5f;
+                if (i < N / 2)
                 {
-                    row.style.left = c.x + side + SideGap;
+                    row.style.left = v.x + SideGap;
                     row.style.justifyContent = Justify.FlexStart;
                 }
                 else
                 {
-                    row.style.right = resolvedStyle.width - (c.x - side - SideGap);
+                    row.style.right = resolvedStyle.width - (v.x - SideGap);
                     row.style.justifyContent = Justify.FlexEnd;
                 }
             }
@@ -126,7 +128,7 @@ namespace SquashClash.Runtime.Players
             void Polygon(System.Func<int, float> scale)
             {
                 p.BeginPath();
-                for (int i = 0; i < 6; i++)
+                for (int i = 0; i < N; i++)
                 {
                     var v = Vertex(c, radius * scale(i), i);
                     if (i == 0) p.MoveTo(v); else p.LineTo(v);
@@ -137,7 +139,7 @@ namespace SquashClash.Runtime.Players
             p.strokeColor = Faint(.14f);
             Polygon(_ => 1f);
             p.Stroke();
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < N; i++)
             {
                 p.BeginPath();
                 p.MoveTo(c);
@@ -158,7 +160,7 @@ namespace SquashClash.Runtime.Players
             p.Stroke();
             if (!labels) return;
             p.fillColor = Lime;
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < N; i++)
             {
                 p.BeginPath();
                 p.Arc(Vertex(c, radius * ratings[i] / 100f, i), 3f, 0, 360);

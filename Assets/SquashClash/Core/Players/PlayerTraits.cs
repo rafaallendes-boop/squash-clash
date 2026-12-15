@@ -21,6 +21,14 @@ namespace SquashClash.Core.Players
             PlayerAttribute.Control, PlayerAttribute.Volley, PlayerAttribute.Positioning
         };
 
+        // The eight axes of the analysis radar (spec 2026-12-13, section 13): the six ratings plus the stroke pair, grouped around the dial
+        // (movement at the top, strokes left and right, hitting at the bottom). The pair adds up to 100, so the radar shows only the split.
+        public static readonly PlayerAttribute[] RadarAxes =
+        {
+            PlayerAttribute.Speed, PlayerAttribute.Endurance, PlayerAttribute.Forehand, PlayerAttribute.Power,
+            PlayerAttribute.Control, PlayerAttribute.Volley, PlayerAttribute.Backhand, PlayerAttribute.Positioning
+        };
+
         private readonly bool active;
         private readonly float speed, enduranceCost, power, control, volley, recovery, recoveryBetween, forehand, backhand;
 

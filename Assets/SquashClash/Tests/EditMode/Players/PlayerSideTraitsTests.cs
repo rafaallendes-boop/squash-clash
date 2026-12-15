@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using SquashClash.Core.Players;
 using SquashClash.Core.Shot;
@@ -49,6 +50,16 @@ namespace SquashClash.Core.Tests.Players
             string bad = json.Replace("65, 35", "65, 40");
             Assert.That(bad, Is.Not.EqualTo(json), "precondition: the finisher pair is in the file");
             Assert.Throws<InvalidDataException>(() => PlayerCatalog.Parse(bad));
+        }
+
+        [Test]
+        public void TheRadarHasEightAxes_TheSixRatingsPlusTheStrokePair()
+        {
+            Assert.That(PlayerTraits.RadarAxes.Length, Is.EqualTo(8));
+            Assert.That(PlayerTraits.RadarAxes.Distinct().Count(), Is.EqualTo(8));
+            foreach (var axis in PlayerTraits.Axes) Assert.That(PlayerTraits.RadarAxes, Does.Contain(axis));
+            Assert.That(PlayerTraits.RadarAxes, Does.Contain(PlayerAttribute.Forehand));
+            Assert.That(PlayerTraits.RadarAxes, Does.Contain(PlayerAttribute.Backhand));
         }
 
         [Test]
@@ -127,14 +138,15 @@ namespace SquashClash.Core.Tests.Players
         }
 
         [Test]
-        public void StretchAndJamScaleBySideAndTimingIsNeverTouched()
+        public void StretchAndJamScaleBySideAndTimingOnlyByTheGeneralFactor()
         {
             var t = Of(PlayerCatalog.TacticianId);
             var input = new[] { new CausalVector(.3f, -.1f, "timing"), new CausalVector(.4f, -.2f, "stretch"), new CausalVector(.3f, -.15f, "jam") };
             var back = CausalQuality.ApplyFatigue(input, FatigueArm.None.WithPlayer(t).ForSide(StrokeSide.Backhand));
             var fore = CausalQuality.ApplyFatigue(input, FatigueArm.None.WithPlayer(t).ForSide(StrokeSide.Drive));
-            Assert.That(back[0], Is.EqualTo(input[0]), "timing is outside the scope of the authorization (option B rejected)");
-            Assert.That(fore[0], Is.EqualTo(input[0]));
+            // A1 (spec section 13): timing follows the general Control factor (0,70), the same on both sides; the side does not touch it.
+            Assert.That(back[0].DeltaHeight, Is.EqualTo(.3f * .70f).Within(1e-5f));
+            Assert.That(fore[0].DeltaHeight, Is.EqualTo(back[0].DeltaHeight));
             Assert.That(back[1].DeltaHeight, Is.EqualTo(.4f * .58f).Within(1e-5f));
             Assert.That(fore[1].DeltaHeight, Is.EqualTo(.4f * .98f).Within(1e-5f));
             Assert.That(back[1].DeltaHeight, Is.LessThan(fore[1].DeltaHeight));
@@ -142,9 +154,9 @@ namespace SquashClash.Core.Tests.Players
         }
 
         [Test]
-        public void TheSideBarNamesAreLocalised()
+        public void TheStrokeAxisNamesAreLocalised()
         {
-            Assert.That(SquashClash.Core.Localization.Loc.Get("trait.forehand", SquashClash.Core.Localization.Language.Spanish), Is.EqualTo("Derecha"));
+            Assert.That(SquashClash.Core.Localization.Loc.Get("trait.forehand", SquashClash.Core.Localization.Language.Spanish), Is.EqualTo("Drive"));
             Assert.That(SquashClash.Core.Localization.Loc.Get("trait.backhand", SquashClash.Core.Localization.Language.English), Is.EqualTo("Backhand"));
         }
     }

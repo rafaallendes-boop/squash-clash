@@ -18,7 +18,6 @@ namespace SquashClash.Runtime.Menu
         private readonly Label index, title, name, playStyle, plus, minus;
         private readonly Image preview;
         private readonly TraitRadar radar;
-        private readonly SideBar sides;
         private readonly Action<bool> closed;
         private readonly PlayerCatalog catalog = MatchPlayerMobility.Catalog;
         private PlayerSelection selection;
@@ -59,8 +58,6 @@ namespace SquashClash.Runtime.Menu
             playStyle = Label(layer, "picker-style");
             radar = new TraitRadar(true) { name = "picker-radar" };
             layer.Add(radar);
-            sides = new SideBar { name = "picker-sides" };
-            layer.Add(sides);
             plus = Trait("strength");
             minus = Trait("weakness");
             Label(layer, "picker-motion", Loc.Get("picker.motion"));
@@ -71,7 +68,6 @@ namespace SquashClash.Runtime.Menu
         {
             title.text = Loc.Get("picker.title").ToUpperInvariant();
             radar?.Relabel();
-            sides?.Relabel();
         }
 
         private Label Trait(string key)
@@ -161,7 +157,6 @@ namespace SquashClash.Runtime.Menu
             index.text = $"{current + 1:00}  /  {count:00}";
             athlete.SetProfile(player.Id);
             radar.Show(player);
-            sides.Show(player);
             scenery.MarkDirtyRepaint();
         }
 
