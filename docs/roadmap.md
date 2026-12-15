@@ -1,4 +1,4 @@
-# Roadmap de trabajo — Squash Clash
+# Roadmap de trabajo — Squash Titans
 
 Corte del 15 dic 2026 (tarde), con `main` en `28b8f80f` (merge de #226). El iPhone tiene la build 1954 (`28b8f80f`) por TestFlight; antes tenía la 1924 por cable. El nombre oficial del juego es «Squash Titans» desde el 15 dic. Fusiones comprobadas con `git log --first-parent` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
 
@@ -87,4 +87,4 @@ Corte del 15 dic 2026 (tarde), con `main` en `28b8f80f` (merge de #226). El iPho
 - **Medir el búfer de 60 s en iPhone.** Medir eventos, CPU y pico de memoria con una ventana §8 y la aprobación de la pregunta 2. Rafael aprobó el tope para la propuesta. La implementación requiere su propia aprobación. [#174](https://github.com/rafaallendes-boop/squash-clash/pull/174), [registro del 9 dic](reviews/2026-11-18-po-approvals.md).
 - **Prueba presencial con 3–5 personas.** Estado «Esperando a Rafael». La sesión y sus resultados siguen pendientes. [RAL-132](https://linear.app/rallyiq/issue/RAL-132/ola0-prueba-presencial-con-3-a-5-personas), [prueba de producto de #178](https://github.com/rafaallendes-boop/squash-clash/pull/178).
 - **«Dos paredes».** Rafael probó la 1924 y dijo, literal: «Ahora si, se siente mucho mejor el dos paredes.» [#219](https://github.com/rafaallendes-boop/squash-clash/pull/219)
-- **Pruebas externas en preparación (15 dic).** Grupo externo con link público creado y textos de la beta al día en App Store Connect. Falta publicar la política y el soporte corregidos en `gh-pages` (todavía dicen que los archivos se ven en Archivos y que la versión está en el menú) y que Rafael envíe la 1954 a la revisión beta. [AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes)
+- **Pruebas externas en preparación (15 dic).** Grupo externo con link público creado y textos de la beta al día en App Store Connect. La política y el soporte corregidos se publicaron en `gh-pages` el 15 dic, con el sí de Rafael. Falta que Rafael agregue la 1954 al grupo externo y la envíe a la revisión beta. [AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes)

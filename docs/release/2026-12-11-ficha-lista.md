@@ -2,6 +2,8 @@
 
 **Textos de §1 y TestFlight (§9) puestos al día el 14 dic (Y1, subagente Claude Sonnet; revisión de Opus no independiente, sin Codex).** Redacción original: 11 dic 2026 · Rama `docs/ficha-app-store`, base `main` `1444760`. Redactó Claude (subagente, Opus) bajo la delegación del 10 dic (AGENTS §2). Solo documentación: sin cambios de código, presets, física ni hashes de §5. Nada se ha creado ni enviado en App Store Connect.
 
+**Actualización del 15 dic.** «Squash Titans» es el nombre oficial ([registro](../reviews/2026-11-18-po-approvals.md)). La política y el soporte corregidos están publicados en GitHub Pages, y la descripción de la beta y el «Qué probar» de la 1954 se cargaron en App Store Connect (§9.1).
+
 **Actualización del 12 dic.** «Squash Titans» es el nombre provisional elegido por Rafael. Queda pendiente la consulta legal antes de la tienda. [Registro del PO](../reviews/2026-11-18-po-approvals.md#12-dic-2026--nombre-provisional-squash-titans).
 
 **Alcance.** La ficha de App Store es exclusiva del PO (AGENTS §7) y la delegación del 10 dic no la cubre expresamente. Por eso este documento deja todo listo para copiar, pero **los textos, la categoría, Kids, la clasificación por edades y las respuestas de App Privacy son propuestas de Claude hasta que Rafael las apruebe**. Las elecciones de Claude van marcadas **Propuesta de Claude, pendiente de aprobación del PO**. El precio de la 1.0 se registra con el texto literal del PO en §5. Esta ficha reemplazará los §1–§4 del [borrador del 21 nov](2026-11-21-app-store-ficha.md) solo cuando el PO la apruebe. Hasta entonces el borrador sigue como está, y su §5 (texto de la política), §7 (pasos) y §8 (decisiones del PO) siguen vigentes.
@@ -181,7 +183,7 @@ Contado con el script del apéndice sobre este mismo archivo (`len()` de Python 
 
 ### 1.4 Por qué estos textos (propuesta de Claude, pendiente de aprobación del PO)
 
-- **Nombre provisional «Squash Titans»**, el elegido por Rafael el 12 dic (`productName` en `ProjectSettings.asset`). Quedan pendientes la consulta legal y la disponibilidad en la tienda (pregunta abierta 1).
+- **Nombre oficial «Squash Titans»**, elegido por Rafael el 12 dic y oficial desde el 15 dic (`productName` en `ProjectSettings.asset`). La consulta legal de marca no consta como hecha (pregunta abierta 1).
 - **Solo lo que el código respalda.** Cada punto de la descripción sale de `main`: marcador a 7 con 2 de diferencia (`RallyParams.MatchTarget`/`MatchMargin`), estilos y niveles (`LocStrings`: `style.*`, `level.*`), cuatro jugadores y seis atributos (`PlayerCatalog`, `trait.*`), tres canchas (`court.theme.*`), ocho etapas (`career.*`), tandas (`ShotDrills`: Drive, Volea, Recepción), récords (`PersonalRecords`), reto con la hoja de compartir de iOS (`ChallengeShare`, `SquashChallengeShare.mm`), vibración solo en «Perfecto» y válido, español e inglés (`Loc`), audio original y fuente OFL. Sin «el mejor», sin marcas ni jugadores reales, sin cifras de rendimiento, y sin «olímpico», «LA28» ni años.
 - **El rival no se llama «IA».** El texto dice «un rival que controla el juego».
 - **«Camino a Los Ángeles»** en lugar de «Camino a Lima»: así se llama en el juego desde #215. La ficha no nombra la ciudad de las primeras etapas.
@@ -249,7 +251,7 @@ Base verificada en `main` `1444760` el 11 dic:
 - **Manifiesto** `Assets/Plugins/iOS/PrivacyInfo.xcprivacy`: `NSPrivacyTracking` falso, sin dominios de seguimiento, `NSPrivacyCollectedDataTypes` vacío y una sola API de motivo requerido, `UserDefaults` CA92.1 (PlayerPrefs). Unity agrega su propio manifiesto al exportar y `scripts/verify-ios-export.py` lo comprueba ([informe del 21 nov](../reviews/2026-11-21-store-prep.md)). La respuesta de la ficha coincide con el manifiesto.
 - **Red.** En `main`, ninguna aparición de `UnityWebRequest`, `HttpClient`, `WebClient`, `System.Net`, `UnityEngine.Analytics`, `Unity.Services`, `CrashReport`, `Application.OpenURL`, `NSURL`, `URLSession` ni `StoreKit` en `Assets` (fuera de pruebas). Los tres archivos nativos (`SquashThermal.mm`, `SquashHaptics.mm` y `ThermalState.mm` de DEV) solo leen el estado térmico o hacen vibrar. Con #193 aparece la Social API de Unity (Game Center, abajo). Con #195 aparece `GUIUtility.systemCopyBuffer` en `ChallengeShare.cs` (sin `Application.OpenURL`, revisado en `feat/reto` `e076343`); ninguna de las tres ramas agrega API de red, SDK, paquetes ni cambios en el manifiesto.
 - **Servicios de Unity.** `UnityConnectSettings`: Analytics, Ads, Purchasing, Cloud Diagnostics y Performance Reporting apagados. `ProjectSettings.asset`: `submitAnalytics 0` y `enableCrashReportAPI 0`; la prueba `UnityDataSubmission_IsDisabled` los fija.
-- **Lo que se guarda en el iPhone.** PlayerPrefs (ajustes, nivel, mano, récords, avisos vistos, contador de estilos y jugador elegido). En Documents (`Application.persistentDataPath`): `presets/` y `metrics/` (`MetricsLog`: JSONL con fecha UTC, build, hashes y eventos del juego, más `install-id.txt` con un GUID aleatorio). `spike/` solo existe en DEV. La app no envía ninguno de estos archivos a ningún servidor.
+- **Lo que se guarda en el iPhone.** PlayerPrefs (ajustes, nivel, mano, récords, avisos vistos, contador de estilos y jugador elegido). En Documents (`Application.persistentDataPath`): `metrics/` en todas las builds, y `presets/` solo si un panel DEV guarda uno (la build pública no lo escribe; auditoría del 15 dic) (`MetricsLog`: JSONL con fecha UTC, build, hashes y eventos del juego, más `install-id.txt` con un GUID aleatorio). `spike/` solo existe en DEV. La app no envía ninguno de estos archivos a ningún servidor.
 - **Cómo pueden salir del iPhone los archivos de Documents.** La app no los envía, pero el sistema y las personas sí pueden sacarlos, siempre fuera de la app:
   - **Respaldos de iOS.** Apple, [Using the file system effectively](https://developer.apple.com/documentation/foundation/using-the-file-system-effectively) (consultada el 11 dic): «The system backs up files in the `Documents` folder when connecting an iOS device to a macOS computer with a USB cable, or when performing an iCloud backup.» La app no excluye estos archivos del respaldo (no usa `isExcludedFromBackup`).
   - **La copia del PO.** Antes de cada instalación, el Mac del PO copia `Documents/presets` y `Documents/metrics` con `xcrun devicectl device copy from --domain-type appDataContainer` (AGENTS §8), por cable o por wifi: la instalación del 11 dic se hizo por wifi. `scripts/install-ios.sh` solo instala y lanza la app. Ver [métricas del iPhone](../reviews/2026-11-22-metricas-iphone.md).
@@ -388,7 +390,7 @@ El precio quedó decidido por el PO (§5). El idioma principal y la ficha en ing
 6. **Métricas de probadores.** Si se les pide a los probadores de TestFlight que envíen su carpeta de métricas por correo, el envío lo hace la persona, no la app. Aun así, conviene decidir si se les pide y si la política lo menciona.
 7. **Política publicada.** Hoy dice «Estos datos nunca salen del dispositivo, salvo que tú los copies», pero los respaldos de iOS en iCloud o en un computador incluyen Documents (§3). ¿Se corrige antes de enviar a revisión, por ejemplo con «La app no envía estos datos a ningún servidor; pueden ir en los respaldos de tu iPhone en iCloud o en tu computador»? Además, si entra #193 o #195, deja de calzar en parte: habría que decir que Game Center es opcional y de Apple, que con sesión iniciada los logros y dos puntajes van a Game Center, y que el reto copia un texto para pegarlo en cualquier app sin que la app envíe nada.
 8. **Titular del copyright.** ¿«Rafael Allendes» o otro nombre?
-9. **Documents y versión visible en la tienda.** Decididas por Claude el 14 dic (DELEGADA a Claude, Y1; cambio de código en la PR de `feat/testflight-polish`): el archivo de TestFlight y de la tienda lleva Documents sin compartir (§9.3) y la versión técnica ya no sale en el menú de inicio de prod, solo en Ajustes (§9.4). Falta que la política y la página de soporte dejen de decir «puedes verlos en la app Archivos» y «la versión que aparece en el menú»: es del PO. La política tampoco menciona el avance de «Camino a Los Ángeles», que se guarda igual que los récords.
+9. **Documents y versión visible en la tienda.** Decididas por Claude el 14 dic (DELEGADA a Claude, Y1; cambio de código en la PR de `feat/testflight-polish`): el archivo de TestFlight y de la tienda lleva Documents sin compartir (§9.3) y la versión técnica ya no sale en el menú de inicio de prod, solo en Ajustes (§9.4). La política y la página de soporte se corrigieron y publicaron el 15 dic, con el sí de Rafael: ya no hablan de la app Archivos ni de la versión en el menú, y mencionan el avance de «Camino a Los Ángeles», la hoja de compartir y TestFlight.
 
 ## 8. Lo que no se pudo verificar
 
@@ -405,15 +407,17 @@ Textos para «Información de la app beta» en TestFlight, listos para copiar. *
 
 ### 9.1 Descripción de la beta y «Qué probar»
 
+**Cargado el 15 dic.** En App Store Connect solo existe la localización Spanish (Mexico): la descripción de abajo está cargada así, sin «nombre provisional». El «Qué probar» de la 1954, pensado para el grupo externo, es más corto que el de abajo: el primer minuto, «Prepara el partido», «Camino a Los Ángeles» con una tanda de práctica, y un reto; cierra pidiendo qué confundió, qué frustró y qué dio ganas de volver, y cómo enviar comentarios desde TestFlight. Grupo externo «Probadores externos» con link público (tope 20); el link no se versiona.
+
 La beta lleva una descripción por idioma y un «Qué probar» por build (límite de Apple: 4.000 caracteres cada uno; verificar en App Store Connect). Con probadores internos, «Qué probar» es opcional pero ayuda.
 
 <!-- campo:testflight.es.descripcion max:4000 -->
 ```text
 Squash Titans es squash en 3D para iPhone que se juega con un solo dedo: apunta, tira hacia atrás para cargar el golpe y suelta. Esta beta es una de las primeras pruebas con personas de fuera del equipo.
 
-Qué hay: partidos contra rivales de tres estilos y tres niveles, cuatro jugadores con atributos distintos, tres canchas, «Camino a Los Ángeles» con ocho etapas, tandas de práctica (Drive, Volea y Recepción), récords, repetición del mejor punto en cámara lenta y retos entre amigos. El juego está en español e inglés, según el idioma de tu iPhone, y funciona sin conexión.
+Qué hay: partidos contra rivales de tres estilos y tres niveles, cuatro jugadores con atributos distintos (incluidos drive y revés), tres canchas, «Camino a Los Ángeles» con ocho etapas, tandas de práctica (Drive, Volea y Recepción), récords, repetición del mejor punto en cámara lenta y retos entre amigos. El juego está en español e inglés, según el idioma de tu iPhone, y funciona sin conexión.
 
-Es una beta: puede haber errores y cosas que cambien. El nombre «Squash Titans» es provisional. Tu opinión nos sirve más cuando es concreta: qué hiciste, qué esperabas y qué pasó.
+Es una beta: puede haber errores y cosas que cambien. Tu opinión nos sirve más cuando es concreta: qué hiciste, qué esperabas y qué pasó. Puedes enviarla desde TestFlight, con una captura de pantalla.
 ```
 
 <!-- campo:testflight.en.descripcion max:4000 -->
@@ -422,7 +426,7 @@ Squash Titans is 3D squash for iPhone, played with one finger: aim, pull back to
 
 What's in it: matches against rivals with three styles at three levels, four players with different strengths, three courts, Road to Los Angeles with eight stages, practice drills (Drive, Volley and Return), records, a slow-motion replay of your best point and challenges between friends. The game is in Spanish and English, following your iPhone's language, and works offline.
 
-This is a beta: there may be bugs and things may change. The name “Squash Titans” is provisional. Feedback helps most when it is specific: what you did, what you expected and what happened.
+This is a beta: there may be bugs and things may change. Feedback helps most when it is specific: what you did, what you expected and what happened. You can send it through TestFlight, with a screenshot.
 ```
 
 <!-- campo:testflight.es.que-probar max:4000 -->
