@@ -1,10 +1,11 @@
 # Devolver el reto: spec
 
-15 dic 2026, versión r2. **Pendiente de aprobación de Rafael.** Es solo la spec: no hay código, tests ni RED. La implementación no empieza hasta que Rafael apruebe, en forma literal, los criterios de §7 y las decisiones de §9.
+15 dic 2026, versión r3. **Aprobada por Rafael** el 15 dic 2026, en forma literal: «Sí, apruebo C1–C18 y P1–P7 tal como están». SC-Lead la transmitió a las 18:50 (hora de Chile); el detalle está en §11. Es solo la spec: no hay código, tests ni RED. Con la aprobación parten la fase RED y la implementación.
 
-- **Autoría:** Claude Opus (`claude-opus-5-5`), en el rol de arquitectura, con los briefs `2026-12-15-devolver-reto-spec.md`, `2026-12-15-devolver-reto-fix-r1.md` y `2026-12-15-devolver-reto-fix-r2.md`.
+- **Autoría:** Claude Opus (`claude-opus-5-5`), en el rol de arquitectura, con los briefs `2026-12-15-devolver-reto-spec.md`, `2026-12-15-devolver-reto-fix-r1.md`, `2026-12-15-devolver-reto-fix-r2.md` y `2026-12-15-devolver-reto-aprobacion.md`.
 - **Revisión cruzada (r1):** Codex revisó `4baf992d` (r0) con el veredicto **CAMBIOS SOLICITADOS**: 3 hallazgos bloqueantes y 4 menores, en el [comentario de la PR #235](https://github.com/rafaallendes-boop/squash-clash/pull/235#issuecomment-7749756446). La versión r1 (`896f40cb`) los resolvió; el detalle está en §12.
 - **Revisión cruzada (r2):** Codex revisó `896f40cb` (r1) con el veredicto **CAMBIOS SOLICITADOS**: 2 hallazgos bloqueantes y 1 menor, en el [comentario de la PR #235](https://github.com/rafaallendes-boop/squash-clash/pull/235#issuecomment-7749975914). Dio por resueltos los hallazgos 3 a 7 de r1 y por parciales el 1 y el 2. Esta versión r2 corrige los tres; el detalle está en §12.1.
+- **Revisión cruzada (r3):** Codex revisó `978aa029` (r2) con el veredicto **APROBADO CON OBSERVACIONES**: 1 hallazgo menor, en el [comentario de la PR #235](https://github.com/rafaallendes-boop/squash-clash/pull/235#issuecomment-7750212855). La versión r3 aplica solo esa aclaración; el detalle está en §12.2.
 - **Uso de Codex:** según el brief de esta ronda, Rafael autorizó el 15 dic a las 17:51 (hora de Chile) volver a usar Claude y Codex normalmente. Eso reemplaza la mención «sin Codex desde el 13 dic» de la versión anterior. AGENTS §6 todavía dice lo contrario; su actualización no es parte de esta spec.
 - **Base:** `main` en `59301ae7` (merge de #232).
 - **Origen:** Rafael aprobó a las 17:51: «Perfecto. Avanza en esas mejoras. Empieza a desplegar.» La prioridad 1 de SC-Lead es: «Devolver el reto: quien juega un Reto responde con uno nuevo, con semilla nueva.» Hasta ahora, `docs/roadmap.md` (§«Después de TestFlight») tenía la función en cola y «sin desarrollo por ahora (SC-Lead, 15 dic)». La P6 pregunta en qué build entra.
@@ -314,6 +315,8 @@ Los marcados **[E]** se prueban en EditMode, **[P]** en PlayMode y **[i]** en el
   2. «Revancha» mantiene la semilla N y la línea.
   3. En la tarjeta 2 se toca «Devolver» y se comparte, con M2 capturado.
   4. M2 ≠ M1 (M2 es el siguiente del contador según C4), y el texto 2 lleva el marcador de la revancha.
+
+  Los dos toques de prueba parten de contadores dentro del dominio de §3.2 (0 ≤ c ≤ 2 147 483 645).
 - **C10 [P]** Sin toque no cambia nada, comparando la clave (valor y existencia) contra su valor **posterior al inicio del reto**:
   - (a) Si se abandona a mitad del partido de reto, con y sin semilla, no hay tarjeta y la clave queda igual.
   - (b) Si se sale de la tarjeta sin tocar, también queda igual.
@@ -386,9 +389,9 @@ Hay un caso que no se exige, pero que se gana sin trabajo extra: que una build a
 
   **Recomendación: (a).** No toca lo que ya está en revisión. Subir builds y enviarlas a la revisión beta sigue siendo decisión de Rafael (AGENTS §7).
 - **P7. Qué pasa si el contador no da una semilla representable:** c mayor que 32 767, o c+1 mayor que 32 767 cuando hay que saltar N. El c+1 solo se considera en ese salto (paso 2 de §3.2).
-  - (a) **Envolver:** M = c mod 32 768, saltando N (§3.2). Siempre hay semilla y siempre es distinta de N.
+  - (a) **Envolver:** M = c mod 32 768, saltando N (§3.2). Siempre hay semilla y siempre es distinta de N. Cubre solo el dominio de §3.2 (0 ≤ c ≤ 2 147 483 645).
 
-  **Recomendación: (a).** Cumple «semilla nueva» en todos los casos y es solo un paso de la regla. 32 768 es el límite que ya tiene el formato, no un valor nuevo.
+  **Recomendación: (a).** Cumple «semilla nueva» en todos los casos de ese dominio y es solo un paso de la regla. 32 768 es el límite que ya tiene el formato, no un valor nuevo.
 
   *Fuera del alcance de esta spec (desde r2):*
   - (b), mandar el código sin semilla, como hace hoy `TryCreate`. Contradice «con semilla nueva»: el receptor juega con su propio contador, que puede ser N, y si el reto recibido no tenía semilla y los marcadores coinciden, el código devuelto es **idéntico** al recibido. Además, C9 no podría exigir dos semillas distintas si las dos devoluciones salen sin semilla.
@@ -417,7 +420,14 @@ No hay valores numéricos nuevos. Los que se usan ya están decididos en el repo
 
 ## 11. Aprobación
 
-La fase RED y la implementación parten **solo** tras la aprobación literal de Rafael de los criterios C1–C18 y de las decisiones P1–P7. Su respuesta se citará textualmente en el [registro](../../reviews/2026-11-18-po-approvals.md). Una decisión que Rafael delegue se registrará como **DELEGADA a** quien la tome. Hasta entonces, esta spec y su PR quedan en borrador.
+**Aprobada.** Rafael aprobó la spec el 15 dic 2026, en su respuesta a la tarjeta de pregunta de SC-Lead. Texto literal de su respuesta: «Sí, apruebo C1–C18 y P1–P7 tal como están».
+
+SC-Lead la transmitió a las 18:50 (hora de Chile) con estas palabras: «Sí, apruebo C1–C18 y P1–P7 de Devolver el reto tal como están».
+
+Efecto:
+- Quedan aprobados los criterios C1–C18 y las decisiones P1–P7, con las recomendaciones de §9 y la aclaración de Codex r3 (§12.2).
+- Parten la fase RED y la implementación.
+- Consta en el [registro](../../reviews/2026-11-18-po-approvals.md). Una decisión que Rafael delegue después se registrará como **DELEGADA a** quien la tome.
 
 ## 12. Correcciones de la revisión Codex r1
 
@@ -442,3 +452,13 @@ Codex revisó `896f40cb` con el veredicto **CAMBIOS SOLICITADOS** ([comentario d
 | 1 (bloqueante): C4 incoherente en c = N = 32 767 y reto sin semilla | El paso 2 de §3.2 se calcula como (M+1) mod 32 768 y solo considera c+1 al saltar N. Se agrega la tabla de ejemplos. C4(b) se limita a c+1 ≤ 32 767. C4(c) y (e) fijan la clave, y C4(f) fija M = c mod 32 768 y la clave c+1, con tres valores de N. Nuevo C4(h) para c > 32 768 con c mod 32 768 == N. C4 separa el cálculo [E] de la persistencia [P]. §3.5 usa el módulo para el reto sin semilla. P7 precisa cuándo se considera c+1. |
 | 2 (bloqueante): §9.1 permitía opciones incompatibles | P2(a) también condiciona C8 (paso 5), que indica cómo se prueba con P2(b). C8 y C9 citan las decisiones de las que dependen. P1(c) pasa a descartada: con la revancha da el mismo M, y cumplir C9 exigiría otro contador guardado. P7(b) y P7(c) quedan fuera del alcance; elegirlas exige otra ronda que resuelva antes sus efectos sobre C3, C4, C5, C7, C8, C9 y C11. |
 | 3 (menor): garantías sin acotar | §1.5, §3.1, §3.2 y C6 acotan la garantía de «Retar a un amigo» a N ≤ 32 767; con N mayor comparte sin semilla, como hoy. §3.2 fija el dominio 0 ≤ c ≤ 2 147 483 645, en el que el contador nunca retrocede y no hay números negativos. Nuevo C4(i) con el extremo del dominio. El desbordamiento que ya existe en `StyleCounter++` (`RallyDirector.cs:163`) queda fuera. |
+
+### 12.2 Aclaración de la revisión Codex r3 y registro de la aprobación
+
+Codex revisó `978aa029` con el veredicto **APROBADO CON OBSERVACIONES** ([comentario de la PR #235](https://github.com/rafaallendes-boop/squash-clash/pull/235#issuecomment-7750212855)). Dio por resueltos los tres hallazgos de r2 y dejó uno nuevo, menor, que se aplica tal cual. No cambia la intención de la spec, sus recomendaciones ni el resto de los criterios.
+
+| Hallazgo | Corrección |
+|---|---|
+| 1 (menor): P7(a) prometía una semilla «en todos los casos», y C9 pide dos devoluciones seguidas. Si la primera partiera del extremo de C4(i), guardaría `int.MaxValue` y la segunda quedaría fuera del dominio de §3.2. | P7(a) cubre solo el dominio de §3.2 (0 ≤ c ≤ 2 147 483 645). C9 fija que sus dos toques de prueba parten de contadores dentro de ese dominio. |
+
+**Registro de la aprobación.** El encabezado y §11 registran la aprobación literal de Rafael del 15 dic 2026, transmitida por SC-Lead a las 18:50 (hora de Chile). También consta en el [registro](../../reviews/2026-11-18-po-approvals.md).
