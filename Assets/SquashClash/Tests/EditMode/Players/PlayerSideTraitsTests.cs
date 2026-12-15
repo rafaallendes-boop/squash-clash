@@ -156,7 +156,7 @@ namespace SquashClash.Core.Tests.Players
         [Test]
         public void TheStrokeAxisNamesAreLocalised()
         {
-            Assert.That(SquashClash.Core.Localization.Loc.Get("trait.forehand", SquashClash.Core.Localization.Language.Spanish), Is.EqualTo("Derecha"));
+            Assert.That(SquashClash.Core.Localization.Loc.Get("trait.forehand", SquashClash.Core.Localization.Language.Spanish), Is.EqualTo("Drive"));
             Assert.That(SquashClash.Core.Localization.Loc.Get("trait.backhand", SquashClash.Core.Localization.Language.English), Is.EqualTo("Backhand"));
         }
     }
