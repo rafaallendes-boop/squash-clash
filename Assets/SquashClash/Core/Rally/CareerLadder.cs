@@ -5,7 +5,7 @@ namespace SquashClash.Core.Rally
     public enum CareerStageState { Locked, Open, Won }
     // What one finished match did to the ladder. None: it did not count (a locked or unknown stage).
     public enum CareerOutcome { None, Lost, StageWon, Champion, WonAgain }
-    // One stage of «Camino a Lima»: a fictional rival at a fixed style and level, at an event in a city.
+    // One stage of «Camino a Los Ángeles»: a fictional rival at a fixed style and level, at an event in a city.
     public sealed class CareerStage
     {
         public readonly int Number;public readonly string City,Rival;public readonly RivalStyleId Style;public readonly AiLevel Level;
@@ -15,7 +15,7 @@ namespace SquashClash.Core.Rally
         public CareerStage(int number,string @event,string city,string rival,RivalStyleId style,AiLevel level)
         {Number=number;spanishEvent=@event;City=city;Rival=rival;Style=style;Level=level;}
     }
-    // «Camino a Lima» (spec 2026-12-11-camino-a-lima): eight matches from the club to the final in Lima. Stage 1 is open; winning a
+    // «Camino a Los Ángeles» (spec 2026-12-11-camino-a-lima): eight matches from the club to the final in Los Ángeles. Stage 1 is open; winning a
     // stage's match opens the next; a loss changes nothing; any open stage can be replayed. Stages open in order, so the whole state is
     // how many stages are won from the first one (Won). Pure logic: the device keeps Serialize() and gives it back to Parse().
     public sealed class CareerLadder
@@ -32,16 +32,25 @@ namespace SquashClash.Core.Rally
             new CareerStage(4,"Regional Metropolitano","Santiago","Feña Riquelme",RivalStyleId.Definidor,AiLevel.Medium),
             new CareerStage(5,"Abierto de Cuyo","Mendoza","Facu Giménez",RivalStyleId.Fondista,AiLevel.Medium),
             new CareerStage(6,"Nacional","Santiago","Cote Errázuriz",RivalStyleId.Completo,AiLevel.Medium),
-            new CareerStage(7,"Semifinal sudamericana","Lima","Juanca Villacís",RivalStyleId.Definidor,AiLevel.Hard),
-            new CareerStage(8,"Final sudamericana","Lima","Lucho Paredes",RivalStyleId.Completo,AiLevel.Hard)
+            new CareerStage(7,"Semifinal internacional","Los Ángeles","Juanca Villacís",RivalStyleId.Definidor,AiLevel.Hard),
+            new CareerStage(8,"Gran final","Los Ángeles","Lucho Paredes",RivalStyleId.Completo,AiLevel.Hard)
         };
         private static readonly string[] LevelKeys={"level.easy","level.medium","level.hard"};
+        public static string NextStageText=>Loc.Get("career.next");
+        public static string RestartText=>Loc.Get("career.restart");
+        public static string RestartConfirmText=>Loc.Get("career.restart.confirm");
+        public static string RestartYesText=>Loc.Get("career.restart.yes");
+        public static string RestartNoText=>Loc.Get("career.restart.no");
         public int Won {get;private set;}
         public bool Complete=>Won==Stages.Count;
         // The stage to play next: the first one not won yet; -1 once the final is won.
         public int NextStage=>Complete?-1:Won;
         public bool IsUnlocked(int index)=>index>=0&&index<Stages.Count&&index<=Won;
         public CareerStageState State(int index)=>!IsUnlocked(index)?CareerStageState.Locked:index<Won?CareerStageState.Won:CareerStageState.Open;
+        // «Siguiente etapa» on the result card: the stage after this one exists and is open (a stage just won, or an old one won again).
+        public bool HasOpenStageAfter(int index)=>index>=0&&index+1<Stages.Count&&IsUnlocked(index+1);
+        // «Empezar de nuevo»: back to stage 1. The caller saves it; records are not the ladder's business.
+        public void Restart(){Won=0;}
         public CareerOutcome Record(int index,bool humanWon)
         {
             if(!IsUnlocked(index))return CareerOutcome.None;

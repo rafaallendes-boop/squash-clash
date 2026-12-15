@@ -32,7 +32,7 @@ namespace SquashClash.Runtime.Tests {
         {
             private string testId;
             private int? enabled;
-            private string profile;
+            private string labProfile, publicProfile, reviewProgress;
 
             public void RunStarted(ITest testsToRun) { }
             public void RunFinished(ITestResult testResults) => Restore();
@@ -42,7 +42,9 @@ namespace SquashClash.Runtime.Tests {
                 if (test.IsSuite || test.TypeInfo?.Type.Assembly != typeof(PlayModeTestWorld).Assembly) return;
                 testId = test.Id;
                 enabled = ReadEnabled();
-                profile = ReadProfile();
+                labProfile = ReadProfile(PlayerSelection.PreferenceKey);
+                publicProfile = ReadProfile(PlayerSelection.PublicPreferenceKey);
+                reviewProgress = ReadProfile(ZPrefsBackup.ReviewProgressKey);
                 if (enabled.GetValueOrDefault() != 0) PlayerPrefs.SetInt(MatchPlayerMobility.EnabledKey, 0);
             }
 
@@ -55,26 +57,31 @@ namespace SquashClash.Runtime.Tests {
             {
                 if (testId == null) return;
                 bool restoreEnabled = ReadEnabled() != enabled;
-                bool restoreProfile = ReadProfile() != profile;
                 if (restoreEnabled)
                 {
                     if (enabled.HasValue) PlayerPrefs.SetInt(MatchPlayerMobility.EnabledKey, enabled.Value);
                     else PlayerPrefs.DeleteKey(MatchPlayerMobility.EnabledKey);
                 }
-                if (restoreProfile)
-                {
-                    if (profile != null) PlayerPrefs.SetString(PlayerSelection.PreferenceKey, profile);
-                    else PlayerPrefs.DeleteKey(PlayerSelection.PreferenceKey);
-                }
-                if (restoreEnabled || restoreProfile) PlayerPrefs.Save();
+                bool restoredLab = RestoreProfile(PlayerSelection.PreferenceKey, labProfile);
+                bool restoredPublic = RestoreProfile(PlayerSelection.PublicPreferenceKey, publicProfile);
+                // A match played under SQUASH_DEV writes the review progress; the next test must not inherit it.
+                bool restoredReview = RestoreProfile(ZPrefsBackup.ReviewProgressKey, reviewProgress);
+                if (restoreEnabled || restoredLab || restoredPublic || restoredReview) PlayerPrefs.Save();
                 testId = null;
             }
 
             private static int? ReadEnabled() => PlayerPrefs.HasKey(MatchPlayerMobility.EnabledKey)
                 ? PlayerPrefs.GetInt(MatchPlayerMobility.EnabledKey) : (int?)null;
 
-            private static string ReadProfile() => PlayerPrefs.HasKey(PlayerSelection.PreferenceKey)
-                ? PlayerPrefs.GetString(PlayerSelection.PreferenceKey) : null;
+            private static string ReadProfile(string key) => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
+
+            private static bool RestoreProfile(string key, string saved)
+            {
+                if (ReadProfile(key) == saved) return false;
+                if (saved != null) PlayerPrefs.SetString(key, saved);
+                else PlayerPrefs.DeleteKey(key);
+                return true;
+            }
         }
 #endif
     }

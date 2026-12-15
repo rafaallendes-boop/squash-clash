@@ -5,6 +5,8 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using SquashClash.Core.Config;
+using SquashClash.Core.Players;
+using SquashClash.Runtime.Players;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
@@ -41,12 +43,17 @@ namespace SquashClash.Runtime.Tests
         }
 #endif
         // openAtBoot: what a normal launch does (true) or what batch mode does by default (null leaves the default).
-        protected IEnumerator Boot(bool? openAtBoot,int? savedLevel=null)
+        protected IEnumerator Boot(bool? openAtBoot,int? savedLevel=null,bool? showMenuVersion=null)
         {
-            ClearPrefs();previousVolume=AudioListener.volume;
+            if(showMenuVersion.HasValue)FirstRunFlow.ShowMenuVersion=showMenuVersion.Value;else FirstRunFlow.ResetShowMenuVersion();
+            ClearPrefs();PlayerPrefs.SetInt(MatchSetup.Key,0);previousVolume=AudioListener.volume;
             if(savedLevel.HasValue)PlayerPrefs.SetInt("sc.firstRun.level",savedLevel.Value);
             if(openAtBoot.HasValue)FirstRunFlow.OpenAtBoot=openAtBoot.Value;else FirstRunFlow.ResetOpenAtBoot();
             yield return PlayModeTestWorld.ClearApp();
+            // Existing menu scenarios assume a returning player with the neutral profile. The first-pick
+            // cases explicitly clear this key. MobilityPreferenceIsolation restores the editor's value.
+            if(openAtBoot==true)
+                PlayerPrefs.SetString(PlayerSelection.PublicPreferenceKey,PlayerCatalog.ReferenceId);
 #if UNITY_EDITOR
             UseNativeGameView();yield return null;yield return null;yield return null;
 #endif
@@ -69,13 +76,13 @@ namespace SquashClash.Runtime.Tests
             if(camera!=null){camera.targetTexture=previousCameraTarget;camera.aspect=previousAspect;}
             if(target!=null){target.Release();UnityEngine.Object.Destroy(target);}
             yield return PlayModeTestWorld.ClearApp();
-            FirstRunFlow.ResetOpenAtBoot();ClearPrefs();AudioListener.volume=previousVolume;SquashClash.Runtime.Audio.AudioScape.SoundOn=true;ClearPrefs();
+            FirstRunFlow.ResetOpenAtBoot();FirstRunFlow.ResetShowMenuVersion();ClearPrefs();AudioListener.volume=previousVolume;SquashClash.Runtime.Audio.AudioScape.SoundOn=true;ClearPrefs();
 #if UNITY_EDITOR
             if(gameView!=null&&selectedSize!=null)selectedSize.SetValue(gameView,previousSize);
             if(sizeGroup!=null&&customIndex>=0)sizeGroup.GetType().GetMethod("RemoveCustomSize").Invoke(sizeGroup,new object[]{customIndex});
 #endif
         }
-        private static void ClearPrefs(){foreach(var key in new[]{"sc.firstRun.tutorialSeen","sc.firstRun.sound","sc.firstRun.level","sc.firstRun.rivalMatches"})PlayerPrefs.DeleteKey(key);foreach(var key in SquashClash.Runtime.Menu.PersonalRecords.AllKeys())PlayerPrefs.DeleteKey(key);foreach(var key in SquashClash.Runtime.Menu.FirstMatchHints.AllKeys())PlayerPrefs.DeleteKey(key);}
+        private static void ClearPrefs(){foreach(var key in new[]{"sc.firstRun.tutorialSeen","sc.firstRun.sound","sc.firstRun.level","sc.firstRun.rivalMatches",SquashClash.Runtime.Menu.MatchSetup.Key})PlayerPrefs.DeleteKey(key);foreach(var key in SquashClash.Runtime.Menu.PersonalRecords.AllKeys())PlayerPrefs.DeleteKey(key);foreach(var key in SquashClash.Runtime.Menu.FirstMatchHints.AllKeys())PlayerPrefs.DeleteKey(key);}
         // An element the screen must have: its absence is a failed assertion, never a null reference.
         protected T Find<T>(string name) where T:VisualElement
         {

@@ -98,9 +98,10 @@ namespace SquashClash.Runtime.Tests
         {
             app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();now+=StepReal;view.Refresh();
         }
+        // Seed 16: the rival wins an early point (a rival serve) under main and under the rival stack (#188/#189); seed 3 stopped giving one when the rival changed (B1, PO yes of 15 dec).
         private void StartMatch()
         {
-            rally.Autopilot=true;rally.AutopilotTimingSigmaMs=0;rally.Level=AiLevel.Easy;rally.Seed=3;rally.AutoRestart=true;
+            rally.Autopilot=true;rally.AutopilotTimingSigmaMs=0;rally.Level=AiLevel.Easy;rally.Seed=16;rally.AutoRestart=true;
             Assert.That(rally.StartMatch(),Is.True);
         }
         [UnityTest] public IEnumerator InARealMatch_TheRitualShowsInThePause_AndEndsAtTheServe()

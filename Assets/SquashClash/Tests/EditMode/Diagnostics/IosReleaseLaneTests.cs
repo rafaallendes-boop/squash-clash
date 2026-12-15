@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 using NUnit.Framework;
+using SquashClash.Core.Localization;
 using SquashClash.EditorTools;
 using UnityEditor;
 using UnityEditor.Build;
@@ -15,6 +16,10 @@ namespace SquashClash.Core.Tests
         private string directory;
         [SetUp] public void Setup(){directory=Path.Combine(Path.GetTempPath(),"squash-release-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(directory);}
         [TearDown] public void Cleanup(){if(Directory.Exists(directory))Directory.Delete(directory,true);}
+        [Test] public void ProductName_MatchesGameBrand()
+        {
+            Assert.That(PlayerSettings.productName, Is.EqualTo(GameBrand.Title));
+        }
         [Test] public void IosIcon_IncludingMarketing1024_IsBoundToTheReleaseAsset()
         {
             var target=NamedBuildTarget.iOS;var kinds=PlayerSettings.GetSupportedIconKinds(target);
@@ -45,16 +50,34 @@ namespace SquashClash.Core.Tests
             Git("-c user.name=ReleaseFixture -c user.email=fixture@example.invalid commit --allow-empty -qm second");
             Assert.That(IosReleaseSettings.GetBuildNumber(directory),Is.EqualTo("2"));Assert.That(PlayerSettings.iOS.buildNumber,Is.EqualTo(previous));
         }
-        [TestCase("ITSAppUsesNonExemptEncryption",false)][TestCase("UIFileSharingEnabled",true)][TestCase("LSSupportsOpeningDocumentsInPlace",true)]
-        public void PlistPostprocess_SetsBooleanFlagsAndPreservesExistingData(string key,bool expected)
+        [TestCase("ITSAppUsesNonExemptEncryption",false,false)][TestCase("UIFileSharingEnabled",true,false)][TestCase("LSSupportsOpeningDocumentsInPlace",true,false)]
+        [TestCase("ITSAppUsesNonExemptEncryption",false,true)][TestCase("UIFileSharingEnabled",false,true)][TestCase("LSSupportsOpeningDocumentsInPlace",false,true)]
+        public void PlistPostprocess_SetsBooleanFlagsAndPreservesExistingData(string key,bool expected,bool distribution)
         {
             string path=Path.Combine(directory,"Info.plist");
             File.WriteAllText(path,"<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>cl.test.squash</string><key>custom</key><string>keep</string></dict></plist>");
-            IosReleaseSettings.UpdatePlist(directory);var root=XDocument.Load(path).Root.Element("dict");
+            IosReleaseSettings.UpdatePlist(directory,distribution);var root=XDocument.Load(path).Root.Element("dict");
             var entry=root.Elements("key").FirstOrDefault(e=>e.Value==key);Assert.That(entry,Is.Not.Null,"missing "+key);
             Assert.That(((XElement)entry.NextNode).Name.LocalName,Is.EqualTo(expected?"true":"false"));
             Assert.That(root.Elements("key").Single(e=>e.Value=="CFBundleIdentifier").NextNode.ToString(),Does.Contain("cl.test.squash"));
             Assert.That(root.Elements("key").Single(e=>e.Value=="custom").NextNode.ToString(),Does.Contain("keep"));
+        }
+        // TestFlight polish (Y1): only scripts/release-ios.sh marks its Unity export as the distribution archive; install builds keep file sharing.
+        [Test] public void DistributionExport_IsOnlyMarkedByTheEnvironmentVariable()
+        {
+            var previous=Environment.GetEnvironmentVariable(IosReleaseSettings.DistributionEnvironmentVariable);
+            try
+            {
+                Environment.SetEnvironmentVariable(IosReleaseSettings.DistributionEnvironmentVariable,null);Assert.That(IosReleaseSettings.IsDistributionExport(),Is.False);
+                Environment.SetEnvironmentVariable(IosReleaseSettings.DistributionEnvironmentVariable,"1");Assert.That(IosReleaseSettings.IsDistributionExport(),Is.True);
+            }
+            finally{Environment.SetEnvironmentVariable(IosReleaseSettings.DistributionEnvironmentVariable,previous);}
+        }
+        [Test] public void ReleaseScript_MarksItsExport_AndTheInstallScriptsDoNot()
+        {
+            var root=Path.GetFullPath(Path.Combine(Application.dataPath,".."));
+            Assert.That(File.ReadAllText(Path.Combine(root,"scripts","release-ios.sh")),Does.Contain("export "+IosReleaseSettings.DistributionEnvironmentVariable+"=1"));
+            foreach(var name in new[]{"build-ios.sh","install-ios.sh"})Assert.That(File.ReadAllText(Path.Combine(root,"scripts",name)),Does.Not.Contain(IosReleaseSettings.DistributionEnvironmentVariable),name);
         }
         // English (spec 2026-12-11-ingles): Spanish is the development region and the bundle declares both languages.
         [Test] public void PlistPostprocess_DeclaresSpanishAndEnglish()

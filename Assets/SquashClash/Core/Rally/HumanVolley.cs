@@ -30,9 +30,9 @@ namespace SquashClash.Core.Rally
         // follows its M1 path until that moment and only then turns (today: the launch itself); S is the last step a touch still reaches it.
         // v2.1: S' is the last touch a sprint still converts; the amber ring (SplitSteps) lasts until S'.
         // fatigue: the human's fatigue factor f at the reception start; it limits the sprint (fatigue feel, section 1). 0: the full sprint.
-        public static VolleyOpportunity Offer(RallyContext context,Trajectory trajectory,PointRules rulesAtStart,PlayerBody bodyAtStart,int delaySteps,int version,double fatigue=0)
-            =>OfferDetail(context,trajectory,rulesAtStart,bodyAtStart,delaySteps,version,fatigue).Offer;
-        public static VolleyOfferDetail OfferDetail(RallyContext context,Trajectory trajectory,PointRules rulesAtStart,PlayerBody bodyAtStart,int delaySteps,int version,double fatigue=0)
+        public static VolleyOpportunity Offer(RallyContext context,Trajectory trajectory,PointRules rulesAtStart,PlayerBody bodyAtStart,int delaySteps,int version,double fatigue=0,Players.PlayerTraits traits=default)
+            =>OfferDetail(context,trajectory,rulesAtStart,bodyAtStart,delaySteps,version,fatigue,traits).Offer;
+        public static VolleyOfferDetail OfferDetail(RallyContext context,Trajectory trajectory,PointRules rulesAtStart,PlayerBody bodyAtStart,int delaySteps,int version,double fatigue=0,Players.PlayerTraits traits=default)
         {
             if(context==null||bodyAtStart==null)throw new ArgumentNullException(nameof(context));
             if(trajectory==null||trajectory.States.Count<2)return VolleyOfferDetail.None("no-trajectory");
@@ -46,7 +46,7 @@ namespace SquashClash.Core.Rally
             if(context.HumanVolleySprint<=1)return new VolleyOfferDetail(new VolleyOpportunity(p.Plan,deadline,"offered"),p,deadline,deadline);
             // v2.2 (design section 7): S and S' are the last touches at which ANY stance is reachable, without and with the sprint.
             // Fatigue feel (section 1): the sprint is limited by the reception energy; with none left, S' = S (S itself does not change).
-            float sprint=context.HumanVolleySprintAt(fatigue);
+            float sprint=traits.Sprint(context.HumanVolleySprintAt(fatigue));
             long last=FirstFloorBounce(trajectory);
             bool Reach(long c,float f)=>Commit(context,trajectory,rulesAtStart,At(c),c,delaySteps,version,f,true).Exists;
             long s=Math.Max(deadline,LastTrue(start,last,c=>Reach(c,1)));

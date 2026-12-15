@@ -8,6 +8,39 @@ namespace SquashClash.Core.Localization
         private static void T(string key,string spanish,string english){Spanish.Add(key,spanish);English.Add(key,english);}
         static LocStrings()
         {
+            T("credits.display","Barlow Condensed","Barlow Condensed");
+            const string displayCopyright = "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)";
+            T("credits.displayCopyright",displayCopyright,displayCopyright);
+            T("menu.player","Tu jugador","Your player");
+            T("picker.title","Elige a tu jugador","Choose your player");
+            T("picker.confirm","Elegir","Select");
+            T("picker.strength","Fortaleza","Strength");
+            T("picker.weakness","Debilidad","Weakness");
+            T("picker.motion","Escala de 0 a 100. Todos suman lo mismo; la línea tenue es Completo. Drive y Revés suman 100.","Scale of 0 to 100. All add up to the same total; the faint line is the All-rounder. Forehand and Backhand add up to 100.");
+            T("trait.speed","Velocidad","Speed");
+            T("trait.endurance","Resistencia","Stamina");
+            T("trait.power","Potencia","Power");
+            T("trait.control","Control","Control");
+            T("trait.volley","Volea","Volley");
+            T("trait.positioning","Colocación","Positioning");
+            T("trait.forehand","Drive","Forehand");
+            T("trait.backhand","Revés","Backhand");
+            T("picker.all-round.name","Completo","All-rounder");
+            T("picker.all-round.style","Alterna ataque y defensa.","Switch between attack and defence.");
+            T("picker.all-round.plus","Sin puntos débiles: rinde igual en todo.","No weak spot: even in everything.");
+            T("picker.all-round.minus","Un especialista le gana en su terreno.","A specialist beats it on its own ground.");
+            T("picker.retriever.name","Fondista","Retriever");
+            T("picker.retriever.style","Alarga el punto desde el fondo.","Keep the rally going from the back.");
+            T("picker.retriever.plus","Corre más rápido y casi no se cansa.","Runs faster and barely tires.");
+            T("picker.retriever.minus","Pega más suave y le cuesta llegar a la volea.","Hits softer and struggles to reach the volley.");
+            T("picker.finisher.name","Definidor","Attacker");
+            T("picker.finisher.style","Ataca la pelota antes del bote.","Take the ball before the bounce.");
+            T("picker.finisher.plus","Pega más fuerte, sobre todo de drive, con buen control, y llega a más voleas.","Hits harder, especially off the forehand, with good control, and reaches more volleys.");
+            T("picker.finisher.minus","Se cansa antes, vuelve lento a la T y su revés es más flojo que su drive.","Tires sooner, is slow getting back to the T and the backhand is weaker than the forehand.");
+            T("picker.tactician.name","Estratega","Tactician");
+            T("picker.tactician.style","Abre la cancha y varía el largo.","Open up the court and vary the length.");
+            T("picker.tactician.plus","Falla menos mal parado y su revés es mejor que su drive.","Misses less off balance and the backhand is better than the forehand.");
+            T("picker.tactician.minus","Se cansa antes que Completo, pega más suave y su drive es más flojo que su revés.","Tires sooner than the All-rounder, hits softer and the forehand is weaker than the backhand.");
             // Core: players, sides and point causes (RallyText)
             T("player.you","Tú","You");
             T("player.rival","Rival","Rival");
@@ -30,7 +63,7 @@ namespace SquashClash.Core.Localization
             T("reception.contact","contacto","contact");
             T("style.fondista","Fondista","Retriever");
             T("style.definidor","Definidor","Attacker");
-            T("style.completo","Completo","All-rounder");
+            T("style.completo","Completo","All-round");
             T("vs.you","TÚ","YOU");
             T("vs.versus","vs","vs");
             T("vs.rival","RIVAL","RIVAL");
@@ -42,25 +75,30 @@ namespace SquashClash.Core.Localization
             T("level.easy","Fácil","Easy");
             T("level.medium","Media","Medium");
             T("level.hard","Difícil","Hard");
-            // Core: Camino a Lima
-            T("career.title","Camino a Lima","Road to Lima");
-            T("career.champion","¡Campeón en Lima!","Champion in Lima!");
+            // Core: Camino a Los Ángeles (no year and no event brand: trademarks)
+            T("career.title","Camino a Los Ángeles","Road to Los Angeles");
+            T("career.champion","¡Campeón en Los Ángeles!","Champion in Los Angeles!");
             T("career.state.won","Ganada","Won");
             T("career.state.open","Por jugar","To play");
             T("career.state.locked","Bloqueada","Locked");
             T("career.lead","Etapa {0} de {1}. Gana el partido para abrir la siguiente.","Stage {0} of {1}. Win the match to unlock the next one.");
-            T("career.lead.final","Etapa {0} de {1}. Gana la final para ser campeón en Lima.","Stage {0} of {1}. Win the final to become champion in Lima.");
+            T("career.lead.final","Etapa {0} de {1}. Gana la final para ser campeón en Los Ángeles.","Stage {0} of {1}. Win the final to become champion in Los Angeles.");
             T("career.stageWon","¡Etapa {0} superada! Se abre la etapa {1}: {2}.","Stage {0} cleared! Stage {1} unlocked: {2}.");
             T("career.lost","{0} · Etapa {1}: vuelve a intentarlo.","{0} · Stage {1}: try again.");
             T("career.wonAgain","{0} · Etapa {1} ganada otra vez.","{0} · Stage {1} won again.");
+            T("career.next","Siguiente etapa","Next stage");
+            T("career.restart","Empezar de nuevo","Start over");
+            T("career.restart.confirm","¿Borrar tu avance del camino?","Erase your progress on the road?");
+            T("career.restart.yes","Sí, empezar de nuevo","Yes, start over");
+            T("career.restart.no","Cancelar","Cancel");
             T("career.event.1","Liga del barrio","Neighborhood League");
             T("career.event.2","Abierto de verano","Summer Open");
             T("career.event.3","Copa del Biobío","Biobío Cup");
             T("career.event.4","Regional Metropolitano","Metropolitan Regional");
             T("career.event.5","Abierto de Cuyo","Cuyo Open");
             T("career.event.6","Nacional","Nationals");
-            T("career.event.7","Semifinal sudamericana","South American Semifinal");
-            T("career.event.8","Final sudamericana","South American Final");
+            T("career.event.7","Semifinal internacional","International Semifinal");
+            T("career.event.8","Gran final","Grand Final");
             // Core: result card lines
             T("summary.points","Tus puntos: {0}","Your points: {0}");
             T("summary.long.one","1 largo","1 deep");
@@ -122,7 +160,7 @@ namespace SquashClash.Core.Localization
             T("credits.font","Rubik, de Hubert & Fischer.","Rubik, by Hubert & Fischer.");
             T("credits.license","Se usa con la licencia SIL Open Font License 1.1 (scripts.sil.org/OFL).","Used under the SIL Open Font License 1.1 (scripts.sil.org/OFL).");
             T("credits.sound","Sonido y música","Sound and music");
-            T("credits.audio","Los efectos y la música se compusieron y generaron con código para Squash Clash en 2026, sin grabaciones, samples ni bibliotecas de sonido externas.","The sound effects and music were composed and generated in code for Squash Clash in 2026, with no recordings, samples or external sound libraries.");
+            T("credits.audio","Los efectos y la música se compusieron y generaron con código para " + GameBrand.Title + " en 2026, sin grabaciones, samples ni bibliotecas de sonido externas.","The sound effects and music were composed and generated in code for " + GameBrand.Title + " in 2026, with no recordings, samples or external sound libraries.");
             // The font's legal notice is verbatim in both languages.
             T("credits.copyright","Copyright (c) 2015 by Hubert & Fischer. All rights reserved. Hebrew characters (c) 2016 by Meir Sadan.","Copyright (c) 2015 by Hubert & Fischer. All rights reserved. Hebrew characters (c) 2016 by Meir Sadan.");
             // Runtime: difficulty
@@ -222,6 +260,45 @@ namespace SquashClash.Core.Localization
             T("result.menuShort","Inicio","Menu");
             T("result.practiceReception","Practicar recepción","Practice returns");
             T("result.practiceVolley","Practicar volea","Practice volleys");
+            // Core and Runtime: «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md). {0}–{1}: the challenger's score; {2}: style; {3}: level; {4}: code.
+            T("challenge.text.won",
+                "Te reto en " + GameBrand.Title + ": le gané {0}–{1} al {2} ({3}). Código: {4}",
+                "I challenge you in " + GameBrand.Title + ": I beat the {2} {0}–{1} ({3}). Code: {4}");
+            T("challenge.text.lost",
+                "Te reto en " + GameBrand.Title + ": perdí {0}–{1} con el {2} ({3}). ¿Lo haces mejor? Código: {4}",
+                "I challenge you in " + GameBrand.Title + ": I lost {0}–{1} to the {2} ({3}). Can you do better? Code: {4}");
+            // {0}–{1}: the friend who sent the code; {2}–{3}: the player who took it.
+            T("challenge.result.won","Tu amigo: {0}–{1}. Tú: {2}–{3}. ¡Ganaste el reto!","Your friend: {0}–{1}. You: {2}–{3}. You won the challenge!");
+            T("challenge.result.lost","Tu amigo: {0}–{1}. Tú: {2}–{3}. Perdiste el reto.","Your friend: {0}–{1}. You: {2}–{3}. You lost the challenge.");
+            T("challenge.result.tied","Tu amigo: {0}–{1}. Tú: {2}–{3}. Empate en el reto.","Your friend: {0}–{1}. You: {2}–{3}. The challenge is a tie.");
+            T("menu.challenge","Aceptar reto","Accept challenge");
+            T("challenge.title","Reto","Challenge");
+            T("result.challenge","Retar a un amigo","Challenge a friend");
+            T("challenge.copied","Copiado. Pégalo en WhatsApp","Copied. Paste it into WhatsApp");
+            T("challenge.lead","Pega el código o el mensaje que te mandaron.","Paste the code, or the whole message you got.");
+            T("challenge.play","Jugar el reto","Play the challenge");
+            T("challenge.empty","Primero pega o escribe el código.","Paste or type the code first.");
+            T("challenge.invalid","Código inválido. Revisa el código del mensaje.","Invalid code. Check the code in the message.");
+            // Runtime: «Ajustes» (docs/reviews/2026-12-11-ajustes.md). The menu entry, the vibration switch and the language. Español and English
+            // name each language in its own words, in both tables.
+            T("menu.settings","Ajustes","Settings");
+            T("settings.switches","Sonido, vibración y mano","Sound, vibration and hand");
+            T("settings.vibrationOn","Vibración: sí","Vibration: on");
+            T("settings.vibrationOff","Vibración: no","Vibration: off");
+            T("settings.court","Cancha: {0}","Court: {0}");
+            T("matchSetup.title","Prepara el partido","Match setup");
+            T("matchSetup.court","Cancha","Court");
+            T("matchSetup.showOn","Mostrar antes de jugar: sí","Show before playing: on");
+            T("matchSetup.showOff","Mostrar antes de jugar: no","Show before playing: off");
+            T("matchSetup.skip","Saltar","Skip");
+            T("court.theme.barrio","Club del barrio","Neighborhood club");
+            T("court.theme.cobre","Cobre","Copper");
+            T("court.theme.noche","Noche en Los Ángeles","Night in Los Angeles");
+            T("settings.language","Idioma","Language");
+            T("settings.language.auto","Automático (iPhone)","Automatic (iPhone)");
+            T("settings.language.spanish","Español","Español");
+            T("settings.language.english","English","English");
+            T("settings.language.note","Automático usa el idioma del iPhone.","Automatic uses your iPhone's language.");
             // Runtime: replay
             T("replay.best","Mejor punto","Best point");
             T("replay.longest","Rally más largo","Longest rally");

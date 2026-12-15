@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || SQUASH_DEV
 using System.IO;
 using SquashClash.Core.Players;
 using UnityEngine;
@@ -19,6 +18,12 @@ namespace SquashClash.Runtime.Players
             PlayerCatalog.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, CatalogFile)));
 #endif
 
+        public static PlayerProfile PublicProfile => Catalog.Resolve(PlayerPrefs.GetString(PlayerSelection.PublicPreferenceKey, ""));
+
+#if UNITY_EDITOR || SQUASH_DEV
+        public static PlayerProfile Selected => Catalog.Resolve(PlayerPrefs.GetString(PlayerSelection.PreferenceKey, ""));
+
+        // Only the lab may opt out. Production uses the public pick.
         public static bool Enabled
         {
             get => PlayerPrefs.GetInt(EnabledKey, 0) == 1;
@@ -29,7 +34,7 @@ namespace SquashClash.Runtime.Players
             }
         }
 
-        public static PlayerProfile ProfileForNewMatch() => Enabled ? new PlayerSelection(Catalog).Saved : null;
+        public static PlayerProfile ProfileForNewMatch() => Enabled ? Selected : null;
+#endif
     }
 }
-#endif

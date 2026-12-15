@@ -200,8 +200,8 @@ namespace SquashClash.Runtime.Tests
             var card=Find("match-result-card");var row=Find("match-result-replay-row");
             Assert.That(ButtonShown,Is.True,where+": not vacuous: the pill shows");
             Assert.That(card.Q("match-result-replay-row"),Is.Null,where+": no replay element inside the card");
-            // main's tree of the card, by name and in order (RallyHud.cs of main): the card holds exactly this and nothing else that is named.
-            Assert.That(card.Query<VisualElement>().Where(e=>e!=card&&!string.IsNullOrEmpty(e.name)).ToList().Select(e=>e.name).ToArray(),Is.EqualTo(new[]{"match-result-head","match-result-kicker","match-result-title","match-result-score","match-result-last","match-result-summary","match-result-duration","match-result-longest","match-result-highlight","match-result-record","match-result-rematch","match-result-menu","match-result-leave"}),where+": the card is main's tree");
+            // main's tree of the card plus Reto's challenge row (#208), by name and in order (RallyHud.cs): the card holds exactly this and nothing else that is named.
+            Assert.That(card.Query<VisualElement>().Where(e=>e!=card&&!string.IsNullOrEmpty(e.name)).ToList().Select(e=>e.name).ToArray(),Is.EqualTo(new[]{"match-result-head","match-result-kicker","match-result-title","match-result-score","match-result-last","match-result-summary","match-result-duration","match-result-longest","match-result-highlight","match-result-record","match-result-rematch","match-result-menu","match-result-leave","match-result-challenge-row","match-result-challenge","match-result-copied"}),where+": the card is main's tree plus the challenge row");
             Assert.That(card.Query<VisualElement>().Where(e=>e.name!=null&&e.name.StartsWith("match-result-replay")).ToList().Count,Is.EqualTo(0),where+": the card holds nothing of the replay");
             foreach(var content in new[]{("",""),(Longest,""),(Longest,FourRecords)})
             {

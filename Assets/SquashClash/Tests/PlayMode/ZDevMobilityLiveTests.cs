@@ -262,7 +262,8 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Drive(() => rally.HumanEnergy.Point.VolleyCost > 0 || rally.SystemFaults > 0, 2), Is.True);
             Assert.That(record.Applied, Is.True, record.Reason);
             Assert.That(record.ContactStep, Is.LessThan(firstBounce));
-            Assert.That(rally.HumanEnergy.Point.VolleyCost, Is.EqualTo(rally.Params.VolleyEnergyCost));
+            // The volley cost is scaled by the profile's endurance (player types, 2026-12-13); neutral profiles pay the plain cost.
+            Assert.That(rally.HumanEnergy.Point.VolleyCost, Is.EqualTo(rally.Params.VolleyEnergyCost * (double)PlayerTraits.For(Catalog().Resolve(profileId)).EnduranceCostFactor).Within(1e-9));
             Assert.That(rally.SystemFaults, Is.Zero);
             TestContext.WriteLine($"{profileId}: {record.ContactStep - start} steps to volley, first bounce at {firstBounce - start}, fatigue {record.f_r:F3}");
         }

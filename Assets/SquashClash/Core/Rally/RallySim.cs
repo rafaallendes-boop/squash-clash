@@ -91,7 +91,7 @@ namespace SquashClash.Core.Rally
         public FatigueState HumanEnergy {get;private set;}
         public FatigueState RivalEnergy {get;private set;}
         // Measurement and tests (like the DEV «Energía» buttons): both players' energy from now on; PlayMatch still starts at 100.
-        public void SetEnergy(double human,double rival){HumanEnergy=new FatigueState(context.Fatigue,human);RivalEnergy=new FatigueState(context.Fatigue,rival);}
+        public void SetEnergy(double human,double rival){HumanEnergy=NewHumanEnergy(human);RivalEnergy=new FatigueState(context.Fatigue,rival);}
         private readonly double[] receptionFatigue=new double[2];
         public PointRules Rules {get;}
         public PlayerBody Human {get;}
@@ -107,16 +107,33 @@ namespace SquashClash.Core.Rally
             return new RallySim(context, human, rival, Players.PlayerTrials.MovementFor(profile, context.Move));
         }
 #endif
-        public RallySim(RallyContext context,IRallyBrain human,IRallyBrain rival) : this(context, human, rival, null) { }
-        private RallySim(RallyContext context, IRallyBrain human, IRallyBrain rival, MoveSettings? humanMovement)
+        // The human of a match with its player type (spec 2026-12-13): movement, energy cost, striker arm, volley sprint and the walk back to the T.
+        // The reference profile and null are the very same sim as the plain constructor. The rival never gets traits.
+        public static RallySim ForPlayer(RallyContext context, IRallyBrain human, IRallyBrain rival, Players.PlayerProfile profile)
         {
+            if (context == null) throw new ArgumentNullException(nameof(context));
+            var traits = Players.PlayerTraits.For(profile);
+            return traits.IsNeutral ? new RallySim(context, human, rival, null) : new RallySim(context, human, rival, traits.Movement(context.Move), traits);
+        }
+        public RallySim(RallyContext context,IRallyBrain human,IRallyBrain rival) : this(context, human, rival, null) { }
+        private readonly Players.PlayerTraits traits;
+        private RallySim(RallyContext context, IRallyBrain human, IRallyBrain rival, MoveSettings? humanMovement, Players.PlayerTraits traits = default)
+        {
+            this.traits=traits;
             this.context=context??throw new ArgumentNullException(nameof(context));
             brains[0]=human??throw new ArgumentNullException(nameof(human));brains[1]=rival??throw new ArgumentNullException(nameof(rival));
-            HumanEnergy=new FatigueState(context.Fatigue);RivalEnergy=new FatigueState(context.Fatigue);
+            HumanEnergy=NewHumanEnergy(100);RivalEnergy=new FatigueState(context.Fatigue);
             ball=context.Factory.Create(context.Physics,context.Court);
             Rules=context.NewRules();
             Human=new PlayerBody(PlayerId.Human,WaitOf(PlayerId.Human),humanMovement ?? context.Move);
             Rival=new PlayerBody(PlayerId.Rival,WaitOf(PlayerId.Rival),context.Move);
+            if(!traits.IsNeutral)Human.RecoveryFactor=traits.RecoveryFactor;
+        }
+        private FatigueState NewHumanEnergy(double energy)
+        {
+            var state=new FatigueState(context.Fatigue,energy);
+            if(!traits.IsNeutral){state.CostFactor=traits.EnduranceCostFactor;state.RecoverFactor=traits.RecoveryBetweenFactor;}
+            return state;
         }
         private PlayerBody Body(PlayerId who)=>who==PlayerId.Human?Human:Rival;
         // A brain with its own positioning (a rival style) waits and recovers there; any other brain uses the shared wait position.
@@ -155,7 +172,9 @@ namespace SquashClash.Core.Rally
         // A whole game: point-a-rally to the target with the margin, winner serves, boxes alternate.
         public MatchOutcome PlayMatch(PlayerId firstServer)
         {
-            HumanEnergy=new FatigueState(context.Fatigue);RivalEnergy=new FatigueState(context.Fatigue);
+            HumanEnergy=NewHumanEnergy(100);RivalEnergy=new FatigueState(context.Fatigue);
+            // A rival's read of its opponent lasts one match, as in RallyDirector (review 2026-12-11-rival-alcanza).
+            foreach(var brain in brains)if(brain is RivalAi rival)rival.ResetRead();
             var match=new MatchOutcome();var score=new MatchScore((int)context.Params.MatchTarget,(int)context.Params.MatchMargin,firstServer);
             while(!score.Finished)
             {
@@ -263,7 +282,7 @@ namespace SquashClash.Core.Rally
         {
             hasPending=false;var who=pendingWho;var state=ball.State;
             // The arm is the striker's own energy at this contact step, read before this stroke's cost is charged below.
-            var arm=context.Fatigue.Arm(Energy(who).Energy);
+            var arm=context.Fatigue.Arm(Energy(who).Energy);if(who==PlayerId.Human)arm=arm.WithPlayer(traits);
             var causal=Rules.CanHit(who)?RallyContact.Solve(context,pendingCausal,context.FrameAt(Body(who).Position),state.Position,pendingShot,arm):default;
             var solution=causal.Solution;
             if(!solution.Solved)
@@ -290,8 +309,8 @@ namespace SquashClash.Core.Rally
         private void ChooseHumanVolley(IRallyVolleyToucher toucher,Trajectory trajectory,in ReceptionPlan plan,PlayerBody body,int delay,double fatigue,
             out VolleyIntercept chosen,out Vector2[] chosenPath,out bool offered,out float sprintUsed)
         {
-            chosen=default;chosenPath=null;sprintUsed=1;float maxSprint=context.HumanVolleySprintAt(fatigue);
-            var detail=HumanVolley.OfferDetail(context,trajectory,Rules,body,delay,planVersion,fatigue);offered=detail.Offer.Exists;
+            chosen=default;chosenPath=null;sprintUsed=1;float maxSprint=traits.Sprint(context.HumanVolleySprintAt(fatigue));
+            var detail=HumanVolley.OfferDetail(context,trajectory,Rules,body,delay,planVersion,fatigue,traits);offered=detail.Offer.Exists;
             if(!offered)return;
             long first=trajectory.States[0].Step;double perMs=context.StepHz*context.Tempo/1000;
             double bounceMs=plan.Contact.Exists&&plan.Contact.TStarStep>=0?(plan.Contact.TStarStep-first)/perMs:double.NaN;

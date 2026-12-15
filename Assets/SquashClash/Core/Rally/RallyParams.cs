@@ -29,7 +29,8 @@ namespace SquashClash.Core.Rally
         // A flight with no racket contact and no terminal event for this long is a block (must never happen).
         public double StallSeconds=20;
         // Match (spec 5.4, 5.2): point-a-rally to 7 by 2, pause between points in real seconds.
-        public double MatchTarget=7,MatchMargin=2,MatchPauseSeconds=2.5;
+        internal const int DefaultMatchTarget=7,DefaultMatchMargin=2;
+        public double MatchTarget=DefaultMatchTarget,MatchMargin=DefaultMatchMargin,MatchPauseSeconds=2.5;
         // Automatic serve: height of the hand and preferred landing spot in the receiver's quarter.
         public double ServeHandHeight=1.1,ServeLandingDepth=8,ServeLandingFromWall=1.4;
         // Serve kinds (design 2026-11-20-serve). ServeKindOn: 0 = the original automatic serve, 1 = lob or drive (default).
@@ -100,6 +101,19 @@ namespace SquashClash.Core.Rally
         // weight per style (Fondista least, Definidor most).
         public double BoastRival=1,BoastBackFraction=.75,BoastWallMax=2,BoastAheadZ=1,BoastAimLow=.9,BoastAimMid=1.5;
         public double BoastWeightFondo=0,BoastWeightShooter=-.5,BoastWeightAllRound=0;
+        // Deep defensive lob (review 2026-11-26-fondo-gana, option 4; spec 11.3 «alta y larga»), every style. DefenseDeepLob: 1 = under
+        // pressure the rival adds two lobs (straight and cross) aimed at DefenseLobAim (m on the front wall) with power DefenseLobPower and keeps,
+        // among its allowed front-wall defensive options, only those whose own forecast is good and first bounces at or beyond DefenseDeepZ
+        // (m from the front wall); boasts stay open. With none that deep, today's set (without the added lobs). 0 = today's rule exactly.
+        // DefenseVolleyOwnSlack: 1 = a volley is defensive by its own slack (T* minus K_in of the volley window), not the bounce's; 0 = off.
+        // DefenseDeepLobHard (review 2026-12-11-globo-defensivo): 0 leaves the Hard rival as in main, because with it on N2 moved Hard Definidor
+        // and Hard Completo newcomers by 8.2 and 5.8 pp; Hard needs its own k recalibration before it can defend deep. 1 = Hard too.
+        public double DefenseDeepLob=1,DefenseDeepZ=7,DefenseLobAim=3.6,DefenseLobPower=.7,DefenseVolleyOwnSlack=0,DefenseDeepLobHard=0;
+        // Follow a deep opponent (review 2026-12-11-rival-alcanza; RivalAi.Follow): after its own deep shot the rival recovers deeper when it
+        // has read that the opponent keeps hitting deep. RivalFollowGain 0 = today's recovery exactly. RivalFollowEasy / RivalFollowHard:
+        // 1 = also at that level, 0 = that level keeps today's recovery.
+        public double RivalFollowGain=2,RivalFollowFromZ=6,RivalFollowMax=1.5,RivalFollowRead=.2,RivalFollowReadZ=6.5,RivalFollowPrior=.6,RivalFollowReadFloor=.75;
+        public double RivalFollowEasy=1,RivalFollowHard=1;
         public string Hash
         {
             get

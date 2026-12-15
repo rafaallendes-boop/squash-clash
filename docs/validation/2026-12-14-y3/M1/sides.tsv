@@ -1,0 +1,193 @@
+variant	brain	profile	F	B	model	side	strokes	share%	withStretchJam%	posErrCm(prod)	speed%(prod)	posErrCm(proto)	speed%(proto)	timingErrCm(prod)	timingSpeed%(prod)
+V0	mix	all-round	50	50	production	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76	0.68	-0.28
+V0	mix	all-round	50	50	production	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31	0.61	-0.25
+V0	mix	all-round	50	50	S1 p.25 c1.0 w.7/.3	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+V0	mix	all-round	50	50	S1 p.25 c1.0 w.7/.3	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+V0	mix	all-round	50	50	S2 p.12 c.5 w1/1	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+V0	mix	all-round	50	50	S2 p.12 c.5 w1/1	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+V0	mix	all-round	50	50	S3 p.25 c1.0 w1/1	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+V0	mix	all-round	50	50	S3 p.25 c1.0 w1/1	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+V0	mix	retriever	50	50	production	drive	3658	27.63	9.9	2.45	-7.48	2.45	-7.48	0.6	-0.25
+V0	mix	retriever	50	50	production	backhand	9581	72.37	7.15	1.82	-7.18	1.82	-7.18	0.65	-0.27
+V0	mix	retriever	50	50	S1 p.25 c1.0 w.7/.3	drive	3658	27.63	9.9	2.45	-7.48	2.45	-7.48		
+V0	mix	retriever	50	50	S1 p.25 c1.0 w.7/.3	backhand	9581	72.37	7.15	1.82	-7.18	1.82	-7.18		
+V0	mix	retriever	50	50	S2 p.12 c.5 w1/1	drive	3658	27.63	9.9	2.45	-7.48	2.45	-7.48		
+V0	mix	retriever	50	50	S2 p.12 c.5 w1/1	backhand	9581	72.37	7.15	1.82	-7.18	1.82	-7.18		
+V0	mix	retriever	50	50	S3 p.25 c1.0 w1/1	drive	3658	27.63	9.9	2.45	-7.48	2.45	-7.48		
+V0	mix	retriever	50	50	S3 p.25 c1.0 w1/1	backhand	9581	72.37	7.15	1.82	-7.18	1.82	-7.18		
+V0	mix	finisher	65	35	production	drive	2688	27.61	14.43	3.8	5.04	3.8	5.04	0.71	-0.3
+V0	mix	finisher	65	35	production	backhand	7047	72.39	10.13	2.78	5.63	2.78	5.63	0.63	-0.26
+V0	mix	finisher	65	35	S1 p.25 c1.0 w.7/.3	drive	2688	27.61	14.43	3.8	5.04	2.9	10.75		
+V0	mix	finisher	65	35	S1 p.25 c1.0 w.7/.3	backhand	7047	72.39	10.13	2.78	5.63	3.07	3.24		
+V0	mix	finisher	65	35	S2 p.12 c.5 w1/1	drive	2688	27.61	14.43	3.8	5.04	3.16	8.97		
+V0	mix	finisher	65	35	S2 p.12 c.5 w1/1	backhand	7047	72.39	10.13	2.78	5.63	3.26	1.79		
+V0	mix	finisher	65	35	S3 p.25 c1.0 w1/1	drive	2688	27.61	14.43	3.8	5.04	2.51	13.19		
+V0	mix	finisher	65	35	S3 p.25 c1.0 w1/1	backhand	7047	72.39	10.13	2.78	5.63	3.73	-2.34		
+V0	mix	tactician	30	70	production	drive	3233	29.91	14.2	2.47	-8.32	2.47	-8.32	0.69	-0.29
+V0	mix	tactician	30	70	production	backhand	7575	70.09	11.7	2.21	-8.13	2.21	-8.13	0.65	-0.27
+V0	mix	tactician	30	70	S1 p.25 c1.0 w.7/.3	drive	3233	29.91	14.2	2.47	-8.32	3.56	-15.86		
+V0	mix	tactician	30	70	S1 p.25 c1.0 w.7/.3	backhand	7575	70.09	11.7	2.21	-8.13	1.8	-4.92		
+V0	mix	tactician	30	70	S2 p.12 c.5 w1/1	drive	3233	29.91	14.2	2.47	-8.32	3.25	-13.51		
+V0	mix	tactician	30	70	S2 p.12 c.5 w1/1	backhand	7575	70.09	11.7	2.21	-8.13	1.52	-2.98		
+V0	mix	tactician	30	70	S3 p.25 c1.0 w1/1	drive	3233	29.91	14.2	2.47	-8.32	4.02	-19.09		
+V0	mix	tactician	30	70	S3 p.25 c1.0 w1/1	backhand	7575	70.09	11.7	2.21	-8.13	0.83	2.56		
+C1	mix	all-round	50	50	production	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76	0.68	-0.28
+C1	mix	all-round	50	50	production	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31	0.61	-0.25
+C1	mix	all-round	50	50	S1 p.25 c1.0 w.7/.3	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C1	mix	all-round	50	50	S1 p.25 c1.0 w.7/.3	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C1	mix	all-round	50	50	S2 p.12 c.5 w1/1	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C1	mix	all-round	50	50	S2 p.12 c.5 w1/1	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C1	mix	all-round	50	50	S3 p.25 c1.0 w1/1	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C1	mix	all-round	50	50	S3 p.25 c1.0 w1/1	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C1	mix	retriever	50	50	production	drive	3566	28.15	9.39	2.43	-7.46	2.43	-7.46	0.59	-0.25
+C1	mix	retriever	50	50	production	backhand	9100	71.85	6.99	1.87	-7.2	1.87	-7.2	0.64	-0.27
+C1	mix	retriever	50	50	S1 p.25 c1.0 w.7/.3	drive	3566	28.15	9.39	2.43	-7.46	2.43	-7.46		
+C1	mix	retriever	50	50	S1 p.25 c1.0 w.7/.3	backhand	9100	71.85	6.99	1.87	-7.2	1.87	-7.2		
+C1	mix	retriever	50	50	S2 p.12 c.5 w1/1	drive	3566	28.15	9.39	2.43	-7.46	2.43	-7.46		
+C1	mix	retriever	50	50	S2 p.12 c.5 w1/1	backhand	9100	71.85	6.99	1.87	-7.2	1.87	-7.2		
+C1	mix	retriever	50	50	S3 p.25 c1.0 w1/1	drive	3566	28.15	9.39	2.43	-7.46	2.43	-7.46		
+C1	mix	retriever	50	50	S3 p.25 c1.0 w1/1	backhand	9100	71.85	6.99	1.87	-7.2	1.87	-7.2		
+C1	mix	finisher	65	35	production	drive	2688	27.61	14.43	3.8	5.04	3.8	5.04	0.71	-0.3
+C1	mix	finisher	65	35	production	backhand	7047	72.39	10.13	2.78	5.63	2.78	5.63	0.63	-0.26
+C1	mix	finisher	65	35	S1 p.25 c1.0 w.7/.3	drive	2688	27.61	14.43	3.8	5.04	2.9	10.75		
+C1	mix	finisher	65	35	S1 p.25 c1.0 w.7/.3	backhand	7047	72.39	10.13	2.78	5.63	3.07	3.24		
+C1	mix	finisher	65	35	S2 p.12 c.5 w1/1	drive	2688	27.61	14.43	3.8	5.04	3.16	8.97		
+C1	mix	finisher	65	35	S2 p.12 c.5 w1/1	backhand	7047	72.39	10.13	2.78	5.63	3.26	1.79		
+C1	mix	finisher	65	35	S3 p.25 c1.0 w1/1	drive	2688	27.61	14.43	3.8	5.04	2.51	13.19		
+C1	mix	finisher	65	35	S3 p.25 c1.0 w1/1	backhand	7047	72.39	10.13	2.78	5.63	3.73	-2.34		
+C1	mix	tactician	30	70	production	drive	3568	30.64	12.44	2.52	-8.14	2.52	-8.14	0.67	-0.28
+C1	mix	tactician	30	70	production	backhand	8078	69.36	9.48	2.04	-7.82	2.04	-7.82	0.62	-0.26
+C1	mix	tactician	30	70	S1 p.25 c1.0 w.7/.3	drive	3568	30.64	12.44	2.52	-8.14	3.45	-15.61		
+C1	mix	tactician	30	70	S1 p.25 c1.0 w.7/.3	backhand	8078	69.36	9.48	2.04	-7.82	1.72	-4.66		
+C1	mix	tactician	30	70	S2 p.12 c.5 w1/1	drive	3568	30.64	12.44	2.52	-8.14	3.19	-13.28		
+C1	mix	tactician	30	70	S2 p.12 c.5 w1/1	backhand	8078	69.36	9.48	2.04	-7.82	1.5	-2.76		
+C1	mix	tactician	30	70	S3 p.25 c1.0 w1/1	drive	3568	30.64	12.44	2.52	-8.14	3.85	-18.81		
+C1	mix	tactician	30	70	S3 p.25 c1.0 w1/1	backhand	8078	69.36	9.48	2.04	-7.82	0.97	2.71		
+C2	mix	all-round	50	50	production	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76	0.68	-0.28
+C2	mix	all-round	50	50	production	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31	0.61	-0.25
+C2	mix	all-round	50	50	S1 p.25 c1.0 w.7/.3	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C2	mix	all-round	50	50	S1 p.25 c1.0 w.7/.3	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C2	mix	all-round	50	50	S2 p.12 c.5 w1/1	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C2	mix	all-round	50	50	S2 p.12 c.5 w1/1	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C2	mix	all-round	50	50	S3 p.25 c1.0 w1/1	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C2	mix	all-round	50	50	S3 p.25 c1.0 w1/1	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C2	mix	retriever	50	50	production	drive	3481	27.76	11.03	2.75	-7.63	2.75	-7.63	0.61	-0.25
+C2	mix	retriever	50	50	production	backhand	9058	72.24	7.85	2.02	-7.27	2.02	-7.27	0.62	-0.26
+C2	mix	retriever	50	50	S1 p.25 c1.0 w.7/.3	drive	3481	27.76	11.03	2.75	-7.63	2.75	-7.63		
+C2	mix	retriever	50	50	S1 p.25 c1.0 w.7/.3	backhand	9058	72.24	7.85	2.02	-7.27	2.02	-7.27		
+C2	mix	retriever	50	50	S2 p.12 c.5 w1/1	drive	3481	27.76	11.03	2.75	-7.63	2.75	-7.63		
+C2	mix	retriever	50	50	S2 p.12 c.5 w1/1	backhand	9058	72.24	7.85	2.02	-7.27	2.02	-7.27		
+C2	mix	retriever	50	50	S3 p.25 c1.0 w1/1	drive	3481	27.76	11.03	2.75	-7.63	2.75	-7.63		
+C2	mix	retriever	50	50	S3 p.25 c1.0 w1/1	backhand	9058	72.24	7.85	2.02	-7.27	2.02	-7.27		
+C2	mix	finisher	65	35	production	drive	2688	27.61	14.43	3.8	5.04	3.8	5.04	0.71	-0.3
+C2	mix	finisher	65	35	production	backhand	7047	72.39	10.13	2.78	5.63	2.78	5.63	0.63	-0.26
+C2	mix	finisher	65	35	S1 p.25 c1.0 w.7/.3	drive	2688	27.61	14.43	3.8	5.04	2.9	10.75		
+C2	mix	finisher	65	35	S1 p.25 c1.0 w.7/.3	backhand	7047	72.39	10.13	2.78	5.63	3.07	3.24		
+C2	mix	finisher	65	35	S2 p.12 c.5 w1/1	drive	2688	27.61	14.43	3.8	5.04	3.16	8.97		
+C2	mix	finisher	65	35	S2 p.12 c.5 w1/1	backhand	7047	72.39	10.13	2.78	5.63	3.26	1.79		
+C2	mix	finisher	65	35	S3 p.25 c1.0 w1/1	drive	2688	27.61	14.43	3.8	5.04	2.51	13.19		
+C2	mix	finisher	65	35	S3 p.25 c1.0 w1/1	backhand	7047	72.39	10.13	2.78	5.63	3.73	-2.34		
+C2	mix	tactician	30	70	production	drive	3343	28.84	13.07	2.5	-6.95	2.5	-6.95	0.75	-0.31
+C2	mix	tactician	30	70	production	backhand	8248	71.16	9.11	1.89	-6.51	1.89	-6.51	0.59	-0.25
+C2	mix	tactician	30	70	S1 p.25 c1.0 w.7/.3	drive	3343	28.84	13.07	2.5	-6.95	3.5	-14.45		
+C2	mix	tactician	30	70	S1 p.25 c1.0 w.7/.3	backhand	8248	71.16	9.11	1.89	-6.51	1.56	-3.35		
+C2	mix	tactician	30	70	S2 p.12 c.5 w1/1	drive	3343	28.84	13.07	2.5	-6.95	3.22	-12.11		
+C2	mix	tactician	30	70	S2 p.12 c.5 w1/1	backhand	8248	71.16	9.11	1.89	-6.51	1.35	-1.44		
+C2	mix	tactician	30	70	S3 p.25 c1.0 w1/1	drive	3343	28.84	13.07	2.5	-6.95	3.93	-17.67		
+C2	mix	tactician	30	70	S3 p.25 c1.0 w1/1	backhand	8248	71.16	9.11	1.89	-6.51	0.81	4.02		
+C3	mix	all-round	50	50	production	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76	0.68	-0.28
+C3	mix	all-round	50	50	production	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31	0.61	-0.25
+C3	mix	all-round	50	50	S1 p.25 c1.0 w.7/.3	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C3	mix	all-round	50	50	S1 p.25 c1.0 w.7/.3	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C3	mix	all-round	50	50	S2 p.12 c.5 w1/1	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C3	mix	all-round	50	50	S2 p.12 c.5 w1/1	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C3	mix	all-round	50	50	S3 p.25 c1.0 w1/1	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C3	mix	all-round	50	50	S3 p.25 c1.0 w1/1	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C3	mix	retriever	50	50	production	drive	3562	27.56	11.31	2.87	-6.19	2.87	-6.19	0.59	-0.24
+C3	mix	retriever	50	50	production	backhand	9361	72.44	7.58	2.01	-5.77	2.01	-5.77	0.62	-0.26
+C3	mix	retriever	50	50	S1 p.25 c1.0 w.7/.3	drive	3562	27.56	11.31	2.87	-6.19	2.87	-6.19		
+C3	mix	retriever	50	50	S1 p.25 c1.0 w.7/.3	backhand	9361	72.44	7.58	2.01	-5.77	2.01	-5.77		
+C3	mix	retriever	50	50	S2 p.12 c.5 w1/1	drive	3562	27.56	11.31	2.87	-6.19	2.87	-6.19		
+C3	mix	retriever	50	50	S2 p.12 c.5 w1/1	backhand	9361	72.44	7.58	2.01	-5.77	2.01	-5.77		
+C3	mix	retriever	50	50	S3 p.25 c1.0 w1/1	drive	3562	27.56	11.31	2.87	-6.19	2.87	-6.19		
+C3	mix	retriever	50	50	S3 p.25 c1.0 w1/1	backhand	9361	72.44	7.58	2.01	-5.77	2.01	-5.77		
+C3	mix	finisher	65	35	production	drive	2688	27.61	14.43	3.8	5.04	3.8	5.04	0.71	-0.3
+C3	mix	finisher	65	35	production	backhand	7047	72.39	10.13	2.78	5.63	2.78	5.63	0.63	-0.26
+C3	mix	finisher	65	35	S1 p.25 c1.0 w.7/.3	drive	2688	27.61	14.43	3.8	5.04	2.9	10.75		
+C3	mix	finisher	65	35	S1 p.25 c1.0 w.7/.3	backhand	7047	72.39	10.13	2.78	5.63	3.07	3.24		
+C3	mix	finisher	65	35	S2 p.12 c.5 w1/1	drive	2688	27.61	14.43	3.8	5.04	3.16	8.97		
+C3	mix	finisher	65	35	S2 p.12 c.5 w1/1	backhand	7047	72.39	10.13	2.78	5.63	3.26	1.79		
+C3	mix	finisher	65	35	S3 p.25 c1.0 w1/1	drive	2688	27.61	14.43	3.8	5.04	2.51	13.19		
+C3	mix	finisher	65	35	S3 p.25 c1.0 w1/1	backhand	7047	72.39	10.13	2.78	5.63	3.73	-2.34		
+C3	mix	tactician	30	70	production	drive	3374	28.92	12.48	2.63	-6.71	2.63	-6.71	0.66	-0.28
+C3	mix	tactician	30	70	production	backhand	8292	71.08	10.01	2.28	-6.52	2.28	-6.52	0.63	-0.26
+C3	mix	tactician	30	70	S1 p.25 c1.0 w.7/.3	drive	3374	28.92	12.48	2.63	-6.71	3.61	-14.19		
+C3	mix	tactician	30	70	S1 p.25 c1.0 w.7/.3	backhand	8292	71.08	10.01	2.28	-6.52	1.92	-3.34		
+C3	mix	tactician	30	70	S2 p.12 c.5 w1/1	drive	3374	28.92	12.48	2.63	-6.71	3.33	-11.86		
+C3	mix	tactician	30	70	S2 p.12 c.5 w1/1	backhand	8292	71.08	10.01	2.28	-6.52	1.68	-1.42		
+C3	mix	tactician	30	70	S3 p.25 c1.0 w1/1	drive	3374	28.92	12.48	2.63	-6.71	4.02	-17.4		
+C3	mix	tactician	30	70	S3 p.25 c1.0 w1/1	backhand	8292	71.08	10.01	2.28	-6.52	1.08	4.08		
+C4	mix	all-round	50	50	production	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76	0.68	-0.28
+C4	mix	all-round	50	50	production	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31	0.61	-0.25
+C4	mix	all-round	50	50	S1 p.25 c1.0 w.7/.3	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C4	mix	all-round	50	50	S1 p.25 c1.0 w.7/.3	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C4	mix	all-round	50	50	S2 p.12 c.5 w1/1	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C4	mix	all-round	50	50	S2 p.12 c.5 w1/1	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C4	mix	all-round	50	50	S3 p.25 c1.0 w1/1	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C4	mix	all-round	50	50	S3 p.25 c1.0 w1/1	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C4	mix	retriever	50	50	production	drive	3492	28.48	10.82	2.74	-9.14	2.74	-9.14	0.65	-0.27
+C4	mix	retriever	50	50	production	backhand	8771	71.52	8.07	2.08	-8.81	2.08	-8.81	0.64	-0.27
+C4	mix	retriever	50	50	S1 p.25 c1.0 w.7/.3	drive	3492	28.48	10.82	2.74	-9.14	2.74	-9.14		
+C4	mix	retriever	50	50	S1 p.25 c1.0 w.7/.3	backhand	8771	71.52	8.07	2.08	-8.81	2.08	-8.81		
+C4	mix	retriever	50	50	S2 p.12 c.5 w1/1	drive	3492	28.48	10.82	2.74	-9.14	2.74	-9.14		
+C4	mix	retriever	50	50	S2 p.12 c.5 w1/1	backhand	8771	71.52	8.07	2.08	-8.81	2.08	-8.81		
+C4	mix	retriever	50	50	S3 p.25 c1.0 w1/1	drive	3492	28.48	10.82	2.74	-9.14	2.74	-9.14		
+C4	mix	retriever	50	50	S3 p.25 c1.0 w1/1	backhand	8771	71.52	8.07	2.08	-8.81	2.08	-8.81		
+C4	mix	finisher	65	35	production	drive	2688	27.61	14.43	3.8	5.04	3.8	5.04	0.71	-0.3
+C4	mix	finisher	65	35	production	backhand	7047	72.39	10.13	2.78	5.63	2.78	5.63	0.63	-0.26
+C4	mix	finisher	65	35	S1 p.25 c1.0 w.7/.3	drive	2688	27.61	14.43	3.8	5.04	2.9	10.75		
+C4	mix	finisher	65	35	S1 p.25 c1.0 w.7/.3	backhand	7047	72.39	10.13	2.78	5.63	3.07	3.24		
+C4	mix	finisher	65	35	S2 p.12 c.5 w1/1	drive	2688	27.61	14.43	3.8	5.04	3.16	8.97		
+C4	mix	finisher	65	35	S2 p.12 c.5 w1/1	backhand	7047	72.39	10.13	2.78	5.63	3.26	1.79		
+C4	mix	finisher	65	35	S3 p.25 c1.0 w1/1	drive	2688	27.61	14.43	3.8	5.04	2.51	13.19		
+C4	mix	finisher	65	35	S3 p.25 c1.0 w1/1	backhand	7047	72.39	10.13	2.78	5.63	3.73	-2.34		
+C4	mix	tactician	30	70	production	drive	3382	30.27	11.59	2.35	-8.27	2.35	-8.27	0.62	-0.26
+C4	mix	tactician	30	70	production	backhand	7792	69.73	9.43	2.02	-8.04	2.02	-8.04	0.63	-0.26
+C4	mix	tactician	30	70	S1 p.25 c1.0 w.7/.3	drive	3382	30.27	11.59	2.35	-8.27	3.22	-15.7		
+C4	mix	tactician	30	70	S1 p.25 c1.0 w.7/.3	backhand	7792	69.73	9.43	2.02	-8.04	1.7	-4.88		
+C4	mix	tactician	30	70	S2 p.12 c.5 w1/1	drive	3382	30.27	11.59	2.35	-8.27	2.97	-13.38		
+C4	mix	tactician	30	70	S2 p.12 c.5 w1/1	backhand	7792	69.73	9.43	2.02	-8.04	1.49	-2.97		
+C4	mix	tactician	30	70	S3 p.25 c1.0 w1/1	drive	3382	30.27	11.59	2.35	-8.27	3.59	-18.89		
+C4	mix	tactician	30	70	S3 p.25 c1.0 w1/1	backhand	7792	69.73	9.43	2.02	-8.04	0.96	2.5		
+C5	mix	all-round	50	50	production	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76	0.68	-0.28
+C5	mix	all-round	50	50	production	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31	0.61	-0.25
+C5	mix	all-round	50	50	S1 p.25 c1.0 w.7/.3	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C5	mix	all-round	50	50	S1 p.25 c1.0 w.7/.3	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C5	mix	all-round	50	50	S2 p.12 c.5 w1/1	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C5	mix	all-round	50	50	S2 p.12 c.5 w1/1	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C5	mix	all-round	50	50	S3 p.25 c1.0 w1/1	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76		
+C5	mix	all-round	50	50	S3 p.25 c1.0 w1/1	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31		
+C5	mix	retriever	50	50	production	drive	3597	28.35	10.87	2.69	-7.6	2.69	-7.6	0.61	-0.25
+C5	mix	retriever	50	50	production	backhand	9090	71.65	8.23	2.19	-7.35	2.19	-7.35	0.61	-0.26
+C5	mix	retriever	50	50	S1 p.25 c1.0 w.7/.3	drive	3597	28.35	10.87	2.69	-7.6	2.69	-7.6		
+C5	mix	retriever	50	50	S1 p.25 c1.0 w.7/.3	backhand	9090	71.65	8.23	2.19	-7.35	2.19	-7.35		
+C5	mix	retriever	50	50	S2 p.12 c.5 w1/1	drive	3597	28.35	10.87	2.69	-7.6	2.69	-7.6		
+C5	mix	retriever	50	50	S2 p.12 c.5 w1/1	backhand	9090	71.65	8.23	2.19	-7.35	2.19	-7.35		
+C5	mix	retriever	50	50	S3 p.25 c1.0 w1/1	drive	3597	28.35	10.87	2.69	-7.6	2.69	-7.6		
+C5	mix	retriever	50	50	S3 p.25 c1.0 w1/1	backhand	9090	71.65	8.23	2.19	-7.35	2.19	-7.35		
+C5	mix	finisher	65	35	production	drive	2688	27.61	14.43	3.8	5.04	3.8	5.04	0.71	-0.3
+C5	mix	finisher	65	35	production	backhand	7047	72.39	10.13	2.78	5.63	2.78	5.63	0.63	-0.26
+C5	mix	finisher	65	35	S1 p.25 c1.0 w.7/.3	drive	2688	27.61	14.43	3.8	5.04	2.9	10.75		
+C5	mix	finisher	65	35	S1 p.25 c1.0 w.7/.3	backhand	7047	72.39	10.13	2.78	5.63	3.07	3.24		
+C5	mix	finisher	65	35	S2 p.12 c.5 w1/1	drive	2688	27.61	14.43	3.8	5.04	3.16	8.97		
+C5	mix	finisher	65	35	S2 p.12 c.5 w1/1	backhand	7047	72.39	10.13	2.78	5.63	3.26	1.79		
+C5	mix	finisher	65	35	S3 p.25 c1.0 w1/1	drive	2688	27.61	14.43	3.8	5.04	2.51	13.19		
+C5	mix	finisher	65	35	S3 p.25 c1.0 w1/1	backhand	7047	72.39	10.13	2.78	5.63	3.73	-2.34		
+C5	mix	tactician	30	70	production	drive	3420	29.06	13.39	3.06	-5.44	3.06	-5.44	0.69	-0.29
+C5	mix	tactician	30	70	production	backhand	8349	70.94	9.13	2.1	-4.88	2.1	-4.88	0.62	-0.26
+C5	mix	tactician	30	70	S1 p.25 c1.0 w.7/.3	drive	3420	29.06	13.39	3.06	-5.44	4.1	-12.96		
+C5	mix	tactician	30	70	S1 p.25 c1.0 w.7/.3	backhand	8349	70.94	9.13	2.1	-4.88	1.79	-1.73		
+C5	mix	tactician	30	70	S2 p.12 c.5 w1/1	drive	3420	29.06	13.39	3.06	-5.44	3.8	-10.61		
+C5	mix	tactician	30	70	S2 p.12 c.5 w1/1	backhand	8349	70.94	9.13	2.1	-4.88	1.59	0.18		
+C5	mix	tactician	30	70	S3 p.25 c1.0 w1/1	drive	3420	29.06	13.39	3.06	-5.44	4.55	-16.18		
+C5	mix	tactician	30	70	S3 p.25 c1.0 w1/1	backhand	8349	70.94	9.13	2.1	-4.88	1.08	5.63		

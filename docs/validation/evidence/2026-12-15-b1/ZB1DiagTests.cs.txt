@@ -1,0 +1,72 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using NUnit.Framework;
+using SquashClash.Core.Config;
+using SquashClash.Core.Rally;
+using SquashClash.Runtime.App;
+using SquashClash.Runtime.Rally;
+using SquashClash.Runtime.Shot;
+using SquashClash.Runtime.Visual;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+namespace SquashClash.Runtime.Tests
+{
+    // TEMPORARY diagnostic for B1 (never versioned).
+    public sealed class ZB1DiagTests
+    {
+        private AppBootstrap app;private ShotController controller;private RallyDirector rally;private double now;
+        private double StepReal=>1d/app.Config.Physics.StepHz/app.Config.Tempo;
+        private IEnumerator Boot()
+        {
+            yield return PlayModeTestWorld.ClearApp();yield return SceneManager.LoadSceneAsync("Main");yield return null;yield return null;
+            app=AppBootstrap.Instance;app.GetComponent<ResumeOverlay>().Continue();app.Clock.Paused=false;
+            app.Tuning.LoadPreset(PresetCodec.FromSet(app.Tuning.Defaults,"Diag",app.Build.Label),new List<string>());
+            app.Tuning.Set("fatigue.enabled",0);app.Tuning.Set("launcher.repeatSeconds",0);
+            controller=app.GetComponent<ShotController>();rally=app.Rally;app.LaunchCurrent();
+            app.Host.enabled=app.enabled=controller.enabled=rally.enabled=false;
+            PointEndFreeze.Reset();now=1000;PointEndFreeze.Now=()=>now;
+        }
+        [UnityTearDown] public IEnumerator Cleanup(){PointEndFreeze.Reset();return PlayModeTestWorld.ClearApp();}
+        private void Step(){app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();now+=StepReal;}
+        [UnityTest,Timeout(3000000)] public IEnumerator Scan()
+        {
+            var sb=new StringBuilder();
+            foreach(var variant in new[]{"stack","main"})
+            for(long seed=1;seed<=40;seed++)
+            {
+                yield return Boot();
+                var p=rally.Params;
+                if(variant=="main"){p.DefenseDeepLob=0;p.RivalFollowGain=0;}
+                rally.Autopilot=true;rally.AutopilotTimingSigmaMs=0;rally.Level=AiLevel.Easy;rally.Seed=seed;rally.AutoRestart=true;
+                rally.StartMatch();
+                int guard=0,firstRivalServe=-1;
+                while(guard++<300000&&rally.Phase!=RallyPhase.MatchOver)
+                {
+                    Step();
+                    if(firstRivalServe<0&&rally.RivalServePause)firstRivalServe=guard;
+                }
+                sb.AppendLine($"EASY {variant} seed={seed} steps={guard} points={rally.PointsPlayed} H={rally.HumanPoints} R={rally.RivalPoints} firstRivalServeStep={firstRivalServe}");
+            }
+            foreach(var style in new[]{RivalStyleId.Definidor})
+            foreach(var variant in new[]{"stack","main"})
+            for(long seed=1;seed<=24;seed++)
+            {
+                yield return Boot();
+                var p=rally.Params;
+                if(variant=="main"){p.DefenseDeepLob=0;p.RivalFollowGain=0;}
+                rally.Autopilot=true;rally.AutoRestart=true;rally.Seed=seed;rally.StyleOverride=style;
+                rally.AutopilotLine=ShotLine.Cross;rally.AutopilotPower=ShotPower.Strong;
+                rally.StartMatch();
+                int limit=(int)(900/StepReal),firstVolley=-1,i=0;
+                for(;i<limit;i++){Step();if(firstVolley<0&&rally.RivalVolleys>0)firstVolley=i;}
+                sb.AppendLine($"VOLLEY {style} {variant} seed={seed} firstVolleyStep={firstVolley} limit={limit} volleys900={rally.RivalVolleys} points={rally.PointsPlayed} H={rally.HumanPoints} R={rally.RivalPoints}");
+            }
+            File.WriteAllText(Path.Combine(Application.dataPath,"..","Logs","b1","diag-scan2.txt"),sb.ToString());
+            Assert.That(true);
+        }
+    }
+}

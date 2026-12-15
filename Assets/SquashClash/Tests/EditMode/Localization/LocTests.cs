@@ -43,8 +43,8 @@ namespace SquashClash.Core.Tests.Localization
             {"level.easy","Fácil"},
             {"level.medium","Media"},
             {"level.hard","Difícil"},
-            {"career.title","Camino a Lima"},
-            {"career.champion","¡Campeón en Lima!"},
+            {"career.title","Camino a Los Ángeles"},
+            {"career.champion","¡Campeón en Los Ángeles!"},
             {"career.state.won","Ganada"},
             {"career.state.open","Por jugar"},
             {"career.state.locked","Bloqueada"},
@@ -58,8 +58,8 @@ namespace SquashClash.Core.Tests.Localization
             {"career.event.4","Regional Metropolitano"},
             {"career.event.5","Abierto de Cuyo"},
             {"career.event.6","Nacional"},
-            {"career.event.7","Semifinal sudamericana"},
-            {"career.event.8","Final sudamericana"},
+            {"career.event.7","Semifinal internacional"},
+            {"career.event.8","Gran final"},
             {"summary.points","Tus puntos: {0}"},
             {"summary.long.one","1 largo"},
             {"summary.long.other","{0} largos"},
@@ -112,7 +112,7 @@ namespace SquashClash.Core.Tests.Localization
             {"credits.font","Rubik, de Hubert & Fischer."},
             {"credits.license","Se usa con la licencia SIL Open Font License 1.1 (scripts.sil.org/OFL)."},
             {"credits.sound","Sonido y música"},
-            {"credits.audio","Los efectos y la música se compusieron y generaron con código para Squash Clash en 2026, sin grabaciones, samples ni bibliotecas de sonido externas."},
+            {"credits.audio","Los efectos y la música se compusieron y generaron con código para Squash Titans en 2026, sin grabaciones, samples ni bibliotecas de sonido externas."},
             {"difficulty.lead","Elige el nivel del rival."},
             {"records.title","Tus récords"},
             {"records.longestRally","Rally más largo"},
@@ -318,6 +318,23 @@ namespace SquashClash.Core.Tests.Localization
             Assert.That(Loc.Get("sling.cancel.card",Language.English),Is.EqualTo("✕ Cancel {0}\nLimit {1} mm\nfrom where you locked\n{2}"));
             Assert.That(Loc.Get("sling.cancel.inside",Language.English),Is.EqualTo("INSIDE: release"));
             Assert.That(Loc.Get("sling.cancel.outside",Language.English),Is.EqualTo("OUTSIDE: cross the limit"));
+        }
+        [Test] public void ChallengeEntries_ReadInBothLanguages()
+        {
+            var expected=new[]
+            {
+                ("menu.challenge","Aceptar reto","Accept challenge"),
+                ("challenge.title","Reto","Challenge"),
+                ("result.challenge","Retar a un amigo","Challenge a friend"),
+                ("challenge.copied","Copiado. Pégalo en WhatsApp","Copied. Paste it into WhatsApp"),
+                ("challenge.play","Jugar el reto","Play the challenge"),
+            };
+            foreach(var (key,spanish,english) in expected)
+            {
+                Assert.That(Loc.Get(key,Language.Spanish),Is.EqualTo(spanish),key);
+                Assert.That(Loc.Get(key,Language.English),Is.EqualTo(english),key);
+            }
+            foreach(var key in new[]{"challenge.lead","challenge.empty","challenge.invalid"})Assert.That(Loc.Has(key,Language.English),Is.True,key);
         }
         [Test] public void UnknownKey_ShowsItself()=>Assert.That(Loc.Get("no.such.key",Language.English),Is.EqualTo("no.such.key"));
         [TestCase("English",Language.English)][TestCase("Spanish",Language.Spanish)][TestCase("Portuguese",Language.Spanish)][TestCase("Unknown",Language.Spanish)][TestCase("",Language.Spanish)]

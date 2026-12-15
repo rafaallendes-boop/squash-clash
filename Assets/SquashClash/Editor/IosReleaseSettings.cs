@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
+using SquashClash.Core.Localization;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Callbacks;
@@ -14,7 +15,7 @@ namespace SquashClash.EditorTools
         private const string IconPath = "Assets/SquashClash/Art/Release/icon-1024.png";
         private const string LaunchPath = "Assets/SquashClash/Art/Release/launch-screen.png";
 
-        [MenuItem("Squash Clash/Connect iOS Release Art")]
+        [MenuItem(GameBrand.Title + "/Connect iOS Release Art")]
         public static void ConnectReleaseArt()
         {
             var icon = ImportArt(IconPath, 1024);
@@ -102,14 +103,21 @@ namespace SquashClash.EditorTools
             plist.WriteToFile(path);
         }
 
-        public static void UpdatePlist(string projectPath)
+        // Set by scripts/release-ios.sh only: the archive that goes to TestFlight and the App Store.
+        public const string DistributionEnvironmentVariable = "SC_RELEASE_ARCHIVE";
+        public static bool IsDistributionExport() => Environment.GetEnvironmentVariable(DistributionEnvironmentVariable) == "1";
+
+        public static void UpdatePlist(string projectPath) => UpdatePlist(projectPath, IsDistributionExport());
+
+        public static void UpdatePlist(string projectPath, bool distribution)
         {
             var path = Path.Combine(projectPath, "Info.plist");
             var plist = new PlistDocument();
             plist.ReadFromFile(path);
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
-            plist.root.SetBoolean("UIFileSharingEnabled", true);
-            plist.root.SetBoolean("LSSupportsOpeningDocumentsInPlace", true);
+            // Our install builds keep Documents shared. The archive that goes to TestFlight and the App Store does not expose it.
+            plist.root.SetBoolean("UIFileSharingEnabled", !distribution);
+            plist.root.SetBoolean("LSSupportsOpeningDocumentsInPlace", !distribution);
             // English (spec 2026-12-11-ingles): Spanish is the base language and the bundle declares Spanish and English.
             plist.root.SetString("CFBundleDevelopmentRegion", "es");
             var languages = plist.root.CreateArray("CFBundleLocalizations");

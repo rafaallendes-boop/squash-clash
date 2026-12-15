@@ -12,7 +12,19 @@ namespace SquashClash.Runtime.Shot
     {
         public const float IntentionSeconds=.15f,ReachSeconds=.06f,FollowSeconds=.18f,HoldSeconds=.3f,AirSeconds=.28f,RecoverSeconds=.2f;
         private const float ShoulderLateral=.25f,ShoulderHeight=.45f,GripBack=.32f;
-        private readonly struct Key {public readonly Vector3 Pos;public readonly float Seconds;public Key(Vector3 pos,float seconds){Pos=pos;Seconds=seconds;}}
+        private readonly struct Key
+        {
+            private readonly Vector3 position;
+            private readonly bool world;
+            public readonly float Seconds;
+            public Key(Vector3 pos, float seconds, bool world = false)
+            {
+                position = pos;
+                Seconds = seconds;
+                this.world = world;
+            }
+            public Vector3 Local(Transform parent) => world ? parent.InverseTransformPoint(position) : position;
+        }
         private AppBootstrap app;
         private ShotController controller;
         private PlaceholderPlayers players;
@@ -114,8 +126,14 @@ namespace SquashClash.Runtime.Shot
             if(p.Category==PresentationCategory.Failed){Begin(SwingPhase.AirFollowThrough,new Key(Follow,AirSeconds),new Key(Follow,HoldSeconds));return;}
             if(!p.HasContact)return;
             if(Enum.TryParse<StrokeSide>(p.Side,out var side))SetSide(side);
-            if(VolleyPose){Begin(SwingPhase.Impact,new Key(VolleyContact(Side),ReachSeconds),new Key(VolleyFollow,FollowSeconds),new Key(VolleyFollow,HoldSeconds));return;}
-            Begin(SwingPhase.Impact,new Key(Contact(Side),ReachSeconds),new Key(Follow,FollowSeconds),new Key(Follow,HoldSeconds));
+            // In a rally the receiver can still be moving. Anchor the impact key to the
+            // delivered ball in court space, converting only as the presentation reaches it.
+            // Practice keeps its stationary drill pose. Neither path reads a future ball.
+            var contact = app.Rally != null && app.Rally.Active && rig != null
+                ? new Key(p.ContactPosition, ReachSeconds, world: true)
+                : new Key(VolleyPose ? VolleyContact(Side) : Contact(Side), ReachSeconds);
+            var follow = VolleyPose ? VolleyFollow : Follow;
+            Begin(SwingPhase.Impact, contact, new Key(follow, FollowSeconds), new Key(follow, HoldSeconds));
         }
         // Accepted but resolved without a delivery (system fault, history expired, schedule rejected): back to idle, no impact or air.
         private void OnResolved(ShotRecord r)
@@ -145,9 +163,10 @@ namespace SquashClash.Runtime.Shot
             while(left>0&&index<sequence.Count)
             {
                 var key=sequence[index];float step=Mathf.Min(left,key.Seconds-elapsed);elapsed+=step;left-=step;
-                float t=key.Seconds>0?Mathf.Clamp01(elapsed/key.Seconds):1;pos=Vector3.Lerp(from,key.Pos,t*t*(3-2*t));
+                var target = key.Local(rig);
+                float t=key.Seconds>0?Mathf.Clamp01(elapsed/key.Seconds):1;pos=Vector3.Lerp(from,target,t*t*(3-2*t));
                 if(elapsed<key.Seconds-1e-6f)break;
-                from=pos=key.Pos;elapsed=0;index++;
+                from=pos=target;elapsed=0;index++;
                 if(index>=sequence.Count)
                 {
                     if(Phase==SwingPhase.Impact||Phase==SwingPhase.AirFollowThrough){hasIntent=false;Begin(SwingPhase.Idle,new Key(Idle,RecoverSeconds));}

@@ -65,7 +65,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(music.Volume(MusicTrack.Match),Is.EqualTo(MusicPlayer.MatchVolume).Within(.001f));
             Assert.That(MusicPlayer.MatchVolume,Is.LessThan(MusicPlayer.MenuVolume*.5f),"the match loop stays under half the menu's source volume");
         }
-        [UnityTest] public IEnumerator Pause_SilencesTheMusicAtOnce_AndContinuePicksItUpWhereItWas()
+        [UnityTest] public IEnumerator Pause_SilencesTheIntroAtOnce_AndContinueKeepsThePointQuiet()
         {
             yield return StartMatch();Ticks(MusicPlayer.FadeSeconds+.1f);int starts=music.Starts;
             Click("rally-pause");Refresh();music.Tick(.02f);
@@ -74,7 +74,8 @@ namespace SquashClash.Runtime.Tests
             Assert.That(music.Sounding(MusicTrack.Menu),Is.False);
             Ticks(1f);Assert.That(music.Sounding(MusicTrack.Match),Is.False);
             Click("pause-continue");Refresh();music.Tick(.02f);
-            Assert.That(music.Sounding(MusicTrack.Match),Is.True);Assert.That(music.Starts,Is.EqualTo(starts),"resumed, not restarted");Assert.That(music.Resumes,Is.EqualTo(1));
+            Assert.That(music.Sounding(MusicTrack.Match),Is.False,"pausing dismissed the introduction; the point stays quiet on continue");
+            Assert.That(music.Starts,Is.EqualTo(starts));Assert.That(music.Resumes,Is.Zero);
             // An interruption pauses the match into the same card: the same silence.
             app.gameObject.SendMessage("OnApplicationPause",true);Refresh();music.Tick(.02f);
             Assert.That(music.Sounding(MusicTrack.Match),Is.False);
@@ -82,6 +83,39 @@ namespace SquashClash.Runtime.Tests
             Click("pause-menu");Refresh();music.Tick(.02f);
             Assert.That(music.Wanted,Is.EqualTo(MusicTrack.Menu));Assert.That(music.Sounding(MusicTrack.Menu),Is.True);
             Assert.That(music.Suspended(MusicTrack.Match),Is.False);Assert.That(music.Sounding(MusicTrack.Match),Is.False);
+        }
+        [UnityTest] public IEnumerator TheFirstPointFadesOutTheIntro_AndOnlyTheFinalCardBringsMusicBack()
+        {
+            yield return StartMatch();
+            Ticks(MusicPlayer.FadeSeconds+.1f);
+            Assert.That(hud.VsPlateVisible,Is.True);
+            Assert.That(music.Volume(MusicTrack.Match),Is.EqualTo(MusicPlayer.MatchVolume).Within(.001f));
+            hud.CloseVsPlateByTouch(Vector2.zero);
+            music.Tick(.02f);
+            Assert.That(music.Wanted,Is.EqualTo(MusicTrack.None),"the first live point does not request the loop");
+            Assert.That(music.Volume(MusicTrack.Match),Is.InRange(.001f,MusicPlayer.MatchVolume-.001f),"a fade, not a cut");
+            Ticks(MusicPlayer.FadeSeconds+.1f);
+            Assert.That(music.Sounding(MusicTrack.Match),Is.False);
+
+            Assert.That(Drive(()=>rally.Phase==RallyPhase.PointOver,300),Is.True);
+            Ticks(MusicPlayer.FadeSeconds+.1f);
+            Assert.That(music.Wanted,Is.EqualTo(MusicTrack.None),"quiet between points");
+            int starts=music.Starts;
+            music.OnAudioConfigurationChanged(true);
+            Ticks(MusicPlayer.FadeSeconds+.1f);
+            Assert.That(music.Starts,Is.EqualTo(starts),"an audio reset does not restart the loop between points");
+
+            Assert.That(Drive(()=>rally.Phase==RallyPhase.MatchOver,1500),Is.True,"the Demo match must finish");
+            music.Tick(.02f);
+            Assert.That(music.Wanted,Is.EqualTo(MusicTrack.Match));
+            Assert.That(music.Volume(MusicTrack.Match),Is.InRange(.001f,MusicPlayer.MatchVolume-.001f));
+            Ticks(MusicPlayer.FadeSeconds+.1f);
+            Assert.That(music.Volume(MusicTrack.Match),Is.EqualTo(MusicPlayer.MatchVolume).Within(.001f));
+            app.Clock.Paused=true;music.Tick(.02f);
+            Assert.That(music.Suspended(MusicTrack.Match),Is.True);
+            app.Clock.Paused=false;music.Tick(.02f);
+            Assert.That(music.Starts,Is.EqualTo(starts+1),"the result loop resumes without restarting");
+            Assert.That(music.Resumes,Is.EqualTo(1));
         }
         [UnityTest] public IEnumerator Practice_HasNoMusic()
         {

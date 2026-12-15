@@ -1,0 +1,70 @@
+{
+ "matches": 60,
+ "fixedPoints": 0,
+ "load": 0.8,
+ "brains": [
+  "hum30q0.2",
+  "hum80q0.2",
+  "hum150q0.2",
+  "hum250q0.2"
+ ],
+ "sides": [
+  {
+   "name": "S1 p.25 c1.0 w.7/.3",
+   "power": 0.25,
+   "control": 1.0,
+   "wDrive": 0.7,
+   "wBack": 0.3
+  },
+  {
+   "name": "S2 p.12 c.5 w.7/.3",
+   "power": 0.12,
+   "control": 0.5,
+   "wDrive": 0.7,
+   "wBack": 0.3
+  }
+ ],
+ "variants": [
+  {
+   "name": "C2",
+   "profiles": [
+    {
+     "id": "all-round",
+     "f": 50,
+     "b": 50
+    },
+    {
+     "id": "retriever",
+     "f": 50,
+     "b": 50,
+     "r": [
+      65,
+      80,
+      30,
+      50,
+      30,
+      45
+     ]
+    },
+    {
+     "id": "finisher",
+     "f": 65,
+     "b": 35
+    },
+    {
+     "id": "tactician",
+     "f": 30,
+     "b": 70,
+     "r": [
+      50,
+      45,
+      35,
+      75,
+      40,
+      55
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+FAIL: Hay tests fallidos; consultar XML y log.
+RESULT: total=1912 passed=1901 failed=11 skipped=0
+XML: /Users/rafaallendes/orca/workspaces/squash-clash/sc-rival-reach/Logs/playmode-results.xml
+LOG: /Users/rafaallendes/orca/workspaces/squash-clash/sc-rival-reach/Logs/playmode.log

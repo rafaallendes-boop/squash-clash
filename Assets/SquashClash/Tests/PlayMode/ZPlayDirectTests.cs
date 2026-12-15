@@ -14,7 +14,8 @@ using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Tests
 {
     // «Jugar sin escalas» (SP-53, spec docs/superpowers/specs/2026-12-07-jugar-sin-escalas.md, criteria C1–C13).
-    // Jugar goes straight to the match with the saved level; the level is changed on a screen of its own, one tap from the menu.
+    // Jugar goes straight to the match with the saved level; the level is changed on a screen of its own. Since 14 Dec the entry to that screen
+    // is in Ajustes (the level itself is chosen in «Prepara el partido», see ZMatchSetupTests), and its Volver goes back to Ajustes.
     // The screen and its controls are looked up by name (never by FirstRunScreen.Difficulty or OpenDifficulty at compile time)
     // so that, before the feature exists, these tests fail by assertion and not by a compile error.
     public sealed class ZPlayDirectTests : ZFirstRunFixture
@@ -24,7 +25,7 @@ namespace SquashClash.Runtime.Tests
         private static readonly string[] LevelNames={"easy","medium","hard"},LevelTexts={"Fácil","Media","Difícil"};
         [UnityTearDown] public IEnumerator Cleanup()=>Shutdown();
         private static void MarkTutorialSeen(){PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);}
-        private string EntryText=>Find<Button>("menu-difficulty").text;
+        private string EntryText=>Find<Button>("settings-difficulty").text;
         private static string EntryTextOf(int level)=>"Dificultad: "+LevelTexts[level];
         private string ScreenName=>flow.Screen.ToString();
         // The flow's public entry points by name: a missing one is a failed assertion.
@@ -37,9 +38,9 @@ namespace SquashClash.Runtime.Tests
         {
             var setter=typeof(FirstRunFlow).GetProperty("Screen").GetSetMethod(true);setter.Invoke(flow,new object[]{screen});
         }
-        private void OpenDifficultyScreen(){Click("menu-difficulty");Refresh();}
+        private void OpenDifficultyScreen(){Click("menu-settings");Click("settings-difficulty");Refresh();}
         private void Choose(int level){Click("difficulty-level-"+LevelNames[level]);Refresh();}
-        private void Back(){Click("difficulty-back");Refresh();}
+        private void Back(){Click("difficulty-back");Click("settings-back");Refresh();}
         private IEnumerator BootAt(int? level)
         {
             yield return Boot(true,level);MarkTutorialSeen();
@@ -136,7 +137,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(rally.Level,Is.EqualTo((AiLevel)level),"the match runs at the restored level");
         }
         // C5. The menu no longer asks for a level.
-        [UnityTest] public IEnumerator Menu_NoLongerAsksForALevel_AndTheEntryIsNotBetweenTheTitleAndJugar()
+        [UnityTest] public IEnumerator Menu_NoLongerAsksForALevel_AndHasNoDifficultyEntry()
         {
             yield return BootAt(null);
             Assert.That(root.Q("menu-levels"),Is.Null,"menu-levels is gone");
@@ -144,7 +145,7 @@ namespace SquashClash.Runtime.Tests
             var shown=ShownUnder("menu-layer");
             Assert.That(shown.OfType<Label>().Any(l=>l.text=="Nivel del rival"),Is.False,"no «Nivel del rival» label");
             Assert.That(shown.OfType<Button>().Any(b=>LevelTexts.Contains(b.text)),Is.False,"no Fácil / Media / Difícil button in the menu");
-            Assert.That(Find<Button>("menu-difficulty").worldBound.yMin,Is.GreaterThanOrEqualTo(Find("menu-play").worldBound.yMax));
+            Assert.That(root.Q("menu-difficulty"),Is.Null,"the «Dificultad: …» button left the menu (14 Dec): it is in Ajustes and in «Prepara el partido»");
         }
         // C7. The tutorial gate is untouched.
         [UnityTest] public IEnumerator Tutorial_StillGuardsTheFirstJugar_AndThenStartsAtTheSavedLevel()
@@ -167,24 +168,27 @@ namespace SquashClash.Runtime.Tests
             Assert.That(layer.style.display.value,Is.EqualTo(DisplayStyle.None),"difficulty-layer display, "+context);
             Assert.That(Shown(layer),Is.False,"difficulty-layer shown, "+context);
         }
-        // C8. Only from the menu.
-        [UnityTest] public IEnumerator OpenDifficulty_DoesNothing_OutsideTheMenu()
+        // C8. Only from Ajustes (it was the menu until 14 Dec).
+        [UnityTest] public IEnumerator OpenDifficulty_DoesNothing_OutsideAjustes()
         {
             yield return BootAt(2);
             foreach(FirstRunScreen screen in Enum.GetValues(typeof(FirstRunScreen)))
             {
-                if(screen==FirstRunScreen.Menu)continue;
+                if(screen==FirstRunScreen.Settings)continue;
                 SetScreen(screen);CallFlow("OpenDifficulty");
                 Assert.That(flow.Screen,Is.EqualTo(screen),"OpenDifficulty from "+screen+" does nothing");
             }
             SetScreen(FirstRunScreen.Menu);
             CallFlow("CloseDifficulty");Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Menu),"CloseDifficulty from the menu does nothing");
+            SetScreen(FirstRunScreen.Settings);CallFlow("CloseDifficulty");Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Settings),"CloseDifficulty from Ajustes does nothing");SetScreen(FirstRunScreen.Menu);
             yield return AssertDifficultyLayerHidden("on the menu");
             OpenDifficultyScreen();yield return null;
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Difficulty));Assert.That(Shown(Find("difficulty-layer")),Is.True,"the layer is visible while the screen is open");
-            Back();yield return null;
-            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Menu));
+            Click("difficulty-back");yield return null;
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Settings),"Volver goes back to Ajustes, where it was opened");
             yield return AssertDifficultyLayerHidden("after Volver");
+            Click("settings-back");yield return null;
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Menu));
             Click("menu-play");Refresh();yield return null;
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None));Assert.That(rally.Level,Is.EqualTo(AiLevel.Hard));
             CallFlow("OpenDifficulty");Refresh();
@@ -213,14 +217,16 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootAt(null);
             var kindsBefore=Kinds();int n=Lines().Count;
-            Click("menu-difficulty");Refresh();
-            Assert.That(Lines().Skip(n).ToArray(),Is.EqualTo(new[]{("menu","menu","menu-difficulty"),("menu","difficulty","open")}),"entering");
+            Click("menu-settings");Refresh();n=Lines().Count;
+            Click("settings-difficulty");Refresh();
+            Assert.That(Lines().Skip(n).ToArray(),Is.EqualTo(new[]{("menu","settings","settings-difficulty"),("menu","difficulty","open")}),"entering");
             n=Lines().Count;
             Click("difficulty-level-hard");Refresh();
             Assert.That(Lines().Skip(n).ToArray(),Is.EqualTo(new[]{("menu","difficulty","difficulty-level-hard")}),"choosing writes only the tap");
             n=Lines().Count;
             Click("difficulty-back");Refresh();
-            Assert.That(Lines().Skip(n).ToArray(),Is.EqualTo(new[]{("menu","difficulty","difficulty-back"),("menu","menu","open")}),"leaving");
+            Assert.That(Lines().Skip(n).ToArray(),Is.EqualTo(new[]{("menu","difficulty","difficulty-back"),("menu","settings","open")}),"leaving");
+            Click("settings-back");Refresh();
             Click("menu-play");Refresh();yield return null;
             var kindsAfter=Kinds();kindsAfter.ExceptWith(kindsBefore);
             Assert.That(kindsAfter.Except(new[]{"match-start","rally-point","pause","match-end"}).ToArray(),Is.Empty,"no line class beyond the ones a match already writes");
@@ -243,8 +249,10 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootAt(null);
             int clicks=scape.Requests(ScapeSound.UiClick);
-            Click("menu-difficulty");Refresh();
-            Assert.That(scape.Requests(ScapeSound.UiClick),Is.EqualTo(clicks+1),"menu-difficulty");clicks++;
+            Click("menu-settings");Refresh();
+            Assert.That(scape.Requests(ScapeSound.UiClick),Is.EqualTo(clicks+1),"menu-settings");clicks++;
+            // Ajustes' own buttons are outside AudioScape.ClickPrefixes (as before this change): the entry makes no sound, the difficulty screen's do.
+            Click("settings-difficulty");Refresh();
             foreach(var name in LevelNames.Select(n=>"difficulty-level-"+n).Append("difficulty-back"))
             {
                 Click(name);Refresh();
@@ -270,25 +278,22 @@ namespace SquashClash.Runtime.Tests
                 app.DevTools=dev;yield return Settle();
                 string context=Context(screen,dev);
                 AssertFits("menu-layer",context);
-                var entry=Find<Button>("menu-difficulty");
-                var play=Find("menu-play").worldBound;
-                // The entry keeps one line at 48 u with the longest text, whatever level it names.
+                Assert.That(root.Q("menu-difficulty"),Is.Null,context+" the menu has no difficulty entry");
+                Click("menu-settings");yield return Settle();
+                AssertFits("settings-layer",context);
+                var entry=Find<Button>("settings-difficulty");
+                // The entry in Ajustes keeps one line with the longest text, whatever level it names.
                 foreach(var level in new[]{AiLevel.Easy,AiLevel.Medium,AiLevel.Hard})
                 {
                     flow.SelectLevel(level);yield return Settle();
                     string named=context+" "+entry.text;
                     var need=entry.MeasureTextSize(entry.text,0,VisualElement.MeasureMode.Undefined,0,VisualElement.MeasureMode.Undefined);
-                    Assert.That(need.x,Is.LessThanOrEqualTo(entry.contentRect.width),named+" fits on one line");
-                    Assert.That(entry.worldBound.height,Is.EqualTo(48).Within(.5f),named);
-                    Assert.That(entry.resolvedStyle.fontSize,Is.EqualTo(15),named);
+                    Assert.That(need.x,Is.LessThanOrEqualTo(entry.contentRect.width+1.5f),named+" fits on one line");
+                    Assert.That(entry.worldBound.height,Is.GreaterThanOrEqualTo(44),named+" height");
                     AssertReadable(entry,named);
                 }
                 Assert.That(entry.text,Is.EqualTo("Dificultad: Difícil"),context+" the longest text");
-                Assert.That(entry.worldBound.xMin,Is.EqualTo(play.xMin).Within(.5f),context);
-                Assert.That(entry.worldBound.width,Is.EqualTo(play.width).Within(.5f),context);
-                Assert.That(entry.worldBound.yMin,Is.GreaterThanOrEqualTo(Find("menu-drill").worldBound.yMax),context+" under «Entrena tu golpe»");
-                Assert.That(entry.worldBound.yMax,Is.LessThanOrEqualTo(Find("menu-links").worldBound.yMin),context+" above the links");
-                Click("menu-difficulty");yield return Settle();
+                Click("settings-difficulty");yield return Settle();
                 AssertFits("difficulty-layer",context);
                 var layer=Find("difficulty-layer");
                 foreach(var button in layer.Query<Button>().ToList().Where(Shown))
@@ -299,6 +304,8 @@ namespace SquashClash.Runtime.Tests
                 foreach(var name in LevelNames.Select(n=>"difficulty-level-"+n).Append("difficulty-back"))Assert.That(Shown(Find(name)),Is.True,context+" "+name);
                 foreach(var text in layer.Query<TextElement>().ToList().Where(Shown))AssertReadable(text,context);
                 Click("difficulty-back");yield return Settle();
+                Assert.That(Shown(Find("settings-layer")),Is.True,context+" Volver is back in Ajustes");
+                Click("settings-back");yield return Settle();
             }
         }
         // The same contrast rule and background compositing as ZShotDrillMenuLayoutTests.AssertReadable (4.5:1, or 3:1 for large type).

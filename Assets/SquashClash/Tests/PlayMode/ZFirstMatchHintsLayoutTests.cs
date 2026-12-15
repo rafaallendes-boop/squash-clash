@@ -116,7 +116,7 @@ namespace SquashClash.Runtime.Tests
             Close(Find("rally-banner-hint-text").resolvedStyle.fontSize,14f);Close(Find("rally-banner-hint").resolvedStyle.maxWidth.value,280f);
             hud.Hints.ForceShownForTests(HintId.Boast);Refresh();yield return null;Refresh();
             var corner=Find("rally-banner-hint-icon");Close(corner.resolvedStyle.borderLeftWidth,2f);Close(corner.resolvedStyle.borderTopWidth,2f);Assert.That(corner.resolvedStyle.borderBottomWidth,Is.EqualTo(0f));
-            Near(corner.resolvedStyle.borderLeftColor,new Color(234/255f,243/255f,243/255f));
+            Near(corner.resolvedStyle.borderLeftColor,new Color(1f,243/255f,220/255f));
         }
         [UnityTest] public IEnumerator GuideHint_UsesRubikRegular_GlassWithAOnePixelEdge_AndTheGuideLineInMiniature()
         {

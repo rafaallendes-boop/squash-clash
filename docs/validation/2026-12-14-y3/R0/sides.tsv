@@ -1,0 +1,33 @@
+variant	brain	profile	F	B	model	side	strokes	share%	withStretchJam%	posErrCm(prod)	speed%(prod)	posErrCm(proto)	speed%(proto)
+V0-production-axes	hum30q0.2	all-round	50	50	production	drive	1251	30.63	7.11	1.91	-1.61	1.91	-1.61
+V0-production-axes	hum30q0.2	all-round	50	50	production	backhand	2833	69.37	6.04	1.64	-1.49	1.64	-1.49
+V0-production-axes	hum30q0.2	all-round	50	50	A p.08 c.40	drive	1251	30.63	7.11	1.91	-1.61	1.91	-1.61
+V0-production-axes	hum30q0.2	all-round	50	50	A p.08 c.40	backhand	2833	69.37	6.04	1.64	-1.49	1.64	-1.49
+V0-production-axes	hum30q0.2	all-round	50	50	B p.12 c.50	drive	1251	30.63	7.11	1.91	-1.61	1.91	-1.61
+V0-production-axes	hum30q0.2	all-round	50	50	B p.12 c.50	backhand	2833	69.37	6.04	1.64	-1.49	1.64	-1.49
+V0-production-axes	hum30q0.2	all-round	50	50	C p.15 c.60	drive	1251	30.63	7.11	1.91	-1.61	1.91	-1.61
+V0-production-axes	hum30q0.2	all-round	50	50	C p.15 c.60	backhand	2833	69.37	6.04	1.64	-1.49	1.64	-1.49
+V0-production-axes	hum30q0.2	retriever	50	50	production	drive	1338	31.86	7.55	1.92	-7.19	1.92	-7.19
+V0-production-axes	hum30q0.2	retriever	50	50	production	backhand	2861	68.14	5.31	1.31	-6.89	1.31	-6.89
+V0-production-axes	hum30q0.2	retriever	50	50	A p.08 c.40	drive	1338	31.86	7.55	1.92	-7.19	1.92	-7.19
+V0-production-axes	hum30q0.2	retriever	50	50	A p.08 c.40	backhand	2861	68.14	5.31	1.31	-6.89	1.31	-6.89
+V0-production-axes	hum30q0.2	retriever	50	50	B p.12 c.50	drive	1338	31.86	7.55	1.92	-7.19	1.92	-7.19
+V0-production-axes	hum30q0.2	retriever	50	50	B p.12 c.50	backhand	2861	68.14	5.31	1.31	-6.89	1.31	-6.89
+V0-production-axes	hum30q0.2	retriever	50	50	C p.15 c.60	drive	1338	31.86	7.55	1.92	-7.19	1.92	-7.19
+V0-production-axes	hum30q0.2	retriever	50	50	C p.15 c.60	backhand	2861	68.14	5.31	1.31	-6.89	1.31	-6.89
+V0-production-axes	hum30q0.2	finisher	65	35	production	drive	1096	31.19	8.85	2.39	6.11	2.39	6.11
+V0-production-axes	hum30q0.2	finisher	65	35	production	backhand	2418	68.81	6.78	1.86	6.37	1.86	6.37
+V0-production-axes	hum30q0.2	finisher	65	35	A p.08 c.40	drive	1096	31.19	8.85	2.39	6.11	2.07	8.67
+V0-production-axes	hum30q0.2	finisher	65	35	A p.08 c.40	backhand	2418	68.81	6.78	1.86	6.37	2.11	3.84
+V0-production-axes	hum30q0.2	finisher	65	35	B p.12 c.50	drive	1096	31.19	8.85	2.39	6.11	1.98	9.92
+V0-production-axes	hum30q0.2	finisher	65	35	B p.12 c.50	backhand	2418	68.81	6.78	1.86	6.37	2.17	2.61
+V0-production-axes	hum30q0.2	finisher	65	35	C p.15 c.60	drive	1096	31.19	8.85	2.39	6.11	1.9	10.86
+V0-production-axes	hum30q0.2	finisher	65	35	C p.15 c.60	backhand	2418	68.81	6.78	1.86	6.37	2.24	1.68
+V0-production-axes	hum30q0.2	tactician	30	70	production	drive	1309	32.62	8.33	1.52	-7.55	1.52	-7.55
+V0-production-axes	hum30q0.2	tactician	30	70	production	backhand	2704	67.38	7.77	1.36	-7.53	1.36	-7.53
+V0-production-axes	hum30q0.2	tactician	30	70	A p.08 c.40	drive	1309	32.62	8.33	1.52	-7.55	1.9	-10.94
+V0-production-axes	hum30q0.2	tactician	30	70	A p.08 c.40	backhand	2704	67.38	7.77	1.36	-7.53	1.02	-4.16
+V0-production-axes	hum30q0.2	tactician	30	70	B p.12 c.50	drive	1309	32.62	8.33	1.52	-7.55	1.99	-12.59
+V0-production-axes	hum30q0.2	tactician	30	70	B p.12 c.50	backhand	2704	67.38	7.77	1.36	-7.53	0.93	-2.52
+V0-production-axes	hum30q0.2	tactician	30	70	C p.15 c.60	drive	1309	32.62	8.33	1.52	-7.55	2.08	-13.84
+V0-production-axes	hum30q0.2	tactician	30	70	C p.15 c.60	backhand	2704	67.38	7.77	1.36	-7.53	0.85	-1.28

@@ -13,6 +13,7 @@ using SquashClash.Runtime.Physics;
 using SquashClash.Core.Simulation;
 using SquashClash.Core.Court;
 using SquashClash.Runtime.Camera;
+using SquashClash.Runtime.Feedback;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -198,11 +199,23 @@ namespace SquashClash.Runtime.App
         private double startedAt;
         private bool reportedDisplay;
 
+#if UNITY_EDITOR
+        internal static bool? EditorOrBatchOverride { get; set; }
+#endif
+        internal static bool EditorOrBatch =>
+#if UNITY_EDITOR
+            EditorOrBatchOverride ??
+#endif
+            (Application.isEditor || Application.isBatchMode);
+
         private void Awake()
         {
             Instance = this;
             // English (spec 2026-12-11-ingles): a device build follows the iPhone's language; the editor, the tests and AutoQA stay in Spanish.
-            Loc.Current = Application.isEditor || Application.isBatchMode ? SquashClash.Core.Localization.Language.Spanish : Loc.FromSystem(Application.systemLanguage.ToString());
+            // «Ajustes» (docs/reviews/2026-12-11-ajustes.md): on a device, the player's stored choice (Español / English) wins over the iPhone.
+            bool editorOrBatch = EditorOrBatch;
+            Loc.Current = LanguageSettings.AtBoot(PlayerPrefs.GetInt(LanguageSettings.Key, 0), Application.systemLanguage.ToString(), editorOrBatch);
+            Haptics.LoadPlayerPreference(editorOrBatch);
             Application.targetFrameRate = 60;
             startedAt = Time.realtimeSinceStartupAsDouble;
             var metadata = Resources.Load<TextAsset>("BuildInfo");
@@ -259,7 +272,7 @@ namespace SquashClash.Runtime.App
             header.style.paddingBottom = 8;
             header.style.backgroundColor = new Color(0.025f, 0.06f, 0.08f, 0.85f);
             root.Add(header);
-            var title = new Label("Squash Clash — First Ball") { name = "boot-title", pickingMode = PickingMode.Ignore };
+            var title = new Label(GameBrand.Title + " — First Ball") { name = "boot-title", pickingMode = PickingMode.Ignore };
             title.style.fontSize = 18;
             title.style.color = Color.white;
             header.Add(title);
@@ -301,7 +314,9 @@ namespace SquashClash.Runtime.App
             gameObject.AddComponent<SquashClash.Runtime.Visual.ImpactFx>().Initialize(this,cameraRig);
             gameObject.AddComponent<SquashClash.Runtime.Visual.StrokeFx>().Initialize(this,cameraRig);
             var replayRecorder=gameObject.AddComponent<SquashClash.Runtime.Visual.ReplayRecorder>();replayRecorder.Initialize(this,rally,shot,ballView,placeholderPlayers);
-            gameObject.AddComponent<SquashClash.Runtime.Visual.ReplayPlayer>().Initialize(this,rally,replayRecorder,ballView,placeholderPlayers,aids);
+            var replayPlayer=gameObject.AddComponent<SquashClash.Runtime.Visual.ReplayPlayer>();
+            replayPlayer.Initialize(this,rally,replayRecorder,ballView,placeholderPlayers,aids);
+            courtView.BindCrowd(this,rally,replayPlayer);
             if(Config.Source.GetBool("practice.enabled"))LaunchCurrent();
             // Last: the start menu opens over a court that is already running (and pauses it) on a normal launch.
             gameObject.AddComponent<SquashClash.Runtime.Audio.AudioScape>().Initialize(this);
@@ -331,12 +346,26 @@ namespace SquashClash.Runtime.App
             }
         }
 
+        // The court look on screen. It changes only through SetCourtTheme, which the menu calls when a match or a drill starts, never mid-point.
+        public CourtThemeId ActiveCourtTheme { get; private set; } = CourtThemeId.Cobre;
+        public void SetCourtTheme(CourtThemeId id)
+        {
+            if (id == ActiveCourtTheme) return;
+            ActiveCourtTheme = id;
+            if (shownCourt != null) BuildCourt(shownCourt);
+        }
+        private void BuildCourt(CourtDimensions court)
+        {
+            courtView.Build(court, ActiveCourtTheme);
+            shownCourt = court;
+            UserEvents?.Menu("court", "theme-" + CourtThemes.Key(ActiveCourtTheme));
+        }
         private void OnLaunched(EffectiveConfig cfg)
         {
             FlushFrames();repeatElapsed=0;Clock.DebugSlowMotion=cfg.Source.Get("debug.slowMotion");Config=cfg; Params=cfg.Source;segmentConfig=cfg;ResetSegment();timing.RestartCapture();
             Metrics.Write("launch",cfg,ActivePresetName,ActivePresetFileHash,Tuning.PendingKeys.Count,MetricsSeed,Comparable(0),Host.Clock.DroppedSinceRestart,"{}");
             var court=cfg.Court;
-            if (shownCourt==null || !shownCourt.Equals(court)) { courtView.Build(court); shownCourt=court; }
+            if (shownCourt==null || !shownCourt.Equals(court) || courtView.Theme!=ActiveCourtTheme) BuildCourt(court);
             placeholderPlayers.Apply(cfg.Source); cameraRig.Apply(cfg.Source,court);
         }
         private void OnApplicationPause(bool paused)
@@ -370,6 +399,7 @@ namespace SquashClash.Runtime.App
         private void OnUserRallyStarted()
         {
             var match=userRally.Match;if(match==null||ReferenceEquals(match,userMatch))return;
+            placeholderPlayers.DressForMatch(userRally.MatchProfileId, userRally.Style);
             userMatch=match;UserEvents.BeginMatch(userRally.Level.ToString(),SquashClash.Runtime.Visual.Handedness.Left?"left":"right");
         }
         private void OnUserPointEnded(SquashClash.Runtime.Rally.PointResult point)

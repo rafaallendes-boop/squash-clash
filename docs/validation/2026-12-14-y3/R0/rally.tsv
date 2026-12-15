@@ -1,0 +1,5 @@
+variant	brain	profile	matches	matchWin%	pointWin%	pts/match	shots/pt	meanEnd	ptsEnd<70%	meanMinPerMatch	recvCount	mismatchPts
+V0-production-axes	hum30q0.2	all-round	120	0	14.46	14	4.89	68.13	54.23	46.91	5532	0
+V0-production-axes	hum30q0.2	retriever	120	0	13.87	14	5.03	89.15	0	81.97	5656	0
+V0-production-axes	hum30q0.2	finisher	120	0	22.8	14	4.21	46.37	75.48	11.52	4821	0
+V0-production-axes	hum30q0.2	tactician	120	0	11.9	14	4.81	64	61.01	39.33	5504	0

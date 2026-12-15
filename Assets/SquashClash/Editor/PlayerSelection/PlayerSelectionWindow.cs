@@ -1,4 +1,5 @@
 using SquashClash.Core.Config;
+using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Simulation;
 using SquashClash.Runtime.Players;
@@ -12,7 +13,7 @@ namespace SquashClash.EditorTools
     {
         private const string Folder = "Assets/SquashClash/Editor/PlayerSelection/";
 
-        [MenuItem("Squash Clash/Player Selection Lab")]
+        [MenuItem(GameBrand.Title + "/Player Selection Lab")]
         public static void Open() => GetWindow<PlayerSelectionWindow>("Selector de jugadores");
 
         public void CreateGUI()

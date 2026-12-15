@@ -100,7 +100,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return Boot(screen,false);
             app.Tuning.Set("fatigue.enabled",0);app.Clock.Paused=false;rally.SetNewServe(false);
-            rally.Autopilot=true;rally.AutopilotTimingSigmaMs=0;rally.Level=AiLevel.Easy;rally.Seed=3;
+            rally.Autopilot=true;rally.AutopilotTimingSigmaMs=0;rally.Level=AiLevel.Easy;rally.Seed=16;// Seed 16: the rival wins an early point (a rival serve) under main and under the rival stack (#188/#189); seed 3 stopped giving one when the rival changed (B1, PO yes of 15 dec).
             Assert.That(rally.StartMatch(),Is.True);
             Assert.That(Drive(()=>rally.Phase==RallyPhase.PointOver&&rally.Match.Server==PlayerId.Rival,900),Is.True,"a point the rival serves after");
             hud.Tick(RallyHud.BannerInSeconds);yield return Settle();yield return ForceLongest();

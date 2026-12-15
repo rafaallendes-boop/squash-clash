@@ -19,7 +19,7 @@ namespace SquashClash.Capture
     // (iPhone SE 375x667 pt and Pro Max 430x932 pt), with the safe area of each simulated. The Dynamic Island and the
     // home indicator are drawn on top as flat shapes so what they would hide can be judged by eye.
     // Run with scripts/capture.sh <set> <dir> ZDeviceCapture.
-    public sealed class ZDeviceCapture
+    public sealed partial class ZDeviceCapture
     {
         private struct Phone
         {
@@ -36,8 +36,12 @@ namespace SquashClash.Capture
         private UnityEngine.Camera camera;private RenderTexture target;private PanelSettings settings;
         private string directory;private int index;private double StepReal=>1d/app.Config.Physics.StepHz/app.Config.Tempo;
         private readonly List<string> written=new List<string>();
+        // «Prepara el partido» is off for the captures that tap Jugar to reach a match; MatchSetupScreens turns it on.
+        private bool setupOn;private int? setupBefore;
         private IEnumerator Boot()
         {
+            setupBefore=PlayerPrefs.HasKey(MatchSetup.Key)?PlayerPrefs.GetInt(MatchSetup.Key):(int?)null;
+            if(setupOn)PlayerPrefs.DeleteKey(MatchSetup.Key);else PlayerPrefs.SetInt(MatchSetup.Key,0);
             if(AppBootstrap.Instance!=null){UnityEngine.Object.Destroy(AppBootstrap.Instance.gameObject);yield return null;}
             FirstRunFlow.OpenAtBoot=true;
             SafeAreaLayout.Simulate(new Vector2(phone.Width,phone.Height),new Rect(0,phone.Bottom,phone.Width,phone.Height-phone.Top-phone.Bottom));
@@ -73,6 +77,7 @@ namespace SquashClash.Capture
         private IEnumerator Shutdown()
         {
             FirstRunFlow.ResetOpenAtBoot();SafeAreaLayout.StopSimulating();
+            if(setupBefore.HasValue)PlayerPrefs.SetInt(MatchSetup.Key,setupBefore.Value);else PlayerPrefs.DeleteKey(MatchSetup.Key);
             if(settings!=null)settings.targetTexture=null;
             if(camera!=null)camera.targetTexture=null;
             if(target!=null){target.Release();UnityEngine.Object.Destroy(target);target=null;}
@@ -108,6 +113,18 @@ namespace SquashClash.Capture
             string dir=Environment.GetEnvironmentVariable("SQUASH_CAPTURE_DIR");
             if(string.IsNullOrEmpty(dir))dir=Path.Combine(Directory.GetParent(Application.dataPath).FullName,"Logs","capture");
             directory=Path.Combine(dir,set);Directory.CreateDirectory(directory);
+            string saved = PlayerPrefs.GetString(SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey, "");
+            PlayerPrefs.SetString(SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey, SquashClash.Core.Players.PlayerCatalog.ReferenceId);
+            try { yield return StandardScreens(set); }
+            finally
+            {
+                if (saved.Length == 0) PlayerPrefs.DeleteKey(SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey);
+                else PlayerPrefs.SetString(SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey, saved);
+                PlayerPrefs.Save();
+            }
+        }
+        private IEnumerator StandardScreens(string set)
+        {
             bool seen=PlayerPrefs.GetInt("sc.firstRun.tutorialSeen",0)==1;
             foreach(var each in Phones)
             {

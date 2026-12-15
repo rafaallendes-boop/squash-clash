@@ -11,6 +11,7 @@ namespace SquashClash.DevPanel
         private Label heading;
         private ParamSection parameters;
         private ShotSection shotSection;
+        private PlayerMobilitySection mobility;
         private TaskSection tasks;
         private PresetsSection presets;
         private DiagnosticsSection diagnostics;
@@ -39,7 +40,7 @@ namespace SquashClash.DevPanel
             }
             parameters=new ParamSection(app,Refresh);presets=new PresetsSection(app,Refresh);diagnostics=new DiagnosticsSection(app);
             shotSection=new ShotSection(app);paramsScroll.Add(shotSection.Root);paramsScroll.Add(new FatigueTestSection(app).Root);paramsScroll.Add(new PointFreezeSection(app).Root);paramsScroll.Add(new AudioDevSection(app).Root);paramsScroll.Add(new MatchCardDevSection(app).Root);paramsScroll.Add(new RecordsDevSection(app).Root);paramsScroll.Add(new HintsDevSection(app).Root);paramsScroll.Add(new FrontDeepDriveDevSection(app).Root);paramsScroll.Add(new ServeDevSection(app).Root);paramsScroll.Add(new BoastDevSection(app).Root);paramsScroll.Add(new VolleyTestSection(app).Root);paramsScroll.Add(new RivalStyleSection(app).Root);paramsScroll.Add(new ReplayDevSection(app).Root);
-            paramsScroll.Add(new PlayerMobilitySection(app).Root);
+            mobility=new PlayerMobilitySection(app);paramsScroll.Add(mobility.Root);
             tasks=new TaskSection(app);paramsScroll.Add(tasks.Root);
             paramsScroll.Add(parameters.Root);presetsScroll.Add(presets.Root);diagnosticsScroll.Add(diagnostics.Root);
             void Show(ScrollView selected)
@@ -69,7 +70,7 @@ namespace SquashClash.DevPanel
             panel.style.display=IsOpen?DisplayStyle.None:DisplayStyle.Flex;
             var input=app.GetComponent<SquashClash.Runtime.Input.TouchInputAdapter>();
             if(input!=null)input.BlockedByUi=IsOpen;
-            if(IsOpen)GetComponent<ShotOverlay>()?.RefreshNow();
+            if(IsOpen){mobility.SyncSelection();GetComponent<ShotOverlay>()?.RefreshNow();}
             Refresh();Place();app.RecordDevControl("dev-toggle",true,"completed");
         }
         private void Refresh()
