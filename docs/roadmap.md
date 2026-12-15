@@ -76,10 +76,10 @@ Corte del 15 dic 2026 (tarde), con `main` en `84fb868e` (merge de #229, solo doc
 
 ## En curso
 
-- #188 y #189 (globo defensivo y alcance del rival) quedaron al día con `main` el 15 dic, pero el PlayMode de la pila da 1901/1912: 11 tests de pantallas que esperan que el rival llegue a sacar en una partida con piloto automático ya no llegan. D4 sin confirmar para Completo. #188 sola ya da 14 fallos, así que la causa está en #188. Fuera de la build. [informe](https://github.com/rafaallendes-boop/squash-clash/pull/189)
+- #188 y #189 (globo defensivo y alcance del rival) quedaron al día con `main` el 15 dic, pero el PlayMode de la pila da 1901/1912: 11 tests de pantallas que esperan que el rival llegue a sacar en una partida con piloto automático ya no llegan. D4 sin confirmar para Completo. #188 sola ya da 14 fallos, así que la causa está en #188. Fuera de la build. [informe](https://github.com/rafaallendes-boop/squash-clash/pull/189) En diagnóstico en la sesión de Claude de Rafael (no tomar); Rafael, 15 dic, 15:37: «188 y 189 también ya está en diagnostico en la sesión de claude».
 - #193 (Game Center) sigue abierta, fuera de las builds. Rafael la dejó fuera por ahora.
 
-PRs abiertas al 15 dic: [#188](https://github.com/rafaallendes-boop/squash-clash/pull/188) (globo defensivo del rival), [#189](https://github.com/rafaallendes-boop/squash-clash/pull/189) (alcance del rival, va sobre #188) y [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193) (Game Center).
+PRs abiertas al 15 dic: [#188](https://github.com/rafaallendes-boop/squash-clash/pull/188) (globo defensivo del rival), [#189](https://github.com/rafaallendes-boop/squash-clash/pull/189) (alcance del rival, va sobre #188), ambas en diagnóstico en la sesión de Claude de Rafael (no tomar), y [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193) (Game Center).
 
 ## Después de TestFlight
 
