@@ -1,25 +1,18 @@
 # Borrador de ficha de App Store
 
-11 dic 2026 · Rama `docs/ficha-app-store`, base `main` `1444760`. Redactó Claude (subagente, Opus) bajo la delegación del 10 dic (AGENTS §2). Solo documentación: sin cambios de código, presets, física ni hashes de §5. Nada se ha creado ni enviado en App Store Connect.
+**Textos de §1 y TestFlight (§9) puestos al día el 14 dic (Y1, subagente Claude Sonnet; revisión de Opus no independiente, sin Codex).** Redacción original: 11 dic 2026 · Rama `docs/ficha-app-store`, base `main` `1444760`. Redactó Claude (subagente, Opus) bajo la delegación del 10 dic (AGENTS §2). Solo documentación: sin cambios de código, presets, física ni hashes de §5. Nada se ha creado ni enviado en App Store Connect.
 
 **Actualización del 12 dic.** «Squash Titans» es el nombre provisional elegido por Rafael. Queda pendiente la consulta legal antes de la tienda. [Registro del PO](../reviews/2026-11-18-po-approvals.md#12-dic-2026--nombre-provisional-squash-titans).
 
 **Alcance.** La ficha de App Store es exclusiva del PO (AGENTS §7) y la delegación del 10 dic no la cubre expresamente. Por eso este documento deja todo listo para copiar, pero **los textos, la categoría, Kids, la clasificación por edades y las respuestas de App Privacy son propuestas de Claude hasta que Rafael las apruebe**. Las elecciones de Claude van marcadas **Propuesta de Claude, pendiente de aprobación del PO**. El precio de la 1.0 se registra con el texto literal del PO en §5. Esta ficha reemplazará los §1–§4 del [borrador del 21 nov](2026-11-21-app-store-ficha.md) solo cuando el PO la apruebe. Hasta entonces el borrador sigue como está, y su §5 (texto de la política), §7 (pasos) y §8 (decisiones del PO) siguen vigentes.
 
-**Qué entra en la 1.0.** Lo que está en `main`. Desde `1444760`, `main` avanzó a `34e64e6` solo con #194 (AGENTS condensado, documentación), que no cambia la ficha. Estas PR siguen abiertas al 11 dic y cambiarían la ficha si entran:
-
-- #188 (`feat/globo-defensivo`) y #189 (`feat/rival-alcanza`, sobre #188): cambios del rival. No cambian lo que dice la ficha.
-- #190 (`feat/camino-a-lima`): «Camino a Lima». Usa la **variante B** de los textos, solo si se fusiona y se prueba en el iPhone antes de subir la build (**Propuesta de Claude, pendiente de aprobación del PO**).
-- #191: esta misma ficha.
-- #192 (`feat/ingles`, sobre #190): el juego en inglés si el iPhone está en inglés (1.2 y 1.4).
-- #193 (`feat/game-center`, sobre #192): Game Center opcional, con 10 logros y 2 tablas (bloque de 1.1 y 1.2, §2, §3).
-- #195 (`feat/reto`, sobre #193): «Retar a un amigo» (bloque de 1.1 y 1.2, §2, §3).
-
-#192, #193 y #195 están apiladas: cada una se abrió sobre la anterior, así que hoy entrar con una arrastra las de abajo, «Camino a Lima» incluida. Por eso el bloque de Game Center nombra la tabla de «Camino a Lima» sin variante propia. Si alguna se rehace sobre `main`, revisar los bloques.
+**Qué entra en la 1.0.** Lo que está en `main` (al 14 dic, `52e64df3`). Ya están dentro #190 («Camino a Los Ángeles»), #192 y #201 (inglés), #208 y #211 (reto y hoja de compartir), #209 (Ajustes), #215 (canchas, «Prepara el partido») y #217 (tipos de jugador, dificultad). Siguen abiertas y fuera de las builds #188 y #189 (cambios del rival, no cambian la ficha) y #193 (Game Center: bloque en 1.5, §2 y §3).
 
 ## 1. Textos de la tienda
 
-Localizaciones: **Español (México)**, que App Store Connect usa para las tiendas de Latinoamérica (verificar el nombre exacto de la localización al crearla), e **Inglés (EE. UU.)**. Idioma principal: Español (México) (**Propuesta de Claude, pendiente de aprobación del PO**). Es el idioma base del juego y, si entra #192, también el que declara la app (`CFBundleDevelopmentRegion = es`). La ficha en inglés se publica en los dos casos: si entra #192, el juego sale en inglés en un iPhone en inglés; si no entra, la descripción en inglés lleva una línea final que avisa que el juego está en español (1.2).
+**Puesto al día el 14 dic** sobre `main` `52e64df3`, con lo que el juego hace hoy según [docs/roadmap.md](../roadmap.md) y el código: «Camino a Los Ángeles», las tres canchas, los cuatro jugadores con atributos, la dificultad dentro de «Prepara el partido», las tandas de práctica, el reto con la hoja de compartir de iOS (#211), Ajustes y el inglés (#192). Ya no hay variantes A y B: #190, #192, #208 y #215 están en `main`. Game Center (#193) sigue abierta y fuera de las builds; su bloque queda en 1.5 por si entra. Todo sigue siendo **propuesta de Claude, pendiente de aprobación del PO**; la ficha es de Rafael (AGENTS §7).
+
+Localizaciones: **Español (México)**, que App Store Connect usa para las tiendas de Latinoamérica (verificar el nombre exacto de la localización al crearla), e **Inglés (EE. UU.)**. Idioma principal: Español (México): es el idioma base del juego y el que declara la app (`CFBundleDevelopmentRegion = es`). El juego sale en inglés si el idioma preferido del iPhone es inglés.
 
 ### 1.1 Español (México)
 
@@ -35,38 +28,35 @@ Squash 3D con un solo dedo
 
 <!-- campo:es.promocional max:170 -->
 ```text
-Squash 3D con un dedo: apunta, carga y suelta. Enfrenta rivales de tres estilos, entrena drive, volea y recepción, y revive tu mejor punto en cámara lenta.
-```
-
-<!-- campo:es.promocional-B max:170 -->
-```text
-Nuevo: Camino a Lima, ocho etapas hasta la final. Squash 3D con un dedo: apunta, carga y suelta, y revive tu mejor punto en cámara lenta.
+Squash 3D con un dedo: apunta, carga y suelta. Elige jugador, cancha y dificultad, sube el Camino a Los Ángeles y revive tu mejor punto en cámara lenta.
 ```
 
 <!-- campo:es.palabras-clave max:100 -->
 ```text
-raqueta,deporte,pelota,rally,volea,partido,entrenar,arcade,pared,rival,saque,cancha,golpe,zurdo
+raqueta,deporte,pelota,rally,volea,partido,entrenar,arcade,pared,rival,saque,cancha,zurdo,torneo
 ```
 
-<!-- campo:es.palabras-clave-B max:100 -->
-```text
-raqueta,deporte,pelota,rally,volea,partido,torneo,entrenar,arcade,pared,rival,saque,cancha,zurdo
-```
-
-Las palabras clave no repiten «squash», «titans», «3D», «solo» ni «dedo», que ya están en el nombre y el subtítulo. La variante B cambia «golpe» por «torneo». Si entra #193, cambiar «cancha» por «logros» en la variante que se use (mismo largo; **Propuesta de Claude, pendiente de aprobación del PO**).
+Las palabras clave no repiten «squash», «titans», «3D», «solo» ni «dedo», que ya están en el nombre y el subtítulo.
 
 <!-- campo:es.descripcion max:4000 -->
 ```text
 Squash Titans es squash en 3D para iPhone que se juega con un solo dedo. Apunta, tira hacia atrás para cargar el golpe y suelta. Si sueltas justo a tiempo, el golpe sale «Perfecto».
 
+PREPARA TU PARTIDO
+• Elige tu jugador entre cuatro, cada uno con sus puntos fuertes y débiles en velocidad, resistencia, potencia, control, volea y colocación.
+• Elige la dificultad (Fácil, Media o Difícil) y la cancha: Club del barrio, Cobre o Noche en Los Ángeles.
+
 PARTIDOS
 • Partidos a 7 puntos, con 2 de diferencia, contra un rival que controla el juego.
-• Tres estilos de rival: Fondista, Definidor y Completo. Tres niveles: Fácil, Media y Difícil.
+• Tres estilos de rival: Fondista, Definidor y Completo.
 • Golpea de derecha y de revés, de volea o tras el bote, y usa la pared lateral para jugar a dos paredes.
 • Elige tu saque: rápido o globo.
 • Un árbitro marca el saque, el «¡Tin!» y el «Match ball».
 • Tu energía y la del rival bajan en los puntos largos: administra el ritmo.
 • Al final, la tarjeta del partido muestra el golpe del partido y el desglose de tus puntos. «Revancha» te deja jugar de nuevo contra el mismo rival.
+
+CAMINO A LOS ÁNGELES
+• Ocho etapas contra rivales ficticios de nivel creciente, desde una liga de barrio hasta la final en Los Ángeles. Ganar una etapa abre la siguiente y perder no te hace retroceder.
 
 REPETICIÓN
 • Revive el mejor punto del partido, con cámara lenta en el golpe final.
@@ -78,7 +68,11 @@ ENTRENA TU GOLPE
 TUS RÉCORDS
 • Rally más largo, racha de victorias, racha de puntos, mayor diferencia, victoria más rápida y victorias por nivel.
 
+RETA A UN AMIGO
+• Al terminar un partido, «Retar a un amigo» abre la hoja de compartir de tu iPhone con un mensaje con tu resultado y un código de 8 letras y números. Tu amigo lo pega en «Aceptar reto», enfrenta al mismo rival en el mismo nivel y el juego compara los dos resultados. La app no envía nada por su cuenta.
+
 A TU MANERA
+• Juega en español o en inglés, según el idioma de tu iPhone.
 • Juega como diestro o zurdo.
 • Activa o apaga el sonido y la música por separado.
 • Vibración distinta para un golpe «Perfecto» y para uno válido.
@@ -89,47 +83,11 @@ SIN ANUNCIOS NI COMPRAS
 • Funciona sin conexión y sin crear una cuenta. Tus ajustes, récords y registros de juego se guardan en tu iPhone. El juego no los envía a ningún servidor.
 ```
 
-Variante B: insertar este bloque entre «ENTRENA TU GOLPE» y «TUS RÉCORDS» (el recuento de la tabla 1.3 ya lo incluye):
-
-<!-- campo:es.descripcion-bloque-B max:4000 -->
-```text
-CAMINO A LIMA
-• Ocho etapas contra rivales ficticios de nivel creciente, desde una liga de barrio en Ñuñoa hasta la final en Lima. Ganar una etapa abre la siguiente y perder no te hace retroceder.
-```
-
-Si entra #195 (reto): insertar este bloque antes de «A TU MANERA», después del de Game Center si también va.
-
-<!-- campo:es.descripcion-bloque-reto max:4000 -->
-```text
-RETA A UN AMIGO
-• Al terminar un partido, «Retar a un amigo» copia un mensaje con tu resultado y un código de 8 letras y números, listo para mandarlo. Tu amigo lo pega en «Aceptar reto», enfrenta al mismo rival en el mismo nivel y el juego compara los dos resultados. La app no envía nada por su cuenta.
-```
-
-Si entra #193 (Game Center): insertar este bloque antes de «A TU MANERA».
-
-<!-- campo:es.descripcion-bloque-gc max:4000 -->
-```text
-GAME CENTER, SI QUIERES
-• Con sesión en Game Center, el juego suma 10 logros y 2 tablas de clasificación: Camino a Lima y mejor racha de victorias. Sin sesión, todo funciona igual.
-```
-
-Con #193, cambiar también la última frase de la descripción («El juego no los envía a ningún servidor.») por esta, porque con sesión iniciada los logros y dos puntajes sí van a Game Center:
-
-<!-- campo:es.descripcion-cierre-gc max:4000 -->
-```text
-El juego no los envía a ningún servidor, salvo los logros y puntajes que van a Game Center si tienes sesión iniciada.
-```
-
-«Novedades» no se muestra en la primera versión (1.4): estos textos no se cargan en la 1.0.
+«Novedades» no se muestra en la primera versión (1.4): este texto no se carga en la 1.0.
 
 <!-- campo:es.novedades max:4000 -->
 ```text
-Primera versión: partidos contra rivales de tres estilos en tres niveles, saque rápido o globo, «Entrena tu golpe» con drive, volea y recepción, récords personales y repetición del mejor punto en cámara lenta.
-```
-
-<!-- campo:es.novedades-B max:4000 -->
-```text
-Primera versión: partidos contra rivales de tres estilos en tres niveles, Camino a Lima con ocho etapas hasta la final, «Entrena tu golpe» con drive, volea y recepción, récords personales y repetición del mejor punto en cámara lenta.
+Primera versión: partidos con jugadores de distintos tipos, tres canchas y tres niveles, Camino a Los Ángeles con ocho etapas, «Entrena tu golpe», récords, repetición del mejor punto en cámara lenta y retos entre amigos.
 ```
 
 ### 1.2 English (U.S.)
@@ -146,38 +104,35 @@ One-finger 3D squash
 
 <!-- campo:en.promotional max:170 -->
 ```text
-Aim, pull back and release. Face rivals with three playing styles, train your drive, volley and return, and relive your best point in slow motion.
-```
-
-<!-- campo:en.promotional-B max:170 -->
-```text
-New: Road to Lima, eight stages to the final. Aim, pull back and release, and relive your best point in slow motion.
+One-finger 3D squash: aim, pull back, release. Pick your player, court and difficulty, climb the Road to Los Angeles and relive your best point in slow motion.
 ```
 
 <!-- campo:en.keywords max:100 -->
 ```text
-racquet,sport,ball,rally,volley,match,training,arcade,wall,rival,serve,court,shot,lefty,offline
+racquet,sport,ball,rally,volley,match,training,arcade,wall,rival,serve,court,lefty,offline
 ```
 
-<!-- campo:en.keywords-B max:100 -->
-```text
-racquet,sport,ball,rally,volley,match,tournament,training,arcade,wall,rival,serve,court,lefty
-```
-
-Las palabras clave no repiten «squash», «titans», «one», «finger» ni «3D», que ya están en el nombre y el subtítulo. La variante B cambia «shot» y «offline» por «tournament». Si entra #193, cambiar «court» por «ranking» en la variante que se use (**Propuesta de Claude, pendiente de aprobación del PO**; recuento en 1.3). «offline» sigue siendo cierto con Game Center, porque el juego no lo necesita.
+Las palabras clave no repiten «squash», «titans», «one», «finger» ni «3D». «offline» sigue siendo cierto: el juego no necesita conexión.
 
 <!-- campo:en.description max:4000 -->
 ```text
 Squash Titans is 3D squash for iPhone, played with one finger. Aim, pull back to load the shot and release. Let go right on time and the shot is “Perfect”.
 
+SET UP YOUR MATCH
+• Pick your player from four, each with their own strengths and weaknesses in speed, stamina, power, control, volley and positioning.
+• Pick the difficulty (Easy, Medium or Hard) and the court: Neighborhood club, Copper or Night in Los Angeles.
+
 MATCHES
 • Games to 7 points, win by 2, against a rival controlled by the game.
-• Three rival styles: Retriever, Attacker and All-rounder. Three levels: Easy, Medium and Hard.
+• Three rival styles: Retriever, Attacker and All-round.
 • Hit forehands and backhands, volleys or after the bounce, and use the side wall for two-wall shots.
 • Choose your serve: fast or lob.
 • A referee calls the serve, the “Tin!” and “Match ball”.
 • Your energy and your rival's drop in long rallies, so pacing matters.
 • At the end, the match card shows the shot of the match and a breakdown of your points. Rematch plays the same rival again.
+
+ROAD TO LOS ANGELES
+• Eight stages against fictional rivals of rising level, from a neighborhood league to the final in Los Angeles. Winning a stage opens the next one, and losing never sets you back.
 
 REPLAY
 • Relive the best point of the match, with slow motion on the final shot.
@@ -189,7 +144,11 @@ TRAIN YOUR SHOT
 YOUR RECORDS
 • Longest rally, win streak, point streak, biggest winning margin, fastest win and wins by level.
 
+CHALLENGE A FRIEND
+• After a match, Challenge a friend opens your iPhone's share sheet with a message with your score and an 8-character code. Your friend pastes it into Accept challenge, faces the same rival at the same level, and the game compares both scores. The app sends nothing on its own.
+
 YOUR WAY
+• Play in Spanish or English, following your iPhone's language.
 • Play right-handed or left-handed.
 • Turn sound and music on or off separately.
 • A different vibration for a “Perfect” shot and for a valid one.
@@ -200,87 +159,60 @@ NO ADS, NO PURCHASES
 • Works offline, with no account to create. Your settings, records and game logs are saved on your iPhone. The game doesn't send them to any server.
 ```
 
-Si **no** entra #192, agregar esta línea al final de la descripción, tras una línea en blanco. Con #192 no va: el juego ya sale en inglés y los nombres de la descripción son los que ve el jugador (`LocStrings` de #192: Retriever, Attacker, All-rounder, Easy, Medium, Hard).
-
-<!-- campo:en.description-nota-sin-192 max:4000 -->
-```text
-Good to know: the in-game text is in Spanish. The rival styles are called Fondista, Definidor and Completo, and the levels Fácil, Media and Difícil.
-```
-
-Variante B: insertar este bloque entre «TRAIN YOUR SHOT» y «YOUR RECORDS»:
-
-<!-- campo:en.description-block-B max:4000 -->
-```text
-ROAD TO LIMA
-• Eight stages against fictional rivals of rising level, from a neighbourhood league in Ñuñoa to the final in Lima. Winning a stage opens the next one, and losing never sets you back.
-```
-
-Si entra #195: insertar este bloque antes de «YOUR WAY», después del de Game Center si también va.
-
-<!-- campo:en.description-block-reto max:4000 -->
-```text
-CHALLENGE A FRIEND
-• After a match, Challenge a friend copies a message with your score and an 8-character code, ready to send. Your friend pastes it into Accept challenge, faces the same rival at the same level, and the game compares both scores. The app sends nothing on its own.
-```
-
-Si entra #193: insertar este bloque antes de «YOUR WAY».
-
-<!-- campo:en.description-block-gc max:4000 -->
-```text
-GAME CENTER, IF YOU WANT
-• Signed in to Game Center? Earn 10 achievements and climb 2 leaderboards: Road to Lima and best win streak. Without it, everything works the same.
-```
-
-Con #193, cambiar también la última frase de la descripción («The game doesn't send them to any server.») por esta:
-
-<!-- campo:en.description-cierre-gc max:4000 -->
-```text
-The game doesn't send them to any server, except the achievements and scores that go to Game Center while you're signed in.
-```
-
-«Novedades» no se muestra en la primera versión (1.4): estos textos no se cargan en la 1.0.
+«Novedades» no se muestra en la primera versión (1.4): este texto no se carga en la 1.0.
 
 <!-- campo:en.whats-new max:4000 -->
 ```text
-First release: matches against rivals with three styles at three levels, fast or lob serve, “Train your shot” with drive, volley and return drills, personal records and a slow-motion replay of your best point.
-```
-
-<!-- campo:en.whats-new-B max:4000 -->
-```text
-First release: matches against rivals with three styles at three levels, Road to Lima with eight stages to the final, “Train your shot” with drive, volley and return drills, personal records and a slow-motion replay of your best point.
+First release: matches with different player types, three courts and three levels, Road to Los Angeles with eight stages, “Train your shot”, records, a slow-motion replay of your best point and challenges between friends.
 ```
 
 ### 1.3 Recuento de caracteres y bytes
 
-Contado con el script del apéndice sobre este mismo archivo (`len()` de Python sobre el texto en NFC: una letra con tilde cuenta 1). Las palabras clave se miden además en **bytes UTF-8**, porque su límite es de bytes: «You can provide up to 100 bytes of content» ([información de la versión](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/), consultada el 11 dic). Todas las variantes son ASCII, así que bytes y caracteres coinciden; una letra con tilde ocuparía 2 bytes. Los demás límites de la tabla son de caracteres. «Descripción B» es la descripción con el bloque B insertado y una línea en blanco. «Descripción, peor caso» suma los bloques B, Game Center y reto, el cierre de Game Center y, en inglés, la nota de «sin #192».
+Contado con el script del apéndice sobre este mismo archivo (`len()` de Python sobre el texto en NFC: una letra con tilde cuenta 1). Las palabras clave se miden además en **bytes UTF-8**, porque su límite es de bytes: «You can provide up to 100 bytes of content» ([información de la versión](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/), consultada el 11 dic). Los demás límites son de caracteres.
 
 | Campo | ES | EN | Límite |
 |---|---|---|---|
 | Nombre | 13 | 13 | 30 |
 | Subtítulo | 26 | 20 | 30 |
-| Texto promocional | 155 | 146 | 170 |
-| Texto promocional B | 137 | 116 | 170 |
-| Palabras clave, bytes UTF-8 | 95 | 95 | 100 bytes |
-| Palabras clave B, bytes UTF-8 | 96 | 93 | 100 bytes |
-| Palabras clave con #193 (A / B), bytes UTF-8 | 95 / 96 | 97 / 95 | 100 bytes |
-| Descripción | 1.697 | 1.583 | 4.000 |
-| Descripción B | 1.895 | 1.781 | 4.000 |
-| Descripción, peor caso | 2.459 | 2.470 | 4.000 |
-| Novedades (no va en la 1.0) | 209 | 209 | 4.000 |
-| Novedades B (no va en la 1.0) | 233 | 235 | 4.000 |
-
-El script también comprueba que las palabras clave, con y sin el cambio de #193, no tienen espacios después de las comas ni repiten palabras del nombre o del subtítulo: sin hallazgos.
+| Texto promocional | 152 | 159 | 170 |
+| Palabras clave, bytes UTF-8 | 96 | 90 | 100 bytes |
+| Descripción | 2513 | 2372 | 4.000 |
+| Novedades (no va en la 1.0) | 220 | 221 | 4.000 |
 
 ### 1.4 Por qué estos textos (propuesta de Claude, pendiente de aprobación del PO)
 
-- **Nombre provisional «Squash Titans»**, el del proyecto (`productName` en `ProjectSettings.asset`). Quedan pendientes la consulta legal y la disponibilidad en la tienda (pregunta abierta 1).
-- **Subtítulo.** El del 21 nov («Squash de un dedo, bola a bola») ya no describe el juego, que hoy tiene partidos, entrenamiento y repetición. «3D» y «un solo dedo» son lo que distingue al juego y se pueden comprobar en la primera captura.
-- **Solo lo que el código respalda.** Cada punto de la descripción sale de `main`: marcador a 7 con 2 de diferencia (`RallyParams.MatchTarget`/`MatchMargin`), estilos (`RivalAi.Name`), niveles (`FirstRunFlow.LevelTexts`), tandas (`ShotDrills`: Drive, Volea, Recepción), récords (`PersonalRecords`), vibración solo en «Perfecto» y válido (`FeedbackMap.TryHaptic`), audio original y fuente OFL (`FirstRunFlow.BuildCredits`, `Resources/Audio/PROVENANCE.md`). Sin «el mejor», sin marcas ni jugadores reales, sin cifras de rendimiento.
-- **El rival no se llama «IA».** El texto dice «un rival que controla el juego», que es exacto y no promete nada más.
-- **Inglés honesto.** En `main` la interfaz está solo en español. La rama `feat/ingles` (#192, abierta) traduce lo que ve el jugador (198 textos, [spec](https://github.com/rafaallendes-boop/squash-clash/blob/feat/ingles/docs/superpowers/specs/2026-12-11-ingles.md)) y sigue el idioma del iPhone: inglés si el idioma preferido es inglés, español en cualquier otro caso. No hay selector dentro del juego. Por eso la descripción en inglés usa los nombres que trae #192 (Retriever, Attacker, All-rounder) y la nota «Good to know» se agrega solo si #192 no entra; en ese caso explica los nombres en español. Los paneles DEV y los nombres propios de «Camino a Lima» siguen en español, pero no salen en la ficha.
-- **Game Center (#193, abierta).** La rama `feat/game-center` inicia sesión en silencio al abrir la app (`GameCenterService.AuthenticateOnce`, por la Social API de Unity) y, si falla o el jugador cancela, el juego sigue igual. Tiene 10 logros y 2 tablas, con los IDs en [`docs/release/2026-12-11-game-center.md`](https://github.com/rafaallendes-boop/squash-clash/blob/feat/game-center/docs/release/2026-12-11-game-center.md) de esa rama. Por eso la ficha ya no dice «sin cuentas»: el juego no tiene cuenta propia y funciona sin conexión, pero Game Center es una cuenta de Apple que el jugador puede tener. «Sin crear una cuenta» y «se guardan en tu iPhone» valen con y sin #193. «El juego no los envía a ningún servidor» vale solo sin #193; con #193 se usa el cierre de Game Center de 1.1 y 1.2. La ficha no dice que los datos nunca salen del iPhone, porque iOS respalda Documents en iCloud o en un computador (§3). El bloque de Game Center nombra solo lo que el documento de la rama respalda y no promete un botón de tablas: el menú muestra «Logros» con sesión iniciada y las tablas se ven en la app Juegos de Apple.
-- **Reto (#195, abierta).** La rama `feat/reto` agrega «Retar a un amigo» en la tarjeta final: copia al portapapeles un texto con el resultado y un código de 8 caracteres, y avisa «Copiado. Pégalo en WhatsApp». No abre ningún enlace. «Aceptar reto» lee el código y arranca el partido con el mismo nivel, el mismo estilo y la misma semilla del rival ([revisión de la rama](https://github.com/rafaallendes-boop/squash-clash/blob/feat/reto/docs/reviews/2026-12-11-reto.md)). La app no envía nada a ningún servidor: lo manda la persona desde la app que elija. El bloque de la descripción no nombra WhatsApp, para no poner una marca ajena en la ficha y porque el texto copiado sirve en cualquier app (**Propuesta de Claude, pendiente de aprobación del PO**); las notas para la revisión sí lo nombran (§5).
-- **«Novedades» no se muestra en la primera versión.** Apple, [información de la versión](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/): «This property isn't available for the first version of the app but required for all subsequent versions.» En la 1.0 no se carga. El texto queda como base para el «Qué probar» de TestFlight y para las «Novedades» de la 1.0.1, que tendrá que describir lo que cambie respecto de la 1.0.
+- **Nombre provisional «Squash Titans»**, el elegido por Rafael el 12 dic (`productName` en `ProjectSettings.asset`). Quedan pendientes la consulta legal y la disponibilidad en la tienda (pregunta abierta 1).
+- **Solo lo que el código respalda.** Cada punto de la descripción sale de `main`: marcador a 7 con 2 de diferencia (`RallyParams.MatchTarget`/`MatchMargin`), estilos y niveles (`LocStrings`: `style.*`, `level.*`), cuatro jugadores y seis atributos (`PlayerCatalog`, `trait.*`), tres canchas (`court.theme.*`), ocho etapas (`career.*`), tandas (`ShotDrills`: Drive, Volea, Recepción), récords (`PersonalRecords`), reto con la hoja de compartir de iOS (`ChallengeShare`, `SquashChallengeShare.mm`), vibración solo en «Perfecto» y válido, español e inglés (`Loc`), audio original y fuente OFL. Sin «el mejor», sin marcas ni jugadores reales, sin cifras de rendimiento, y sin «olímpico», «LA28» ni años.
+- **El rival no se llama «IA».** El texto dice «un rival que controla el juego».
+- **«Camino a Los Ángeles»** en lugar de «Camino a Lima»: así se llama en el juego desde #215. La ficha no nombra la ciudad de las primeras etapas.
+- **El reto no nombra WhatsApp** para no poner una marca ajena en la ficha. La hoja de compartir de iOS (#211) deja elegir la app; si falla, el juego copia el texto al portapapeles.
+- **«Novedades» no se muestra en la primera versión.** Apple, [información de la versión](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/): «This property isn't available for the first version of the app but required for all subsequent versions.» El texto queda como base de las «Novedades» de la versión siguiente.
+
+### 1.5 Si entra Game Center (#193)
+
+Solo si la rama se fusiona y se prueba. Insertar antes de «A TU MANERA» / «YOUR WAY» y cambiar la última frase de la descripción, porque con sesión iniciada los logros y dos puntajes sí van a Game Center. La rama tiene 10 logros y 2 tablas (etapas del camino y mejor racha de victorias; los IDs están en su `docs/release/2026-12-11-game-center.md`).
+
+<!-- campo:es.descripcion-bloque-gc max:4000 -->
+```text
+GAME CENTER, SI QUIERES
+• Con sesión en Game Center, el juego suma 10 logros y 2 tablas de clasificación: Camino a Los Ángeles y mejor racha de victorias. Sin sesión, todo funciona igual.
+```
+
+<!-- campo:es.descripcion-cierre-gc max:4000 -->
+```text
+El juego no los envía a ningún servidor, salvo los logros y puntajes que van a Game Center si tienes sesión iniciada.
+```
+
+<!-- campo:en.description-block-gc max:4000 -->
+```text
+GAME CENTER, IF YOU WANT
+• Signed in to Game Center? Earn 10 achievements and climb 2 leaderboards: Road to Los Angeles and best win streak. Without it, everything works the same.
+```
+
+<!-- campo:en.description-cierre-gc max:4000 -->
+```text
+The game doesn't send them to any server, except the achievements and scores that go to Game Center while you're signed in.
+```
 
 ## 2. Clasificación por edades
 
@@ -321,7 +253,7 @@ Base verificada en `main` `1444760` el 11 dic:
 - **Cómo pueden salir del iPhone los archivos de Documents.** La app no los envía, pero el sistema y las personas sí pueden sacarlos, siempre fuera de la app:
   - **Respaldos de iOS.** Apple, [Using the file system effectively](https://developer.apple.com/documentation/foundation/using-the-file-system-effectively) (consultada el 11 dic): «The system backs up files in the `Documents` folder when connecting an iOS device to a macOS computer with a USB cable, or when performing an iCloud backup.» La app no excluye estos archivos del respaldo (no usa `isExcludedFromBackup`).
   - **La copia del PO.** Antes de cada instalación, el Mac del PO copia `Documents/presets` y `Documents/metrics` con `xcrun devicectl device copy from --domain-type appDataContainer` (AGENTS §8), por cable o por wifi: la instalación del 11 dic se hizo por wifi. `scripts/install-ios.sh` solo instala y lanza la app. Ver [métricas del iPhone](../reviews/2026-11-22-metricas-iphone.md).
-  - **La app Archivos.** El usuario puede copiar la carpeta, porque `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` están en `true` (`IosReleaseSettings.UpdatePlist`).
+  - **La app Archivos.** Desde el 14 dic (Y1), el archivo que va a TestFlight y a la App Store (`scripts/release-ios.sh`) lleva `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` en `false`: no se expone Documents en la app Archivos. Nuestras builds de instalación (`build-ios.sh`) los mantienen en `true` (`IosReleaseSettings.UpdatePlist`). Ver §9.3.
 
   Nada de esto cambia la respuesta de App Privacy en la lectura de esta propuesta: Apple llama «recopilar» a lo que la app transmite de forma que el desarrollador o sus socios puedan acceder a los datos, y aquí la app no transmite nada. Por eso la ficha dice que el juego no envía los datos a ningún servidor, y no que nunca salen del iPhone.
 - **Política publicada** en la rama `gh-pages` (`663d913`, 5 dic, autor Rafael): coincide con esta respuesta para `main` en que la app no recopila ni transmite datos, pero dice «Estos datos nunca salen del dispositivo, salvo que tú los copies», y los respaldos de iOS en iCloud o en un computador también los sacan. Necesita la misma corrección que la ficha; hacerla es decisión del PO (pregunta abierta 7). Si entra #193 o #195 deja de calzar en parte, porque dice «no recopila, transmite ni comparte datos personales», «funciona sin conexión» y «no incluye cuentas, anuncios, analítica ni servicios de terceros». Ajustarla es del PO (pregunta abierta 7).
@@ -364,9 +296,9 @@ Seis capturas, en este orden (**Propuesta de Claude, pendiente de aprobación de
 | 3 | Repetición | «REPETICIÓN · Punto N» con la cámara lenta del golpe final | Revive tu mejor punto en cámara lenta | Relive your best point in slow motion |
 | 4 | «Entrena tu golpe», tanda Volea o Recepción | «Pelota N de M» y el contador de «Perfecto» | Entrena drive, volea y recepción | Train your drive, volley and return |
 | 5 | Tarjeta final de una victoria | «¡Ganaste el partido!», golpe del partido, «Tus puntos» y, si se da, «¡Nuevo récord!» | Golpe del partido y tus récords | Shot of the match and your records |
-| 6 | Variante B: lista de «Camino a Lima». Sin B: «Tus récords» con valores | Las ocho etapas con la próxima marcada / las filas de récords | B: Camino a Lima, ocho etapas hasta la final. Sin B: Rachas, rally más largo y más | B: Road to Lima, eight stages to the final. Without B: Streaks, longest rally and more |
+| 6 | Lista de «Camino a Los Ángeles» | Las ocho etapas con la próxima marcada | Camino a Los Ángeles, ocho etapas hasta la final | Road to Los Angeles, eight stages to the final |
 
-Si entra #192, las capturas de la ficha en inglés pueden salir de un iPhone con el idioma en inglés, para que muestren la interfaz en inglés (**Propuesta de Claude, pendiente de aprobación del PO**; si no se hacen, se usan las mismas capturas en español en las dos fichas). Los textos de la tabla son pies de foto para quien arme las imágenes. App Store Connect no tiene un campo de pie de foto; si se quieren sobre la imagen, hay que componerlos aparte (no incluido aquí). Las capturas sin texto encima también son válidas.
+Las capturas de la ficha en inglés pueden salir de un iPhone con el idioma en inglés, para que muestren la interfaz en inglés (**Propuesta de Claude, pendiente de aprobación del PO**; si no se hacen, se usan las mismas capturas en español en las dos fichas). Los textos de la tabla son pies de foto para quien arme las imágenes. App Store Connect no tiene un campo de pie de foto; si se quieren sobre la imagen, hay que componerlos aparte (no incluido aquí). Las capturas sin texto encima también son válidas.
 
 Evitar el menú de inicio con la build dev: muestra «Práctica (dev)» y la versión `v0.1.0+…`. En las demás pantallas la build dev deja el botón «DEV» pequeño (40×28, 50 % de opacidad) en una esquina ([informe del 21 nov](../reviews/2026-11-21-store-prep.md), §Cambios). Si se nota en alguna captura, repetirla con la build prod en la siguiente ventana de instalación (§8 de AGENTS; `scripts/install-ios.sh prod`).
 
@@ -417,12 +349,11 @@ En inglés, porque es el idioma que App Review lee en todos los países (**Propu
 No account or sign-in is needed, and the game works offline. On a fresh install, "Jugar" (Play) in the main menu first opens a short tutorial: "Siguiente" (Next) goes through its steps and "Saltar" (Skip) ends it, and the match starts as soon as the tutorial ends. After that, "Jugar" starts a match right away.
 ```
 
-Agregar al final la frase de cada PR que entre:
+Con #192, #208 y #211 en `main`, agregar al final de la base estas dos frases (y cambiar en la base `"Jugar" (Play)` por `"Play" ("Jugar" in Spanish)` en las dos apariciones, `"Siguiente" (Next)` por `"Next"` y `"Saltar" (Skip)` por `"Skip"`; `LocStrings`: `tutorial.next`, `tutorial.skip`):
 
-- Sin #192: `The interface is in Spanish.`
-- Con #192: `The interface follows the device language: English when the iPhone's preferred language is English, Spanish otherwise. There is no in-game language switch.` Con #192, cambiar también en la base `"Jugar" (Play)` por `"Play" ("Jugar" in Spanish)` en las dos apariciones, `"Siguiente" (Next)` por `"Next"` y `"Saltar" (Skip)` por `"Skip"` (`LocStrings` de #192: `tutorial.next`, `tutorial.skip`).
-- Con #193: `Game Center is optional. The game signs in silently at launch; if there is no Game Center account or the sign-in is cancelled, everything works the same. "Achievements" appears in the menu only while signed in.`
-- Con #195: `After a match, "Challenge a friend" copies a text with an 8-character code to paste into WhatsApp or any app. The app sends nothing to any server. To try "Accept challenge", paste that copied text.`
+- `The interface follows the device language: English when the iPhone's preferred language is English, Spanish otherwise. Settings has a language picker (Automatic, Spanish, English).`
+- `After a match, "Challenge a friend" opens the iOS share sheet with a text that has an 8-character code. The app sends nothing to any server. To try "Accept challenge", paste that text.`
+- Solo con #193: `Game Center is optional. The game signs in silently at launch; if there is no Game Center account or the sign-in is cancelled, everything works the same. "Achievements" appears in the menu only while signed in.`
 
 **GitHub Pages ya está publicado** según AGENTS («Página de privacidad y soporte publicada en GitHub Pages desde la rama `gh-pages`»), y los anclajes `#soporte` y `#privacidad` existen en `gh-pages`. Lo que falta es comprobar que las dos URL cargan por HTTP: desde esta sesión no se pudo, porque su red no permite ese host. Queda en la lista de §6.
 
@@ -451,13 +382,13 @@ El precio quedó decidido por el PO (§5). El idioma principal y la ficha en ing
 
 1. **Nombre disponible.** Si «Squash Titans» está tomado en la tienda, la alternativa de borrador es «Squash Titans: Rally 3D» (23 caracteres). **Propuesta de Claude, pendiente de aprobación del PO.**
 2. **Número de versión.** `bundleVersion` es `0.1.0`. ¿La primera versión de la tienda sale como 1.0? Cambiarlo es un encargo aparte (toca la etiqueta del menú y `BuildInfo`).
-3. **Qué PR entran en la 1.0.** ¿Entran «Camino a Lima» (#190), el inglés (#192) y el reto (#195) antes de subir la build? Hoy están apiladas: #192 va sobre #190, #193 sobre #192 y #195 sobre #193. Define la variante A o B, los bloques opcionales de 1.1 y 1.2, la captura 6 y las notas de 5.1.
+3. **Qué PR entran en la 1.0.** Resuelta en lo que ya está en `main` (#190, #192, #208, #215, #217). Sigue abierta la pregunta de Game Center (#193, punto 4).
 4. **Game Center en la 1.0** (#193). ¿Sale la 1.0 con Game Center? Si sale, el PO tiene que crear en App Store Connect los 10 logros y las 2 tablas con los IDs exactos del [documento de la rama](https://github.com/rafaallendes-boop/squash-clash/blob/feat/game-center/docs/release/2026-12-11-game-center.md), con título y descripciones en los dos idiomas y una imagen por logro, y activar Game Center en la versión. Además: responder App Privacy con Game Center sobre la build aprobada (§3, sin respuesta propuesta) y confirmar la respuesta de Concursos (§2). Si no sale, la build no debería llevar la rama o debería exportarse sin `SQUASH_GAMECENTER=1`, que hoy fija `scripts/release-ios.sh` en esa rama.
 5. **Comprobación de red.** ¿Hacer la prueba del Informe de privacidad de apps (§3) antes de responder App Privacy?
 6. **Métricas de probadores.** Si se les pide a los probadores de TestFlight que envíen su carpeta de métricas por correo, el envío lo hace la persona, no la app. Aun así, conviene decidir si se les pide y si la política lo menciona.
 7. **Política publicada.** Hoy dice «Estos datos nunca salen del dispositivo, salvo que tú los copies», pero los respaldos de iOS en iCloud o en un computador incluyen Documents (§3). ¿Se corrige antes de enviar a revisión, por ejemplo con «La app no envía estos datos a ningún servidor; pueden ir en los respaldos de tu iPhone en iCloud o en tu computador»? Además, si entra #193 o #195, deja de calzar en parte: habría que decir que Game Center es opcional y de Apple, que con sesión iniciada los logros y dos puntajes van a Game Center, y que el reto copia un texto para pegarlo en cualquier app sin que la app envíe nada.
 8. **Titular del copyright.** ¿«Rafael Allendes» o otro nombre?
-9. **Documents y versión visible en la tienda** (decisiones 1 y versión del §8 del borrador). Si se cierra Documents o se oculta la versión, hay que ajustar la política y la página de soporte, que hoy dicen «puedes verlos en la app Archivos» y «la versión que aparece en el menú». La política tampoco menciona el avance de «Camino a Lima», que se guarda igual que los récords.
+9. **Documents y versión visible en la tienda.** Decididas por Claude el 14 dic (DELEGADA a Claude, Y1; cambio de código en la PR de `feat/testflight-polish`): el archivo de TestFlight y de la tienda lleva Documents sin compartir (§9.3) y la versión técnica ya no sale en el menú de inicio de prod, solo en Ajustes (§9.4). Falta que la política y la página de soporte dejen de decir «puedes verlos en la app Archivos» y «la versión que aparece en el menú»: es del PO. La política tampoco menciona el avance de «Camino a Los Ángeles», que se guarda igual que los récords.
 
 ## 8. Lo que no se pudo verificar
 
@@ -468,46 +399,118 @@ El precio quedó decidido por el PO (§5). El idioma principal y la ficha en ing
 - El Info.plist exportado y el aspecto real de las capturas: requieren el Mac o el iPhone. Si entra #192, `IosReleaseSettings.UpdatePlist` fija `CFBundleDevelopmentRegion = es` y `CFBundleLocalizations = [es, en]` (prueba `IosReleaseLaneTests.PlistPostprocess_DeclaresSpanishAndEnglish`, no corrida). La spec de #192 (§7) deja sin verificar si App Store Connect lista el inglés solo con esa clave o si hacen falta carpetas `.lproj`; comprobarlo en la primera build subida, en los idiomas que muestra la ficha. Sin #192, Unity usa su Info.plist base y la clave no se fija en el repositorio.
 - Si App Store Connect acepta solo el tamaño mediano (1206×2622) o pide también uno grande: la página de Apple es ambigua (4.1). Se ve al cargar.
 
+## 9. TestFlight (textos de la primera build)
+
+Textos para «Información de la app beta» en TestFlight, listos para copiar. **Todo es propuesta de Claude, pendiente de aprobación del PO** (Y1, 14 dic): configurar TestFlight y subir la build es de Rafael (AGENTS §7). Los datos personales quedan como marcador: **no se rellenan aquí**.
+
+### 9.1 Descripción de la beta y «Qué probar»
+
+La beta lleva una descripción por idioma y un «Qué probar» por build (límite de Apple: 4.000 caracteres cada uno; verificar en App Store Connect). Con probadores internos, «Qué probar» es opcional pero ayuda.
+
+<!-- campo:testflight.es.descripcion max:4000 -->
+```text
+Squash Titans es squash en 3D para iPhone que se juega con un solo dedo: apunta, tira hacia atrás para cargar el golpe y suelta. Esta beta es una de las primeras pruebas con personas de fuera del equipo.
+
+Qué hay: partidos contra rivales de tres estilos y tres niveles, cuatro jugadores con atributos distintos, tres canchas, «Camino a Los Ángeles» con ocho etapas, tandas de práctica (Drive, Volea y Recepción), récords, repetición del mejor punto en cámara lenta y retos entre amigos. El juego está en español e inglés, según el idioma de tu iPhone, y funciona sin conexión.
+
+Es una beta: puede haber errores y cosas que cambien. El nombre «Squash Titans» es provisional. Tu opinión nos sirve más cuando es concreta: qué hiciste, qué esperabas y qué pasó.
+```
+
+<!-- campo:testflight.en.descripcion max:4000 -->
+```text
+Squash Titans is 3D squash for iPhone, played with one finger: aim, pull back to load the shot and release. This beta is one of the first tests with people outside the team.
+
+What's in it: matches against rivals with three styles at three levels, four players with different strengths, three courts, Road to Los Angeles with eight stages, practice drills (Drive, Volley and Return), records, a slow-motion replay of your best point and challenges between friends. The game is in Spanish and English, following your iPhone's language, and works offline.
+
+This is a beta: there may be bugs and things may change. The name “Squash Titans” is provisional. Feedback helps most when it is specific: what you did, what you expected and what happened.
+```
+
+<!-- campo:testflight.es.que-probar max:4000 -->
+```text
+Primera build. Juega al menos dos partidos y cuéntanos:
+
+1. Los controles: ¿se entiende cómo apuntar, cargar y soltar? ¿El tutorial te sirvió o te lo saltaste?
+2. «Prepara el partido»: elige jugador, dificultad y cancha. ¿Se nota la diferencia entre los cuatro jugadores? ¿La dificultad Media fue justa?
+3. El golpe a dos paredes (usando la pared lateral): ¿te salió, te gustó, te pareció raro?
+4. «Camino a Los Ángeles»: ¿entendiste cómo se avanza de etapa?
+5. Después de un partido: la repetición en cámara lenta, «Revancha» y, si te lo ofrece, «Practicar recepción» o «Practicar volea».
+6. «Retar a un amigo» (si tienes con quién): comparte el código y pídele que lo pegue en «Aceptar reto».
+7. Ajustes: cambia el idioma, la mano, el sonido y la vibración.
+8. Cualquier cosa que se vea cortada, se trabe, se oiga mal o te haga calentar el iPhone.
+
+Cuando termines, dinos cuánto duró tu sesión y si volverías a jugar.
+```
+
+<!-- campo:testflight.en.what-to-test max:4000 -->
+```text
+First build. Play at least two matches and tell us:
+
+1. The controls: is it clear how to aim, pull back and release? Did the tutorial help, or did you skip it?
+2. Match setup: pick a player, a difficulty and a court. Can you feel the difference between the four players? Was Medium fair?
+3. The two-wall shot (using the side wall): did it work, did you like it, did it feel odd?
+4. Road to Los Angeles: was it clear how to move up a stage?
+5. After a match: the slow-motion replay, Rematch and, if offered, “Practice return” or “Practice volley”.
+6. Challenge a friend (if you have someone to play with): share the code and ask them to paste it into Accept challenge.
+7. Settings: change the language, the hand, sound and vibration.
+8. Anything that looks cut off, freezes, sounds wrong or makes your iPhone hot.
+
+When you are done, tell us how long your session was and whether you would play again.
+```
+
+Campos de contacto (los llena Rafael):
+
+| Campo de TestFlight | Valor |
+|---|---|
+| Correo para comentarios | `[CORREO DE CONTACTO DE RAFAEL]` |
+| URL de marketing | vacía (opcional) |
+| URL de la política de privacidad | https://rafaallendes-boop.github.io/squash-clash/#privacidad |
+| Contacto de la revisión de la beta (nombre, correo, teléfono) | `[DATOS DE CONTACTO DE RAFAEL]` |
+| Cuenta de inicio de sesión para la revisión | No hace falta: la app no tiene cuentas. |
+
+Notas para la revisión de la beta (se pueden usar las de §5.1):
+
+<!-- campo:testflight.revision max:4000 -->
+```text
+Beta de Squash Titans. No hace falta cuenta ni inicio de sesión, y el juego funciona sin conexión. En una instalación nueva, «Jugar» abre primero un tutorial corto (con «Saltar» se cierra) y el partido empieza al terminar; «Prepara el partido» deja elegir jugador, dificultad y cancha. Más notas de revisión en §5.1.
+```
+
+### 9.2 Respuestas propuestas de privacidad (App Privacy)
+
+Se responden en App Store Connect sobre la build que se suba, y las responde Rafael. La propuesta, **revisada contra el código de `main` `52e64df3` el 14 dic** (no supuesta):
+
+| Pregunta | Respuesta propuesta | Qué dice el código |
+|---|---|---|
+| ¿Recopilan datos de esta app? | **No** («Datos no recopilados»), sin seguimiento | `PrivacyInfo.xcprivacy`: `NSPrivacyTracking` falso, `NSPrivacyTrackingDomains` y `NSPrivacyCollectedDataTypes` vacíos; solo declara `UserDefaults` CA92.1 (PlayerPrefs). `StorePrepTests.ShippedCode_HasNoNetworkOrAnalyticsApis` fija que no hay `UnityWebRequest`, `HttpClient`, analítica ni SDK de terceros. |
+| ¿Usan los datos para seguimiento? | No | Sin SDK de anuncios ni de analítica; Ads, Analytics y Purchasing apagados en `UnityConnectSettings`. |
+| ¿Anuncios o compras dentro de la app? | No | Sin StoreKit de compras. `StoreKit.framework` se enlaza solo para pedir la reseña (`SKStoreReviewController`, #202). |
+| ¿Hay inicio de sesión o cuenta? | No | El juego no tiene cuentas. Game Center (#193) no está en `main`. |
+| ¿Qué guarda la app en el iPhone? | Ajustes, nivel, mano, récords, avances y avisos vistos (PlayerPrefs); en Documents, `presets/` y `metrics/` (registro de juego con build, hashes y eventos, más `install-id.txt` con un GUID aleatorio) | Se quedan en el iPhone: la app no los transmite. iOS puede incluirlos en los respaldos del iPhone. |
+| ¿El reto envía algo? | No por su cuenta | `ChallengeShare` y `SquashChallengeShare.mm` abren la hoja de compartir de iOS con un texto; lo envía la persona, en la app que elija. Sin la hoja, el texto se copia al portapapeles. |
+| Cifrado | Solo el del sistema | `ITSAppUsesNonExemptEncryption = false`. |
+
+Lo que TestFlight y Apple recogen por su cuenta (correo del probador, comentarios y capturas enviados desde TestFlight, informes de fallos) no lo recoge la app: es del servicio de Apple y no cambia la respuesta de la app. Recomendado antes de responder: la comprobación con el «Informe de privacidad de apps» de §3. La respuesta deja de valer si se agrega analítica, anuncios, compras, cuentas, un servidor o un SDK de terceros.
+
+### 9.3 Documents sin compartir en el archivo de TestFlight y de la tienda
+
+Cambio de código de Y1 (decisión DELEGADA a Claude). `IosReleaseSettings.UpdatePlist` fija `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` en `false` solo cuando `scripts/release-ios.sh` exporta el proyecto de Unity, que lo marca con `SC_RELEASE_ARCHIVE=1`. `build-ios.sh` e `install-ios.sh` no lo marcan, así que nuestras instalaciones de desarrollo y de prod con firma de desarrollo siguen igual: las dos claves en `true` y el respaldo `xcrun devicectl device copy from --domain-type appDataContainer` sin cambios. Por eso no hizo falta averiguar si ese respaldo depende de `UIFileSharingEnabled`: las builds que se respaldan no cambian. El archivo de TestFlight no se respalda con `devicectl` en nuestro flujo: se instala desde TestFlight, no desde el Mac. **Fuentes:** una búsqueda en la documentación de Apple (11 y 14 dic) no encontró una página oficial que diga si `devicectl` exige `UIFileSharingEnabled` o `get-task-allow`; solo una guía de terceros (Kobiton) dice que con firma de desarrollo no hace falta. Es una limitación que queda anotada, no una verificación.
+
+### 9.4 Versión técnica del menú
+
+En prod (sin `SQUASH_DEV`) el menú de inicio ya no muestra `v<etiqueta de build>`. En DEV sigue donde estaba. La versión se muestra discreta, abajo, en Ajustes (`settings-version`), en prod y en DEV, para poder pedírsela a un probador. Es lo único que se encontró: la cabecera `build-label` está oculta en la vista del jugador.
+
 ## Apéndice: método de recuento
 
-Cada texto de §1 va en un bloque de código `text` precedido de `<!-- campo:<id> max:<límite> -->`. Para contarlos de nuevo tras editar:
+Cada texto de §1 y de §9 va en un bloque de código `text` precedido de `<!-- campo:<id> max:<límite> -->`. Para contarlos de nuevo tras editar:
 
 ```sh
 python3 -I - docs/release/2026-12-11-ficha-lista.md <<'EOF'
 import re, sys, unicodedata
 doc = open(sys.argv[1], encoding="utf-8").read()
-fields = {k: (int(m), unicodedata.normalize("NFC", t.rstrip("\n")))
-          for k, m, t in re.findall(r"<!-- campo:(\S+) max:(\d+) -->\n```text\n(.*?)```", doc, re.S)}
-def insert(text, block, before):
-    cut = "\n\n" + before
-    assert cut in text
-    return text.replace(cut, "\n\n" + block + cut, 1)
-for lang, desc, rec, way, b, gc, reto, close, close_gc in (
-        ("es", "es.descripcion", "TUS RÉCORDS", "A TU MANERA", "es.descripcion-bloque-B", "es.descripcion-bloque-gc", "es.descripcion-bloque-reto",
-         "El juego no los envía a ningún servidor.", "es.descripcion-cierre-gc"),
-        ("en", "en.description", "YOUR RECORDS", "YOUR WAY", "en.description-block-B", "en.description-block-gc", "en.description-block-reto",
-         "The game doesn't send them to any server.", "en.description-cierre-gc")):
-    base = fields[desc][1]
-    fields[desc + "-B"] = (4000, insert(base, fields[b][1], rec))
-    full = insert(insert(fields[desc + "-B"][1], fields[gc][1], way), fields[reto][1], way)
-    assert full.endswith(close)
-    full = full[:-len(close)] + fields[close_gc][1]
-    if lang == "en":
-        full += "\n\n" + fields["en.description-nota-sin-192"][1]
-    fields[desc + "-max"] = (4000, full)
-for key, (limit, text) in fields.items():
-    print(f"{key:28} {len(text):5} / {limit}  {'OK' if len(text) <= limit else 'EXCEDE'}")
-# keyword checks, including the Game Center swaps of 1.1 and 1.2
-def words(s): return set(w.lower() for w in re.findall(r"[\wÀ-ÿ]+", s))
-swaps = {"es": ("cancha", "logros"), "en": ("court", "ranking")}
-for lang, name, sub, kws in (("es","es.nombre","es.subtitulo",["es.palabras-clave","es.palabras-clave-B"]),("en","en.name","en.subtitle",["en.keywords","en.keywords-B"])):
-    taken = words(fields[name][1]) | words(fields[sub][1])
-    for k in kws:
-        old, new = swaps[lang]
-        for label, t in ((k, fields[k][1]), (k + "-gc", ",".join(new if i == old else i for i in fields[k][1].split(",")))):
-            items = t.split(",")
-            print(label, len(t), "chars", len(t.encode("utf-8")), "bytes", "spaces-after-comma:", ", " in t, "repeats:", [i for i in items if words(i) & taken], "dupes:", len(items)!=len(set(items)), "n=", len(items))
+for key, limit, text in re.findall(r"<!-- campo:(\S+) max:(\d+) -->\n```text\n(.*?)```", doc, re.S):
+    text = unicodedata.normalize("NFC", text.rstrip("\n"))
+    unit = len(text.encode("utf-8")) if "palabras-clave" in key or "keywords" in key else len(text)
+    print(f"{key:34} {unit:5} / {limit}  {'OK' if unit <= int(limit) else 'EXCEDE'}")
 EOF
 ```
 
-«-max» es el peor caso: la descripción con los bloques B, Game Center y reto y, en inglés, la nota de «sin #192» (en la práctica no van juntas, pero así se acota el largo). Las últimas líneas de la salida revisan las palabras clave, también con el cambio de Game Center («-gc»): largo en caracteres y en bytes UTF-8, espacios después de una coma, palabras del nombre o del subtítulo repetidas y duplicados.
+Las palabras clave se cuentan en bytes UTF-8; el resto, en caracteres.
