@@ -285,7 +285,8 @@ namespace SquashClash.Core.Tests.Players
             var arm = new FatigueArm(.04f, .25f, 1).WithPlayer(traits);
             var input = new[] { new CausalVector(.3f, -.1f, "timing"), new CausalVector(.4f, -.2f, "stretch"), new CausalVector(.3f, -.15f, "jam") };
             var output = CausalQuality.ApplyFatigue(input, arm);
-            Assert.That(output[0], Is.EqualTo(input[0]));
+            // A1 (spec section 13): timing follows the general Control factor too, without the fatigue gain.
+            Assert.That(output[0].DeltaHeight, Is.EqualTo(.3f * .70f).Within(1e-5f));
             Assert.That(output[1].DeltaHeight, Is.EqualTo(.4f * 1.25f * .70f).Within(1e-5f));
             Assert.That(output[2].DeltaSpeedFraction, Is.EqualTo(-.15f * 1.25f * .70f).Within(1e-5f));
         }

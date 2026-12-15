@@ -121,7 +121,7 @@ namespace SquashClash.Core.Shot
             var front=Solve(reference,body,contact,aim,power,config,factory,arm,footprintRadius);
             return new CausalShotResult(front.Vectors,front.Input,front.Solution,front.Pace,boast,aim,true);
         }
-        // The striker's arm (spec 4): position vectors (stretch, jam) grow by (1+gain); timing and the aim are untouched; one power
+        // The striker's arm (spec 4): position vectors (stretch, jam) grow by (1+gain); the aim is untouched and timing only follows a human's general control; one power
         // vector «fatigue» is added, and a human's player type may add one «player-power» vector and scale stretch and jam by its control. Nothing to apply returns the very same array, so the off path stays bit for bit identical.
         public static CausalVector[] ApplyFatigue(CausalVector[] vectors,in FatigueArm arm)
         {
@@ -129,10 +129,13 @@ namespace SquashClash.Core.Shot
             float gain=1+arm.PositionGain;var list=new List<CausalVector>(vectors.Length+2);
             // Player types: a human's control scales the same two vectors on top of the fatigue gain; without it the old arithmetic is kept.
             float scale=arm.HasPlayer?gain*arm.ControlFactor:gain;
+            // A1: the general Control factor (no side term, no fatigue gain) also scales timing; exactly 1 leaves the vector untouched.
+            float timing=arm.HasPlayer?arm.GeneralControlFactor:1f;
             foreach(var vector in vectors)
             {
                 var v=vector;
                 if(v.Cause=="stretch"||v.Cause=="jam"){v.DeltaHeight*=scale;v.DeltaSpeedFraction*=scale;}
+                else if(v.Cause=="timing"&&timing!=1f){v.DeltaHeight*=timing;v.DeltaSpeedFraction*=timing;}
                 list.Add(v);
             }
             if(arm.SpeedLoss>0)list.Add(new CausalVector(0f,-arm.SpeedLoss,"fatigue"));
