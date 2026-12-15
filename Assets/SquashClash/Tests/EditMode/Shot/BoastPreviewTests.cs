@@ -1,6 +1,8 @@
+using System.IO;
 using NUnit.Framework;
 using SquashClash.Core.Config;
 using SquashClash.Core.Court;
+using SquashClash.Core.Players;
 using SquashClash.Core.Shot;
 using SquashClash.Core.Simulation;
 using SquashClash.Core.Tests.Config;
@@ -45,6 +47,43 @@ namespace SquashClash.Core.Tests.Shot
             Assert.That(preview.Solved, Is.False); Assert.That(info.Solved, Is.False);
         }
 
+        // Player types: the preview forecasts the speed the stroke really gets, with the player's power bonus (the same CausalQuality functions).
+        private static PlayerCatalog Catalog() => PlayerCatalog.Parse(File.ReadAllText(Path.Combine(Application.dataPath, "SquashClash/Editor/PlayerSelection/Players.v1.json")));
+        private static ShotSolution Stroke(EffectiveConfig config, in SideAim side, float power, in FatigueArm arm, out BoastInfo info)
+        {
+            // CausalQuality.SolveBoast with perfect timing (no timing vector): vectors from the arm alone, composed by CausalQuality.Apply.
+            var settings = CausalSettings.From(config.Source); var pace = ShotPaceSettings.From(config.Source);
+            var vectors = CausalQuality.ApplyFatigue(new[] { new CausalVector(0, 0, "timing") }, arm);
+            var input = CausalQuality.Apply(side.UV, ShotPace.Boast(power, Match2Contact, side, config.Court, config.Physics.BallRadius, pace).Speed, vectors, settings);
+            return BoastSolver.Solve(Match2Contact, side.With(side.Z, input.Aim.y), input.Speed, pace.VMin, (float)config.Source.Get("shot.vCap"), config.Court, Factory(), config.Physics, ShotIntentSolver.DefaultFootprintRadius, out info);
+        }
+        [Test] public void Estimate_WithTheDefinerArm_MatchesTheStrokeTrajectory_AtNominalTiming()
+        {
+            var config = Config(); var traits = PlayerTraits.For(Catalog().Resolve(PlayerCatalog.FinisherId));
+            Assert.That(traits.PowerFraction, Is.GreaterThan(0f), "fixture: the Definer carries a power bonus");
+            var arm = FatigueArm.None.WithPlayer(traits);
+            foreach (float power in new[] { .5f, Match2Power, 1f })
+            {
+                var side = new SideAim(SurfaceId.LeftWall, Match2Depth, 1.8f);
+                var stroke = Stroke(config, side, power, arm, out var strokeInfo);
+                var preview = BoastPreview.Estimate(Match2Contact, side, power, config, Factory(), ShotIntentSolver.DefaultFootprintRadius, arm, out var info);
+                Assert.That(stroke.Solved && preview.Solved, Is.True, stroke.Reason + " / " + preview.Reason);
+                Assert.That(preview.Speed, Is.EqualTo(stroke.Speed).Within(1e-4f), "P=" + power);
+                Assert.That(info.Front.y, Is.EqualTo(strokeInfo.Front.y).Within(.1f), "P=" + power);
+                Assert.That(info.Front.x, Is.EqualTo(strokeInfo.Front.x).Within(.1f), "P=" + power);
+            }
+        }
+        [Test] public void Estimate_WithTheReferencePlayerOrNone_IsUnchanged_BitForBit()
+        {
+            var config = Config(); var side = new SideAim(SurfaceId.LeftWall, Match2Depth, 1.8f);
+            var before = BoastPreview.Estimate(Match2Contact, side, Match2Power, config, Factory(), ShotIntentSolver.DefaultFootprintRadius, out var beforeInfo);
+            var reference = FatigueArm.None.WithPlayer(PlayerTraits.For(Catalog().Resolve(PlayerCatalog.ReferenceId)));
+            foreach (var arm in new[] { FatigueArm.None, reference, FatigueArm.None.WithPlayer(PlayerTraits.For(null)) })
+            {
+                var preview = BoastPreview.Estimate(Match2Contact, side, Match2Power, config, Factory(), ShotIntentSolver.DefaultFootprintRadius, arm, out var info);
+                Assert.That((preview.Velocity, preview.Speed, preview.Reason, info.Front, info.Used, info.Evaluations), Is.EqualTo((before.Velocity, before.Speed, before.Reason, beforeInfo.Front, beforeInfo.Used, beforeInfo.Evaluations)));
+            }
+        }
         [Test] public void Schedule_SolvesAtTheStartOfATouch_ThenAtMostOncePerInterval_AndOnlyWhenThePowerMoved()
         {
             var s = new BoastPreviewSchedule(); var side = new SideAim(SurfaceId.LeftWall, 2, 1.5f); var p = Match2Contact;

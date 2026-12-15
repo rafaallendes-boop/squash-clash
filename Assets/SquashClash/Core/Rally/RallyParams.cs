@@ -29,7 +29,8 @@ namespace SquashClash.Core.Rally
         // A flight with no racket contact and no terminal event for this long is a block (must never happen).
         public double StallSeconds=20;
         // Match (spec 5.4, 5.2): point-a-rally to 7 by 2, pause between points in real seconds.
-        public double MatchTarget=7,MatchMargin=2,MatchPauseSeconds=2.5;
+        internal const int DefaultMatchTarget=7,DefaultMatchMargin=2;
+        public double MatchTarget=DefaultMatchTarget,MatchMargin=DefaultMatchMargin,MatchPauseSeconds=2.5;
         // Automatic serve: height of the hand and preferred landing spot in the receiver's quarter.
         public double ServeHandHeight=1.1,ServeLandingDepth=8,ServeLandingFromWall=1.4;
         // Serve kinds (design 2026-11-20-serve). ServeKindOn: 0 = the original automatic serve, 1 = lob or drive (default).

@@ -73,7 +73,7 @@ namespace SquashClash.Core.Tests
         [TestCase("\"all-round\"", "\"retired\"")]
         [TestCase("\"version\": 1", "\"version\": 2")]
         [TestCase("[50, 50,", "[51, 50,")]
-        [TestCase("[76, 35,", "[101, 35,")]
+        [TestCase("[75, 35,", "[101, 35,")]
         public void InvalidCatalogIsRejected(string before, string after)
         {
             Assert.That(json, Does.Contain(before));
@@ -92,8 +92,14 @@ namespace SquashClash.Core.Tests
                     Is.EqualTo(reference.StepsToReach(new Vector2(0, distance), 0, out _)));
 
             int Steps(string id, float meters) => PlayerTrials.RunSteps(catalog.Resolve(id), move, meters);
-            Assert.That(Steps("finisher", 1), Is.LessThan(Steps("retriever", 1)));
-            Assert.That(Steps("retriever", 6), Is.LessThan(Steps("finisher", 6)));
+            // Player types (2026-12-13): Speed alone moves acceleration and top speed, so the run follows each profile's SpeedFactor.
+            var byPace = catalog.Players.OrderByDescending(p => PlayerTraits.For(p).SpeedFactor).ToArray();
+            foreach (float meters in new[] { 1f, 6f })
+            {
+                for (int i = 1; i < byPace.Length; i++)
+                    Assert.That(Steps(byPace[i - 1].Id, meters), Is.LessThanOrEqualTo(Steps(byPace[i].Id, meters)), byPace[i - 1].Id + " vs " + byPace[i].Id + " at " + meters + " m");
+                Assert.That(Steps(byPace[0].Id, meters), Is.LessThan(Steps(byPace[byPace.Length - 1].Id, meters)));
+            }
             Assert.That(Steps("retriever", 6), Is.EqualTo(Steps("retriever", 6)));
         }
 

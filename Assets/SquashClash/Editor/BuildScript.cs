@@ -121,14 +121,15 @@ namespace SquashClash.EditorTools
         }
     }
 
-    internal sealed class PlayerMobilityBuildAssets : BuildPlayerProcessor
+    internal sealed class PlayerBuildAssets : BuildPlayerProcessor
     {
         public override void PrepareForBuild(BuildPlayerContext context)
         {
-            var defines = context.BuildPlayerOptions.extraScriptingDefines ?? Array.Empty<string>();
-            if (Array.IndexOf(defines, "SQUASH_DEV") >= 0)
-                context.AddAdditionalPathToStreamingAssets(
-                    Path.Combine(Application.dataPath, MatchPlayerMobility.EditorCatalogPath), MatchPlayerMobility.CatalogFile);
+            context.AddAdditionalPathToStreamingAssets(
+                Path.Combine(Application.dataPath, MatchPlayerMobility.EditorCatalogPath), MatchPlayerMobility.CatalogFile);
+            string fonts = Path.Combine(Application.dataPath, "SquashClash/Runtime/Visual/Fonts");
+            context.AddAdditionalPathToStreamingAssets(Path.Combine(fonts, "OFL.txt"), "Licenses/Rubik-OFL.txt");
+            context.AddAdditionalPathToStreamingAssets(Path.Combine(fonts, "Barlow-OFL.txt"), "Licenses/Barlow-OFL.txt");
         }
     }
 }

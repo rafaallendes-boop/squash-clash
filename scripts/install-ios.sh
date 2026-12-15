@@ -16,7 +16,14 @@ fi
 profile="$1"
 source "$(dirname "$0")/unity-env.sh"
 : "${DEVICE_ID:?Falta DEVICE_ID}" "${BUNDLE_ID:?Falta BUNDLE_ID}"
-app="$ROOT/Builds/DerivedData-$profile/Build/Products/$configuration-iphoneos/SquashClash.app"
+products="$ROOT/Builds/DerivedData-$profile/Build/Products/$configuration-iphoneos"
+# The app is named after productName (Squash Titans → SquashTitans.app); take the only one there instead of a fixed name.
+apps=("$products"/*.app)
+if [[ ${#apps[@]} != 1 || ! -d "${apps[0]}" ]]; then
+    printf 'Se esperaba una sola app en %s.\n' "$products" >&2
+    exit 1
+fi
+app="${apps[0]}"
 if [[ ! -d "$app" ]]; then
     printf 'No existe la app; ejecutar primero build-ios.sh %s.\n' "$profile" >&2
     exit 1

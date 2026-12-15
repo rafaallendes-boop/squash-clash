@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 using SquashClash.Core.Config;
+using SquashClash.Core.Players;
+using SquashClash.Runtime.Players;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Menu;
@@ -69,6 +71,21 @@ namespace SquashClash.Capture
         }
         [UnityTest] public IEnumerator CaptureAll()
         {
+            const string key=PlayerSelection.PublicPreferenceKey;
+            string saved=PlayerPrefs.HasKey(key)?PlayerPrefs.GetString(key):null;
+            try
+            {
+                PlayerPrefs.SetString(key,PlayerCatalog.ReferenceId);
+                yield return CaptureReferencePlayer();
+            }
+            finally
+            {
+                if(saved!=null)PlayerPrefs.SetString(key,saved);else PlayerPrefs.DeleteKey(key);
+                PlayerPrefs.Save();
+            }
+        }
+        private IEnumerator CaptureReferencePlayer()
+        {
             Application.targetFrameRate=60;
             string set=Environment.GetEnvironmentVariable("SQUASH_CAPTURE_SET");if(string.IsNullOrEmpty(set))set="scratch";
             string dir=Environment.GetEnvironmentVariable("SQUASH_CAPTURE_DIR");
@@ -78,7 +95,7 @@ namespace SquashClash.Capture
 
             // 1. Start menu as a player sees it (prod) and with the developer exit (dev).
             yield return Boot(false);yield return Shoot("menu-prod");
-            Click("menu-difficulty");Click("difficulty-level-hard");yield return Shoot("difficulty-level-hard");Click("difficulty-back");
+            Click("menu-settings");Click("settings-difficulty");Click("difficulty-level-hard");yield return Shoot("difficulty-level-hard");Click("difficulty-back");Click("settings-back");
             yield return Shutdown();
             yield return Boot(true);yield return Shoot("menu-dev");yield return Shutdown();
             // 1a. The same phone with its real insets (Dynamic Island, home indicator), and the credits.

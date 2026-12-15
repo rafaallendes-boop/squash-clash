@@ -9,19 +9,29 @@ namespace SquashClash.DevPanel
     {
         public VisualElement Root { get; } = new VisualElement { name = "player-mobility-section" };
 
+        private readonly Toggle toggle;
+        private readonly DropdownField profiles;
+
+        // The player can confirm a new choice while the lab is closed.
+        public void SyncSelection()
+        {
+            toggle.SetValueWithoutNotify(MatchPlayerMobility.Enabled);
+            profiles.SetValueWithoutNotify(MatchPlayerMobility.Selected.Id);
+        }
+
         public PlayerMobilitySection(AppBootstrap app)
         {
             Root.style.flexShrink = 0;
             var catalog = MatchPlayerMobility.Catalog;
             var selection = new PlayerSelection(catalog);
-            var toggle = new Toggle("Movilidad humana (próximo partido)") { name = "player-mobility-enabled" };
+            toggle = new Toggle("Movilidad humana (próximo partido)") { name = "player-mobility-enabled" };
             toggle.style.minHeight = 44;
             toggle.SetValueWithoutNotify(MatchPlayerMobility.Enabled);
             toggle.RegisterValueChangedCallback(evt => DevControlLog.Run(app, toggle.name,
                 () => MatchPlayerMobility.Enabled = evt.newValue));
             Root.Add(toggle);
 
-            var profiles = new DropdownField("Perfil humano")
+            profiles = new DropdownField("Perfil humano")
             {
                 name = "player-mobility-profile",
                 choices = catalog.Players.Select(player => player.Id).ToList(),

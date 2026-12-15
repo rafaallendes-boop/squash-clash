@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 using NUnit.Framework;
+using SquashClash.Core.Localization;
 using SquashClash.EditorTools;
 using UnityEditor;
 using UnityEditor.Build;
@@ -15,6 +16,10 @@ namespace SquashClash.Core.Tests
         private string directory;
         [SetUp] public void Setup(){directory=Path.Combine(Path.GetTempPath(),"squash-release-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(directory);}
         [TearDown] public void Cleanup(){if(Directory.Exists(directory))Directory.Delete(directory,true);}
+        [Test] public void ProductName_MatchesGameBrand()
+        {
+            Assert.That(PlayerSettings.productName, Is.EqualTo(GameBrand.Title));
+        }
         [Test] public void IosIcon_IncludingMarketing1024_IsBoundToTheReleaseAsset()
         {
             var target=NamedBuildTarget.iOS;var kinds=PlayerSettings.GetSupportedIconKinds(target);

@@ -1,6 +1,6 @@
 # Roadmap de trabajo — Squash Clash
 
-Corte del 12 dic 2026, con `main` en `fa62e195`. El iPhone sigue con la 1676 (`295aa980`, código de `5e834c4`); nada de lo fusionado el 11 y 12 dic está instalado. Fusiones comprobadas con `git log --first-parent` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
+Corte del 14 dic 2026, con `main` en `77975de7` (merge de #219). El iPhone tiene la 1909 (`0.1.0+70041189 prod`), sin la guardia de globo de #219. Fusiones comprobadas con `git log --first-parent` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
 
 ## Hecho desde el 25 nov
 
@@ -53,17 +53,31 @@ Corte del 12 dic 2026, con `main` en `fa62e195`. El iPhone sigue con la 1676 (`2
 - Matriz de layout con iPhone 17 Pro Max (1320×2868) e iPhone 16 (1179×2556). [#200](https://github.com/rafaallendes-boop/squash-clash/pull/200)
 - Inglés completo con guarda: recorrido bilingüe que falla si aparece texto del otro idioma; el aviso de la fuente pasa por `Loc`. [#201](https://github.com/rafaallendes-boop/squash-clash/pull/201)
 - Petición nativa de reseña de la App Store tras victorias elegibles (3 partidos en 2 días, una vez por versión, 120 días). [#202](https://github.com/rafaallendes-boop/squash-clash/pull/202)
+- Recorrido del revisor: comprueba que el centro de cada botón pulsado recibe el toque y señala el elemento que lo tapa. [#204](https://github.com/rafaallendes-boop/squash-clash/pull/204)
+- El estilo Completo se muestra como «All-round» en inglés y cabe en la placa «vs» y en el marcador. [#206](https://github.com/rafaallendes-boop/squash-clash/pull/206)
+- Identidad visual «Cobre»: paleta, menú, personajes y poses nuevas, y selector de jugador con movilidad. [#207](https://github.com/rafaallendes-boop/squash-clash/pull/207)
+- Reto entre compañeros: «Retar a un amigo» copia un mensaje con un código y «Aceptar reto» permite jugar contra el mismo rival (nivel, estilo y semilla) y comparar los resultados. [#208](https://github.com/rafaallendes-boop/squash-clash/pull/208) · [informe](reviews/2026-12-11-reto.md)
+- Ajustes: sonido, música, mano, vibración e idioma. [#209](https://github.com/rafaallendes-boop/squash-clash/pull/209), dentro de #208 · [informe](reviews/2026-12-11-ajustes.md)
+- «Retar a un amigo» abre la hoja de compartir de iOS. [#211](https://github.com/rafaallendes-boop/squash-clash/pull/211)
+- Puntos en silencio y aplausos según el largo del rally, público vivo en las gradas y nombre provisional «Squash Titans». [#212](https://github.com/rafaallendes-boop/squash-clash/pull/212), [#213](https://github.com/rafaallendes-boop/squash-clash/pull/213) y [#214](https://github.com/rafaallendes-boop/squash-clash/pull/214), dentro de #215
+- «Camino a Los Ángeles»: el camino se renombra sin año ni marcas, las etapas 7 y 8 pasan a Los Ángeles, la tarjeta de resultado ofrece «Siguiente desafío» tras ganar y la lista tiene «Volver a empezar» con confirmación. [#215](https://github.com/rafaallendes-boop/squash-clash/pull/215) · [spec §8](superpowers/specs/2026-12-11-camino-a-lima.md)
+- Tres canchas: Club del barrio (etapas 1–3), Cobre (4–6) y Noche en Los Ángeles (7–8), todas elegibles desde el inicio en Ajustes; Cobre queda idéntico. [#215](https://github.com/rafaallendes-boop/squash-clash/pull/215) · [spec](superpowers/specs/2026-12-13-canchas-design.md)
+- «Prepara el partido» al tocar «Jugar»: jugador, cancha, «Saltar» y «Mostrar antes de jugar». [#215](https://github.com/rafaallendes-boop/squash-clash/pull/215)
+- `build-ios.sh` e `install-ios.sh` buscan la app por su nombre de producto (`SquashTitans.app`). [#215](https://github.com/rafaallendes-boop/squash-clash/pull/215)
+- Tipos de jugador distintos: seis atributos con efecto real en el partido del humano (velocidad, resistencia, potencia, control, volea y colocación), radar de seis ejes en el selector y en «Prepara el partido», y calibración del 14 dic (el Definidor se cansa y recupera menos; el Fondista casi no se cansa). [#217](https://github.com/rafaallendes-boop/squash-clash/pull/217) · [spec](superpowers/specs/2026-12-13-player-types-design.md)
+- Guardia de globo del humano: con un apuntado de 3 m o más, un globo que iba a salir o a pegar en el fondo sin botar mantiene su punto del frontis y baja la velocidad hasta botar adentro; y la vista previa del dos paredes aplica el bono del jugador. [#219](https://github.com/rafaallendes-boop/squash-clash/pull/219) · [spec](superpowers/specs/2026-12-14-guardia-globo.md)
+- La dificultad se elige en «Prepara el partido», entre el jugador y la cancha; sale del menú y queda un acceso en Ajustes. [#217](https://github.com/rafaallendes-boop/squash-clash/pull/217)
 
 ## En curso
 
-- Nada en curso en `main`. Las PR abiertas sin revisar están en [AGENTS §6](../AGENTS.md#6-estado-actual-12-dic-2026).
+- #188, #189 y #193 siguen abiertas, fuera de las builds.
 
 ## Pendiente
 
-- **Ver en el iPhone lo del 11 y 12 dic.** Instalar una build con #190, #192, #201 y #202 en una ventana §8 y comprobar: Camino a Lima, el arranque en inglés, español y un tercer idioma, el aviso de reseña (solo en prod) y los desbordes en inglés del SE: «All-rounder» a lo ancho en la placa «vs» y en el marcador, y los dudosos «Too early!», «Too late!» y «Your record: 0 Perfects». [#201](https://github.com/rafaallendes-boop/squash-clash/pull/201)
-- **Movilidad en partido.** Decidir si se activa fuera de DEV y con qué perfiles (decisión de Rafael). [#198](https://github.com/rafaallendes-boop/squash-clash/pull/198)
+- **Ver en el iPhone lo que falta.** El 13 dic Rafael probó la 1875, la 1884 y la 1886 y dijo, literal: «Si, lo veo bien hasta el minuto.» Siguen sin comprobar en el teléfono el Reto (copiar, pegar y jugar un código), el idioma en caliente, el aviso de reseña (solo en prod) y «Too early!», «Too late!» y «Your record: 0 Perfects» en el SE en inglés. [#201](https://github.com/rafaallendes-boop/squash-clash/pull/201)
 - **Versión para la tienda.** `bundleVersion` sigue en `0.1.0`; la reseña «una vez por versión» y la carga a App Store Connect exigen subirla en cada publicación. [#202](https://github.com/rafaallendes-boop/squash-clash/pull/202), [#197](https://github.com/rafaallendes-boop/squash-clash/pull/197)
-- **Renovar el perfil.** El perfil vigente `133c6cfb` vence el 16 dic a las 12:34 Chile ([AGENTS §8](../AGENTS.md#8-firma-e-instalación)); hay que renovarlo antes de esa hora. Desde el 11 dic el iPhone tiene la 1676 (`295aa98`), instalada por wifi con ese perfil. Falta ver en el teléfono «Practicar volea» y «Practicar recepción».
+- **Renovar el perfil.** El perfil vigente `133c6cfb` vence el 16 dic a las 12:34 Chile ([AGENTS §8](../AGENTS.md#8-firma-e-instalación)); hay que renovarlo antes de esa hora, o pasar a la firma del equipo pagado. Falta ver en el teléfono «Practicar volea» y «Practicar recepción».
 - **Medir el búfer de 60 s en iPhone.** Medir eventos, CPU y pico de memoria con una ventana §8 y la aprobación de la pregunta 2. Rafael aprobó el tope para la propuesta. La implementación requiere su propia aprobación. [#174](https://github.com/rafaallendes-boop/squash-clash/pull/174), [registro del 9 dic](reviews/2026-11-18-po-approvals.md).
 - **Prueba presencial con 3–5 personas.** Estado «Esperando a Rafael». La sesión y sus resultados siguen pendientes. [RAL-132](https://linear.app/rallyiq/issue/RAL-132/ola0-prueba-presencial-con-3-a-5-personas), [prueba de producto de #178](https://github.com/rafaallendes-boop/squash-clash/pull/178).
-- **TestFlight.** La primera ronda se definió para probadores internos. El pago de Apple y TestFlight son exclusivos del PO. La publicación de una build en TestFlight sigue sin verificar. [#151](https://github.com/rafaallendes-boop/squash-clash/pull/151), [AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes).
+- **«Dos paredes».** Rafael, 14 dic: «se puede mejorar». Desde la parte delantera de la lateral la pelota va al rincón del mismo lado y no cruza; falta que Rafael diga qué no le gustó. [#219](https://github.com/rafaallendes-boop/squash-clash/pull/219)
+- **TestFlight.** Rafael pagó el Apple Developer Program el 13 dic a las 11:42 Chile y la cuenta quedó activa el 14 dic. Falta: aceptar los acuerdos y crear la app en App Store Connect (Rafael), decidir el bundle ID, firmar con el equipo pagado, subir la build y responder las preguntas de privacidad. La ficha todavía dice «Camino a Lima». El pago, la ficha y TestFlight son exclusivos del PO. [AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes)

@@ -17,7 +17,7 @@ namespace SquashClash.Runtime.Tests
             var document = Object.FindFirstObjectByType<UIDocument>();
             Assert.That(document, Is.Not.Null, "The boot screen must exist in the built scene.");
             var root = document.rootVisualElement;
-            Assert.That(root.Q<Label>("boot-title").text, Is.EqualTo("Squash Clash — First Ball"));
+            Assert.That(root.Q<Label>("boot-title").text, Is.EqualTo("Squash Titans — First Ball"));
             Assert.That(root.Q<Label>("build-label").text, Does.StartWith("0.1.0+"));
             Assert.That(Application.targetFrameRate, Is.EqualTo(60));
             yield return new WaitForSecondsRealtime(0.7f);

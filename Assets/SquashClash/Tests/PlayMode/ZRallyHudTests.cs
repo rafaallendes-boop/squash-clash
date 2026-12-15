@@ -97,7 +97,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(root.Q<Button>("rally-toggle").text,Is.EqualTo("Rally"));Assert.That(Shown(root.Q("rally-toggle")),Is.True);
             foreach(var name in new[]{"rally-status","rally-pause","rally-rematch","rally-demo"})Assert.That(Shown(root.Q(name)),Is.False,name);
             Assert.That(rally.Active,Is.False);Assert.That(app.Host.ActiveConfig.Hash,Is.EqualTo("ec3ff68ebdfa"));
-            Assert.That(root.Q<Label>("boot-title").text,Is.EqualTo("Squash Clash — First Ball"));
+            Assert.That(root.Q<Label>("boot-title").text,Is.EqualTo("Squash Titans — First Ball"));
             yield return null;
         }
         [UnityTest] public IEnumerator RallyButton_StartsTheRally_AndTheLineShowsScoreStrokesAndTurn()

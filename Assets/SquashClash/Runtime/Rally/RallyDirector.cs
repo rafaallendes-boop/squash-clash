@@ -8,10 +8,8 @@ using SquashClash.Runtime.App;
 using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
-#if UNITY_EDITOR || SQUASH_DEV
 using SquashClash.Core.Players;
 using SquashClash.Runtime.Players;
-#endif
 namespace SquashClash.Runtime.Rally
 {
     public enum RallyPhase { Off, HumanReception, RivalReception, PointOver, MatchOver }
@@ -54,9 +52,12 @@ namespace SquashClash.Runtime.Rally
         private bool resetEnergy=true;
         private double? testEnergy;
         private bool? pendingVolley;
-#if UNITY_EDITOR || SQUASH_DEV
         private PlayerProfile matchPlayerProfile;
-#endif
+        internal string MatchProfileId => matchPlayerProfile?.Id ?? PlayerCatalog.ReferenceId;
+        internal AiShot RivalVisualIntent => pendingShot;
+        // The human's player type for this match (spec 2026-12-13); Neutral outside a match, for the reference player and for the rival.
+        private PlayerTraits humanTraits;
+        public PlayerTraits HumanTraits=>humanTraits;
         public FatigueState HumanEnergy {get;private set;}
         public FatigueState RivalEnergy {get;private set;}
         public FatigueSettings FatigueSettings=>context?.Fatigue;
@@ -166,7 +167,9 @@ namespace SquashClash.Runtime.Rally
         private MatchScore NewMatch()
         {
 #if UNITY_EDITOR || SQUASH_DEV
-            matchPlayerProfile = app.DevTools ? MatchPlayerMobility.ProfileForNewMatch() : null;
+            matchPlayerProfile = app.DevTools ? MatchPlayerMobility.ProfileForNewMatch() : MatchPlayerMobility.PublicProfile;
+#else
+            matchPlayerProfile = MatchPlayerMobility.PublicProfile;
 #endif
             return new MatchScore((int)Params.MatchTarget, (int)Params.MatchMargin, PlayerId.Human);
         }
@@ -264,15 +267,17 @@ namespace SquashClash.Runtime.Rally
             if(pendingRivalBoast.HasValue){var p=Params.Clone();p.BoastRival=pendingRivalBoast.Value?1:0;Params=p;pendingRivalBoast=null;}
             context=new RallyContext(cfg,Params,factory);
             double humanStart=testEnergy??(resetEnergy?100:HumanEnergy?.Energy??100),rivalStart=testEnergy??(resetEnergy?100:RivalEnergy?.Energy??100);
+            // Player types (spec 2026-12-13): only the human of a match carries its traits; practice and the rival stay neutral.
+            humanTraits=Match!=null?PlayerTraits.For(matchPlayerProfile):PlayerTraits.Neutral;
             HumanEnergy=new FatigueState(context.Fatigue,humanStart);
+            if(!humanTraits.IsNeutral){HumanEnergy.CostFactor=humanTraits.EnduranceCostFactor;HumanEnergy.RecoverFactor=humanTraits.RecoveryBetweenFactor;}
             RivalEnergy=new FatigueState(context.Fatigue,rivalStart);
             resetEnergy=false;testEnergy=null;HumanEnergy.BeginPoint();RivalEnergy.BeginPoint();
             rivalBrain=RivalAi.For(context,Level,Style,MatchSeed+PointsPlayed*7919L);
             var humanMovement = context.Move;
-#if UNITY_EDITOR || SQUASH_DEV
-            if (Match != null) humanMovement = PlayerTrials.MovementFor(matchPlayerProfile, humanMovement);
-#endif
+            if (Match != null) humanMovement = humanTraits.Movement(humanMovement);
             Human=new PlayerBody(PlayerId.Human,Human?.Position??context.WaitPosition(PlayerId.Human),humanMovement);
+            if(!humanTraits.IsNeutral)Human.RecoveryFactor=humanTraits.RecoveryFactor;
             Rival=new PlayerBody(PlayerId.Rival,Rival?.Position??RivalWait(),context.Move);
             Rival.MoveTo(RivalWait(),0,BodyPhase.Recovering,BodyPhase.Waiting);
             humanBrain=new BotBrain(context,AutopilotTimingSigmaMs,Seed*31+PointsPlayed*104729L,AutopilotLine,ShotHeight.Mid,AutopilotPower);
@@ -302,7 +307,7 @@ namespace SquashClash.Runtime.Rally
             if(!Active||Phase!=RallyPhase.HumanReception||t==null||t.States.Count<2)return new VolleyCommit(false,default,null,null,"not-reception");
             // v2.2 order: the longest-window stance the normal body reaches; otherwise, up to S', the one it reaches sprinting.
             // The sprint is limited by the human's energy at the reception start (fatigue feel, section 1).
-            long now=bodyStep;var p=HumanVolley.Commit(ctx,t,rules,Human,now,delay,version);float sprint=1;float maxSprint=ctx.HumanVolleySprintAt(fatigue);
+            long now=bodyStep;var p=HumanVolley.Commit(ctx,t,rules,Human,now,delay,version);float sprint=1;float maxSprint=humanTraits.Sprint(ctx.HumanVolleySprintAt(fatigue));
             if(!p.Exists&&maxSprint>1&&now<=offer.SPrime)
             {var sp=HumanVolley.Commit(ctx,t,rules,Human,now,delay,version,maxSprint);if(sp.Exists){p=sp;sprint=maxSprint;}}
             if(!p.Exists)return new VolleyCommit(false,default,null,null,p.Reason=="no-intercept"?"commit-unreachable":p.Reason);
@@ -331,8 +336,8 @@ namespace SquashClash.Runtime.Rally
                 if(ctx.HumanVolleyV2)
                 {
                     // Volley v2.x (design 2026-11-20): the offer from the body as it starts this reception (M1 already set), chosen by a touch.
-                    var start=Human.Clone();VolleyOfferDetail offer=VolleyOfferDetail.None("not-planned");double fatigue=HumanReceptionFatigue;
-                    controller.SetNextVolley((t,bounce)=>{offer=HumanVolley.OfferDetail(ctx,t,rules,start,delay,version,fatigue);LastHumanOffer=offer;return offer.Offer;});
+                    var start=Human.Clone();VolleyOfferDetail offer=VolleyOfferDetail.None("not-planned");double fatigue=HumanReceptionFatigue;var traits=humanTraits;
+                    controller.SetNextVolley((t,bounce)=>{offer=HumanVolley.OfferDetail(ctx,t,rules,start,delay,version,fatigue,traits);LastHumanOffer=offer;return offer.Offer;});
                     controller.SetNextVolleyCommit((t,touch)=>CommitHumanVolley(ctx,t,rules,delay,version,offer,fatigue));
                 }
                 else controller.SetNextVolley((t,bounce)=>ctx.VolleyFor(t,rules,positions,bounce,delay,version));
@@ -340,7 +345,7 @@ namespace SquashClash.Runtime.Rally
             controller.SetNextReceptionFatigue(HumanReceptionFatigue);controller.SetNextReceptionServe(serve);
             controller.SetNextServeReceptionEarlyMs(context.ServeReceptionEarlyMs(PlayerId.Human,committed));
             // The human's arm is read at its exact contact step, inside the authoritative solve, so bodies must be advanced to it.
-            if(context.Fatigue.Enabled)controller.SetNextStrikerFatigue(HumanStrikerArm);
+            if(context.Fatigue.Enabled||!humanTraits.IsNeutral)controller.SetNextStrikerFatigue(HumanStrikerArm);
             // The fixed-body contact planner reads the human from the launch configuration, as practice already does.
             var at=HumanPlan.BodyAtContact;
             var source=app.Tuning.ApplyPending().With("human.x",at.x).With("human.z",at.y);
@@ -413,10 +418,12 @@ namespace SquashClash.Runtime.Rally
         }
         // f_s of the human at its contact step. The preview (contact still ahead) uses the energy as it is now; the authoritative
         // solve first brings bodies and energy up to that very step, exactly what the next StepBodies would do, only earlier.
+        // The human's arm as the contact preview sees it (two-wall forecast): the player type's power bonus rides on it.
+        public FatigueArm HumanPreviewArm()=>context==null||HumanEnergy==null?FatigueArm.None:HumanStrikerArm(0,false);
         private FatigueArm HumanStrikerArm(long step,bool authoritative)
         {
-            if(!authoritative)return context.Fatigue.Arm(HumanEnergy.Energy);
-            AdvanceBodiesTo(step);return context.Fatigue.Arm(HumanEnergy.EnergyAt(step));
+            if(!authoritative)return context.Fatigue.Arm(HumanEnergy.Energy).WithPlayer(humanTraits);
+            AdvanceBodiesTo(step);return context.Fatigue.Arm(HumanEnergy.EnergyAt(step)).WithPlayer(humanTraits);
         }
         // The same whole-step advance StepBodies performs for a moving ball, up to an exact step. A step already taken is a no-op,
         // and the clamp to one second of steps is the one StepBodies has always had.

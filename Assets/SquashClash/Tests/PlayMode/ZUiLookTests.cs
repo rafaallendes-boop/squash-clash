@@ -9,7 +9,7 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Tests
 {
-    // Menu and stroke look (18 nov), presentation only: the player's surfaces draw with the bundled Rubik (SIL OFL 1.1),
+    // Menu and stroke look (18 nov), presentation only: the player's surfaces draw with Barlow Condensed and Rubik (SIL OFL 1.1),
     // the shot note takes the tone of the result it names (same words, same moment) and pops once when a stroke is judged,
     // and every text a player reads on the menu, the tutorial, the header and the pause card keeps a readable contrast.
     // Named to run last (see ZRallyHudTests).
@@ -32,18 +32,18 @@ namespace SquashClash.Runtime.Tests
             yield return Boot(true);yield return null;
             var expected=new Dictionary<string,string>
             {
-                {"menu-title","Rubik-BoldItalic"},{"menu-play","Rubik-BoldItalic"},{"menu-howto","Rubik-Bold"},
-                {"menu-build","Rubik-Regular"},{"tutorial-title","Rubik-BoldItalic"},{"tutorial-body","Rubik-Regular"},
-                {"pause-title","Rubik-BoldItalic"},{"pause-continue","Rubik-Bold"},{"match-result-title","Rubik-BoldItalic"},{"match-result-score","Rubik-BoldItalic"},
-                {"rally-banner-title","Rubik-BoldItalic"},{"rally-score-human","Rubik-BoldItalic"},{"rally-pause","Rubik-Bold"},{"shot-note","Rubik-BoldItalic"}
+                {"menu-title","BarlowCondensed-ExtraBoldItalic"},{"menu-play","BarlowCondensed-ExtraBoldItalic"},{"menu-howto","Rubik-Bold"},
+                {"menu-build","Rubik-Regular"},{"tutorial-title","BarlowCondensed-ExtraBoldItalic"},{"tutorial-body","Rubik-Regular"},
+                {"pause-title","BarlowCondensed-ExtraBoldItalic"},{"pause-continue","Rubik-Bold"},{"match-result-title","BarlowCondensed-ExtraBoldItalic"},{"match-result-score","BarlowCondensed-ExtraBoldItalic"},
+                {"rally-banner-title","BarlowCondensed-ExtraBoldItalic"},{"rally-score-human","BarlowCondensed-ExtraBoldItalic"},{"rally-pause","Rubik-Bold"},{"shot-note","BarlowCondensed-ExtraBoldItalic"}
             };
             foreach(var pair in expected)Assert.That(FontName(Find(pair.Key)),Is.EqualTo(pair.Value),pair.Key);
             // The level buttons live on the difficulty screen (SP-53): measured with it open, same font as before.
-            Click("menu-difficulty");yield return null;
+            Click("menu-settings");Click("settings-difficulty");yield return null;
             Assert.That(FontName(Find("difficulty-level-easy")),Is.EqualTo("Rubik-Bold"),"difficulty-level-easy");
         }
-        // Front 4, criterion C8: the «vs» plate speaks in Rubik Bold Italic, and its centre line is the court's red (--line).
-        [UnityTest] public IEnumerator VsPlate_UsesRubikBoldItalic_AndTheCourtLineColour()
+        // Front 4, criterion C8: the «vs» plate uses the poster face, and its centre line is copper.
+        [UnityTest] public IEnumerator VsPlate_UsesBarlowCondensed_AndTheCopperLine()
         {
             yield return Boot(true);
             double clock=1000;SquashClash.Runtime.Rally.VsPlate.Now=()=>clock;
@@ -51,12 +51,12 @@ namespace SquashClash.Runtime.Tests
             {
                 SquashClash.Runtime.Rally.RallyHud.VsPlateOn=true;rally.SetNewServe(true);
                 yield return StartMatch();clock+=.18;Refresh();yield return null;
-                Assert.That(FontName(Find("vs-plate-you")),Is.EqualTo("Rubik-BoldItalic"));Assert.That(Find("vs-plate-you").resolvedStyle.fontSize,Is.EqualTo(34));
-                Assert.That(FontName(Find("vs-plate-style")),Is.EqualTo("Rubik-BoldItalic"));Assert.That(Find("vs-plate-style").resolvedStyle.fontSize,Is.EqualTo(34));
-                Assert.That(FontName(Find("vs-plate-versus")),Is.EqualTo("Rubik-BoldItalic"));Assert.That(Find("vs-plate-versus").resolvedStyle.fontSize,Is.EqualTo(20));
+                Assert.That(FontName(Find("vs-plate-you")),Is.EqualTo("BarlowCondensed-ExtraBoldItalic"));Assert.That(Find("vs-plate-you").resolvedStyle.fontSize,Is.EqualTo(34));
+                Assert.That(FontName(Find("vs-plate-style")),Is.EqualTo("BarlowCondensed-ExtraBoldItalic"));Assert.That(Find("vs-plate-style").resolvedStyle.fontSize,Is.EqualTo(34));
+                Assert.That(FontName(Find("vs-plate-versus")),Is.EqualTo("BarlowCondensed-ExtraBoldItalic"));Assert.That(Find("vs-plate-versus").resolvedStyle.fontSize,Is.EqualTo(20));
                 Assert.That(FontName(Find("vs-plate-rival-label")),Is.EqualTo("Rubik-Bold"));Assert.That(Find("vs-plate-rival-label").resolvedStyle.fontSize,Is.EqualTo(13));
                 var line=(Color32)Find("vs-plate-line").resolvedStyle.backgroundColor;
-                Assert.That(((int)line.r,(int)line.g,(int)line.b),Is.EqualTo((206,32,45)),"--line");
+                Assert.That(((int)line.r,(int)line.g,(int)line.b),Is.EqualTo((255,123,86)),"--copper");
                 Assert.That(Find("vs-plate-line").resolvedStyle.width,Is.EqualTo(3).Within(.5f));
             }
             finally {SquashClash.Runtime.Rally.VsPlate.Now=()=>Time.unscaledTimeAsDouble;}
@@ -78,7 +78,7 @@ namespace SquashClash.Runtime.Tests
                 var label = Find<Label>(expected.name);
                 Assert.That(label.text, Is.EqualTo(expected.text));
                 Assert.That(label.pickingMode, Is.EqualTo(PickingMode.Ignore));
-                Assert.That(FontName(label), Is.EqualTo("Rubik-BoldItalic"));
+                Assert.That(FontName(label), Is.EqualTo("BarlowCondensed-ExtraBoldItalic"));
                 Assert.That(label.resolvedStyle.fontSize, Is.EqualTo(20));
                 Assert.That(label.resolvedStyle.backgroundColor.a, Is.Zero);
                 Assert.That(Shadow(label), Is.EqualTo(Shadow(Find("shot-note"))));
@@ -211,11 +211,13 @@ namespace SquashClash.Runtime.Tests
             var music=Find<Button>("menu-music");flow.ToggleMusic();
             Assert.That(music.ClassListContains("sc-toggle--off"),Is.True,"music off is marked");flow.ToggleMusic();
         }
-        [UnityTest] public IEnumerator Credits_DrawWithRubik_AndAreReadable()
+        [UnityTest] public IEnumerator Credits_DrawWithBarlowAndRubik_AndAreReadable()
         {
             yield return Boot(true);yield return null;
             Click("menu-credits");Refresh();yield return null;yield return null;
-            Assert.That(FontName(Find("credits-title")),Is.EqualTo("Rubik-BoldItalic"));
+            Assert.That(Find<Label>("credits-display").text, Is.EqualTo("Barlow Condensed"));
+            Assert.That(Find<Label>("credits-display-copyright").text, Does.Contain("Copyright 2017 The Barlow Project Authors"));
+            Assert.That(FontName(Find("credits-title")),Is.EqualTo("BarlowCondensed-ExtraBoldItalic"));
             Assert.That(FontName(Find("credits-font-copyright")),Is.EqualTo("Rubik-Regular"));
             Assert.That(FontName(Find("credits-back")),Is.EqualTo("Rubik-Bold"));
             AssertReadable("credits-layer");
