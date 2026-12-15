@@ -102,11 +102,11 @@ namespace SquashClash.Core.Tests.Rally
         [TestCase(4,true,false)]
         [TestCase(7,true,false)]
         [TestCase(8,true,true)]
-        public void CaminoALima_StageFourAndTheChampion_FromTheStagesWon(int won,bool stageFour,bool champion)
+        public void CaminoALosAngeles_StageFourAndTheChampion_FromTheStagesWon(int won,bool stageFour,bool champion)
         {
             var unlocked=Unlocked(AchievementRules.ForMatch(Match(won:false,human:1,rival:7,careerStagesWon:won)));
-            Assert.That(unlocked.Contains(GameCenterIds.LimaStage4),Is.EqualTo(stageFour));
-            Assert.That(unlocked.Contains(GameCenterIds.LimaChampion),Is.EqualTo(champion));
+            Assert.That(unlocked.Contains(GameCenterIds.CareerStage4),Is.EqualTo(stageFour));
+            Assert.That(unlocked.Contains(GameCenterIds.CareerChampion),Is.EqualTo(champion));
             Assert.That(CareerLadder.Stages.Count,Is.EqualTo(8),"the champion is the last stage");
         }
 
@@ -115,7 +115,7 @@ namespace SquashClash.Core.Tests.Rally
         {
             var report=AchievementRules.ForMatch(Match(won:false,human:1,rival:7,bestWinStreak:3,careerStagesWon:2));
             Assert.That(report.Scores.Select(s=>(s.Board,s.Value)).ToArray(),
-                Is.EqualTo(new[]{(GameCenterIds.LimaStagesBoard,2L),(GameCenterIds.BestWinStreakBoard,3L)}));
+                Is.EqualTo(new[]{(GameCenterIds.CareerStagesBoard,2L),(GameCenterIds.BestWinStreakBoard,3L)}));
             var onlyStreak=AchievementRules.ForMatch(Match(bestWinStreak:1));
             Assert.That(onlyStreak.Scores.Select(s=>s.Board).ToArray(),Is.EqualTo(new[]{GameCenterIds.BestWinStreakBoard}));
             Assert.That(onlyStreak.Empty,Is.False);
@@ -163,12 +163,12 @@ namespace SquashClash.Core.Tests.Rally
                 "cl.rafaallendes.squashclash.ach.win_streak_5",
                 "cl.rafaallendes.squashclash.ach.point_streak_5",
                 "cl.rafaallendes.squashclash.ach.drill_perfect_10",
-                "cl.rafaallendes.squashclash.ach.lima_stage_4",
-                "cl.rafaallendes.squashclash.ach.lima_champion",
+                "cl.rafaallendes.squashclash.ach.career_stage_4",
+                "cl.rafaallendes.squashclash.ach.career_champion",
             }));
             Assert.That(GameCenterIds.Leaderboards.ToArray(),Is.EqualTo(new[]
             {
-                "cl.rafaallendes.squashclash.lb.lima_stages",
+                "cl.rafaallendes.squashclash.lb.career_stages",
                 "cl.rafaallendes.squashclash.lb.best_win_streak",
             }));
         }
