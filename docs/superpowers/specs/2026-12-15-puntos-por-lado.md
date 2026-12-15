@@ -1,8 +1,8 @@
 # Spec: puntos por lado al final del partido (15 dic 2026)
 
-**Estado:** borrador r1. Espera el sí de Rafael a los criterios (CA) y a las decisiones (P) de §7. Mientras no lo dé, no se abre RED ni se implementa.
+**Estado:** borrador r3. Espera el sí de Rafael a los criterios (CA) y a las decisiones (P) de §7. Mientras no lo dé, no se abre RED ni se implementa.
 **Autoría:** Claude Opus (claude-opus-5-5), por encargo de SC-PM. Es solo la spec: sin código, sin tests, sin Unity.
-**Revisión:** Codex hizo la revisión cruzada r1 sobre `57e4da2b` y pidió cambios ([comentario](https://github.com/rafaallendes-boop/squash-clash/pull/233#issuecomment-7749801997)). Esta versión los atiende; la respuesta a cada hallazgo está en §8.
+**Revisión:** Codex hizo la revisión cruzada r1 sobre `57e4da2b` y pidió cambios ([comentario](https://github.com/rafaallendes-boop/squash-clash/pull/233#issuecomment-7749801997)); la respuesta está en §8. Hizo la r2 sobre `d68fbff9` y volvió a pedir cambios ([comentario](https://github.com/rafaallendes-boop/squash-clash/pull/233#issuecomment-7750104435)). Esta versión los atiende; la respuesta a cada hallazgo de r2 está en §9.
 **Base:** `origin/main` en `59301ae7`, que incluye #226 (merge `28b8f80f`).
 **Origen:** el 15 dic a las 17:51 (Chile) Rafael dijo, literal: «Perfecto. Avanza en esas mejoras. Empieza a desplegar.». SC-Lead priorizó esta mejora en tercer lugar: «Estadísticas por lado: puntos ganados con drive y con revés al final del partido, sobre #226. Cualquier umbral queda para Rafael.». La idea de la línea es de SC-Creativo y la de los porcentajes, del Game Designer.
 
@@ -27,6 +27,12 @@ Las rutas de código se entienden bajo `Assets/SquashClash/`.
 - `ZPointSummaryTests.cs:312-340` (criterio (e)) compara la transcripción de métricas de dos corridas del mismo código, con `ExtendedCardOn` apagado y encendido. Enmascara marcas de tiempo, `matchId` y campos de reloj (`:345-369`), con una tolerancia de 1e-6 ms (`:26-28`).
 - `Tests/PlayMode/ZReplayButtonTests.cs:204` compara **la lista exacta de descendientes con nombre** de `match-result-card` con el árbol de `main` más la fila del Reto. `ZReplayButtonTests.cs:104-110,272-283,494-498` toma una foto de toda la capa `match-result` (nombres, clases, textos, visibilidad y posición) y la compara antes y después de ver la repetición.
 
+Otras comprobaciones vigentes sobre la capa `match-result`, que tampoco se tocan (las cita la revisión r2):
+- `ZReplayButtonTests` abre el resultado con `autopilot=false` y sin golpes del humano (`:64-80`): en esas fotos el humano no tiene puntos con lado.
+- `Tests/PlayMode/ZRacketGreetingTests.cs:374-401` compara, al activar el saludo con raqueta, los textos y el `display` de toda la capa, el **número de elementos del árbol raíz** y las cajas de la tarjeta y de sus botones.
+- `Tests/PlayMode/ZChallengeTests.cs:274-316` y `Tests/PlayMode/ZCareerLayoutTests.cs:122-144` comprueban el encaje de la capa con el Reto y con «Siguiente etapa», en los seis teléfonos y en los dos idiomas, y que la tarjeta no tape `boot-header`. `AssertFits` (`ZDeviceFixture.cs:137-163`) exige que cada texto y cada botón visibles de la capa quepan en la zona segura, pero solo comprueba solapamientos **entre botones**.
+- **«Copiado» del Reto.** Es un `Label` hijo de la tarjeta (`match-result-copied`), solo existe en la tarjeta con el botón del Reto y se ve 2,5 s tras compartir (`RallyHud.Challenge.cs:30,39-46,56-60`). Flota sobre el borde superior de la tarjeta: `position: absolute; top: -40px; height: 32px; left: 15%; right: 15%` (`Hud.uss:321`). Ocupa la franja que va de 40 a 8 unidades por encima del borde superior de la tarjeta, según el estilo; la medida que manda es la de `worldBound` (CA-10(b)).
+
 ### 1.3 El lado de cada golpe del humano
 - **Lado geométrico.** `StrokeSide { Drive, Backhand }` está en `Core/Shot/BodyFrame.cs:5`. `BodyFrame.SideFor(ball)` (`:17`) da `Drive` si `ball.x <= body.x` para un diestro. En la física el humano es siempre diestro (`BodyFrame.From` pasa `rightHanded=true`, `:13-16`).
 - **Mano elegida.** «Mano: diestro/zurdo» (`Runtime/Visual/Handedness.cs:7-13`, se cambia en `FirstRunFlow.cs:866`) es solo visual en la física, pero **elige qué atributo actúa**. El lado dibujado cruza el brazo: para el diestro, el `Backhand` geométrico es su revés; para el zurdo, lo es el `Drive` geométrico (`Core/Players/PlayerTraits.cs:59-66`, `Runtime/Shot/SwingView.cs:89`). `FatigueArm.ForSide` (`Core/Shot/FatigueArm.cs:21-26`) aplica el rating `Forehand` o `Backhand` según ese lado dibujado. El director pasa `Handedness.Left` en cada golpe (`Runtime/Rally/RallyDirector.cs:429-430`).
@@ -40,19 +46,26 @@ Las rutas de código se entienden bajo `Assets/SquashClash/`.
   - director: `Active && Phase == HumanReception && record.LaunchId == flightLaunchId` (`RallyDirector.cs:398`).
 - El director guarda el registro y **después**, en `Tick`, acepta o rechaza el contacto: `PointRules.RacketContact(PlayerId.Human)` (`RallyDirector.cs:491-509`, aceptación en `:498`). Un `Applied` rechazado suma `SystemFaults` y no es golpe.
 - `PointRules.RacketContact` (`Core/Rally/PointRules.cs:143-147`) incrementa `Shots` y fija `Striker`. `Begin` y `BeginServe` (`:107-118`) los reinician. `PointResult` (`RallyDirector.cs:16-24`, creado en `:623-638`) entrega el ganador, la causa y el total de golpes, pero **no** el último contacto humano aceptado. `Rules.Striker` dice quién actuó último: puede ser el sacador o el rival.
-- **Demo.** El piloto automático encola órdenes sin toque y sin `SideAim` (`RallyDirector.cs:481-488`). Si hay selector, el controlador descarta la volea que ningún toque eligió (`ShotController.cs:280-282`). Por eso **un partido de Demo no produce voleas ni dos paredes del humano**.
+- **Demo.** El piloto automático encola órdenes sin toque y sin `SideAim` (`RallyDirector.cs:481-488`), así que no hace dos paredes. Con la volea elegida por toque (volea v2, el modo por defecto: `HumanVolleyMode = 3`, `RallyParams.cs:72`), el controlador descarta la volea que ningún toque eligió (`ShotController.cs:280-282`). Por eso, **con esa configuración, un partido de Demo no produce voleas ni dos paredes del humano**. El modo DEV de volea v1 usa un plan sin selector (`RallyDirector.cs:337-347`, `ShotController.cs:280-284`), y en él la Demo sí puede volear.
+- **Cuándo se acepta, dentro de un mismo `Tick`.** Si `RacketContact(PlayerId.Human)` acepta el golpe, el director pasa a `RivalReception` y llama a `PlanRival()` y a `TickRival()` en el **mismo** llamado (`RallyDirector.cs:498-504`). Ese `TickRival` puede golpear por el rival y relanzar (`:603-616`, con `Rules=committed.Clone()` en `LaunchToHuman`, `:362`) o cerrar el punto y emitir `PointEnded` (`:620-621,623-638`) antes de que vuelva el `Tick`. Una lectura de `Rules` hecha por el test **después** del `Tick` puede, entonces, no ver al humano como `Striker`.
+- **Lo que sí da el código para contar golpes aceptados sin el código nuevo.**
+  - Los contactos aceptados alternan siempre: `RacketContact` exige `who == ToHit` y después invierte `ToHit` (`PointRules.cs:138,143-147`). En un partido, `BeginServe` (`:118`) deja como primero en golpear al que resta, y el saque no es un `RacketContact`.
+  - `PointResult.Shots` (`RallyDirector.cs:632`) es el total de contactos aceptados del punto y llega dentro de `PointEnded`.
+  - El sacador del punto se lee en `RallyStarted`, como hace `FirstRunFlow.OnFirstMatchRallyStarted` (`FirstRunFlow.cs:1139-1142`). `Match.Server` cambia al adjudicar el punto.
+  - Cada recepción del humano es un lanzamiento distinto del host (`LaunchToHuman`, `RallyDirector.cs:357-359`), con su `LaunchId`. Durante el modo, `host.LaunchId` es igual al `flightLaunchId` privado del director: si difieren, `Tick` detiene el modo (`:412`).
+  - Si un `Applied` se rechaza, el director suma `SystemFaults` y no le da la pelota al rival (`:507`). Por eso, en ese punto, el humano no vuelve a recibir.
 - **El saque del humano no tiene lado.** El director lo lanza solo (`RallyDirector.cs:303`). El gesto únicamente elige `ServeType.Lob` o `ServeType.Drive` (`:233`), y ese `Drive` es un tipo de saque, no el lado del golpe. `PlayerAttribute.Drive` (`Core/Players/PlayerCatalog.cs:11`) es otro atributo del laboratorio DEV. Los identificadores nuevos usan `Forehand`/`Backhand` o `StrokeSide`, nunca un `Drive` suelto.
 
 ### 1.5 Perfiles, tanteo y geometría
 - `PlayerProfile` (`PlayerCatalog.cs:16`) expone `Rating(PlayerAttribute)` (`:35`). El par `Forehand`/`Backhand` suma 100 (`:104-105`). En `Editor/PlayerSelection/Players.v1.json` (`59301ae7`): Completo 50/50, Fondista 50/50, **Definidor 65/35** y **Estratega 30/70**. El perfil del partido se identifica con `rally.MatchProfileId` (`RallyDirector.cs:56`; el HUD ya lo usa en `RallyHud.cs:404`).
 - En español el juego dice «Drive» y «Revés» (`LocStrings.cs:26-27`, `trait.forehand` y `trait.backhand`); en inglés, «Forehand» y «Backhand».
 - Un partido es un game a 7 **por dos de diferencia, sin tope** (`Core/Rally/MatchScore.cs:7,16-24`). El humano puede terminar con 0 puntos (0-7) o con más de 7 (por ejemplo 12-10).
-- **Geometría.** Cerca del 70 % de los **golpes** del humano caen en el lado `Backhand` geométrico (70,62 % en Completo, `docs/validation/2026-12-15-a1/a1-M/sides.tsv:2-3`). **No hay medición de puntos por lado.** Que los puntos se repartan parecido a 30/70 es una hipótesis que P8 tiene que comprobar.
+- **Geometría.** Cerca del 70 % de los **golpes** del humano caen en el lado `Backhand` geométrico (70,62 % en Completo, `docs/validation/2026-12-15-a1/a1-M/sides.tsv:2-3`). **No hay medición de puntos por lado.** Que los puntos se repartan parecido a 30/70 es una hipótesis. P8 la mide como dato, sin que el resultado cambie criterios.
 
 ### 1.6 Lo que falta (trabajo nuevo)
 - Un registro, por punto, del lado del **último golpe humano aceptado por las reglas**, y un conteo de puntos por lado en el partido.
 - Una fila en la tarjeta de resultado que no rompa los oráculos de §1.2 (P7).
-- Un registro de referencia de métricas tomado sobre la base, para CA-10.
+- Un registro de referencia de métricas tomado sobre la base, para CA-11.
 
 ## 2. Alcance
 
@@ -78,11 +91,11 @@ Donde un CA depende de una P, lleva entre corchetes la opción recomendada. Si R
 
 - **CA-1. Conteo puro (EditMode).** Una clase nueva de Core, sin Unity (por ejemplo `Core/Rally/SidePointTally.cs`), recibe:
   - el inicio de cada punto;
-  - cada golpe humano **aceptado por las reglas**, con su lado dibujado;
+  - cada **candidato** del humano que el director evalúa, con su lado dibujado y con el valor que devolvió `RacketContact(PlayerId.Human)` (aceptado o rechazado);
   - el fin del punto, con su ganador.
 
-  Cuenta solo los puntos que gana el humano y tienen lado [P2(b)]. Otro golpe aceptado en el mismo punto reemplaza al anterior. El inicio de un punto borra el lado pendiente. Un punto del rival, un punto sin ganador o un punto del humano sin golpe aceptado no suman a ningún lado; este último suma a «sin lado». `Reset` deja todo en cero. Casos obligatorios:
-  - un candidato no aceptado no cambia el último lado;
+  El filtro de entrega vive en esta clase: solo un candidato aceptado cambia el último lado. Cuenta solo los puntos que gana el humano y tienen lado [P2(b)]. Otro golpe aceptado en el mismo punto reemplaza al anterior. El inicio de un punto borra el lado pendiente. Un punto del rival, un punto sin ganador o un punto del humano sin golpe aceptado no suman a ningún lado; este último suma a «sin lado». Expone, además, cuántos candidatos aceptados y cuántos rechazados recibió en el partido (para CA-7). `Reset` deja todo en cero. Casos obligatorios:
+  - un candidato rechazado no cambia el último lado, ni como primer candidato del punto ni después de uno aceptado;
   - un error del rival tras un golpe humano cuenta para el lado de ese golpe;
   - un saque humano directo queda «sin lado»;
   - una falta de saque del rival queda «sin lado»;
@@ -94,31 +107,47 @@ Donde un CA depende de una P, lleva entre corchetes la opción recomendada. Si R
 - **CA-4. Texto (EditMode).** En español «Por lado: Drive 67 % · Revés 33 %» y en inglés «By side: Forehand 67% · Backhand 33%» [P1(b), P7]. Los porcentajes son enteros y suman 100 [P6]. Los nombres salen de `trait.forehand` y `trait.backhand`. Se fijan con valores exactos 6/3, 1/0, 0/1, 1/7, 4/4, 1/2 y 9/3; el último es un tanteo por encima de 7.
 - **CA-5. Muestras chicas (EditMode).** Sin ningún punto con lado (0 puntos, 0-7, o solo «sin lado»), la fila queda oculta. Con un solo lado se muestran los dos, con 0 % en el otro. No hay mínimo de puntos [P4]. Nada depende de que el partido termine en 7.
 - **CA-6. Lado fuerte (EditMode y PlayMode).** La elección compara solo `PlayerProfile.Rating(Forehand)` con `Rating(Backhand)`, sin umbral [P3(b)]. Con **diestro y con zurdo**, el Definidor destaca «Drive», el Estratega destaca «Revés» y Completo, Fondista y `null`/referencia no destacan nada. En PlayMode se comprueba sobre la fila real que solo el elemento de ese lado lleva la clase de destaque (por ejemplo `sc-result-side--strong`).
-- **CA-7. Cuadra con un recuento independiente (PlayMode).** El test hace su propio recuento, sin usar el código nuevo:
-  - registra cada `ShotResolved` con `Applied`, junto con su `LaunchId`, `AttemptId`, `ContactStep` y `ContactX/Y/Z`, y la referencia y la mano capturadas dentro del callback;
-  - da por **aceptado** un golpe cuando, en un paso posterior del test, `rally.Rules.Shots` sube con `rally.Rules.Striker == Human` dentro del mismo punto (`PointRules.cs:143-147`);
-  - en cada `PointEnded`, toma el último golpe aceptado del punto.
+- **CA-7. Cuadra con un recuento independiente (PlayMode).** El test hace su propio recuento, sin usar el código nuevo y **sin leer `Rules` después del `Tick`** (§1.4). Todo se lee dentro de los eventos, que el director emite de forma síncrona:
+  - **En `RallyStarted`:** guarda el sacador del punto (`rally.Match.Server`) y `rally.SystemFaults`, y vacía la lista de candidatos del punto.
+  - **En `ShotResolved`:** registra cada registro con `Applied` que pasa el mismo filtro del director (`RallyDirector.cs:398`): `rally.Active`, `rally.Match != null`, `rally.Phase == HumanReception` y `record.LaunchId == app.Host.LaunchId` (el `flightLaunchId` privado es igual a `host.LaunchId` mientras el modo sigue activo, §1.4). Guarda `LaunchId`, `AttemptId`, `ContactStep`, `ContactX/Y/Z`, `Side` y la referencia y la mano capturadas dentro del callback. Si un mismo `LaunchId` trae más de un `Applied` que pase el filtro, el test falla con los `AttemptId` en el mensaje: es una sorpresa, y se detiene (§2 de AGENTS).
+  - **En `PointEnded`:** con `result.Shots` y el sacador calcula k, los contactos aceptados del humano en el punto. Como los contactos alternan y el primero es del que resta (§1.4): si sacó el rival, k = ⌈Shots/2⌉; si sacó el humano, k = ⌊Shots/2⌋. Sea n el número de `LaunchId` distintos de la lista del punto. Se exige n = k, o n = k + 1 con `rally.SystemFaults` mayor que al inicio del punto (el último candidato fue rechazado) o con el punto cortado por `MaxShots`, sin ganador (`RallyDirector.cs:417`). Los aceptados son los k primeros en orden de llegada; el último aceptado es el k-ésimo. Si k > 0 y el último contacto del punto, por paridad, es del humano, se exige además que `rally.Rules.Striker == Human` leído **dentro** del `PointEnded` (en ese momento, `Rules` es el del cierre, `:625`).
+  - El lado de cada punto que gana el humano es el del k-ésimo candidato (con su referencia y su mano, como CA-3(b)). Si k = 0, es «sin lado».
 
-  Debe cumplirse que Drive + Revés + «sin lado» = `rally.Match.Human` y que cada cifra coincide con la del código nuevo. El test informa cuántos puntos hubo de cada clase: ganador, no llega, error del rival tras golpe humano y «sin lado». Si en la semilla elegida no aparece un error del rival tras golpe humano o un punto «sin lado», se agrega un escenario PlayMode que lo produzca. La semilla y el escenario se fijan antes del RED y se declaran.
+  Debe cumplirse:
+  - Drive + Revés + «sin lado» = `rally.Match.Human`, y cada cifra coincide con la del código nuevo;
+  - la suma de k sobre el partido es igual al número de candidatos aceptados que recibió la clase de CA-1, y la suma de n − k es igual al de rechazados.
+
+  El test informa cuántos puntos hubo de cada clase: ganador, no llega, error del rival tras golpe humano y «sin lado». También informa cuántos puntos se cerraron en el mismo `Tick` que aceptó el último golpe humano (el caso de la revisión r2). Si en la semilla elegida no aparece un error del rival tras golpe humano o un punto «sin lado», se agrega un escenario PlayMode que lo produzca. La semilla y el escenario se fijan antes del RED y se declaran.
 - **CA-8. Casos que la Demo no produce (PlayMode).**
   - (a) Una **volea** del humano elegida por toque, como en los tests de volea existentes: el lado contado es el del contacto real con la referencia de volea.
   - (b) Un **dos paredes** del humano (orden con `SideAim`, como en `ZStrokeBoastTests`/`ZBoastTests`): el lado contado es el del contacto real.
-  - (c) Un **`Applied` rechazado** por las reglas no cuenta, y el último lado del punto sigue siendo el del golpe aceptado anterior, o «sin lado». Si no hay forma de provocar el rechazo en PlayMode sin tocar producción solo para el test, se declara en la PR y el caso queda cubierto por CA-1 en EditMode.
+  - (c) Un **`Applied` rechazado** por las reglas no cuenta, y el último lado del punto sigue siendo el del golpe aceptado anterior, o «sin lado». Hoy ningún test de PlayMode provoca ese rechazo: los que leen `SystemFaults` exigen que sea cero (`ZRallyDirectorTests.cs:78,133,221`, `ZVolleyV2Tests.cs:82`). Antes del RED se busca una forma de provocarlo con lo que el código ya expone, sin tocar producción para el test. Si no la hay, el caso se cubre así, y la PR lo declara como límite:
+    - el filtro de entrega está en la clase de CA-1, que lo prueba en EditMode con candidatos rechazados;
+    - el director entrega a esa clase **el valor que devolvió** `RacketContact(PlayerId.Human)`, en las dos ramas (la de aceptación, `:498`, y la de `SystemFaults++`, `:507`), sin una condición propia. Se guarda ese valor en una variable local antes del `if`; la decisión del director no cambia (CA-12);
+    - CA-7 compara en PlayMode los aceptados y los rechazados que recibió la clase con k y n − k;
+    - la rama del rechazo queda **sin evidencia en ejecución**. La PR lo dice así y no lo presenta como probado.
 - **CA-9. Ciclo de vida y modos (PlayMode).** La revancha y salir del modo empiezan de cero, como `SyncStrokes` (`RallyHud.cs:396`). Con `ExtendedCardOn` apagado, la fila no se ve [P11]. La fila aparece en las mismas tarjetas que «Tus puntos»: partido rápido, Reto y Camino a Los Ángeles [P13].
-- **CA-10. Encaje (PlayMode).** Se prueba en los seis tamaños de `ZDeviceFixture.Phones` por los tres estilos de `ZPointSummaryTests.Styles`, con la fila visible y su texto más largo (inglés y español), con el texto más largo de «Tus puntos» y el golpe del partido:
-  - con el récord de cuatro partes (b3) **y** con el de cinco partes (c), siguen pasando los límites vigentes de §5.2 (d) de la spec 2026-12-02 y de `ZPointSummaryTests` (`AssertResultFits`, `AssertFiguresClear`);
-  - la fila ocupa un renglón y no tapa a los jugadores, el encabezado ni la píldora de repetición;
-  - con la ubicación P7(a), el `worldBound` de `match-result-card` es igual con y sin la fila.
+- **CA-10. Encaje y convivencia en la capa (PlayMode, tests nuevos).** Los tests de §1.2 no se modifican (CA-13); estos se agregan aparte. En todos, la fila está **visible**; salvo en (d), con su texto más largo (inglés y español). Las medidas se toman tras estabilizar el layout (`Settle`).
+  - (a) **Matriz de #144.** Los seis tamaños de `ZDeviceFixture.Phones` por los tres estilos de `ZPointSummaryTests.Styles`, con el texto más largo de «Tus puntos» y el golpe del partido. Con el récord de cuatro partes (b3) **y** con el de cinco partes (c), siguen pasando los límites vigentes de §5.2 (d) de la spec 2026-12-02 y de `ZPointSummaryTests` (`AssertResultFits`, `AssertFiguresClear`). La fila ocupa un renglón y no tapa a los jugadores, `boot-header` ni la píldora de repetición. Con P7(a), el `worldBound` de `match-result-card` es igual con y sin la fila.
+  - (b) **«Copiado».** El escenario de `ZChallengeTests.FullResultAndCopyNotice_FitEveryPhone` (`:274-316`: Reto con línea de comparación, oferta de práctica de recepción, golpe del partido y récord de cinco partes), en los seis teléfonos y los dos idiomas, con la fila visible, se pulsa «Retar a un amigo» para que se vea «Copiado». Se exige:
+    - los `worldBound` de la fila y de `match-result-copied` no se cruzan (con 0,5 de margen, como `AssertFits`);
+    - los dos se leen completos: el texto de cada uno mide lo mismo o menos que su `contentRect` (+1,5, como `ZChallengeTests.cs:311-312`);
+    - la fila está en el mismo lugar con el aviso visible y sin él;
+    - siguen pasando `AssertFits("match-result", …)` y la tarjeta queda bajo `boot-header`, como en `:315-316`, y la fila también.
+  - (c) **«Siguiente etapa».** El escenario de `ZCareerLayoutTests.ResultCard_WithNextStage_FitsInsideTheSafeArea` (`:122-144`), en los seis teléfonos y los dos idiomas, con la fila visible: `AssertFits`, los botones de la tarjeta en la zona segura, y la tarjeta y la fila bajo `boot-header`.
+  - (d) **Restauración con la fila visible.** Como `ZReplayButtonTests` (`:269-283` y `:491-499`), pero con la fila visible a partir del **conteo real** del partido (golpes del humano aceptados, inyectados como en los tests de volea), no con texto puesto a mano. La foto de toda la capa (mismo formato que `Snapshot()`, `:104-110`) es igual tras «Saltar», tras ver la repetición hasta el final y tras pausar y reanudar. La fila, con su texto, clases, estado y caja, está en la foto.
+  - (e) **Saludo con raqueta.** Como `ZRacketGreetingTests.CardIsTheSame` (`:383-401`), con la fila visible: los textos y el `display` de la capa, el número de elementos del árbol raíz y las cajas de la tarjeta y sus botones no cambian al activar el saludo. Para eso, la fila existe en el árbol durante toda la tarjeta: se muestra o se oculta con `display`, sin entrar ni salir del árbol mientras la tarjeta está abierta.
 - **CA-11. Métricas iguales a la base (PlayMode, guarda).**
+  - **Identidad sintética común.** `MetricsLog` toma `installId` de `install-id.txt` en su carpeta, si es un GUID válido, y si no lo crea; lo escribe en cada línea (`Core/Diagnostics/MetricsLog.cs:40-49`). La app usa la carpeta `Application.persistentDataPath/metrics` (`Runtime/App/AppBootstrap.cs:239`). El fixture de la guarda nueva escribe en ese archivo un GUID sintético fijo (por ejemplo `00000000-0000-4000-8000-000000000233`) **antes** de arrancar la app, y al terminar deja el archivo como estaba: restaura el contenido anterior o lo borra si no existía. La grabación de la referencia usa el mismo GUID, fijado de la misma forma. El GUID queda escrito en el README del RED.
   - Antes de implementar, con el lock de Unity, se graba la transcripción de métricas de la base `59301ae7` en el escenario de la guarda (e): Demo, `Phones[2]`, semilla y estilo por defecto de `StartDemo`. Se guarda versionada como referencia del RED.
-  - Un test nuevo compara la corrida de la rama con esa referencia. Usa la normalización de `MatchTranscript` (`ZPointSummaryTests.cs:345-369`) y la tolerancia de 1e-6 ms. Además enmascara **solo** los campos que identifican la build (etiqueta, SHA, número), enumerados en el README del RED.
+  - Un test nuevo compara la corrida de la rama con esa referencia. Usa la normalización de `MatchTranscript` (`ZPointSummaryTests.cs:345-369`) y la tolerancia de 1e-6 ms. Además enmascara **solo** los campos que identifican la build (etiqueta, SHA, número), enumerados en el README del RED. **`installId` no se enmascara**: el test exige que cada línea de la referencia y de la corrida lleve exactamente el GUID sintético.
   - Cualquier otra diferencia, en número, orden, nombre o valor de líneas, falla.
-  - La guarda (e) existente se conserva sin cambios.
+  - La guarda (e) existente se conserva íntegra, sin cambios.
 - **CA-12. Juego idéntico (guarda).**
   - El diff no toca `ShotController`, `SwingView`, `OpportunityContract`, `ClockMap`, `SimClock`, física, solver, `DefaultPreset.json`, `RallyParams` ni la IA.
-  - Lo que se agregue a `RallyDirector` o a `RallyHud` solo lee y no cambia ninguna decisión.
+  - Lo que se agregue a `RallyDirector` o a `RallyHud` solo lee y no cambia ninguna decisión. En `RallyDirector`, el lado se calcula en `OnResolved` (`:396-404`), en el mismo momento en que ya se arma `CausalShotTrace`, y se entrega en `TickHuman` con el valor de `RacketContact`, guardado en una variable local (CA-8(c)).
   - Pasan sin cambios los tests que fijan los hashes de §5 (`RivalAiTests`, `ServeReceptionMarginTests`, `ServeTests`), además de EditMode y PlayMode completos en el Mac del PO.
-- **CA-13. Oráculos intactos (guarda).** `PointSummaryTests`, `ZPointSummaryTests` y `ZReplayButtonTests` pasan **sin modificarse**, incluidos los de §1.2. Si la ubicación que elija Rafael exige cambiar alguno, ese cambio necesita su sí explícito y se registra como cambio de criterio (P7(b)).
+- **CA-13. Oráculos intactos (guarda).** `PointSummaryTests`, `ZPointSummaryTests`, `ZReplayButtonTests`, `ZRacketGreetingTests`, `ZChallengeTests` y `ZCareerLayoutTests` pasan **sin modificarse**, incluidos los de §1.2. Si la ubicación que elija Rafael exige cambiar alguno, ese cambio necesita su sí explícito y se registra como cambio de criterio (P7(b)).
 - **CA-14. En el iPhone (observación).** Rafael ve la fila en un partido real con el Definidor o el Estratega, la lee sin cortes y el destaque marca el lado del perfil. Es observación, no un Pass automático.
 
 ## 4. Qué se prueba sin iPhone y qué con iPhone
@@ -128,10 +157,12 @@ Donde un CA depende de una P, lleva entre corchetes la opción recomendada. Si R
 - **AutoQA:** no aplica, porque el cambio no toca timing, gesto ni contrato (AGENTS §3). Si la implementación tuviera que tocar `ShotController` o el contrato, se detiene: es zona protegida (§4).
 - **check-release:** sí, como en toda fusión.
 - **Con iPhone:** solo CA-14, en una build de TestFlight o en una ventana coordinada (§8).
-- **Medición previa (P8):** un experimento `Explicit` en `Tests/Experiments`, fuera de la regresión, en la línea de `PlayerSideExperiment.cs`. Mide, por perfil y por mano:
+- **Medición informativa (P8):** un experimento `Explicit` en `Tests/Experiments`, fuera de la regresión, en la línea de `PlayerSideExperiment.cs`. Se corre durante la implementación, **después** del sí de Rafael y del RED; no es condición de nada. Mide, por perfil y por mano:
   - el reparto de puntos ganados por lado;
   - la eficacia por lado, con las poblaciones candidatas de P1(c);
   - la frecuencia de cruces entre el lado del plan y el del contacto real.
+
+  Los resultados van en la PR solo como dato. No reabren ni cambian criterios aprobados (P8).
 
 ## 5. Reglas de AGENTS que aplican
 
@@ -156,10 +187,10 @@ Donde un CA depende de una P, lleva entre corchetes la opción recomendada. Si R
     - (c2) Denominador por lado: los puntos de esa población cuyo último golpe tuyo fue de ese lado.
     - (c3) Qué se muestra en un lado sin muestra, por ejemplo «—».
 
-    Con (c), CA-1, CA-4, CA-5 y CA-7 se reescriben y vuelven a revisión.
+    Si Rafael elige (c), elige también c1–c3 en el mismo sí, y CA-1, CA-4, CA-5 y CA-7 se reescriben y vuelven a revisión antes del RED.
 
-  Hoy solo hay medición de golpes (≈70 % al revés). Es posible que el reparto de puntos de (a), (b) y (d) quede cerca de 30/70 sea cual sea el perfil, pero falta comprobarlo con P8. (c) es la única opción que neutraliza la geometría, pero es más larga de explicar y es ruidosa en un partido a 7.
-  *Recomendación: (b); pasar a (c) con c1–c3 si P8 muestra que (b) no distingue los perfiles.*
+  Hoy solo hay medición de golpes (≈70 % al revés). El reparto de puntos de (a), (b) y (d) podría quedar cerca de 30/70 con cualquier perfil; no hay medición de puntos. (c) divide por los puntos que terminaron con cada lado, así que normaliza el volumen de la muestra de cada lado. No corrige que las pelotas de un lado sean más fáciles o más difíciles que las del otro. Es más larga de explicar y, en un partido a 7, se apoya en pocos puntos por lado.
+  *Recomendación: (b).* Esta recomendación no depende de la medición de P8.
 - **P2. Qué cuenta**, para (a), (b) y (d).
   - (a) Solo los golpes ganadores tuyos (`winner` y `unreachable`).
   - (b) Cualquier punto que ganas en el que hubo un último golpe tuyo **aceptado por las reglas**, con el lado de ese golpe: ganadores, «no llega» y errores del rival (tin, fuera, no sube) después de tu golpe.
@@ -187,7 +218,7 @@ Donde un CA depende de una P, lleva entre corchetes la opción recomendada. Si R
   - (b) **El del contacto real según la mano elegida.** Se calcula `BodyFrame.SideFor` en el punto `ContactX/Y/Z`, con el cuerpo de `UsedCausalReference ?? CausalReference` en `ContactStep` (la referencia de volea en una volea). Después se pasa al lado dibujado con `Handedness.Left` leído en ese golpe. Es exactamente el lado cuyo rating (`Forehand` o `Backhand`) aplicó `FatigueArm.ForSide`.
   - (c) El geométrico, sin la mano.
 
-  Con (b), en un cruce entre plan y contacto (§1.3), la pose puede mostrar un lado y el conteo registrar el otro. La pose no se cambia (fuera de alcance), y P8 mide cuántas veces pasa.
+  Con (b), en un cruce entre plan y contacto (§1.3), la pose puede mostrar un lado y el conteo registrar el otro. La pose no se cambia (fuera de alcance). CA-3(b) y P8 informan cuántas veces pasa, como dato.
   *Recomendación: (b), porque cuenta el lado que de verdad usó los atributos; (a) si Rafael prefiere que coincida siempre con la animación.*
 - **P6. Redondeo.** Drive = ⌊100·d/n + 0,5⌋ y Revés = 100 − Drive.
   *Recomendación: esa regla.*
@@ -197,14 +228,24 @@ Donde un CA depende de una P, lleva entre corchetes la opción recomendada. Si R
   - meterlo en el texto de «Tus puntos» rompe `ZPointSummaryTests.cs:140` y el máximo de dos renglones de #144 §5.2 (d).
 
   Opciones:
-  - (a) **Fuera de la tarjeta**, en la capa `match-result`, como hermana anterior a `match-result-card`, con el nombre `match-result-sides` y un estilo propio (por ejemplo el vidrio de la píldora). Con `flex-end` queda justo encima de la tarjeta sin moverla. Conserva los dos oráculos: la tarjeta no gana descendientes y la foto de la capa compara el mismo código antes y después. Su riesgo es de encaje, y lo cubre CA-10 (la tarjeta no se mueve, no tapa a los jugadores ni a la píldora). Si algún test vigente de la capa falla sin cambios, se detiene y vuelve a Rafael.
+  - (a) **Fuera de la tarjeta**, en la capa `match-result`, como hermana anterior a `match-result-card`, con el nombre `match-result-sides` y un estilo propio (por ejemplo el vidrio de la píldora). Con `flex-end` queda encima de la tarjeta sin moverla. Conserva los dos oráculos: la tarjeta no gana descendientes y la foto de la capa compara el mismo código antes y después.
+    - **«Copiado».** Pegada a la tarjeta, la fila caería en la franja de «Copiado», que va de 40 a 8 unidades por encima de la tarjeta (§1.2): solo quedan 8 unidades libres, menos que un renglón. Por eso la fila deja libre esa franja **siempre**, con un margen inferior que pone su borde de abajo por encima del borde de arriba del aviso, haya Reto o no. Así no cambia de lugar cuando aparece el aviso, y el aviso no se toca. CA-10(b) lo comprueba con los dos visibles.
+    - **Su riesgo es de encaje.** Al subir para dejar libre la franja, la fila se acerca a los jugadores y a `boot-header`. CA-10 lo cubre en los seis teléfonos: la tarjeta no se mueve, y la fila no tapa a los jugadores, el encabezado, la píldora ni «Copiado».
+    - Si algún test vigente de la capa falla sin cambios, o CA-10 falla en algún teléfono, se detiene y vuelve a Rafael. Entonces puede elegir (b) o (a2).
+  - (a2) Como (a), pero pegada a la tarjeta y **oculta mientras se ve «Copiado»** (2,5 s). Ocupa menos alto, pero la fila desaparece por un momento y el resultado del Reto cambia de aspecto. Es una decisión de producto de Rafael. No se recomienda.
   - (b) Dentro de la tarjeta, con nombre, después de `match-result-record`. Exige que Rafael autorice ampliar el oráculo de `ZReplayButtonTests.cs:204`, como se hizo con la fila del Reto en #208. Hasta su sí, el oráculo no se toca.
   - (c) Dentro de la tarjeta, **sin nombre**. Pasaría la comparación literal, pero esquiva la intención del oráculo («the card holds exactly this and nothing else that is named»). **Descartada.**
   - (d) Dentro del texto de «Tus puntos». **Descartada** por lo dicho arriba.
 
-  *Recomendación: (a); si Rafael prefiere la fila dentro de la tarjeta, (b) con su sí explícito al cambio de oráculo.*
-- **P8. Medición previa** (§4) antes de fijar P1, P3 y P5.
-  *Recomendación: medir primero.*
+  *Recomendación: (a), con la franja de «Copiado» libre; si Rafael prefiere la fila dentro de la tarjeta, (b) con su sí explícito al cambio de oráculo.*
+- **P8. Medición informativa** (§4). El orden es este:
+  1. Rafael aprueba primero los CA y las P (§7). Ese sí no espera a ninguna medición.
+  2. Durante la implementación, después del RED, se corre el experimento de §4, por perfil y por mano.
+  3. La PR informa los resultados **solo como dato**.
+  4. Los datos no reabren ni cambian ningún CA ni ninguna P aprobados, y no son condición para fusionar. Ninguna cifra decide por sí sola una opción: no hay una regla del tipo «si el reparto distingue los perfiles, se elige tal formato».
+  5. Si Rafael, al ver los datos, quiere otra opción, es una decisión nueva suya: se escribe una revisión nueva de esta spec, con su propia revisión cruzada, fuera de esta PR.
+
+  *Recomendación: correr la medición como dato, en ese orden.*
 - **P9. Demo y piloto automático.** Contar igual que `PointSummary`, que también cuenta en Demo.
   *Recomendación: igual que `PointSummary`.*
 - **P10. Métricas.** No agregar el lado a ninguna línea de métricas.
@@ -212,7 +253,7 @@ Donde un CA depende de una P, lleva entre corchetes la opción recomendada. Si R
 - **P11. Interruptor.** Depende de `ExtendedCardOn`, como «Tus puntos».
   *Recomendación: `ExtendedCardOn`.*
 - **P12. Fuente del golpe aceptado.**
-  - (a) El director avisa del golpe cuando `RacketContact(PlayerId.Human)` es verdadero (`RallyDirector.cs:498`), con el lado calculado del registro guardado (`resolved`). Solo lectura.
+  - (a) El director entrega a la clase de CA-1 el candidato que evalúa en `TickHuman`, con el valor que devolvió `RacketContact(PlayerId.Human)` (`RallyDirector.cs:498` y `:507`) y con el lado calculado en `OnResolved` para ese registro (`resolved`). Solo lectura; el filtro vive en la clase (CA-1, CA-8(c)).
   - (b) El HUD usa el último `Applied` de `ShotResolved`. Cuenta los `Applied` rechazados, y su filtro difiere del director (§1.4).
 
   *Recomendación: (a).*
@@ -221,11 +262,12 @@ Donde un CA depende de una P, lleva entre corchetes la opción recomendada. Si R
 
 ## 7. Pendiente de aprobación de Rafael
 
-Se pide su sí literal a cada punto, o la opción que elija:
+Se pide su sí literal a cada punto, o la opción que elija. Este sí va **primero** y no espera a la medición de P8, que se hace después, durante la implementación, y se informa solo como dato (P8):
 
 - CA-1 a CA-14 (§3), tal como quedan con las opciones recomendadas.
 - P1 a P13 (§6). En particular:
-  - P7: la ubicación fuera de la tarjeta, o su sí explícito a cambiar el oráculo de `ZReplayButtonTests.cs:204` si prefiere la fila dentro de ella;
+  - P7: la ubicación fuera de la tarjeta, con la franja de «Copiado» libre; o (a2), la fila oculta mientras se ve «Copiado»; o su sí explícito a cambiar el oráculo de `ZReplayButtonTests.cs:204` si prefiere la fila dentro de ella;
+  - P8: que la medición sea informativa y no reabra lo aprobado;
   - P5: el lado del contacto real, que puede diferir de la pose en un cruce;
   - P1(c): si se elige eficacia, junto con c1–c3.
 - Cualquier umbral (un mínimo en P4, un margen en P3(c)) es exclusivo de Rafael. Esta spec no propone ninguno.
@@ -252,3 +294,31 @@ Observaciones menores, todas aceptadas:
 - La mano elige el atributo (§1.3, CA-2).
 - Los tanteos pueden pasar de 7 (§1.5, CA-4, P4).
 - Los modos Reto y Camino a Los Ángeles quedan en P13 y CA-9.
+
+## 9. Respuesta a la revisión r2 de Codex
+
+Revisión sobre `d68fbff9`, veredicto CAMBIOS SOLICITADOS ([comentario](https://github.com/rafaallendes-boop/squash-clash/pull/233#issuecomment-7750104435)). Las decisiones de producto de esta ronda son de SC-PM, por encargo. Todo se verificó contra el código de la base `59301ae7`, en lectura estática, sin Unity.
+
+1. **CA-7 pierde golpes aceptados dentro del mismo `Tick`: aceptado.**
+   - Se confirmó: tras aceptar, `TickHuman` llama a `PlanRival()` y `TickRival()` en el mismo llamado (`RallyDirector.cs:498-504`). Ese `TickRival` puede relanzar con el rival como `Striker` (`:603-616`, `:362`) o emitir `PointEnded` (`:620-638`) antes de que el test lea `Rules`.
+   - CA-7 deja de leer `Rules` después del `Tick`. El oráculo nuevo lee dentro de los eventos síncronos: el sacador en `RallyStarted` (como `FirstRunFlow.cs:1139-1142`), los candidatos en `ShotResolved` con el filtro del director y su `LaunchId` y `AttemptId`, y `PointResult.Shots` en `PointEnded`. Como los contactos aceptados alternan (`PointRules.cs:138,143-147`) y el saque no es contacto, el sacador y `Shots` dan k, los aceptados del humano. Los aceptados son los k primeros `LaunchId` del punto. Un candidato de más solo se admite con `SystemFaults` en aumento o con el corte de `MaxShots`. Más de un `Applied` por `LaunchId` es una sorpresa que detiene.
+   - El test compara también los aceptados y rechazados que recibió la clase nueva con k y n − k, e informa cuántos puntos se cerraron en el mismo `Tick` que aceptó el golpe.
+   - **CA-8(c) y el filtro de entrega.** El filtro pasa a la clase de CA-1, que ahora recibe cada candidato con el valor de `RacketContact`, también los rechazados. CA-1 lo prueba en EditMode. El director entrega ese valor en las dos ramas, sin condición propia. Ningún test de PlayMode provoca hoy un rechazo (los que leen `SystemFaults` exigen cero). Si antes del RED no aparece una forma de provocarlo sin tocar producción, la PR declara que la rama del rechazo queda sin evidencia en ejecución.
+2. **La fila comparte espacio con «Copiado»: aceptado.**
+   - Se confirmó: el aviso es hijo de la tarjeta, con `top: -40px; height: 32px` (`Hud.uss:321`). Se ve 2,5 s tras compartir (`RallyHud.Challenge.cs:56-60`). Pegada a la tarjeta, la fila lo pisaría: solo quedan 8 unidades. `AssertFits` no compara textos entre sí (`ZDeviceFixture.cs:137-163`).
+   - P7(a) se mueve: la fila deja siempre libre la franja del aviso. No cambia de lugar con el aviso y conserva los oráculos de §1.2. P7(a2) (ocultarla mientras se ve el aviso) queda como opción de Rafael, no recomendada.
+   - CA-10 se divide en (a)–(e). (b) repite el escenario de `ZChallengeTests.cs:274-316` con la fila visible y exige que la fila y el aviso no se crucen y se lean completos. (c) repite `ZCareerLayoutTests.cs:122-144`. (d) repite las fotos de `ZReplayButtonTests` con la fila visible por el conteo real. (e) repite `ZRacketGreetingTests.cs:383-401`, y por eso la fila queda en el árbol toda la tarjeta y se oculta con `display`.
+   - CA-13 agrega esos tres archivos a los que no se modifican.
+3. **`installId` sin controlar en CA-11: aceptado, con identidad sintética.**
+   - Se confirmó: `MetricsLog` lee o crea `install-id.txt` y lo escribe en cada línea (`MetricsLog.cs:40-49`), en `persistentDataPath/metrics` (`AppBootstrap.cs:239`).
+   - El fixture de la guarda nueva y la grabación de la referencia fijan el mismo GUID sintético en ese archivo antes de arrancar, y lo dejan como estaba al terminar. `installId` **no se enmascara**: el test exige el GUID sintético en cada línea. La guarda (e) se conserva íntegra.
+4. **Orden del sí y de la medición: aceptado.**
+   - P8 se reescribe: Rafael aprueba primero los CA y las P, y la medición se hace después, durante la implementación. Sus datos van en la PR solo como dato, sin reabrir ni cambiar nada aprobado ni condicionar la fusión. §4 y §7 lo dicen igual.
+   - P1 ya no recomienda pasar a (c) «si P8 muestra que (b) no distingue los perfiles»: la recomendación es (b), sin regla de selección. Se suprime que la eficacia «neutraliza la geometría»: normaliza el volumen de la muestra de cada lado, no la dificultad de cada lado.
+   - Los umbrales (mínimo de P4, margen de P3(c)) siguen reservados a Rafael.
+
+Observaciones menores, todas aceptadas:
+- El encabezado dice «borrador r3» (r1 en `57e4da2b`, r2 en `d68fbff9`).
+- §1.6 cita CA-11 para la referencia de métricas.
+- §1.4 acota la afirmación sobre la Demo a la volea elegida por toque (v2, el modo por defecto). En el modo DEV de volea v1 la Demo sí puede volear (`RallyDirector.cs:337-347`, `ShotController.cs:280-284`). CA-8(a) sigue pidiendo una volea elegida por toque.
+- §8 se conserva tal cual, como registro de la respuesta a r1; donde difiere de esta versión (la fuente de CA-7 y el papel de P8), manda §9.
