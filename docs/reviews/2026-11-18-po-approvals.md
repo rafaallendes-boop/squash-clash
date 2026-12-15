@@ -463,3 +463,14 @@ Claude preguntó: «¿Apruebas la guardia del globo, o prefieres dejarlo como es
 - Sin cambios en el timing ni en `pullFullMm`.
 
 Los detalles (umbral de apuntado, criterio de «adentro», bisección y traza en métricas) son **DELEGADOS a Claude**. También lo es la propuesta 2, la vista previa del dos paredes con el bono del jugador, porque es solo vista.
+
+## 15 dic 2026 — Control también sobre el error de timing y Derecha/Revés en el rombo (encargo A1)
+
+Tras ver la propuesta de la opción B (Control escala también el vector `timing`, spec de tipos de jugador §12.4) y el radar de #223, Rafael dijo literal: «Vamos por partes. Primero que todo, me parece que haga esa mejora con el control. Por otro lado, si es que ya hizo una mejora con el revés y el derecho, que aparezca dentro de el rombo de análisis al escoger un jugador.»
+
+**Alcance autorizado dentro de la reserva de §4 (la opción B tocaba el vector `timing`):**
+- Solo para el jugador humano, el factor general de Control escala también el vector causal `timing`, compuesto antes del solver. Cambia cuánto desvía el golpe un error de timing ya medido.
+- Sin cambios en las ventanas de timing, el contrato de contacto, el reloj, la calificación Perfecto/Válido ni el gesto; sin cambios en el solver, la física P2, M2-4, `DefaultPreset.json`, SimulationKey ni `RallyParams`, ni en sus hashes.
+- Derecha y Revés pasan al radar de análisis del selector (ocho ejes) en lugar de la barra aparte.
+
+El coeficiente, la recalibración y el diseño del radar son **DELEGADOS a Claude** y constan en la spec, §13.

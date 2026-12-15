@@ -213,3 +213,20 @@ Medición con el efecto ya activo en la partida (`docs/validation/2026-12-14-y3/
 - Efecto de lado medido en la partida (σ 150 ms), fracción de velocidad derecha / revés: Definidor +9,7 % / +0,8 %; Estratega −16,1 % / −6,6 %. El Estratega de revés queda bajo la velocidad de revés del Definidor, como dice §12.7.
 
 Criterios de §12.6: 1 `PlayerTraitsMatchTests.NeutralArm_ChangesNothing`, `ReferenceAndNullHaveNoSideEffectAtAll` y las pruebas de partida con Completo; 2 `FinisherHitsHarderOffTheForehandThanOffTheBackhand`, `TacticianHitsBetterOffTheBackhand…`; 3 `Control_TacticianMissesLessOffTheBackhandThanOffTheForehandWhenBadlyPlaced` (stretch/jam); 4 `ALeftHandedDrawnPlayer…` y la misma prueba de `Solve`; 5 las pruebas de hash de la suite; 6 las mediciones de arriba. Pruebas cambiadas, con su motivo, en el informe de la PR.
+
+## 13. Control sobre el timing y Derecha/Revés dentro del rombo (A1, 15 dic; DELEGADA a Claude)
+
+**Autorización del PO (literal, 15 dic, 09:04 Chile):** «Vamos por partes. Primero que todo, me parece que haga esa mejora con el control. Por otro lado, si es que ya hizo una mejora con el revés y el derecho, que aparezca dentro de el rombo de análisis al escoger un jugador.» Esto aprueba la opción B de §12.4 (que §12.7 había dejado como propuesta) y mueve Derecha/Revés al radar. Registro en `docs/reviews/2026-11-18-po-approvals.md`.
+
+Autor: subagente Claude Sonnet; la revisión de Opus no es independiente; sin Codex. Los detalles son **DELEGADOS a Claude**.
+
+### 13.1 Control escala también el vector `timing` (opción B)
+- El vector causal `timing` del humano se escala con el factor **general** de Control, `1 − 0,60·oControl`, sin el término de lado ni la ganancia de cansancio. El efecto Derecha/Revés queda como está (solo stretch y jam).
+- Solo el humano, en `CausalQuality.ApplyFatigue`, antes del solver. No cambian las ventanas de timing, el contrato de contacto, el reloj, la calificación Perfecto/Válido ni el gesto: cambia cuánto desvía el golpe un error de timing ya medido.
+- Completo, `null` y el rival siguen por la rama neutra (mismo arreglo, bit a bit). Un factor general exactamente 1 (Fondista) tampoco toca el vector.
+
+### 13.2 Derecha/Revés dentro del radar
+- `TraitRadar` pasa a ocho ejes: los seis de antes más «Derecha» y «Revés». Se quita la `SideBar` del selector. La leyenda `picker.motion` sigue siendo cierta: los seis ejes suman lo mismo y Derecha y Revés suman 100.
+
+### 13.3 Mediciones y resultado
+(Se completan en la implementación; ver el informe de la PR y `docs/validation/2026-12-15-a1/`.)
