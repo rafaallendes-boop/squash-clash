@@ -9,6 +9,10 @@ namespace SquashClash.Core.Players
     {
         public const float SpeedCoefficient = .30f, EnduranceCoefficient = 1.0f, EnduranceRecoveryCoefficient = .50f, PowerCoefficient = .15f,
             ControlCoefficient = .60f, VolleyCoefficient = .80f, PositioningCoefficient = .40f;
+        // Forehand / backhand (spec 2026-12-13, section 12). The pair adds up to 100, so a stroke side is above or below the other one.
+        // The weights follow the geometry, not the drawing: about 70 % of the human's strokes land on the Backhand side (measured), so that
+        // side weighs less and the pair has no net effect on the measured stroke mix.
+        public const float SidePowerCoefficient = .25f, SideControlCoefficient = 1.0f, DriveSideWeight = .7f, BackhandSideWeight = .3f, ControlFloor = .2f;
 
         // Display order of the radar.
         public static readonly PlayerAttribute[] Axes =
@@ -18,7 +22,7 @@ namespace SquashClash.Core.Players
         };
 
         private readonly bool active;
-        private readonly float speed, enduranceCost, power, control, volley, recovery, recoveryBetween;
+        private readonly float speed, enduranceCost, power, control, volley, recovery, recoveryBetween, forehand, backhand;
 
         public static PlayerTraits Neutral => default;
         public bool IsNeutral => !active;
@@ -40,6 +44,33 @@ namespace SquashClash.Core.Players
             control = 1f - ControlCoefficient * Offset(p, PlayerAttribute.Control);
             volley = 1f + VolleyCoefficient * Offset(p, PlayerAttribute.Volley);
             recovery = 1f + PositioningCoefficient * Offset(p, PlayerAttribute.Positioning);
+            forehand = Offset(p, PlayerAttribute.Forehand);
+            backhand = Offset(p, PlayerAttribute.Backhand);
+        }
+
+        // The side of the stroke acts through the drawn hand: for a right-hander the geometric Backhand side is the drawn backhand, for a
+        // left-hander (cosmetic only) it is the Drive side. The weight belongs to the geometric side.
+        private float SideOffset(SquashClash.Core.Shot.StrokeSide side, bool leftHanded, out float weight)
+        {
+            weight = side == SquashClash.Core.Shot.StrokeSide.Backhand ? BackhandSideWeight : DriveSideWeight;
+            bool drawnBackhand = leftHanded ? side == SquashClash.Core.Shot.StrokeSide.Drive : side == SquashClash.Core.Shot.StrokeSide.Backhand;
+            return drawnBackhand ? backhand : forehand;
+        }
+
+        // Power fraction for one stroke: the general one plus the side's. With no side offset the general value comes back untouched.
+        public float PowerFractionFor(SquashClash.Core.Shot.StrokeSide side, bool leftHanded)
+        {
+            if (!active) return 0f;
+            float o = SideOffset(side, leftHanded, out float weight);
+            return o == 0f ? power : power + SidePowerCoefficient * weight * o;
+        }
+
+        // Scale of stretch and jam for one stroke; never below ControlFloor. Timing is not touched (option B was rejected).
+        public float ControlFactorFor(SquashClash.Core.Shot.StrokeSide side, bool leftHanded)
+        {
+            if (!active) return 1f;
+            float o = SideOffset(side, leftHanded, out float weight);
+            return o == 0f ? control : System.Math.Max(ControlFloor, control - SideControlCoefficient * weight * o);
         }
 
         private static float Offset(PlayerProfile p, PlayerAttribute axis) => (p.Rating(axis) - PlayerCatalog.Neutral) / 50f;
@@ -49,6 +80,7 @@ namespace SquashClash.Core.Players
             if (profile == null) return default;
             bool flat = true;
             foreach (var axis in Axes) flat &= profile.Rating(axis) == PlayerCatalog.Neutral;
+            flat &= profile.Rating(PlayerAttribute.Forehand) == PlayerCatalog.Neutral && profile.Rating(PlayerAttribute.Backhand) == PlayerCatalog.Neutral;
             return flat ? default : new PlayerTraits(profile);
         }
 

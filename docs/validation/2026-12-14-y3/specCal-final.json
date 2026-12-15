@@ -1,0 +1,14 @@
+{
+ "matches": 120,
+ "fixedPoints": 14,
+ "brains": [
+  "hum30q0.2"
+ ],
+ "variants": [
+  {
+   "name": "final-head",
+   "production": true,
+   "load": 1.6
+  }
+ ]
+}

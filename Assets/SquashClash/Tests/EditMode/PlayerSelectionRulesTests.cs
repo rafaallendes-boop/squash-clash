@@ -73,7 +73,7 @@ namespace SquashClash.Core.Tests
         [TestCase("\"all-round\"", "\"retired\"")]
         [TestCase("\"version\": 1", "\"version\": 2")]
         [TestCase("[50, 50,", "[51, 50,")]
-        [TestCase("[75, 35,", "[101, 35,")]
+        [TestCase("[65, 35,", "[101, 35,")]
         public void InvalidCatalogIsRejected(string before, string after)
         {
             Assert.That(json, Does.Contain(before));

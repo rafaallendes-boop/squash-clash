@@ -1,0 +1,5 @@
+variant	brain	profile	matches	matchWin%	pointWin%	pts/match	shots/pt	minEnergyGlobal	meanMinPerMatch	meanEndEnergy	ptsEnd<70%	ptsEnd<25%	ptsMin<70%	ptsMin<25%	recvAmber%	recvRed%	meanFr	meanFs	legsSlow%	reactMs	armLoss%	metersPt	moveCost	strongCost	volleyCost	volleyContacts/match	volleyOffers/match	contactSpeed	strongShare%	humanErrLost%	failedRecv%	end@5	end@10	end@15
+final-head	hum30q0.2	all-round	120	0	14.46	14	4.89	6.63	46.91	68.13	54.23	0.71	54.7	0.71	50.94	0.58	0.1	0.08	1.01	4.06	0.31	13.7	6.58	0.85	0.05	0.23	0.81	18.63	43.54	0.21	26.17	76.54	57.19	NaN
+final-head	hum30q0.2	retriever	120	0	13.1	14	4.96	66.69	78.45	87.15	0.42	0	0.54	0	0.2	0	0	0	0	0	0	14.15	3.73	0.47	0.03	0.2	0.82	17.49	43.02	0	26.2	89.94	83.23	NaN
+final-head	hum30q0.2	finisher	120	0	22.74	14	4.25	0	11.48	45.81	75.65	27.08	76.19	27.56	73.41	23.7	0.36	0.27	3.62	14.47	1.08	11.86	9.39	1.22	0.08	0.22	0.76	20.22	43.86	0	26.88	59.3	27.59	NaN
+final-head	hum30q0.2	tactician	120	0	13.27	14	4.83	7.15	39.72	64.11	61.25	1.96	61.73	1.96	58.26	1.18	0.14	0.11	1.43	5.72	0.43	13.46	7.14	0.93	0.05	0.2	0.88	17.75	43.67	0.14	26.71	73.2	51.4	NaN

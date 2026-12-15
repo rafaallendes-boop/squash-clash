@@ -149,7 +149,7 @@ namespace SquashClash.Experiments.EditMode
             }
         }
 
-        private static IRallyBrain MakeBrain(RallyContext ctx, string name, long seed)
+        internal static IRallyBrain MakeBrain(RallyContext ctx, string name, long seed)
         {
             if (name == "med") return new BotBrain(ctx, 30, seed);
             if (name.StartsWith("hum", StringComparison.Ordinal))
