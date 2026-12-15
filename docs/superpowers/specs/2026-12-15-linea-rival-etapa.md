@@ -2,7 +2,7 @@
 
 15 dic 2026. Base `main` `59301ae7`, rama `sc/linea-rival-spec`. Solo spec: no hay código, RED, tests, builds ni instalaciones.
 
-**Estado: pendiente de aprobación literal de Rafael.** Los criterios de §3, las líneas de §6 y las decisiones P de §7 los aprueba Rafael con un sí literal. Hoy no hay delegación para esta función. Escribió la spec Claude (Opus). La revisó Codex en solo lectura, en cuatro rondas, todas con CAMBIOS SOLICITADOS; los cambios de cada ronda están en §9.
+**Estado: pendiente de aprobación literal de Rafael.** Los criterios de §3, las líneas de §6 y las decisiones P de §7 los aprueba Rafael con un sí literal. Hoy no hay delegación para esta función. Escribió la spec Claude (Opus). La revisó Codex en solo lectura, en cinco rondas, todas con CAMBIOS SOLICITADOS; los cambios de cada ronda están en §9.
 
 ## 1. Contexto y alcance
 
@@ -77,7 +77,8 @@ Valen para la opción A. Si Rafael elige otra opción en P1, se reescriben antes
 
 8. **Matriz completa.** Los 6 teléfonos de `ZDeviceFixture.Phones` (SE-375x667, Mini-375x812, Pro-402x874, ProMax-430x932, ProMax-440x956, iPhone16-393x852), con 0, 3, 6 y 7 etapas ganadas, en español y en inglés, con la pregunta de «Empezar de nuevo» cerrada y abierta (abierta solo cuando hay alguna ganada). En cada caso:
    - `AssertFits("career-layer", …)` pasa.
-   - Además, el test comprueba explícitamente que se ven (`Shown`) y están dentro del área segura: `career-title`, `career-lead`, las 8 placas y el pie que corresponda («Volver», «Empezar de nuevo», o la pregunta con «Sí, empezar de nuevo» y «Cancelar»). `AssertFits` solo revisa lo visible y solo detecta solapes entre botones, así que no basta para esto.
+   - Además, el test comprueba explícitamente que se ven (`Shown`) y están dentro del área segura: `career-title`, `career-lead`, las 8 placas, el consejo `career-stage-N-scout` de la próxima etapa (`NextStage`) y el pie que corresponda («Volver», «Empezar de nuevo», o la pregunta con «Sí, empezar de nuevo» y «Cancelar»). `AssertFits` solo revisa lo visible y solo detecta solapes entre botones, así que no basta para esto.
+   - **El consejo se ve en todos los casos de la matriz**, con la pregunta cerrada y abierta: como la matriz usa 0, 3, 6 y 7 ganadas, siempre hay próxima etapa. Hace falta porque un consejo con `visibility: hidden` conserva su geometría: pasaría las medidas del criterio 10 mientras `AssertFits` lo omite. Va solo en los tests nuevos.
    - **El pie queda debajo de la última placa.** Con la pregunta abierta (y por tanto con el consejo a la vista, porque hay entre 1 y 7 ganadas), el borde superior del `worldBound` de `career-restart-confirm` queda en o bajo el borde inferior del de `career-stage-8` (−0,5 u). Con la pregunta cerrada y alguna ganada, lo mismo con `career-restart`. Es la misma comprobación y el mismo margen que ya usa `CareerList_WithRestartAndItsQuestion_FitsInsideTheSafeArea`, que la hace con 8 ganadas, cuando no hay consejo. Hace falta porque la pregunta es un `Label` y `AssertFits` no ve sus solapes con una placa. Va en los tests nuevos y vale en toda la matriz; el test existente no se toca (criterio 12).
 9. **Las dos líneas originales se leen completas, en dos renglones y sin pisarse.** Llamamos «zona» al elemento que dibuja `RowText` en la placa: la propia placa o un `Label` hijo, según la implementación. Su «área de contenido» es su `contentRect`, sin relleno ni borde: es donde se dibuja el texto. En la placa con consejo:
    - El texto visible de la zona es exactamente `RowText(i)` en el idioma activo, y la zona resuelve `white-space: normal`, como hoy la placa.
@@ -186,34 +187,34 @@ El rival elige por **utilidad**: suma pesos y bonos, resta penalizaciones y sort
 | Etapa | Rival · estilo · nivel | Español | Inglés | Qué del código lo respalda |
 |---|---|---|---|---|
 | 1 | Checho Valdivia · Fondista · Fácil | Espera lejos de la T: juega corto. | Waits deep behind the T: play short. | Espera 0,5 m tras la T, la más atrás de los tres. El consejo de jugar corto es táctico; lo apoya la medición de bots. |
-| 2 | Nico Araneda · Definidor · Fácil | En la T suele atacar tus cortos: juega largo. | On the T he tends to attack short: hit deep. | Una tendencia: espera en la T y, contra un golpe corto del humano, su contacto queda cerca o delante de la T, así que el corto se le abre y suma el bono de ataque. Bajo presión esas opciones quedan fuera y, cuando están, compiten en el sorteo con las demás; en Fácil (temperatura 1,2) el sorteo pesa más. |
+| 2 | Nico Araneda · Definidor · Fácil | En la T suele atacar tus cortos: juega largo. | On the T, short balls invite attack: go deep. | Una tendencia: espera en la T y, contra un golpe corto del humano, su contacto queda cerca o delante de la T, así que el corto se le abre y suma el bono de ataque. Bajo presión esas opciones quedan fuera y, cuando están, compiten en el sorteo con las demás; en Fácil (temperatura 1,2) el sorteo pesa más. En inglés, «short balls invite attack» habla de los cortos del jugador, como «tus cortos»; no dice que el rival juegue corto. |
 | 3 | Pancho Sanhueza · Completo · Fácil | De todo un poco: mantenlo detrás de la T. | A bit of everything: keep him behind the T. | Pesos intermedios entre los otros dos. Su bono de ataque crece cuanto más adelante de la T pega. |
 | 4 | Feña Riquelme · Definidor · Media | Busca la volea: juégale globos altos al fondo. | Looks for the volley: lob him high and deep. | «Busca la volea»: sesgo +0,8 y la ventana mínima más corta (0,05 s). El globo alto y profundo es un consejo táctico; su eficacia queda por observar (§4). |
 | 5 | Facu Giménez · Fondista · Media | Lee tus largos y se va atrás: juega corto. | Reads your deep game, drops back: go short. | `RivalFollow*`: con la lectura alta y tras su propio golpe profundo, espera hasta 1,5 m más atrás. |
 | 6 | Cote Errázuriz · Completo · Media | Delante de la T suele atacar: tenlo al fondo. | In front of the T he tends to attack: go deep. | Una tendencia, no una reacción fija: con el contacto delante de la T su corto se abre (también si el humano está atrás) y el bono de ataque (1·adelante) favorece golpes bajos y cortos. Bajo presión esas opciones quedan fuera y, cuando están, compiten en el sorteo con las demás. «Al fondo» / «deep» busca que pegue desde atrás de la T. |
 | 7 | Juanca Villacís · Definidor · Difícil | El que más arriesga: juega siempre largo. | Takes the most risks: keep your shots deep. | Aversión al riesgo 0,6, la más baja de los tres, y pasa a la defensiva más tarde (0,06 s). Largo por lo mismo que en la etapa 2. |
-| 8 | Lucho Paredes · Completo · Difícil | Adelantado suele atacar: juégale alto y largo. | Up front he tends to attack: go high and deep. | Una tendencia, no un disparador: cuanto más adelante de la T está su contacto, mayor es su bono de ataque (1·adelante) en golpes bajos y cortos, y delante de la T su corto se abre. Bajo presión esas opciones quedan fuera y, cuando están, compiten en el sorteo con las demás. En Difícil (temperatura 0,3) favorece más a menudo sus opciones de mayor utilidad, pero sigue sorteando y con ruido de ejecución; la línea no promete acierto. «Alto y largo» busca mantenerlo atrás: táctica, con su eficacia por observar. |
+| 8 | Lucho Paredes · Completo · Difícil | Más adelantado, más ataca: juega alto y largo. | Further up, he attacks more: lob him deep. | Una tendencia graduada, no un disparador: «más ataca» / «attacks more» dice que ataca más a menudo, no siempre. Cuanto más adelante de la T está su contacto, mayor es su bono de ataque (1·adelante) en golpes bajos y cortos, y delante de la T su corto se abre. Bajo presión esas opciones quedan fuera y, cuando están, compiten en el sorteo con las demás. En Difícil (temperatura 0,3) favorece más a menudo sus opciones de mayor utilidad, pero sigue sorteando y con ruido de ejecución; la línea no promete acierto. «Alto y largo» / «lob him deep» busca mantenerlo atrás: táctica, con su eficacia por observar. |
 
 **Ancho.** Medido con las métricas de los assets de fuente del repo a 13 px (sin kerning en los assets), en u:
 
 | Etapa | ES Bold | EN Bold | ES Regular | EN Regular |
 |---|---|---|---|---|
 | 1 | 208,4 | 231,4 | 192,7 | 214,7 |
-| 2 | 278,9 | 279,0 | 257,7 | 258,8 |
+| 2 | 278,9 | 278,5 | 257,7 | 257,0 |
 | 3 | 267,5 | 276,1 | 250,7 | 256,2 |
 | 4 | 288,6 | 280,7 | 267,8 | 261,4 |
 | 5 | 261,8 | 290,7 | 242,1 | 270,9 |
 | 6 | 279,1 | 287,1 | 258,8 | 266,8 |
 | 7 | 265,3 | 286,0 | 245,2 | 262,8 |
-| 8 | 292,9 | 298,1 | 269,8 | 278,3 |
+| 8 | 297,7 | 275,3 | 276,5 | 255,4 |
 
-En los paneles de ~389 u, el ancho de texto de la placa con consejo es de unas **313 u**: 389 − 48 de relleno de la capa − 24 de relleno de la placa − 4 de borde. El máximo, 298,1 u en Bold (EN 8), deja unas 15 u. La primera versión (EN 5 en ronda 1) medía 314,0 u en Bold y se habría cortado.
+En los paneles de ~389 u, el ancho de texto de la placa con consejo es de unas **313 u**: 389 − 48 de relleno de la capa − 24 de relleno de la placa − 4 de borde. El máximo, 297,7 u en Bold (ES 8), deja unas 15 u. La primera versión (EN 5 en ronda 1) medía 314,0 u en Bold y se habría cortado.
 
 **Ancho de las líneas de hoy (`RowText`).** Con la misma medición en Bold, el renglón más ancho es «Pancho Sanhueza · Completo · Fácil · Bloqueada», con 309,4 u, contra unas 317 u en una placa sin borde. En la placa de la próxima etapa («Por jugar») el máximo es 300,1 u, contra unas 313. Caben, pero con poco margen. Si el criterio 9 muestra que alguno ya se parte hoy, es un problema previo y se lleva a Rafael (§5).
 
-Largos: español 34, 45, 41, 46, 42, 45, 41, 46; inglés 36, 44, 43, 44, 43, 46, 43, 46. Todos caben en el tope de 46 caracteres y en el de 300 u (P8).
+Largos: español 34, 45, 41, 46, 42, 45, 41, 46; inglés 36, 45, 43, 44, 43, 46, 43, 42. Todos caben en el tope de 46 caracteres y en el de 300 u (P8).
 
-**Estilo repetido (P2).** Fondista aparece 2 veces y Definidor y Completo, 3 cada uno. Se propone variar el consejo en cada etapa: el núcleo es el mismo por estilo (corto contra el Fondista; largo o alto contra el Definidor y el Completo) y cada etapa suma un matiz. Así, quien avanza lee algo nuevo en cada placa.
+**Estilo repetido (P2).** Fondista aparece 2 veces y Definidor y Completo, 3 cada uno. Se propone variar el consejo en cada etapa: el núcleo es el mismo por estilo (corto contra el Fondista; largo o alto contra el Definidor y el Completo) y cada etapa suma un matiz. Así, quien avanza lee algo nuevo en cada placa. Las dos etapas del Completo que hablan de su ataque lo dicen distinto: la 6 como tendencia delante de la T («suele atacar» / «tends to attack») y la 8 como tendencia que crece al adelantarse («más ataca» / «attacks more»).
 
 ## 7. Decisiones P
 
@@ -278,3 +279,11 @@ Largos: español 34, 45, 41, 46, 42, 45, 41, 46; inglés 36, 44, 43, 44, 43, 46,
 1. **La etapa 6 presentaba el ataque como una reacción fija.** Cierto: es el mismo caso de la etapa 8 (`RivalAi.Decide`: bajo presión solo quedan los altos de potencia media que no son cortos y el dos paredes; `Utility`: el bono por «adelante» es un peso que compite en el sorteo). Línea nueva, como tendencia: «Delante de la T suele atacar: tenlo al fondo.» (45 caracteres, 279,1 u en Bold) / «In front of the T he tends to attack: go deep.» (46, 287,1 u). La etapa 2 tenía el mismo problema («castiga lo corto» / «he attacks short balls»): pasa a «En la T suele atacar tus cortos: juega largo.» (45, 278,9 u) / «On the T he tends to attack short: hit deep.» (44, 279,0 u). Las cuatro cumplen P8; el máximo en Bold sigue en 298,1 u (EN 8). Tablas de anchos y largos de §6 al día.
 2. **La pregunta de reinicio podía quedar sobre la última placa.** Comprobado: `AssertFits` solo busca solapes entre botones y la pregunta es un `Label`; la comprobación «debajo de la última placa» de `ZCareerLayoutTests` corre con 8 ganadas, sin consejo. El criterio 8 la agrega en los tests nuevos, con el mismo margen (−0,5 u), en toda la matriz con la pregunta abierta, y para «Empezar de nuevo» con la pregunta cerrada. El test existente no cambia.
 3. **Alto en el criterio 9.** Las dos medidas de `MeasureTextSize` usan `MeasureMode.Undefined` para el alto. El criterio 10 lo dice también para su medida.
+
+**Ronda 5, Codex** (gpt-6.2-sol, high, solo lectura), sobre `ada96451`: CAMBIOS SOLICITADOS ([comentario en #234](https://github.com/rafaallendes-boop/squash-clash/pull/234#issuecomment-7750916533)). Quedaron resueltos la etapa 6, R4 #1 y la precisión del criterio 9; quedaron parciales la etapa 2 y el criterio 8. Hubo dos hallazgos medios nuevos. Claude los comprobó contra el código y los dos aplican. Se suma una variación de redacción pedida en el encargo de la ronda 6.
+
+1. **La matriz podía pasar con el consejo oculto.** Comprobado en `ZDeviceFixture.Shown`: un elemento con `visibility: hidden` no cuenta como visible, pero conserva su `worldBound`, así que pasaría las medidas del criterio 10, y `AssertFits` lo omite. El criterio 8 exige ahora que `career-stage-N-scout` de `NextStage` se vea (`Shown`) en todos los casos de la matriz, con la pregunta cerrada y abierta. Va solo en los tests nuevos; el test existente no cambia.
+2. **La etapa 2 en inglés perdía «tus cortos».** Cierto: «he tends to attack short» puede leerse como que el rival suele jugar corto. Pasa a la frase que propuso Codex, «On the T, short balls invite attack: go deep.» (45 caracteres; 278,5 u en Bold, 257,0 u en Regular). El español no cambia.
+3. **Las etapas 6 y 8 decían ambas «suele atacar»** (y «tends to attack» en inglés). La 8 pasa a «Más adelantado, más ataca: juega alto y largo.» (46; 297,7 / 276,5 u) / «Further up, he attacks more: lob him deep.» (42; 275,3 / 255,4 u). Sigue siendo una tendencia: «más ataca» dice que ataca más a menudo cuanto más adelante pega, que es lo que hace el bono de 1·adelante, y no que ataque siempre. Se descartó «Más adelante», que en español también se lee como «después». La 6 no cambia.
+
+Las 16 frases se volvieron a medir con las métricas de `Rubik-Bold SDF` y `Rubik-Regular SDF` (sin kerning) y cumplen P8. El máximo en Bold pasa de 298,1 u (EN 8) a 297,7 u (ES 8), con unas 15 u libres en los paneles de ~389 u. Tablas de anchos y largos de §6 al día. No cambia ningún test, umbral ni margen existente.
