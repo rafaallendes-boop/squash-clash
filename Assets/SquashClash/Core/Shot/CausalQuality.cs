@@ -92,7 +92,7 @@ namespace SquashClash.Core.Shot
             =>Solve(reference,body,contact,aim,power,config,factory,FatigueArm.None);
         public static CausalShotResult Solve(CausalReference reference,BodyFrame body,Vector3 contact,Vector2 aim,float power,EffectiveConfig config,IBallSimulationFactory factory,in FatigueArm arm,float footprintRadius=ShotIntentSolver.DefaultFootprintRadius)
         {
-            var settings=CausalSettings.From(config.Source);var vectors=ApplyFatigue(Evaluate(reference,body,contact,settings),arm);
+            var settings=CausalSettings.From(config.Source);var vectors=ApplyFatigue(Evaluate(reference,body,contact,settings),arm.ForSide(body.SideFor(contact)));
             // Order: pace curve (from the aim requested before this layer) -> causal composition -> legal-front bound -> intention (G1 A2) -> solver.
             var pace=ShotPace.Requested(power,contact,aim,config.Physics.BallRadius,config.Source);float requested=pace.Speed;
             var input=BoundToLegalFront(Apply(aim,requested,vectors,settings),aim,config.Court,config.Physics.BallRadius);
@@ -109,7 +109,7 @@ namespace SquashClash.Core.Shot
         // Without a valid boast the result is the front-wall solve of BoastFallback.Aim (FellBack, FallbackAim), Boast keeps the attempt.
         public static CausalShotResult SolveBoast(CausalReference reference,BodyFrame body,Vector3 contact,in SideAim side,float power,EffectiveConfig config,IBallSimulationFactory factory,in FatigueArm arm,float footprintRadius,out BoastInfo boast)
         {
-            var settings=CausalSettings.From(config.Source);var vectors=ApplyFatigue(Evaluate(reference,body,contact,settings),arm);
+            var settings=CausalSettings.From(config.Source);var vectors=ApplyFatigue(Evaluate(reference,body,contact,settings),arm.ForSide(body.SideFor(contact)));
             var paceSettings=ShotPaceSettings.From(config.Source);
             var pace=ShotPace.Boast(power,contact,side,config.Court,config.Physics.BallRadius,paceSettings);
             var input=Apply(side.UV,pace.Speed,vectors,settings);
@@ -121,7 +121,7 @@ namespace SquashClash.Core.Shot
             var front=Solve(reference,body,contact,aim,power,config,factory,arm,footprintRadius);
             return new CausalShotResult(front.Vectors,front.Input,front.Solution,front.Pace,boast,aim,true);
         }
-        // The striker's arm (spec 4): position vectors (stretch, jam) grow by (1+gain); timing and the aim are untouched; one power
+        // The striker's arm (spec 4): position vectors (stretch, jam) grow by (1+gain); the aim is untouched and timing only follows a human's general control; one power
         // vector «fatigue» is added, and a human's player type may add one «player-power» vector and scale stretch and jam by its control. Nothing to apply returns the very same array, so the off path stays bit for bit identical.
         public static CausalVector[] ApplyFatigue(CausalVector[] vectors,in FatigueArm arm)
         {
@@ -129,10 +129,13 @@ namespace SquashClash.Core.Shot
             float gain=1+arm.PositionGain;var list=new List<CausalVector>(vectors.Length+2);
             // Player types: a human's control scales the same two vectors on top of the fatigue gain; without it the old arithmetic is kept.
             float scale=arm.HasPlayer?gain*arm.ControlFactor:gain;
+            // A1: the general Control factor (no side term, no fatigue gain) also scales timing; exactly 1 leaves the vector untouched.
+            float timing=arm.HasPlayer?arm.GeneralControlFactor:1f;
             foreach(var vector in vectors)
             {
                 var v=vector;
                 if(v.Cause=="stretch"||v.Cause=="jam"){v.DeltaHeight*=scale;v.DeltaSpeedFraction*=scale;}
+                else if(v.Cause=="timing"&&timing!=1f){v.DeltaHeight*=timing;v.DeltaSpeedFraction*=timing;}
                 list.Add(v);
             }
             if(arm.SpeedLoss>0)list.Add(new CausalVector(0f,-arm.SpeedLoss,"fatigue"));

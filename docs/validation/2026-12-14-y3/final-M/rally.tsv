@@ -1,0 +1,5 @@
+variant	brain	profile	matches	matchWin%	pointWin%	pts/match	shots/pt	meanEnd	ptsEnd<70%	meanMinPerMatch	recvCount	mismatchPts
+final-head	mix	all-round	120	45	48.17	11.61	16.55	64.47	54.56	43.38	12270	0
+final-head	mix	retriever	120	60.83	53.48	11.5	18.22	90.29	0.58	83.72	13255	0
+final-head	mix	finisher	120	49.17	51.2	12.47	12.55	43.5	76.6	14.33	10122	0
+final-head	mix	tactician	120	44.17	47.56	11.63	16.39	59.09	62.68	35.91	12202	0

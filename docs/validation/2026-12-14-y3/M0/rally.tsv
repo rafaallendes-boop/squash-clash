@@ -1,0 +1,5 @@
+variant	brain	profile	matches	matchWin%	pointWin%	pts/match	shots/pt	meanEnd	ptsEnd<70%	meanMinPerMatch	recvCount	mismatchPts
+V0-production-axes	mix	all-round	120	45	48.17	11.61	16.55	64.47	54.56	43.38	12270	0
+V0-production-axes	mix	retriever	120	75	57.83	11.44	19.33	92.96	0	87.77	13906	0
+V0-production-axes	mix	finisher	120	55	51.86	12.08	13.44	41.09	78.48	12.39	10454	0
+V0-production-axes	mix	tactician	120	25.83	42.85	11.88	15.23	60.26	61.85	39.47	11688	0

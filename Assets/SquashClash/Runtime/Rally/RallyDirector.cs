@@ -426,8 +426,8 @@ namespace SquashClash.Runtime.Rally
         public FatigueArm HumanPreviewArm()=>context==null||HumanEnergy==null?FatigueArm.None:HumanStrikerArm(0,false);
         private FatigueArm HumanStrikerArm(long step,bool authoritative)
         {
-            if(!authoritative)return context.Fatigue.Arm(HumanEnergy.Energy).WithPlayer(humanTraits);
-            AdvanceBodiesTo(step);return context.Fatigue.Arm(HumanEnergy.EnergyAt(step)).WithPlayer(humanTraits);
+            if(!authoritative)return context.Fatigue.Arm(HumanEnergy.Energy).WithPlayer(humanTraits,SquashClash.Runtime.Visual.Handedness.Left);
+            AdvanceBodiesTo(step);return context.Fatigue.Arm(HumanEnergy.EnergyAt(step)).WithPlayer(humanTraits,SquashClash.Runtime.Visual.Handedness.Left);
         }
         // The same whole-step advance StepBodies performs for a moving ball, up to an exact step. A step already taken is a no-op,
         // and the clamp to one second of steps is the one StepBodies has always had.

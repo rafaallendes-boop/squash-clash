@@ -30,6 +30,15 @@ namespace SquashClash.Runtime.Menu
         // A normal launch opens the menu. Tests set it to exercise that path under batch mode.
         public static bool OpenAtBoot {get=>openAtBoot??!Application.isBatchMode;set=>openAtBoot=value;}
         public static void ResetOpenAtBoot()=>openAtBoot=null;
+        private static bool? showMenuVersion;
+        // The technical version under the menu (v<build label>) is for DEV builds; the public build shows it only in Settings. Tests set it to check both ways.
+        public static bool ShowMenuVersion {get=>showMenuVersion??DevBuild;set=>showMenuVersion=value;}
+        public static void ResetShowMenuVersion()=>showMenuVersion=null;
+#if SQUASH_DEV
+        private const bool DevBuild=true;
+#else
+        private const bool DevBuild=false;
+#endif
         private static readonly string[] LevelNames={"easy","medium","hard"};
         private AppBootstrap app;private RallyDirector rally;private RallyHud hud;
         private VisualElement root,menu,header,pause,credits,records,difficulty;private Button play,practice,menuSound,pauseSound,menuMusic,pauseMusic,menuHand;private readonly Button[] levels=new Button[3];
@@ -178,7 +187,7 @@ namespace SquashClash.Runtime.Menu
             menuMusic=Add(audio,"menu-music","",ToggleMusic);menuMusic.AddToClassList("sc-menu-switch");
             menuHand=Add(audio,"menu-hand","",ToggleHand);menuHand.AddToClassList("sc-menu-switch");menuHand.AddToClassList("sc-menu-switch--last");
             practice=Add(controls,"menu-practice","Práctica (dev)",ClosePractice);practice.AddToClassList("sc-menu-dev");
-            build=Text("v"+app.Build.Label,"sc-menu-build");build.name="menu-build";menu.Add(build);
+            if(ShowMenuVersion){build=Text("v"+app.Build.Label,"sc-menu-build");build.name="menu-build";menu.Add(build);}
         }
         // Credits (19 nov), owed before publishing: the font and its licence, as the font's own name table states them, and
         // where the sound comes from (Resources/Audio/PROVENANCE.md).
@@ -231,6 +240,8 @@ namespace SquashClash.Runtime.Menu
                 if(i>0)languages[i].AddToClassList("sc-level--divided");else languages[i].AddToClassList("sc-settings-language--auto");
             }
             Named(body,"settings-language-note",Loc.Get("settings.language.note"),"sc-credits-fine");
+            // The technical version lives here for the public build (the start menu shows it only in DEV); no Loc: it is the same in both languages.
+            Named(body,"settings-version","v"+app.Build.Label,"sc-credits-fine");
             var back=Add(settings,"settings-back",Loc.Get("common.back"),CloseSettings);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
             settings.Add(Decor("settings-tin","sc-menu-tin"));
             // What the screen shows as chosen. In the Editor and batch the game starts in Spanish whatever is stored, so it shows Automático there.

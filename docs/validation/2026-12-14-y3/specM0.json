@@ -1,0 +1,16 @@
+{
+  "matches": 120, "fixedPoints": 0, "load": 0.8, "brains": ["mix"],
+  "sides": [
+    {"name": "A p.08 c.40", "power": 0.08, "control": 0.40},
+    {"name": "B p.12 c.50", "power": 0.12, "control": 0.50},
+    {"name": "C p.15 c.60", "power": 0.15, "control": 0.60}
+  ],
+  "variants": [
+    {"name": "V0-production-axes", "profiles": [
+      {"id": "all-round", "f": 50, "b": 50},
+      {"id": "retriever", "f": 50, "b": 50},
+      {"id": "finisher", "f": 65, "b": 35},
+      {"id": "tactician", "f": 30, "b": 70}
+    ]}
+  ]
+}

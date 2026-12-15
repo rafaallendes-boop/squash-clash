@@ -245,7 +245,7 @@ namespace SquashClash.Core.Tests.Players
             Assert.That(finisher.Solution.Solved && plain.Solution.Solved && retriever.Solution.Solved, Is.True);
             Assert.That(finisher.Solution.Speed, Is.GreaterThan(plain.Solution.Speed));
             Assert.That(plain.Solution.Speed, Is.GreaterThan(retriever.Solution.Speed));
-            Assert.That(finisher.Input.Speed / plain.Input.Speed, Is.EqualTo(1.09f).Within(1e-3f));
+            Assert.That(finisher.Input.Speed / plain.Input.Speed, Is.EqualTo(1.1425f).Within(1e-3f)); // the contact is on the drive side: power .09 + .25 * .7 * .3
         }
 
         [Test]
@@ -257,8 +257,25 @@ namespace SquashClash.Core.Tests.Players
             var a = plain.Vectors.First(v => v.Cause == "stretch");
             var b = tactician.Vectors.First(v => v.Cause == "stretch");
             Assert.That(Mathf.Abs(b.DeltaHeight), Is.LessThan(Mathf.Abs(a.DeltaHeight)));
-            Assert.That(b.DeltaHeight, Is.EqualTo(a.DeltaHeight * .64f).Within(1e-5f));
+            Assert.That(b.DeltaHeight, Is.EqualTo(a.DeltaHeight * .98f).Within(1e-5f)); // drive side: control .70 + 1.0 * .7 * .4
             Assert.That(tactician.Input.Aim.y - aim.y, Is.LessThan(plain.Input.Aim.y - aim.y));
+        }
+
+        // Criterion 3 of spec 12.6 (stretch and jam only): the solve reads the side of the contact itself.
+        [Test]
+        public void Control_TacticianMissesLessOffTheBackhandThanOffTheForehandWhenBadlyPlaced()
+        {
+            var cfg = EffectiveConfig.From(ConfigFixtures.Default());
+            var arm = FatigueSettings.From(ConfigFixtures.Default()).Arm(100).WithPlayer(PlayerTraits.For(Tactician));
+            var drive = CausalQuality.Solve(Reference0(), body, new Vector3(2f, .9f, 5.5f), aim, .5f, cfg, Factory, arm);
+            var backhand = CausalQuality.Solve(Reference0(), body, new Vector3(4.4f, .9f, 5.5f), aim, .5f, cfg, Factory, arm);
+            var d = drive.Vectors.First(v => v.Cause == "stretch");
+            var b = backhand.Vectors.First(v => v.Cause == "stretch");
+            Assert.That(b.DeltaHeight / d.DeltaHeight, Is.EqualTo(.58f / .98f).Within(1e-3f));
+            var left = FatigueSettings.From(ConfigFixtures.Default()).Arm(100).WithPlayer(PlayerTraits.For(Tactician), true);
+            var mirrored = CausalQuality.Solve(Reference0(), body, new Vector3(2f, .9f, 5.5f), aim, .5f, cfg, Factory, left);
+            // Same contact as `drive`: left-handed, the geometric Drive side is the drawn backhand (control .70 - .7 * .4 = .42 instead of .98).
+            Assert.That(mirrored.Vectors.First(v => v.Cause == "stretch").DeltaHeight / d.DeltaHeight, Is.EqualTo(.42f / .98f).Within(1e-3f));
         }
 
         [Test]
@@ -268,9 +285,10 @@ namespace SquashClash.Core.Tests.Players
             var arm = new FatigueArm(.04f, .25f, 1).WithPlayer(traits);
             var input = new[] { new CausalVector(.3f, -.1f, "timing"), new CausalVector(.4f, -.2f, "stretch"), new CausalVector(.3f, -.15f, "jam") };
             var output = CausalQuality.ApplyFatigue(input, arm);
-            Assert.That(output[0], Is.EqualTo(input[0]));
-            Assert.That(output[1].DeltaHeight, Is.EqualTo(.4f * 1.25f * .64f).Within(1e-5f));
-            Assert.That(output[2].DeltaSpeedFraction, Is.EqualTo(-.15f * 1.25f * .64f).Within(1e-5f));
+            // A1 (spec section 13): timing follows the general Control factor too, without the fatigue gain.
+            Assert.That(output[0].DeltaHeight, Is.EqualTo(.3f * .70f).Within(1e-5f));
+            Assert.That(output[1].DeltaHeight, Is.EqualTo(.4f * 1.25f * .70f).Within(1e-5f));
+            Assert.That(output[2].DeltaSpeedFraction, Is.EqualTo(-.15f * 1.25f * .70f).Within(1e-5f));
         }
 
         // ---- volley sprint and recovery ----------------------------------------------------------------------------------------------
