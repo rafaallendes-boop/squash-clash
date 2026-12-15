@@ -25,7 +25,7 @@ namespace SquashClash.Core.Tests
 
         [TestCase(true)]
         [TestCase(false)]
-        public void IosBuildRegistersTheCatalogOnlyForDev(bool dev)
+        public void IosBuildStagesTheSameCatalogOnceForBothProfiles(bool dev)
         {
             var options = new BuildPlayerOptions
             {
@@ -49,8 +49,8 @@ namespace SquashClash.Core.Tests
                 var catalog = assets.Cast<ITuple>()
                     .Where(entry => entry[0].ToString() == "Players.v1.json")
                     .Select(entry => entry[1].ToString());
-                Assert.That(catalog, Is.EqualTo(dev ? new[] { Path.GetFullPath(CatalogPath) } : Array.Empty<string>()),
-                    "The player build must stage the editable roster at the streaming-assets root only in DEV.");
+                Assert.That(catalog, Is.EqualTo(new[] { Path.GetFullPath(CatalogPath) }),
+                    "The player build must stage the editable roster at the streaming-assets root in both dev and production.");
             }
             finally
             {

@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
+using SquashClash.Core.Localization;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Callbacks;
@@ -14,7 +15,7 @@ namespace SquashClash.EditorTools
         private const string IconPath = "Assets/SquashClash/Art/Release/icon-1024.png";
         private const string LaunchPath = "Assets/SquashClash/Art/Release/launch-screen.png";
 
-        [MenuItem("Squash Clash/Connect iOS Release Art")]
+        [MenuItem(GameBrand.Title + "/Connect iOS Release Art")]
         public static void ConnectReleaseArt()
         {
             var icon = ImportArt(IconPath, 1024);

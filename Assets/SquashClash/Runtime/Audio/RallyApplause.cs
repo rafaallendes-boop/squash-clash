@@ -7,15 +7,16 @@ using SquashClash.Runtime.Visual;
 using UnityEngine;
 namespace SquashClash.Runtime.Audio
 {
-    // Spec 2026-12-10-aplauso-rally-largo: a short, discreet club applause after a rally of 12 strokes or more (LongRally), never
-    // during play. View only: it listens to PointEnded, RallyStarted and ModeChanged and reads the phase, the pause and the replay;
-    // it writes nothing of the game. Its own source on its own child ("Applause"), its own clip and its own volume; AudioScape,
+    // Spec 2026-12-12-puntos-en-silencio: applause after a point with a winner. View only: listens to PointEnded,
+    // RallyStarted and ModeChanged and reads the phase, pause and replay. Its own source on its own child
+    // ("Applause"), with clips for three rally lengths and the match result. AudioScape,
     // its pool and its mix are untouched. It starts Delay after the point closes, once the end-of-point jingle has ended, and only
     // if that same point is still over; a new rally (next point, «Seguir», the serve, «Revancha»), leaving the match, the replay
     // or the pause cut it dry. Nothing plays in batch mode and nothing is allocated after Initialize.
     public sealed class RallyApplause : MonoBehaviour
     {
         public const string ClipName="scape-applause";
+        private const float PitchSpread=.035f;
         // The jingle ends at AudioScape.JingleDelay + 420 ms = 0.60 s: 50 ms of air before the applause.
         public const float Delay=.65f;
         // Source volume per level (low, medium, high); a test keeps every level under the player's contact and under the jingle.
@@ -24,7 +25,17 @@ namespace SquashClash.Runtime.Audio
         // DEV switch (default on) and DEV level (default medium): not remembered between launches and not DefaultPreset keys.
         public static bool On=true;
         public static int Level=1;
-        public float Volume=>Levels[Mathf.Clamp(Level,0,Levels.Count-1)];
+        // The crowd's size scales the volume (CourtPalette.ApplauseGain: sparse Barrio softer, full Noche louder), never above the loudest
+        // level, which the mix tests already keep under the contact and the jingle.
+        public float Volume
+        {
+            get
+            {
+                float level=Levels[Mathf.Clamp(Level,0,Levels.Count-1)];
+                float gain=app!=null?SquashClash.Runtime.Court.CourtPalette.For(app.ActiveCourtTheme).ApplauseGain:1f;
+                return Mathf.Min(level*gain,Levels[Levels.Count-1]);
+            }
+        }
         public AudioClip Clip {get;private set;}
         // Applause asked (counted in batch mode too), applause that reached the source (always zero in batch mode), and cuts of a sounding one.
         public int Requests {get;private set;}
@@ -36,6 +47,8 @@ namespace SquashClash.Runtime.Audio
         // Test seam: replaces ReplayPlayer.Playing when set.
         public Func<bool> ReplayProbe {get;set;}
         private AppBootstrap app;private RallyDirector rally;private ReplayPlayer replay;private ResumeOverlay overlay;private AudioSource source;
+        private AudioClip light,medium,ovation,pendingClip;
+        private uint pitchRandom=2412419u;
         private float pendingIn=-1,soundingFor;private int pendingPoint=-1;
         public void Initialize(AppBootstrap app)
         {
@@ -43,13 +56,25 @@ namespace SquashClash.Runtime.Audio
             // Its own child, so the app object keeps only the contact audio's source and the scape's child keeps its exact count.
             var holder=new GameObject("Applause");holder.transform.SetParent(transform,false);
             source=holder.AddComponent<AudioSource>();source.playOnAwake=false;source.spatialBlend=0;source.loop=false;
-            Clip=Resources.Load<AudioClip>("Audio/"+ClipName);if(Clip!=null)Clip.LoadAudioData();source.clip=Clip;
+            Clip=LoadClip(ClipName);source.clip=Clip;
+            light=LoadClip("scape-applause-light");
+            medium=LoadClip("scape-applause-medium");
+            ovation=LoadClip("scape-applause-ovation");
             if(rally!=null){rally.PointEnded+=PointClosed;rally.RallyStarted+=Cut;rally.ModeChanged+=OnModeChanged;}
+        }
+        private static AudioClip LoadClip(string name)
+        {
+            var clip=Resources.Load<AudioClip>("Audio/"+name);
+            if(clip!=null)clip.LoadAudioData();
+            return clip;
         }
         // Same order as the rival's breath and the squeak: the DEV switch and «Sonido» off ask nothing at all.
         public void PointClosed(PointResult point)
         {
-            if(app==null||rally==null||!LongRally.Applauds(point.Winner,point.Shots)||!On||!AudioScape.SoundOn)return;
+            if(app==null||rally==null||!point.Winner.HasValue||!On||!AudioScape.SoundOn)return;
+            if(rally.Phase==RallyPhase.MatchOver)pendingClip=ovation;
+            else if(LongRally.IsLong(point.Winner,point.Shots))pendingClip=Clip;
+            else pendingClip=point.Shots<=3?light:medium;
             pendingIn=Delay;pendingPoint=rally.PointsPlayed;
         }
         private bool ReplayPlaying=>ReplayProbe!=null?ReplayProbe():replay!=null&&replay.Playing;
@@ -71,8 +96,11 @@ namespace SquashClash.Runtime.Audio
             pendingIn-=dt;if(pendingIn>0)return;
             pendingIn=-1;
             // Everything is checked again at the start: otherwise it is dropped, never delayed.
-            if(!SamePointStillOver||!On||!AudioScape.SoundOn||Clip==null)return;
-            Requests++;LastVolume=Volume;Sounding=true;soundingFor=Clip.length;
+            if(!SamePointStillOver||!On||!AudioScape.SoundOn||pendingClip==null)return;
+            pitchRandom^=pitchRandom<<13;pitchRandom^=pitchRandom>>17;pitchRandom^=pitchRandom<<5;
+            float pitch=1+((pitchRandom&0xFFFFFF)/(float)0x800000-1)*PitchSpread;
+            Requests++;LastVolume=Volume;Sounding=true;soundingFor=pendingClip.length/pitch;
+            source.clip=pendingClip;source.pitch=pitch;
             if(Application.isBatchMode)return;
             source.volume=LastVolume;source.Play();Played++;
         }

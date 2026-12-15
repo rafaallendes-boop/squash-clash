@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using SquashClash.Core.Localization;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Court;
 using SquashClash.Runtime.Ball;
@@ -32,7 +33,7 @@ namespace SquashClash.EditorTools
             settings.ApplyModifiedPropertiesWithoutUndo();
 
             PlayerSettings.companyName = "Rafael Allendes";
-            PlayerSettings.productName = "Squash Clash";
+            PlayerSettings.productName = GameBrand.Title;
             PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, bundleId);
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);

@@ -55,6 +55,16 @@ def png_size(path):
     return struct.unpack('>II', data[16:24])
 
 
+# Both profiles need the same movement roster and the attribution files for the baked faces.
+project = root / 'Assets/SquashClash'
+for source, staged in [
+    ('Editor/PlayerSelection/Players.v1.json', 'Players.v1.json'),
+    ('Runtime/Visual/Fonts/OFL.txt', 'Licenses/Rubik-OFL.txt'),
+    ('Runtime/Visual/Fonts/Barlow-OFL.txt', 'Licenses/Barlow-OFL.txt'),
+]:
+    if (export / 'Data/Raw' / staged).read_bytes() != (project / source).read_bytes():
+        raise SystemExit('Unexpected streaming asset: ' + staged)
+
 catalog = export / 'Unity-iPhone/Images.xcassets/AppIcon.appiconset'
 images = json.loads((catalog / 'Contents.json').read_text())['images']
 marketing = []

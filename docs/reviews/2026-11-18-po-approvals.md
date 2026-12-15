@@ -421,3 +421,45 @@ Corrección de registro, no una decisión nueva. La entrada «9 dic 2026, 10:08�
 - 13:09: Rafael desbloqueó el iPhone («listo»). 13:10:03–13:10:13: `scripts/install-ios.sh dev` una vez, exit 0, instalada y lanzada. Cotejo: presets 6/6 idénticos; métricas 31/32 idénticas (rotó la más antigua, queda en el respaldo) y la nueva trae `0.1.0+08f17eb dev`.
 - Fuente: `/Users/rafaallendes/sc-briefs/2026-12-09-plan-estado.md`, líneas 22–30 (bitácora de SC-PM, fuera del repositorio), y el perfil instalado en el Mac, verificado por Claude el 10 dic con `security cms -D`.
 - Lo detectó Rafael el 10 dic, en la sesión de Claude Code (literal: «El perfil de firma tengo entendido que lo renovamos ayer»). AGENTS §6 y §8 y `docs/roadmap.md` se corrigen en la misma PR.
+
+## 12 dic 2026 — Nombre provisional «Squash Titans»
+
+Por la noche, Claude preguntó «¿Qué nombre dejamos como provisional: Squash Cóndor o Squash Titans?». Rafael respondió literalmente: «Squash Titans».
+
+El nombre queda provisional. La búsqueda preliminar se hizo para orientar la elección y queda pendiente una consulta legal antes de publicar en la tienda. Los ajustes de código, editor y borrador de ficha del encargo Q son **DELEGADOS a Claude**.
+
+## 13 dic 2026 — Las tres canchas abiertas y «Prepara el partido» (encargo T)
+
+Tras probar la build 1884, Rafael dijo literalmente: «En ajustes solo hay 2 canchas. Falta la de Los Ángeles. Además, podría ser que al iniciar el juego te aparezca el selector de personaje, y selector de cancha. Con la opción de saltárselo. El resto hasta ahora lo he visto bien».
+
+Respondió a dos preguntas de Claude, elegidas por él: la cancha de Los Ángeles queda «Abierta desde el inicio», y el selector aparece «Al tocar «Jugar»» (opción: «Una pantalla antes de cada partido libre, con tu jugador y la cancha. «Saltar» juega con la última elección, y puedes marcar que no vuelva a aparecer.»).
+
+Efecto: las tres canchas están abiertas desde el inicio y «Jugar» abre «Prepara el partido». Los detalles de diseño (fila compacta para el jugador, que no aparezca antes del tutorial, el interruptor guardado al tocarlo, métricas) son **DELEGADOS a Claude** y constan en la spec de canchas, §9. No cambia física, solver, `DefaultPreset.json`, SimulationKey, timing ni `RallyParams`: ningún hash de AGENTS §5 cambia.
+
+## 13 dic 2026 — Tipos de jugador distintos, con potencia y precisión del golpe (reserva §4)
+
+Tras fusionar #215, Rafael dijo literal: «Yo iría mejorando a los tipos de jugadores, ya que hasta ahora no veo una diferencia entre uno y otro la verdad». Claude preguntó: «¿Incluyo también la potencia y la precisión del golpe, o hago solo lo seguro (carrera, cansancio, volea y vuelta a la T)?». Rafael respondió literalmente: «Si, me parece. Y al revisar los jugadores podría ser como tipo esos rombos con los distintos porcentajes mostrando de 0 a 100, o de 1 a 5. Luego agregaría también algunos con mejor revés que derecho. Pero como idea. Vamos paso a paso. Avanza con eso. Y tu toma las decisiones.»
+
+**Alcance autorizado dentro de la reserva de §4:**
+- Solo para el jugador humano, un vector causal de potencia y la escala de los vectores de mala posición, compuestos antes del solver.
+- Sin cambios en el solver, la física P2, `DefaultPreset.json`, SimulationKey ni `RallyParams`, ni en sus hashes.
+
+El diseño (coeficientes, perfiles, radar de 0 a 100) es **DELEGADO a Claude** y consta en `docs/superpowers/specs/2026-12-13-player-types-design.md`.
+
+**Segunda ronda (13 dic).** Tras la primera implementación, cuatro pruebas existentes fijaban el modelo viejo (catálogo anterior, orden por Aceleración, sprint de volea sin perfil). Claude preguntó: «¿Actualizo esas cuatro pruebas al modelo nuevo, o prefieres que las revisemos antes?». Rafael respondió literalmente: «Si, me parece. Lo que sí en los textos no es necesario dar el %, solo decir que es más potente etc. el definidor debería tener más control. En vez de aguante déjalo como físico o resistencia. Resistencia creo que mejor. Y los 4 quizás deberían sumar un total que sean iguales, solo que algunos tendrán mejores estadísticas que otros, pero el final será igual».
+
+Efecto: las cuatro pruebas se actualizaron al modelo nuevo con su aprobación (es un cambio de requisito, no un ajuste para que pasen). Los valores del Definidor (Velocidad 45, Resistencia 25, Potencia 80, Control 60, Volea 70, Colocación 20; suma 300, igual que los otros tres), los textos sin porcentajes y la leyenda del radar son **DELEGADOS a Claude**. El eje «Aguante» pasa a llamarse «Resistencia» (en inglés, «Stamina»).
+
+
+## 14 dic 2026 — Guardia de globo del humano (encargo X)
+
+Tras probar la build 1909, Rafael dijo literal: «Al lanzar globos ahí a veces se me va muy lejos la pelota. O con los dos paredes pero son cosas que pueden ser mejorables.» El diagnóstico (encargo X, solo medición) encontró la causa en la potencia y no en la puntería. Lejos del frontis la velocidad es 6 + 22·P m/s, sin tope para un apuntado alto, y el 82 % de sus golpes sale con P = 1. Con un apuntado ≥ 3 m y P = 1, todos los globos salen fuera o pegan en el fondo sin botar.
+
+Claude preguntó: «¿Apruebas la guardia del globo, o prefieres dejarlo como está?». Antes se la describió así: solo para el humano, como la de «Drive adelante». Si un apuntado alto va a salir o pegar en el fondo sin botar, se mantiene el punto del frontis y se baja la velocidad justo lo necesario para que bote adentro. No cambia la física ni los valores por defecto, pero sí el resultado del golpe del humano, y hace el globo más fácil. Rafael respondió, literal: «Sí, apruébala».
+
+**Alcance autorizado:**
+- Una guardia nueva, solo para el humano, compuesta después de `CausalQuality.Solve`, en el mismo sitio que la guardia de «Drive adelante».
+- Sin cambios en el solver, la física P2, M2-4, `DefaultPreset.json`, SimulationKey ni `RallyParams`, ni en sus hashes.
+- Sin cambios en el timing ni en `pullFullMm`.
+
+Los detalles (umbral de apuntado, criterio de «adentro», bisección y traza en métricas) son **DELEGADOS a Claude**. También lo es la propuesta 2, la vista previa del dos paredes con el bono del jugador, porque es solo vista.

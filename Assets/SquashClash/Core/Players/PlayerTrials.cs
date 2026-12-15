@@ -11,11 +11,8 @@ namespace SquashClash.Core.Players
 
         public static MoveSettings MovementFor(PlayerProfile profile, MoveSettings baseline)
         {
-            if (profile == null || profile.Id == PlayerCatalog.ReferenceId) return baseline;
-            return new MoveSettings(
-                baseline.Accel * (1f + .12f * Offset(profile, PlayerAttribute.Acceleration)),
-                baseline.MaxSpeed * (1f + .12f * Offset(profile, PlayerAttribute.Speed)),
-                baseline.Brake, baseline.ArriveEpsilon, baseline.StepHz);
+            // Player types (spec 2026-12-13): Speed alone moves acceleration and top speed; the same rule the match applies.
+            return PlayerTraits.For(profile).Movement(baseline);
         }
 
         public static int RunSteps(PlayerProfile profile, MoveSettings baseline, float meters)

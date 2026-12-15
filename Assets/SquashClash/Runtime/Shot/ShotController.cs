@@ -86,6 +86,9 @@ namespace SquashClash.Runtime.Shot
         // Front deep drive (design 2026-11-20): DEV switch to compare with and without the human side-wall guard. Default on,
         // not remembered between launches and not a DefaultPreset key.
         public static bool FrontDeepDriveOn=true;
+        // Lob guard (design 2026-12-14-guardia-globo): DEV switch for the human guard that slows a lob (aim of 3 m or more) that would go out or hit
+        // the back wall before its first bounce. Default on, not remembered between launches and not a DefaultPreset key.
+        public static bool LobGuardOn=true;
         // Two-wall shot (design 2026-11-20-boast-predeclaration): the director opens the side-wall aim for Rally/Match play. Never while the
         // human chooses the serve (ServeAim), and never in practice, SL or AutoQA, where no gate is set.
         public Func<bool> SideAimGate {get;set;}
@@ -358,13 +361,23 @@ namespace SquashClash.Runtime.Shot
                     t=info.T,evaluations=info.Evaluations,originalX=original.TargetUsed.x,chosenX=solution.TargetUsed.x,y=solution.TargetUsed.y};
                 app.Metrics?.Write("front-deep",cfg,record.Preset,record.FileHash,record.Pending,record.Seed,!app.Clock.MetricsInvalid,app.Clock.DroppedSinceRestart,JsonUtility.ToJson(deep));
             }
+            // Lob guard (design 2026-12-14): human-only, after the front deep drive and never for a declared two-wall shot. Off, or outside its
+            // zone, the solution is used bit for bit. One metrics line per solve inside the zone.
+            if(!order.Side.Exists&&LobGuard.Active(order.Aim,solution))
+            {
+                var original=solution;var info=new LobGuardInfo("switched-off",0,0,0);
+                if(LobGuardOn)solution=LobGuard.Apply(contact.Position,order.Aim,order.P,original,cfg.Court,factory,cfg.Physics,ShotIntentSolver.DefaultFootprintRadius,ShotPaceSettings.From(cfg.Source).VMin,out info);
+                var lob=new LobGuardTrace{launchId=order.LaunchId,attemptId=order.AttemptId,contactStep=contact.Step,on=LobGuardOn,acted=info.Acted,reason=info.Reason,
+                    originalSpeed=original.Speed,chosenSpeed=solution.Speed,y=solution.TargetUsed.y,evaluations=info.Evaluations};
+                app.Metrics?.Write("lob-guard",cfg,record.Preset,record.FileHash,record.Pending,record.Seed,!app.Clock.MetricsInvalid,app.Clock.DroppedSinceRestart,JsonUtility.ToJson(lob));
+            }
             record.PaceDistanceM=LastCausal.Pace.DistanceM;record.PaceGamma=LastCausal.Pace.Gamma;record.RequestedSpeedLinear=LastCausal.Pace.LinearSpeed;record.RequestedSpeed=LastCausal.Pace.Speed;
             record.SolverCostMs+=(Stopwatch.GetTimestamp()-start)*1000/Stopwatch.Frequency;return solution;
         }
-        // The frozen reticle marks the aim the ball really takes: lowered for feasibility, moved by the drive intention (G1 A2) or by the front deep drive guard.
+        // The frozen reticle marks the aim the ball really takes: lowered for feasibility, moved by the drive intention (G1 A2) or by the front deep drive or lob guard.
         // A boast marks where it will meet the front wall.
         private static void ShowEffectiveAim(AimReticleView reticle,ShotSolution s)
-            =>reticle.ShowFeasible(s.TargetUsed,s.Solved&&(s.TargetLowered||s.Reason=="intent-drive"||s.Reason==FrontDeepDrive.ReasonActed||s.Reason==BoastSolver.ReasonExact||s.Reason==BoastSolver.ReasonNearest));
+            =>reticle.ShowFeasible(s.TargetUsed,s.Solved&&(s.TargetLowered||s.Reason=="intent-drive"||s.Reason==FrontDeepDrive.ReasonActed||s.Reason==LobGuard.ReasonActed||s.Reason==BoastSolver.ReasonExact||s.Reason==BoastSolver.ReasonNearest));
         // The reticle shows the shot that goes out: the boast on its side wall with its front-wall point, a boast that fell back as a
         // front-wall aim at its fallback point, every other order as before.
         private void ShowShot(AimReticleView reticle,ClosedGesture order,ShotSolution s)

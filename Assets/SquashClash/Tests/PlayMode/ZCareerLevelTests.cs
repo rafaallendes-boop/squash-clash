@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 namespace SquashClash.Runtime.Tests
 {
-    // «Camino a Lima», review of #190 (item 6, commit 376ecda1): a stage match plays at the stage's level, and when the stage ends (leaving through
+    // «Camino a Los Ángeles», review of #190 (item 6, commit 376ecda1): a stage match plays at the stage's level, and when the stage ends (leaving through
     // the pause card, through the result card, or the court leaving the match mode) the court is given back the level chosen on «Dificultad», so the
     // DEV «Partido» reached through «Práctica (dev)» does not inherit it.
     public sealed class ZCareerLevelTests : ZFirstRunFixture
@@ -32,6 +32,34 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow.CareerStagePlaying,Is.EqualTo(0));
             Assert.That(rally.Level,Is.EqualTo(CareerLadder.Stages[0].Level),"the stage plays at its own level");
             Assert.That(CareerLadder.Stages[0].Level,Is.EqualTo(AiLevel.Easy));
+        }
+        [UnityTest] public IEnumerator FirstCareerStage_WaitsForThePlayerChoice_AndCancellingClearsThePendingStart()
+        {
+            yield return Boot(true);
+            const string choice = SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey;
+            PlayerPrefs.DeleteKey(choice);
+            Click("menu-career");
+            Click("career-stage-1");
+            Click("tutorial-skip");
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Player));
+            Assert.That(rally.Active,Is.False);
+            Click("picker-next");
+            Click("picker-back");
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Menu));
+            Assert.That(PlayerPrefs.HasKey(choice),Is.False);
+            Click("menu-player");
+            Click("picker-confirm");
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Menu));
+            Assert.That(rally.Active,Is.False,"a later confirmation must not start the abandoned stage");
+
+            PlayerPrefs.DeleteKey(choice);
+            Click("menu-career");
+            Click("career-stage-1");
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Player));
+            Click("picker-confirm");
+            Assert.That(rally.Match,Is.Not.Null);
+            Assert.That(flow.CareerStagePlaying,Is.Zero);
+            Assert.That(rally.Level,Is.EqualTo(CareerLadder.Stages[0].Level));
         }
         // From the menu, «Práctica (dev)» then the DEV «Partido»: the level that match starts at.
         private IEnumerator DevMatchLevel(System.Action<AiLevel> got)

@@ -5,6 +5,8 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using SquashClash.Core.Config;
+using SquashClash.Core.Players;
+using SquashClash.Runtime.Players;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
@@ -59,13 +61,18 @@ namespace SquashClash.Runtime.Tests
             selectedSize.SetValue(gameView,(int)groupType.GetMethod("GetTotalCount").Invoke(sizeGroup,null)-1);gameView.Repaint();
         }
 #endif
+        // Existing scenarios start a match with one tap on Jugar, so «Prepara el partido» is off for them (ZMatchSetupTests turns it on).
         // openAtBoot: what a normal launch does (the start menu over the paused court).
         protected IEnumerator Boot(PhoneScreen screen,bool openAtBoot)
         {
-            phone=screen;ClearPrefs();previousVolume=AudioListener.volume;
+            phone=screen;ClearPrefs();PlayerPrefs.SetInt(MatchSetup.Key,0);previousVolume=AudioListener.volume;
             FirstRunFlow.OpenAtBoot=openAtBoot;
             SafeAreaLayout.Simulate(new Vector2(phone.Width,phone.Height),phone.SafePixels);
             yield return PlayModeTestWorld.ClearApp();
+            // Existing menu scenarios assume a returning player with the neutral profile. The first-pick
+            // cases explicitly clear this key. MobilityPreferenceIsolation restores the editor's value.
+            if(openAtBoot==true)
+                PlayerPrefs.SetString(PlayerSelection.PublicPreferenceKey,PlayerCatalog.ReferenceId);
 #if UNITY_EDITOR
             UseNativeGameView();yield return null;yield return null;yield return null;
 #endif
@@ -93,7 +100,7 @@ namespace SquashClash.Runtime.Tests
             if(sizeGroup!=null&&customIndex>=0)sizeGroup.GetType().GetMethod("RemoveCustomSize").Invoke(sizeGroup,new object[]{customIndex});
 #endif
         }
-        private static void ClearPrefs(){foreach(var key in new[]{"sc.firstRun.tutorialSeen","sc.firstRun.sound","sc.music","sc.hand"})PlayerPrefs.DeleteKey(key);}
+        private static void ClearPrefs(){foreach(var key in new[]{"sc.firstRun.tutorialSeen","sc.firstRun.sound","sc.music","sc.hand",MatchSetup.Key})PlayerPrefs.DeleteKey(key);}
         protected T Find<T>(string name) where T:VisualElement
         {
             var element=root.Q<T>(name);Assert.That(element,Is.Not.Null,"missing element "+name);return element;

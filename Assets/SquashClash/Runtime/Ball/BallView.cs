@@ -10,7 +10,7 @@ namespace SquashClash.Runtime.Ball
         private Mesh mesh;
         private Material material;
         private float radius;
-        // Halo quad size in ball diameters: it fades from the ball's edge to nothing a little over one radius further out.
+        // Nominal size in ball diameters. The halo alone has a minimum screen size.
         public const float OutlineScale = 2.3f;
         private MeshRenderer haloRenderer; private Mesh outlineMesh; private Material outlineMaterial; private Transform outline; private UnityEngine.Camera view;
         public void Initialize(BallSimulationHost host, float radius)
@@ -35,17 +35,15 @@ namespace SquashClash.Runtime.Ball
                 }
                 mesh = new Mesh { name="Ball visual", vertices=vertices, normals=normals, triangles=triangles }; mesh.RecalculateBounds();
                 GetComponent<MeshFilter>().sharedMesh = mesh;
-                // Art pass: still the flat black ball (its strongest contrast against the light walls and floor), wrapped in a
-                // soft dark halo that makes the dot read a little larger without changing its scale. Visual only: the radius is
-                // unchanged. A white outline was tried first and dropped without a device test: it cannot show against the white walls and,
-                // on a dot this small, it competes with the black core. Worth revisiting on the iPhone.
-                material = new Material(SquashClash.Runtime.Visual.VisualKit.ToonShader) { name="Ball visual black" };
-                material.SetColor("_BaseColor", new Color(.012f,.012f,.016f)); material.SetColor("_ShadeColor", Color.white);
+                // The live, ritual and replay views share this skin. Only the graphic
+                // in front of the ball changes size, never its transform or diameter.
+                material = new Material(SquashClash.Runtime.Visual.VisualKit.ToonShader) { name="Ball visual citron" };
+                material.SetColor("_BaseColor", new Color32(230, 255, 55, 255)); material.SetColor("_ShadeColor", Color.white);
                 material.SetColor("_RimColor", new Color(0,0,0,0));
                 var ballRenderer = GetComponent<MeshRenderer>(); ballRenderer.sharedMaterial = material;
                 ballRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; ballRenderer.receiveShadows = false;
                 outlineMesh = SquashClash.Runtime.Visual.VisualKit.BillboardQuad("Ball halo");
-                outlineMaterial = SquashClash.Runtime.Visual.VisualKit.NewFx("Ball halo", new Color(.012f,.012f,.016f,.55f), false);
+                outlineMaterial = new Material(Resources.Load<Shader>("Visual/CobreBall")) { name="Ball halo" };
                 outline = SquashClash.Runtime.Visual.VisualKit.Part("Halo", transform, outlineMesh, outlineMaterial).transform;
                 outline.localScale = Vector3.one * OutlineScale; haloRenderer = outline.GetComponent<MeshRenderer>();
             }
@@ -64,7 +62,11 @@ namespace SquashClash.Runtime.Ball
         }
         // The plain call is the serve ritual's, as it always was.
         public void SetHidden(bool hidden) => SetHidden(BallHideReason.ServeRitual, hidden);
-        public void ApplyVisualScale(float scale) => transform.localScale = Vector3.one * (radius * 2 * scale);
+        public void ApplyVisualScale(float scale)
+        {
+            transform.localScale = Vector3.one * (radius * 2 * scale);
+            if (outlineMaterial != null) outlineMaterial.SetFloat("_Scale", scale);
+        }
         private void LateUpdate()
         {
             if (SquashClash.Runtime.Visual.PointEndFreeze.Active) return; // point-end freeze: hold the drawn pose
