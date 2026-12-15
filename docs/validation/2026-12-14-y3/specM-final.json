@@ -1,0 +1,23 @@
+{
+ "matches": 120,
+ "fixedPoints": 0,
+ "load": 0.8,
+ "brains": [
+  "mix"
+ ],
+ "sides": [
+  {
+   "name": "S1 p.25 c1.0 w.7/.3",
+   "power": 0.25,
+   "control": 1.0,
+   "wDrive": 0.7,
+   "wBack": 0.3
+  }
+ ],
+ "variants": [
+  {
+   "name": "final-head",
+   "profiles": []
+  }
+ ]
+}
