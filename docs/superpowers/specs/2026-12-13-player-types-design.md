@@ -202,3 +202,14 @@ Criterios de §12.6 vigentes (el 3 se evalúa solo con stretch/jam).
 - Definidor: «Pega más fuerte, con buen control, y llega a más voleas, sobre todo de derecha.» / «Se cansa antes, vuelve lento a la T y su revés es más flojo que su derecha.» Respaldo: potencia +0,09; control 0,88; sprint 1,32; derecha +14,3 pp y revés +6,8 pp de potencia (`PlayerSideTraitsTests`).
 - Estratega: «Falla menos mal parado y su revés es mejor que su derecha.» / «Se cansa antes que Completo, pega más suave y su derecha es más floja que su revés.» Respaldo: control 0,70 (revés 0,58, derecha 0,98); costo e^0,1 y recuperación 0,95; potencia −0,045 (revés −0,015, derecha −0,115).
 - El texto del Estratega ya no dice que vuelve antes a la T (su factor es 1,04, marginal).
+
+### 12.9 Implementación y medición sobre el head final (fase 2, 15 dic)
+Implementó un subagente de Claude Sonnet; la revisión de Opus no es independiente; sin Codex. Código: `PlayerTraits.PowerFractionFor/ControlFactorFor`, `FatigueArm.ForSide` y `WithPlayer(traits, leftHanded)`, `CausalQuality.Solve/SolveBoast` (lado de `body.SideFor(contact)`), `RallyDirector` (mano dibujada), vista previa del dos paredes (`ForSide(plan.Side)`), validación del catálogo (par = 100), `SideBar` en el selector. La barra Derecha/Revés **se omite en «Prepara el partido»** (no se probó su encaje en el SE; ese diseño no se toca). No se tocó timing, contrato, solver, `DefaultPreset.json` ni `RallyParams`; los hashes de §5 no cambian.
+
+Medición con el efecto ya activo en la partida (`docs/validation/2026-12-14-y3/final-*`, 120 partidos; las filas «S1» de `final-T` aplican el prototipo encima y no valen):
+- Completo, idéntico a la medición previa (bit a bit en puntos, golpes y energía): 48,17 % de puntos, 16,55 golpes/punto, energía final 64,47.
+- Puntos ganados (mezcla): Completo 48,2; Fondista 53,5; Definidor 51,2; Estratega 47,6 (partidos ganados 45 / 61 / 49 / 44 %).
+- Escenario R de la §11 (% de puntos con energía final bajo 70 / mínima media): Completo 54 / 47; Fondista 0,4 / 78; Definidor 76 / 11; Estratega 61 / 40.
+- Efecto de lado medido en la partida (σ 150 ms), fracción de velocidad derecha / revés: Definidor +9,7 % / +0,8 %; Estratega −16,1 % / −6,6 %. El Estratega de revés queda bajo la velocidad de revés del Definidor, como dice §12.7.
+
+Criterios de §12.6: 1 `PlayerTraitsMatchTests.NeutralArm_ChangesNothing`, `ReferenceAndNullHaveNoSideEffectAtAll` y las pruebas de partida con Completo; 2 `FinisherHitsHarderOffTheForehandThanOffTheBackhand`, `TacticianHitsBetterOffTheBackhand…`; 3 `Control_TacticianMissesLessOffTheBackhandThanOffTheForehandWhenBadlyPlaced` (stretch/jam); 4 `ALeftHandedDrawnPlayer…` y la misma prueba de `Solve`; 5 las pruebas de hash de la suite; 6 las mediciones de arriba. Pruebas cambiadas, con su motivo, en el informe de la PR.

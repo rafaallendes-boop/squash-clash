@@ -1,0 +1,5 @@
+variant	brain	profile	matches	matchWin%	pointWin%	pts/match	shots/pt	meanEnd	ptsEnd<70%	meanMinPerMatch	recvCount	mismatchPts
+final-head	hum30q0.2	all-round	120	0	14.46	14	4.89	68.13	54.23	46.91	5532	0
+final-head	hum30q0.2	retriever	120	0	13.1	14	4.96	87.15	0.42	78.45	5610	0
+final-head	hum30q0.2	finisher	120	0	22.74	14	4.25	45.81	75.65	11.48	4852	0
+final-head	hum30q0.2	tactician	120	0	13.27	14	4.83	64.11	61.25	39.72	5496	0
