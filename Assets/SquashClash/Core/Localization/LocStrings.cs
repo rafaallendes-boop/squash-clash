@@ -35,12 +35,12 @@ namespace SquashClash.Core.Localization
             T("picker.retriever.minus","Pega más suave y le cuesta llegar a la volea.","Hits softer and struggles to reach the volley.");
             T("picker.finisher.name","Definidor","Attacker");
             T("picker.finisher.style","Ataca la pelota antes del bote.","Take the ball before the bounce.");
-            T("picker.finisher.plus","Pega más fuerte, con buen control, y llega a más voleas, sobre todo de derecha.","Hits harder, with good control, and reaches more volleys, especially off the forehand.");
-            T("picker.finisher.minus","Se cansa antes, vuelve lento a la T y su revés es más flojo que su derecha.","Tires sooner, is slow getting back to the T and its backhand is weaker than its forehand.");
+            T("picker.finisher.plus","Pega más fuerte, sobre todo de derecha, con buen control, y llega a más voleas.","Hits harder, especially off the forehand, with good control, and reaches more volleys.");
+            T("picker.finisher.minus","Se cansa antes, vuelve lento a la T y su revés es más flojo que su derecha.","Tires sooner, is slow getting back to the T and the backhand is weaker than the forehand.");
             T("picker.tactician.name","Estratega","Tactician");
             T("picker.tactician.style","Abre la cancha y varía el largo.","Open up the court and vary the length.");
-            T("picker.tactician.plus","Falla menos mal parado y su revés es mejor que su derecha.","Misses less off balance and its backhand is better than its forehand.");
-            T("picker.tactician.minus","Se cansa antes que Completo, pega más suave y su derecha es más floja que su revés.","Tires sooner than the All-rounder, hits softer and its forehand is weaker than its backhand.");
+            T("picker.tactician.plus","Falla menos mal parado y su revés es mejor que su derecha.","Misses less off balance and the backhand is better than the forehand.");
+            T("picker.tactician.minus","Se cansa antes que Completo, pega más suave y su derecha es más floja que su revés.","Tires sooner than the All-rounder, hits softer and the forehand is weaker than the backhand.");
             // Core: players, sides and point causes (RallyText)
             T("player.you","Tú","You");
             T("player.rival","Rival","Rival");

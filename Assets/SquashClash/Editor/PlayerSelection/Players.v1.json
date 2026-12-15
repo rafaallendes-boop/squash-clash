@@ -45,7 +45,7 @@
       "id": "finisher",
       "name": "Definidor",
       "identity": "Ataca la pelota antes del bote.",
-      "strength": "Pega más fuerte, con buen control, y llega a más voleas, sobre todo de derecha.",
+      "strength": "Pega más fuerte, sobre todo de derecha, con buen control, y llega a más voleas.",
       "weakness": "Se cansa antes, vuelve lento a la T y su revés es más flojo que su derecha.",
       "ratings": [45, 79, 50, 25, 57, 60, 80, 65, 35, 45, 70, 45, 50, 50, 50, 20, 35, 50, 50, 50, 50, 45]
     },

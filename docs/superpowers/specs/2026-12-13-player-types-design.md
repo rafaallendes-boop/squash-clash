@@ -199,7 +199,7 @@ Criterios de §12.6 vigentes (el 3 se evalúa solo con stretch/jam).
 
 ### 12.8 Textos finales y su respaldo
 - Fondista: «Corre más rápido y casi no se cansa.» (velocidad 1,09; costo de energía e^−0,6) / «Pega más suave y le cuesta llegar a la volea.» (potencia −0,06; sprint de volea 0,68). Sin cambio de texto.
-- Definidor: «Pega más fuerte, con buen control, y llega a más voleas, sobre todo de derecha.» / «Se cansa antes, vuelve lento a la T y su revés es más flojo que su derecha.» Respaldo: potencia +0,09; control 0,88; sprint 1,32; derecha +14,3 pp y revés +6,8 pp de potencia (`PlayerSideTraitsTests`).
+- Definidor: «Pega más fuerte, sobre todo de derecha, con buen control, y llega a más voleas.» (corregido el 15 dic por la revisión de Opus: «sobre todo de derecha» no puede colgar de las voleas, porque el lado actúa sobre potencia y control; EN «Hits harder, especially off the forehand, with good control, and reaches more volleys.»; los textos EN de lado dicen «the backhand is …/the forehand is …») / «Se cansa antes, vuelve lento a la T y su revés es más flojo que su derecha.» Respaldo: potencia +0,09; control 0,88; sprint 1,32; derecha +14,3 pp y revés +6,8 pp de potencia (`PlayerSideTraitsTests`).
 - Estratega: «Falla menos mal parado y su revés es mejor que su derecha.» / «Se cansa antes que Completo, pega más suave y su derecha es más floja que su revés.» Respaldo: control 0,70 (revés 0,58, derecha 0,98); costo e^0,1 y recuperación 0,95; potencia −0,045 (revés −0,015, derecha −0,115).
 - El texto del Estratega ya no dice que vuelve antes a la T (su factor es 1,04, marginal).
 
