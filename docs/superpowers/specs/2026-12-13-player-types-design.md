@@ -228,5 +228,12 @@ Autor: subagente Claude Sonnet; la revisión de Opus no es independiente; sin Co
 ### 13.2 Derecha/Revés dentro del radar
 - `TraitRadar` pasa a ocho ejes: los seis de antes más «Derecha» y «Revés». Se quita la `SideBar` del selector. La leyenda `picker.motion` sigue siendo cierta: los seis ejes suman lo mismo y Derecha y Revés suman 100.
 
-### 13.3 Mediciones y resultado
-(Se completan en la implementación; ver el informe de la PR y `docs/validation/2026-12-15-a1/`.)
+### 13.3 Mediciones sobre el head final (15 dic)
+Mismo método que §12.9 (experimento `PlayerSideExperiment` sobre la partida con el efecto ya activo, 120 partidos; specs y resultados en `docs/validation/2026-12-15-a1/`, carpetas `a1-M`, `a1-R`, `a1-T`). Completo, idéntico bit a bit a la medición previa (48,17 % de puntos, 16,55 golpes/punto, energía final 64,47; escenario R 54,23 % / 46,9).
+- **Error de timing (σ 150 ms, `a1-T`, cm de altura, derecha / revés):** Completo 10,0 / 10,8; Fondista 9,7 / 11,5 (factor 1,00, sin cambio); Definidor 8,0 / 9,8 (antes 10–13); Estratega 6,8 / 7,5. Error total de altura: Completo 11,8 / 13,2; Definidor 8,9 / 12,4; Estratega 9,1 / 9,2 (con la opción B de §12.4 estimada en 11,0 / 8,0: la medición real queda en el mismo orden).
+- **Puntos ganados, mezcla (`a1-M`)** antes (§12.9) → ahora: Completo 48,2 → 48,2; Fondista 53,5 → 53,5; Definidor 51,2 → 52,9; Estratega 47,6 → 46,8 (partidos ganados 45 / 61 / 57 / 43 %). Las bandas de §12.4/§12.7 (Fondista 53,5, Definidor 51,9, Estratega 48,6) se cumplen dentro de ±2 pp (Definidor +1,0, Estratega −1,8); con ~1.400 puntos por perfil el error típico es ≈1,3 pp. No hizo falta un coeficiente propio para timing.
+- **Escenario R (`a1-R`)**, % de puntos con energía final bajo 70 / mínima media: Completo 54 / 47; Fondista 0,4 / 78; Definidor 75 / 11; Estratega 62 / 40. Sin cambio apreciable respecto de §12.9.
+- Los hashes de §5 no cambian. La vista previa del dos paredes parte del timing nominal (vector `timing` en 0), así que sigue coincidiendo con el golpe real (`BoastPreviewTests`).
+
+### 13.4 Tests
+Nuevos: `PlayerTimingControlTests` (timing escala con el factor general en ambos lados y para zurdo/diestro, sin la ganancia de cansancio; Fondista, Completo y `null` bit a bit; `Solve` con un contacto tardío: error de altura del Estratega = 0,70 × Completo y del Definidor = 0,88 ×), `PlayerSideTraitsTests.TheRadarHasEightAxes…`. Cambiados por la nueva regla: `PlayerSideTraitsTests.StretchAndJamScaleBySideAndTimingOnlyByTheGeneralFactor` (antes «timing nunca se toca») y `PlayerTraitsMatchTests.Control_ScalesStretchAndJamOnTopOfTheFatigueGain` (la aserción de timing); `ZTraitRadarTests` (ocho ejes en lugar de seis y sin `SideBar`).
