@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="10" result="Failed(Child)" total="10" passed="7" failed="3" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-15 18:07:15Z" end-time="2026-12-15 18:07:29Z" duration="14.8405402">
+  <test-suite type="TestSuite" id="3415" name="Squash Titans" fullname="Squash Titans" runstate="Runnable" testcasecount="2042" result="Failed" site="Child" start-time="2026-12-15 18:07:15Z" end-time="2026-12-15 18:07:29Z" duration="14.840540" total="10" passed="7" failed="3" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="3404" name="SquashClash.Runtime.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/sc-b1/Library/ScriptAssemblies/SquashClash.Runtime.Tests.dll" runstate="Runnable" testcasecount="1921" result="Failed" site="Child" start-time="2026-12-15 18:07:15Z" end-time="2026-12-15 18:07:29Z" duration="14.821909" total="10" passed="7" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="21974" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="3405" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1921" result="Failed" site="Child" start-time="2026-12-15 18:07:15Z" end-time="2026-12-15 18:07:29Z" duration="14.801571" total="10" passed="7" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="3406" name="Runtime" fullname="SquashClash.Runtime" runstate="Runnable" testcasecount="1921" result="Failed" site="Child" start-time="2026-12-15 18:07:15Z" end-time="2026-12-15 18:07:29Z" duration="14.795769" total="10" passed="7" failed="3" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="3407" name="Tests" fullname="SquashClash.Runtime.Tests" runstate="Runnable" testcasecount="1921" result="Failed" site="Child" start-time="2026-12-15 18:07:15Z" end-time="2026-12-15 18:07:29Z" duration="14.789651" total="10" passed="7" failed="3" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2967" name="ZRivalServeRitualTests" fullname="SquashClash.Runtime.Tests.ZRivalServeRitualTests" classname="SquashClash.Runtime.Tests.ZRivalServeRitualTests" runstate="Runnable" testcasecount="10" result="Failed" site="Child" start-time="2026-12-15 18:07:15Z" end-time="2026-12-15 18:07:29Z" duration="14.779446" total="10" passed="7" failed="3" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2971" name="AboveTheFloorEverywhereElseInTheBounces_AndFastAtTheFloor" fullname="SquashClash.Runtime.Tests.ZRivalServeRitualTests.AboveTheFloorEverywhereElseInTheBounces_AndFastAtTheFloor" methodname="AboveTheFloorEverywhereElseInTheBounces_AndFastAtTheFloor" classname="SquashClash.Runtime.Tests.ZRivalServeRitualTests" runstate="Runnable" seed="1003752887" result="Passed" start-time="2026-12-15 18:07:15Z" end-time="2026-12-15 18:07:15Z" duration="0.006899" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2972" name="DribbleSpot_IsOnTheFreeHandSideAndTowardTheFrontWall" fullname="SquashClash.Runtime.Tests.ZRivalServeRitualTests.DribbleSpot_IsOnTheFreeHandSideAndTowardTheFrontWall" methodname="DribbleSpot_IsOnTheFreeHandSideAndTowardTheFrontWall" classname="SquashClash.Runtime.Tests.ZRivalServeRitualTests" runstate="Runnable" seed="383364196" result="Passed" start-time="2026-12-15 18:07:15Z" end-time="2026-12-15 18:07:15Z" duration="0.001435" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2976" name="DuringTheRitual_TheRivalFigureStandsStill_FacingTheFrontWall" fullname="SquashClash.Runtime.Tests.ZRivalServeRitualTests.DuringTheRitual_TheRivalFigureStandsStill_FacingTheFrontWall" methodname="DuringTheRitual_TheRivalFigureStandsStill_FacingTheFrontWall" classname="SquashClash.Runtime.Tests.ZRivalServeRitualTests" runstate="Runnable" seed="1260861187" result="Failed" start-time="2026-12-15 18:07:15Z" end-time="2026-12-15 18:07:18Z" duration="3.705672" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRivalServeRitualTests+<DuringTheRitual_TheRivalFigureStandsStill_FacingTheFrontWall>d__25.MoveNext () [0x0007a] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-b1/Assets/SquashClash/Tests/PlayMode/ZRivalServeRitualTests.cs:149
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1 lang=Spanish
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2975" name="InARealMatch_TheRitualShowsInThePause_AndEndsAtTheServe" fullname="SquashClash.Runtime.Tests.ZRivalServeRitualTests.InARealMatch_TheRitualShowsInThePause_AndEndsAtTheServe" methodname="InARealMatch_TheRitualShowsInThePause_AndEndsAtTheServe" classname="SquashClash.Runtime.Tests.ZRivalServeRitualTests" runstate="Runnable" seed="63998874" result="Failed" start-time="2026-12-15 18:07:18Z" end-time="2026-12-15 18:07:21Z" duration="3.066601" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  the rival serves next
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRivalServeRitualTests+<InARealMatch_TheRitualShowsInThePause_AndEndsAtTheServe>d__24.MoveNext () [0x0008d] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-b1/Assets/SquashClash/Tests/PlayMode/ZRivalServeRitualTests.cs:113
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1 lang=Spanish
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2973" name="LastFloorTouch_IsWellBeforeTheServe_AndTheBallEndsStillOnTheServePoint" fullname="SquashClash.Runtime.Tests.ZRivalServeRitualTests.LastFloorTouch_IsWellBeforeTheServe_AndTheBallEndsStillOnTheServePoint" methodname="LastFloorTouch_IsWellBeforeTheServe_AndTheBallEndsStillOnTheServePoint" classname="SquashClash.Runtime.Tests.ZRivalServeRitualTests" runstate="Runnable" seed="1354083628" result="Passed" start-time="2026-12-15 18:07:21Z" end-time="2026-12-15 18:07:21Z" duration="0.015938" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2968" name="Lead_IsTheSumOfItsParts" fullname="SquashClash.Runtime.Tests.ZRivalServeRitualTests.Lead_IsTheSumOfItsParts" methodname="Lead_IsTheSumOfItsParts" classname="SquashClash.Runtime.Tests.ZRivalServeRitualTests" runstate="Runnable" seed="1950025747" result="Passed" start-time="2026-12-15 18:07:21Z" end-time="2026-12-15 18:07:21Z" duration="0.016629" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2974" name="NeverShownAfterThePause_OrWithAShortPause_OrWhenDisabled" fullname="SquashClash.Runtime.Tests.ZRivalServeRitualTests.NeverShownAfterThePause_OrWithAShortPause_OrWhenDisabled" methodname="NeverShownAfterThePause_OrWithAShortPause_OrWhenDisabled" classname="SquashClash.Runtime.Tests.ZRivalServeRitualTests" runstate="Runnable" seed="1971260365" result="Passed" start-time="2026-12-15 18:07:21Z" end-time="2026-12-15 18:07:21Z" duration="0.016656" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2969" name="NotShownBeforeStart_ShownFromStart" fullname="SquashClash.Runtime.Tests.ZRivalServeRitualTests.NotShownBeforeStart_ShownFromStart" methodname="NotShownBeforeStart_ShownFromStart" classname="SquashClash.Runtime.Tests.ZRivalServeRitualTests" runstate="Runnable" seed="136148551" result="Passed" start-time="2026-12-15 18:07:21Z" end-time="2026-12-15 18:07:21Z" duration="0.016570" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2977" name="Simulation_IsIdentical_WithTheRitualOnAndOff" fullname="SquashClash.Runtime.Tests.ZRivalServeRitualTests.Simulation_IsIdentical_WithTheRitualOnAndOff" methodname="Simulation_IsIdentical_WithTheRitualOnAndOff" classname="SquashClash.Runtime.Tests.ZRivalServeRitualTests" runstate="Runnable" seed="800530508" result="Failed" start-time="2026-12-15 18:07:21Z" end-time="2026-12-15 18:07:29Z" duration="7.911942" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  a rival serve started and ran 40 steps
+  Expected: greater than 40
+  But was:  -1
+]]></message>
+                  <stack-trace><![CDATA[at SquashClash.Runtime.Tests.ZRivalServeRitualTests+<Run>d__28.MoveNext () [0x003c9] in /Users/rafaallendes/orca/workspaces/squash-clash/sc-b1/Assets/SquashClash/Tests/PlayMode/ZRivalServeRitualTests.cs:182
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@bd7f943e9647/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[SquashClash] No last active preset; using defaults.
+[SquashClash] boot 0.1.0+editor editor devpanel=present development=True squashDev=False unity=6000.3.27f1 lang=Spanish
+[SquashClash] ball ready backend=P2-Analytic visualColliders=0 localPhysicsScenes=0 config=207da8f2c636 predictedSteps=208
+]]></output>
+              </test-case>
+              <test-case id="2970" name="TouchesTheFloorAtQuarterAndThreeQuarters_AndIsAtHandAtStartAndHalf" fullname="SquashClash.Runtime.Tests.ZRivalServeRitualTests.TouchesTheFloorAtQuarterAndThreeQuarters_AndIsAtHandAtStartAndHalf" methodname="TouchesTheFloorAtQuarterAndThreeQuarters_AndIsAtHandAtStartAndHalf" classname="SquashClash.Runtime.Tests.ZRivalServeRitualTests" runstate="Runnable" seed="260896498" result="Passed" start-time="2026-12-15 18:07:29Z" end-time="2026-12-15 18:07:29Z" duration="0.015529" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Titans/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

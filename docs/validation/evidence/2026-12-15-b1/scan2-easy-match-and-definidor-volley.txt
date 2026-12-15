@@ -1,0 +1,128 @@
+EASY stack seed=1 steps=22503 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY stack seed=2 steps=36085 points=11 H=7 R=4 firstRivalServeStep=1933
+EASY stack seed=3 steps=29405 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY stack seed=4 steps=33143 points=9 H=7 R=2 firstRivalServeStep=25135
+EASY stack seed=5 steps=29598 points=8 H=7 R=1 firstRivalServeStep=27994
+EASY stack seed=6 steps=31378 points=8 H=7 R=1 firstRivalServeStep=14495
+EASY stack seed=7 steps=37076 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY stack seed=8 steps=20402 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY stack seed=9 steps=29977 points=8 H=7 R=1 firstRivalServeStep=18464
+EASY stack seed=10 steps=21630 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY stack seed=11 steps=32248 points=8 H=7 R=1 firstRivalServeStep=27392
+EASY stack seed=12 steps=41590 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY stack seed=13 steps=22308 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY stack seed=14 steps=40627 points=8 H=7 R=1 firstRivalServeStep=29702
+EASY stack seed=15 steps=17554 points=8 H=7 R=1 firstRivalServeStep=2519
+EASY stack seed=16 steps=24754 points=10 H=7 R=3 firstRivalServeStep=1495
+EASY stack seed=17 steps=26723 points=9 H=7 R=2 firstRivalServeStep=2472
+EASY stack seed=18 steps=24033 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY stack seed=19 steps=14094 points=8 H=7 R=1 firstRivalServeStep=6968
+EASY stack seed=20 steps=24364 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY stack seed=21 steps=44918 points=9 H=7 R=2 firstRivalServeStep=28900
+EASY stack seed=22 steps=20615 points=8 H=7 R=1 firstRivalServeStep=4887
+EASY stack seed=23 steps=44671 points=9 H=7 R=2 firstRivalServeStep=29604
+EASY stack seed=24 steps=42236 points=9 H=7 R=2 firstRivalServeStep=5327
+EASY stack seed=25 steps=39918 points=9 H=7 R=2 firstRivalServeStep=30770
+EASY stack seed=26 steps=24058 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY stack seed=27 steps=22616 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY stack seed=28 steps=39677 points=10 H=7 R=3 firstRivalServeStep=26001
+EASY stack seed=29 steps=47113 points=9 H=7 R=2 firstRivalServeStep=21113
+EASY stack seed=30 steps=54100 points=9 H=7 R=2 firstRivalServeStep=28359
+EASY stack seed=31 steps=37352 points=8 H=7 R=1 firstRivalServeStep=4645
+EASY stack seed=32 steps=42932 points=9 H=7 R=2 firstRivalServeStep=3549
+EASY stack seed=33 steps=29400 points=8 H=7 R=1 firstRivalServeStep=21550
+EASY stack seed=34 steps=14665 points=8 H=7 R=1 firstRivalServeStep=378
+EASY stack seed=35 steps=43122 points=10 H=7 R=3 firstRivalServeStep=31271
+EASY stack seed=36 steps=40404 points=8 H=7 R=1 firstRivalServeStep=18781
+EASY stack seed=37 steps=49083 points=8 H=7 R=1 firstRivalServeStep=27258
+EASY stack seed=38 steps=32940 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY stack seed=39 steps=65948 points=10 H=7 R=3 firstRivalServeStep=5422
+EASY stack seed=40 steps=25143 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY main seed=1 steps=29385 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY main seed=2 steps=36058 points=10 H=7 R=3 firstRivalServeStep=1923
+EASY main seed=3 steps=44992 points=8 H=7 R=1 firstRivalServeStep=15925
+EASY main seed=4 steps=34101 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY main seed=5 steps=33410 points=8 H=7 R=1 firstRivalServeStep=31805
+EASY main seed=6 steps=37890 points=9 H=7 R=2 firstRivalServeStep=14514
+EASY main seed=7 steps=36696 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY main seed=8 steps=19587 points=8 H=7 R=1 firstRivalServeStep=14037
+EASY main seed=9 steps=29866 points=8 H=7 R=1 firstRivalServeStep=18485
+EASY main seed=10 steps=37085 points=8 H=7 R=1 firstRivalServeStep=9401
+EASY main seed=11 steps=35741 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY main seed=12 steps=40085 points=8 H=7 R=1 firstRivalServeStep=38906
+EASY main seed=13 steps=23898 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY main seed=14 steps=38063 points=8 H=7 R=1 firstRivalServeStep=29634
+EASY main seed=15 steps=36460 points=9 H=7 R=2 firstRivalServeStep=5829
+EASY main seed=16 steps=31877 points=10 H=7 R=3 firstRivalServeStep=1494
+EASY main seed=17 steps=44940 points=10 H=7 R=3 firstRivalServeStep=2471
+EASY main seed=18 steps=24043 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY main seed=19 steps=17732 points=8 H=7 R=1 firstRivalServeStep=10624
+EASY main seed=20 steps=34077 points=8 H=7 R=1 firstRivalServeStep=26397
+EASY main seed=21 steps=35410 points=8 H=7 R=1 firstRivalServeStep=27723
+EASY main seed=22 steps=20827 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY main seed=23 steps=44296 points=9 H=7 R=2 firstRivalServeStep=29394
+EASY main seed=24 steps=38215 points=10 H=7 R=3 firstRivalServeStep=5326
+EASY main seed=25 steps=38898 points=8 H=7 R=1 firstRivalServeStep=32300
+EASY main seed=26 steps=24131 points=7 H=7 R=0 firstRivalServeStep=-1
+EASY main seed=27 steps=30493 points=8 H=7 R=1 firstRivalServeStep=26158
+EASY main seed=28 steps=32782 points=8 H=7 R=1 firstRivalServeStep=25606
+EASY main seed=29 steps=22909 points=8 H=7 R=1 firstRivalServeStep=22019
+EASY main seed=30 steps=52054 points=11 H=7 R=4 firstRivalServeStep=28147
+EASY main seed=31 steps=27891 points=8 H=7 R=1 firstRivalServeStep=14847
+EASY main seed=32 steps=43496 points=8 H=7 R=1 firstRivalServeStep=37494
+EASY main seed=33 steps=28912 points=8 H=7 R=1 firstRivalServeStep=21641
+EASY main seed=34 steps=23319 points=9 H=7 R=2 firstRivalServeStep=378
+EASY main seed=35 steps=32000 points=8 H=7 R=1 firstRivalServeStep=25425
+EASY main seed=36 steps=40074 points=10 H=7 R=3 firstRivalServeStep=3850
+EASY main seed=37 steps=50702 points=9 H=7 R=2 firstRivalServeStep=24860
+EASY main seed=38 steps=31974 points=8 H=7 R=1 firstRivalServeStep=22650
+EASY main seed=39 steps=36183 points=9 H=7 R=2 firstRivalServeStep=5350
+EASY main seed=40 steps=25206 points=7 H=7 R=0 firstRivalServeStep=-1
+VOLLEY Definidor stack seed=1 firstVolleyStep=5295 limit=70200 volleys900=11 points=10 H=7 R=3
+VOLLEY Definidor stack seed=2 firstVolleyStep=505 limit=70200 volleys900=5 points=10 H=7 R=3
+VOLLEY Definidor stack seed=3 firstVolleyStep=4485 limit=70200 volleys900=16 points=11 H=7 R=4
+VOLLEY Definidor stack seed=4 firstVolleyStep=3660 limit=70200 volleys900=14 points=8 H=7 R=1
+VOLLEY Definidor stack seed=5 firstVolleyStep=4885 limit=70200 volleys900=16 points=8 H=7 R=1
+VOLLEY Definidor stack seed=6 firstVolleyStep=4490 limit=70200 volleys900=16 points=8 H=7 R=1
+VOLLEY Definidor stack seed=7 firstVolleyStep=1781 limit=70200 volleys900=10 points=7 H=7 R=0
+VOLLEY Definidor stack seed=8 firstVolleyStep=4675 limit=70200 volleys900=8 points=9 H=7 R=2
+VOLLEY Definidor stack seed=9 firstVolleyStep=3975 limit=70200 volleys900=10 points=9 H=7 R=2
+VOLLEY Definidor stack seed=10 firstVolleyStep=6453 limit=70200 volleys900=10 points=9 H=7 R=2
+VOLLEY Definidor stack seed=11 firstVolleyStep=4272 limit=70200 volleys900=16 points=10 H=7 R=3
+VOLLEY Definidor stack seed=12 firstVolleyStep=4234 limit=70200 volleys900=15 points=8 H=7 R=1
+VOLLEY Definidor stack seed=13 firstVolleyStep=4249 limit=70200 volleys900=6 points=8 H=7 R=1
+VOLLEY Definidor stack seed=14 firstVolleyStep=3308 limit=70200 volleys900=14 points=8 H=7 R=1
+VOLLEY Definidor stack seed=15 firstVolleyStep=479 limit=70200 volleys900=24 points=8 H=7 R=1
+VOLLEY Definidor stack seed=16 firstVolleyStep=2747 limit=70200 volleys900=14 points=11 H=7 R=4
+VOLLEY Definidor stack seed=17 firstVolleyStep=4337 limit=70200 volleys900=27 points=14 H=8 R=6
+VOLLEY Definidor stack seed=18 firstVolleyStep=2972 limit=70200 volleys900=10 points=8 H=7 R=1
+VOLLEY Definidor stack seed=19 firstVolleyStep=6801 limit=70200 volleys900=15 points=12 H=7 R=5
+VOLLEY Definidor stack seed=20 firstVolleyStep=429 limit=70200 volleys900=20 points=8 H=7 R=1
+VOLLEY Definidor stack seed=21 firstVolleyStep=2925 limit=70200 volleys900=18 points=7 H=7 R=0
+VOLLEY Definidor stack seed=22 firstVolleyStep=7120 limit=70200 volleys900=10 points=11 H=7 R=4
+VOLLEY Definidor stack seed=23 firstVolleyStep=1748 limit=70200 volleys900=4 points=8 H=7 R=1
+VOLLEY Definidor stack seed=24 firstVolleyStep=15030 limit=70200 volleys900=16 points=11 H=7 R=4
+VOLLEY Definidor main seed=1 firstVolleyStep=9763 limit=70200 volleys900=5 points=7 H=7 R=0
+VOLLEY Definidor main seed=2 firstVolleyStep=505 limit=70200 volleys900=8 points=9 H=7 R=1
+VOLLEY Definidor main seed=3 firstVolleyStep=-1 limit=70200 volleys900=0 points=10 H=7 R=3
+VOLLEY Definidor main seed=4 firstVolleyStep=16504 limit=70200 volleys900=4 points=8 H=7 R=1
+VOLLEY Definidor main seed=5 firstVolleyStep=5932 limit=70200 volleys900=4 points=7 H=7 R=0
+VOLLEY Definidor main seed=6 firstVolleyStep=16671 limit=70200 volleys900=2 points=7 H=7 R=0
+VOLLEY Definidor main seed=7 firstVolleyStep=16578 limit=70200 volleys900=1 points=7 H=7 R=0
+VOLLEY Definidor main seed=8 firstVolleyStep=4222 limit=70200 volleys900=2 points=8 H=7 R=1
+VOLLEY Definidor main seed=9 firstVolleyStep=12973 limit=70200 volleys900=7 points=8 H=7 R=1
+VOLLEY Definidor main seed=10 firstVolleyStep=-1 limit=70200 volleys900=0 points=8 H=7 R=1
+VOLLEY Definidor main seed=11 firstVolleyStep=5587 limit=70200 volleys900=7 points=7 H=7 R=0
+VOLLEY Definidor main seed=12 firstVolleyStep=2164 limit=70200 volleys900=7 points=7 H=7 R=0
+VOLLEY Definidor main seed=13 firstVolleyStep=1814 limit=70200 volleys900=6 points=8 H=7 R=1
+VOLLEY Definidor main seed=14 firstVolleyStep=2184 limit=70200 volleys900=3 points=7 H=7 R=0
+VOLLEY Definidor main seed=15 firstVolleyStep=479 limit=70200 volleys900=3 points=7 H=7 R=0
+VOLLEY Definidor main seed=16 firstVolleyStep=10755 limit=70200 volleys900=8 points=10 H=7 R=2
+VOLLEY Definidor main seed=17 firstVolleyStep=22926 limit=70200 volleys900=2 points=9 H=7 R=2
+VOLLEY Definidor main seed=18 firstVolleyStep=5317 limit=70200 volleys900=6 points=7 H=7 R=0
+VOLLEY Definidor main seed=19 firstVolleyStep=3838 limit=70200 volleys900=8 points=8 H=7 R=1
+VOLLEY Definidor main seed=20 firstVolleyStep=429 limit=70200 volleys900=7 points=8 H=7 R=1
+VOLLEY Definidor main seed=21 firstVolleyStep=29843 limit=70200 volleys900=1 points=7 H=7 R=0
+VOLLEY Definidor main seed=22 firstVolleyStep=21559 limit=70200 volleys900=2 points=8 H=7 R=1
+VOLLEY Definidor main seed=23 firstVolleyStep=12296 limit=70200 volleys900=8 points=7 H=7 R=0
+VOLLEY Definidor main seed=24 firstVolleyStep=-1 limit=70200 volleys900=0 points=7 H=7 R=0
