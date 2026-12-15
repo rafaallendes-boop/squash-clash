@@ -2,7 +2,7 @@
 
 15 dic 2026. Base `main` `59301ae7`, rama `sc/linea-rival-spec`. Solo spec: no hay código, RED, tests, builds ni instalaciones.
 
-**Estado: pendiente de aprobación literal de Rafael.** Los criterios de §3, las líneas de §6 y las decisiones P de §7 los aprueba Rafael con un sí literal. Hoy no hay delegación para esta función. Escribió la spec Claude (Opus). La revisó Codex en solo lectura, en cinco rondas, todas con CAMBIOS SOLICITADOS; los cambios de cada ronda están en §9.
+**Estado: aprobada por Rafael** el 15 dic 2026 a las 19:33 (hora de Chile), en la tarjeta de pregunta del chat de SC-Lead, en forma literal: «Sí, apruebo todo tal como está». El head aprobado es `13d47836`; el detalle está en §10. Escribió la spec Claude (Opus). La revisó Codex en solo lectura, en cinco rondas, todas con CAMBIOS SOLICITADOS; los cambios de cada ronda están en §9.
 
 ## 1. Contexto y alcance
 
@@ -240,7 +240,7 @@ Largos: español 34, 45, 41, 46, 42, 45, 41, 46; inglés 36, 45, 43, 44, 43, 46,
 
 ## 8. Estado
 
-**Pendiente de aprobación literal de Rafael.** Sin su sí a P1–P10 y a los criterios de §3 no se escribe RED ni código.
+**Aprobada** (§10). Parten la fase RED y la implementación.
 
 ## 9. Historial de revisión
 
@@ -287,3 +287,14 @@ Largos: español 34, 45, 41, 46, 42, 45, 41, 46; inglés 36, 45, 43, 44, 43, 46,
 3. **Las etapas 6 y 8 decían ambas «suele atacar»** (y «tends to attack» en inglés). La 8 pasa a «Más adelantado, más ataca: juega alto y largo.» (46; 297,7 / 276,5 u) / «Further up, he attacks more: lob him deep.» (42; 275,3 / 255,4 u). Sigue siendo una tendencia: «más ataca» dice que ataca más a menudo cuanto más adelante pega, que es lo que hace el bono de 1·adelante, y no que ataque siempre. Se descartó «Más adelante», que en español también se lee como «después». La 6 no cambia.
 
 Las 16 frases se volvieron a medir con las métricas de `Rubik-Bold SDF` y `Rubik-Regular SDF` (sin kerning) y cumplen P8. El máximo en Bold pasa de 298,1 u (EN 8) a 297,7 u (ES 8), con unas 15 u libres en los paneles de ~389 u. Tablas de anchos y largos de §6 al día. No cambia ningún test, umbral ni margen existente.
+
+## 10. Aprobación
+
+Rafael aprobó la spec el 15 dic 2026 a las 19:33 (hora de Chile), en la tarjeta de pregunta del chat de SC-Lead. Texto literal de su respuesta: «Sí, apruebo todo tal como está».
+
+La versión aprobada es la del head `13d47836bfc48213c66a8a4d9a9cf4d69a2e552e` (PR [#234](https://github.com/rafaallendes-boop/squash-clash/pull/234)). El commit que registra la aprobación no cambia criterios, decisiones ni líneas.
+
+Efecto:
+- Quedan aprobados los criterios 1–14 de §3, las decisiones P1–P10 de §7, con sus recomendaciones, y las 8 líneas de §6.
+- Parten la fase RED y la implementación.
+- Consta en el [registro](../../reviews/2026-11-18-po-approvals.md). Una decisión que Rafael delegue después se registrará como **DELEGADA a** quien la tome.

@@ -500,3 +500,12 @@ Efecto:
 - D4 queda aceptado sin confirmar para Completo.
 - D8 (#188 y #189 se entregan juntas) se cumple porque entran en la misma fusión.
 
+## 15 dic 2026 — Línea del rival antes de cada etapa: aprobación de la spec (PR #234)
+
+Rafael respondió en la tarjeta de pregunta del chat de SC-Lead, a las 19:33 (hora de Chile), literal: «Sí, apruebo todo tal como está».
+
+La spec es [docs/superpowers/specs/2026-12-15-linea-rival-etapa.md](../superpowers/specs/2026-12-15-linea-rival-etapa.md), en la versión del head `13d47836`.
+
+Efecto:
+- Quedan aprobados los criterios 1–14 de la spec, §3; las decisiones P1–P10 de §7, con sus recomendaciones; y las 8 líneas de §6.
+- Parten la fase RED y la implementación.
