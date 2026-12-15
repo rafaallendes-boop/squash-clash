@@ -35,11 +35,6 @@
 #picker-motion { white-space: normal; font-size: 13px; color: #ead2c7; height: 48px; }
 .trait-radar { align-self: stretch; height: 150px; flex-shrink: 1; min-height: 96px; margin-bottom: 4px; }
 #picker-radar { margin-top: 2px; }
-.trait-sides { flex-direction: row; align-items: center; align-self: stretch; height: 22px; flex-shrink: 0; margin-bottom: 4px; }
-.sides-cell { flex-direction: row; align-items: center; flex-shrink: 0; }
-.sides-track { flex-direction: row; flex-grow: 1; flex-shrink: 1; height: 8px; margin-left: 8px; margin-right: 8px; border-radius: 4px; overflow: hidden; background-color: #413442; }
-.sides-forehand-fill { background-color: #eafa52; flex-basis: 0; }
-.sides-backhand-fill { background-color: #ff7b56; flex-basis: 0; }
 .trait-row { flex-direction: row; align-items: center; justify-content: center; }
 #picker-layer .trait-name { font-size: 11px; color: #ead2c7; margin-right: 4px; flex-shrink: 0; }
 #picker-layer .trait-value {

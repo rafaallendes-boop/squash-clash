@@ -1,0 +1,17 @@
+variant	brain	profile	F	B	model	side	strokes	share%	withStretchJam%	posErrCm(prod)	speed%(prod)	posErrCm(proto)	speed%(proto)	timingErrCm(prod)	timingSpeed%(prod)	allErrCm(prod)	allErrCm(optB)
+a1-head	hum30q0.2	all-round	50	50	production	drive	1251	30.63	7.11	1.91	-1.61	1.91	-1.61	0.59	-0.25	2.5	2.5
+a1-head	hum30q0.2	all-round	50	50	production	backhand	2833	69.37	6.04	1.64	-1.49	1.64	-1.49	0.6	-0.25	2.24	2.24
+a1-head	hum30q0.2	all-round	50	50	S1 p.25 c1.0 w.7/.3	drive	1251	30.63	7.11	1.91	-1.61	1.91	-1.61			2.5	2.5
+a1-head	hum30q0.2	all-round	50	50	S1 p.25 c1.0 w.7/.3	backhand	2833	69.37	6.04	1.64	-1.49	1.64	-1.49			2.24	2.24
+a1-head	hum30q0.2	retriever	50	50	production	drive	1339	32.34	7.02	1.88	-7.17	1.88	-7.17	0.55	-0.23	2.43	2.43
+a1-head	hum30q0.2	retriever	50	50	production	backhand	2801	67.66	6.39	1.56	-7.01	1.56	-7.01	0.56	-0.23	2.12	2.12
+a1-head	hum30q0.2	retriever	50	50	S1 p.25 c1.0 w.7/.3	drive	1339	32.34	7.02	1.88	-7.17	1.88	-7.17			2.43	2.43
+a1-head	hum30q0.2	retriever	50	50	S1 p.25 c1.0 w.7/.3	backhand	2801	67.66	6.39	1.56	-7.01	1.56	-7.01			2.12	2.12
+a1-head	hum30q0.2	finisher	65	35	production	drive	1057	29.73	7.76	1.59	11.79	1.59	11.79	0.5	-0.21	2.09	2.03
+a1-head	hum30q0.2	finisher	65	35	production	backhand	2498	70.27	7.57	2.26	3.92	2.26	3.92	0.54	-0.23	2.8	2.74
+a1-head	hum30q0.2	finisher	65	35	S1 p.25 c1.0 w.7/.3	drive	1057	29.73	7.76	1.59	11.79	1.21	17.23			2.09	1.54
+a1-head	hum30q0.2	finisher	65	35	S1 p.25 c1.0 w.7/.3	backhand	2498	70.27	7.57	2.26	3.92	2.49	1.55			2.8	3.02
+a1-head	hum30q0.2	tactician	30	70	production	drive	1298	32.07	7.63	2.18	-13.35	2.18	-13.35	0.41	-0.17	2.59	2.47
+a1-head	hum30q0.2	tactician	30	70	production	backhand	2749	67.93	6.69	1.07	-2.8	1.07	-2.8	0.44	-0.18	1.51	1.38
+a1-head	hum30q0.2	tactician	30	70	S1 p.25 c1.0 w.7/.3	drive	1298	32.07	7.63	2.18	-13.35	3.05	-20.79			2.59	3.45
+a1-head	hum30q0.2	tactician	30	70	S1 p.25 c1.0 w.7/.3	backhand	2749	67.93	6.69	1.07	-2.8	0.89	0.29			1.51	1.14

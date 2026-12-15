@@ -7,13 +7,15 @@ namespace SquashClash.Core.Shot
     public readonly struct FatigueArm
     {
         public readonly float SpeedLoss,PositionGain;public readonly double Factor;
-        private readonly bool player,leftHanded;private readonly float powerFraction,controlFactor;private readonly PlayerTraits traits;
-        public FatigueArm(float speedLoss,float positionGain,double factor=0){SpeedLoss=speedLoss;PositionGain=positionGain;Factor=factor;player=false;leftHanded=false;traits=default;powerFraction=0;controlFactor=1;}
+        private readonly bool player,leftHanded;private readonly float powerFraction,controlFactor,generalControl;private readonly PlayerTraits traits;
+        public FatigueArm(float speedLoss,float positionGain,double factor=0){SpeedLoss=speedLoss;PositionGain=positionGain;Factor=factor;player=false;leftHanded=false;traits=default;powerFraction=0;controlFactor=1;generalControl=1;}
         private FatigueArm(in FatigueArm other,float power,float control,in PlayerTraits playerTraits,bool left)
-        {SpeedLoss=other.SpeedLoss;PositionGain=other.PositionGain;Factor=other.Factor;player=true;powerFraction=power;controlFactor=control;traits=playerTraits;leftHanded=left;}
+        {SpeedLoss=other.SpeedLoss;PositionGain=other.PositionGain;Factor=other.Factor;player=true;powerFraction=power;controlFactor=control;generalControl=playerTraits.ControlFactor;traits=playerTraits;leftHanded=left;}
         public static readonly FatigueArm None=default;
         public float PowerFraction=>player?powerFraction:0f;
         public float ControlFactor=>player?controlFactor:1f;
+        // The side-free Control factor: it scales the «timing» vector (spec 2026-12-13, section 13); stretch and jam use the side one above.
+        public float GeneralControlFactor=>player?generalControl:1f;
         public bool HasPlayer=>player;
         public bool Active=>SpeedLoss>0||PositionGain>0||player;
         // leftHanded is the drawn hand (cosmetic): it decides which geometric side counts as the drawn backhand.

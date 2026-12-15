@@ -11,7 +11,7 @@ using UnityEngine.UIElements;
 
 namespace SquashClash.Runtime.Tests
 {
-    // Player types (spec 2026-12-13, section 6): the six ratings as a radar in «Tu jugador» (with names and numbers) and a small one in
+    // Player types (spec 2026-12-13, section 6): the eight ratings (six axes plus Forehand / Backhand) as a radar in «Tu jugador» (with names and numbers) and a small one in
     // «Prepara el partido». Both fit on the SE and on the Pro, in both languages, without touching the arrows or the 3D player.
     public sealed class ZTraitRadarTests : ZDeviceFixture
     {
@@ -81,22 +81,23 @@ namespace SquashClash.Runtime.Tests
                 yield return null;
                 var radar = Find("picker-radar");
                 Assert.That(Shown(radar), Is.True, context + " " + player.Id);
-                foreach (var axis in PlayerTraits.Axes)
+                foreach (var axis in PlayerTraits.RadarAxes)
                 {
                     Assert.That(Find<Label>("trait-" + axis + "-value").text, Is.EqualTo(player.Rating(axis).ToString()), context + " " + player.Id + " " + axis);
                     Assert.That(Find<Label>("trait-" + axis + "-name").text, Is.EqualTo(Loc.Get("trait." + axis.ToString().ToLowerInvariant())), context + " " + axis);
                 }
-                // Written after the view (not RED first): the Forehand / Backhand bar shows the catalog pair and fits like the radar.
-                var sides = Find<SideBar>("picker-sides");
-                Assert.That(Shown(sides), Is.True, context + " " + player.Id);
-                Assert.That(Find<Label>("sides-forehand-value").text, Is.EqualTo(player.Rating(PlayerAttribute.Forehand).ToString()), context + " " + player.Id);
-                Assert.That(Find<Label>("sides-backhand-value").text, Is.EqualTo(player.Rating(PlayerAttribute.Backhand).ToString()), context + " " + player.Id);
-                Assert.That(Find<Label>("sides-forehand-name").text, Is.EqualTo(Loc.Get("trait.forehand")), context);
-                Assert.That(Find<Label>("sides-backhand-name").text, Is.EqualTo(Loc.Get("trait.backhand")), context);
-                Assert.That(Overlap(sides.worldBound, radar.worldBound), Is.False, context + ": the bar must not overlap the radar");
-                Assert.That(Overlap(sides.worldBound, Find("picker-stage").worldBound), Is.False, context + ": the bar must not overlap the 3D player");
-                foreach (string control in new[] { "picker-prev", "picker-next", "picker-confirm", "picker-back" })
-                    Assert.That(Overlap(sides.worldBound, Find(control).worldBound), Is.False, context + ": the bar must not overlap " + control);
+                // A1: the forehand / backhand pair lives inside the radar; the separate bar of #223 is gone.
+                Assert.That(radar.Q<VisualElement>("picker-sides"), Is.Null, context);
+                Assert.That(Find("picker-layer").Q<VisualElement>("picker-sides"), Is.Null, context + ": no separate bar");
+                Assert.That(((TraitRadar)radar).Rating(PlayerAttribute.Forehand) + ((TraitRadar)radar).Rating(PlayerAttribute.Backhand), Is.EqualTo(100), context);
+                // The eight labels fit inside the radar and do not collide with each other.
+                var rects = PlayerTraits.RadarAxes.Select(a => Find("trait-" + a).worldBound).ToArray();
+                for (int i = 0; i < rects.Length; i++)
+                {
+                    Assert.That(rects[i].xMin, Is.GreaterThanOrEqualTo(radar.worldBound.xMin - .5f), context + " label " + i);
+                    Assert.That(rects[i].xMax, Is.LessThanOrEqualTo(radar.worldBound.xMax + .5f), context + " label " + i);
+                    for (int j = i + 1; j < rects.Length; j++) Assert.That(Overlap(rects[i], rects[j]), Is.False, context + " labels " + i + "," + j);
+                }
                 AssertFits("picker-layer", context + " " + player.Id);
                 var area = radar.worldBound;
                 Assert.That(Overlap(area, Find("picker-stage").worldBound), Is.False, context + ": the radar must not overlap the 3D player");
@@ -121,8 +122,8 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(Shown(radar), Is.True, context);
                 var name = Find<Label>("match-setup-player-name").text;
                 var player = MatchPlayerMobility.Catalog.Players.Single(p => Loc.Get("picker." + p.Id + ".name") == name);
-                foreach (var axis in PlayerTraits.Axes) Assert.That(radar.Rating(axis), Is.EqualTo(player.Rating(axis)), context + " " + player.Id + " " + axis);
-                seen.Add(string.Join(",", PlayerTraits.Axes.Select(a => radar.Rating(a))));
+                foreach (var axis in PlayerTraits.RadarAxes) Assert.That(radar.Rating(axis), Is.EqualTo(player.Rating(axis)), context + " " + player.Id + " " + axis);
+                seen.Add(string.Join(",", PlayerTraits.RadarAxes.Select(a => radar.Rating(a))));
                 Assert.That(Inside(radar.worldBound), Is.True, context + ": the radar is inside the safe area " + radar.worldBound + " vs " + Safe);
                 AssertFits("match-setup-layer", context + " " + player.Id);
                 Assert.That(Overlap(radar.worldBound, Find("match-setup-prev").worldBound) || Overlap(radar.worldBound, Find("match-setup-next").worldBound), Is.False, context);
