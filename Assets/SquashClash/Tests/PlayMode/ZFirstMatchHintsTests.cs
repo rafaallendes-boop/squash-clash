@@ -217,7 +217,8 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator AnArmedHint_IsNotShownNorSeenInTheHumanServePause_AndComesInTheOrdinaryOne()
         {
-            Preset(serve:1,boast:2,cross:1);StartHints(true);hud.Hints.ArmForTests(HintId.Volley);
+            Preset(serve:1,boast:2,cross:1);StartHints(true,16);// seed 16: a rival serve comes under the rival stack too (B1, PO yes of 15 dec)
+            hud.Hints.ArmForTests(HintId.Volley);
             Assert.That(ReachGuide(),Is.True);yield return ShowGuide();
             Assert.That(hud.Hints.Shown,Is.Null,"H0 is seen: the guide shows no hint and the armed one waits");
             Assert.That(Shown(Find("rally-banner-hint")),Is.False);Assert.That(Shown(Find("serve-guide-hint")),Is.False);
