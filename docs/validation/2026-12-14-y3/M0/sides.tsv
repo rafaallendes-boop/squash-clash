@@ -1,0 +1,33 @@
+variant	brain	profile	F	B	model	side	strokes	share%	withStretchJam%	posErrCm(prod)	speed%(prod)	posErrCm(proto)	speed%(proto)
+V0-production-axes	mix	all-round	50	50	production	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76
+V0-production-axes	mix	all-round	50	50	production	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31
+V0-production-axes	mix	all-round	50	50	A p.08 c.40	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76
+V0-production-axes	mix	all-round	50	50	A p.08 c.40	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31
+V0-production-axes	mix	all-round	50	50	B p.12 c.50	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76
+V0-production-axes	mix	all-round	50	50	B p.12 c.50	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31
+V0-production-axes	mix	all-round	50	50	C p.15 c.60	drive	3377	29.38	13.12	3.56	-2.76	3.56	-2.76
+V0-production-axes	mix	all-round	50	50	C p.15 c.60	backhand	8119	70.62	10.04	2.92	-2.31	2.92	-2.31
+V0-production-axes	mix	retriever	50	50	production	drive	3658	27.63	9.9	2.45	-7.48	2.45	-7.48
+V0-production-axes	mix	retriever	50	50	production	backhand	9581	72.37	7.15	1.82	-7.18	1.82	-7.18
+V0-production-axes	mix	retriever	50	50	A p.08 c.40	drive	3658	27.63	9.9	2.45	-7.48	2.45	-7.48
+V0-production-axes	mix	retriever	50	50	A p.08 c.40	backhand	9581	72.37	7.15	1.82	-7.18	1.82	-7.18
+V0-production-axes	mix	retriever	50	50	B p.12 c.50	drive	3658	27.63	9.9	2.45	-7.48	2.45	-7.48
+V0-production-axes	mix	retriever	50	50	B p.12 c.50	backhand	9581	72.37	7.15	1.82	-7.18	1.82	-7.18
+V0-production-axes	mix	retriever	50	50	C p.15 c.60	drive	3658	27.63	9.9	2.45	-7.48	2.45	-7.48
+V0-production-axes	mix	retriever	50	50	C p.15 c.60	backhand	9581	72.37	7.15	1.82	-7.18	1.82	-7.18
+V0-production-axes	mix	finisher	65	35	production	drive	2688	27.61	14.43	3.8	5.04	3.8	5.04
+V0-production-axes	mix	finisher	65	35	production	backhand	7047	72.39	10.13	2.78	5.63	2.78	5.63
+V0-production-axes	mix	finisher	65	35	A p.08 c.40	drive	2688	27.61	14.43	3.8	5.04	3.29	7.7
+V0-production-axes	mix	finisher	65	35	A p.08 c.40	backhand	7047	72.39	10.13	2.78	5.63	3.16	3.04
+V0-production-axes	mix	finisher	65	35	B p.12 c.50	drive	2688	27.61	14.43	3.8	5.04	3.16	8.97
+V0-production-axes	mix	finisher	65	35	B p.12 c.50	backhand	7047	72.39	10.13	2.78	5.63	3.26	1.79
+V0-production-axes	mix	finisher	65	35	C p.15 c.60	drive	2688	27.61	14.43	3.8	5.04	3.03	9.93
+V0-production-axes	mix	finisher	65	35	C p.15 c.60	backhand	7047	72.39	10.13	2.78	5.63	3.35	0.85
+V0-production-axes	mix	tactician	30	70	production	drive	3233	29.91	14.2	2.47	-8.32	2.47	-8.32
+V0-production-axes	mix	tactician	30	70	production	backhand	7575	70.09	11.7	2.21	-8.13	2.21	-8.13
+V0-production-axes	mix	tactician	30	70	A p.08 c.40	drive	3233	29.91	14.2	2.47	-8.32	3.09	-11.83
+V0-production-axes	mix	tactician	30	70	A p.08 c.40	backhand	7575	70.09	11.7	2.21	-8.13	1.66	-4.65
+V0-production-axes	mix	tactician	30	70	B p.12 c.50	drive	3233	29.91	14.2	2.47	-8.32	3.25	-13.51
+V0-production-axes	mix	tactician	30	70	B p.12 c.50	backhand	7575	70.09	11.7	2.21	-8.13	1.52	-2.98
+V0-production-axes	mix	tactician	30	70	C p.15 c.60	drive	3233	29.91	14.2	2.47	-8.32	3.4	-14.79
+V0-production-axes	mix	tactician	30	70	C p.15 c.60	backhand	7575	70.09	11.7	2.21	-8.13	1.38	-1.71

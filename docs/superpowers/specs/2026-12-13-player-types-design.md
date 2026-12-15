@@ -127,3 +127,63 @@ Rafael probó la build 1899 y dijo, literal: «aún pasa por ejemplo que el defi
 | Estratega | 58 → 61 | 0,2 → 1,5 | 44 → 39 |
 
 **Límites.** El humano casual pierde el 85 % de los puntos (el real, 61 %), así que no sirve para puntos ganados: para eso se usó un escenario de mezcla (puntos largos, carga ×0,8), donde el Definidor baja de 59,6 % a 53,2 % de los puntos, Fondista 60,4 % y Estratega 40,6 % (Completo 50,4 %). La carga ×1,6 es un artificio para igualar la telemetría. Sensibilidad: con carga ×1,2 el Definidor queda en 63 % ámbar y 6 % rojo; con ×2,0, en 82 % y 46 %. No hay telemetría real de perfiles no neutros. No se simuló un efecto mayor del cansancio sobre piernas, brazo y reacción (no aprobado) ni la recuperación en reposo dentro del punto. Pruebas actualizadas al modelo nuevo (aprobación DELEGADA de Opus): `PlayerTraitsTests` (Fondista, Definidor, Estratega) y `PlayerTraitsMatchTests` (la prueba de costos pasa a «escala costos y recuperación entre puntos, no la de reposo»; nueva: Completo y `null` no tocan la recuperación, bit a bit).
+
+## 12. Adenda del 14 dic: revés y balance de Fondista y Estratega (fase 1, diseño; DELEGADA a Claude)
+
+Autor: subagente Claude Sonnet; la revisión de Opus no es independiente. Rafael dijo, literal (13 dic): «Luego agregaría también algunos con mejor revés que derecho. Pero como idea. Vamos paso a paso. Avanza con eso. Y tu toma las decisiones.» Solo diseño y medición: no hay cambios de producción. Experimento: `Tests/Experiments/EditMode/PlayerSideExperiment.cs` (Explicit); specs y resultados en `docs/validation/2026-12-14-y3/`.
+
+### 12.1 Cómo distingue hoy el juego derecha y revés
+- `BodyFrame.SideFor(pelota)` clasifica cada golpe: `Drive` si `ball.x <= body.x`, si no `Backhand`. En física el humano es siempre diestro (`BodyFrame.From` pasa `rightHanded=true`).
+- «Mano: diestro/zurdo» (`Handedness.Left`) es solo visual: `SwingView.Across` dibuja el brazo cruzado en `Backhand` para el diestro y en `Drive` para el zurdo.
+- Los atributos `Forehand` y `Backhand` existen en el catálogo, pero ninguna regla los lee (solo la ventana DEV).
+- **Medición.** En el escenario de calibración, 4 perfiles, 3 estilos de rival y dos modelos de humano, el lado `Backhand` es el 67–72 % de los golpes del humano (`M0`/`R0`/`T1b`, `sides.tsv`). Los golpes reales del iPhone (457 en `human-strokes.tsv` del scratchpad de Claude) dan 64 % con contacto en la mitad izquierda de la cancha (x > 3,2).
+
+### 12.2 Definición del revés (propuesta)
+- **Revés = el golpe que el brazo dibujado cruza.** Para el diestro es el lado `Backhand` de `SideFor`; para el zurdo, el lado `Drive`. Así lo que se ve en la cancha es lo que actúa. La física, el timing y el contrato no cambian.
+- **Atributos:** se reutilizan `Forehand` («Derecha») y `Backhand` («Revés») del catálogo. Regla del catálogo: `Forehand + Backhand = 100`, y Completo 50/50. El presupuesto de los seis ejes (300) no cambia; el par suma 100.
+- **Efecto**, con `o = (rating del lado − 50)/50` y un peso por lado `w` (ver abajo), solo el humano, antes del solver, como vectores causales:
+  - Potencia: vector «player-power» extra de `+0,25·w·o` en ese golpe.
+  - Control: la escala de los vectores stretch/jam pasa de `1 − 0,60·oControl` a `1 − 0,60·oControl − 1,0·w·o` (piso 0,2).
+- **Peso por lado.** Como el 70 % de los golpes cae en el lado `Backhand` geométrico, un coeficiente igual daría una ventaja neta a quien tenga «mejor revés». Para que el efecto promedio sea cero (presupuesto honesto), el lado más usado pesa menos: `w = 0,3` en el lado geométrico `Backhand` y `w = 0,7` en el `Drive`, sea quien sea el que se dibuje como revés (el zurdo pesa al revés, porque el peso sigue a la geometría y el rating a lo dibujado). Constantes de código en `PlayerTraits`, recalibrables.
+- **Qué cambia en el código (fase 2):** `PlayerTraits` (offsets de lado, `IsNeutral` exige también 50/50), `FatigueArm` (potencia y control por lado, `WithPlayer(traits, left)`), `CausalQuality.Solve/SolveBoast` (`ApplyFatigue(vectors, arm, body.SideFor(contact))`), la vista previa del dos paredes (`BoastPreview.Estimate` y `HumanPreviewArm` reciben el lado del contacto planeado), y validación del catálogo (par = 100). Completo y `null` siguen por la rama neutra: bit a bit idéntico.
+
+### 12.3 Perfiles propuestos (suma de los seis ejes = 300; el par = 100)
+| Perfil | Vel | Resist. | Potencia | Control | Volea | Colocación | Derecha | Revés |
+|---|---|---|---|---|---|---|---|---|
+| Completo | 50 | 50 | 50 | 50 | 50 | 50 | 50 | 50 |
+| Fondista | 65 | 80 | 30 | 50 | 30 | 45 | 50 | 50 |
+| Definidor | 45 | 25 | 80 | 60 | 70 | 20 | 65 | 35 |
+| Estratega | 50 | 45 | 35 | 75 | 40 | 55 | 30 | 70 |
+
+Cambian Fondista (75/85/30/45/25/40 antes) y Estratega (40/45/30/80/40/65 antes); Definidor solo gana el par 65/35.
+
+### 12.4 Mediciones (previas, `docs/validation/2026-12-14-y3/`)
+**Balance** (humano con la mezcla de intenciones, rival Medio, 3 estilos, 120 partidos; puntos ganados %, sesión sin tope; carga ×0,8):
+| Perfil | Hoy | Propuesta |
+|---|---|---|
+| Completo | 48,2 | 48,2 |
+| Fondista | 57,8 (75 % de partidos) | 53,5 |
+| Definidor | 51,9 | 51,9 |
+| Estratega | 42,9 (26 % de partidos) | 48,6 |
+
+Escenario R de la §11 (14 puntos, carga ×1,6, % de puntos con energía final bajo 70 / mínima media): Completo 54 / 47; Fondista 0 → 0,4 / 82 → 78; Definidor 75 / 12; Estratega 61 / 39 → 66 / 35. El Estratega deja de parecerse a Completo en cansancio y el Fondista deja de dominar. Alternativas medidas (C1, C3–C5) en `M1/R1`. Aviso: las distancias entre perfiles en los seis ejes bajan (L1 Fondista–Estratega 150 → 100), y la diferencia nueva la pone el par Derecha/Revés. El Estratega ya no «corre más lento» (50): su texto cambia.
+
+**Efecto del lado** (precio posterior sobre los golpes registrados, no se reproduce la partida; `T1b`, humano con σ de suelta 150 ms, que da errores de altura 10–13 cm como los 14,6 cm de la telemetría real). Error de altura por mala posición (cm) y fracción de velocidad (%), derecha / revés:
+| Perfil | Hoy | Con el efecto (S1) |
+|---|---|---|
+| Definidor | vel +4,4 / +3,5 | +9,7 / +1,1 (la derecha pega ~5 pp más fuerte, el revés ~2 pp más suave) |
+| Estratega | vel −9,1 / −10,1 | −16,3 / −6,9 (derecha ~7 pp más suave, revés ~3 pp más fuerte) |
+
+Con el control del Estratega y la opción B de abajo, el error total de altura queda en 11,0 cm de derecha y 8,0 de revés (Completo 11,8 / 13,2).
+
+**Hallazgo clave.** Control hoy solo escala stretch y jam: esos errores promedian 1–2,5 cm, frente a 10–13 cm de error de timing (`T1b`). Por eso Control casi no se nota. **Opción B (pregunta abierta):** que el factor de control escale también el vector `timing`. Sigue siendo precisión por vectores causales antes del solver, pero cambia a Fondista (50→1,0), Definidor (0,88) y Estratega (0,70), así que necesita aprobación explícita y recalibrar. No está incluida en las cifras de la propuesta de perfiles.
+
+### 12.5 Textos del selector
+- Gráfico: bajo el radar de seis ejes, una barra de dos tramos «Derecha NN · Revés NN» (nombres `trait.forehand`/`trait.backhand`: «Derecha»/«Revés», «Forehand»/«Backhand»). En «Prepara el partido», solo dos números pequeños si cabe en el SE; si no, se omite y se declara.
+- Leyenda `picker.motion`: «Escala de 0 a 100. Todos suman lo mismo; la línea tenue es Completo. Derecha y Revés suman 100.» / «Scale of 0 to 100. All add up to the same total; the faint line is the All-rounder. Forehand and Backhand add up to 100.»
+- Fondista, plus: «Corre más rápido y casi no se cansa.» (sin cambio); minus: «Pega más suave y le cuesta llegar a la volea.» (sin cambio).
+- Definidor, plus: «Pega más fuerte, sobre todo de derecha, y llega a más voleas.» / “Hits harder, especially off the forehand, and reaches more volleys.”; minus: «Se cansa antes, vuelve lento a la T y su revés es flojo.» / “Tires sooner, is slow getting back to the T and has a weak backhand.”
+- Estratega, style: «Abre la cancha y varía el largo.» (sin cambio); plus: «Falla menos mal parado, vuelve antes a la T y tiene el mejor revés.» / “Misses less off balance, gets back to the T sooner and has the best backhand.”; minus: «Se cansa antes que Completo, pega más suave y su derecha es floja.» / “Tires sooner than the All-rounder, hits softer and has a weak forehand.”
+
+### 12.6 Criterios para la fase 2 (propuestos)
+1. Completo y `null` idénticos bit a bit con el efecto de lado. 2. Definidor: potencia de derecha > potencia de revés con la misma entrada; Estratega al revés. 3. Con la misma mala posición, el error de altura del Estratega de revés < el de derecha. 4. Con `Handedness.Left`, el lado afectado se invierte. 5. Los hashes de §5 no cambian. 6. Los tests de balance del escenario R/M quedan en las bandas de arriba, sin cambiar sus límites.
