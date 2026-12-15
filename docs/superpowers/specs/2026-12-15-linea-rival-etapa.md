@@ -2,7 +2,7 @@
 
 15 dic 2026. Base `main` `59301ae7`, rama `sc/linea-rival-spec`. Solo spec: no hay código, RED, tests, builds ni instalaciones.
 
-**Estado: pendiente de aprobación literal de Rafael.** Los criterios de §3, las líneas de §6 y las decisiones P de §7 los aprueba Rafael con un sí literal. Hoy no hay delegación para esta función. Escribió la spec Claude (Opus). La revisó Codex en solo lectura, en tres rondas, todas con CAMBIOS SOLICITADOS; los cambios de cada ronda están en §9.
+**Estado: pendiente de aprobación literal de Rafael.** Los criterios de §3, las líneas de §6 y las decisiones P de §7 los aprueba Rafael con un sí literal. Hoy no hay delegación para esta función. Escribió la spec Claude (Opus). La revisó Codex en solo lectura, en cuatro rondas, todas con CAMBIOS SOLICITADOS; los cambios de cada ronda están en §9.
 
 ## 1. Contexto y alcance
 
@@ -78,11 +78,14 @@ Valen para la opción A. Si Rafael elige otra opción en P1, se reescriben antes
 8. **Matriz completa.** Los 6 teléfonos de `ZDeviceFixture.Phones` (SE-375x667, Mini-375x812, Pro-402x874, ProMax-430x932, ProMax-440x956, iPhone16-393x852), con 0, 3, 6 y 7 etapas ganadas, en español y en inglés, con la pregunta de «Empezar de nuevo» cerrada y abierta (abierta solo cuando hay alguna ganada). En cada caso:
    - `AssertFits("career-layer", …)` pasa.
    - Además, el test comprueba explícitamente que se ven (`Shown`) y están dentro del área segura: `career-title`, `career-lead`, las 8 placas y el pie que corresponda («Volver», «Empezar de nuevo», o la pregunta con «Sí, empezar de nuevo» y «Cancelar»). `AssertFits` solo revisa lo visible y solo detecta solapes entre botones, así que no basta para esto.
+   - **El pie queda debajo de la última placa.** Con la pregunta abierta (y por tanto con el consejo a la vista, porque hay entre 1 y 7 ganadas), el borde superior del `worldBound` de `career-restart-confirm` queda en o bajo el borde inferior del de `career-stage-8` (−0,5 u). Con la pregunta cerrada y alguna ganada, lo mismo con `career-restart`. Es la misma comprobación y el mismo margen que ya usa `CareerList_WithRestartAndItsQuestion_FitsInsideTheSafeArea`, que la hace con 8 ganadas, cuando no hay consejo. Hace falta porque la pregunta es un `Label` y `AssertFits` no ve sus solapes con una placa. Va en los tests nuevos y vale en toda la matriz; el test existente no se toca (criterio 12).
 9. **Las dos líneas originales se leen completas, en dos renglones y sin pisarse.** Llamamos «zona» al elemento que dibuja `RowText` en la placa: la propia placa o un `Label` hijo, según la implementación. Su «área de contenido» es su `contentRect`, sin relleno ni borde: es donde se dibuja el texto. En la placa con consejo:
    - El texto visible de la zona es exactamente `RowText(i)` en el idioma activo, y la zona resuelve `white-space: normal`, como hoy la placa.
    - **Ningún renglón se parte.** Se mide `RowText(i)` dos veces con `MeasureTextSize`, que usa la fuente y el tamaño que resuelve la zona:
-     - sin límite de ancho (`MeasureMode.Undefined`), lo que da el alto de los dos renglones;
-     - con el ancho del área de contenido (`contentRect.width`, `MeasureMode.Exactly`), que reproduce el ajuste de línea de la zona.
+     - sin límite de ancho: ancho `0` con `MeasureMode.Undefined` y alto `0` con `MeasureMode.Undefined`, lo que da el alto de los dos renglones;
+     - con el ancho del área de contenido: ancho `contentRect.width` con `MeasureMode.Exactly` y alto `0` con `MeasureMode.Undefined`, que reproduce el ajuste de línea de la zona.
+
+     En las dos medidas el alto va con `MeasureMode.Undefined`, para que Unity calcule el alto del texto en vez de devolver uno fijado.
 
      Los dos altos coinciden (±0,5 u). Si un renglón no cabe en el ancho real, el ajuste lo parte y la segunda medida suma un renglón entero. Este punto no usa holgura de ancho: con +1,5 u, un renglón 1 u más ancho que la zona pasaría aunque la placa lo parta. `AssertFits` y sus márgenes no cambian (criterio 12).
    - El alto del área de contenido es al menos el alto medido con el ancho de la zona.
@@ -91,7 +94,7 @@ Valen para la opción A. Si Rafael elige otra opción en P1, se reescriben antes
 10. **El consejo queda entero dentro de su placa y debajo de las dos líneas.**
     - Su `worldBound` está contenido en el de `career-stage-N`.
     - Su texto es exactamente el consejo de esa etapa en el idioma activo.
-    - **Ancho:** medido sin límite de ancho, cabe en su ancho de contenido más 1,5 u. `AssertFits` lo comprueba solo si el `Label` es `nowrap` sin elipsis; el test lo comprueba también de forma directa.
+    - **Ancho:** medido sin límite (ancho y alto con `MeasureMode.Undefined`, como en `AssertFits`), cabe en su ancho de contenido más 1,5 u. `AssertFits` lo comprueba solo si el `Label` es `nowrap` sin elipsis; el test lo comprueba también de forma directa.
     - **Alto:** su alto de contenido es al menos el alto medido del texto. `AssertFits` solo exige el tamaño de letra.
     - La placa sigue midiendo 43,5 u o más.
 11. **Las 8 frases en los dos idiomas, en el panel más angosto y en el más bajo.** Para cada etapa i (con i−1 ganadas, así que i es la próxima) y en los dos idiomas, pasan los criterios 8, 9 y 10:
@@ -183,11 +186,11 @@ El rival elige por **utilidad**: suma pesos y bonos, resta penalizaciones y sort
 | Etapa | Rival · estilo · nivel | Español | Inglés | Qué del código lo respalda |
 |---|---|---|---|---|
 | 1 | Checho Valdivia · Fondista · Fácil | Espera lejos de la T: juega corto. | Waits deep behind the T: play short. | Espera 0,5 m tras la T, la más atrás de los tres. El consejo de jugar corto es táctico; lo apoya la medición de bots. |
-| 2 | Nico Araneda · Definidor · Fácil | Vive en la T y castiga lo corto: juega largo. | On the T, he attacks short balls: hit deep. | Espera en la T. Contra un golpe corto del humano, su contacto queda cerca o delante de la T: el corto se le abre y suma el bono de ataque (preferencia, no regla). |
+| 2 | Nico Araneda · Definidor · Fácil | En la T suele atacar tus cortos: juega largo. | On the T he tends to attack short: hit deep. | Una tendencia: espera en la T y, contra un golpe corto del humano, su contacto queda cerca o delante de la T, así que el corto se le abre y suma el bono de ataque. Bajo presión esas opciones quedan fuera y, cuando están, compiten en el sorteo con las demás; en Fácil (temperatura 1,2) el sorteo pesa más. |
 | 3 | Pancho Sanhueza · Completo · Fácil | De todo un poco: mantenlo detrás de la T. | A bit of everything: keep him behind the T. | Pesos intermedios entre los otros dos. Su bono de ataque crece cuanto más adelante de la T pega. |
 | 4 | Feña Riquelme · Definidor · Media | Busca la volea: juégale globos altos al fondo. | Looks for the volley: lob him high and deep. | «Busca la volea»: sesgo +0,8 y la ventana mínima más corta (0,05 s). El globo alto y profundo es un consejo táctico; su eficacia queda por observar (§4). |
 | 5 | Facu Giménez · Fondista · Media | Lee tus largos y se va atrás: juega corto. | Reads your deep game, drops back: go short. | `RivalFollow*`: con la lectura alta y tras su propio golpe profundo, espera hasta 1,5 m más atrás. |
-| 6 | Cote Errázuriz · Completo · Media | Delante de la T te ataca: tenlo en el fondo. | In front of the T he attacks: keep him deep. | Bono de ataque 1·adelante en golpes bajos y cortos; su corto se abre delante de la T (y también si el humano está atrás). |
+| 6 | Cote Errázuriz · Completo · Media | Delante de la T suele atacar: tenlo al fondo. | In front of the T he tends to attack: go deep. | Una tendencia, no una reacción fija: con el contacto delante de la T su corto se abre (también si el humano está atrás) y el bono de ataque (1·adelante) favorece golpes bajos y cortos. Bajo presión esas opciones quedan fuera y, cuando están, compiten en el sorteo con las demás. «Al fondo» / «deep» busca que pegue desde atrás de la T. |
 | 7 | Juanca Villacís · Definidor · Difícil | El que más arriesga: juega siempre largo. | Takes the most risks: keep your shots deep. | Aversión al riesgo 0,6, la más baja de los tres, y pasa a la defensiva más tarde (0,06 s). Largo por lo mismo que en la etapa 2. |
 | 8 | Lucho Paredes · Completo · Difícil | Adelantado suele atacar: juégale alto y largo. | Up front he tends to attack: go high and deep. | Una tendencia, no un disparador: cuanto más adelante de la T está su contacto, mayor es su bono de ataque (1·adelante) en golpes bajos y cortos, y delante de la T su corto se abre. Bajo presión esas opciones quedan fuera y, cuando están, compiten en el sorteo con las demás. En Difícil (temperatura 0,3) favorece más a menudo sus opciones de mayor utilidad, pero sigue sorteando y con ruido de ejecución; la línea no promete acierto. «Alto y largo» busca mantenerlo atrás: táctica, con su eficacia por observar. |
 
@@ -196,11 +199,11 @@ El rival elige por **utilidad**: suma pesos y bonos, resta penalizaciones y sort
 | Etapa | ES Bold | EN Bold | ES Regular | EN Regular |
 |---|---|---|---|---|
 | 1 | 208,4 | 231,4 | 192,7 | 214,7 |
-| 2 | 271,6 | 266,0 | 251,8 | 245,8 |
+| 2 | 278,9 | 279,0 | 257,7 | 258,8 |
 | 3 | 267,5 | 276,1 | 250,7 | 256,2 |
 | 4 | 288,6 | 280,7 | 267,8 | 261,4 |
 | 5 | 261,8 | 290,7 | 242,1 | 270,9 |
-| 6 | 271,3 | 279,6 | 252,9 | 259,0 |
+| 6 | 279,1 | 287,1 | 258,8 | 266,8 |
 | 7 | 265,3 | 286,0 | 245,2 | 262,8 |
 | 8 | 292,9 | 298,1 | 269,8 | 278,3 |
 
@@ -208,7 +211,7 @@ En los paneles de ~389 u, el ancho de texto de la placa con consejo es de unas *
 
 **Ancho de las líneas de hoy (`RowText`).** Con la misma medición en Bold, el renglón más ancho es «Pancho Sanhueza · Completo · Fácil · Bloqueada», con 309,4 u, contra unas 317 u en una placa sin borde. En la placa de la próxima etapa («Por jugar») el máximo es 300,1 u, contra unas 313. Caben, pero con poco margen. Si el criterio 9 muestra que alguno ya se parte hoy, es un problema previo y se lleva a Rafael (§5).
 
-Largos: español 34, 45, 41, 46, 42, 44, 41, 46; inglés 36, 43, 43, 44, 43, 44, 43, 46. Todos caben en el tope de 46 caracteres y en el de 300 u (P8).
+Largos: español 34, 45, 41, 46, 42, 45, 41, 46; inglés 36, 44, 43, 44, 43, 46, 43, 46. Todos caben en el tope de 46 caracteres y en el de 300 u (P8).
 
 **Estilo repetido (P2).** Fondista aparece 2 veces y Definidor y Completo, 3 cada uno. Se propone variar el consejo en cada etapa: el núcleo es el mismo por estilo (corto contra el Fondista; largo o alto contra el Definidor y el Completo) y cada etapa suma un matiz. Así, quien avanza lee algo nuevo en cada placa.
 
@@ -269,3 +272,9 @@ Largos: español 34, 45, 41, 46, 42, 44, 41, 46; inglés 36, 43, 43, 44, 43, 44,
 2. **El criterio 9 rechazaba la variante con relleno inferior.** Cierto: si la zona es la placa, su `worldBound` incluye el relleno donde va el consejo. Ahora se compara el área de contenido de la zona (`contentRect` pasado al panel con `LocalToWorld`) con el `worldBound` del consejo, los dos en coordenadas del panel. §2, P1-A, lo dice.
 3. **La etapa 8 presentaba el avance como disparador.** Comprobado en `RivalAi.Utility`: «adelante» sale de la posición del **contacto** respecto de la T (`(T.y − at.z)/2`, entre 0 y 1) y da un bono a cortos y golpes bajos. En `Decide`, bajo presión, solo quedan los altos de potencia media que no son cortos, y el dos paredes. Cuando esas opciones están, compiten en el sorteo. Línea nueva, como tendencia: «Adelantado suele atacar: juégale alto y largo.» (46 caracteres, 292,9 u en Bold) y «Up front he tends to attack: go high and deep.» (46, 298,1 u). Conserva «alto y largo» como táctica por observar. Ambas cumplen P8. El máximo en Bold pasa de 291,1 a 298,1 u, con unas 15 u libres en los paneles de ~389 u. Tabla de anchos y largos de §6 al día.
 4. **El escalado no es un promedio logarítmico.** Comprobado en el código de Unity 6000.3 (`PanelSettings.ResolveScale`, caso `MatchWidthOrHeight`): `Mathf.Lerp(sizeRatio.x, sizeRatio.y, match)`, una interpolación lineal de las razones de ancho y alto. Con la configuración del repo, el SE da 428,1 × 761,5 u y 716,5 u útiles, como dijo Codex. Los cinco paneles angostos siguen en 389,1–389,9 u de ancho, así que el criterio 11 no cambia. Se corrigió la entrada de la ronda 2. También se corrigió §2: los paneles más bajos después del SE son el iPhone16 (~719,5 u útiles) y el Pro (~720), no el Mini (~724). Los cubre el criterio 8, con la pregunta abierta.
+
+**Ronda 4, Codex** (gpt-6.2-sol, high, solo lectura), sobre `4452f313`: CAMBIOS SOLICITADOS ([comentario en #234](https://github.com/rafaallendes-boop/squash-clash/pull/234#issuecomment-7750671129)). Los cuatro hallazgos de la ronda 3 quedaron resueltos; hubo uno bloqueante y uno medio nuevos. Claude los comprobó contra el código y los dos aplican. Se suma una precisión que pidió Codex al dar por resuelto el hallazgo 1 de la ronda 3.
+
+1. **La etapa 6 presentaba el ataque como una reacción fija.** Cierto: es el mismo caso de la etapa 8 (`RivalAi.Decide`: bajo presión solo quedan los altos de potencia media que no son cortos y el dos paredes; `Utility`: el bono por «adelante» es un peso que compite en el sorteo). Línea nueva, como tendencia: «Delante de la T suele atacar: tenlo al fondo.» (45 caracteres, 279,1 u en Bold) / «In front of the T he tends to attack: go deep.» (46, 287,1 u). La etapa 2 tenía el mismo problema («castiga lo corto» / «he attacks short balls»): pasa a «En la T suele atacar tus cortos: juega largo.» (45, 278,9 u) / «On the T he tends to attack short: hit deep.» (44, 279,0 u). Las cuatro cumplen P8; el máximo en Bold sigue en 298,1 u (EN 8). Tablas de anchos y largos de §6 al día.
+2. **La pregunta de reinicio podía quedar sobre la última placa.** Comprobado: `AssertFits` solo busca solapes entre botones y la pregunta es un `Label`; la comprobación «debajo de la última placa» de `ZCareerLayoutTests` corre con 8 ganadas, sin consejo. El criterio 8 la agrega en los tests nuevos, con el mismo margen (−0,5 u), en toda la matriz con la pregunta abierta, y para «Empezar de nuevo» con la pregunta cerrada. El test existente no cambia.
+3. **Alto en el criterio 9.** Las dos medidas de `MeasureTextSize` usan `MeasureMode.Undefined` para el alto. El criterio 10 lo dice también para su medida.
