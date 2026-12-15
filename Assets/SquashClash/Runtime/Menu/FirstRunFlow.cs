@@ -51,7 +51,7 @@ namespace SquashClash.Runtime.Menu
         private VisualElement playerSwatch;
         private System.Action afterSelection;
         // «Camino a Los Ángeles» (spec 2026-12-11): the stage list, its rows, and the stage whose match is on the court (-1: none).
-        private VisualElement career;private Label careerLead;private Button menuCareer;private Button[] careerStages;private Button careerBack,careerRestart,careerRestartYes,careerRestartNo;private Label careerAsk;
+        private VisualElement career;private Label careerLead;private Button menuCareer;private Button[] careerStages;private Label[] careerScouts;private Button careerBack,careerRestart,careerRestartYes,careerRestartNo;private Label careerAsk;
         private int careerStage=-1,tutorialStage=-1;
         public int CareerStagePlaying=>careerStage;
         // «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md): the panel where a friend's code is typed, the challenge whose match is on
@@ -338,11 +338,13 @@ namespace SquashClash.Runtime.Menu
             var body=Row(career,"career-body","sc-credits-body");
             careerLead=Text("","sc-credits-lead");careerLead.name="career-lead";body.Add(careerLead);
             var list=Row(body,"career-stages","sc-career-stages");
-            careerStages=new Button[CareerLadder.Stages.Count];
+            careerStages=new Button[CareerLadder.Stages.Count];careerScouts=new Label[careerStages.Length];
             for(int i=0;i<careerStages.Length;i++)
             {
                 int index=i;
                 careerStages[i]=Add(list,"career-stage-"+(i+1),"",()=>PlayStage(index));careerStages[i].AddToClassList("sc-career-stage");
+                // The rival line, a third line inside the plate; it ignores picking, so a touch on it is a touch on the plate.
+                careerScouts[i]=Text("","sc-career-scout");careerScouts[i].name="career-stage-"+(i+1)+"-scout";careerStages[i].Add(careerScouts[i]);
             }
             // The foot (13 dic): «Volver» and «Empezar de nuevo» side by side, so the eight stages keep their room on the SE. «Empezar de nuevo» asks
             // in this same screen: the question and «Sí, empezar de nuevo» / «Cancelar» take the row's place until one is tapped (no native dialog).
@@ -383,6 +385,7 @@ namespace SquashClash.Runtime.Menu
                 row.text=ladder.RowText(i);row.SetEnabled(state!=CareerStageState.Locked);
                 row.EnableInClassList("sc-career-stage--won",state==CareerStageState.Won);
                 row.EnableInClassList("sc-career-stage--next",i==ladder.NextStage);
+                careerScouts[i].text=CareerLadder.Stages[i].Scout;careerScouts[i].style.display=i==ladder.NextStage?DisplayStyle.Flex:DisplayStyle.None;
             }
         }
         public void OpenCareer()
