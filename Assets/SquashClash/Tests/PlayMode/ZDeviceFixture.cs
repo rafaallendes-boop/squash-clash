@@ -41,7 +41,7 @@ namespace SquashClash.Runtime.Tests
         };
         protected PhoneScreen phone;
         protected AppBootstrap app;protected ShotController controller;protected RallyDirector rally;protected RallyHud hud;protected FirstRunFlow flow;protected SquashClash.Runtime.Audio.AudioScape scape;protected VisualElement root;
-        private UnityEngine.Camera camera;private RenderTexture target,previousCameraTarget,previousPanelTarget;private PanelSettings settings;private float previousAspect,previousVolume;
+        private UnityEngine.Camera camera;private RenderTexture target,previousCameraTarget,previousPanelTarget;private PanelSettings settings;private ZCameraAspect cameraAspect;private float previousVolume;private ZPrefsBackup prefsBackup;private bool previousSound,previousMusic,previousLeft;
         protected double StepReal=>1d/app.Config.Physics.StepHz/app.Config.Tempo;
 #if UNITY_EDITOR
         private UnityEditor.EditorWindow gameView;private object sizeGroup;private PropertyInfo selectedSize;private int previousSize,customIndex=-1;
@@ -65,7 +65,7 @@ namespace SquashClash.Runtime.Tests
         // openAtBoot: what a normal launch does (the start menu over the paused court).
         protected IEnumerator Boot(PhoneScreen screen,bool openAtBoot)
         {
-            phone=screen;ClearPrefs();PlayerPrefs.SetInt(MatchSetup.Key,0);previousVolume=AudioListener.volume;
+            phone=screen;prefsBackup=ZPrefsBackup.Capture();previousSound=SquashClash.Runtime.Audio.AudioScape.SoundOn;previousMusic=SquashClash.Runtime.Audio.MusicPlayer.MusicOn;previousLeft=SquashClash.Runtime.Visual.Handedness.Left;ClearPrefs();PlayerPrefs.SetInt(MatchSetup.Key,0);previousVolume=AudioListener.volume;
             FirstRunFlow.OpenAtBoot=openAtBoot;
             SafeAreaLayout.Simulate(new Vector2(phone.Width,phone.Height),phone.SafePixels);
             yield return PlayModeTestWorld.ClearApp();
@@ -82,8 +82,7 @@ namespace SquashClash.Runtime.Tests
             app.Tuning.Set("launcher.repeatSeconds",0);app.LaunchCurrent();
             controller=app.GetComponent<ShotController>();rally=app.Rally;hud=app.GetComponent<RallyHud>();flow=app.FirstRun;scape=app.Scape;
             app.Host.enabled=app.enabled=controller.enabled=rally.enabled=hud.enabled=flow.enabled=scape.enabled=false;
-            camera=UnityEngine.Camera.main;previousCameraTarget=camera.targetTexture;previousAspect=camera.aspect;
-            target=new RenderTexture(phone.Width,phone.Height,24);target.Create();camera.targetTexture=target;camera.aspect=phone.Width/(float)phone.Height;
+            camera=UnityEngine.Camera.main;previousCameraTarget=camera.targetTexture;            target=new RenderTexture(phone.Width,phone.Height,24);target.Create();camera.targetTexture=target;cameraAspect=ZCameraAspect.Override(camera,phone.Width/(float)phone.Height);
             var document=app.GetComponent<UIDocument>();settings=document.panelSettings;previousPanelTarget=settings.targetTexture;settings.targetTexture=target;
             root=document.rootVisualElement;yield return null;yield return null;
         }
@@ -91,10 +90,13 @@ namespace SquashClash.Runtime.Tests
         {
             SafeAreaLayout.StopSimulating();
             if(settings!=null)settings.targetTexture=previousPanelTarget;
-            if(camera!=null){camera.targetTexture=previousCameraTarget;camera.aspect=previousAspect;}
+            if(camera!=null){camera.targetTexture=previousCameraTarget;cameraAspect.Restore();}
             if(target!=null){target.Release();UnityEngine.Object.Destroy(target);}
             yield return PlayModeTestWorld.ClearApp();
-            FirstRunFlow.ResetOpenAtBoot();ClearPrefs();AudioListener.volume=previousVolume;SquashClash.Runtime.Audio.AudioScape.SoundOn=true;ClearPrefs();
+            FirstRunFlow.ResetOpenAtBoot();ClearPrefs();
+            // Put back what Boot found (the setters refresh the in-memory caches), then the raw keys, instead of forcing the sound on and deleting the player's keys.
+            SquashClash.Runtime.Audio.AudioScape.SoundOn=previousSound;SquashClash.Runtime.Audio.MusicPlayer.MusicOn=previousMusic;SquashClash.Runtime.Visual.Handedness.Left=previousLeft;AudioListener.volume=previousVolume;
+            prefsBackup?.Restore();prefsBackup=null;
 #if UNITY_EDITOR
             if(gameView!=null&&selectedSize!=null)selectedSize.SetValue(gameView,previousSize);
             if(sizeGroup!=null&&customIndex>=0)sizeGroup.GetType().GetMethod("RemoveCustomSize").Invoke(sizeGroup,new object[]{customIndex});
