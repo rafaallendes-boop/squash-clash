@@ -55,6 +55,27 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(Find<Button>("difficulty-level-medium").ClassListContains("sc-level--selected"),Is.True);
             }
         }
+        // TestFlight polish (Y1): the technical version is shown under the start menu only when the view is told to (DEV); the public build keeps it in Settings.
+        [UnityTest] public IEnumerator MenuVersion_IsShownUnderTheMenuWhenTheViewIsToldTo()
+        {
+            yield return Boot(true,showMenuVersion:true);
+            Assert.That(Find<Label>("menu-build").text,Is.EqualTo("v"+app.Build.Label));
+            Assert.That(Shown(Find("menu-build")),Is.True);
+        }
+        [UnityTest] public IEnumerator MenuVersion_IsAbsentFromTheMenuInThePublicBuild_ButStaysInSettings()
+        {
+            yield return Boot(true,showMenuVersion:false);
+            Assert.That(root.Q("menu-build"),Is.Null,"the public start menu has no technical version");
+            Click("menu-settings");Refresh();
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Settings));
+            Assert.That(Find<Label>("settings-version").text,Is.EqualTo("v"+app.Build.Label));
+        }
+        [UnityTest] public IEnumerator SettingsVersion_IsAlsoShownInDev()
+        {
+            yield return Boot(true,showMenuVersion:true);
+            Click("menu-settings");Refresh();
+            Assert.That(Find<Label>("settings-version").text,Is.EqualTo("v"+app.Build.Label));
+        }
         [UnityTest] public IEnumerator NormalLaunch_OpensTheMenu_WithTheGamePausedAndNoMatch()
         {
             yield return Boot(true);
@@ -64,7 +85,6 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find<Label>("menu-title").text,Is.EqualTo("SQUASH TITANS"));
             Assert.That(Find<Button>("menu-play").text,Is.EqualTo("Jugar"));
             Assert.That(Find<Button>("menu-howto").text,Is.EqualTo("¿Cómo se juega?"));
-            Assert.That(Find<Label>("menu-build").text,Is.EqualTo("v"+app.Build.Label));
             Assert.That(flow.Level,Is.EqualTo(AiLevel.Medium));
             Assert.That(Find<Button>("difficulty-level-medium").ClassListContains("sc-level--selected"),Is.True);
             Assert.That(Find<Button>("difficulty-level-easy").ClassListContains("sc-level--selected"),Is.False);
