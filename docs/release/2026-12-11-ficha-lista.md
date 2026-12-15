@@ -502,6 +502,10 @@ Cambio de código de Y1 (decisión DELEGADA a Claude). `IosReleaseSettings.Updat
 
 En prod (sin `SQUASH_DEV`) el menú de inicio ya no muestra `v<etiqueta de build>`. En DEV sigue donde estaba. La versión se muestra discreta, abajo, en Ajustes (`settings-version`), en prod y en DEV, para poder pedírsela a un probador. Es lo único que se encontró: la cabecera `build-label` está oculta en la vista del jugador.
 
+### 9.5 «Qué probar» de la build 2018 (cargado el 15 dic)
+
+Es el mismo texto de la 1954 con un punto 5 nuevo: «Nuevo en esta build: en Fácil y Medio el rival defiende con globos más profundos y se recupera más atrás cuando le pegas al fondo. ¿Se siente predecible, justo o demasiado difícil?». Solo en español (es-MX).
+
 ## Apéndice: método de recuento
 
 Cada texto de §1 y de §9 va en un bloque de código `text` precedido de `<!-- campo:<id> max:<límite> -->`. Para contarlos de nuevo tras editar:
