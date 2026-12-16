@@ -14,7 +14,7 @@ PO, 16 dic, 09:55, chat de SC-Lead (verificada por SC-PM), literal: «Sí, aprue
 
 ## 3. Criterios de aceptación (tal cual el brief)
 
-- **CA-1.** El apuntado X del humano que cae fuera de [0,02, 6,38], incluida la franja que hoy acepta M2-4 entre 0 y 6,40, se acota al borde legal más cercano antes de ShotSolver.
+- **CA-1** (aclarado por SC-PM el 16 dic a las 10:10, opción (i) de §5). El apuntado X del humano dentro de la franja que hoy acepta M2-4, 0 ≤ X ≤ 6,40, pero fuera de [0,02, 6,38], se acota al borde legal más cercano antes de ShotSolver. Un X fuera de la cancha (X < 0 o X > 6,40) sigue siendo SystemFault, y no cambia ningún test existente.
 - **CA-2.** Los dos registros reales del iPhone (X = 6,3885 y X = 6,3834), rejugados, resuelven el golpe y ya no dan SystemFault / target-or-contact-outside-court.
 - **CA-3.** El borde derecho, cerca de X = 0, se comporta de forma simétrica.
 - **CA-4.** Los apuntados que ya caían dentro de [0,02, 6,38] no cambian (bit a bit).
@@ -28,27 +28,28 @@ En `ShotController.Solve` (`Assets/SquashClash/Runtime/Shot/ShotController.cs:33
 
 - Se acota `order.Aim.x` a `[r, (float)(court.Width − r)]`, con `r = cfg.Physics.BallRadius` y las mismas expresiones en `float` que `ShotSolver.cs:37-38`, y se pasa ese apuntado a `CausalQuality.Solve`. Así llega acotado a la curva de ritmo, a la capa causal, a la intención y a `ShotSolver`.
 - Si X ya está dentro, el apuntado se pasa sin tocar: mismo valor y misma ruta (CA-4).
+- Si X está fuera de la cancha (X < 0 o X > Ancho), también se pasa sin tocar y sigue dando SystemFault (CA-1 aclarado, §5).
 - El mismo apuntado acotado es el que usan, a continuación en `Solve`, las guardias del humano que reciben el apuntado del frontis (`frontAim` en `FrontDeepDrive` y `order.Aim` en `LobGuard`, `ShotController.cs:355` y `:366-369`). Dentro de la banda no cambia nada.
 
 Por qué ahí y no en `CausalQuality`: `CausalQuality.Solve` es la ruta compartida con el rival (`RallyContact.cs:51`) y con `RallySim`; acotar ahí cambiaría al rival. `ShotController` es solo del humano. No se toca `ShotSolver`, `FrontisProjection` (M2-4), `CausalQuality`, `BallSimulationHost` ni `DefaultPreset.json`.
 
 Tampoco cambia (fuera de alcance, sin ampliar): el apuntado que registra `shot` (`AimX` sigue siendo el pedido), la retícula (`ShowShot` recibe `order`) ni el dos paredes (`SolveBoast` y su repliegue al frontis, compartidos con el rival).
 
-## 5. Pregunta abierta antes de la fase 2 (condición STOP del brief)
+## 5. Alcance de CA-1 (pregunta 1, cerrada el 16 dic)
 
-CA-1, leído literal, acota **todo** X fuera de `[0,02, 6,38]`, también fuera de la cancha. Seis tests existentes de PlayMode mandan por la ruta del humano un apuntado X = 8 para provocar SystemFault a propósito:
+En la fase 1, CA-1 decía: «El apuntado X del humano que cae fuera de [0,02, 6,38], incluida la franja que hoy acepta M2-4 entre 0 y 6,40, se acota al borde legal más cercano antes de ShotSolver». Leído literal, acotaba **todo** X, también fuera de la cancha. Seis tests de PlayMode mandan por la ruta del humano un apuntado X = 8 para provocar SystemFault a propósito, y habrían cambiado de resultado (STOP del brief):
 
 - `ShotControllerTests.SolverUnsolved_IsSystemFaultSwingWithoutContact` (`ShotControllerTests.cs:323`)
 - `ShotPresentationTests.SolverUnsolved_SystemFault_DeliversNothing` (`:100`)
 - `ShotFeedbackTests.SystemFault_NoAudioNoHaptic` (`:76`) y `SystemFault_InformativeNoteOnly` (`:92`)
 - `SwingViewTests.LateRejection_AfterAcceptance_ReturnsToIdle` (`:110`) y el test de `:181`
 
-Con el acotado literal, X = 8 pasaría a 6,38 y esos tests cambiarían de resultado, lo que el brief manda detener (CA-5 y STOP). En el juego, X nunca sale de `[0, 6,40]`: M2-4, `AimModel` y `SlingModel` acotan a `[0, Ancho]`. Hay que decidir antes de implementar:
+**Decisión de SC-PM** (16 dic, 10:10, «Aclaración de SC-PM» en el brief): opción (i). Solo se acota la franja que acepta M2-4; X < 0 o X > 6,40 sigue siendo SystemFault. Motivos:
 
-- (i) acotar solo la franja que acepta M2-4 (`0 ≤ X ≤ 6,40`), y X fuera de la cancha sigue dando SystemFault; o
-- (ii) acotar todo X, como dice CA-1, y entonces cambian esos seis tests (eso vuelve a Rafael).
+- La redacción amplia de CA-1 era de SC-PM, no de Rafael. Lo que aprobó Rafael es, literal, «acotar el apuntado al borde legal en vez de fallar».
+- En el juego, X nunca sale de `[0, 6,40]`: M2-4 (`FrontisProjection.cs:39`), `AimModel` y `SlingModel` acotan a `[0, Ancho]`. La opción (i) cubre todos los apuntados reales y no cambia ningún test existente.
 
-Los tests RED de esta fase solo prueban la franja `[0, 6,40]`, así que valen para las dos lecturas.
+Es una decisión de SC-PM como PM dentro de lo aprobado, no un sí de Rafael. Los tests RED de la fase 1 solo prueban la franja `[0, 6,40]`, así que no cambian.
 
 ## 6. Tests
 
