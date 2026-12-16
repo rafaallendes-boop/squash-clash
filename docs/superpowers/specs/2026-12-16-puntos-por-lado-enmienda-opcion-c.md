@@ -1,8 +1,8 @@
 # Enmienda de la spec «Puntos por lado»: la fila arriba, bajo la cabecera y la píldora (16 dic 2026)
 
-**Estado: PROPUESTA pendiente de aprobación del PO.** No cambia nada hasta que Rafael diga que sí. Mientras tanto rige la spec aprobada, [2026-12-15-puntos-por-lado.md](2026-12-15-puntos-por-lado.md), que esta propuesta no edita.
+**Estado: APROBADA por el PO.** Rafael la aprobó el 16 dic 2026 a las 10:02 (Chile), en el chat de SC-Lead, literal: «Sí, apruebo la enmienda P7(e) de Puntos por lado: la fila arriba, 8 u bajo la píldora de repetición (o arriba de la capa si no hay píldora); los textos nuevos de P7 y CA-10(a), (b), (c) y (e), con CA-10(b) y (c) exigiendo la fila bajo la píldora; y el arreglo del arnés de CA-10(a) sin cambiar lo que exige». Los textos de §4 están aplicados en la spec aprobada, [2026-12-15-puntos-por-lado.md](2026-12-15-puntos-por-lado.md), que registra la aprobación en su §15.
 **Autoría:** Claude Opus (claude-opus-5-5), por encargo de SC-PM (`sc-briefs/2026-12-16-stats-lado-enmienda-brief.md`, local y no versionado). Es solo la propuesta: no cambia código de producción ni tests versionados.
-**Revisión:** sin revisión cruzada. Desde el 13 dic no se lanzan revisiones de Codex (AGENTS §6).
+**Revisión:** Claude Opus (claude-opus-5-5), el 16 dic, sobre `8af044b4`: **APROBADO CON OBSERVACIONES**. No es independiente: la propuesta también la escribió Claude Opus. Informe: `sc-briefs/2026-12-16-stats-lado-enmienda-review-opus.md` (local y no versionado). Sobre Codex, el 16 dic a las 10:02 (Chile) Rafael autorizó, literal: «Actualicen AGENTS para permitir revisiones de Codex en solo lectura (sol high), hasta el 60%». La actualización de AGENTS se hace en otra tarea.
 **Base:** rama `sc/stats-lado` en `05779daf`, donde la implementación se detuvo por la condición de parada de P7.
 **Nombre.** SC-PM le recomendó a Rafael la «opción (c)»: la fila cerca del borde superior, bajo la cabecera. Es la tercera opción de las «Decisiones pendientes» de la evidencia de la implementación. **No es la P7(c) de la spec**, que está descartada (la fila dentro de la tarjeta, sin nombre). Para no confundirlas, aquí se llama **P7(e)**.
 
