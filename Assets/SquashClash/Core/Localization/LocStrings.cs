@@ -116,6 +116,8 @@ namespace SquashClash.Core.Localization
             T("summary.short.other","{0} cortos","{0} short");
             T("summary.error.one","1 error del rival","1 rival error");
             T("summary.error.other","{0} errores del rival","{0} rival errors");
+            T("sides.label","Por lado:","By side:");
+            T("sides.share","{0} {1} %","{0} {1}%");
             T("highlight.perfects","Golpe del partido: {0} Perfectos","Shot of the match: {0} Perfects");
             T("highlight.boasts","Golpe del partido: {0} dos paredes ganadores","Shot of the match: {0} boast winners");
             T("highlight.volleys","Golpe del partido: {0} voleas","Shot of the match: {0} volleys");

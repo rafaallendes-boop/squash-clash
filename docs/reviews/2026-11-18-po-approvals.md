@@ -555,3 +555,17 @@ La spec enmendada es [docs/superpowers/specs/2026-12-15-linea-rival-etapa.md](..
 Efecto:
 - Con la pregunta abierta, el alto de la placa de la próxima etapa se compara con el de esa misma placa sin consejo, en el mismo teléfono, idioma, lugar de la lista y avance, con ±0,5 u. Ya no se compara con las demás placas.
 - La tolerancia de ±0,5 u no cambia, y tampoco ningún otro criterio, umbral, margen, línea ni decisión.
+
+## 16 dic 2026 — Puntos por lado: enmienda P7(e), la fila arriba
+
+Motivo: la implementación de P7(a) (rama `sc/stats-lado`, head `05779daf`) se detuvo por la condición de parada de P7: la fila sobre la tarjeta pisa a los jugadores en CA-10(c) y (e).
+
+Rafael respondió en el chat de SC-Lead, el 16 dic a las 10:02 (hora de Chile), literal: «Sí, apruebo la enmienda P7(e) de Puntos por lado: la fila arriba, 8 u bajo la píldora de repetición (o arriba de la capa si no hay píldora); los textos nuevos de P7 y CA-10(a), (b), (c) y (e), con CA-10(b) y (c) exigiendo la fila bajo la píldora; y el arreglo del arnés de CA-10(a) sin cambiar lo que exige».
+
+La propuesta es [docs/superpowers/specs/2026-12-16-puntos-por-lado-enmienda-opcion-c.md](../superpowers/specs/2026-12-16-puntos-por-lado-enmienda-opcion-c.md) y la spec enmendada, [docs/superpowers/specs/2026-12-15-puntos-por-lado.md](../superpowers/specs/2026-12-15-puntos-por-lado.md), §6 (P7), CA-10 y §15.
+
+Efecto:
+- La fila va 8 u bajo la píldora de repetición o, sin píldora, arriba de la capa (P7(e)). Las 8 u son la posición del diseño, no un criterio.
+- CA-10(b) y (c) exigen la fila bajo la píldora, `fila.yMin ≥ píldora.yMax − 0,5`; CA-10(a) y (e) pasan a referir P7(e).
+- Se autoriza el arreglo del arnés de CA-10(a) (`Refresh()` antes del `Tick` en `OpenCard`), sin cambiar lo que exige.
+- No cambia ningún otro criterio, umbral, tolerancia ni decisión.

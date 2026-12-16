@@ -37,6 +37,7 @@ namespace SquashClash.Runtime.Rally
         private PointRules committed;
         private IRallyBrain rivalBrain,humanBrain;
         private ShotRecord resolved;
+        private StrokeSide resolvedSide;
         private AiShot pendingShot,autoShot;
         private RivalAttempt rivalAttempt=new RivalAttempt(-1,default);
         private ContactDecision rivalDecision;
@@ -54,6 +55,7 @@ namespace SquashClash.Runtime.Rally
         private bool? pendingVolley;
         private PlayerProfile matchPlayerProfile;
         internal string MatchProfileId => matchPlayerProfile?.Id ?? PlayerCatalog.ReferenceId;
+        internal PlayerProfile MatchProfile => matchPlayerProfile;
         internal AiShot RivalVisualIntent => pendingShot;
         // The human's player type for this match (spec 2026-12-13); Neutral outside a match, for the reference player and for the rival.
         private PlayerTraits humanTraits;
@@ -94,6 +96,8 @@ namespace SquashClash.Runtime.Rally
         public int RivalPoints {get;private set;}
         public int PointsPlayed {get;private set;}
         public int SystemFaults {get;private set;}
+        // «Puntos por lado» (spec 2026-12-15): fed from here, read by the result card. No decision reads it.
+        public SidePointTally SidePoints {get;}=new SidePointTally();
         public PointResult? LastPoint {get;private set;}
         // Null in the plain rally (neutral launch, open score). Set in match mode: serve, rotation, game to 7 by 2.
         public MatchScore Match {get;private set;}
@@ -179,7 +183,7 @@ namespace SquashClash.Runtime.Rally
         private void StopMode(bool relaunchPractice)
         {
             if(!Active)return;
-            Active=false;Phase=RallyPhase.Off;hasPending=needDecision=false;practice.enabled=true;pendingHumanServe=null;RefreshServeAim();ModeChanged?.Invoke(false);
+            Active=false;SidePoints.Reset();Phase=RallyPhase.Off;hasPending=needDecision=false;practice.enabled=true;pendingHumanServe=null;RefreshServeAim();ModeChanged?.Invoke(false);
             if(relaunchPractice)app.LaunchCurrent();
         }
         // Rematch: same rival, score back to zero, next point starts at once.
@@ -251,12 +255,12 @@ namespace SquashClash.Runtime.Rally
         public bool StrongFatigue {get;private set;}
         public void SetStrongFatigue(bool on){pendingStrongFatigue=on;}
         public bool StrongFatigueNextPoint=>pendingStrongFatigue??StrongFatigue;
-        public void ResetScore(){HumanPoints=RivalPoints=PointsPlayed=0;LastPoint=null;resetEnergy=true;}
+        public void ResetScore(){HumanPoints=RivalPoints=PointsPlayed=0;LastPoint=null;resetEnergy=true;SidePoints.Reset();}
         public void Rematch(){if(!Active)return;ResetScore();if(Match!=null)Match=NewMatch();BeginPoint();}
         private void BeginPoint()
         {
             rivalDrawnInBox=false;
-            pointCausal.Clear();
+            pointCausal.Clear();SidePoints.BeginPoint();
             if(pendingSprintFatigue.HasValue){var p=Params.Clone();p.HumanVolleySprintFatigue=pendingSprintFatigue.Value?1:0;Params=p;pendingSprintFatigue=null;}
             if(pendingStrongFatigue.HasValue){StrongFatigue=pendingStrongFatigue.Value;pendingStrongFatigue=null;}
             var source=app.Tuning.ApplyPending();var cfg=EffectiveConfig.From(StrongFatigue?FatigueSettings.Strong(source):source);
@@ -399,6 +403,8 @@ namespace SquashClash.Runtime.Rally
             {
                 resolved=record;
                 var reference=controller.UsedCausalReference??controller.CausalReference;
+                if(record.Applied&&reference!=null)
+                    resolvedSide=SidePointTally.DrawnSide(SidePointTally.ContactSide(reference,record.ContactStep,new Vector3(record.ContactX,record.ContactY,record.ContactZ)),SquashClash.Runtime.Visual.Handedness.Left);
                 if(controller.LastCausal.Vectors!=null&&reference!=null)
                     pointCausal.Add(CausalShotTrace.Create("Human",record.LaunchId,record.AttemptId,record.ContactStep,reference,reference.BodyAt(record.ContactStep),controller.LastCausal));
             }
@@ -495,7 +501,9 @@ namespace SquashClash.Runtime.Rally
                 double volleyCost=context.VolleyEnergyCost(at);
                 // v2.2: a sprint volley also pays its lateness cost, at the same contact (design section 6).
                 if(volleyCost>0)volleyCost+=HumanSprintCost;HumanSprintCost=0;
-                if(at.RacketContact(PlayerId.Human))
+                bool accepted=at.RacketContact(PlayerId.Human);
+                SidePoints.OnCandidate(resolvedSide,accepted);
+                if(accepted)
                 {
                     RivalReceptionFatigue=context.Fatigue.Factor(RivalEnergy.EnergyAt(contactStep));
                     HumanEnergy.StrikeAt(contactStep,resolved.Power,volleyCost);
@@ -625,7 +633,7 @@ namespace SquashClash.Runtime.Rally
             var rules=Rules;Phase=RallyPhase.PointOver;waited=0;hasPending=needDecision=false;
             humanInServeBox = false;rivalDrawnInBox = false;
             if(rules.Winner==PlayerId.Human)HumanPoints++;else if(rules.Winner==PlayerId.Rival)RivalPoints++;
-            PointsPlayed++;
+            PointsPlayed++;SidePoints.EndPoint(rules.Winner);
             // A point with no winner is replayed from the same box; the game ends once and stays ended.
             if(Match!=null&&rules.Winner.HasValue)Match.PointWon(rules.Winner.Value);
             if(Match!=null&&Match.Finished)Phase=RallyPhase.MatchOver;

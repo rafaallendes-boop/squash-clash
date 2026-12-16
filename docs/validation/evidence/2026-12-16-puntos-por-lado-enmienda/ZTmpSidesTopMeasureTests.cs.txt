@@ -1,0 +1,338 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using NUnit.Framework;
+using SquashClash.Core.Localization;
+using SquashClash.Core.Rally;
+using SquashClash.Core.Shot;
+using SquashClash.Runtime.App;
+using SquashClash.Runtime.Menu;
+using SquashClash.Runtime.Rally;
+using SquashClash.Runtime.Shot;
+using SquashClash.Runtime.Visual;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+
+namespace SquashClash.Runtime.Tests
+{
+    // TEMPORARY, NOT VERSIONED: measurement for the amendment proposal «opción c» of «Puntos por lado» (16 dec 2026).
+    // It places the existing row where option (c) would put it (absolute, 8 u under the replay pill, or at the top of the layer
+    // when the pill is not shown) from the test itself, without touching production, and only logs measurements.
+    public sealed class ZTmpSidesTopMeasureTests : ZSidePointFixture
+    {
+        private const float Frame = 1f / 60f;
+        private const float Gap = 8f;
+        private ReplayRecorder rec;
+        private ReplayPlayer player;
+        private RacketGreetingPose[] poses;
+        private CharacterView[] views;
+        private SwingView swingView;
+        private double now;
+        private float acc;
+        private float greetHumanTop, greetRivalTop;
+        private int greetSamples;
+        private float greetMaxRacket;
+
+        protected override void BeforeShutdown()
+        {
+            if (player != null) player.Cut();
+            rec = null;
+            player = null;
+            ReplayRecorder.Reset();
+            PointEndFreeze.Reset();
+            RacketGreetingPose.Enabled = true;
+        }
+
+        private static string F(float v) => v.ToString("F1", CultureInfo.InvariantCulture);
+
+        private void Figures()
+        {
+            poses = new[] { app.Players.Human.GetComponentInChildren<RacketGreetingPose>(true), app.Players.Rival.GetComponentInChildren<RacketGreetingPose>(true) };
+            foreach (var pose in poses) pose.enabled = false;
+            views = new[] { app.Players.Human.GetComponentInChildren<CharacterView>(true), app.Players.Rival.GetComponentInChildren<CharacterView>(true) };
+            foreach (var view in views) view.enabled = false;
+        }
+
+        private void PrepareRecording()
+        {
+            rec = app.GetComponent<ReplayRecorder>();
+            player = app.GetComponent<ReplayPlayer>();
+            rec.enabled = false;
+            player.enabled = false;
+            now = 1000;
+            acc = 0;
+            ReplayRecorder.Now = () => now;
+            PointEndFreeze.Reset();
+            PointEndFreeze.Now = () => now;
+            Figures();
+            swingView = UnityEngine.Object.FindFirstObjectByType<SwingView>();
+            Assert.That(swingView, Is.Not.Null);
+        }
+
+        private void StepMatch()
+        {
+            app.Host.Advance(StepReal);
+            oracle.Advances++;
+            controller.ProcessPending();
+            oracle.Tick();
+            scape.Tick((float)StepReal);
+            swingView.Tick(StepReal);
+            now += StepReal;
+            if (!PointEndFreeze.Active) foreach (var view in views) view.Animate((float)StepReal);
+            Refresh();
+            acc += (float)StepReal;
+            if (acc >= Frame) { rec.Capture(acc); acc = 0; }
+        }
+
+        private bool Until(Func<bool> done, double maxSeconds)
+        {
+            int limit = (int)(maxSeconds / StepReal);
+            for (int i = 0; i < limit; i++)
+            {
+                if (done()) return true;
+                StepMatch();
+            }
+            return done();
+        }
+
+        private void Greet(float seconds)
+        {
+            foreach (var view in views) view.Animate(0f);
+            foreach (var pose in poses) pose.Apply(seconds);
+            Refresh();
+        }
+
+        // The whole greeting, sampled every 0.05 s: the highest top edge of each whole body (racket included, shadow excluded).
+        private IEnumerator SweepTheGreeting()
+        {
+            greetHumanTop = greetRivalTop = float.PositiveInfinity;
+            greetSamples = 0;
+            greetMaxRacket = 0;
+            Greet(0f);
+            for (int i = 0; i < 40; i++)
+            {
+                yield return null;
+                var boxes = FigureBoxes(false);
+                greetHumanTop = Mathf.Min(greetHumanTop, boxes[0].box.yMin);
+                greetRivalTop = Mathf.Min(greetRivalTop, boxes[1].box.yMin);
+                greetMaxRacket = Mathf.Max(greetMaxRacket, Mathf.Min(poses[0].RacketWeight, poses[1].RacketWeight));
+                greetSamples++;
+                if (poses[0].Finished && poses[1].Finished) break;
+                Greet(.05f);
+            }
+            Greet((float)RacketGreetingPose.Seconds + .1f);
+            yield return null;
+        }
+
+        private IEnumerator CloseTheMatch()
+        {
+            Assert.That(Until(() => rally.Phase == RallyPhase.MatchOver, 600), Is.True, "scenario: the match ends");
+            Assert.That(Until(() => rally.Human.Phase == BodyPhase.Waiting && rally.Rival.Phase == BodyPhase.Waiting, 30), Is.True, "scenario: both bodies end up waiting");
+            Assert.That(Until(() => !rec.Recording, 5), Is.True, "scenario: the last point's tail is closed");
+            hud.Tick(RallyHud.ResultInSeconds);
+            app.DevTools = false;
+            Find("dev-toggle").style.display = DisplayStyle.None;
+            yield return Settle();
+            yield return SweepTheGreeting();
+            yield return Settle();
+            Assert.That(Shown(Find("match-result-replay-row")), Is.True, "scenario: the replay pill is eligible and shown");
+        }
+
+        private void RecordARealPoint()
+        {
+            Assert.That(Until(() => rec.Tally.HasSelection && rec.Best != null && rec.Best.Count >= 2, 600), Is.True, "scenario: a real point is played and recorded");
+        }
+
+        // Option (c): the row out of the flow, centred, 8 u under the pill when the pill shows, else at the top of the layer (8 u under the header).
+        private IEnumerator PlaceTop()
+        {
+            yield return Settle();
+            var row = Find(RowName);
+            var pill = Find("match-result-replay-row");
+            row.style.position = Position.Absolute;
+            row.style.marginBottom = 0;
+            row.style.top = Shown(pill) ? pill.layout.yMax + Gap : 0;
+            yield return Settle();
+        }
+
+        private static bool Under(VisualElement e, VisualElement ancestor)
+        {
+            for (var p = e; p != null; p = p.parent) if (p == ancestor) return true;
+            return false;
+        }
+
+        private void Measure(string scenario, string language, string state, int recordParts, bool upperBodyOnly, bool withNotice, bool sweep)
+        {
+            var rowEl = Find(RowName);
+            var row = rowEl.worldBound;
+            var header = Find("boot-header").worldBound;
+            var pillEl = Find("match-result-replay-row");
+            bool pillShown = Shown(pillEl);
+            var pill = pillEl.worldBound;
+            var card = Find("match-result-card").worldBound;
+            var safe = Safe;
+            var boxes = FigureBoxes(upperBodyOnly);
+            float bodyTop = boxes.Min(b => b.box.yMin);
+            var whole = FigureBoxes(false);
+            float wholeTop = whole.Min(b => b.box.yMin);
+            bool crossesFigure = boxes.Any(b => row.Overlaps(b.box)) || whole.Any(b => row.Overlaps(b.box));
+            var others = root.Query<VisualElement>().ToList()
+                .Where(e => !Under(e, rowEl) && Shown(e) && (e is Button || (e is TextElement t && !string.IsNullOrEmpty(t.text))) && e.worldBound.Overlaps(row))
+                .Select(e => e.name).ToList();
+            string copied = "-";
+            if (withNotice) copied = F(Find("match-result-copied").worldBound.yMin - row.yMax);
+            bool inSafe = row.xMin >= safe.xMin - .5f && row.xMax <= safe.xMax + .5f && row.yMin >= safe.yMin - .5f && row.yMax <= safe.yMax + .5f;
+            string line = string.Join("|", new[]
+            {
+                "MEASURE", scenario, phone.ToString(), language, state, recordParts.ToString(),
+                F(header.yMax), pillShown ? F(pill.yMin) : "-", pillShown ? F(pill.yMax) : "-", F(row.yMin), F(row.yMax), F(row.xMin), F(row.width), F(card.yMin), F(card.height),
+                F(row.yMin - header.yMax), pillShown ? F(row.yMin - pill.yMax) : "-", F(card.yMin - row.yMax), copied,
+                F(bodyTop), F(bodyTop - row.yMax), F(wholeTop), F(wholeTop - row.yMax),
+                sweep ? F(Mathf.Min(greetHumanTop, greetRivalTop)) : "-", sweep ? F(Mathf.Min(greetHumanTop, greetRivalTop) - row.yMax) : "-",
+                sweep ? greetSamples + "/" + greetMaxRacket.ToString("F3", CultureInfo.InvariantCulture) : "-",
+                row.Overlaps(header) ? "HEADER" : "ok", pillShown && !Apart(row, pill) ? "PILL" : "ok", crossesFigure ? "FIGURE" : "ok",
+                others.Count == 0 ? "ok" : "OTHERS:" + string.Join(",", others), inSafe ? "ok" : "OUTSIDE-SAFE"
+            });
+            TestContext.WriteLine(line);
+        }
+
+        // ---- «Siguiente etapa», the scenario of CA-10(c) ----
+        [UnityTest]
+        public IEnumerator Career([ValueSource(nameof(Phones))] PhoneScreen screen, [Values(Language.Spanish, Language.English)] Language language)
+        {
+            ReplayRecorder.Reset();
+            PersonalRecords.Enabled = true;
+            PlayerPrefs.SetString(CareerProgress.Key, CareerLadder.Version + ":6");
+            yield return OpenMenu(screen, language);
+            app.DevTools = false;
+            PrepareRecording();
+            rally.Autopilot = false;
+            Click("menu-career");
+            yield return Settle();
+            Click("career-stage-7");
+            yield return Settle();
+            Assert.That(flow.CareerStagePlaying, Is.EqualTo(6), "scenario: the stage match started");
+            RecordARealPoint();
+            while (!rally.Match.Finished) Assert.That(rally.Match.PointWon(PlayerId.Human), Is.True);
+            yield return CloseTheMatch();
+
+            ForceRow(language);
+            yield return PlaceTop();
+            var next = Find<Button>("match-result-next-stage");
+            Assert.That(Shown(next), Is.True, "«Siguiente etapa» is shown");
+            Assert.That(next.text, Is.EqualTo(Loc.Get("career.next", language)));
+            var record = Find<Label>("match-result-record");
+            Assert.That(Shown(record), Is.True, "scenario: the match shows a record");
+            int parts = record.text.Split(new[] { " · " }, StringSplitOptions.None).Length;
+            Measure("career", language.ToString(), "c1", parts, parts >= 5, false, true);
+
+            string five = Loc.Format("records.new", string.Join(" · ", new[]
+            {
+                Loc.Format("records.line.longestRally", Loc.Count("unit.strokes", 23)),
+                Loc.Format("records.line.bestStreak", Loc.Count("unit.wins", 2)),
+                Loc.Format("records.line.margin", Loc.Count("unit.points", 7)),
+                Loc.Format("records.line.fastestWin", "4:12"),
+                Loc.Format("records.line.pointStreak", Loc.Format("records.inARow", 12))
+            }));
+            SetVisibleText("match-result-record", five);
+            ForceRow(language);
+            yield return PlaceTop();
+            Assert.That(Shown(next), Is.True);
+            Measure("career", language.ToString(), "c2", 5, true, false, true);
+        }
+
+        // ---- «Copiado», the scenario of CA-10(b) ----
+        [UnityTest]
+        public IEnumerator Challenge([ValueSource(nameof(Phones))] PhoneScreen screen, [Values(Language.Spanish, Language.English)] Language language)
+        {
+            ReplayRecorder.Reset();
+            yield return OpenMenu(screen, language);
+            app.DevTools = false;
+            PrepareRecording();
+            Assert.That(ChallengeCode.TryCreate(AiLevel.Medium, RivalStyleId.Completo, 28, 30, 1, out var friend), Is.True);
+            rally.Autopilot = false;
+            Click("menu-challenge");
+            yield return Settle();
+            Find<TextField>("challenge-input").value = friend.ShareText;
+            Click("challenge-play");
+            yield return Settle();
+            Assert.That(rally.Match, Is.Not.Null, "scenario: the challenge match starts");
+            hud.ReceptionPracticeMatch = rally.Match;
+            RecordARealPoint();
+            while (rally.Match.Rival < 29)
+                Assert.That(rally.Match.PointWon(rally.Match.Human <= rally.Match.Rival ? PlayerId.Human : PlayerId.Rival), Is.True);
+            while (!rally.Match.Finished) Assert.That(rally.Match.PointWon(PlayerId.Human), Is.True);
+            yield return CloseTheMatch();
+
+            SetVisibleText("match-result-highlight", StrokeOfTheMatch.Line(0, 99, 0));
+            SetVisibleText("match-result-record", Loc.Format("records.new", string.Join(" · ", new[]
+            {
+                Loc.Format("records.line.longestRally", Loc.Count("unit.strokes", 23)),
+                Loc.Format("records.line.bestStreak", Loc.Count("unit.wins", 2)),
+                Loc.Format("records.line.margin", Loc.Count("unit.points", 7)),
+                Loc.Format("records.line.fastestWin", "4:12"),
+                Loc.Format("records.line.pointStreak", Loc.Format("records.inARow", 12))
+            })));
+            ForceRow(language);
+            yield return PlaceTop();
+            var before = Find(RowName).worldBound;
+            Measure("challenge", language.ToString(), "no-notice", 5, true, false, true);
+            Click("match-result-challenge");
+            yield return Settle();
+            Assert.That(Shown(Find<Label>("match-result-copied")), Is.True, "scenario: «Copiado» is shown");
+            var after = Find(RowName).worldBound;
+            Measure("challenge", language.ToString(), "copied/moved=" + F(Mathf.Abs(after.yMin - before.yMin) + Mathf.Abs(after.xMin - before.xMin)), 5, true, true, true);
+        }
+
+        // ---- the Demo matrix of CA-10(a), with Refresh before the card's Tick (the harness fix) ----
+        [UnityTest]
+        public IEnumerator Demo([ValueSource(nameof(Phones))] PhoneScreen screen, [ValueSource(nameof(Styles))] RivalStyleId style)
+        {
+            yield return StartDemo(screen, style);
+            poses = new[] { app.Players.Human.GetComponentInChildren<RacketGreetingPose>(true), app.Players.Rival.GetComponentInChildren<RacketGreetingPose>(true) };
+            foreach (var pose in poses) pose.enabled = false;
+            Assert.That(Run(() => rally.Phase == RallyPhase.MatchOver), Is.True, "the Demo match finishes");
+            // The current OpenCard: Tick before any Refresh.
+            hud.Tick(RallyHud.ResultInSeconds);
+            yield return Settle();
+            var summary = Find<Label>("match-result-summary");
+            float opacityAsToday = Find("match-result-card").resolvedStyle.opacity;
+            bool shownAsToday = Shown(summary);
+            // The fix: Refresh, then Tick.
+            Refresh();
+            hud.Tick(RallyHud.ResultInSeconds);
+            yield return Settle();
+            float opacityFixed = Find("match-result-card").resolvedStyle.opacity;
+            bool shownFixed = Shown(summary);
+            TestContext.WriteLine("HARNESS|" + phone + "|" + style + "|as today: card opacity " + F(opacityAsToday) + " summary shown " + shownAsToday
+                + "|Refresh then Tick: card opacity " + F(opacityFixed) + " summary shown " + shownFixed);
+            WaitForBodies();
+            Figures();
+            app.DevTools = false;
+            Find("dev-toggle").style.display = DisplayStyle.None;
+            yield return Settle();
+            yield return SweepTheGreeting();
+            yield return Settle();
+
+            SetVisibleText("match-result-highlight", LongestStroke);
+            summary.text = LongestSummary;
+            summary.style.display = DisplayStyle.Flex;
+            foreach (var (record, upperBodyOnly, label, parts) in new[] { (FourRecords, false, "b3", 4), (FiveRecords, true, "c", 5) })
+                foreach (var language in new[] { Language.Spanish, Language.English })
+                {
+                    SetVisibleText("match-result-record", record);
+                    Find(RowName).style.display = DisplayStyle.None;
+                    yield return Settle();
+                    var without = Find("match-result-card").worldBound;
+                    ForceRow(language);
+                    yield return PlaceTop();
+                    var with = Find("match-result-card").worldBound;
+                    string same = Mathf.Abs(with.yMin - without.yMin) < .01f && Mathf.Abs(with.height - without.height) < .01f && Mathf.Abs(with.xMin - without.xMin) < .01f && Mathf.Abs(with.width - without.width) < .01f ? "card-same" : "CARD-MOVED";
+                    Measure("demo-" + style, language.ToString(), label + "/" + same, parts, upperBodyOnly, false, true);
+                }
+        }
+    }
+}
