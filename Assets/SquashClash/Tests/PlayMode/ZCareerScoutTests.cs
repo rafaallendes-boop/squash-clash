@@ -225,19 +225,38 @@ namespace SquashClash.Runtime.Tests
                 if(!(top>=last-.5f))failures.Add(where+": "+foot+" starts at "+top+", above the bottom of the last plate "+last);
             }
         }
-        // Criterion 8 as amended on 15 dic: while «Empezar de nuevo»'s question is up, the next stage's line is hidden and its plate is back at
-        // today's height, the one of the other plates.
+        // Criterion 8 as amended on 15 dic: while «Empezar de nuevo»'s question is up, the next stage's line is hidden. That its plate is back at
+        // today's height is CheckPlateHeightWhileAsking, which needs frames of layout.
         private void CheckLineHiddenWhileAsking(int won,string where,List<string> failures)
         {
             var scout=Scout(won);
             if(scout!=null&&Shown(scout))failures.Add(where+": "+ScoutName(won)+" is shown while the question is up");
-            float height=Find(PlateName(won)).worldBound.height;
+        }
+        // Amendment 2 of 15 dic: the next stage's plate is compared with itself without the feature, on the same phone, language, place in the list
+        // and stages won (the same plate as another one can round to a different pixel). For that reference the test takes the lines and their class
+        // out itself, so it does not go through the hiding under test; then it puts both back as it found them.
+        private IEnumerator CheckPlateHeightWhileAsking(int won,List<string> failures)
+        {
+            string where="criterion 8: "+Where(won,true);
+            var plate=Find<Button>(PlateName(won));
+            float height=plate.worldBound.height;
+            var lines=new List<(VisualElement plate,VisualElement line,int index)>();
+            var tall=new List<VisualElement>();
             for(int i=0;i<CareerLadder.Stages.Count;i++)
             {
-                if(i==won)continue;
-                float other=Find(PlateName(i)).worldBound.height;
-                if(!(Mathf.Abs(height-other)<=.5f))failures.Add(where+": "+PlateName(won)+" is "+height+" u tall and "+PlateName(i)+" is "+other+" u");
+                var owner=Find(PlateName(i));
+                if(owner.ClassListContains("sc-career-stage--scout")){tall.Add(owner);owner.RemoveFromClassList("sc-career-stage--scout");}
+                var line=Scout(i);
+                if(line!=null){lines.Add((owner,line,owner.IndexOf(line)));line.RemoveFromHierarchy();}
             }
+            yield return Settle();
+            float today=plate.worldBound.height;
+            bool stillAsking=Shown(Find("career-restart-confirm"));
+            foreach(var entry in lines)entry.plate.Insert(entry.index,entry.line);
+            foreach(var owner in tall)owner.AddToClassList("sc-career-stage--scout");
+            yield return Settle();
+            if(!stillAsking)failures.Add(where+": the question went down while the plate without the line was measured");
+            if(!(Mathf.Abs(height-today)<=.5f))failures.Add(where+": "+PlateName(won)+" is "+height+" u tall with the question up and "+today+" u as it is today, without the line");
         }
         // The first three points of criterion 9, for any plate. Returns the element that draws RowText (the plate or a child), or null.
         private TextElement CheckRowText(int index,string where,List<string> failures)
@@ -303,6 +322,7 @@ namespace SquashClash.Runtime.Tests
                     if(asking&&won==0)continue;
                     yield return OpenList(won,asking);
                     CheckCriterion8(won,asking,failures);
+                    if(asking)yield return CheckPlateHeightWhileAsking(won,failures);
                 }
             AssertNone(failures);
         }
@@ -314,6 +334,7 @@ namespace SquashClash.Runtime.Tests
             const int won=3;
             yield return OpenList(won,true);
             CheckCriterion8(won,true,failures);
+            yield return CheckPlateHeightWhileAsking(won,failures);
             Click("career-restart-no");yield return Settle();
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Career),"cancelling stays on the stage list");
             CheckCriterion8(won,false,failures);
@@ -383,6 +404,7 @@ namespace SquashClash.Runtime.Tests
                 CheckCriterion8(won,asking,failures);
                 CheckCriterion9(won,asking,failures);
                 if(!asking)CheckCriterion10(won,asking,failures);
+                if(asking)yield return CheckPlateHeightWhileAsking(won,failures);
             }
         }
         [UnityTest] public IEnumerator Criterion11_AllLinesOnTheNarrowPanels([ValueSource(nameof(NarrowPhones))] PhoneScreen screen,[Values(Language.Spanish,Language.English)] Language language)
