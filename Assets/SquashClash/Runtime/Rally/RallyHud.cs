@@ -793,6 +793,7 @@ namespace SquashClash.Runtime.Rally
             ReportHints();
             RefreshEnergy(active);
             RefreshReplay();
+            PlaceSides();
             TickChallenge();
             if(!active)
             {
