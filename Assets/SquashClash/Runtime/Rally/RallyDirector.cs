@@ -94,6 +94,8 @@ namespace SquashClash.Runtime.Rally
         public int RivalPoints {get;private set;}
         public int PointsPlayed {get;private set;}
         public int SystemFaults {get;private set;}
+        // «Puntos por lado» (spec 2026-12-15). RED skeleton: nothing feeds it yet.
+        public SidePointTally SidePoints {get;}=new SidePointTally();
         public PointResult? LastPoint {get;private set;}
         // Null in the plain rally (neutral launch, open score). Set in match mode: serve, rotation, game to 7 by 2.
         public MatchScore Match {get;private set;}
