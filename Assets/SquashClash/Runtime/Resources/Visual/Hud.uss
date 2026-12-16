@@ -455,12 +455,24 @@
 .sc-records-value { font-size: 26px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal; color: var(--ink); white-space: normal; margin-bottom: 4px; }
 .sc-credits-fine { font-size: 13px; color: var(--ink-soft); white-space: normal; margin-bottom: 6px; }
 .sc-wall .unity-button.sc-credits-back { height: 56px; font-size: 20px; margin: 0; margin-top: 12px; border-radius: 4px; border-width: 0; border-bottom-width: 4px; border-bottom-color: #a6b538; }
-#credits-font-license { margin-bottom: 4px; }
-.sc-store-links { flex-shrink: 0; }
-.sc-wall .unity-button.sc-store-link { flex-shrink: 0; margin: 0; }
-.sc-store-link-url, .sc-store-link-copied { margin: 0; white-space: normal; font-size: 13px; color: var(--ink-soft); }
-.sc-store-link-url { margin-bottom: 4px; }
-.sc-store-link-copied { color: var(--line-press); }
+/* Keep the text at its natural height above the footer in both languages. */
+#credits-layer .sc-credits-title, #settings-layer .sc-credits-title { flex-shrink: 0; margin-top: 6px; margin-bottom: 6px; padding: 0; }
+#credits-layer .sc-menu-rule, #settings-layer .sc-menu-rule { margin-bottom: 6px; }
+#credits-body, #settings-body, #credits-back, #settings-back { flex-shrink: 0; }
+#credits-body .sc-credits-section, #settings-body .sc-credits-section { margin-top: 0; margin-bottom: 4px; padding: 0; }
+#credits-body .sc-credits-lead, #credits-body .sc-credits-text, #credits-body .sc-credits-fine,
+#settings-body .sc-credits-fine { margin-bottom: 4px; padding: 0; }
+.sc-store-links { flex-shrink: 0; margin-top: 4px; }
+.sc-store-link-columns, .sc-store-link-footer { flex-direction: row; }
+.sc-store-link-column { flex-grow: 1; flex-basis: 0; min-width: 0; }
+.sc-store-link-column--first { margin-right: 8px; }
+/* 52 panel units leave room for pixel snapping and still give 44 pt on the SE. */
+.sc-wall .unity-button.sc-store-link { height: 52px; flex-shrink: 0; margin: 0; margin-bottom: 4px; }
+.sc-store-link-url, .sc-store-link-copied { flex-shrink: 0; margin: 0; padding: 0; white-space: normal; font-size: 13px; color: var(--ink-soft); }
+.sc-store-link-footer { margin-top: 4px; align-items: flex-start; }
+.sc-store-link-copied { flex-grow: 1; flex-basis: 0; min-width: 0; color: var(--line-press); }
+#settings-body #settings-version { flex-shrink: 0; margin: 0 0 0 8px; }
+#settings-support-email { margin-top: 3px; }
 
 /* Shot drills use the menu's wall and the live header's glass. */
 .sc-drills-title { white-space: normal; }
@@ -505,11 +517,12 @@
 /* 14 px and a little more than twice the others: «Automático (iPhone)» was cut on the 402 pt Pro in Spanish (155.5 against 147.0). */
 .sc-wall .unity-button.sc-settings-language { font-size: 14px; }
 .sc-wall .unity-button.sc-settings-language--auto { flex-grow: 2.2; }
-#settings-layer .sc-credits-title { margin-top: 10px; margin-bottom: 8px; }
-#settings-layer .sc-menu-rule { margin-bottom: 8px; }
-#settings-layer .sc-level-row { margin-bottom: 6px; }
-#settings-layer .unity-button.sc-credits-back { height: 48px; margin-top: 8px; }
-#settings-match-setup.sc-settings-switch { flex-grow: 1.4; white-space: normal; }
+#settings-layer .sc-menu-switches, #settings-layer .sc-level-row { margin-bottom: 4px; }
+#settings-layer .unity-button.sc-settings-switch,
+#settings-layer .unity-button.sc-settings-language,
+#settings-layer .unity-button.sc-credits-back { height: 52px; }
+#settings-court.sc-settings-switch { white-space: normal; }
+#settings-layer .unity-button.sc-credits-back { margin-top: 8px; }
 /* «Prepara el partido» (13 dic). The player in a compact row (an arrow on each side), the three courts as cards with a sample of their palette
    (the chosen one is the level segment's ink with the ball's yellow lip), the switch, Jugar, and Saltar / Volver side by side. */
 .sc-match-player { flex-direction: row; flex-shrink: 0; align-items: stretch; height: 56px; margin-bottom: 10px; border-width: 2px; border-color: var(--ink); border-radius: 4px; }

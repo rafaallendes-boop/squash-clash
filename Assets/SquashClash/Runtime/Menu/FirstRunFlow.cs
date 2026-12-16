@@ -87,7 +87,7 @@ namespace SquashClash.Runtime.Menu
         private Button drillEndPlay,drillEndRepeat,drillEndChoose;private VisualElement drillEndPair;
         private SafeAreaLayout safeArea;private Label build;
         // Space between the safe area and the menu's content (the header's top edge is the reference at the top).
-        private const float MenuTop=10,MenuBottom=23,BuildBottom=6;
+        private const float MenuTop=10,MenuBottom=23,SettingsBottom=12,BuildBottom=6;
         private void PlaceBuild(){if(build!=null&&safeArea!=null)build.style.bottom=Mathf.Ceil(safeArea.Bottom+BuildBottom);}
         public const int TutorialSteps=5;
         // The step that lists Perfecto / Válido / Fallido: the timing ring's.
@@ -142,7 +142,7 @@ namespace SquashClash.Runtime.Menu
                 safeArea.Fit(difficulty,MenuTop,MenuBottom);
                 safeArea.Fit(career,MenuTop,MenuBottom);
                 safeArea.Fit(challenge,MenuTop,MenuBottom);
-                safeArea.Fit(settings,MenuTop,MenuBottom);
+                safeArea.Fit(settings,MenuTop,SettingsBottom);
                 safeArea.Fit(matchSetup,MenuTop,MenuBottom);
                 safeArea.Changed+=PlaceBuild;PlaceBuild();
             }
@@ -229,10 +229,9 @@ namespace SquashClash.Runtime.Menu
             settingsVibration=Add(second,"settings-vibration","",ToggleVibration);settingsVibration.AddToClassList("sc-menu-switch");settingsVibration.AddToClassList("sc-settings-switch");
             settingsHand=Add(second,"settings-hand","",ToggleHand);settingsHand.AddToClassList("sc-menu-switch");settingsHand.AddToClassList("sc-settings-switch");settingsHand.AddToClassList("sc-menu-switch--last");
             var third=Row(body,"settings-switches-3","sc-menu-switches");
-            settingsCourt=Add(third,"settings-court","",ToggleCourt);settingsCourt.AddToClassList("sc-menu-switch");settingsCourt.AddToClassList("sc-settings-switch");settingsCourt.AddToClassList("sc-menu-switch--last");
-            var fourth=Row(body,"settings-switches-4","sc-menu-switches");
-            AddSettingsMatchSetup(fourth);
-            settingsDifficulty=Add(fourth,"settings-difficulty","",OpenDifficulty);settingsDifficulty.AddToClassList("sc-menu-switch");settingsDifficulty.AddToClassList("sc-settings-switch");settingsDifficulty.AddToClassList("sc-menu-switch--last");
+            settingsCourt=Add(third,"settings-court","",ToggleCourt);settingsCourt.AddToClassList("sc-menu-switch");settingsCourt.AddToClassList("sc-settings-switch");
+            settingsDifficulty=Add(third,"settings-difficulty","",OpenDifficulty);settingsDifficulty.AddToClassList("sc-menu-switch");settingsDifficulty.AddToClassList("sc-settings-switch");settingsDifficulty.AddToClassList("sc-menu-switch--last");
+            AddSettingsMatchSetup(Row(body,"settings-switches-4","sc-menu-switches"));
             Named(body,"settings-language-title",Loc.Get("settings.language"),"sc-credits-section");
             var row=Row(body,"settings-languages","sc-level-row");
             for(int i=0;i<languages.Length;i++)
@@ -243,9 +242,9 @@ namespace SquashClash.Runtime.Menu
                 if(i>0)languages[i].AddToClassList("sc-level--divided");else languages[i].AddToClassList("sc-settings-language--auto");
             }
             Named(body,"settings-language-note",Loc.Get("settings.language.note"),"sc-credits-fine");
-            AddStoreLinks(body, "settings", showSupportEmail: true);
+            var footer = AddStoreLinks(body, "settings", showSupportEmail: true);
             // The technical version lives here for the public build (the start menu shows it only in DEV); no Loc: it is the same in both languages.
-            Named(body,"settings-version","v"+app.Build.Label,"sc-credits-fine");
+            Named(footer,"settings-version","v"+app.Build.Label,"sc-credits-fine");
             var back=Add(settings,"settings-back",Loc.Get("common.back"),CloseSettings);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
             settings.Add(Decor("settings-tin","sc-menu-tin"));
             // What the screen shows as chosen. In the Editor and batch the game starts in Spanish whatever is stored, so it shows Automático there.
@@ -253,9 +252,10 @@ namespace SquashClash.Runtime.Menu
             ShowLanguage();
         }
 
-        private void AddStoreLinks(VisualElement body, string screen, bool showSupportEmail)
+        private VisualElement AddStoreLinks(VisualElement body, string screen, bool showSupportEmail)
         {
             var links = Row(body, screen + "-store-links", "sc-store-links");
+            var columns = Row(links, screen + "-store-link-columns", "sc-store-link-columns");
             var copied = Text(Loc.Get("store.linkCopied"), "sc-store-link-copied");
             copied.name = screen + "-link-copied";
             copied.style.visibility = Visibility.Hidden;
@@ -269,15 +269,23 @@ namespace SquashClash.Runtime.Menu
                 hideNotice.ExecuteLater(3000);
             }
 
-            Add(links, screen + "-privacy", Loc.Get("store.privacy"), () => CopyUrl(StoreLinks.PrivacyUrl))
-                .AddToClassList("sc-store-link");
-            Named(links, screen + "-privacy-url", StoreLinks.PrivacyUrl, "sc-store-link-url");
-            Add(links, screen + "-support", Loc.Get("store.support"), () => CopyUrl(StoreLinks.SupportUrl))
-                .AddToClassList("sc-store-link");
-            Named(links, screen + "-support-url", StoreLinks.SupportUrl, "sc-store-link-url");
+            VisualElement AddLink(string key, System.Func<string> url)
+            {
+                string name = screen + "-" + key;
+                var column = Row(columns, name + "-column", "sc-store-link-column");
+                Add(column, name, Loc.Get("store." + key), () => CopyUrl(url())).AddToClassList("sc-store-link");
+                Named(column, name + "-url", url(), "sc-store-link-url");
+                return column;
+            }
+
+            var privacy = AddLink("privacy", () => StoreLinks.PrivacyUrl);
+            privacy.AddToClassList("sc-store-link-column--first");
+            var support = AddLink("support", () => StoreLinks.SupportUrl);
             if (showSupportEmail)
-                Named(links, screen + "-support-email", StoreLinks.SupportEmail, "sc-store-link-url");
-            links.Add(copied);
+                Named(support, screen + "-support-email", StoreLinks.SupportEmail, "sc-store-link-url");
+            var footer = Row(links, screen + "-store-footer", "sc-store-link-footer");
+            footer.Add(copied);
+            return footer;
         }
 
         private static void RelabelStoreLinks(VisualElement layer, string screen)
