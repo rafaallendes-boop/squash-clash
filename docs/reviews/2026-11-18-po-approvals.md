@@ -510,6 +510,30 @@ Efecto:
 - Quedan aprobados los criterios C1–C18 y las decisiones P1–P7, con las recomendaciones de la spec, §9.
 - Parten la fase RED y la implementación.
 
+## 15 dic 2026 — Línea del rival antes de cada etapa: aprobación de la spec (PR #234)
+
+Rafael respondió en la tarjeta de pregunta del chat de SC-Lead, a las 19:33 (hora de Chile), literal: «Sí, apruebo todo tal como está».
+
+La spec es [docs/superpowers/specs/2026-12-15-linea-rival-etapa.md](../superpowers/specs/2026-12-15-linea-rival-etapa.md), en la versión del head `13d47836`.
+
+Efecto:
+- Quedan aprobados los criterios 1–14 de la spec, §3; las decisiones P1–P10 de §7, con sus recomendaciones; y las 8 líneas de §6.
+- Parten la fase RED y la implementación.
+
+## 15 dic 2026 — Línea del rival: oculta con la pregunta de reinicio abierta (enmienda de los criterios 8 y 11)
+
+Motivo: el GREEN de PlayMode de la implementación (rama `sc/linea-rival`, head `d61548f7`) falló. Con la pregunta de reinicio abierta y la línea del rival a la vista, la pregunta quedaba sobre la última placa en el SE (14,27 u), el Pro (6,78), el iPhone16 (5,29) y el Mini (3,47), con 0,5 u de margen permitido. La spec mandaba llevarlo a Rafael.
+
+Rafael respondió en la tarjeta de pregunta de SC-Lead, el 15 dic entre las 20:45 y las 22:39 (hora de Chile). Opción elegida, literal: «Ocultar la línea del rival con la pregunta abierta (criterios 8 y 11)». SC-Lead la transmitió así, literal: «Sí, oculta la línea del rival mientras está abierta la pregunta de reinicio; apruebo el cambio a los criterios 8 y 11 solo para ese momento».
+
+La spec enmendada es [docs/superpowers/specs/2026-12-15-linea-rival-etapa.md](../superpowers/specs/2026-12-15-linea-rival-etapa.md), §3 (criterios 8 y 11), §9 y §10.
+
+Efecto:
+- Solo mientras la pregunta de reinicio está abierta, la línea del rival (`career-stage-N-scout`) no se ve y la placa vuelve a su alto de hoy. Al cerrar la pregunta, la línea vuelve a verse.
+- Con la pregunta abierta, la comprobación de que la pregunta queda debajo de la última placa se mantiene con el mismo margen (−0,5 u), ahora sin la línea.
+- Con la pregunta cerrada, todo sigue como en la versión aprobada.
+- No cambia ningún otro criterio, umbral, margen, línea ni decisión. P4 suma este caso como consecuencia de la decisión.
+
 ## 15 dic 2026 — Puntos por lado: aprobación de la spec (PR #233)
 
 Rafael respondió en la tarjeta de pregunta de SC-Lead, entre las 22:07 y las 22:39 (hora de Chile), eligiendo la opción literal: «Sí, CA-1–CA-14 y P1–P13, con CA-14 en la redacción de Codex». SC-Lead la transmitió con estas palabras: «Sí, apruebo CA-1 a CA-14 y P1 a P13 de Puntos por lado, con CA-14 en la redacción de Codex».
