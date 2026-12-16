@@ -510,6 +510,30 @@ Efecto:
 - Quedan aprobados los criterios C1–C18 y las decisiones P1–P7, con las recomendaciones de la spec, §9.
 - Parten la fase RED y la implementación.
 
+## 15 dic 2026 — Línea del rival antes de cada etapa: aprobación de la spec (PR #234)
+
+Rafael respondió en la tarjeta de pregunta del chat de SC-Lead, a las 19:33 (hora de Chile), literal: «Sí, apruebo todo tal como está».
+
+La spec es [docs/superpowers/specs/2026-12-15-linea-rival-etapa.md](../superpowers/specs/2026-12-15-linea-rival-etapa.md), en la versión del head `13d47836`.
+
+Efecto:
+- Quedan aprobados los criterios 1–14 de la spec, §3; las decisiones P1–P10 de §7, con sus recomendaciones; y las 8 líneas de §6.
+- Parten la fase RED y la implementación.
+
+## 15 dic 2026 — Línea del rival: oculta con la pregunta de reinicio abierta (enmienda de los criterios 8 y 11)
+
+Motivo: el GREEN de PlayMode de la implementación (rama `sc/linea-rival`, head `d61548f7`) falló. Con la pregunta de reinicio abierta y la línea del rival a la vista, la pregunta quedaba sobre la última placa en el SE (14,27 u), el Pro (6,78), el iPhone16 (5,29) y el Mini (3,47), con 0,5 u de margen permitido. La spec mandaba llevarlo a Rafael.
+
+Rafael respondió en la tarjeta de pregunta de SC-Lead, el 15 dic entre las 20:45 y las 22:39 (hora de Chile). Opción elegida, literal: «Ocultar la línea del rival con la pregunta abierta (criterios 8 y 11)». SC-Lead la transmitió así, literal: «Sí, oculta la línea del rival mientras está abierta la pregunta de reinicio; apruebo el cambio a los criterios 8 y 11 solo para ese momento».
+
+La spec enmendada es [docs/superpowers/specs/2026-12-15-linea-rival-etapa.md](../superpowers/specs/2026-12-15-linea-rival-etapa.md), §3 (criterios 8 y 11), §9 y §10.
+
+Efecto:
+- Solo mientras la pregunta de reinicio está abierta, la línea del rival (`career-stage-N-scout`) no se ve y la placa vuelve a su alto de hoy. Al cerrar la pregunta, la línea vuelve a verse.
+- Con la pregunta abierta, la comprobación de que la pregunta queda debajo de la última placa se mantiene con el mismo margen (−0,5 u), ahora sin la línea.
+- Con la pregunta cerrada, todo sigue como en la versión aprobada.
+- No cambia ningún otro criterio, umbral, margen, línea ni decisión. P4 suma este caso como consecuencia de la decisión.
+
 ## 15 dic 2026 — Puntos por lado: aprobación de la spec (PR #233)
 
 Rafael respondió en la tarjeta de pregunta de SC-Lead, entre las 22:07 y las 22:39 (hora de Chile), eligiendo la opción literal: «Sí, CA-1–CA-14 y P1–P13, con CA-14 en la redacción de Codex». SC-Lead la transmitió con estas palabras: «Sí, apruebo CA-1 a CA-14 y P1 a P13 de Puntos por lado, con CA-14 en la redacción de Codex».
@@ -519,3 +543,15 @@ La spec es [docs/superpowers/specs/2026-12-15-puntos-por-lado.md](../superpowers
 Efecto:
 - Quedan aprobados los criterios CA-1–CA-14 y las decisiones P1–P13, con las recomendaciones de la spec, §6.
 - Parten la fase RED y la implementación.
+
+## 15 dic 2026 — Línea del rival: la placa se compara consigo misma sin consejo (comprobación del alto, criterio 8)
+
+Motivo: el GREEN2 de PlayMode de la implementación de la enmienda anterior (rama `sc/linea-rival`, head `e87b2bb6`) dio 64/70. Los 6 fallos son del SE con la pregunta abierta y están en una sola comprobación del criterio 8: «la placa mide lo mismo que las demás placas (±0,5 u)». En el SE simulado, las placas de 50 u miden 49,6626 u o 50,2334 u según su lugar en la lista (0,5709 u de diferencia), también entre placas sin consejo. La causa probable es el redondeo a la grilla de píxeles.
+
+Rafael respondió en la tarjeta de pregunta de SC-Lead, el 15 dic entre las 22:57 y las 23:02 (hora de Chile). Opción elegida, literal: «Compararla consigo misma sin línea, ±0,5 u». SC-Lead la transmitió así, literal: «Sí, cambia el criterio: compara la placa consigo misma en el mismo lugar sin consejo, manteniendo ±0,5 u».
+
+La spec enmendada es [docs/superpowers/specs/2026-12-15-linea-rival-etapa.md](../superpowers/specs/2026-12-15-linea-rival-etapa.md), §3 (criterios 8 y 11), §8, §9 y §10.
+
+Efecto:
+- Con la pregunta abierta, el alto de la placa de la próxima etapa se compara con el de esa misma placa sin consejo, en el mismo teléfono, idioma, lugar de la lista y avance, con ±0,5 u. Ya no se compara con las demás placas.
+- La tolerancia de ±0,5 u no cambia, y tampoco ningún otro criterio, umbral, margen, línea ni decisión.
