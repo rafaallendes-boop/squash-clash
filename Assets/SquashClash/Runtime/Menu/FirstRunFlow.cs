@@ -358,11 +358,18 @@ namespace SquashClash.Runtime.Menu
             career.Add(Decor("career-tin","sc-menu-tin"));
         }
         // won: the saved ladder has a stage won (the only time «Empezar de nuevo» shows). asking: the question is up instead of «Volver» and it.
-        private void SetCareerAsking(bool asking){careerAsking=asking;ShowCareerFoot(CareerProgress.Load().Won>0);}
+        private void SetCareerAsking(bool asking){careerAsking=asking;ShowCareerFoot(CareerProgress.Load());}
         private bool careerAsking;
-        private void ShowCareerFoot(bool anyWon)
+        private void ShowCareerFoot(CareerLadder ladder)
         {
-            bool ask=careerAsking&&anyWon;
+            bool anyWon=ladder.Won>0,ask=careerAsking&&anyWon;
+            // The rival line gives its room to the question: while it is up the line is hidden and its plate is as tall as the others.
+            int scouted=ask?-1:ladder.NextStage;
+            for(int i=0;i<careerStages.Length;i++)
+            {
+                careerScouts[i].style.display=i==scouted?DisplayStyle.Flex:DisplayStyle.None;
+                careerStages[i].EnableInClassList("sc-career-stage--scout",i==scouted);
+            }
             careerAsk.style.display=ask?DisplayStyle.Flex:DisplayStyle.None;
             careerBack.style.display=ask?DisplayStyle.None:DisplayStyle.Flex;
             careerRestart.style.display=anyWon&&!ask?DisplayStyle.Flex:DisplayStyle.None;
@@ -378,14 +385,14 @@ namespace SquashClash.Runtime.Menu
         private void ShowCareer()
         {
             var ladder=CareerProgress.Load();
-            careerLead.text=ladder.Lead;ShowCareerFoot(ladder.Won>0);
+            careerLead.text=ladder.Lead;ShowCareerFoot(ladder);
             for(int i=0;i<careerStages.Length;i++)
             {
                 var state=ladder.State(i);var row=careerStages[i];
                 row.text=ladder.RowText(i);row.SetEnabled(state!=CareerStageState.Locked);
                 row.EnableInClassList("sc-career-stage--won",state==CareerStageState.Won);
                 row.EnableInClassList("sc-career-stage--next",i==ladder.NextStage);
-                careerScouts[i].text=CareerLadder.Stages[i].Scout;careerScouts[i].style.display=i==ladder.NextStage?DisplayStyle.Flex:DisplayStyle.None;
+                careerScouts[i].text=CareerLadder.Stages[i].Scout;
             }
         }
         public void OpenCareer()
