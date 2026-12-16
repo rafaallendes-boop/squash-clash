@@ -533,3 +533,13 @@ Efecto:
 - Con la pregunta abierta, la comprobación de que la pregunta queda debajo de la última placa se mantiene con el mismo margen (−0,5 u), ahora sin la línea.
 - Con la pregunta cerrada, todo sigue como en la versión aprobada.
 - No cambia ningún otro criterio, umbral, margen, línea ni decisión. P4 suma este caso como consecuencia de la decisión.
+
+## 15 dic 2026 — Puntos por lado: aprobación de la spec (PR #233)
+
+Rafael respondió en la tarjeta de pregunta de SC-Lead, entre las 22:07 y las 22:39 (hora de Chile), eligiendo la opción literal: «Sí, CA-1–CA-14 y P1–P13, con CA-14 en la redacción de Codex». SC-Lead la transmitió con estas palabras: «Sí, apruebo CA-1 a CA-14 y P1 a P13 de Puntos por lado, con CA-14 en la redacción de Codex».
+
+La spec es [docs/superpowers/specs/2026-12-15-puntos-por-lado.md](../superpowers/specs/2026-12-15-puntos-por-lado.md), versión r7, con CA-14 en la redacción de la [revisión r7 de Codex](https://github.com/rafaallendes-boop/squash-clash/pull/233#issuecomment-7755386836): la partida sirve si Rafael gana al menos un punto en el que haya hecho un golpe aceptado por las reglas, y el lado se toma del último golpe aceptado del humano. Ningún otro criterio ni decisión cambió. El detalle está en §14 de la spec.
+
+Efecto:
+- Quedan aprobados los criterios CA-1–CA-14 y las decisiones P1–P13, con las recomendaciones de la spec, §6.
+- Parten la fase RED y la implementación.
