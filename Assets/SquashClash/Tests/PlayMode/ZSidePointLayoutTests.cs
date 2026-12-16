@@ -261,7 +261,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find("match-result-card").worldBound.yMin, Is.GreaterThanOrEqualTo(header), where + ": the card is under the header");
             Assert.That(box.yMin, Is.GreaterThanOrEqualTo(header), where + ": the row is under the header");
             var pill = Find("match-result-replay-row").worldBound;
-            Assert.That(Apart(box, pill), Is.True, where + ": the row " + box + " crosses the pill " + pill);
+            Assert.That(box.yMin, Is.GreaterThanOrEqualTo(pill.yMax - .5f), where + ": the row " + box + " is below the pill " + pill);
             LogDistances(where, true, true);
             AssertRowClearOfFigures(true, where);
         }
@@ -338,7 +338,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find("match-result-card").worldBound.yMin, Is.GreaterThanOrEqualTo(header), where + ": the card is under the header");
             Assert.That(row.yMin, Is.GreaterThanOrEqualTo(header), where + ": the row is under the header");
             var pill = Find("match-result-replay-row").worldBound;
-            Assert.That(Apart(row, pill), Is.True, where + ": the row " + row + " crosses the pill " + pill);
+            Assert.That(row.yMin, Is.GreaterThanOrEqualTo(pill.yMax - .5f), where + ": the row " + row + " is below the pill " + pill);
             LogDistances(where + " | card height " + Find("match-result-card").worldBound.height.ToString("F1"), upperBodyOnly, false);
             AssertRowClearOfFigures(upperBodyOnly, where);
         }

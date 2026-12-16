@@ -169,6 +169,7 @@ namespace SquashClash.Runtime.Tests
 
         protected IEnumerator OpenCard()
         {
+            Refresh();
             hud.Tick(RallyHud.ResultInSeconds);
             yield return Settle();
         }
