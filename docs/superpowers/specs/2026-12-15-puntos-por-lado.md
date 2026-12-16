@@ -1,6 +1,6 @@
 # Spec: puntos por lado al final del partido (15 dic 2026)
 
-**Estado:** borrador r7. Espera el sí de Rafael a los criterios (CA) y a las decisiones (P) de §7. Mientras no lo dé, no se abre RED ni se implementa.
+**Estado:** aprobada. Rafael aprobó los criterios CA-1 a CA-14 y las decisiones P1 a P13 el 15 dic 2026, con CA-14 en la redacción de la revisión r7 de Codex. Las citas literales y el detalle están en §14.
 **Autoría:** Claude Opus (claude-opus-5-5), por encargo de SC-PM. Es solo la spec: sin código, sin tests, sin Unity.
 **Revisión:** Codex hizo la revisión cruzada r1 sobre `57e4da2b` y pidió cambios ([comentario](https://github.com/rafaallendes-boop/squash-clash/pull/233#issuecomment-7749801997)); la respuesta está en §8. Hizo la r2 sobre `d68fbff9` y volvió a pedir cambios ([comentario](https://github.com/rafaallendes-boop/squash-clash/pull/233#issuecomment-7750104435)); la respuesta está en §9. Hizo la r3 sobre `b1418de1` y pidió cambios otra vez ([comentario](https://github.com/rafaallendes-boop/squash-clash/pull/233#issuecomment-7750480107)); la respuesta está en §10. Hizo la r4 sobre `e2ee7459` y pidió cambios ([comentario](https://github.com/rafaallendes-boop/squash-clash/pull/233#issuecomment-7750796707)); la respuesta está en §11. Hizo la r5 sobre `647d5c83` y pidió cambios ([comentario](https://github.com/rafaallendes-boop/squash-clash/pull/233#issuecomment-7751701300)); la respuesta está en §12. Hizo la r6 sobre `18e5d0c8` y pidió cambios ([comentario](https://github.com/rafaallendes-boop/squash-clash/pull/233#issuecomment-7755218604)). Esta versión los atiende; la respuesta a cada hallazgo de r6 está en §13.
 **Base:** `origin/main` en `59301ae7`, que incluye #226 (merge `28b8f80f`).
@@ -196,7 +196,7 @@ Donde un CA depende de una P, lleva entre corchetes la opción recomendada. Si R
   - Lo que se agregue a `RallyDirector` o a `RallyHud` solo lee y no cambia ninguna decisión. En `RallyDirector`, el lado se calcula en `OnResolved` (`:396-404`), en el mismo momento en que ya se arma `CausalShotTrace`, y se entrega en `TickHuman` con el valor de `RacketContact`, guardado en una variable local (CA-8(c)).
   - Pasan sin cambios los tests que fijan los hashes de §5 (`RivalAiTests`, `ServeReceptionMarginTests`, `ServeTests`), además de EditMode y PlayMode completos en el Mac del PO.
 - **CA-13. Oráculos intactos (guarda).** `PointSummaryTests`, `ZPointSummaryTests`, `ZReplayButtonTests`, `ZRacketGreetingTests`, `ZChallengeTests` y `ZCareerLayoutTests` pasan **sin modificarse**, incluidos los de §1.2. Si la ubicación que elija Rafael exige cambiar alguno, ese cambio necesita su sí explícito y se registra como cambio de criterio (P7(b)).
-- **CA-14. En el iPhone (observación).** Rafael ve la fila en un partido real con el Definidor o el Estratega **en el que gane al menos un punto con lado**, es decir, con un golpe suyo aceptado como último golpe del punto. Si todos sus puntos quedan «sin lado», CA-5 oculta la fila con razón y esa partida no sirve para observar la lectura ni el destaque: se juega otra. En la partida válida, la lee sin cortes y el destaque marca el lado del perfil. Es observación, no un Pass automático.
+- **CA-14. En el iPhone (observación).** Rafael ve la fila en un partido real con el Definidor o el Estratega en el que **gane al menos un punto en el que haya hecho un golpe aceptado por las reglas**. El lado se toma del último golpe aceptado **del humano**. Si todos sus puntos quedan «sin lado», CA-5 oculta la fila con razón y esa partida no sirve para observar la lectura ni el destaque: se juega otra. En la partida válida, la lee sin cortes y el destaque marca el lado del perfil. Es observación, no un Pass automático.
 
 ## 4. Qué se prueba sin iPhone y qué con iPhone
 
@@ -459,3 +459,16 @@ Observaciones menores, todas aceptadas:
 - **Citas de origen.** Se buscaron en el repositorio (`git grep` en `origin/main`) y en los encargos. No hay registro primario enlazable de la cita de Rafael ni de la de SC-Lead: las dos vienen del encargo de SC-PM, que no está versionado, y la copia en `2026-12-15-devolver-reto.md:11` sale de otro encargo de SC-PM. El repositorio solo registra la tarea en la cola (`docs/roadmap.md:89`). El encabezado las marca como **no verificadas**. No se inventó ningún enlace.
 - **Precisión propia.** CA-10(e) nombra la clase real de los dos tests del saludo, `ZRacketGreetingDeviceTests`, que vive en `ZRacketGreetingTests.cs` (`:294`).
 - §12 se editó solo en la observación de 0,5 unidades, a pedido de r6 (redacción de «Copiado» y cita de `:282-283`). §12, §11, §10, §9 y §8 se conservan, por lo demás, como registro de sus rondas. Donde difieren de esta versión, manda §13.
+
+## 14. Aprobación de Rafael
+
+Rafael aprobó la spec el 15 dic 2026, en la tarjeta de pregunta del chat de SC-Lead, respondida entre las 22:07 y las 22:39 (hora de Chile).
+
+- Opción que eligió en la tarjeta, literal: «Sí, CA-1–CA-14 y P1–P13, con CA-14 en la redacción de Codex».
+- Como la transmitió SC-Lead, literal: «Sí, apruebo CA-1 a CA-14 y P1 a P13 de Puntos por lado, con CA-14 en la redacción de Codex».
+
+Alcance: los criterios CA-1 a CA-14 (§3) y las decisiones P1 a P13 (§6). La respuesta no elige ninguna alternativa, así que, tal como lo planteaba §7, rigen las opciones recomendadas en §6.
+
+**CA-14 quedó con la redacción de Codex.** La revisión cruzada r7 de Codex, sobre `54109ca4`, dio **APROBADO CON OBSERVACIONES** ([comentario](https://github.com/rafaallendes-boop/squash-clash/pull/233#issuecomment-7755386836)). Su único hallazgo nuevo, de severidad baja, era que CA-14 podía descartar una partida válida: «un golpe suyo aceptado como último golpe del punto» deja fuera los puntos que el humano gana por un error del rival después de su golpe, que CA-1 y P2(b) sí cuentan. CA-14 dice ahora que la partida sirve si Rafael gana al menos un punto en el que haya hecho un golpe aceptado por las reglas, y que el lado se toma del último golpe aceptado del humano. El resto de CA-14 no cambia. Ningún otro CA ni ninguna otra P cambió respecto de r7.
+
+Con este sí se cumple la condición de §7 para abrir RED. La spec no autoriza por sí misma fusionar ni instalar (AGENTS §2, §7 y §8). Los umbrales de P3(c) y P4 siguen sin proponerse y son de Rafael. La medición de P8 es informativa y no reabre lo aprobado. P7(b) no se eligió, así que los oráculos de `ZPointSummaryTests.cs` y `ZReplayButtonTests.cs:204` no cambian.
