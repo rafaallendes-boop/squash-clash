@@ -483,11 +483,27 @@ namespace SquashClash.Runtime.Menu
         }
         // On a match started from a friend's code: both scores and who won the challenge. "" on any other match.
         internal string ChallengeLine(bool counted,int human,int rival)
+            =>TryComparedChallenge(counted,out var played)?played.ResultLine(human,rival):"";
+        // The friend's challenge this card compares against, if it compares one: «Devolver el reto» shows exactly when the line does.
+        private bool TryComparedChallenge(bool counted,out ChallengeCode played)
         {
-            if(app==null||!counted||!challengePlaying.HasValue)return "";
-            var played=challengePlaying.Value;
-            if(rally.Level!=played.Level||rally.Style!=played.Style)return "";
-            return played.ResultLine(human,rival);
+            played=default;
+            if(app==null||!counted||!challengePlaying.HasValue)return false;
+            played=challengePlaying.Value;
+            return rally.Level==played.Level&&rally.Style==played.Style;
+        }
+        // «Devolver el reto» (spec 2026-12-15-devolver-reto). Showing the button takes nothing; its first tap on a card calls
+        // ReserveChallengeReturn, which takes the new match number from this install's counter whatever happens to the send, and gives the text.
+        internal bool CanReturnChallenge(bool counted,int human,int rival)
+            =>TryComparedChallenge(counted,out _)&&matchNumber>=0
+                &&ChallengeCode.TryCreate(rally.Level,rally.Style,human,rival,ChallengeCode.NoMatchNumber,out _);
+        internal string ReserveChallengeReturn(bool counted,int human,int rival)
+        {
+            if(!TryComparedChallenge(counted,out var received)||matchNumber<0)return null;
+            var seed=ChallengeCode.ReturnSeed(PlayerPrefs.GetInt(RivalMatchesKey,0),matchNumber);
+            if(!ChallengeCode.TryCreate(rally.Level,rally.Style,human,rival,seed.MatchNumber,out var returned))return null;
+            PlayerPrefs.SetInt(RivalMatchesKey,seed.NextCounter);PlayerPrefs.Save();
+            return received.ReturnText(returned);
         }
         // A stage or a friend's challenge set rally.Level to its own level; once that match ends, the court goes back to the level the
         // player chose, so a later DEV «Partido» (which starts at rally.Level) does not inherit it (review of #190, item 6).
