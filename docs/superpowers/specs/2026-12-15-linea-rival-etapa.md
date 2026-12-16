@@ -4,6 +4,8 @@
 
 **Estado: aprobada por Rafael** el 15 dic 2026 a las 19:33 (hora de Chile), en la tarjeta de pregunta del chat de SC-Lead, en forma literal: «Sí, apruebo todo tal como está». El head aprobado es `13d47836`; el detalle está en §10. Escribió la spec Claude (Opus). La revisó Codex en solo lectura, en cinco rondas, todas con CAMBIOS SOLICITADOS; los cambios de cada ronda están en §9.
 
+**Enmienda del 15 dic** (criterios 8 y 11, §10): con la pregunta de reinicio abierta, el consejo se oculta. La decidió Rafael después de que el GREEN de PlayMode fallara.
+
 ## 1. Contexto y alcance
 
 **Pedido.** Rafael, 15 dic, 17:51 Chile, literal: «Perfecto. Avanza en esas mejoras.» Es la prioridad 4 de SC-Lead: «Una línea sobre el rival antes de cada etapa del Camino (ojo con ZCareerLayoutTests)». En Linear es [RAL-200](https://linear.app/rallyiq/issue/RAL-200), «Línea con el informe del rival en la placa de la etapa», y en [docs/roadmap.md](../../roadmap.md) está en la lista «En cola para después de la ronda de TestFlight». La idea es de SC-Creativo: antes de jugar una etapa, el jugador lee un consejo de squash real según el estilo del rival.
@@ -43,9 +45,11 @@
 
 Una tercera línea en las 8 placas (unas +136 u) no cabe en el SE. Una tercera línea solo en la placa de la próxima etapa cabe con la pregunta cerrada (~688). Con la pregunta abierta queda justo en el límite, o 2 u por encima, según la estimación. Solo PlayMode lo decide (criterios 8 a 11). Si no cabe, se registra, se detiene el trabajo y se lleva a Rafael (§5). No se achica nada por cuenta propia.
 
+**Lo que mostró PlayMode (enmienda del 15 dic, §10).** Con la pregunta abierta y el consejo a la vista, la pregunta quedó sobre la última placa en el SE, el Mini, el Pro y el iPhone16. Rafael decidió ocultar el consejo mientras la pregunta está abierta: la placa vuelve a su alto de hoy y la lista queda como hoy. Con la pregunta cerrada no cambia nada.
+
 **Opciones (P1):**
 
-- **A. Tercera línea solo en la placa de la próxima etapa** (`sc-career-stage--next`). Esa placa crece de 50 a unas 68 u (el valor lo fija la implementación) y las demás no cambian. El consejo va en un `Label` hijo de la placa, `career-stage-N-scout`, con `pickingMode` `Ignore` para que tocarlo sea tocar la placa (criterio 7). Va con `white-space: nowrap` y sin elipsis. Como hoy el texto del botón se centra en vertical, la implementación tiene que reservarle a las dos líneas originales su propia zona encima del consejo: por ejemplo, con relleno inferior o con las dos líneas en un `Label` propio. Los criterios 9 y 10 comprueban que no se pisen; el 9 compara el área de contenido de esa zona, no su borde exterior, así que las dos variantes valen. Con el camino completo (8 ganadas) no hay próxima etapa y no se ve ningún consejo. **Recomendada**, con el encaje del SE pendiente de PlayMode.
+- **A. Tercera línea solo en la placa de la próxima etapa** (`sc-career-stage--next`). Esa placa crece de 50 a unas 68 u (el valor lo fija la implementación) y las demás no cambian. El consejo va en un `Label` hijo de la placa, `career-stage-N-scout`, con `pickingMode` `Ignore` para que tocarlo sea tocar la placa (criterio 7). Va con `white-space: nowrap` y sin elipsis. Como hoy el texto del botón se centra en vertical, la implementación tiene que reservarle a las dos líneas originales su propia zona encima del consejo: por ejemplo, con relleno inferior o con las dos líneas en un `Label` propio. Los criterios 9 y 10 comprueban que no se pisen; el 9 compara el área de contenido de esa zona, no su borde exterior, así que las dos variantes valen. Con el camino completo (8 ganadas) no hay próxima etapa y no se ve ningún consejo. Con la pregunta de reinicio abierta el consejo se oculta (enmienda del 15 dic, criterio 8). **Recomendada**, con el encaje del SE pendiente de PlayMode.
 - **B. Tercera línea en todas las placas abiertas o ganadas.** No cabe en el SE sin achicar la letra o agregar desplazamiento, y cualquiera de los dos cambia el diseño de la lista y lo que hoy comprueba `ZCareerLayoutTests` (todas las filas a la vista, sin desplazamiento). No recomendada.
 - **C. En la línea guía** (`career-lead`): «Etapa 4 de 8. Busca la volea: juégale globos altos al fondo.» en lugar de «Gana el partido para abrir la siguiente.». No cambia el alto, pero el consejo queda lejos de la placa y se pierde la explicación de cómo se abre la siguiente etapa. Es la alternativa si A no cabe, siempre con un nuevo sí de Rafael.
 - **D. En la placa «vs» del inicio del partido.** Se ve mientras vuela el primer saque, cuando el jugador tiene que preparar la recepción. Además, cambia una pieza que filtra toques (`GesturePreview`, `VsPlateBlocksTouch`), cerca de la zona de gesto. No recomendada.
@@ -77,9 +81,10 @@ Valen para la opción A. Si Rafael elige otra opción en P1, se reescriben antes
 
 8. **Matriz completa.** Los 6 teléfonos de `ZDeviceFixture.Phones` (SE-375x667, Mini-375x812, Pro-402x874, ProMax-430x932, ProMax-440x956, iPhone16-393x852), con 0, 3, 6 y 7 etapas ganadas, en español y en inglés, con la pregunta de «Empezar de nuevo» cerrada y abierta (abierta solo cuando hay alguna ganada). En cada caso:
    - `AssertFits("career-layer", …)` pasa.
-   - Además, el test comprueba explícitamente que se ven (`Shown`) y están dentro del área segura: `career-title`, `career-lead`, las 8 placas, el consejo `career-stage-N-scout` de la próxima etapa (`NextStage`) y el pie que corresponda («Volver», «Empezar de nuevo», o la pregunta con «Sí, empezar de nuevo» y «Cancelar»). `AssertFits` solo revisa lo visible y solo detecta solapes entre botones, así que no basta para esto.
-   - **El consejo se ve en todos los casos de la matriz**, con la pregunta cerrada y abierta: como la matriz usa 0, 3, 6 y 7 ganadas, siempre hay próxima etapa. Hace falta porque un consejo con `visibility: hidden` conserva su geometría: pasaría las medidas del criterio 10 mientras `AssertFits` lo omite. Va solo en los tests nuevos.
-   - **El pie queda debajo de la última placa.** Con la pregunta abierta (y por tanto con el consejo a la vista, porque hay entre 1 y 7 ganadas), el borde superior del `worldBound` de `career-restart-confirm` queda en o bajo el borde inferior del de `career-stage-8` (−0,5 u). Con la pregunta cerrada y alguna ganada, lo mismo con `career-restart`. Es la misma comprobación y el mismo margen que ya usa `CareerList_WithRestartAndItsQuestion_FitsInsideTheSafeArea`, que la hace con 8 ganadas, cuando no hay consejo. Hace falta porque la pregunta es un `Label` y `AssertFits` no ve sus solapes con una placa. Va en los tests nuevos y vale en toda la matriz; el test existente no se toca (criterio 12).
+   - Además, el test comprueba explícitamente que se ven (`Shown`) y están dentro del área segura: `career-title`, `career-lead`, las 8 placas, el consejo `career-stage-N-scout` de la próxima etapa (`NextStage`) **con la pregunta cerrada**, y el pie que corresponda («Volver», «Empezar de nuevo», o la pregunta con «Sí, empezar de nuevo» y «Cancelar»). `AssertFits` solo revisa lo visible y solo detecta solapes entre botones, así que no basta para esto.
+   - **El consejo se ve en todos los casos de la matriz con la pregunta cerrada**: como la matriz usa 0, 3, 6 y 7 ganadas, siempre hay próxima etapa. Hace falta porque un consejo con `visibility: hidden` conserva su geometría: pasaría las medidas del criterio 10 mientras `AssertFits` lo omite. Va solo en los tests nuevos.
+   - **Con la pregunta abierta, el consejo se oculta** (enmienda del 15 dic, §10). `career-stage-N-scout` de `NextStage` no se ve (`Shown` falso), y la placa vuelve a su alto de hoy: mide lo mismo que las demás placas (±0,5 u). Al cerrar la pregunta con «Cancelar», el consejo vuelve a verse y valen las comprobaciones de la pregunta cerrada; el test lo comprueba al menos una vez, abriendo y cancelando la pregunta.
+   - **El pie queda debajo de la última placa.** Con la pregunta abierta (y por tanto con el consejo oculto, aunque haya entre 1 y 7 ganadas), el borde superior del `worldBound` de `career-restart-confirm` queda en o bajo el borde inferior del de `career-stage-8` (−0,5 u). Con la pregunta cerrada y alguna ganada, lo mismo con `career-restart`. Es la misma comprobación y el mismo margen que ya usa `CareerList_WithRestartAndItsQuestion_FitsInsideTheSafeArea`, que la hace con 8 ganadas, cuando no hay consejo. Hace falta porque la pregunta es un `Label` y `AssertFits` no ve sus solapes con una placa. Va en los tests nuevos y vale en toda la matriz; el test existente no se toca (criterio 12).
 9. **Las dos líneas originales se leen completas, en dos renglones y sin pisarse.** Llamamos «zona» al elemento que dibuja `RowText` en la placa: la propia placa o un `Label` hijo, según la implementación. Su «área de contenido» es su `contentRect`, sin relleno ni borde: es donde se dibuja el texto. En la placa con consejo:
    - El texto visible de la zona es exactamente `RowText(i)` en el idioma activo, y la zona resuelve `white-space: normal`, como hoy la placa.
    - **Ningún renglón se parte.** Se mide `RowText(i)` dos veces con `MeasureTextSize`, que usa la fuente y el tamaño que resuelve la zona:
@@ -98,9 +103,10 @@ Valen para la opción A. Si Rafael elige otra opción en P1, se reescriben antes
     - **Ancho:** medido sin límite (ancho y alto con `MeasureMode.Undefined`, como en `AssertFits`), cabe en su ancho de contenido más 1,5 u. `AssertFits` lo comprueba solo si el `Label` es `nowrap` sin elipsis; el test lo comprueba también de forma directa.
     - **Alto:** su alto de contenido es al menos el alto medido del texto. `AssertFits` solo exige el tamaño de letra.
     - La placa sigue midiendo 43,5 u o más.
-11. **Las 8 frases en los dos idiomas, en el panel más angosto y en el más bajo.** Para cada etapa i (con i−1 ganadas, así que i es la próxima) y en los dos idiomas, pasan los criterios 8, 9 y 10:
-    - En los **5 teléfonos de ~389–390 u de ancho** (Mini, Pro, los dos ProMax e iPhone16), con la pregunta cerrada: 80 casos.
-    - En el **SE**, el más bajo, con la pregunta cerrada y, cuando i > 1, abierta: 16 + 14 casos.
+11. **Las 8 frases en los dos idiomas, en el panel más angosto y en el más bajo.** Para cada etapa i (con i−1 ganadas, así que i es la próxima) y en los dos idiomas:
+    - En los **5 teléfonos de ~389–390 u de ancho** (Mini, Pro, los dos ProMax e iPhone16), con la pregunta cerrada, pasan los criterios 8, 9 y 10: 80 casos.
+    - En el **SE**, el más bajo, con la pregunta cerrada, pasan los criterios 8, 9 y 10: 16 casos.
+    - En el **SE**, cuando i > 1, con la pregunta abierta, pasa el criterio 8 en su forma con la pregunta abierta: el consejo no se ve, la placa vuelve a su alto de hoy y la pregunta queda debajo de la última placa, con el mismo margen. Los criterios 9 y 10, que miden la placa con consejo, no aplican ahí, porque el consejo está oculto (enmienda del 15 dic, §10): 14 casos.
 
     Para no arrancar la escena en cada caso, los casos de un mismo teléfono, idioma y estado de la pregunta pueden agruparse en un solo arranque, cambiando el avance y volviendo a abrir la lista.
 12. `ZCareerLayoutTests` y `ZDeviceFixture` siguen en verde **sin cambiar ninguno de sus tests, umbrales ni márgenes**: 43,5 u de botón, ±0,5 u de área segura, +1,5 u de corte de texto y alto ≥ tamaño de letra.
@@ -227,6 +233,8 @@ Largos: español 34, 45, 41, 46, 42, 45, 41, 46; inglés 36, 45, 43, 44, 43, 46,
   - «Siguiente etapa», en la tarjeta de resultado, arranca el partido sin pasar por la lista, así que quien avanza por ahí no ve el consejo de esa etapa.
 
   **Recomendación: aceptar los tres** en esta versión. Mostrar el consejo en la tarjeta de resultado o en las placas ganadas queda para otra entrega.
+
+  **Cuarto caso, por la enmienda del 15 dic (§10):** con la pregunta «¿Borrar tu avance del camino?» abierta, el consejo de la próxima etapa no se ve; vuelve a verse al cerrarla. No es una recomendación: es la consecuencia de la decisión de Rafael sobre los criterios 8 y 11. Los tres casos de arriba no cambian.
 - **P5. Aspecto.** 13 px como la placa, en **Rubik Regular**: la placa es Bold, y Regular distingue el consejo y le deja más ancho libre. Un color de tinta más suave que las dos líneas de arriba, sin ícono ni comillas. **Recomendación: así**, con el color elegido entre las variables que ya existen en `Hud.uss` (sin colores nuevos).
 - **P6. Tipo de jugador.** El consejo no depende del tipo de jugador elegido. **Recomendación: sí**, porque los tipos no prohíben golpes y una línea por combinación multiplica los textos por 4.
 - **P7. Vocabulario.** «corto», «largo», «globo», «volea» y «la T»; en inglés, «short», «deep», «lob», «volley» y «the T»; sin «drop». **Recomendación: sí**, porque son las palabras que el juego ya enseña.
@@ -240,7 +248,7 @@ Largos: español 34, 45, 41, 46, 42, 45, 41, 46; inglés 36, 45, 43, 44, 43, 46,
 
 ## 8. Estado
 
-**Aprobada** (§10). Parten la fase RED y la implementación.
+**Aprobada** (§10). Parten la fase RED y la implementación. **Enmendada** el 15 dic en los criterios 8 y 11 (§10).
 
 ## 9. Historial de revisión
 
@@ -288,6 +296,14 @@ Largos: español 34, 45, 41, 46, 42, 45, 41, 46; inglés 36, 45, 43, 44, 43, 46,
 
 Las 16 frases se volvieron a medir con las métricas de `Rubik-Bold SDF` y `Rubik-Regular SDF` (sin kerning) y cumplen P8. El máximo en Bold pasa de 298,1 u (EN 8) a 297,7 u (ES 8), con unas 15 u libres en los paneles de ~389 u. Tablas de anchos y largos de §6 al día. No cambia ningún test, umbral ni margen existente.
 
+**Enmienda del 15 dic, después del GREEN** (rama `sc/linea-rival`, head `d61548f7`). El GREEN de PlayMode falló: con la pregunta de reinicio abierta y el consejo a la vista, la pregunta quedó sobre la última placa en el SE (14,27 u), el Pro (6,78), el iPhone16 (5,29) y el Mini (3,47), con 0,5 u de margen permitido. Rafael decidió ocultar el consejo mientras la pregunta está abierta (§10). Cambios:
+
+1. **Criterio 8.** El consejo se exige visible solo con la pregunta cerrada. Con la pregunta abierta debe no verse, y la placa vuelve a su alto de hoy (la misma altura que las demás, ±0,5 u). Al cancelar la pregunta vuelve a verse. La comprobación de que la pregunta queda debajo de la última placa se mantiene con el mismo margen (−0,5 u), ahora sin consejo.
+2. **Criterio 11.** Los casos del SE con la pregunta abierta (14) comprueban el criterio 8 en su forma con la pregunta abierta; los criterios 9 y 10 no aplican ahí porque no hay consejo. Los conteos no cambian: 80, 16 y 14.
+3. **Texto que depende de esto:** el estado de arriba, §2 (lo que mostró PlayMode), P1-A, el cuarto caso de P4 y §8.
+
+No cambia ningún otro criterio, umbral, margen, línea ni decisión. El fallo B del GREEN («career-stage-N-scout is squashed», criterios 10 y 11, diferencias de hasta 0,00005 u) no es parte de esta enmienda y sigue abierto. Escribió la enmienda Claude (Opus), sin revisión de Codex.
+
 ## 10. Aprobación
 
 Rafael aprobó la spec el 15 dic 2026 a las 19:33 (hora de Chile), en la tarjeta de pregunta del chat de SC-Lead. Texto literal de su respuesta: «Sí, apruebo todo tal como está».
@@ -298,3 +314,17 @@ Efecto:
 - Quedan aprobados los criterios 1–14 de §3, las decisiones P1–P10 de §7, con sus recomendaciones, y las 8 líneas de §6.
 - Parten la fase RED y la implementación.
 - Consta en el [registro](../../reviews/2026-11-18-po-approvals.md). Una decisión que Rafael delegue después se registrará como **DELEGADA a** quien la tome.
+
+### Enmienda del 15 dic: el consejo se oculta con la pregunta de reinicio abierta (criterios 8 y 11)
+
+**Motivo.** El GREEN de PlayMode de la implementación (rama `sc/linea-rival`, head `d61548f7`) falló: con la pregunta de reinicio abierta, la pregunta quedaba sobre la última placa en el SE, el Mini, el Pro y el iPhone16 (§9). La spec mandaba registrarlo, detener el trabajo y llevarlo a Rafael (§2 y §5).
+
+**Decisión.** Rafael respondió el 15 dic, entre las 20:45 y las 22:39 (hora de Chile), en la tarjeta de pregunta de SC-Lead. Opción elegida, literal: «Ocultar la línea del rival con la pregunta abierta (criterios 8 y 11)». SC-Lead la transmitió así, literal: «Sí, oculta la línea del rival mientras está abierta la pregunta de reinicio; apruebo el cambio a los criterios 8 y 11 solo para ese momento».
+
+Efecto:
+- Solo mientras la pregunta de reinicio está abierta, el consejo `career-stage-N-scout` no se ve y la placa vuelve a su alto de hoy. Al cerrar la pregunta, el consejo vuelve a verse.
+- Con la pregunta abierta, la pregunta sigue debiendo quedar debajo de la última placa con el mismo margen (−0,5 u), ahora sin consejo.
+- Con la pregunta cerrada todo sigue como en la versión aprobada: consejo visible y las mismas comprobaciones.
+- No cambia ningún otro criterio, umbral, margen, línea ni decisión. P4 suma este caso como consecuencia de la decisión (§7).
+- Los tests nuevos de los criterios 8 y 11 deben ajustarse a la enmienda, con un RED válido antes de implementar el ocultamiento (§5).
+- Consta en el [registro](../../reviews/2026-11-18-po-approvals.md).
