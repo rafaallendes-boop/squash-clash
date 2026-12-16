@@ -300,6 +300,10 @@
 /* Compact result card (RAL-191, PR 1): low and small, so both bodies stay in view above it. Only the match card carries these
    classes; .sc-result-card stays as it is because the pause card shares it. */
 .sc-result-layer--compact { justify-content: flex-end; }
+/* Points won by side: one line of glass above the card. The bottom margin is the strip «Copiado» floats in (.sc-challenge-toast, top -40), left free always. */
+.sc-result-sides { flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 40px; padding: 3px 10px; background-color: var(--glass); border-radius: 4px; border-width: 1px; border-color: var(--glass-edge); }
+.sc-result-sides .unity-label { margin: 0 2px; padding: 0; font-size: 13px; color: var(--glass-text); white-space: nowrap; -unity-text-align: middle-center; }
+.sc-result-sides .unity-label.sc-result-side--strong { color: var(--dot); -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; }
 .sc-result-card--compact { width: 92%; max-width: 92%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 6px 12px 4px 12px; }
 .sc-result-card--compact .unity-label { padding: 0; margin: 0; }
 .sc-result-card--compact .sc-result-head { flex-direction: row; justify-content: space-between; align-items: center; width: 100%; border-bottom-width: 1px; border-color: var(--ink-line); }

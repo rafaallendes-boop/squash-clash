@@ -168,8 +168,7 @@ namespace SquashClash.Runtime.Rally
             result=new VisualElement{name="match-result",pickingMode=PickingMode.Ignore};result.AddToClassList("sc-result-layer");result.AddToClassList("sc-result-layer--compact");result.style.display=DisplayStyle.None;top.Add(result);
             var card=new VisualElement{name="match-result-card"};card.AddToClassList("sc-result-card");card.AddToClassList("sc-result-card--compact");card.AddToClassList("sc-wall");result.Add(card);resultCard=card;
             app.GetComponent<SafeAreaLayout>()?.Fit(result,float.NaN,0);
-            // «Puntos por lado» (spec 2026-12-15, P7a), outside the card and before it. RED skeleton: an empty row that is never shown.
-            var sides=new VisualElement{name="match-result-sides",pickingMode=PickingMode.Ignore};sides.style.display=DisplayStyle.None;result.Insert(result.IndexOf(card),sides);
+            BuildSidesRow(result,card);
             BuildReplayRow(result); // outside the card: a pill hung under the header (RallyHud.Replay.cs)
             // Compact card (spec 2026-12-02): kicker over title on the left, the score on the right, in one row.
             var head=new VisualElement{name="match-result-head",pickingMode=PickingMode.Ignore};head.AddToClassList("sc-result-head");card.Add(head);
@@ -751,6 +750,7 @@ namespace SquashClash.Runtime.Rally
                     ShowChallenge(counted,rally.Match.Human,rally.Match.Rival);
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     string recordLine=PersonalRecords.CardLine(broken);resultRecord.text=recordLine;resultRecord.style.display=recordLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
+                    ShowSides(extended);
                     resultAge=0;resultCard.style.opacity=0;
                 }
             }
