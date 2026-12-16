@@ -500,6 +500,16 @@ Efecto:
 - D4 queda aceptado sin confirmar para Completo.
 - D8 (#188 y #189 se entregan juntas) se cumple porque entran en la misma fusión.
 
+## 15 dic 2026 — Devolver el reto: aprobación de la spec (PR #235)
+
+Rafael respondió en la tarjeta de pregunta de SC-Lead, literal: «Sí, apruebo C1–C18 y P1–P7 tal como están». SC-Lead la transmitió a las 18:50 (hora de Chile) con estas palabras: «Sí, apruebo C1–C18 y P1–P7 de Devolver el reto tal como están».
+
+La spec es [docs/superpowers/specs/2026-12-15-devolver-reto.md](../superpowers/specs/2026-12-15-devolver-reto.md), versión r3. Incluye la aclaración menor de la revisión Codex r3: P7(a) cubre solo el dominio del contador de §3.2 (0 ≤ c ≤ 2 147 483 645), y los dos toques de prueba de C9 parten de contadores dentro de ese dominio.
+
+Efecto:
+- Quedan aprobados los criterios C1–C18 y las decisiones P1–P7, con las recomendaciones de la spec, §9.
+- Parten la fase RED y la implementación.
+
 ## 15 dic 2026 — Línea del rival antes de cada etapa: aprobación de la spec (PR #234)
 
 Rafael respondió en la tarjeta de pregunta del chat de SC-Lead, a las 19:33 (hora de Chile), literal: «Sí, apruebo todo tal como está».
