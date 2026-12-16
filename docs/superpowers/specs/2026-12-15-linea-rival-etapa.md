@@ -83,7 +83,7 @@ Valen para la opción A. Si Rafael elige otra opción en P1, se reescriben antes
    - `AssertFits("career-layer", …)` pasa.
    - Además, el test comprueba explícitamente que se ven (`Shown`) y están dentro del área segura: `career-title`, `career-lead`, las 8 placas, el consejo `career-stage-N-scout` de la próxima etapa (`NextStage`) **con la pregunta cerrada**, y el pie que corresponda («Volver», «Empezar de nuevo», o la pregunta con «Sí, empezar de nuevo» y «Cancelar»). `AssertFits` solo revisa lo visible y solo detecta solapes entre botones, así que no basta para esto.
    - **El consejo se ve en todos los casos de la matriz con la pregunta cerrada**: como la matriz usa 0, 3, 6 y 7 ganadas, siempre hay próxima etapa. Hace falta porque un consejo con `visibility: hidden` conserva su geometría: pasaría las medidas del criterio 10 mientras `AssertFits` lo omite. Va solo en los tests nuevos.
-   - **Con la pregunta abierta, el consejo se oculta** (enmienda del 15 dic, §10). `career-stage-N-scout` de `NextStage` no se ve (`Shown` falso), y la placa vuelve a su alto de hoy: mide lo mismo que las demás placas (±0,5 u). Al cerrar la pregunta con «Cancelar», el consejo vuelve a verse y valen las comprobaciones de la pregunta cerrada; el test lo comprueba al menos una vez, abriendo y cancelando la pregunta.
+   - **Con la pregunta abierta, el consejo se oculta** (enmienda del 15 dic, §10). `career-stage-N-scout` de `NextStage` no se ve (`Shown` falso), y la placa vuelve a su alto de hoy. Para comprobarlo, la placa de la próxima etapa se compara consigo misma: su alto con la pregunta abierta es igual al alto de esa misma placa sin consejo, en el mismo teléfono, idioma, lugar de la lista y avance (±0,5 u). La referencia es la misma placa tal como se ve hoy, sin esta función: sin el `Label` del consejo y sin la clase que la hace más alta. Se obtiene en ese mismo caso y no debe pasar por el ocultamiento que se prueba, porque entonces la comparación no probaría nada. Cómo se arma la referencia lo decide la implementación (enmienda 2 del 15 dic, §10). Al cerrar la pregunta con «Cancelar», el consejo vuelve a verse y valen las comprobaciones de la pregunta cerrada; el test lo comprueba al menos una vez, abriendo y cancelando la pregunta.
    - **El pie queda debajo de la última placa.** Con la pregunta abierta (y por tanto con el consejo oculto, aunque haya entre 1 y 7 ganadas), el borde superior del `worldBound` de `career-restart-confirm` queda en o bajo el borde inferior del de `career-stage-8` (−0,5 u). Con la pregunta cerrada y alguna ganada, lo mismo con `career-restart`. Es la misma comprobación y el mismo margen que ya usa `CareerList_WithRestartAndItsQuestion_FitsInsideTheSafeArea`, que la hace con 8 ganadas, cuando no hay consejo. Hace falta porque la pregunta es un `Label` y `AssertFits` no ve sus solapes con una placa. Va en los tests nuevos y vale en toda la matriz; el test existente no se toca (criterio 12).
 9. **Las dos líneas originales se leen completas, en dos renglones y sin pisarse.** Llamamos «zona» al elemento que dibuja `RowText` en la placa: la propia placa o un `Label` hijo, según la implementación. Su «área de contenido» es su `contentRect`, sin relleno ni borde: es donde se dibuja el texto. En la placa con consejo:
    - El texto visible de la zona es exactamente `RowText(i)` en el idioma activo, y la zona resuelve `white-space: normal`, como hoy la placa.
@@ -106,7 +106,7 @@ Valen para la opción A. Si Rafael elige otra opción en P1, se reescriben antes
 11. **Las 8 frases en los dos idiomas, en el panel más angosto y en el más bajo.** Para cada etapa i (con i−1 ganadas, así que i es la próxima) y en los dos idiomas:
     - En los **5 teléfonos de ~389–390 u de ancho** (Mini, Pro, los dos ProMax e iPhone16), con la pregunta cerrada, pasan los criterios 8, 9 y 10: 80 casos.
     - En el **SE**, el más bajo, con la pregunta cerrada, pasan los criterios 8, 9 y 10: 16 casos.
-    - En el **SE**, cuando i > 1, con la pregunta abierta: 14 casos. Pasa el criterio 8 en su forma con la pregunta abierta: el consejo no se ve, la placa vuelve a su alto de hoy y la pregunta queda debajo de la última placa, con el mismo margen. Del criterio 9 siguen valiendo, en las 8 placas y como en la versión aprobada, los tres puntos que no dependen del consejo: el texto visible de la zona es exactamente su `RowText` y resuelve `white-space: normal`, ningún renglón se parte (los dos altos medidos coinciden, ±0,5 u) y el alto del área de contenido es al menos el alto medido con el ancho de la zona. Si una placa falla sin que esta función la haya cambiado, se procede como dice el último punto del criterio 9. Solo dejan de aplicar las partes que miden el consejo, porque está oculto (enmienda del 15 dic, §10): el punto «Sin pisarse» del criterio 9 y el criterio 10 entero.
+    - En el **SE**, cuando i > 1, con la pregunta abierta: 14 casos. Pasa el criterio 8 en su forma con la pregunta abierta: el consejo no se ve, la placa vuelve a su alto de hoy (comparada consigo misma sin consejo, ±0,5 u) y la pregunta queda debajo de la última placa, con el mismo margen. Del criterio 9 siguen valiendo, en las 8 placas y como en la versión aprobada, los tres puntos que no dependen del consejo: el texto visible de la zona es exactamente su `RowText` y resuelve `white-space: normal`, ningún renglón se parte (los dos altos medidos coinciden, ±0,5 u) y el alto del área de contenido es al menos el alto medido con el ancho de la zona. Si una placa falla sin que esta función la haya cambiado, se procede como dice el último punto del criterio 9. Solo dejan de aplicar las partes que miden el consejo, porque está oculto (enmienda del 15 dic, §10): el punto «Sin pisarse» del criterio 9 y el criterio 10 entero.
 
     Para no arrancar la escena en cada caso, los casos de un mismo teléfono, idioma y estado de la pregunta pueden agruparse en un solo arranque, cambiando el avance y volviendo a abrir la lista.
 12. `ZCareerLayoutTests` y `ZDeviceFixture` siguen en verde **sin cambiar ninguno de sus tests, umbrales ni márgenes**: 43,5 u de botón, ±0,5 u de área segura, +1,5 u de corte de texto y alto ≥ tamaño de letra.
@@ -248,7 +248,7 @@ Largos: español 34, 45, 41, 46, 42, 45, 41, 46; inglés 36, 45, 43, 44, 43, 46,
 
 ## 8. Estado
 
-**Aprobada** (§10). Parten la fase RED y la implementación. **Enmendada** el 15 dic en los criterios 8 y 11 (§10).
+**Aprobada** (§10). Parten la fase RED y la implementación. **Enmendada** el 15 dic en los criterios 8 y 11, y otra vez en la comprobación del alto de la placa del criterio 8 (enmienda 2, §10).
 
 ## 9. Historial de revisión
 
@@ -298,11 +298,18 @@ Las 16 frases se volvieron a medir con las métricas de `Rubik-Bold SDF` y `Rubi
 
 **Enmienda del 15 dic, después del GREEN** (rama `sc/linea-rival`, head `d61548f7`). El GREEN de PlayMode falló: con la pregunta de reinicio abierta y el consejo a la vista, la pregunta quedó sobre la última placa en el SE (14,27 u), el Pro (6,78), el iPhone16 (5,29) y el Mini (3,47), con 0,5 u de margen permitido. Rafael decidió ocultar el consejo mientras la pregunta está abierta (§10). Cambios:
 
-1. **Criterio 8.** El consejo se exige visible solo con la pregunta cerrada. Con la pregunta abierta debe no verse, y la placa vuelve a su alto de hoy (la misma altura que las demás, ±0,5 u). Al cancelar la pregunta vuelve a verse. La comprobación de que la pregunta queda debajo de la última placa se mantiene con el mismo margen (−0,5 u), ahora sin consejo.
+1. **Criterio 8.** El consejo se exige visible solo con la pregunta cerrada. Con la pregunta abierta debe no verse, y la placa vuelve a su alto de hoy (la misma altura que las demás, ±0,5 u; la enmienda 2, abajo, cambia esta comparación por la de la placa consigo misma sin consejo). Al cancelar la pregunta vuelve a verse. La comprobación de que la pregunta queda debajo de la última placa se mantiene con el mismo margen (−0,5 u), ahora sin consejo.
 2. **Criterio 11.** Los casos del SE con la pregunta abierta (14) comprueban el criterio 8 en su forma con la pregunta abierta y, en las 8 placas, los tres puntos del criterio 9 que no dependen del consejo: las dos líneas originales se leen completas, sin partirse y con altura suficiente, como en la versión aprobada. Solo dejan de aplicar las partes que miden el consejo: el punto «Sin pisarse» del criterio 9 y el criterio 10. Los conteos no cambian: 80, 16 y 14.
 3. **Texto que depende de esto:** el estado de arriba, §2 (lo que mostró PlayMode), P1-A, el cuarto caso de P4 y §8.
 
 No cambia ningún otro criterio, umbral, margen, línea ni decisión. El fallo B del GREEN («career-stage-N-scout is squashed», criterios 10 y 11, diferencias de hasta 0,00005 u) no es parte de esta enmienda y sigue abierto. Escribió la enmienda Claude (Opus). Codex la revisó en solo lectura con CAMBIOS SOLICITADOS: en los 14 casos del SE con la pregunta abierta, el criterio 11 dejaba fuera el criterio 9 entero, también sus comprobaciones de las dos líneas originales, que no dependen del consejo. Se corrigió en la r2 de la enmienda (punto 2 de arriba y criterio 11), sin cambiar umbrales ni márgenes.
+
+**Enmienda 2 del 15 dic, después del GREEN2** (rama `sc/linea-rival`, head `e87b2bb6`, solo local). El GREEN2 de PlayMode dio 64/70. Fallaron los 6 casos del SE con la pregunta abierta (criterio 8 en ES y EN, el test de «Cancelar» y los 2 del criterio 11), todos en el mismo punto: «la placa mide lo mismo que las demás placas (±0,5 u)». En el SE simulado, las placas de 50 u miden 49,6626 u o 50,2334 u según su lugar en la lista, una diferencia de 0,5709 u. También pasa entre placas sin consejo: con 3 ganadas, la 1 y la 2 ya difieren en esos 0,571 u. La causa probable es el redondeo a la grilla de píxeles; no se midió en `main`. Rafael decidió comparar la placa consigo misma (§10). Cambios:
+
+1. **Criterio 8.** Con la pregunta abierta, la placa de la próxima etapa ya no se compara con las demás placas: se compara consigo misma, en el mismo teléfono, idioma, lugar de la lista y avance, sin consejo, con la misma tolerancia de ±0,5 u. La referencia es la misma placa tal como se ve hoy, sin esta función, y no debe pasar por el ocultamiento que se prueba.
+2. **Texto que depende de esto:** el criterio 11 (casos del SE con la pregunta abierta), el punto 1 de la enmienda anterior en este historial (queda con una nota que remite aquí) y §8.
+
+No cambia la tolerancia de ±0,5 u ni ningún otro criterio, umbral, margen, línea o decisión. Escribió la enmienda Claude (Opus).
 
 ## 10. Aprobación
 
@@ -327,4 +334,17 @@ Efecto:
 - Con la pregunta cerrada todo sigue como en la versión aprobada: consejo visible y las mismas comprobaciones.
 - No cambia ningún otro criterio, umbral, margen, línea ni decisión. P4 suma este caso como consecuencia de la decisión (§7).
 - Los tests nuevos de los criterios 8 y 11 deben ajustarse a la enmienda, con un RED válido antes de implementar el ocultamiento (§5).
+- Consta en el [registro](../../reviews/2026-11-18-po-approvals.md).
+
+### Enmienda 2 del 15 dic: la placa se compara consigo misma sin consejo (comprobación del alto, criterio 8)
+
+**Motivo.** El GREEN2 de PlayMode de la implementación de la enmienda anterior (rama `sc/linea-rival`, head `e87b2bb6`) dio 64/70. Los 6 fallos son del SE con la pregunta abierta y están en la comprobación «mide lo mismo que las demás placas (±0,5 u)»: las placas de 50 u miden 49,6626 u o 50,2334 u según su lugar en la lista, también sin consejo (§9).
+
+**Decisión.** Rafael respondió el 15 dic, entre las 22:57 y las 23:02 (hora de Chile), en la tarjeta de pregunta de SC-Lead. Opción elegida, literal: «Compararla consigo misma sin línea, ±0,5 u». SC-Lead la transmitió así, literal: «Sí, cambia el criterio: compara la placa consigo misma en el mismo lugar sin consejo, manteniendo ±0,5 u».
+
+Efecto:
+- Con la pregunta abierta, el alto de la placa de la próxima etapa se compara con el alto de esa misma placa sin consejo, en el mismo teléfono, idioma, lugar de la lista y avance, con ±0,5 u. Ya no se compara con las demás placas.
+- La referencia es la misma placa como se ve hoy, sin esta función, y no debe pasar por el ocultamiento que se prueba.
+- La tolerancia de ±0,5 u no cambia, y tampoco ningún otro criterio, umbral, margen, línea ni decisión.
+- Los tests del criterio 8 y del criterio 11 con la pregunta abierta deben ajustarse a esta enmienda, con un RED válido antes de cambiar la implementación (§5).
 - Consta en el [registro](../../reviews/2026-11-18-po-approvals.md).
