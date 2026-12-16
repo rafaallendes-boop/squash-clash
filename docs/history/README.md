@@ -11,7 +11,7 @@ Los dos archivos contienen, tras la cabecera, el original completo byte a byte d
 
 ## Entradas anteriores
 
-**Archivo más reciente:** `AGENTS-archive-2026-12-11.md`, copia byte a byte del `AGENTS.md` de `main` en `1444760` (merge de #187, 11 dic 2026), antes de la tercera condensación. 91473 bytes, 296 líneas, SHA-256 `2ec8da9e4b5804bc8242063d2cba05f08ee9a2d14aa0a766e7b7a9ffb0ada36b`. No se edita. Comprobar: `shasum -a 256 docs/history/AGENTS-archive-2026-12-11.md`. Correspondencia: [condense-report-2026-12-11.md](condense-report-2026-12-11.md).
+**Archivo más reciente al 11 dic de 2026:** `AGENTS-archive-2026-12-11.md`, copia byte a byte del `AGENTS.md` de `main` en `1444760` (merge de #187, 11 dic 2026), antes de la tercera condensación. 91473 bytes, 296 líneas, SHA-256 `2ec8da9e4b5804bc8242063d2cba05f08ee9a2d14aa0a766e7b7a9ffb0ada36b`. No se edita. Comprobar: `shasum -a 256 docs/history/AGENTS-archive-2026-12-11.md`. Correspondencia: [condense-report-2026-12-11.md](condense-report-2026-12-11.md).
 
 ---
 
