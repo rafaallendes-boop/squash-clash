@@ -40,7 +40,7 @@ namespace SquashClash.Runtime.Tests
             PlayerPrefs.DeleteKey(choice);
             Click("menu-career");
             Click("career-stage-1");
-            Click("tutorial-skip");
+            if(flow.Screen==FirstRunScreen.Tutorial)Click("tutorial-skip");
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Player));
             Assert.That(rally.Active,Is.False);
             Click("picker-next");

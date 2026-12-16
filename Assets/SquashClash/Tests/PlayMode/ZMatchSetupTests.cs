@@ -48,7 +48,7 @@ namespace SquashClash.Runtime.Tests
         {
             previousLanguage=(Loc.Current,PlayerPrefs.HasKey(LanguageSettings.Key)?PlayerPrefs.GetInt(LanguageSettings.Key):(int?)null);
             if(stagesWon>0)PlayerPrefs.SetString(CareerProgress.Key,CareerLadder.Version+":"+stagesWon);
-            yield return Boot(screen,true);
+            yield return Boot(screen,true,guidedState:tutorialSeen ? 2 : (int?)null);
             PlayerPrefs.DeleteKey(MatchSetup.Key);
             if(tutorialSeen)PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey,1);
             if(court.HasValue)CourtChoice.Set(court.Value);
@@ -94,7 +94,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return OpenMenu(Phones[2],tutorialSeen:false);
             Click("menu-play");yield return Settle();
-            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Tutorial),"nothing stands between the first Jugar and the tutorial");
+            ZGuidedRallyDriver.AssertGuidedLayer(root);
             Assert.That(Shown(Find("match-setup-layer")),Is.False);
         }
 

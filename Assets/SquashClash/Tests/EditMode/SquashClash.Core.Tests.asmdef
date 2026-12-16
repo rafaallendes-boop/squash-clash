@@ -4,7 +4,9 @@
   "references": [
     "SquashClash.Core",
     "SquashClash.Editor",
-    "SquashClash.Runtime"
+    "SquashClash.Runtime",
+    "Unity.InputSystem",
+    "Unity.InputSystem.TestFramework"
   ],
   "includePlatforms": [
     "Editor"

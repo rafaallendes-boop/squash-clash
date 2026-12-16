@@ -97,7 +97,7 @@ namespace SquashClash.Runtime.Tests
             ReplayRecorder.Reset();
             PointEndFreeze.Reset();
             SceneManager.sceneLoaded += UsePlayerProfile;
-            yield return Boot(useSE ? Phones[0] : Phones[2], true);
+            yield return Boot(useSE ? Phones[0] : Phones[2], true, guidedState: null);
             PrepareMatchPresentation();
 
             yield return Show(Menu);
@@ -109,14 +109,13 @@ namespace SquashClash.Runtime.Tests
             Assert.That(PlayerPrefs.HasKey(FirstRunFlow.TutorialSeenKey), Is.False);
 
             PlayerPrefs.DeleteKey(PlayerSelection.PublicPreferenceKey);
-            Press("menu-play");
-            int steps = FirstRunFlow.TutorialSteps + 1; // The shipped new serve adds its own step.
-            for (int step = 1; step <= steps; step++)
+            using (var run = new ZGuidedRallyDriver(app, Refresh))
             {
-                yield return Show(Tutorial);
-                Assert.That(flow.TutorialStep, Is.EqualTo(step - 1));
-                Assert.That(Find<Label>("tutorial-step").text, Is.EqualTo(Loc.Format("tutorial.step", step, steps)));
-                Press("tutorial-next");
+                Press("menu-play");
+                ZGuidedRallyDriver.AssertGuidedLayer(root);
+                run.CompleteWithFourFailedSwings();
+                yield return Show(ZGuidedRallyDriver.Summary);
+                Press(ZGuidedRallyDriver.GoToMatch);
             }
 
             yield return Show("picker-layer");
@@ -127,7 +126,8 @@ namespace SquashClash.Runtime.Tests
             Press("picker-confirm");
             Assert.That(PlayerPrefs.GetString(PlayerSelection.PublicPreferenceKey), Is.EqualTo(PlayerCatalog.ReferenceId));
             yield return ShowMatch();
-            Assert.That(PlayerPrefs.GetInt(FirstRunFlow.TutorialSeenKey), Is.EqualTo(1));
+            Assert.That(PlayerPrefs.GetInt(ZGuidedRallyDriver.Key), Is.EqualTo(1));
+            Assert.That(PlayerPrefs.HasKey(FirstRunFlow.TutorialSeenKey), Is.False);
             yield return FinishMatch();
             var firstMatch = rally.Match;
             Press("match-result-rematch");

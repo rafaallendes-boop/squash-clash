@@ -22,7 +22,7 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator FullMatch_WritesOnePointEndPerClosedPoint_BeforeMatchEnd()
         {
             Click("menu-settings");Click("settings-difficulty");Click("difficulty-level-hard");Click("difficulty-back");Click("settings-back");Handedness.Left=true;rally.Autopilot=true;rally.AutopilotTimingSigmaMs=30;rally.Seed=9;
-            Click("menu-play");for(int i=0;i<6;i++)Click("tutorial-next");Refresh();yield return null;
+            Click("menu-play");if(flow.Screen==SquashClash.Runtime.Menu.FirstRunScreen.Tutorial)for(int i=0;i<6;i++)Click("tutorial-next");Refresh();yield return null;
             var start=Events("match-start").Last();
             Assert.That(Drive(()=>rally.Phase==RallyPhase.MatchOver,1500),Is.True);Refresh();
             var ends=Events("point-end");
@@ -37,7 +37,7 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator AbandonedMatch_WritesNoPointEndForTheOpenPoint_NorAfterMatchEnd()
         {
-            Click("menu-play");Click("tutorial-skip");rally.Autopilot=true;rally.AutopilotTimingSigmaMs=30;rally.Seed=9;Refresh();yield return null;
+            Click("menu-play");if(flow.Screen==SquashClash.Runtime.Menu.FirstRunScreen.Tutorial)Click("tutorial-skip");rally.Autopilot=true;rally.AutopilotTimingSigmaMs=30;rally.Seed=9;Refresh();yield return null;
             Assert.That(Drive(()=>rally.PointsPlayed>=1&&(rally.Phase==RallyPhase.HumanReception||rally.Phase==RallyPhase.RivalReception),120),Is.True,"one point closed and a new one in play");
             int closed=rally.PointsPlayed;
             Click("rally-pause");Refresh();Click("pause-menu");Refresh();

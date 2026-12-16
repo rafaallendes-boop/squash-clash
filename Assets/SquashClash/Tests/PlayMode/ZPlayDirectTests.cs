@@ -147,16 +147,15 @@ namespace SquashClash.Runtime.Tests
             Assert.That(shown.OfType<Button>().Any(b=>LevelTexts.Contains(b.text)),Is.False,"no Fácil / Media / Difícil button in the menu");
             Assert.That(root.Q("menu-difficulty"),Is.Null,"the «Dificultad: …» button left the menu (14 Dec): it is in Ajustes and in «Prepara el partido»");
         }
-        // C7. The tutorial gate is untouched.
+        // C7. The guided practice still precedes the match at the saved level.
         [UnityTest] public IEnumerator Tutorial_StillGuardsTheFirstJugar_AndThenStartsAtTheSavedLevel()
         {
-            yield return Boot(true,2);
-            Assert.That(PlayerPrefs.GetInt("sc.firstRun.tutorialSeen",0),Is.EqualTo(0));
+            yield return Boot(true,2,guidedState:null);
+            Assert.That(PlayerPrefs.GetInt(ZGuidedRallyDriver.Key,-1),Is.EqualTo(0));
             Click("menu-play");Refresh();yield return null;
-            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Tutorial));
-            int guard=0;while(Find<Button>("tutorial-next").text!="¡A jugar!"&&guard++<10)Click("tutorial-next");
-            Assert.That(Find<Button>("tutorial-next").text,Is.EqualTo("¡A jugar!"));
-            Click("tutorial-next");Refresh();yield return null;
+            ZGuidedRallyDriver.AssertGuidedLayer(root);
+            Assert.That(Find<Button>(ZGuidedRallyDriver.Skip).text,Is.EqualTo("Saltar"));
+            Click(ZGuidedRallyDriver.Skip);Refresh();yield return null;
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None));Assert.That(rally.Match,Is.Not.Null);
             Assert.That(rally.Level,Is.EqualTo(AiLevel.Hard));
         }

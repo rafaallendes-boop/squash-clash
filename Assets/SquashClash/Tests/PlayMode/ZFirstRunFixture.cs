@@ -22,6 +22,7 @@ namespace SquashClash.Runtime.Tests
     {
         protected const int Width=1206,Height=2622;
         protected AppBootstrap app;protected ShotController controller;protected RallyDirector rally;protected RallyHud hud;protected FirstRunFlow flow;protected SquashClash.Runtime.Audio.AudioScape scape;protected VisualElement root;
+        private int? previousGuidedState;
         private UnityEngine.Camera camera;private RenderTexture target,previousCameraTarget,previousPanelTarget;private PanelSettings settings;private float previousAspect,previousVolume;
         protected double StepReal=>1d/app.Config.Physics.StepHz/app.Config.Tempo;
 #if UNITY_EDITOR
@@ -43,10 +44,13 @@ namespace SquashClash.Runtime.Tests
         }
 #endif
         // openAtBoot: what a normal launch does (true) or what batch mode does by default (null leaves the default).
-        protected IEnumerator Boot(bool? openAtBoot,int? savedLevel=null,bool? showMenuVersion=null)
+        protected IEnumerator Boot(bool? openAtBoot,int? savedLevel=null,bool? showMenuVersion=null,int? guidedState=2,bool legacyCardsSeen=false)
         {
             if(showMenuVersion.HasValue)FirstRunFlow.ShowMenuVersion=showMenuVersion.Value;else FirstRunFlow.ResetShowMenuVersion();
+            previousGuidedState=PlayerPrefs.HasKey("sc.firstRun.guidedRally")?PlayerPrefs.GetInt("sc.firstRun.guidedRally"):(int?)null;
             ClearPrefs();PlayerPrefs.SetInt(MatchSetup.Key,0);previousVolume=AudioListener.volume;
+            if(guidedState.HasValue)PlayerPrefs.SetInt("sc.firstRun.guidedRally",guidedState.Value);
+            if(legacyCardsSeen)PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey,1);
             if(savedLevel.HasValue)PlayerPrefs.SetInt("sc.firstRun.level",savedLevel.Value);
             if(openAtBoot.HasValue)FirstRunFlow.OpenAtBoot=openAtBoot.Value;else FirstRunFlow.ResetOpenAtBoot();
             yield return PlayModeTestWorld.ClearApp();
@@ -77,12 +81,13 @@ namespace SquashClash.Runtime.Tests
             if(target!=null){target.Release();UnityEngine.Object.Destroy(target);}
             yield return PlayModeTestWorld.ClearApp();
             FirstRunFlow.ResetOpenAtBoot();FirstRunFlow.ResetShowMenuVersion();ClearPrefs();AudioListener.volume=previousVolume;SquashClash.Runtime.Audio.AudioScape.SoundOn=true;ClearPrefs();
+            if(previousGuidedState.HasValue)PlayerPrefs.SetInt("sc.firstRun.guidedRally",previousGuidedState.Value);
 #if UNITY_EDITOR
             if(gameView!=null&&selectedSize!=null)selectedSize.SetValue(gameView,previousSize);
             if(sizeGroup!=null&&customIndex>=0)sizeGroup.GetType().GetMethod("RemoveCustomSize").Invoke(sizeGroup,new object[]{customIndex});
 #endif
         }
-        private static void ClearPrefs(){foreach(var key in new[]{"sc.firstRun.tutorialSeen","sc.firstRun.sound","sc.firstRun.level","sc.firstRun.rivalMatches",SquashClash.Runtime.Menu.MatchSetup.Key})PlayerPrefs.DeleteKey(key);foreach(var key in SquashClash.Runtime.Menu.PersonalRecords.AllKeys())PlayerPrefs.DeleteKey(key);foreach(var key in SquashClash.Runtime.Menu.FirstMatchHints.AllKeys())PlayerPrefs.DeleteKey(key);}
+        private static void ClearPrefs(){foreach(var key in new[]{"sc.firstRun.guidedRally","sc.firstRun.tutorialSeen","sc.firstRun.sound","sc.firstRun.level","sc.firstRun.rivalMatches",SquashClash.Runtime.Menu.MatchSetup.Key})PlayerPrefs.DeleteKey(key);foreach(var key in SquashClash.Runtime.Menu.PersonalRecords.AllKeys())PlayerPrefs.DeleteKey(key);foreach(var key in SquashClash.Runtime.Menu.FirstMatchHints.AllKeys())PlayerPrefs.DeleteKey(key);}
         // An element the screen must have: its absence is a failed assertion, never a null reference.
         protected T Find<T>(string name) where T:VisualElement
         {

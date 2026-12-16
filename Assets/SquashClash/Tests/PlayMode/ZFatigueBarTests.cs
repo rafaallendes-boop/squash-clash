@@ -71,7 +71,7 @@ namespace SquashClash.Runtime.Tests
         private IEnumerator Script(int fatigue,List<string> events,List<string> names,List<float> heights)
         {
             yield return Shutdown();yield return Boot(true);app.Clock.Paused=false;app.Tuning.Set("fatigue.enabled",fatigue);
-            Click("menu-play");Click("tutorial-skip");Refresh();yield return null;yield return null;
+            Click("menu-play");if(flow.Screen==SquashClash.Runtime.Menu.FirstRunScreen.Tutorial)Click("tutorial-skip");Refresh();yield return null;yield return null;
             heights.Add(Find("rally-score").layout.height);
             Click("rally-pause");Refresh();Click("rally-pause");Refresh();Click("rally-pause");Refresh();Click("pause-menu");Refresh();
             events.AddRange(File.ReadAllLines(app.Metrics.CurrentFilePath).Select(JsonUtility.FromJson<Line>).Where(l=>l.kind=="menu"||l.kind=="pause").Select(l=>l.kind+"|"+JsonUtility.FromJson<Payload>(l.payload).screen+"|"+JsonUtility.FromJson<Payload>(l.payload).action+"|"+JsonUtility.FromJson<Payload>(l.payload).reason));

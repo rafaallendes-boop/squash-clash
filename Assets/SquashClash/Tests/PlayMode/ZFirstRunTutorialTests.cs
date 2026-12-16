@@ -6,47 +6,44 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Tests
 {
-    // The tutorial shown once before the first match and reopened from the menu.
+    // First match guidance and the manual cards from the menu.
     public sealed class ZFirstRunTutorialTests : ZFirstRunFixture
     {
-        [UnitySetUp] public IEnumerator Setup()=>Boot(true);
+        [UnitySetUp] public IEnumerator Setup()=>Boot(true,guidedState:null);
         [UnityTearDown] public IEnumerator Cleanup()=>Shutdown();
         private bool Seen=>PlayerPrefs.GetInt("sc.firstRun.tutorialSeen",0)==1;
         [UnityTest] public IEnumerator FirstPlay_ShowsTheTutorialOnce_ThenStartsTheMatch()
         {
             Assert.That(Seen,Is.False);
+            using var run=new ZGuidedRallyDriver(app,Refresh);
             Click("menu-play");Refresh();yield return null;
-            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Tutorial));Assert.That(Shown(Find("tutorial-layer")),Is.True);
+            ZGuidedRallyDriver.AssertGuidedLayer(root);
             Assert.That(Shown(Find("menu-layer")),Is.False);
             Assert.That(rally.Active,Is.False,"the match waits for the tutorial");Assert.That(app.Clock.Paused,Is.True);
-            Assert.That(Find<Label>("tutorial-step").text,Is.EqualTo("1 de 6"));
-            Assert.That(Find<Button>("tutorial-next").text,Is.EqualTo("Siguiente"));
-            Click("tutorial-next");Refresh();Assert.That(Find<Label>("tutorial-step").text,Is.EqualTo("2 de 6"));
-            Click("tutorial-next");Refresh();Assert.That(Find<Label>("tutorial-step").text,Is.EqualTo("3 de 6"));
-            Assert.That(Find<Button>("tutorial-next").text,Is.EqualTo("Siguiente"));
-            Click("tutorial-next");Refresh();Assert.That(Find<Label>("tutorial-step").text,Is.EqualTo("4 de 6"));
-            Assert.That(Find<Button>("tutorial-next").text,Is.EqualTo("Siguiente"));
-            Click("tutorial-next");Refresh();Assert.That(Find<Label>("tutorial-step").text,Is.EqualTo("5 de 6"));
-            Assert.That(Find<Button>("tutorial-next").text,Is.EqualTo("Siguiente"));
-            Click("tutorial-next");Refresh();Assert.That(Find<Label>("tutorial-step").text,Is.EqualTo("6 de 6"));
-            Assert.That(Find<Label>("tutorial-title").text,Is.EqualTo("Saque"));
-            Assert.That(Find<Button>("tutorial-next").text,Is.EqualTo("¡A jugar!"));
-            Assert.That(Seen,Is.False,"it counts as seen only once finished or skipped");
-            Click("tutorial-next");Refresh();yield return null;
-            Assert.That(Seen,Is.True);Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None));
+            Assert.That(PlayerPrefs.GetInt(ZGuidedRallyDriver.Key),Is.Zero);
+            run.CompleteWithFourFailedSwings();
+            Assert.That(PlayerPrefs.GetInt(ZGuidedRallyDriver.Key),Is.EqualTo(1));
+            Assert.That(Seen,Is.False);
+            Click(ZGuidedRallyDriver.GoToMatch);Refresh();yield return null;
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None));
             Assert.That(rally.Active,Is.True);Assert.That(rally.Match,Is.Not.Null);Assert.That(app.Clock.Paused,Is.False);
             Assert.That(Shown(Find("tutorial-layer")),Is.False,"no tutorial element stays on screen during play");
+            Assert.That(Shown(root.Q(ZGuidedRallyDriver.Layer)),Is.False);
             // Second time: straight to the match.
             flow.OpenMenu();Refresh();Click("menu-play");Refresh();yield return null;
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None));Assert.That(rally.Match,Is.Not.Null);
             Assert.That(Shown(Find("tutorial-layer")),Is.False);
+            Assert.That(Shown(root.Q(ZGuidedRallyDriver.Layer)),Is.False);
         }
         [UnityTest] public IEnumerator Skip_StartsTheMatch_AndCountsAsSeen()
         {
-            Click("menu-play");Refresh();Click("tutorial-next");Refresh();
-            Assert.That(Find<Button>("tutorial-skip").text,Is.EqualTo("Saltar"));
-            Click("tutorial-skip");Refresh();yield return null;
-            Assert.That(Seen,Is.True);Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None));Assert.That(rally.Match,Is.Not.Null);
+            Click("menu-play");Refresh();
+            ZGuidedRallyDriver.AssertGuidedLayer(root);
+            Assert.That(Find<Button>(ZGuidedRallyDriver.Skip).text,Is.EqualTo("Saltar"));
+            Click(ZGuidedRallyDriver.Skip);Refresh();yield return null;
+            Assert.That(PlayerPrefs.GetInt(ZGuidedRallyDriver.Key),Is.EqualTo(2));
+            Assert.That(Seen,Is.False);
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None));Assert.That(rally.Match,Is.Not.Null);
         }
         [UnityTest] public IEnumerator HowToPlay_ReopensTheTutorial_AndReturnsToTheMenu()
         {
