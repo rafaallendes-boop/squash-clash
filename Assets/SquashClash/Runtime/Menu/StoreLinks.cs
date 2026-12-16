@@ -1,0 +1,19 @@
+using SquashClash.Core.Localization;
+using UnityEngine;
+
+namespace SquashClash.Runtime.Menu
+{
+    internal static class StoreLinks
+    {
+        private const string Site = "https://rafaallendes-boop.github.io/squash-clash/";
+        private const string SpanishPrivacy = Site + "#privacidad";
+        private const string SpanishSupport = Site + "#soporte";
+        private const string English = Site + "#english";
+        internal const string SupportEmail = "rafa.allendes@gmail.com";
+
+        internal static string PrivacyUrl => Loc.Current == Language.English ? English : SpanishPrivacy;
+        internal static string SupportUrl => Loc.Current == Language.English ? English : SpanishSupport;
+
+        internal static void CopyToClipboard(string url) => GUIUtility.systemCopyBuffer = url;
+    }
+}

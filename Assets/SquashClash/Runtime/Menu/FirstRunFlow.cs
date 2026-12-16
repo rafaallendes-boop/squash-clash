@@ -61,6 +61,7 @@ namespace SquashClash.Runtime.Menu
         public ChallengeCode? ChallengePlaying=>challengePlaying;
         // «Ajustes» (docs/reviews/2026-12-11-ajustes.md): the entry in the menu's corner, the screen, its four switches and the language choice.
         private VisualElement settings;private Button menuSettings,settingsSound,settingsMusic,settingsVibration,settingsHand,settingsCourt;
+        private System.Action<string> openExternalUrl = StoreLinks.CopyToClipboard;
         private readonly Button[] languages=new Button[3];
         public LanguageChoice ChosenLanguage {get;private set;}
         public int MatchNumber=>matchNumber;
@@ -204,8 +205,10 @@ namespace SquashClash.Runtime.Menu
             Named(body,"credits-font",Loc.Get("credits.font"),"sc-credits-lead");
             Named(body,"credits-font-copyright",Loc.Get("credits.copyright"),"sc-credits-fine");
             Named(body,"credits-font-license",Loc.Get("credits.license"),"sc-credits-text");
+            Named(body,"credits-license-included",Loc.Get("credits.licenseIncluded"),"sc-credits-fine");
             body.Add(Text(Loc.Get("credits.sound"),"sc-credits-section"));
             Named(body,"credits-audio",Loc.Get("credits.audio"),"sc-credits-text");
+            AddStoreLinks(body, "credits", showSupportEmail: false);
             var back=Add(credits,"credits-back",Loc.Get("common.back"),CloseCredits);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
             credits.Add(Decor("credits-tin","sc-menu-tin"));
         }
@@ -227,9 +230,9 @@ namespace SquashClash.Runtime.Menu
             settingsHand=Add(second,"settings-hand","",ToggleHand);settingsHand.AddToClassList("sc-menu-switch");settingsHand.AddToClassList("sc-settings-switch");settingsHand.AddToClassList("sc-menu-switch--last");
             var third=Row(body,"settings-switches-3","sc-menu-switches");
             settingsCourt=Add(third,"settings-court","",ToggleCourt);settingsCourt.AddToClassList("sc-menu-switch");settingsCourt.AddToClassList("sc-settings-switch");settingsCourt.AddToClassList("sc-menu-switch--last");
-            AddSettingsMatchSetup(Row(body,"settings-switches-4","sc-menu-switches"));
-            var fifth=Row(body,"settings-switches-5","sc-menu-switches");
-            settingsDifficulty=Add(fifth,"settings-difficulty","",OpenDifficulty);settingsDifficulty.AddToClassList("sc-menu-switch");settingsDifficulty.AddToClassList("sc-settings-switch");settingsDifficulty.AddToClassList("sc-menu-switch--last");
+            var fourth=Row(body,"settings-switches-4","sc-menu-switches");
+            AddSettingsMatchSetup(fourth);
+            settingsDifficulty=Add(fourth,"settings-difficulty","",OpenDifficulty);settingsDifficulty.AddToClassList("sc-menu-switch");settingsDifficulty.AddToClassList("sc-settings-switch");settingsDifficulty.AddToClassList("sc-menu-switch--last");
             Named(body,"settings-language-title",Loc.Get("settings.language"),"sc-credits-section");
             var row=Row(body,"settings-languages","sc-level-row");
             for(int i=0;i<languages.Length;i++)
@@ -240,6 +243,7 @@ namespace SquashClash.Runtime.Menu
                 if(i>0)languages[i].AddToClassList("sc-level--divided");else languages[i].AddToClassList("sc-settings-language--auto");
             }
             Named(body,"settings-language-note",Loc.Get("settings.language.note"),"sc-credits-fine");
+            AddStoreLinks(body, "settings", showSupportEmail: true);
             // The technical version lives here for the public build (the start menu shows it only in DEV); no Loc: it is the same in both languages.
             Named(body,"settings-version","v"+app.Build.Label,"sc-credits-fine");
             var back=Add(settings,"settings-back",Loc.Get("common.back"),CloseSettings);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
@@ -248,6 +252,40 @@ namespace SquashClash.Runtime.Menu
             ChosenLanguage=AppBootstrap.EditorOrBatch?LanguageChoice.Automatic:LanguageSettings.FromStored(PlayerPrefs.GetInt(LanguageSettings.Key,0));
             ShowLanguage();
         }
+
+        private void AddStoreLinks(VisualElement body, string screen, bool showSupportEmail)
+        {
+            var links = Row(body, screen + "-store-links", "sc-store-links");
+            var copied = Text(Loc.Get("store.linkCopied"), "sc-store-link-copied");
+            copied.name = screen + "-link-copied";
+            copied.style.visibility = Visibility.Hidden;
+            var hideNotice = copied.schedule.Execute(() => copied.style.visibility = Visibility.Hidden);
+            hideNotice.Pause();
+
+            void CopyUrl(string url)
+            {
+                openExternalUrl(url);
+                copied.style.visibility = Visibility.Visible;
+                hideNotice.ExecuteLater(3000);
+            }
+
+            Add(links, screen + "-privacy", Loc.Get("store.privacy"), () => CopyUrl(StoreLinks.PrivacyUrl))
+                .AddToClassList("sc-store-link");
+            Named(links, screen + "-privacy-url", StoreLinks.PrivacyUrl, "sc-store-link-url");
+            Add(links, screen + "-support", Loc.Get("store.support"), () => CopyUrl(StoreLinks.SupportUrl))
+                .AddToClassList("sc-store-link");
+            Named(links, screen + "-support-url", StoreLinks.SupportUrl, "sc-store-link-url");
+            if (showSupportEmail)
+                Named(links, screen + "-support-email", StoreLinks.SupportEmail, "sc-store-link-url");
+            links.Add(copied);
+        }
+
+        private static void RelabelStoreLinks(VisualElement layer, string screen)
+        {
+            layer.Q<Label>(screen + "-privacy-url").text = StoreLinks.PrivacyUrl;
+            layer.Q<Label>(screen + "-support-url").text = StoreLinks.SupportUrl;
+        }
+
         public void OpenSettings()
         {
             if(app==null||Screen!=FirstRunScreen.Menu)return;
@@ -291,6 +329,8 @@ namespace SquashClash.Runtime.Menu
             // Two English texts belong to two entries each ("Next": tutorial.next and hud.next; "Resume": pause.continue and hud.resume), so
             // TryTranslate leaves them alone: the two built once are set again by name. The other two are set each time they show.
             Retext("pause-continue","pause.continue");Retext("rally-next","hud.next");
+            RelabelStoreLinks(credits, "credits");
+            RelabelStoreLinks(settings, "settings");
             picker.Relabel();
             SelectLevel(Level);ShowSound();ShowCourt();ShowMatchSetupSwitch();shownKey=-1;Refresh();
         }
@@ -1340,7 +1380,7 @@ namespace SquashClash.Runtime.Menu
             if(safeArea!=null)safeArea.Changed-=PlaceBuild;
             picker?.Dispose();
             menu?.RemoveFromHierarchy();tutorial?.RemoveFromHierarchy();credits?.RemoveFromHierarchy();records?.RemoveFromHierarchy();pause?.RemoveFromHierarchy();
-            drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();challenge?.RemoveFromHierarchy();matchSetup?.RemoveFromHierarchy();
+            drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();challenge?.RemoveFromHierarchy();settings?.RemoveFromHierarchy();matchSetup?.RemoveFromHierarchy();
         }
     }
 }
