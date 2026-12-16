@@ -1,0 +1,171 @@
+{
+    "schemaVersion": 1,
+    "name": "P0-calib-1",
+    "createdBuild": "0.1.0+7507266 dev",
+    "values": [
+        {
+            "key": "aids.ballVisualScale",
+            "value": 1.0
+        },
+        {
+            "key": "aids.impactMarks",
+            "value": 1.0
+        },
+        {
+            "key": "aids.prediction",
+            "value": 0.0
+        },
+        {
+            "key": "aids.shadow",
+            "value": 1.0
+        },
+        {
+            "key": "aids.trail",
+            "value": 1.0
+        },
+        {
+            "key": "aids.trailSeconds",
+            "value": 0.15
+        },
+        {
+            "key": "camera.backOffset",
+            "value": 5.0
+        },
+        {
+            "key": "camera.followDamping",
+            "value": 0.3
+        },
+        {
+            "key": "camera.followMaxOffset",
+            "value": 1.5
+        },
+        {
+            "key": "camera.fovDeg",
+            "value": 90.0
+        },
+        {
+            "key": "camera.height",
+            "value": 8.0
+        },
+        {
+            "key": "camera.lookAtHeight",
+            "value": 0.4
+        },
+        {
+            "key": "camera.mode",
+            "value": 0.0
+        },
+        {
+            "key": "court.tinTop",
+            "value": 0.48
+        },
+        {
+            "key": "debug.slowMotion",
+            "value": 1.0
+        },
+        {
+            "key": "human.x",
+            "value": 3.2
+        },
+        {
+            "key": "human.z",
+            "value": 5.5
+        },
+        {
+            "key": "launcher.pitchDeg",
+            "value": 10.0
+        },
+        {
+            "key": "launcher.repeatSeconds",
+            "value": 3.0
+        },
+        {
+            "key": "launcher.speed",
+            "value": 15.0
+        },
+        {
+            "key": "launcher.x",
+            "value": 3.2
+        },
+        {
+            "key": "launcher.y",
+            "value": 1.0
+        },
+        {
+            "key": "launcher.yawDeg",
+            "value": 0.0
+        },
+        {
+            "key": "launcher.z",
+            "value": 7.0
+        },
+        {
+            "key": "pace.launchScale",
+            "value": 1.0
+        },
+        {
+            "key": "pace.tempo",
+            "value": 0.65
+        },
+        {
+            "key": "physics.back.friction",
+            "value": 0.2
+        },
+        {
+            "key": "physics.back.restitution",
+            "value": 0.55
+        },
+        {
+            "key": "physics.backend",
+            "value": 1.0
+        },
+        {
+            "key": "physics.floor.friction",
+            "value": 0.3
+        },
+        {
+            "key": "physics.floor.restitution",
+            "value": 0.45
+        },
+        {
+            "key": "physics.front.friction",
+            "value": 0.2
+        },
+        {
+            "key": "physics.front.restitution",
+            "value": 0.55
+        },
+        {
+            "key": "physics.gravity",
+            "value": 9.81
+        },
+        {
+            "key": "physics.maxImpactsPerStep",
+            "value": 4.0
+        },
+        {
+            "key": "physics.side.friction",
+            "value": 0.2
+        },
+        {
+            "key": "physics.side.restitution",
+            "value": 0.55
+        },
+        {
+            "key": "physics.stepHz",
+            "value": 120.0
+        },
+        {
+            "key": "placeholders.visible",
+            "value": 1.0
+        },
+        {
+            "key": "rival.x",
+            "value": 4.5
+        },
+        {
+            "key": "rival.z",
+            "value": 6.5
+        }
+    ]
+}
