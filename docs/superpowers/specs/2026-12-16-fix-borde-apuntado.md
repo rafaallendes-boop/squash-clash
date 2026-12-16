@@ -83,3 +83,11 @@ Corrida RED del 16 dic, con el lock de Unity (13:00:20Z–13:01:12Z), sobre `eb9
 Hipótesis, no demostrada: con el centro en `Ancho − radio` la pelota toca la pared lateral al llegar al frontis, y `ShotSolver.Verify` rechaza cualquier primer contacto que no sea el frontis (`ShotSolver.cs:87`). La referencia y el cuerpo de este test son los del fixture del diagnóstico, no los del partido real, así que tampoco está demostrado que el golpe real del 13 dic falle igual.
 
 No se corrigió el test ni se repitió la corrida (AGENTS §2). Si la hipótesis es cierta, acotar al borde exacto no basta para CA-2: el golpe del 13 dic seguiría siendo SystemFault, con otra razón. Pregunta para quien decide: ¿el «borde legal más cercano» de CA-1 puede quedar un poco hacia adentro de `[0,02, 6,38]`, y cuánto? Eso amplía lo aprobado y vuelve a Rafael. Antes, se puede hacer un diagnóstico acotado para confirmar la causa.
+
+## 9. Aprobación de la repetición con la entrada real (16 dic)
+
+Rafael, 10:19 Chile, literal: «Sí, apruebo reemplazar ese test armado por la repetición del golpe real del iPhone (lo que pide CA-2), acotando exacto al borde legal sin margen extra».
+
+El diagnóstico `sc-briefs/2026-12-16-fix-borde-margen-diagnostico.md` §(a) atribuye el fallo de EditMode del 13 dic a los vectores de la referencia sintética. En §(b), los dos golpes registrados resuelven en el borde exacto con la entrada real.
+
+Los casos CA-2 de `HumanEdgeAimReplayTests` del 13 dic y del 16 nov reproducen la primera llamada al solver con el contacto, la altura y la potencia registrados, la velocidad de 28 m/s de `shot-causal` y su único vector de timing con efecto cero. Los dos usan la copia del `P0-calib-1` del iPhone en las fixtures de tests, con SHA-256 `2f1295f201e238d9494bee285dd3f46e5bbb0f98b09ccde90fbd268f0874e4fd`. Se acota X a `(float)(Ancho − radio)` y se comprueba que el solver resuelve con X igual a 6,38. El caso del 16 nov también usaba la referencia sintética, que pasaba al solver 16,8 m/s y una altura distinta de la registrada. Los cinco controles de la capa causal y los catorce casos de PlayMode conservan sus entradas y aserciones.

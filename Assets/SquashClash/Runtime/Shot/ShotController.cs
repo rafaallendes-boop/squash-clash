@@ -332,10 +332,21 @@ namespace SquashClash.Runtime.Shot
             var reference=UsedCausalReference??CausalReference;var body=reference.BodyAt(contact.Step);
             var arm=strikerFatigue!=null?strikerFatigue(contact.Step,authoritative):FatigueArm.None;
             var factory=new AnalyticBallSimulationFactory(UnityEngine.Physics.bounceThreshold);
+            var aim=order.Aim;
+            if(!order.Side.Exists)
+            {
+                var court=cfg.Court;
+                float radius=cfg.Physics.BallRadius,maxX=(float)(court.Width-radius);
+                if(aim.x>=0&&aim.x<=court.Width)
+                {
+                    if(aim.x<radius)aim.x=radius;
+                    else if(aim.x>maxX)aim.x=maxX;
+                }
+            }
             // A side-wall aim is the two-wall shot: the same causal vectors and arm, the boast solver, and no front deep drive guard.
             var boast=default(BoastInfo);
             LastCausal=order.Side.Exists?CausalQuality.SolveBoast(reference,body,contact.Position,order.Side,order.P,cfg,factory,arm,ShotIntentSolver.DefaultFootprintRadius,out boast)
-                :CausalQuality.Solve(reference,body,contact.Position,order.Aim,order.P,cfg,factory,arm);
+                :CausalQuality.Solve(reference,body,contact.Position,aim,order.P,cfg,factory,arm);
             if(order.Side.Exists)
             {
                 LastBoast=boast;
@@ -352,7 +363,7 @@ namespace SquashClash.Runtime.Shot
             // Front deep drive (design 2026-11-20): human-only side-wall guard after the causal layer and the intention. Off, or
             // outside its zone, the causal solution is used bit for bit. One metrics line per solve inside the zone.
             // A boast that fell back is a front-wall shot at its fallback aim, so it takes the whole front-wall path, the guard included.
-            var frontAim=order.Side.Exists?LastCausal.FallbackAim:order.Aim;
+            var frontAim=order.Side.Exists?LastCausal.FallbackAim:aim;
             if((!order.Side.Exists||LastCausal.FellBack)&&FrontDeepDrive.Active(order.P,contact.Position,frontAim,cfg.Court))
             {
                 var original=solution;var info=new FrontDeepInfo("switched-off",0,0);
@@ -363,10 +374,10 @@ namespace SquashClash.Runtime.Shot
             }
             // Lob guard (design 2026-12-14): human-only, after the front deep drive and never for a declared two-wall shot. Off, or outside its
             // zone, the solution is used bit for bit. One metrics line per solve inside the zone.
-            if(!order.Side.Exists&&LobGuard.Active(order.Aim,solution))
+            if(!order.Side.Exists&&LobGuard.Active(aim,solution))
             {
                 var original=solution;var info=new LobGuardInfo("switched-off",0,0,0);
-                if(LobGuardOn)solution=LobGuard.Apply(contact.Position,order.Aim,order.P,original,cfg.Court,factory,cfg.Physics,ShotIntentSolver.DefaultFootprintRadius,ShotPaceSettings.From(cfg.Source).VMin,out info);
+                if(LobGuardOn)solution=LobGuard.Apply(contact.Position,aim,order.P,original,cfg.Court,factory,cfg.Physics,ShotIntentSolver.DefaultFootprintRadius,ShotPaceSettings.From(cfg.Source).VMin,out info);
                 var lob=new LobGuardTrace{launchId=order.LaunchId,attemptId=order.AttemptId,contactStep=contact.Step,on=LobGuardOn,acted=info.Acted,reason=info.Reason,
                     originalSpeed=original.Speed,chosenSpeed=solution.Speed,y=solution.TargetUsed.y,evaluations=info.Evaluations};
                 app.Metrics?.Write("lob-guard",cfg,record.Preset,record.FileHash,record.Pending,record.Seed,!app.Clock.MetricsInvalid,app.Clock.DroppedSinceRestart,JsonUtility.ToJson(lob));

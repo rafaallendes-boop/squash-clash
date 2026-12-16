@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.IO;
 using NUnit.Framework;
 using SquashClash.Core.Config;
 using SquashClash.Core.Court;
@@ -28,15 +30,25 @@ namespace SquashClash.Core.Tests.Shot
         // The solver's legal front-wall band for X, computed as ShotSolver does.
         private static float MaxX(EffectiveConfig c)=>(float)(c.Court.Width-c.Physics.BallRadius);
 
-        // CA-2: the real records of the iPhone (contact, aim Y and power as logged). Once the human aim X is bounded to the legal edge,
-        // the very same contact resolves the stroke.
-        [TestCase(3.8524909019470217f,.1931009441614151f,9.372702598571778f,.6123185157775879f,1f,TestName="PhoneRecord_20261213_1ceada0d_BoundedAim_ResolvesAtTheRealContact")]
+        // CA-2: replay the first solver call in ShotIntentSolver with the recorded contact, power and shot-causal input.
+        // Both traces logged 28 m/s and only a zero timing vector. Change only the aim X to the exact legal edge.
+        [TestCase(3.8524909019470215f,.1931009441614151f,9.372702598571777f,.6123185157775879f,1f,TestName="PhoneRecord_20261213_1ceada0d_BoundedAim_ResolvesAtTheRealContact")]
         [TestCase(4.881910800933838f,.11412294954061508f,9.202522277832031f,2.057548999786377f,1f,TestName="PhoneRecord_20261116_22bb2d5_BoundedAim_ResolvesAtTheRealContact")]
         public void PhoneRecord_BoundedAim_ResolvesAtTheRealContact(float cx,float cy,float cz,float ay,float p)
         {
-            var r=Solve(new Vector3(cx,cy,cz),new Vector2(MaxX(Cfg()),ay),p);
-            Assert.That(r.Solution.Reason,Is.Not.EqualTo("target-or-contact-outside-court"));
-            Assert.That(r.Solution.Solved,Is.True,r.Solution.Reason);
+            var path = Path.Combine(Application.dataPath, "SquashClash/Tests/Fixtures/P0-calib-1.json");
+            Assert.That(PresetCodec.TryParse(File.ReadAllText(path), out var preset, out var error), Is.True, error);
+            var cfg = EffectiveConfig.From(PresetCodec.Overlay(ConfigFixtures.Default(), preset, new List<string>()));
+            var physics = cfg.Physics;
+            var aim = new Vector2(MaxX(cfg), ay);
+            var request = new ShotRequest(new Vector3(cx, cy, cz), aim, p);
+            var factory = new AnalyticBallSimulationFactory(UnityEngine.Physics.bounceThreshold);
+            const float speed = 28f;
+            var solution = ShotSolver.Solve(request, speed, speed, (float)cfg.Source.Get("shot.vCap"),
+                physics.Gravity, physics.BallRadius, cfg.Court, factory, physics);
+
+            Assert.That(solution.Solved, Is.True, solution.Reason);
+            Assert.That(solution.TargetUsed.x, Is.EqualTo(6.38f));
         }
         // Out of scope (the rival and RallySim stay bit for bit): the shared causal layer keeps passing the requested X through unchanged.
         [TestCase(6.388468265533447f)] [TestCase(6.38336181640625f)] [TestCase(6.40f)] [TestCase(0f)] [TestCase(.01f)]
