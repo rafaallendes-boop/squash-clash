@@ -209,7 +209,8 @@ namespace SquashClash.Runtime.Tests
                 names.Add("career-back");
                 if(won>0)names.Add("career-restart");
             }
-            names.Add(ScoutName(won));
+            if(asking)CheckLineHiddenWhileAsking(won,where,failures);
+            else names.Add(ScoutName(won));
             foreach(var name in names)
             {
                 var element=root.Q(name);
@@ -222,6 +223,20 @@ namespace SquashClash.Runtime.Tests
                 string foot=asking?"career-restart-confirm":"career-restart";
                 float top=Find(foot).worldBound.yMin,last=Find(PlateName(CareerLadder.Stages.Count-1)).worldBound.yMax;
                 if(!(top>=last-.5f))failures.Add(where+": "+foot+" starts at "+top+", above the bottom of the last plate "+last);
+            }
+        }
+        // Criterion 8 as amended on 15 dic: while «Empezar de nuevo»'s question is up, the next stage's line is hidden and its plate is back at
+        // today's height, the one of the other plates.
+        private void CheckLineHiddenWhileAsking(int won,string where,List<string> failures)
+        {
+            var scout=Scout(won);
+            if(scout!=null&&Shown(scout))failures.Add(where+": "+ScoutName(won)+" is shown while the question is up");
+            float height=Find(PlateName(won)).worldBound.height;
+            for(int i=0;i<CareerLadder.Stages.Count;i++)
+            {
+                if(i==won)continue;
+                float other=Find(PlateName(i)).worldBound.height;
+                if(!(Mathf.Abs(height-other)<=.5f))failures.Add(where+": "+PlateName(won)+" is "+height+" u tall and "+PlateName(i)+" is "+other+" u");
             }
         }
         // The first three points of criterion 9, for any plate. Returns the element that draws RowText (the plate or a child), or null.
@@ -248,7 +263,8 @@ namespace SquashClash.Runtime.Tests
             for(int i=0;i<CareerLadder.Stages.Count;i++)
             {
                 var zone=CheckRowText(i,where,failures);
-                if(i!=won||zone==null)continue;
+                // With the question up the line is hidden, so there is nothing to end above (amendment of 15 dic).
+                if(asking||i!=won||zone==null)continue;
                 var scout=Scout(i);
                 if(scout==null){failures.Add(where+": "+ScoutName(i)+" is missing, so the two lines cannot be shown to end above it");continue;}
                 if(!Shown(scout)){failures.Add(where+": "+ScoutName(i)+" is not shown");continue;}
@@ -288,6 +304,21 @@ namespace SquashClash.Runtime.Tests
                     yield return OpenList(won,asking);
                     CheckCriterion8(won,asking,failures);
                 }
+            AssertNone(failures);
+        }
+        // «Cancelar» takes the question down: the line comes back, with every check of the question closed.
+        [UnityTest] public IEnumerator Criterion08_CancellingTheQuestionShowsTheLineAgain([Values(Language.Spanish,Language.English)] Language language)
+        {
+            yield return BootIn(Phones[0],language);
+            var failures=new List<string>();
+            const int won=3;
+            yield return OpenList(won,true);
+            CheckCriterion8(won,true,failures);
+            Click("career-restart-no");yield return Settle();
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Career),"cancelling stays on the stage list");
+            CheckCriterion8(won,false,failures);
+            CheckCriterion9(won,false,failures);
+            CheckCriterion10(won,false,failures);
             AssertNone(failures);
         }
 
@@ -341,7 +372,8 @@ namespace SquashClash.Runtime.Tests
             AssertNone(failures);
         }
 
-        // ---- Criterion 11: the eight lines, in both languages, pass 8, 9 and 10 on the narrowest panels and on the lowest one.
+        // ---- Criterion 11: the eight lines, in both languages, pass 8, 9 and 10 on the narrowest panels and on the lowest one. With the question
+        // up (SE only) the line is hidden: 8 in its open form and the points of 9 that do not measure the line; 10 does not apply.
         private IEnumerator AllLines(bool asking,List<string> failures)
         {
             for(int stage=asking?2:1;stage<=CareerLadder.Stages.Count;stage++)
@@ -350,7 +382,7 @@ namespace SquashClash.Runtime.Tests
                 yield return OpenList(won,asking);
                 CheckCriterion8(won,asking,failures);
                 CheckCriterion9(won,asking,failures);
-                CheckCriterion10(won,asking,failures);
+                if(!asking)CheckCriterion10(won,asking,failures);
             }
         }
         [UnityTest] public IEnumerator Criterion11_AllLinesOnTheNarrowPanels([ValueSource(nameof(NarrowPhones))] PhoneScreen screen,[Values(Language.Spanish,Language.English)] Language language)
