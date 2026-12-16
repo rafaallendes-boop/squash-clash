@@ -77,6 +77,22 @@ namespace SquashClash.Core.Rally
         }
         // The message the challenger sends, in the current language: score, rival, level and the code last, so it can be pasted whole.
         public string ShareText=>Loc.Format(ChallengerWon?"challenge.text.won":"challenge.text.lost",Human,Rival,RivalStyle.DisplayName(Style),CareerLadder.LevelName(Level),Encode());
+        // «Devolver el reto» (spec 2026-12-15-devolver-reto, §3.2). `counter` is this install's match counter and `answered` the match number the
+        // challenge was played with. MatchNumber is the seed of the challenge sent back: the counter wrapped to what a code can carry, skipping
+        // `answered`. NextCounter is the counter once that number is taken. Defined for 0 <= counter <= int.MaxValue-2.
+        public static (int MatchNumber,int NextCounter) ReturnSeed(int counter,int answered)
+        {
+            const int range=MaxMatchNumber+1;
+            int number=counter%range;
+            return number!=answered?(number,counter+1):((number+1)%range,counter+2);
+        }
+        // The message that answers this challenge with `returned`: both scores, the outcome by Compare and, last, the new code.
+        public string ReturnText(ChallengeCode returned)
+        {
+            var outcome=Compare(returned.Human,returned.Rival);
+            return Loc.Format(outcome==ChallengeOutcome.Won?"challenge.return.won":outcome==ChallengeOutcome.Lost?"challenge.return.lost":"challenge.return.tied",
+                Human,Rival,returned.Human,returned.Rival,RivalStyle.DisplayName(returned.Style),CareerLadder.LevelName(returned.Level),returned.Encode());
+        }
         // The result card's line on the friend's side: both scores and the outcome.
         public string ResultLine(int human,int rival)
         {

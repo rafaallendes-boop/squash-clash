@@ -318,6 +318,8 @@
 /* «Retar a un amigo»: a row of its own under the card's buttons (shown only when it can be sent), in the card's outline style. «Copiado» floats over the card's
    top edge for 2.5 s and takes no touch. */
 .sc-result-card--compact .sc-result-buttons.sc-challenge-row { margin-top: 0; }
+/* With «Devolver el reto», the two buttons take half of the row each, whatever their labels measure. */
+.sc-result-card--compact .sc-result-buttons.sc-challenge-row--pair .unity-button.sc-button { flex-basis: 0; }
 .sc-challenge-toast { position: absolute; top: -40px; left: 15%; right: 15%; height: 32px; font-size: 14px; -unity-text-align: middle-center; color: var(--glass-text); background-color: var(--glass); border-radius: 16px; border-width: 1px; border-color: var(--glass-edge); }
 
 /* A compact replay tag hangs under the header, outside the result card. */

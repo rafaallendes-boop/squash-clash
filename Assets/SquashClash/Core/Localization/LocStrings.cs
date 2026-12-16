@@ -279,6 +279,17 @@ namespace SquashClash.Core.Localization
             T("challenge.result.won","Tu amigo: {0}–{1}. Tú: {2}–{3}. ¡Ganaste el reto!","Your friend: {0}–{1}. You: {2}–{3}. You won the challenge!");
             T("challenge.result.lost","Tu amigo: {0}–{1}. Tú: {2}–{3}. Perdiste el reto.","Your friend: {0}–{1}. You: {2}–{3}. You lost the challenge.");
             T("challenge.result.tied","Tu amigo: {0}–{1}. Tú: {2}–{3}. Empate en el reto.","Your friend: {0}–{1}. You: {2}–{3}. The challenge is a tie.");
+            // «Devolver el reto» (spec 2026-12-15-devolver-reto, §3.4). {0}–{1}: the friend; {2}–{3}: the player sending it back; {4}: style; {5}: level; {6}: code.
+            T("result.challengeReturn","Devolver el reto","Challenge back");
+            T("challenge.return.won",
+                "Te devuelvo el reto en " + GameBrand.Title + " contra el {4} ({5}). Tú: {0}–{1}. Yo: {2}–{3}. Te gané; te toca a ti. Código: {6}",
+                "I'm sending you a new challenge in " + GameBrand.Title + " against the {4} ({5}). You: {0}–{1}. Me: {2}–{3}. I beat your score; your turn. Code: {6}");
+            T("challenge.return.lost",
+                "Te devuelvo el reto en " + GameBrand.Title + " contra el {4} ({5}). Tú: {0}–{1}. Yo: {2}–{3}. Me ganaste; juguemos otra. Código: {6}",
+                "I'm sending you a new challenge in " + GameBrand.Title + " against the {4} ({5}). You: {0}–{1}. Me: {2}–{3}. You beat me; let's go again. Code: {6}");
+            T("challenge.return.tied",
+                "Te devuelvo el reto en " + GameBrand.Title + " contra el {4} ({5}). Tú: {0}–{1}. Yo: {2}–{3}. Empatamos; ¿puedes desempatar? Código: {6}",
+                "I'm sending you a new challenge in " + GameBrand.Title + " against the {4} ({5}). You: {0}–{1}. Me: {2}–{3}. We tied. Can you break the tie? Code: {6}");
             T("menu.challenge","Aceptar reto","Accept challenge");
             T("challenge.title","Reto","Challenge");
             T("result.challenge","Retar a un amigo","Challenge a friend");

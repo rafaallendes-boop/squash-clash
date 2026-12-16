@@ -7,13 +7,17 @@ namespace SquashClash.Runtime.Rally
     // «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md) on the result card: the «Retar a un amigo» button and, on a match started from
     // a friend's code, the line that compares both scores. The menu flow decides both (FirstRunFlow.ChallengeToShare / ChallengeLine): only a
     // counted menu match against the rival, never the autopilot, the Demo or a drill. Pressing the button opens the share sheet through
-    // ChallengeShare. If the text goes to the clipboard, «Copiado» shows over the card. The share button keeps its own row.
-    // Like the stage line (ShowCareerLine), the line, the row and «Copiado» sit in the card only while they show: any other card keeps main's tree.
+    // ChallengeShare. If the text goes to the clipboard, «Copiado» shows over the card. The buttons keep their own row: «Retar a un amigo» alone,
+    // or, on a card with the comparison line, «Devolver el reto» (spec 2026-12-15-devolver-reto) and «Retar a un amigo» in two equal halves.
+    // Like the stage line (ShowCareerLine), the line, the row, «Devolver el reto» and «Copiado» sit in the card only while they show: any other
+    // card keeps main's tree.
     public sealed partial class RallyHud
     {
         public const float ChallengeCopiedSeconds=2.5f;
-        private VisualElement resultChallengeCard,resultChallengeRow;private Button resultChallenge;private Label resultChallengeLine,resultCopied;
+        private VisualElement resultChallengeCard,resultChallengeRow;private Button resultChallenge,resultReturn;private Label resultChallengeLine,resultCopied;
         private float copiedUntil=-1;
+        // What this card's «Devolver el reto» answers with. The text is null until the first tap, which reserves its match number.
+        private bool returnCounted;private int returnHuman,returnRival;private string returnText;
         // Read-outs for the tests: the text the button sends ("" when it does not show) and whether «Copiado» shows.
         public string ChallengeShareText {get;private set;}="";
         public bool ChallengeCopiedShown=>resultCopied!=null&&resultCopied.style.display.value==DisplayStyle.Flex;
@@ -27,6 +31,7 @@ namespace SquashClash.Runtime.Rally
         {
             resultChallengeRow=new VisualElement{name="match-result-challenge-row",pickingMode=PickingMode.Ignore};resultChallengeRow.AddToClassList("sc-result-buttons");resultChallengeRow.AddToClassList("sc-challenge-row");
             resultChallenge=Add(resultChallengeRow,"match-result-challenge",Loc.Get("result.challenge"),ShareChallenge);
+            resultReturn=Add(resultChallengeRow,"match-result-challenge-return",Loc.Get("result.challengeReturn"),ReturnChallenge);resultReturn.RemoveFromHierarchy();
             resultCopied=Text(Loc.Get("challenge.copied"),"sc-challenge-toast");resultCopied.name="match-result-copied";resultCopied.style.display=DisplayStyle.None;
         }
         // Once per finished match, when the card fills in.
@@ -42,6 +47,15 @@ namespace SquashClash.Runtime.Rally
                 resultChallengeCard.Add(resultChallengeRow);
                 resultChallengeCard.Add(resultCopied);
             }
+            returnCounted=counted;returnHuman=human;returnRival=rival;returnText=null;
+            bool canReturn=ChallengeShareText.Length>0&&flow!=null&&flow.CanReturnChallenge(counted,human,rival);
+            resultChallengeRow.EnableInClassList("sc-challenge-row--pair",canReturn);
+            if(!canReturn)resultReturn.RemoveFromHierarchy();
+            else
+            {
+                resultReturn.text=Loc.Get("result.challengeReturn");
+                if(resultReturn.parent==null)resultChallengeRow.Insert(0,resultReturn);
+            }
             string line=flow!=null?flow.ChallengeLine(counted,human,rival):"";
             resultChallengeLine.text=line;
             if(line.Length==0)resultChallengeLine.RemoveFromHierarchy();
@@ -53,9 +67,16 @@ namespace SquashClash.Runtime.Rally
             }
             copiedUntil=-1;resultCopied.style.display=DisplayStyle.None;
         }
-        private void ShareChallenge()
+        private void ShareChallenge()=>SendChallenge(ChallengeShareText);
+        // The message is built once per card: later taps send it again and reserve nothing.
+        private void ReturnChallenge()
         {
-            bool copied = ChallengeShare.Send(ChallengeShareText);
+            if(returnText==null)returnText=app.FirstRun?.ReserveChallengeReturn(returnCounted,returnHuman,returnRival);
+            if(returnText!=null)SendChallenge(returnText);
+        }
+        private void SendChallenge(string text)
+        {
+            bool copied = ChallengeShare.Send(text);
             copiedUntil = copied ? Time.unscaledTime + ChallengeCopiedSeconds : -1;
             resultCopied.style.display = copied ? DisplayStyle.Flex : DisplayStyle.None;
         }
