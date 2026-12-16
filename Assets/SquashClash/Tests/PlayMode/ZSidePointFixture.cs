@@ -134,6 +134,19 @@ namespace SquashClash.Runtime.Tests
             Assert.That(rally.Match, Is.Not.Null, "the Demo match starts");
         }
 
+        // For scenarios that advance the host without Tick before a human contact is solved: with fatigue on, the director reads the energy
+        // at the contact step, and it can only bring the energy one second (120 steps) past the last Tick. Same switch as ZVolleyV2Tests and ZBoastTests.
+        protected void FatigueOff() => app.Tuning.Set("fatigue.enabled", 0);
+
+        // For scenarios that need a rival error when the seeded Demo has none: only the Medium rival's aim and power noise grow. Read at the next point.
+        protected void NoisyRival()
+        {
+            var p = rally.Params.Clone();
+            p.MediumAimSigma = .6;
+            p.MediumPowerSigma = .4;
+            rally.SetParams(p);
+        }
+
         // One frame of ZDeviceFixture.Drive without the views: advance, process, tick (numbered and recorded by the oracle).
         protected void Step()
         {

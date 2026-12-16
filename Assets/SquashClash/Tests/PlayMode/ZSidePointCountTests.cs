@@ -79,6 +79,18 @@ namespace SquashClash.Runtime.Tests
             });
             Assert.That(rally.MatchProfileId, Is.EqualTo(profile), "scenario: the match plays with the profile under test");
             yield return FinishDemo();
+            // A profile can lose the seeded match without one point with a side (the finisher, right-handed, does). Only then, the same profile
+            // and hand play rematches with other autopilot seeds against a noisier rival; the premise below is asserted on the match that is shown.
+            for (int seed = 10; seed < 22 && oracle.Sided == 0; seed++)
+            {
+                AssertOracleClean();
+                NoisyRival();
+                rally.Seed = seed;
+                Click("match-result-rematch");
+                yield return Settle();
+                yield return FinishDemo();
+            }
+            Assert.That(rally.MatchProfileId, Is.EqualTo(profile), "scenario: the rematches keep the profile under test");
             AssertOracleClean();
             Assert.That(oracle.Sided, Is.Positive, "scenario: the player wins at least one point with a side");
             var row = Find(RowName);
@@ -152,6 +164,15 @@ namespace SquashClash.Runtime.Tests
                 PlayToEnd("held-tick", HeldFrame);
                 CompareMatch("seed 9, held Tick");
             }
+            // Spec CA-7: if the seed has no rival error after a human stroke, a scenario that produces one is added. Drive frames, noisier rival.
+            for (int seed = 10; seed < 22 && oracle.TotalRivalErrors == 0; seed++)
+            {
+                NoisyRival();
+                rally.Seed = seed;
+                rally.Rematch();
+                PlayToEnd("drive, noisy rival", Step);
+                CompareMatch("seed " + seed + ", noisy rival");
+            }
             TestContext.WriteLine(oracle.Report());
             AssertOracleClean();
             Assert.That(oracle.TotalSameTick, Is.Positive, "at least one point closes inside the Tick that accepted the last human stroke\n" + oracle.Report());
@@ -163,10 +184,13 @@ namespace SquashClash.Runtime.Tests
         [UnityTest]
         public IEnumerator CA07_APointWonOnTheServeHasNoSide()
         {
+            // The receiver starts beside the serve's landing, so it needs no run to return it. It misses on timing instead: a huge release
+            // noise, without the margin that keeps the rival's release inside its contact window.
             yield return StartDemo(Phones[2], RivalStyleId.Fondista, () =>
             {
                 var p = rally.Params.Clone();
-                p.ReactionS = 30;
+                p.MediumTimingSigmaMs = 1e7;
+                p.FondoReleaseMarginSigma = 0;
                 rally.SetParams(p);
             });
             Assert.That(Run(() => oracle.Points >= 1, 120), Is.True, "scenario: the first point ends");
@@ -185,6 +209,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return StartDemo(Phones[2], RivalStyleId.Fondista, () =>
             {
+                FatigueOff();
                 var p = rally.Params.Clone();
                 p.MaxShots = 1;
                 rally.SetParams(p);
@@ -292,7 +317,11 @@ namespace SquashClash.Runtime.Tests
         public IEnumerator CA08a_AVolleyChosenByTouchIsDeliveredWithTheSideOfItsRealContact()
         {
             var received = new List<(StrokeSide side, bool accepted)>();
-            yield return StartDemo(Phones[2], RivalStyleId.Fondista, () => rally.SidePoints.CandidateReceived += (side, ok) => received.Add((side, ok)));
+            yield return StartDemo(Phones[2], RivalStyleId.Fondista, () =>
+            {
+                FatigueOff();
+                rally.SidePoints.CandidateReceived += (side, ok) => received.Add((side, ok));
+            });
             SideCandidate found = null;
             int index = -1;
             var snapshot = new List<(StrokeSide side, bool accepted)>();
@@ -327,7 +356,11 @@ namespace SquashClash.Runtime.Tests
         public IEnumerator CA08b_ATwoWallShotIsDeliveredWithTheSideOfItsRealContact()
         {
             var received = new List<(StrokeSide side, bool accepted)>();
-            yield return StartDemo(Phones[2], RivalStyleId.Fondista, () => rally.SidePoints.CandidateReceived += (side, ok) => received.Add((side, ok)));
+            yield return StartDemo(Phones[2], RivalStyleId.Fondista, () =>
+            {
+                FatigueOff();
+                rally.SidePoints.CandidateReceived += (side, ok) => received.Add((side, ok));
+            });
             SideCandidate found = null;
             int index = -1, attempt = 0;
             var snapshot = new List<(StrokeSide side, bool accepted)>();
@@ -366,6 +399,7 @@ namespace SquashClash.Runtime.Tests
             const double Wide = .8, Normal = .02;
             yield return StartDemo(Phones[2], RivalStyleId.Fondista, () =>
             {
+                FatigueOff();
                 var p = rally.Params.Clone();
                 p.FootprintRadius = Wide;
                 rally.SetParams(p);
