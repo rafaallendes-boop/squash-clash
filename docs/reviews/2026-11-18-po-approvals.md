@@ -543,3 +543,15 @@ La spec es [docs/superpowers/specs/2026-12-15-puntos-por-lado.md](../superpowers
 Efecto:
 - Quedan aprobados los criterios CA-1–CA-14 y las decisiones P1–P13, con las recomendaciones de la spec, §6.
 - Parten la fase RED y la implementación.
+
+## 15 dic 2026 — Línea del rival: la placa se compara consigo misma sin consejo (comprobación del alto, criterio 8)
+
+Motivo: el GREEN2 de PlayMode de la implementación de la enmienda anterior (rama `sc/linea-rival`, head `e87b2bb6`) dio 64/70. Los 6 fallos son del SE con la pregunta abierta y están en una sola comprobación del criterio 8: «la placa mide lo mismo que las demás placas (±0,5 u)». En el SE simulado, las placas de 50 u miden 49,6626 u o 50,2334 u según su lugar en la lista (0,5709 u de diferencia), también entre placas sin consejo. La causa probable es el redondeo a la grilla de píxeles.
+
+Rafael respondió en la tarjeta de pregunta de SC-Lead, el 15 dic entre las 22:57 y las 23:02 (hora de Chile). Opción elegida, literal: «Compararla consigo misma sin línea, ±0,5 u». SC-Lead la transmitió así, literal: «Sí, cambia el criterio: compara la placa consigo misma en el mismo lugar sin consejo, manteniendo ±0,5 u».
+
+La spec enmendada es [docs/superpowers/specs/2026-12-15-linea-rival-etapa.md](../superpowers/specs/2026-12-15-linea-rival-etapa.md), §3 (criterios 8 y 11), §8, §9 y §10.
+
+Efecto:
+- Con la pregunta abierta, el alto de la placa de la próxima etapa se compara con el de esa misma placa sin consejo, en el mismo teléfono, idioma, lugar de la lista y avance, con ±0,5 u. Ya no se compara con las demás placas.
+- La tolerancia de ±0,5 u no cambia, y tampoco ningún otro criterio, umbral, margen, línea ni decisión.
