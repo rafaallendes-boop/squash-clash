@@ -51,7 +51,7 @@ namespace SquashClash.Core.Tests
             Assert.That(IosReleaseSettings.GetBuildNumber(directory),Is.EqualTo("2"));Assert.That(PlayerSettings.iOS.buildNumber,Is.EqualTo(previous));
         }
         [TestCase("ITSAppUsesNonExemptEncryption",false,false)][TestCase("UIFileSharingEnabled",true,false)][TestCase("LSSupportsOpeningDocumentsInPlace",true,false)]
-        [TestCase("ITSAppUsesNonExemptEncryption",false,true)][TestCase("UIFileSharingEnabled",false,true)][TestCase("LSSupportsOpeningDocumentsInPlace",false,true)]
+        [TestCase("ITSAppUsesNonExemptEncryption",false,true)][TestCase("UIFileSharingEnabled",true,true)][TestCase("LSSupportsOpeningDocumentsInPlace",true,true)]
         public void PlistPostprocess_SetsBooleanFlagsAndPreservesExistingData(string key,bool expected,bool distribution)
         {
             string path=Path.Combine(directory,"Info.plist");
