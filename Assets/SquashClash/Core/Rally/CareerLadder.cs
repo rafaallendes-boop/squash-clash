@@ -12,6 +12,8 @@ namespace SquashClash.Core.Rally
         private readonly string spanishEvent;
         // The event's name in the player's language (career.event.N); cities and rivals are names and stay as they are.
         public string Event=>Loc.Has("career.event."+Number)?Loc.Get("career.event."+Number):spanishEvent;
+        // One line of advice against this stage's rival, in the player's language (career.scout.N).
+        public string Scout=>Loc.Get("career.scout."+Number);
         public CareerStage(int number,string @event,string city,string rival,RivalStyleId style,AiLevel level)
         {Number=number;spanishEvent=@event;City=city;Rival=rival;Style=style;Level=level;}
     }

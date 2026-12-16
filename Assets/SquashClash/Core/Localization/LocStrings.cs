@@ -99,6 +99,15 @@ namespace SquashClash.Core.Localization
             T("career.event.6","Nacional","Nationals");
             T("career.event.7","Semifinal internacional","International Semifinal");
             T("career.event.8","Gran final","Grand Final");
+            // The rival line on the next stage's plate (spec 2026-12-15-linea-rival-etapa, section 6): approved word for word.
+            T("career.scout.1","Espera lejos de la T: juega corto.","Waits deep behind the T: play short.");
+            T("career.scout.2","En la T suele atacar tus cortos: juega largo.","On the T, short balls invite attack: go deep.");
+            T("career.scout.3","De todo un poco: mantenlo detrás de la T.","A bit of everything: keep him behind the T.");
+            T("career.scout.4","Busca la volea: juégale globos altos al fondo.","Looks for the volley: lob him high and deep.");
+            T("career.scout.5","Lee tus largos y se va atrás: juega corto.","Reads your deep game, drops back: go short.");
+            T("career.scout.6","Delante de la T suele atacar: tenlo al fondo.","In front of the T he tends to attack: go deep.");
+            T("career.scout.7","El que más arriesga: juega siempre largo.","Takes the most risks: keep your shots deep.");
+            T("career.scout.8","Más adelantado, más ataca: juega alto y largo.","Further up, he attacks more: lob him deep.");
             // Core: result card lines
             T("summary.points","Tus puntos: {0}","Your points: {0}");
             T("summary.long.one","1 largo","1 deep");

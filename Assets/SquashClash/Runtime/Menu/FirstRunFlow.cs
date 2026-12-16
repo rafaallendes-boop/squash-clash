@@ -51,7 +51,7 @@ namespace SquashClash.Runtime.Menu
         private VisualElement playerSwatch;
         private System.Action afterSelection;
         // «Camino a Los Ángeles» (spec 2026-12-11): the stage list, its rows, and the stage whose match is on the court (-1: none).
-        private VisualElement career;private Label careerLead;private Button menuCareer;private Button[] careerStages;private Button careerBack,careerRestart,careerRestartYes,careerRestartNo;private Label careerAsk;
+        private VisualElement career;private Label careerLead;private Button menuCareer;private Button[] careerStages;private Label[] careerScouts;private Button careerBack,careerRestart,careerRestartYes,careerRestartNo;private Label careerAsk;
         private int careerStage=-1,tutorialStage=-1;
         public int CareerStagePlaying=>careerStage;
         // «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md): the panel where a friend's code is typed, the challenge whose match is on
@@ -338,11 +338,13 @@ namespace SquashClash.Runtime.Menu
             var body=Row(career,"career-body","sc-credits-body");
             careerLead=Text("","sc-credits-lead");careerLead.name="career-lead";body.Add(careerLead);
             var list=Row(body,"career-stages","sc-career-stages");
-            careerStages=new Button[CareerLadder.Stages.Count];
+            careerStages=new Button[CareerLadder.Stages.Count];careerScouts=new Label[careerStages.Length];
             for(int i=0;i<careerStages.Length;i++)
             {
                 int index=i;
                 careerStages[i]=Add(list,"career-stage-"+(i+1),"",()=>PlayStage(index));careerStages[i].AddToClassList("sc-career-stage");
+                // The rival line, a third line inside the plate; it ignores picking, so a touch on it is a touch on the plate.
+                careerScouts[i]=Text("","sc-career-scout");careerScouts[i].name="career-stage-"+(i+1)+"-scout";careerStages[i].Add(careerScouts[i]);
             }
             // The foot (13 dic): «Volver» and «Empezar de nuevo» side by side, so the eight stages keep their room on the SE. «Empezar de nuevo» asks
             // in this same screen: the question and «Sí, empezar de nuevo» / «Cancelar» take the row's place until one is tapped (no native dialog).
@@ -356,11 +358,18 @@ namespace SquashClash.Runtime.Menu
             career.Add(Decor("career-tin","sc-menu-tin"));
         }
         // won: the saved ladder has a stage won (the only time «Empezar de nuevo» shows). asking: the question is up instead of «Volver» and it.
-        private void SetCareerAsking(bool asking){careerAsking=asking;ShowCareerFoot(CareerProgress.Load().Won>0);}
+        private void SetCareerAsking(bool asking){careerAsking=asking;ShowCareerFoot(CareerProgress.Load());}
         private bool careerAsking;
-        private void ShowCareerFoot(bool anyWon)
+        private void ShowCareerFoot(CareerLadder ladder)
         {
-            bool ask=careerAsking&&anyWon;
+            bool anyWon=ladder.Won>0,ask=careerAsking&&anyWon;
+            // The rival line gives its room to the question: while it is up the line is hidden and its plate is as tall as the others.
+            int scouted=ask?-1:ladder.NextStage;
+            for(int i=0;i<careerStages.Length;i++)
+            {
+                careerScouts[i].style.display=i==scouted?DisplayStyle.Flex:DisplayStyle.None;
+                careerStages[i].EnableInClassList("sc-career-stage--scout",i==scouted);
+            }
             careerAsk.style.display=ask?DisplayStyle.Flex:DisplayStyle.None;
             careerBack.style.display=ask?DisplayStyle.None:DisplayStyle.Flex;
             careerRestart.style.display=anyWon&&!ask?DisplayStyle.Flex:DisplayStyle.None;
@@ -376,13 +385,14 @@ namespace SquashClash.Runtime.Menu
         private void ShowCareer()
         {
             var ladder=CareerProgress.Load();
-            careerLead.text=ladder.Lead;ShowCareerFoot(ladder.Won>0);
+            careerLead.text=ladder.Lead;ShowCareerFoot(ladder);
             for(int i=0;i<careerStages.Length;i++)
             {
                 var state=ladder.State(i);var row=careerStages[i];
                 row.text=ladder.RowText(i);row.SetEnabled(state!=CareerStageState.Locked);
                 row.EnableInClassList("sc-career-stage--won",state==CareerStageState.Won);
                 row.EnableInClassList("sc-career-stage--next",i==ladder.NextStage);
+                careerScouts[i].text=CareerLadder.Stages[i].Scout;
             }
         }
         public void OpenCareer()
