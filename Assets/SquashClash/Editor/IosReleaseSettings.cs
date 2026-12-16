@@ -83,9 +83,9 @@ namespace SquashClash.EditorTools
             var plist = new PlistDocument();
             plist.ReadFromFile(path);
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
-            // Our install builds keep Documents shared. The archive that goes to TestFlight and the App Store does not expose it.
-            plist.root.SetBoolean("UIFileSharingEnabled", !distribution);
-            plist.root.SetBoolean("LSSupportsOpeningDocumentsInPlace", !distribution);
+            // With PO approval on 2026-12-16, the TestFlight archive shares Documents again. Revisit this before App Store release.
+            plist.root.SetBoolean("UIFileSharingEnabled", true);
+            plist.root.SetBoolean("LSSupportsOpeningDocumentsInPlace", true);
             // English (spec 2026-12-11-ingles): Spanish is the base language and the bundle declares Spanish and English.
             plist.root.SetString("CFBundleDevelopmentRegion", "es");
             var languages = plist.root.CreateArray("CFBundleLocalizations");
