@@ -30,6 +30,7 @@ Condensado el 16 dic 2026. Solo lo vigente. El original byte a byte está en [do
 - Al fusionar: head local/remoto exacto, árboles limpios, merge commit con segundo padre = head aprobado, `--match-head-commit`; retirar worktrees sin `--force` preservando ignorados. La fusión no acepta la etapa. (#17, #46/#47)
 - Al retirar un worktree, los ignorados se copian a `Logs/archive-<nombre>-<fecha>` del clon principal y se coteja que el inventario sea idéntico. `Library/` y `Builds/` son caché regenerable y no se archivan.
 - Ante un defecto o sorpresa: registrar y detenerse, sin corregir ni reintentar para obtener Pass. (12–13 nov) Una repetición única solo se hace con autorización expresa (de Rafael, o de quien tenga la delegación del día) y se registra como tal.
+- **Regla permanente de Rafael (PO), 16 dic 2026, 11:19 hora de Chile.** Cita literal «desde ahora, cuando falle solo ZBoastPreviewTests, se permite una repetición única registrada sin preguntarme». Como excepción a la regla anterior, si en una puerta falla solo `ZBoastPreviewTests`, se permite una repetición única, registrada como tal, sin preguntar a Rafael. Si falla cualquier otro test, solo o junto con `ZBoastPreviewTests`, o si `ZBoastPreviewTests` falla en la corrida original y en la repetición, se para y se pregunta a Rafael. Si la repetición pasa, se registran ambos resultados y la corrida original sigue constando como fallida.
 
 ## 3. Reglas inamovibles
 
