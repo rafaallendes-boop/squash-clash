@@ -229,9 +229,16 @@ namespace SquashClash.Runtime.Menu
             settingsVibration=Add(second,"settings-vibration","",ToggleVibration);settingsVibration.AddToClassList("sc-menu-switch");settingsVibration.AddToClassList("sc-settings-switch");
             settingsHand=Add(second,"settings-hand","",ToggleHand);settingsHand.AddToClassList("sc-menu-switch");settingsHand.AddToClassList("sc-settings-switch");settingsHand.AddToClassList("sc-menu-switch--last");
             var third=Row(body,"settings-switches-3","sc-menu-switches");
-            settingsCourt=Add(third,"settings-court","",ToggleCourt);settingsCourt.AddToClassList("sc-menu-switch");settingsCourt.AddToClassList("sc-settings-switch");
-            settingsDifficulty=Add(third,"settings-difficulty","",OpenDifficulty);settingsDifficulty.AddToClassList("sc-menu-switch");settingsDifficulty.AddToClassList("sc-settings-switch");settingsDifficulty.AddToClassList("sc-menu-switch--last");
-            AddSettingsMatchSetup(Row(body,"settings-switches-4","sc-menu-switches"));
+            settingsCourt=Add(third,"settings-court","",ToggleCourt);
+            settingsCourt.AddToClassList("sc-menu-switch");
+            settingsCourt.AddToClassList("sc-settings-switch");
+            settingsCourt.AddToClassList("sc-menu-switch--last");
+            var fourth=Row(body,"settings-switches-4","sc-menu-switches");
+            AddSettingsMatchSetup(fourth);
+            settingsDifficulty=Add(fourth,"settings-difficulty","",OpenDifficulty);
+            settingsDifficulty.AddToClassList("sc-menu-switch");
+            settingsDifficulty.AddToClassList("sc-settings-switch");
+            settingsDifficulty.AddToClassList("sc-menu-switch--last");
             Named(body,"settings-language-title",Loc.Get("settings.language"),"sc-credits-section");
             var row=Row(body,"settings-languages","sc-level-row");
             for(int i=0;i<languages.Length;i++)
