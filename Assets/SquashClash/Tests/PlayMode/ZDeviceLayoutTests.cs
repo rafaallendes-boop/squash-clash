@@ -176,6 +176,14 @@ namespace SquashClash.Runtime.Tests
             AssertStoreTextFits(privacy, context);
             AssertStoreTextFits(support, context);
 
+            if (screen == "settings")
+            {
+                Assert.That(layer.Q("settings-privacy-url"), Is.Null);
+                Assert.That(layer.Q("settings-support-url"), Is.Null);
+                Assert.That(layer.Q("settings-support-email"), Is.Null);
+                Assert.That(layer.Q("settings-link-notice"), Is.Null);
+            }
+
             const string site = "https://rafaallendes-boop.github.io/squash-clash/";
             string privacyUrl = site + (english ? "#english" : "#privacidad");
             string supportUrl = site + (english ? "#english" : "#soporte");
