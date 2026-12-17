@@ -1,0 +1,85 @@
+using NUnit.Framework;
+using SquashClash.Core.Court;
+using SquashClash.Core.Rally;
+using SquashClash.Core.Simulation;
+using SquashClash.Runtime.App;
+using SquashClash.Runtime.Rally;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace SquashClash.Core.Tests
+{
+    public sealed class MatchResultActionsTests
+    {
+        private GameObject court;
+        private RallyDirector director;
+        private RallyHud hud;
+        private VisualElement root;
+
+        [SetUp]
+        public void SetUp()
+        {
+            court = new GameObject("Result card fixture");
+            court.SetActive(false);
+            var app = court.AddComponent<AppBootstrap>();
+            director = court.AddComponent<RallyDirector>();
+            hud = court.AddComponent<RallyHud>();
+            SetProperty(app.Host, "Clock", new SimClock(120, .65));
+            root = new VisualElement();
+            var header = new VisualElement { name = "boot-header" };
+            root.Add(header);
+            hud.Initialize(app, director, header);
+        }
+
+        [TearDown]
+        public void TearDown() => Object.DestroyImmediate(court);
+
+        private void ShowFinishedMatch()
+        {
+            var match = new MatchScore(7, 2, PlayerId.Human);
+            for (var i = 0; i < 7; i++) match.PointWon(PlayerId.Human);
+            SetProperty(director, "Match", match);
+            SetProperty(director, "Rules", new PointRules(CourtDimensions.Standard(), .02f));
+            SetProperty(director, "Phase", RallyPhase.MatchOver);
+            SetProperty(director, "Active", true);
+            hud.ReceptionPracticeMatch = match;
+            hud.Refresh();
+        }
+
+        private static void SetProperty(object target, string name, object value) =>
+            target.GetType().GetProperty(name).SetValue(target, value);
+
+        [Test]
+        public void MatchResultActionsRequireFullOpacityEveryTimeTheCardOpens()
+        {
+            ShowFinishedMatch();
+            var card = root.Q("match-result-card");
+            var menu = card.Q<Button>("match-result-menu");
+            var rematch = card.Q<Button>("match-result-rematch");
+            Assert.That(card.style.opacity.value, Is.Zero);
+            Assert.That(menu.enabledInHierarchy, Is.False, "menu must ignore touches on the opening frame");
+            Assert.That(rematch.enabledInHierarchy, Is.False);
+            hud.Tick(RallyHud.ResultInSeconds / 2);
+            Assert.That(card.style.opacity.value, Is.InRange(0f, .999f));
+            Assert.That(menu.enabledInHierarchy, Is.False);
+            hud.Refresh();
+            hud.Tick(RallyHud.ResultInSeconds / 2);
+            Assert.That(card.style.opacity.value, Is.EqualTo(1f));
+            Assert.That(menu.enabledInHierarchy && rematch.enabledInHierarchy, Is.True);
+            SetProperty(director, "Active", false);
+            hud.Refresh();
+            ShowFinishedMatch();
+            Assert.That(menu.enabledInHierarchy, Is.False, "a second result starts locked again");
+        }
+
+        [Test]
+        public void MatchResultNeverOffersReceptionOrVolleyPractice()
+        {
+            ShowFinishedMatch();
+            hud.Tick(RallyHud.ResultInSeconds);
+            Assert.That(root.Q<Button>("match-result-practice-reception"), Is.Null);
+            Assert.That(root.Q<Button>("match-result-practice-volley"), Is.Null);
+            Assert.That(root.Q<Button>("match-result-menu").enabledInHierarchy, Is.True);
+        }
+    }
+}

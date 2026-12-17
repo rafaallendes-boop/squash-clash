@@ -14,6 +14,15 @@ namespace SquashClash.Core.Tests
         [SetUp] public void Setup(){directory=Path.Combine(Path.GetTempPath(),"squash-metrics-"+Guid.NewGuid().ToString("N"));}
         [TearDown] public void Cleanup(){if(Directory.Exists(directory))Directory.Delete(directory,true);}
         private static BuildInfo Build()=>new BuildInfo{version="test",gitHash="abc",profile="dev"};
+        [Test] public void StoreBuildDoesNotCreateTheMetricsDirectoryOrFiles()
+        {
+            var store = BuildInfo.FromJson("{\"version\":\"1.0\",\"profile\":\"prod\",\"disableLocalMetrics\":true}");
+            var log = new MetricsLog(directory, store);
+            log.Write("app-session", EffectiveConfig.From(ConfigFixtures.Default()), "", "", 0, 0, true, 0, "{}");
+            Assert.That(Directory.Exists(directory), Is.False);
+            Assert.That(log.CurrentFilePath, Is.Null);
+        }
+
         [Test] public void EveryLineCarriesTraceabilityAndPayloadCannotInjectLines()
         {
             var b=Build();var log=new MetricsLog(directory,b);var cfg=EffectiveConfig.From(ConfigFixtures.Default());
