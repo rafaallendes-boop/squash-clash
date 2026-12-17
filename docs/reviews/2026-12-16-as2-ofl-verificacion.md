@@ -70,4 +70,27 @@ PY
 
 ## Resultados
 
-Pendiente de gates. SC-PM registrará el `HEAD`, la salida de `scripts/check-release.sh` y el cotejo de ambos perfiles.
+Registrados por SC-PM el 16 dic 2026, 22:53 hora de Chile, sobre el `HEAD` `5108ba84` (árbol limpio). `scripts/check-release.sh` exportó `dev` y `prod` frescos (build 2111, versión 1.0, `gitHash` `5108ba84`) y terminó con `RELEASE-CHECK: OK` (`flags=OK` en ambos perfiles).
+
+```text
+HEAD 5108ba8436c465a78abe13893cebaf56010993e6
+e3b3b4e82f3a0cd32d458b1f14ea855b6fc0d94bf56fd52b982f836b9e8338a3  Assets/SquashClash/Runtime/Visual/Fonts/OFL.txt
+10b0e6bb43166a50fbe7cde2895bd7f703738a5da843acb5c97c95dc9ea26817  Assets/SquashClash/Runtime/Visual/Fonts/Barlow-OFL.txt
+cmp Rubik dev exit=0
+cmp Barlow dev exit=0
+cmp Rubik prod exit=0
+cmp Barlow prod exit=0
+```
+
+Comandos ejecutados desde la raíz del repositorio, con `fonts=Assets/SquashClash/Runtime/Visual/Fonts`:
+
+```sh
+for p in dev prod; do
+  d=Builds/iOS-$p/Data/Raw/Licenses
+  cmp "$fonts/OFL.txt" "$d/Rubik-OFL.txt"
+  cmp "$fonts/Barlow-OFL.txt" "$d/Barlow-OFL.txt"
+done
+```
+
+Los dos archivos de licencia están en `Builds/iOS-dev/Data/Raw/Licenses/` y `Builds/iOS-prod/Data/Raw/Licenses/` y coinciden byte a byte con los originales.
+
