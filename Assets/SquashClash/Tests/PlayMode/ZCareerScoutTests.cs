@@ -40,12 +40,12 @@ namespace SquashClash.Runtime.Tests
             if(!languagePending)return;
             Loc.Current=previousLanguage;languagePending=false;
         }
-        private IEnumerator BootIn(PhoneScreen screen,Language language)
+        private IEnumerator BootIn(PhoneScreen screen,Language language,int? guidedState=2)
         {
             if(!languagePending){previousLanguage=Loc.Current;languagePending=true;}
             testLanguage=language;
             SceneManager.sceneLoaded-=SelectLanguage;SceneManager.sceneLoaded+=SelectLanguage;
-            yield return Boot(screen,true);
+            yield return Boot(screen,true,guidedState);
             rally.SetNewServe(false);
             app.DevTools=false;yield return Settle();
             Assert.That(Loc.Current,Is.EqualTo(language),"the screens were built in the language under test");
@@ -150,14 +150,14 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator Criterion07a_TutorialUnseen_TouchingTheLineOpensTheTutorialWithTheStagePending()
         {
-            yield return BootIn(Phones[2],Language.Spanish);
+            yield return BootIn(Phones[2],Language.Spanish,guidedState:null);
             Assert.That(FirstRunFlow.TutorialSeen,Is.False);
             yield return OpenListToTouch();
             TouchTheLine();yield return Settle();
             AssertLoggedOnce();
-            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Tutorial),"criterion 7 (a): the tutorial opens");
+            ZGuidedRallyDriver.AssertGuidedLayer(root);
             Assert.That(flow.CareerStagePlaying,Is.EqualTo(-1),"criterion 7 (a): no match yet");
-            flow.SkipTutorial();yield return Settle();
+            Click(ZGuidedRallyDriver.Skip);yield return Settle();
             AssertStageMatchStarted();
         }
         [UnityTest] public IEnumerator Criterion07b_PlayerUnconfirmed_TouchingTheLineAsksForThePlayerFirst()

@@ -32,7 +32,8 @@ namespace SquashClash.Runtime.Tests
         [UnitySetUp]
         public IEnumerator Setup()
         {
-            yield return Boot(true);
+            int guidedState = TestContext.CurrentContext.Test.MethodName == nameof(Entry_OpensTheChooser_InDevAndProd) ? 0 : 2;
+            yield return Boot(true, guidedState: guidedState);
             app.Tuning.Set(LaunchKey, PreviousRecipe);
             app.LaunchCurrent();
         }
@@ -51,16 +52,26 @@ namespace SquashClash.Runtime.Tests
             Assert.That(FirstRunFlow.TutorialSeen, Is.False);
             long before = app.Host.LaunchId;
 
-            OpenChooser();
+            Click("menu-drill");
             yield return Settle();
 
-            Assert.That(Shown(Find("drills-layer")), Is.True);
+            ZGuidedRallyDriver.AssertGuidedLayer(root);
+            Assert.That(Shown(Find("drills-layer")), Is.False);
             Assert.That(Shown(Find("tutorial-layer")), Is.False);
             Assert.That(app.Clock.Paused, Is.True);
             Assert.That(rally.Active, Is.False);
             Assert.That(Mode.Active, Is.False);
             Assert.That(FirstRunFlow.TutorialSeen, Is.False);
-            AssertUnchangedLaunch(before);
+            Assert.That(app.Host.LaunchId, Is.GreaterThan(before));
+            Assert.That(app.Tuning.Applied.GetInt(LaunchKey), Is.EqualTo(PreviousRecipe));
+            Click(ZGuidedRallyDriver.Skip);
+            yield return Settle();
+            Assert.That(Shown(Find("drills-layer")), Is.True);
+            Assert.That(Mode.Active, Is.False);
+            long guidedLaunch = app.Host.LaunchId;
+            Click("drills-start");
+            Assert.That(Mode.Active, Is.True);
+            Assert.That(app.Host.LaunchId, Is.GreaterThan(guidedLaunch));
         }
 
         [Test]

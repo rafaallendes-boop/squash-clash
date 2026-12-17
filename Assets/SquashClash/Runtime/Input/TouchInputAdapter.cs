@@ -9,6 +9,18 @@ namespace SquashClash.Runtime.Input
     public sealed class TouchInputAdapter : MonoBehaviour
     {
         private readonly HashSet<int> suppressed=new HashSet<int>(),active=new HashSet<int>();
+        private readonly Dictionary<int, InputDevice> guidedTouches = new Dictionary<int, InputDevice>();
+        private Action<TouchSample> guidedReceiver;
+        private Func<Vector2, bool> guidedUiBlocker;
+
+        internal void SetGuidedReceiver(Action<TouchSample> receiver, Func<Vector2, bool> overUi = null)
+        {
+            if (guidedReceiver == receiver) return;
+            CancelSystem();
+            guidedReceiver = receiver;
+            guidedUiBlocker = overUi;
+        }
+
         private InputSettings boundSettings;private bool mergingBefore,blocked,focused=true,paused;
 #if UNITY_IOS && !UNITY_EDITOR
         private UnityEngine.iOS.SystemGestureDeferMode gesturesBefore;
@@ -38,10 +50,12 @@ namespace SquashClash.Runtime.Input
             UnityEngine.iOS.Device.deferSystemGesturesMode=gesturesBefore|UnityEngine.iOS.SystemGestureDeferMode.BottomEdge;
 #endif
             InputSystem.onEvent+=OnInput;
+            InputSystem.onDeviceChange+=OnDeviceChange;
         }
         private void OnDisable()
         {
-            InputSystem.onEvent-=OnInput;CancelSystem();
+            InputSystem.onEvent-=OnInput;InputSystem.onDeviceChange-=OnDeviceChange;CancelSystem();
+            guidedTouches.Clear();
             if(boundSettings!=null)boundSettings.disableRedundantEventsMerging=mergingBefore;
 #if UNITY_IOS && !UNITY_EDITOR
             UnityEngine.iOS.Device.deferSystemGesturesMode=gesturesBefore;
@@ -68,14 +82,28 @@ namespace SquashClash.Runtime.Input
             if(phase==TouchPhaseKind.Began)
             {
                 active.Add(raw.touchId);
-                if(blocked||!focused||paused||e.time<canceledBefore||!IsPointAllowed(raw.position)||(UiBlocker?.Invoke(raw.position)??false))suppressed.Add(raw.touchId);
+                if(guidedReceiver!=null)guidedTouches[raw.touchId]=device;
+                else guidedTouches.Remove(raw.touchId);
+                if(blocked||!focused||paused||e.time<canceledBefore||!IsPointAllowed(raw.position)||((guidedReceiver!=null?guidedUiBlocker:UiBlocker)?.Invoke(raw.position)??false))suppressed.Add(raw.touchId);
                 else suppressed.Remove(raw.touchId);
             }
             bool ending=phase==TouchPhaseKind.Ended||phase==TouchPhaseKind.Canceled;
             bool ignore=suppressed.Contains(raw.touchId)||blocked||!focused||paused||e.time<canceledBefore;
-            if(ending){active.Remove(raw.touchId);suppressed.Remove(raw.touchId);}
-            if(!ignore)SampleReceived?.Invoke(sample);
+            bool guided=guidedTouches.TryGetValue(raw.touchId,out var origin)&&origin==device;
+            if(ending){active.Remove(raw.touchId);suppressed.Remove(raw.touchId);guidedTouches.Remove(raw.touchId);}
+            if(!ignore)
+            {
+                if(guided)guidedReceiver?.Invoke(sample);
+                else if(guidedReceiver==null)SampleReceived?.Invoke(sample);
+            }
             else SampleFiltered?.Invoke(sample,blocked?"dev":!focused?"focus":paused?"pause":!IsPointAllowed(raw.position)?"outside-safe-area":"suppressed-ui-or-contact");
+        }
+        private void OnDeviceChange(InputDevice device, InputDeviceChange change)
+        {
+            if(guidedReceiver==null||!guidedTouches.ContainsValue(device))return;
+            if(change==InputDeviceChange.Removed||change==InputDeviceChange.Disconnected||
+                change==InputDeviceChange.Disabled||change==InputDeviceChange.SoftReset||change==InputDeviceChange.HardReset)
+                CancelSystem();
         }
         public void CancelSystem()
         {

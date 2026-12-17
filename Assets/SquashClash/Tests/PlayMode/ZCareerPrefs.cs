@@ -17,7 +17,7 @@ namespace SquashClash.Runtime.Tests
     public sealed class ZCareerPrefs
     {
         internal static string[] AllKeys=>Keys;
-        private static readonly string[] Keys=new[]{CareerProgress.Key,CourtChoice.Key,FirstRunFlow.ReceivingPracticeSeenKey,FirstRunFlow.RivalMatchesKey,FirstRunFlow.LevelKey,FirstRunFlow.TutorialSeenKey,MatchSetup.Key,"sc.firstRun.sound","sc.music","sc.hand"}
+        private static readonly string[] Keys=new[]{CareerProgress.Key,CourtChoice.Key,FirstRunFlow.ReceivingPracticeSeenKey,FirstRunFlow.RivalMatchesKey,FirstRunFlow.LevelKey,FirstRunFlow.TutorialSeenKey,"sc.firstRun.guidedRally",MatchSetup.Key,"sc.firstRun.sound","sc.music","sc.hand"}
             .Concat(PersonalRecords.AllKeys()).Concat(FirstMatchHints.AllKeys()).Distinct().ToArray();
         private static Dictionary<string,(bool exists,string text,int whole,float number)> pending;
         public static void SaveAndClear()

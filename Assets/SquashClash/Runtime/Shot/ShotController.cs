@@ -70,7 +70,27 @@ namespace SquashClash.Runtime.Shot
         public bool VolleyShown=>Volley.Exists&&!volleySwitched;
         public ContactPlan ShownPlan=>VolleyShown?Volley.Plan:Plan;
         public static readonly Color VolleyTint=new Color(1f,.72f,.16f);
-        private readonly Queue<ClosedGesture> orders=new Queue<ClosedGesture>();
+        private readonly Queue<(ClosedGesture Gesture, GuidedOrder Guided)> orders =
+            new Queue<(ClosedGesture, GuidedOrder)>();
+        private GuidedOrder guidedOrder;
+        private object guidedToken;
+        private long guidedLaunch;
+        private Func<ClosedGesture, bool> guidedAdmission;
+        private sealed class GuidedOrder
+        {
+            internal object Token;
+            internal ContactPlan Plan;
+            internal double Target;
+            internal string Kind;
+            internal string AttemptId;
+        }
+
+        [Serializable] private sealed class GuidedTouch
+        {
+            public long LaunchId;
+            public string AttemptId;
+            public double TouchBeganAtReal, TouchReleaseAtReal, TouchReceivedAtReal, ReleaseEventAtReal;
+        }
         private readonly HashSet<string> seen=new HashSet<string>();
         private ShotRecord pendingContact;
         private int recordVersion;
@@ -142,6 +162,7 @@ namespace SquashClash.Runtime.Shot
             CausalReference=null;LastCausal=default;causalBody=nextCausalBody;nextCausalBody=null;
             volleyPlanner=nextVolley;nextVolley=null;volleyCommitter=nextVolleyCommit;nextVolleyCommit=null;VolleyCommitted=false;VolleyChoice=null;volleyHapticFired=false;receptionBody=causalBody;volleySwitched=false;Volley=default;VolleyPresented=null;VolleyCausalReference=null;UsedCausalReference=null;LastOpportunity=Opportunity.Bounce;LastStrokeBoast=authoritativeBoast=false;
             Snapshot=new ShotConfig(cfg.Source);ring.BeginReception(Snapshot.Reception.GetInt("timing.aidLevel"));Haptics.Enabled=Snapshot.Reception.GetBool("feedback.haptics");seen.Clear();Presented=new PresentedPlans();AttemptConsumed=WaitingForContact=false;
+            guidedOrder=null;
             LastRecord=LastClosureRecord=pendingContact=null;gate.Reset(app.Host.LaunchId);LastPresentation=null;PresentationCount=0;LastDiscardReason=null;LastSolution=default;closedAt=null;recordVersion=0;
             double start=Stopwatch.GetTimestamp();
             var legal=new LegalSettings((float)cfg.Source.Get("legal.minHeight"),(float)cfg.Source.Get("legal.maxHeight"),cfg.Physics.StepHz,cfg.Physics.Gravity,cfg.Physics.BallRadius,cfg.Court);
@@ -255,26 +276,98 @@ namespace SquashClash.Runtime.Shot
             {reason="outside-reception";return false;}
             return true;
         }
-        public void Enqueue(ClosedGesture gesture)=>orders.Enqueue(gesture);
+        internal void ArmGuided(object token, long launchId, Func<ClosedGesture, bool> admission)
+        {
+            guidedToken = token;
+            guidedLaunch = launchId;
+            guidedAdmission = admission;
+        }
+
+        internal void DisarmGuided(object token)
+        {
+            if (!ReferenceEquals(token, guidedToken)) return;
+            guidedToken = null;
+            guidedAdmission = null;
+        }
+
+        internal bool HasPendingSwing(long launchId)
+        {
+            foreach (var entry in orders)
+                if (entry.Gesture.LaunchId == launchId && entry.Gesture.Outcome == GestureOutcome.Swing) return true;
+            return WaitingForContact && app.Host.LaunchId == launchId;
+        }
+
+        internal bool CanDeliverGuided(ClosedGesture order, ContactPlan plan, double target)
+        {
+            var host = app.Host;
+            return order.LaunchId == host.LaunchId && guidedLaunch == host.LaunchId && app.DevHasInputFocus &&
+                !app.Clock.Paused && Plan.Version == plan.Version && !AttemptConsumed &&
+                host.ObservedRealTime >= order.ReleaseAt &&
+                GuidedShotTiming.Matches(Presented, order.ReleaseAt, plan, target, out double publishedAt) &&
+                !host.ClockMap.InvalidSince(Math.Max(order.BeganAt, publishedAt)) &&
+                (plan.TStarStep > host.Current.Step ? host.IsRunning : host.TryGetHistoricalState(plan.TStarStep, out _));
+        }
+
+        internal bool EnqueueGuided(object token, ClosedGesture order, ClosedGesture original, ContactPlan plan,
+            double target, bool held)
+        {
+            if (guidedOrder != null || token == null || !ReferenceEquals(token, guidedToken) ||
+                !CanDeliverGuided(order, plan, target)) return false;
+
+            guidedOrder = new GuidedOrder
+            {
+                Token = token, Plan = plan, Target = target, AttemptId = order.AttemptId,
+                Kind = held ? "guided-held" : "guided-scheduled"
+            };
+            var trace = new GuidedTouch
+            {
+                LaunchId = order.LaunchId, AttemptId = order.AttemptId, TouchBeganAtReal = original.BeganAt,
+                TouchReleaseAtReal = original.ReleaseAt, TouchReceivedAtReal = original.ReceivedAt,
+                ReleaseEventAtReal = order.ReleaseAt
+            };
+            app.Metrics?.Write(guidedOrder.Kind + "-touch", app.Host.ActiveConfig, app.ActivePresetName,
+                app.ActivePresetFileHash, app.Tuning.PendingKeys.Count, app.MetricsSeed, !app.Clock.MetricsInvalid,
+                app.Clock.DroppedSinceRestart, JsonUtility.ToJson(trace));
+            orders.Enqueue((order, guidedOrder));
+            return true;
+        }
+
+        public void Enqueue(ClosedGesture gesture)
+        {
+            if (guidedToken != null && gesture.LaunchId == guidedLaunch &&
+                guidedAdmission?.Invoke(gesture) == true) return;
+            orders.Enqueue((gesture, null));
+        }
         public void ProcessPending()
         {
             if(app==null)return;
             RefreshClockPresentation();TickVolleySwitch();TickVolleyHaptic();
-            while(orders.Count>0)Process(orders.Dequeue());
+            while(orders.Count>0)
+            {
+                var entry=orders.Dequeue();
+                var guided=entry.Guided;
+                if(guided!=null&&(!ReferenceEquals(guided.Token,guidedToken)||
+                    !CanDeliverGuided(entry.Gesture,guided.Plan,guided.Target)))
+                {
+                    Discard(entry.Gesture,"guided-context-changed",guided.Kind);
+                    continue;
+                }
+                Process(entry.Gesture,guided?.Kind);
+            }
         }
-        private void Process(ClosedGesture order)
+        private void Process(ClosedGesture order,string provenance)
         {
             if(ServeAim!=null){if(ServeOrder(order))ServeAim(order);return;}
-            if(order.LaunchId!=app.Host.LaunchId){Discard(order,"wrong-launch");return;}
+            if(order.LaunchId!=app.Host.LaunchId){Discard(order,"wrong-launch",provenance);return;}
             if(!PracticeEnabled)return;
-            if(!Available){Discard(order,"unsupported-backend");return;}
-            if(string.IsNullOrEmpty(order.AttemptId)||!seen.Add(order.AttemptId)){Discard(order,"duplicate-order");return;}
-            LastClosureRecord=BaseRecord(order);LastClosureRecord.Result="Closure";Write("shot-gesture",LastClosureRecord);GestureClosed?.Invoke(LastClosureRecord);
+            if(!Available){Discard(order,"unsupported-backend",provenance);return;}
+            if(string.IsNullOrEmpty(order.AttemptId)||!seen.Add(order.AttemptId)){Discard(order,"duplicate-order",provenance);return;}
+            LastClosureRecord=BaseRecord(order);LastClosureRecord.Result="Closure";Write("shot-gesture",LastClosureRecord,provenance);GestureClosed?.Invoke(LastClosureRecord);
             if(order.Outcome!=GestureOutcome.Swing)return;
-            if(AttemptConsumed){Discard(order,"attempt-consumed");return;}
+            if(AttemptConsumed){Discard(order,"attempt-consumed",provenance);return;}
             if(!order.HasRelease||!Finite(order.ReleaseAt)||!Finite(order.BeganAt)||order.ReleaseAt<order.BeganAt||!Finite(order.P)||order.P<0||order.P>1||!Finite(order.Aim.x)||!Finite(order.Aim.y)||order.Source==null)
-            {Discard(order,"invalid-order");return;}
-            if(!CanBegin(order.BeganAt,out var reason)){Discard(order,reason);return;}
+            {Discard(order,"invalid-order",provenance);return;}
+            if(!CanBegin(order.BeganAt,out var reason)){Discard(order,reason,provenance);return;}
             // Reserve before any callback or solver. Failed timing / no plan / system failure never reopens it.
             AttemptConsumed=true;authoritativeBoast=false;var shot=Snapshot.WithGesture(order.Source);
             // The opportunity whose segment holds the release (spec 7.1.3 case 14); always the bounce one without a volley.
@@ -287,7 +380,7 @@ namespace SquashClash.Runtime.Shot
             var decision=OpportunityContract.Decide(order.ReleaseAt,Presented,offered.Exists?VolleyPresented:null,offered,app.Host.ClockMap,authoritative,shot.Timing,false,out _,ServeReceptionEarlyMs);
             var record=BaseRecord(order);
             if(volley){record.KInSteps=used.KIn.Steps;record.KOutSteps=used.KOut.Steps;record.TStarStep=used.TStarStep;record.Side=used.Side.ToString();}
-            FillDecision(record,decision);record.Version=++recordVersion;LastRecord=record;Write("shot-order",record);
+            FillDecision(record,decision);record.Version=++recordVersion;LastRecord=record;Write("shot-order",record,provenance);
             if(volleyPlanner!=null)RecordOpportunityOrder(order.AttemptId);
             ring.Show(Plan,record.TargetContactAtReal,false,Snapshot.Timing);
             if(decision.Result!=ShotResult.Perfect&&decision.Result!=ShotResult.Valid){Finish(record);return;}
@@ -329,6 +422,7 @@ namespace SquashClash.Runtime.Shot
         {
             double start=Stopwatch.GetTimestamp();
             var cfg=app.Host.ActiveConfig;
+            string provenance=GuidedProvenance(order.LaunchId,order.AttemptId);
             var reference=UsedCausalReference??CausalReference;var body=reference.BodyAt(contact.Step);
             var arm=strikerFatigue!=null?strikerFatigue(contact.Step,authoritative):FatigueArm.None;
             var factory=new AnalyticBallSimulationFactory(UnityEngine.Physics.bounceThreshold);
@@ -353,12 +447,12 @@ namespace SquashClash.Runtime.Shot
                 var line=new BoastTrace{launchId=order.LaunchId,attemptId=order.AttemptId,contactStep=contact.Step,authoritative=authoritative,wall=order.Side.Wall.ToString(),aimZ=order.Side.Z,aimY=order.Side.Y,
                     usedZ=boast.Used.Z,usedY=boast.Used.Y,frontX=boast.Front.x,frontY=boast.Front.y,requestedSpeed=boast.RequestedSpeed,speed=boast.Speed,evaluations=boast.Evaluations,reason=boast.Reason,solved=boast.Solved,
                     fellBack=LastCausal.FellBack,fallbackX=LastCausal.FallbackAim.x,fallbackY=LastCausal.FallbackAim.y};
-                app.Metrics?.Write("shot-boast",cfg,record.Preset,record.FileHash,record.Pending,record.Seed,!app.Clock.MetricsInvalid,app.Clock.DroppedSinceRestart,JsonUtility.ToJson(line));
+                app.Metrics?.Write(TraceKind("shot-boast",provenance),cfg,record.Preset,record.FileHash,record.Pending,record.Seed,!app.Clock.MetricsInvalid,app.Clock.DroppedSinceRestart,JsonUtility.ToJson(line));
             }
             // Only the authoritative solve decides what the stroke was; a preview solve before the contact claims nothing.
             if(authoritative)authoritativeBoast=order.Side.Exists&&boast.Solved&&!LastCausal.FellBack;
             var trace=CausalShotTrace.Create("Human",order.LaunchId,order.AttemptId,contact.Step,reference,body,LastCausal);
-            app.Metrics?.Write("shot-causal",cfg,record.Preset,record.FileHash,record.Pending,record.Seed,!app.Clock.MetricsInvalid,app.Clock.DroppedSinceRestart,JsonUtility.ToJson(trace));
+            app.Metrics?.Write(TraceKind("shot-causal",provenance),cfg,record.Preset,record.FileHash,record.Pending,record.Seed,!app.Clock.MetricsInvalid,app.Clock.DroppedSinceRestart,JsonUtility.ToJson(trace));
             var solution=LastCausal.Solution;
             // Front deep drive (design 2026-11-20): human-only side-wall guard after the causal layer and the intention. Off, or
             // outside its zone, the causal solution is used bit for bit. One metrics line per solve inside the zone.
@@ -370,7 +464,7 @@ namespace SquashClash.Runtime.Shot
                 if(FrontDeepDriveOn)solution=FrontDeepDrive.Apply(contact.Position,frontAim,order.P,original,cfg.Court,factory,cfg.Physics,ShotIntentSolver.DefaultFootprintRadius,out info);
                 var deep=new FrontDeepTrace{launchId=order.LaunchId,attemptId=order.AttemptId,contactStep=contact.Step,on=FrontDeepDriveOn,acted=info.Acted,reason=info.Reason,
                     t=info.T,evaluations=info.Evaluations,originalX=original.TargetUsed.x,chosenX=solution.TargetUsed.x,y=solution.TargetUsed.y};
-                app.Metrics?.Write("front-deep",cfg,record.Preset,record.FileHash,record.Pending,record.Seed,!app.Clock.MetricsInvalid,app.Clock.DroppedSinceRestart,JsonUtility.ToJson(deep));
+                app.Metrics?.Write(TraceKind("front-deep",provenance),cfg,record.Preset,record.FileHash,record.Pending,record.Seed,!app.Clock.MetricsInvalid,app.Clock.DroppedSinceRestart,JsonUtility.ToJson(deep));
             }
             // Lob guard (design 2026-12-14): human-only, after the front deep drive and never for a declared two-wall shot. Off, or outside its
             // zone, the solution is used bit for bit. One metrics line per solve inside the zone.
@@ -380,7 +474,7 @@ namespace SquashClash.Runtime.Shot
                 if(LobGuardOn)solution=LobGuard.Apply(contact.Position,aim,order.P,original,cfg.Court,factory,cfg.Physics,ShotIntentSolver.DefaultFootprintRadius,ShotPaceSettings.From(cfg.Source).VMin,out info);
                 var lob=new LobGuardTrace{launchId=order.LaunchId,attemptId=order.AttemptId,contactStep=contact.Step,on=LobGuardOn,acted=info.Acted,reason=info.Reason,
                     originalSpeed=original.Speed,chosenSpeed=solution.Speed,y=solution.TargetUsed.y,evaluations=info.Evaluations};
-                app.Metrics?.Write("lob-guard",cfg,record.Preset,record.FileHash,record.Pending,record.Seed,!app.Clock.MetricsInvalid,app.Clock.DroppedSinceRestart,JsonUtility.ToJson(lob));
+                app.Metrics?.Write(TraceKind("lob-guard",provenance),cfg,record.Preset,record.FileHash,record.Pending,record.Seed,!app.Clock.MetricsInvalid,app.Clock.DroppedSinceRestart,JsonUtility.ToJson(lob));
             }
             record.PaceDistanceM=LastCausal.Pace.DistanceM;record.PaceGamma=LastCausal.Pace.Gamma;record.RequestedSpeedLinear=LastCausal.Pace.LinearSpeed;record.RequestedSpeed=LastCausal.Pace.Speed;
             record.SolverCostMs+=(Stopwatch.GetTimestamp()-start)*1000/Stopwatch.Frequency;return solution;
@@ -421,17 +515,23 @@ namespace SquashClash.Runtime.Shot
         {pendingContact=null;WaitingForContact=false;record.Result=result.ToString();record.Reason=reason;Finish(record);}
         private void Finish(ShotRecord record)
         {
-            record.Version=++recordVersion;LastRecord=record;Write("shot",record);notes.Show(record);
+            string provenance=GuidedProvenance(record.LaunchId,record.AttemptId);
+            bool heldPerfect=provenance=="guided-held"&&record.Applied&&record.Result==nameof(ShotResult.Perfect);
+            record.Version=++recordVersion;LastRecord=record;Write("shot",record,provenance);
+            if(heldPerfect)notes.ShowText(string.Empty);else notes.Show(record);
             LastStrokeBoast=authoritativeBoast&&record.Applied&&(record.Result==nameof(ShotResult.Perfect)||record.Result==nameof(ShotResult.Valid));
-            Present(record);
+            Present(record,provenance,heldPerfect);
             ShotResolved?.Invoke(record);
         }
-        private void Present(ShotRecord record)
+        private void Present(ShotRecord record,string provenance,bool heldPerfect)
         {
             int before=gate.DiscrepancyCount;
             if(!gate.TryDeliver(record,app.Host.LaunchId,out var p,out _))
-            {if(gate.DiscrepancyCount>before)WriteDiscrepancy(record);return;}
-            LastPresentation=p;PresentationCount++;WritePresentation(p);PresentationDelivered?.Invoke(p);
+            {if(gate.DiscrepancyCount>before)WriteDiscrepancy(record,provenance);return;}
+            if(heldPerfect)
+                p=new ShotPresentation(p.LaunchId,p.AttemptId,PresentationCategory.Valid,p.Version,p.Fail,p.DeltaMs,
+                    p.HasContact,p.ContactStep,p.ContactPosition,p.Side);
+            LastPresentation=p;PresentationCount++;WritePresentation(p,provenance);PresentationDelivered?.Invoke(p);
         }
         public void CloseReception()
         {
@@ -461,10 +561,10 @@ namespace SquashClash.Runtime.Shot
             r.PlanVersion=d.PlanVersionUsed;r.PlanPresentedAtReal=d.PlanPresentedAtReal;r.TargetContactAtReal=d.TargetContactAtReal;r.ReleaseCorrectedAtReal=d.ReleaseCorrectedAtReal;
             r.QuantizationErrorMsSigned=d.QuantizationErrorMsSigned;r.UsedNeighborLegalStep=d.UsedNeighborLegalStep;r.QuantizationAboveThirdOfA=d.QuantizationAboveThirdOfA;
         }
-        private void Discard(ClosedGesture o,string reason)
-        {LastDiscardReason=reason;if(Snapshot==null)return;var r=BaseRecord(o);r.Result="Discarded";r.Reason=reason;Write("shot-discarded",r);}
-        private void Write(string kind,ShotRecord record)
-        {record.f_r=recordsFatigue?receptionFatigue:0;app.Metrics?.Write(kind,app.Host.ActiveConfig,record.Preset,record.FileHash,record.Pending,record.Seed,!app.Clock.MetricsInvalid,app.Clock.DroppedSinceRestart,record.ToJson(recordsFatigue));}
+        private void Discard(ClosedGesture o,string reason,string provenance)
+        {LastDiscardReason=reason;if(Snapshot==null)return;var r=BaseRecord(o);r.Result="Discarded";r.Reason=reason;Write("shot-discarded",r,provenance);}
+        private void Write(string kind,ShotRecord record,string provenance=null)
+        {record.f_r=recordsFatigue?receptionFatigue:0;app.Metrics?.Write(TraceKind(kind,provenance),app.Host.ActiveConfig,record.Preset,record.FileHash,record.Pending,record.Seed,!app.Clock.MetricsInvalid,app.Clock.DroppedSinceRestart,record.ToJson(recordsFatigue));}
         // Runs even with an empty queue: preparation follows clock availability, never attempt data.
         private void RefreshClockPresentation()
         {
@@ -535,10 +635,13 @@ namespace SquashClash.Runtime.Shot
         }
         [Serializable] private sealed class PresentationLine
         {public long launchId,contactStep;public string attemptId,category,fail,description;public int version;public bool hasContact;public double observedRealTime;}
-        private void WritePresentation(ShotPresentation p)
-        {WriteLine("shot-presentation",new PresentationLine{launchId=p.LaunchId,attemptId=p.AttemptId,category=p.Category.ToString(),version=p.Version,hasContact=p.HasContact,contactStep=p.ContactStep,fail=p.Fail,observedRealTime=app.Host.ObservedRealTime});}
-        private void WriteDiscrepancy(ShotRecord record)
-        {WriteLine("shot-presentation-discrepancy",new PresentationLine{launchId=record.LaunchId,attemptId=record.AttemptId,category=record.Result,version=record.Version,description=gate.LastDiscrepancy,observedRealTime=app.Host.ObservedRealTime});}
+        private string GuidedProvenance(long launchId,string attemptId)
+            =>guidedOrder!=null&&launchId==guidedLaunch&&attemptId==guidedOrder.AttemptId?guidedOrder.Kind:null;
+        private static string TraceKind(string kind,string provenance)=>provenance==null?kind:provenance+"-"+kind;
+        private void WritePresentation(ShotPresentation p,string provenance)
+        {WriteLine(TraceKind("shot-presentation",provenance),new PresentationLine{launchId=p.LaunchId,attemptId=p.AttemptId,category=p.Category.ToString(),version=p.Version,hasContact=p.HasContact,contactStep=p.ContactStep,fail=p.Fail,observedRealTime=app.Host.ObservedRealTime});}
+        private void WriteDiscrepancy(ShotRecord record,string provenance)
+        {WriteLine(TraceKind("shot-presentation-discrepancy",provenance),new PresentationLine{launchId=record.LaunchId,attemptId=record.AttemptId,category=record.Result,version=record.Version,description=gate.LastDiscrepancy,observedRealTime=app.Host.ObservedRealTime});}
         private void WriteLine(string kind,PresentationLine line)
         {app.Metrics?.Write(kind,app.Host.ActiveConfig,app.ActivePresetName,app.ActivePresetFileHash,app.Tuning.PendingKeys.Count,app.MetricsSeed,!app.Clock.MetricsInvalid,app.Clock.DroppedSinceRestart,JsonUtility.ToJson(line));}
         private static bool Finite(double x)=>!double.IsNaN(x)&&!double.IsInfinity(x);

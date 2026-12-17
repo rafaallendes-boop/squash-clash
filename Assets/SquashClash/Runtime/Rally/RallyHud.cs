@@ -206,6 +206,7 @@ namespace SquashClash.Runtime.Rally
             bannerHint=new VisualElement{name="rally-banner-hint",pickingMode=PickingMode.Ignore};bannerHint.AddToClassList("sc-banner-hint");bannerHint.style.display=DisplayStyle.None;
             bannerHintIcon=new VisualElement{name="rally-banner-hint-icon",pickingMode=PickingMode.Ignore};bannerHintIcon.AddToClassList("sc-hint-icon");bannerHint.Add(bannerHintIcon);
             bannerHintText=Text("","sc-hint-text");bannerHintText.name="rally-banner-hint-text";bannerHint.Add(bannerHintText);bannerCard.Add(bannerHint);
+            BuildStaminaNote(top);
             referee=new VisualElement{name="rally-referee",pickingMode=PickingMode.Ignore};referee.AddToClassList("sc-referee-layer");referee.style.display=DisplayStyle.None;top.Add(referee);
             var refereeCard=new VisualElement{name="rally-referee-card",pickingMode=PickingMode.Ignore};refereeCard.AddToClassList("sc-referee");referee.Add(refereeCard);
             refereeTin=Text(RefereeCall.Tin,"sc-referee-tin");refereeTin.name="rally-referee-tin";refereeCard.Add(refereeTin);
@@ -793,6 +794,7 @@ namespace SquashClash.Runtime.Rally
             ReportHints();
             RefreshEnergy(active);
             RefreshReplay();
+            RefreshStaminaNote(showServeGuide,paused);
             PlaceSides();
             TickChallenge();
             if(!active)

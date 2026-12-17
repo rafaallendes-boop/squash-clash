@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using SquashClash.Core.Rally;
+using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
@@ -28,7 +29,7 @@ namespace SquashClash.Runtime.Tests
         {
             Assert.That(Events("app-session").Count(r=>r.action=="start"),Is.EqualTo(1));
             Click("menu-settings");Click("settings-difficulty");Click("difficulty-level-hard");Click("difficulty-back");Click("settings-back");Handedness.Left=true;rally.Autopilot=true;rally.AutopilotTimingSigmaMs=30;rally.Seed=9;
-            Click("menu-play");for(int i=0;i<6;i++)Click("tutorial-next");Refresh();yield return null;
+            Click("menu-howto");for(int i=0;i<6;i++)Click("tutorial-next");Click("menu-play");Refresh();yield return null;
             var steps=Events("tutorial-step");Assert.That(steps.Select(r=>r.step),Is.EqualTo(new[]{1,2,3,4,5,6}));Assert.That(steps.All(r=>r.completed&&!r.skipped&&r.durationSeconds>=0),Is.True);
             var start=Last("match-start");Assert.That(start.difficulty,Is.EqualTo("Hard"));Assert.That(start.hand,Is.EqualTo("left"));
             Handedness.Left=false;
@@ -54,7 +55,7 @@ namespace SquashClash.Runtime.Tests
 
         [UnityTest] public IEnumerator TutorialSkipAndMenuExit_RecordSkippedStepsAndAbandonment()
         {
-            Click("menu-play");Click("tutorial-next");Click("tutorial-skip");Refresh();yield return null;
+            Click("menu-howto");Click("tutorial-next");Click("tutorial-skip");Click("menu-play");Refresh();yield return null;
             var steps=Events("tutorial-step");Assert.That(steps,Has.Length.EqualTo(6));Assert.That(steps[0].completed,Is.True);Assert.That(steps.Skip(1).All(r=>r.skipped&&!r.completed),Is.True);
             Click("rally-pause");Refresh();Assert.That(Last("pause").reason,Is.EqualTo("player"));
             Click("pause-menu");Refresh();var end=Last("match-end");Assert.That(end.abandoned,Is.True);Assert.That(end.result,Is.EqualTo("abandoned"));
@@ -62,7 +63,9 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator Interruption_RecordsOnePauseAndDeduplicatesAppCallbacks()
         {
-            Click("menu-play");Click("tutorial-skip");Refresh();yield return null;
+            Click("menu-play");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None));
+            Refresh();yield return null;
             app.SendMessage("OnApplicationFocus",false);app.SendMessage("OnApplicationPause",true);
             app.SendMessage("OnApplicationFocus",true);app.SendMessage("OnApplicationPause",false);Refresh();
             Assert.That(Events("pause"),Has.Length.EqualTo(1));Assert.That(Last("pause").reason,Is.EqualTo("interruption"));

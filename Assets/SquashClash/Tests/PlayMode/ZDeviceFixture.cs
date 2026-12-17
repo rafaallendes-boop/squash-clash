@@ -63,9 +63,10 @@ namespace SquashClash.Runtime.Tests
 #endif
         // Existing scenarios start a match with one tap on Jugar, so «Prepara el partido» is off for them (ZMatchSetupTests turns it on).
         // openAtBoot: what a normal launch does (the start menu over the paused court).
-        protected IEnumerator Boot(PhoneScreen screen,bool openAtBoot)
+        protected IEnumerator Boot(PhoneScreen screen,bool openAtBoot,int? guidedState=2)
         {
             phone=screen;prefsBackup=ZPrefsBackup.Capture();previousSound=SquashClash.Runtime.Audio.AudioScape.SoundOn;previousMusic=SquashClash.Runtime.Audio.MusicPlayer.MusicOn;previousLeft=SquashClash.Runtime.Visual.Handedness.Left;ClearPrefs();PlayerPrefs.SetInt(MatchSetup.Key,0);previousVolume=AudioListener.volume;
+            if(guidedState.HasValue)PlayerPrefs.SetInt("sc.firstRun.guidedRally",guidedState.Value);
             FirstRunFlow.OpenAtBoot=openAtBoot;
             SafeAreaLayout.Simulate(new Vector2(phone.Width,phone.Height),phone.SafePixels);
             yield return PlayModeTestWorld.ClearApp();
@@ -102,7 +103,7 @@ namespace SquashClash.Runtime.Tests
             if(sizeGroup!=null&&customIndex>=0)sizeGroup.GetType().GetMethod("RemoveCustomSize").Invoke(sizeGroup,new object[]{customIndex});
 #endif
         }
-        private static void ClearPrefs(){foreach(var key in new[]{"sc.firstRun.tutorialSeen","sc.firstRun.sound","sc.music","sc.hand",MatchSetup.Key})PlayerPrefs.DeleteKey(key);}
+        private static void ClearPrefs(){foreach(var key in new[]{"sc.firstRun.guidedRally","sc.firstRun.tutorialSeen","sc.firstRun.sound","sc.music","sc.hand",MatchSetup.Key})PlayerPrefs.DeleteKey(key);}
         protected T Find<T>(string name) where T:VisualElement
         {
             var element=root.Q<T>(name);Assert.That(element,Is.Not.Null,"missing element "+name);return element;
