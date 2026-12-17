@@ -249,7 +249,7 @@ Si más adelante se agregan anuncios, compras o se amplía el acceso web, este c
 Base verificada en `main` `1444760` el 11 dic:
 
 - **Manifiesto** `Assets/Plugins/iOS/PrivacyInfo.xcprivacy`: `NSPrivacyTracking` falso, sin dominios de seguimiento, `NSPrivacyCollectedDataTypes` vacío y una sola API de motivo requerido, `UserDefaults` CA92.1 (PlayerPrefs). Unity agrega su propio manifiesto al exportar y `scripts/verify-ios-export.py` lo comprueba ([informe del 21 nov](../reviews/2026-11-21-store-prep.md)). La respuesta de la ficha coincide con el manifiesto.
-- **Red.** Desde #249, la única llamada a `Application.OpenURL` está en `Assets/SquashClash/Runtime/Menu/StoreLinks.cs`. Solo abre el navegador externo de iOS (Safari si es el predeterminado) cuando la URL coincide exactamente con una de las tres de privacidad y soporte (`#privacidad`, `#soporte` y `#english`). La solicitud la hace el navegador y la app le pasa únicamente la URL fija. `StorePrepTests.ShippedCode_HasNoNetworkOrAnalyticsApis` limita esa excepción a `StoreLinks.cs`. El reto abre la hoja de compartir de iOS o copia el texto al portapapeles (`ChallengeShare.cs`). Con #193 aparece la Social API de Unity (Game Center, abajo).
+- **Red.** La app sin #193 no usa API de red. `StorePrepTests.ShippedCode_HasNoNetworkOrAnalyticsApis` vigila `UnityWebRequest`, `HttpClient`, `WebClient`, `System.Net.`, `UnityEngine.Analytics`, `Unity.Services` y `CrashReport` en los `.cs` de `Assets/SquashClash` fuera de `Tests/` y `Editor/`. La revisión de los archivos nativos `SquashThermal.mm`, `SquashHaptics.mm` y `SquashChallengeShare.mm` tampoco encontró `NSURL` ni `URLSession`. Desde #249, la única llamada a `Application.OpenURL` está en `Assets/SquashClash/Runtime/Menu/StoreLinks.cs`. Solo abre el navegador externo de iOS (Safari si es el predeterminado) cuando la URL coincide exactamente con una de las tres de privacidad y soporte (`#privacidad`, `#soporte` y `#english`). La solicitud la hace el navegador y la app le pasa únicamente la URL fija. La prueba limita esa excepción a `StoreLinks.cs`. El reto abre la hoja de compartir de iOS o copia el texto al portapapeles (`ChallengeShare.cs`). Con #193 aparece la Social API de Unity (Game Center, abajo).
 - **Servicios de Unity.** `UnityConnectSettings`: Analytics, Ads, Purchasing, Cloud Diagnostics y Performance Reporting apagados. `ProjectSettings.asset`: `submitAnalytics 0` y `enableCrashReportAPI 0`; la prueba `UnityDataSubmission_IsDisabled` los fija.
 - **Lo que se guarda en el iPhone.** PlayerPrefs (ajustes, nivel, mano, récords, avisos vistos, contador de estilos y jugador elegido). En Documents (`Application.persistentDataPath`): `metrics/` en todas las builds, y `presets/` solo si un panel DEV guarda uno (la build pública no lo escribe; auditoría del 15 dic) (`MetricsLog`: JSONL con fecha UTC, build, hashes y eventos del juego, más `install-id.txt` con un GUID aleatorio). `spike/` solo existe en DEV. La app no envía ninguno de estos archivos a ningún servidor.
 - **Cómo pueden salir del iPhone los archivos de Documents.** La app no los envía, pero el sistema y las personas sí pueden sacarlos, siempre fuera de la app:
@@ -373,7 +373,7 @@ Todo esto es **de Rafael**; nadie más lo hace ni lo da por hecho. El orden deta
 - [ ] **[PO]** Capturar y subir las capturas (§4).
 - [ ] **[PO]** Si entra #193: crear los logros y las tablas de Game Center y activarlo en la versión (pregunta abierta 4).
 - [ ] **[PO]** Corregir en la política publicada en `gh-pages` la frase «Estos datos nunca salen del dispositivo, salvo que tú los copies» (respaldos de iOS) y, si entra #193 o #195, ajustarla a esas funciones (pregunta abierta 7).
-- [ ] **[PO]** Configurar equipo y bundle en el `scripts/release.env` local ignorado, iniciar sesión en Xcode con la cuenta de Apple de Rafael y autorizar el flujo de archivo y subida de §9.3.
+- [ ] **[PO]** Para el archivo de App Store 1.0 (§9.3), comprobar que siguen disponibles el equipo y el bundle en el `scripts/release.env` local ignorado y la sesión de Xcode con la cuenta de Apple de Rafael. Son los que se usaron para TestFlight el 15 dic (AGENTS §8).
 - [ ] **[PO]** Agregar a los probadores internos de TestFlight (decidido el 5 dic: solo internos en la primera ronda) y escribir el «Qué probar».
 - [ ] **[PO]** Decidir las preguntas abiertas de §7 y las que siguen abiertas en el §8 del borrador del 21 nov (versión visible antes de la tienda, módulos de Unity sin uso e ID de equipo).
 - [ ] **[PO]** Enviar a revisión y publicar.
@@ -508,14 +508,35 @@ Desde la raíz del repositorio, seguir el flujo de AGENTS §8 con la cuenta de A
    SC_APP_STORE_RELEASE=1 scripts/release-ios.sh --export
    ```
 
-   Si falla la exportación propia del script, comprobar que se completó el archivado y que el `.xcarchive` corresponde a esta ejecución. Revisar el `Info.plist` de la app en `Products/Applications` (el producto de Squash Titans se identifica en el repo como `SquashTitans.app`). Ambas consultas deben dar `false` antes de subir. `scripts/verify-ios-export.py` solo comprueba las exportaciones de Unity dev/prod.
+   Confirmar que el archivado terminó sin error en esta ejecución. Su log, `Logs/release-ios-archive.log`, debe mostrar `** ARCHIVE SUCCEEDED **`. Si `xcodebuild archive` falla, el script sale con código 1 y puede quedar un `.xcarchive` anterior. Si el script falla solo al exportar, se puede seguir con las comprobaciones del archivo recién generado.
+
+   Comparar el `CFBundleVersion` del `Info.plist` de la app archivada con `git rev-list --count HEAD`. Ambos comandos deben dar el mismo número para continuar.
+
+   ```sh
+   plutil -extract CFBundleVersion raw Builds/Release/SquashClash.xcarchive/Products/Applications/*.app/Info.plist
+   git rev-list --count HEAD
+   ```
+
+   Verificar siempre las dos claves de Documents en ese mismo `Info.plist`, aunque la exportación del script haya terminado correctamente. Ambas consultas deben dar `false` antes de pasar al paso 2. `scripts/verify-ios-export.py` solo comprueba las exportaciones de Unity dev/prod.
 
    ```sh
    plutil -extract UIFileSharingEnabled raw Builds/Release/SquashClash.xcarchive/Products/Applications/*.app/Info.plist
    plutil -extract LSSupportsOpeningDocumentsInPlace raw Builds/Release/SquashClash.xcarchive/Products/Applications/*.app/Info.plist
    ```
 
-2. **Exportar y subir el archivo con Xcode.** El script escribe `Builds/Release/ExportOptions.plist` con `destination=export` después de archivar y antes de intentar su propia exportación. Antes de subir, comprobar que exista `Builds/Release/ExportOptions-upload.plist` y que sus opciones correspondan al archivo generado. Si falta, preparar una copia del plist que generó el script, cambiar `destination` a `upload` y conservar `manageAppVersionAndBuildNumber=false`. Este paso trabaja sobre el archivo firmado sin pasar por Unity, por lo que la marca de App Store solo se usa en el paso 1.
+2. **Exportar y subir el archivo con Xcode.** El script escribe `Builds/Release/ExportOptions.plist` con `destination=export` después de archivar y antes de intentar su propia exportación. Si falta `Builds/Release/ExportOptions-upload.plist`, crearlo a partir del generado en el paso 1.
+
+   ```sh
+   cp Builds/Release/ExportOptions.plist Builds/Release/ExportOptions-upload.plist && plutil -replace destination -string upload Builds/Release/ExportOptions-upload.plist
+   ```
+
+   Tanto si se acaba de crear como si ya existía, comprobar sus opciones antes de subir.
+
+   ```sh
+   plutil -p Builds/Release/ExportOptions-upload.plist
+   ```
+
+   Debe mostrar `method=app-store-connect`, `teamID` igual al equipo de firma (`RELEASE_TEAM_ID` de `scripts/release.env`), `destination=upload` y `manageAppVersionAndBuildNumber=false`. Con los cuatro valores comprobados, ejecutar la subida. Este paso trabaja sobre el archivo firmado sin pasar por Unity, por lo que la marca de App Store solo se usa en el paso 1.
 
    ```sh
    xcodebuild -exportArchive -archivePath Builds/Release/SquashClash.xcarchive -exportOptionsPlist Builds/Release/ExportOptions-upload.plist -exportPath Builds/Release/upload -allowProvisioningUpdates
