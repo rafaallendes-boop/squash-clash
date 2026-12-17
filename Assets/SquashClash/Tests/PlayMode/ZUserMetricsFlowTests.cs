@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using SquashClash.Core.Rally;
+using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
@@ -62,7 +63,9 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator Interruption_RecordsOnePauseAndDeduplicatesAppCallbacks()
         {
-            Click("menu-play");if(flow.Screen==SquashClash.Runtime.Menu.FirstRunScreen.Tutorial)Click("tutorial-skip");Refresh();yield return null;
+            Click("menu-play");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None));
+            Refresh();yield return null;
             app.SendMessage("OnApplicationFocus",false);app.SendMessage("OnApplicationPause",true);
             app.SendMessage("OnApplicationFocus",true);app.SendMessage("OnApplicationPause",false);Refresh();
             Assert.That(Events("pause"),Has.Length.EqualTo(1));Assert.That(Last("pause").reason,Is.EqualTo("interruption"));

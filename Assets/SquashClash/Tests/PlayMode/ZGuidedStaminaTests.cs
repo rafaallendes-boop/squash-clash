@@ -76,6 +76,27 @@ namespace SquashClash.Runtime.Tests
         }
 
         [UnityTest]
+        public IEnumerator CrossingKeepsTheStaminaNoteHiddenWhileTheServeHintIsShown()
+        {
+            StartPublic();
+            CrossOnset();
+            Pause();
+            yield return null;
+
+            Assert.That(rally.PointsPlayed, Is.EqualTo(1));
+            Assert.That(hud.Hints.Shown, Is.EqualTo(HintId.Serve), "H0 occupies the first pause");
+            Assert.That(hud.Hints.ShownWhere, Is.EqualTo(HintWhere.Banner));
+            Assert.That(Shown(Find("rally-banner-hint")), Is.True);
+            var note = Find<Label>(Note);
+            Assert.That(Shown(note), Is.False);
+
+            now += 2;
+            Refresh();
+            Assert.That(Shown(note), Is.False);
+            Assert.That(PlayerPrefs.HasKey(Key), Is.False, "the occupied pause does not count as exposure");
+        }
+
+        [UnityTest]
         public IEnumerator CrossingDefersToAnExistingHintAndOnlySeenPreventsLaterMatches()
         {
             // H0 has priority on the first rival serve pause. Make the explicitly armed volley the banner hint.
