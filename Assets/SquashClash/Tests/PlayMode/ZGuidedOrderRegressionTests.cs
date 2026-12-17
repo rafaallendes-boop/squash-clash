@@ -50,7 +50,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(record.Result, Is.EqualTo(expected.Result.ToString()));
             Assert.That(record.ContactStep, Is.EqualTo(expected.ContactStep));
             var order = ZGuidedRallyDriver.Metrics(app).Single(l => l.kind == "shot-order" && l.Shot.AttemptId == gesture.AttemptId).Shot;
-            Assert.That(order.Reason, Is.EqualTo(expected.Reason));
+            Assert.That(order.Reason, Is.EqualTo(expected.Reason ?? string.Empty));
             Assert.That(order.ReleaseCorrectedAtReal, Is.EqualTo(expected.ReleaseCorrectedAtReal));
             Assert.That(controller.LastPresentation.HasValue, Is.True);
             Assert.That(controller.LastPresentation.Value.Category, Is.EqualTo(late ? PresentationCategory.Failed : PresentationCategory.Perfect));
