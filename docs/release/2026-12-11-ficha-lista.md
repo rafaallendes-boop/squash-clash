@@ -223,7 +223,7 @@ Resultado esperado: **4+** (**Propuesta de Claude, pendiente de aprobación del 
 | Pregunta | Respuesta | Por qué, desde el código |
 |---|---|---|
 | Controles parentales / verificación de edad propios | No | No hay cuentas propias ni ajustes por edad; los ajustes del menú son sonido, música y mano (`FirstRunFlow`). Game Center (#193) es de Apple y no agrega controles del juego. |
-| Acceso web sin restricción | No | Apple la define como navegar a cualquier página «within the app» o navegar libremente. En `main` no hay `WebView`, `SFSafariViewController` ni `Application.OpenURL`. #195 tampoco abre enlaces: solo copia el texto al portapapeles, así que `StorePrepTests.ShippedCode_HasNoNetworkOrAnalyticsApis` sigue valiendo. |
+| Acceso web sin restricción | No | Apple evalúa si se puede navegar libremente desde la app. Desde #249, la única llamada a `Application.OpenURL` está en `Assets/SquashClash/Runtime/Menu/StoreLinks.cs`. Abre el navegador externo de iOS (Safari si es el predeterminado) solo cuando la URL coincide exactamente con una de las tres URL propias de privacidad y soporte. El juego carece de navegador integrado. |
 | Contenido generado por usuarios | No | En `main` no hay campos de texto en prod: el único `TextField` está en el panel DEV (`PresetsSection`). Si entra #195, «Aceptar reto» agrega un campo para pegar un código de 8 caracteres que se lee en el teléfono y no se publica. El mensaje del reto lo arma el juego y lo envía la persona fuera de la app. Nada se distribuye dentro del juego. |
 | Mensajería o chat | No | Apple la define como comunicación directa entre usuarios «through features within the app». El juego no tiene ninguna. Si entra #193, Game Center solo muestra logros y tablas; la parte social es de Apple, fuera del juego. |
 | Publicidad | No | `UnityConnectSettings`: Ads apagado; sin SDK de anuncios en `Packages/manifest.json` ni en `Assets/Plugins`. |
@@ -238,7 +238,7 @@ Resultado esperado: **4+** (**Propuesta de Claude, pendiente de aprobación del 
 | Concursos (*Contests*) | `main`: Ninguno. Si entra #193 o #195: **Poco frecuente** (*Infrequent*), **Propuesta de Claude, pendiente de aprobación del PO** | Apple los define como «Events that allow users to compete with one another for rankings, rewards, or the achievement of personal goals». En `main` se juega solo contra la máquina. Las tablas de Game Center (#193) y el reto (#195) sí comparan jugadores, pero son opcionales y no son el centro del juego. Según la tabla de Apple, «Infrequent contests» cabe en 4+ y «Frequent contests» lleva a 13+. Apple no dice cómo clasificar una tabla de Game Center: **comprobación del PO** al responder. |
 | Diseñada para niños (Kids) | No | **Propuesta de Claude, pendiente de aprobación del PO**: la categoría Kids impone requisitos propios y el juego no está pensado solo para niños. |
 
-Si más adelante se agregan anuncios, compras o enlaces web, este cuestionario se vuelve a responder. Definiciones citadas: [valores y definiciones](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions) (consultada el 11 dic). Ni esa página ni [cómo responder el cuestionario](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating) mencionan Game Center, tablas de clasificación ni partidas entre jugadores.
+Si más adelante se agregan anuncios, compras o se amplía el acceso web, este cuestionario se vuelve a responder. Definiciones citadas: [valores y definiciones](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions) (consultada el 11 dic). Ni esa página ni [cómo responder el cuestionario](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating) mencionan Game Center, tablas de clasificación ni partidas entre jugadores.
 
 ## 3. Privacidad de la app (App Privacy)
 
@@ -249,13 +249,13 @@ Si más adelante se agregan anuncios, compras o enlaces web, este cuestionario s
 Base verificada en `main` `1444760` el 11 dic:
 
 - **Manifiesto** `Assets/Plugins/iOS/PrivacyInfo.xcprivacy`: `NSPrivacyTracking` falso, sin dominios de seguimiento, `NSPrivacyCollectedDataTypes` vacío y una sola API de motivo requerido, `UserDefaults` CA92.1 (PlayerPrefs). Unity agrega su propio manifiesto al exportar y `scripts/verify-ios-export.py` lo comprueba ([informe del 21 nov](../reviews/2026-11-21-store-prep.md)). La respuesta de la ficha coincide con el manifiesto.
-- **Red.** En `main`, ninguna aparición de `UnityWebRequest`, `HttpClient`, `WebClient`, `System.Net`, `UnityEngine.Analytics`, `Unity.Services`, `CrashReport`, `Application.OpenURL`, `NSURL`, `URLSession` ni `StoreKit` en `Assets` (fuera de pruebas). Los tres archivos nativos (`SquashThermal.mm`, `SquashHaptics.mm` y `ThermalState.mm` de DEV) solo leen el estado térmico o hacen vibrar. Con #193 aparece la Social API de Unity (Game Center, abajo). Con #195 aparece `GUIUtility.systemCopyBuffer` en `ChallengeShare.cs` (sin `Application.OpenURL`, revisado en `feat/reto` `e076343`); ninguna de las tres ramas agrega API de red, SDK, paquetes ni cambios en el manifiesto.
+- **Red.** Desde #249, la única llamada a `Application.OpenURL` está en `Assets/SquashClash/Runtime/Menu/StoreLinks.cs`. Solo abre el navegador externo de iOS (Safari si es el predeterminado) cuando la URL coincide exactamente con una de las tres de privacidad y soporte (`#privacidad`, `#soporte` y `#english`). La solicitud la hace el navegador y la app le pasa únicamente la URL fija. `StorePrepTests.ShippedCode_HasNoNetworkOrAnalyticsApis` limita esa excepción a `StoreLinks.cs`. El reto abre la hoja de compartir de iOS o copia el texto al portapapeles (`ChallengeShare.cs`). Con #193 aparece la Social API de Unity (Game Center, abajo).
 - **Servicios de Unity.** `UnityConnectSettings`: Analytics, Ads, Purchasing, Cloud Diagnostics y Performance Reporting apagados. `ProjectSettings.asset`: `submitAnalytics 0` y `enableCrashReportAPI 0`; la prueba `UnityDataSubmission_IsDisabled` los fija.
 - **Lo que se guarda en el iPhone.** PlayerPrefs (ajustes, nivel, mano, récords, avisos vistos, contador de estilos y jugador elegido). En Documents (`Application.persistentDataPath`): `metrics/` en todas las builds, y `presets/` solo si un panel DEV guarda uno (la build pública no lo escribe; auditoría del 15 dic) (`MetricsLog`: JSONL con fecha UTC, build, hashes y eventos del juego, más `install-id.txt` con un GUID aleatorio). `spike/` solo existe en DEV. La app no envía ninguno de estos archivos a ningún servidor.
 - **Cómo pueden salir del iPhone los archivos de Documents.** La app no los envía, pero el sistema y las personas sí pueden sacarlos, siempre fuera de la app:
   - **Respaldos de iOS.** Apple, [Using the file system effectively](https://developer.apple.com/documentation/foundation/using-the-file-system-effectively) (consultada el 11 dic): «The system backs up files in the `Documents` folder when connecting an iOS device to a macOS computer with a USB cable, or when performing an iCloud backup.» La app no excluye estos archivos del respaldo (no usa `isExcludedFromBackup`).
   - **La copia del PO.** Antes de cada instalación, el Mac del PO copia `Documents/presets` y `Documents/metrics` con `xcrun devicectl device copy from --domain-type appDataContainer` (AGENTS §8), por cable o por wifi: la instalación del 11 dic se hizo por wifi. `scripts/install-ios.sh` solo instala y lanza la app. Ver [métricas del iPhone](../reviews/2026-11-22-metricas-iphone.md).
-  - **La app Archivos.** TestFlight y las builds de instalación llevan `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` en `true` para permitir acceso a Documents. En el archivo de App Store 1.0, ambas claves quedan en `false`. Ver §9.3.
+  - **La app Archivos.** Las builds habituales de TestFlight y las builds de instalación llevan `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` en `true` para permitir acceso a Documents. En la build de App Store 1.0, que se prueba primero en TestFlight, ambas claves quedan en `false`. Ver §9.3.
 
   Nada de esto cambia la respuesta de App Privacy en la lectura de esta propuesta: Apple llama «recopilar» a lo que la app transmite de forma que el desarrollador o sus socios puedan acceder a los datos, y aquí la app no transmite nada. Por eso la ficha dice que el juego no envía los datos a ningún servidor, y no que nunca salen del iPhone.
 - **Política publicada** en la rama `gh-pages` (`663d913`, 5 dic, autor Rafael): coincide con esta respuesta para `main` en que la app no recopila ni transmite datos, pero dice «Estos datos nunca salen del dispositivo, salvo que tú los copies», y los respaldos de iOS en iCloud o en un computador también los sacan. Necesita la misma corrección que la ficha; hacerla es decisión del PO (pregunta abierta 7). Si entra #193 o #195 deja de calzar en parte, porque dice «no recopila, transmite ni comparte datos personales», «funciona sin conexión» y «no incluye cuentas, anuncios, analítica ni servicios de terceros». Ajustarla es del PO (pregunta abierta 7).
@@ -373,7 +373,7 @@ Todo esto es **de Rafael**; nadie más lo hace ni lo da por hecho. El orden deta
 - [ ] **[PO]** Capturar y subir las capturas (§4).
 - [ ] **[PO]** Si entra #193: crear los logros y las tablas de Game Center y activarlo en la versión (pregunta abierta 4).
 - [ ] **[PO]** Corregir en la política publicada en `gh-pages` la frase «Estos datos nunca salen del dispositivo, salvo que tú los copies» (respaldos de iOS) y, si entra #193 o #195, ajustarla a esas funciones (pregunta abierta 7).
-- [ ] **[PO]** Crear la clave de API y llenar `scripts/release.env` fuera del repositorio; autorizar `release-ios.sh --export` y `--upload`.
+- [ ] **[PO]** Configurar equipo y bundle en el `scripts/release.env` local ignorado, iniciar sesión en Xcode con la cuenta de Apple de Rafael y autorizar el flujo de archivo y subida de §9.3.
 - [ ] **[PO]** Agregar a los probadores internos de TestFlight (decidido el 5 dic: solo internos en la primera ronda) y escribir el «Qué probar».
 - [ ] **[PO]** Decidir las preguntas abiertas de §7 y las que siguen abiertas en el §8 del borrador del 21 nov (versión visible antes de la tienda, módulos de Unity sin uso e ID de equipo).
 - [ ] **[PO]** Enviar a revisión y publicar.
@@ -390,7 +390,7 @@ El precio quedó decidido por el PO (§5). El idioma principal y la ficha en ing
 6. **Métricas de probadores.** Si se les pide a los probadores de TestFlight que envíen su carpeta de métricas por correo, el envío lo hace la persona, no la app. Aun así, conviene decidir si se les pide y si la política lo menciona.
 7. **Política publicada.** Hoy dice «Estos datos nunca salen del dispositivo, salvo que tú los copies», pero los respaldos de iOS en iCloud o en un computador incluyen Documents (§3). ¿Se corrige antes de enviar a revisión, por ejemplo con «La app no envía estos datos a ningún servidor; pueden ir en los respaldos de tu iPhone en iCloud o en tu computador»? Además, si entra #193 o #195, deja de calzar en parte: habría que decir que Game Center es opcional y de Apple, que con sesión iniciada los logros y dos puntajes van a Game Center, y que el reto copia un texto para pegarlo en cualquier app sin que la app envíe nada.
 8. **Titular del copyright.** ¿«Rafael Allendes» o otro nombre?
-9. **Documents y versión visible en la tienda.** El 16 dic Rafael aprobó cerrar el acceso a Documents en App Store 1.0 y mantenerlo en TestFlight (§9.3). Por decisión DELEGADA a Claude el 14 dic (Y1, `feat/testflight-polish`), la versión técnica se muestra solo en Ajustes en prod (§9.4). La política y la página de soporte se corrigieron y publicaron el 15 dic, con el sí de Rafael: ya no hablan de la app Archivos ni de la versión en el menú, y mencionan el avance de «Camino a Los Ángeles», la hoja de compartir y TestFlight.
+9. **Documents y versión visible en la tienda.** El 16 dic Rafael aprobó cerrar el acceso a Documents en App Store 1.0 y mantenerlo en las builds habituales de TestFlight (§9.3). Por decisión DELEGADA a Claude el 14 dic (Y1, `feat/testflight-polish`), la versión técnica se muestra solo en Ajustes en prod (§9.4). La política y la página de soporte se corrigieron y publicaron el 15 dic, con el sí de Rafael: ya no hablan de la app Archivos ni de la versión en el menú, y mencionan el avance de «Camino a Los Ángeles», la hoja de compartir y TestFlight.
 
 ## 8. Lo que no se pudo verificar
 
@@ -496,15 +496,30 @@ Lo que TestFlight y Apple recogen por su cuenta (correo del probador, comentario
 
 ### 9.3 Documents y archivo de App Store 1.0
 
-`IosReleaseSettings.UpdatePlist` fija `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` en `false` solo si coinciden `SC_RELEASE_ARCHIVE=1`, que exporta `scripts/release-ios.sh`, y `SC_APP_STORE_RELEASE=1`, que indica el archivo de App Store. TestFlight y las exportaciones de instalación dev/prod llevan ambas claves en `true`. [Registro del PO del 16 dic](../reviews/2026-11-18-po-approvals.md#16-dic-2026--cierre-de-app-store-10-sp-82).
+`IosReleaseSettings.UpdatePlist` fija `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` en `false` solo si coinciden `SC_RELEASE_ARCHIVE=1`, que exporta `scripts/release-ios.sh`, y `SC_APP_STORE_RELEASE=1`, que indica el archivo de App Store. Las builds habituales de TestFlight y las exportaciones de instalación dev/prod llevan ambas claves en `true`. [Registro del PO del 16 dic](../reviews/2026-11-18-po-approvals.md#16-dic-2026--cierre-de-app-store-10-sp-82).
 
-Desde la raíz del repositorio, con el lock de Unity y las credenciales de firma y de subida configuradas según §6 y AGENTS §8, generar y subir la build 1.0 con este comando.
+Unity fija `CFBundleVersion` con `git rev-list --count HEAD`. Si ya se subió a TestFlight una build 1.0 del mismo `HEAD`, App Store Connect rechazará otro archivo `1.0 (N)` con ese número. Para App Store, usar un `HEAD` que nunca se haya subido y comprobar que su número esté libre en la versión 1.0. La build subida llega automáticamente al grupo interno «Equipo» de TestFlight, donde sirve para la prueba final con Documents cerrado. Después se selecciona esa misma build para enviarla a revisión. [Subida de builds](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/), [distribución interna](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/) y [selección para revisión](https://developer.apple.com/help/app-store-connect/manage-builds/choose-a-build-to-submit/).
 
-```sh
-SC_APP_STORE_RELEASE=1 scripts/release-ios.sh --upload
-```
+Desde la raíz del repositorio, seguir el flujo de AGENTS §8 con la cuenta de Apple de Rafael iniciada en Xcode y la pantalla del Mac desbloqueada. Este flujo usa la sesión de Xcode sin clave de API.
 
-También se puede definir `SC_APP_STORE_RELEASE=1` en el `scripts/release.env` local ignorado y ejecutar `scripts/release-ios.sh --upload`. El script carga ese archivo antes de llamar a Unity. Para volver a generar un archivo de TestFlight, quitar la marca del entorno y de `scripts/release.env`. Para generar y exportar el archivo firmado localmente, usar `--export` con la misma marca de App Store. La subida directa con `--upload` requiere la clave de API de App Store Connect.
+1. **Generar el archivo firmado con el lock de Unity.** Pasar `SC_APP_STORE_RELEASE=1` solo en línea, delante del comando. Si queda en `scripts/release.env`, el script la carga en las siguientes ejecuciones y cierra Documents también en los archivos habituales de TestFlight, sin aviso.
+
+   ```sh
+   SC_APP_STORE_RELEASE=1 scripts/release-ios.sh --export
+   ```
+
+   Si falla la exportación propia del script, comprobar que se completó el archivado y que el `.xcarchive` corresponde a esta ejecución. Revisar el `Info.plist` de la app en `Products/Applications` (el producto de Squash Titans se identifica en el repo como `SquashTitans.app`). Ambas consultas deben dar `false` antes de subir. `scripts/verify-ios-export.py` solo comprueba las exportaciones de Unity dev/prod.
+
+   ```sh
+   plutil -extract UIFileSharingEnabled raw Builds/Release/SquashClash.xcarchive/Products/Applications/*.app/Info.plist
+   plutil -extract LSSupportsOpeningDocumentsInPlace raw Builds/Release/SquashClash.xcarchive/Products/Applications/*.app/Info.plist
+   ```
+
+2. **Exportar y subir el archivo con Xcode.** El script escribe `Builds/Release/ExportOptions.plist` con `destination=export` después de archivar y antes de intentar su propia exportación. Antes de subir, comprobar que exista `Builds/Release/ExportOptions-upload.plist` y que sus opciones correspondan al archivo generado. Si falta, preparar una copia del plist que generó el script, cambiar `destination` a `upload` y conservar `manageAppVersionAndBuildNumber=false`. Este paso trabaja sobre el archivo firmado sin pasar por Unity, por lo que la marca de App Store solo se usa en el paso 1.
+
+   ```sh
+   xcodebuild -exportArchive -archivePath Builds/Release/SquashClash.xcarchive -exportOptionsPlist Builds/Release/ExportOptions-upload.plist -exportPath Builds/Release/upload -allowProvisioningUpdates
+   ```
 
 Nuestras instalaciones dev/prod con firma de desarrollo se respaldan con `xcrun devicectl device copy from --domain-type appDataContainer`. El archivo de TestFlight se instala desde TestFlight y queda fuera de ese flujo de respaldo. La búsqueda en la documentación de Apple del 11 y 14 dic dejó sin verificar si `devicectl` exige `UIFileSharingEnabled` o `get-task-allow`. Solo una guía de terceros (Kobiton) dice que con firma de desarrollo no hace falta.
 
