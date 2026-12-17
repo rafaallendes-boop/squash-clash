@@ -1,6 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
+using System.Linq;
 using NUnit.Framework;
 using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
@@ -176,24 +176,56 @@ namespace SquashClash.Runtime.Tests
             AssertStoreTextFits(privacy, context);
             AssertStoreTextFits(support, context);
 
-            // Reflection lets the test compile before the runtime opener exists.
-            var opener = typeof(FirstRunFlow).GetField("openExternalUrl", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(opener?.FieldType, Is.EqualTo(typeof(System.Action<string>)),
-                "FirstRunFlow must allow a test to capture external URLs before they reach the browser");
-            var previous = opener.GetValue(flow);
-            var opened = new List<string>();
             const string site = "https://rafaallendes-boop.github.io/squash-clash/";
             string privacyUrl = site + (english ? "#english" : "#privacidad");
             string supportUrl = site + (english ? "#english" : "#soporte");
-            opener.SetValue(flow, new System.Action<string>(opened.Add));
+            var opened = new List<string>();
+            var previousOpener = StoreLinks.BrowserOpenOverride;
+            string previousClipboard = GUIUtility.systemCopyBuffer;
+            const string clipboard = "Store links clipboard sentinel";
+            StoreLinks.BrowserOpenOverride = opened.Add;
             try
             {
+                GUIUtility.systemCopyBuffer = clipboard;
                 Click(privacy.name);
-                Assert.That(opened, Is.EqualTo(new[] { privacyUrl }));
+                var privacyRequests = opened.ToArray();
+                string clipboardAfterPrivacy = GUIUtility.systemCopyBuffer;
                 Click(support.name);
-                Assert.That(opened, Is.EqualTo(new[] { privacyUrl, supportUrl }));
+                Assert.That(privacyRequests, Is.EqualTo(new[] { privacyUrl }), "privacy browser request");
+                Assert.That(opened, Is.EqualTo(new[] { privacyUrl, supportUrl }), "support browser request");
+                Assert.That(clipboardAfterPrivacy, Is.EqualTo(clipboard), "clipboard after privacy");
+                Assert.That(GUIUtility.systemCopyBuffer, Is.EqualTo(clipboard), "clipboard after support");
             }
-            finally { opener.SetValue(flow, previous); }
+            finally
+            {
+                StoreLinks.BrowserOpenOverride = previousOpener;
+                GUIUtility.systemCopyBuffer = previousClipboard;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator StoreLinks_ShowLocalizedSafariNoticeOnTheSE(
+            [Values("credits", "settings")] string screen,
+            [Values(Language.Spanish, Language.English)] Language language)
+        {
+            yield return OpenStoreScreenOnTheSE(screen, language);
+            var footer = Find(screen + "-store-footer");
+            var previousOpener = StoreLinks.BrowserOpenOverride;
+            string previousClipboard = GUIUtility.systemCopyBuffer;
+            StoreLinks.BrowserOpenOverride = _ => { };
+            try
+            {
+                Click(screen + "-privacy");
+                yield return Settle();
+                var visibleText = footer.Query<Label>().ToList().Where(Shown).Select(label => label.text);
+                string expected = language == Language.English ? "Opening in Safari…" : "Abriendo en Safari…";
+                Assert.That(visibleText, Does.Contain(expected));
+            }
+            finally
+            {
+                StoreLinks.BrowserOpenOverride = previousOpener;
+                GUIUtility.systemCopyBuffer = previousClipboard;
+            }
         }
 
         [UnityTest]
