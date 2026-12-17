@@ -468,9 +468,9 @@
 .sc-store-link-column--first { margin-right: 8px; }
 /* 52 panel units leave room for pixel snapping and still give 44 pt on the SE. */
 .sc-wall .unity-button.sc-store-link { height: 52px; flex-shrink: 0; margin: 0; margin-bottom: 4px; }
-.sc-store-link-url, .sc-store-link-copied { flex-shrink: 0; margin: 0; padding: 0; white-space: normal; font-size: 13px; color: var(--ink-soft); }
+.sc-store-link-url, .sc-store-link-notice { flex-shrink: 0; margin: 0; padding: 0; white-space: normal; font-size: 13px; color: var(--ink-soft); }
 .sc-store-link-footer { margin-top: 4px; align-items: flex-start; }
-.sc-store-link-copied { flex-grow: 1; flex-basis: 0; min-width: 0; color: var(--line-press); }
+.sc-store-link-notice { flex-grow: 1; flex-basis: 0; min-width: 0; color: var(--line-press); }
 #settings-body #settings-version { flex-shrink: 0; margin: 0 0 0 8px; }
 #settings-support-email { margin-top: 3px; }
 

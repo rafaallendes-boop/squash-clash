@@ -1,4 +1,3 @@
-using System;
 using SquashClash.Core.Localization;
 using UnityEngine;
 
@@ -15,9 +14,25 @@ namespace SquashClash.Runtime.Menu
         internal static string PrivacyUrl => Loc.Current == Language.English ? English : SpanishPrivacy;
         internal static string SupportUrl => Loc.Current == Language.English ? English : SpanishSupport;
 
-        internal static void CopyToClipboard(string url) => GUIUtility.systemCopyBuffer = url;
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+        internal static System.Action<string> BrowserOpenOverride { get; set; }
+#endif
 
-        internal static Action<string> BrowserOpenOverride { get; set; }
-        internal static bool TryOpen(string url) => false;
+        internal static bool TryOpen(string url)
+        {
+            if (url != SpanishPrivacy && url != SpanishSupport && url != English)
+                return false;
+
+#if UNITY_EDITOR || UNITY_INCLUDE_TESTS
+            var open = BrowserOpenOverride;
+            if (open != null)
+            {
+                open(url);
+                return true;
+            }
+#endif
+            Application.OpenURL(url);
+            return true;
+        }
     }
 }

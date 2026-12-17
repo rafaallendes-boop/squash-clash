@@ -61,7 +61,6 @@ namespace SquashClash.Runtime.Menu
         public ChallengeCode? ChallengePlaying=>challengePlaying;
         // «Ajustes» (docs/reviews/2026-12-11-ajustes.md): the entry in the menu's corner, the screen, its four switches and the language choice.
         private VisualElement settings;private Button menuSettings,settingsSound,settingsMusic,settingsVibration,settingsHand,settingsCourt;
-        private System.Action<string> openExternalUrl = StoreLinks.CopyToClipboard;
         private readonly Button[] languages=new Button[3];
         public LanguageChoice ChosenLanguage {get;private set;}
         public int MatchNumber=>matchNumber;
@@ -263,16 +262,16 @@ namespace SquashClash.Runtime.Menu
         {
             var links = Row(body, screen + "-store-links", "sc-store-links");
             var columns = Row(links, screen + "-store-link-columns", "sc-store-link-columns");
-            var copied = Text(Loc.Get("store.linkCopied"), "sc-store-link-copied");
-            copied.name = screen + "-link-copied";
-            copied.style.visibility = Visibility.Hidden;
-            var hideNotice = copied.schedule.Execute(() => copied.style.visibility = Visibility.Hidden);
+            var notice = Text(Loc.Get("store.openingInSafari"), "sc-store-link-notice");
+            notice.name = screen + "-link-notice";
+            notice.style.visibility = Visibility.Hidden;
+            var hideNotice = notice.schedule.Execute(() => notice.style.visibility = Visibility.Hidden);
             hideNotice.Pause();
 
-            void CopyUrl(string url)
+            void OpenUrl(string url)
             {
-                openExternalUrl(url);
-                copied.style.visibility = Visibility.Visible;
+                if (!StoreLinks.TryOpen(url)) return;
+                notice.style.visibility = Visibility.Visible;
                 hideNotice.ExecuteLater(3000);
             }
 
@@ -280,7 +279,7 @@ namespace SquashClash.Runtime.Menu
             {
                 string name = screen + "-" + key;
                 var column = Row(columns, name + "-column", "sc-store-link-column");
-                Add(column, name, Loc.Get("store." + key), () => CopyUrl(url())).AddToClassList("sc-store-link");
+                Add(column, name, Loc.Get("store." + key), () => OpenUrl(url())).AddToClassList("sc-store-link");
                 Named(column, name + "-url", url(), "sc-store-link-url");
                 return column;
             }
@@ -291,7 +290,7 @@ namespace SquashClash.Runtime.Menu
             if (showSupportEmail)
                 Named(support, screen + "-support-email", StoreLinks.SupportEmail, "sc-store-link-url");
             var footer = Row(links, screen + "-store-footer", "sc-store-link-footer");
-            footer.Add(copied);
+            footer.Add(notice);
             return footer;
         }
 
