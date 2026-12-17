@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 using NUnit.Framework;
+using SquashClash.Runtime.Menu;
 using UnityEditor;
 namespace SquashClash.Core.Tests
 {
@@ -9,6 +11,9 @@ namespace SquashClash.Core.Tests
     public sealed class StorePrepTests
     {
         private const string ManifestPath="Assets/Plugins/iOS/PrivacyInfo.xcprivacy";
+        private const string StoreLinksPath = "Assets/SquashClash/Runtime/Menu/StoreLinks.cs";
+        private const string OpenUrlToken = "Application.OpenURL";
+        private const string StoreSite = "https://rafaallendes-boop.github.io/squash-clash/";
         private static XElement Manifest()
         {
             Assert.That(File.Exists(ManifestPath),Is.True,"missing "+ManifestPath);
@@ -40,11 +45,74 @@ namespace SquashClash.Core.Tests
             Assert.That(importer.GetCompatibleWithAnyPlatform(),Is.False);
             Assert.That(importer.GetCompatibleWithEditor(),Is.False);
         }
-        [Test] public void ShippedCode_HasNoNetworkOrAnalyticsApis()
+        private static IEnumerable<string> ShippedSourceFiles()
         {
-            string[] banned={"UnityWebRequest","HttpClient","WebClient","System.Net.","UnityEngine.Analytics","Unity.Services","CrashReport","Application.OpenURL"};
-            foreach(var file in Directory.GetFiles("Assets/SquashClash","*.cs",SearchOption.AllDirectories).Where(f=>!f.Contains("/Tests/")&&!f.Contains("/Editor/")))
-            {var text=File.ReadAllText(file);foreach(var token in banned)Assert.That(text,Does.Not.Contain(token),file);}
+            return Directory.EnumerateFiles("Assets/SquashClash", "*.cs", SearchOption.AllDirectories)
+                .Select(path => path.Replace('\\', '/'))
+                .Where(path => !path.Contains("/Tests/") && !path.Contains("/Editor/"));
+        }
+
+        [Test]
+        public void ShippedCode_HasNoNetworkOrAnalyticsApis()
+        {
+            string[] banned = { "UnityWebRequest", "HttpClient", "WebClient", "System.Net.",
+                "UnityEngine.Analytics", "Unity.Services", "CrashReport" };
+            foreach (var file in ShippedSourceFiles())
+            {
+                string source = File.ReadAllText(file);
+                foreach (var token in banned)
+                    Assert.That(source, Does.Not.Contain(token), file);
+                if (file != StoreLinksPath)
+                    Assert.That(source, Does.Not.Contain(OpenUrlToken), file);
+            }
+        }
+
+        [Test]
+        public void ShippedCode_UsesApplicationOpenUrlOnlyInStoreLinks()
+        {
+            var callers = ShippedSourceFiles().Where(file => File.ReadAllText(file).Contains(OpenUrlToken));
+            Assert.That(callers, Is.EqualTo(new[] { StoreLinksPath }));
+        }
+
+        [TestCase(StoreSite + "#privacidad")]
+        [TestCase(StoreSite + "#soporte")]
+        [TestCase(StoreSite + "#english")]
+        public void StoreLinks_OpensExactOwnedUrlOnce(string url)
+        {
+            var opened = new List<string>();
+            var previous = StoreLinks.BrowserOpenOverride;
+            StoreLinks.BrowserOpenOverride = opened.Add;
+            try
+            {
+                bool accepted = StoreLinks.TryOpen(url);
+                Assert.That(opened, Is.EqualTo(new[] { url }));
+                Assert.That(accepted, Is.True);
+            }
+            finally { StoreLinks.BrowserOpenOverride = previous; }
+        }
+
+        [TestCase((string)null)]
+        [TestCase("")]
+        [TestCase("https://example.invalid/#privacidad")]
+        [TestCase("http://rafaallendes-boop.github.io/squash-clash/#privacidad")]
+        [TestCase("https://rafaallendes-boop.github.io/other/#privacidad")]
+        [TestCase(StoreSite)]
+        [TestCase(StoreSite + "#other")]
+        [TestCase(StoreSite + "#Privacidad")]
+        [TestCase(StoreSite + "?src=app#english")]
+        [TestCase(StoreSite + "#soporte ")]
+        public void StoreLinks_RejectsAnyOtherUrlWithoutOpeningIt(string url)
+        {
+            var opened = new List<string>();
+            var previous = StoreLinks.BrowserOpenOverride;
+            StoreLinks.BrowserOpenOverride = opened.Add;
+            try
+            {
+                bool accepted = StoreLinks.TryOpen(url);
+                Assert.That(opened, Is.Empty);
+                Assert.That(accepted, Is.False);
+            }
+            finally { StoreLinks.BrowserOpenOverride = previous; }
         }
         [Test] public void UnityDataSubmission_IsDisabled()
         {

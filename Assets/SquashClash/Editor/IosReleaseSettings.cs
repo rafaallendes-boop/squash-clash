@@ -75,17 +75,24 @@ namespace SquashClash.EditorTools
         public const string DistributionEnvironmentVariable = "SC_RELEASE_ARCHIVE";
         public static bool IsDistributionExport() => Environment.GetEnvironmentVariable(DistributionEnvironmentVariable) == "1";
 
-        public static void UpdatePlist(string projectPath) => UpdatePlist(projectPath, IsDistributionExport());
+        // Set by the release operator for App Store archives. Install exports ignore this flag.
+        private const string AppStoreReleaseEnvironmentVariable = "SC_APP_STORE_RELEASE";
 
-        public static void UpdatePlist(string projectPath, bool distribution)
+        public static void UpdatePlist(string projectPath) => UpdatePlist(projectPath, IsDistributionExport(),
+            Environment.GetEnvironmentVariable(AppStoreReleaseEnvironmentVariable) == "1");
+
+        public static void UpdatePlist(string projectPath, bool distribution) =>
+            UpdatePlist(projectPath, distribution, appStoreRelease: false);
+
+        private static void UpdatePlist(string projectPath, bool distribution, bool appStoreRelease)
         {
             var path = Path.Combine(projectPath, "Info.plist");
             var plist = new PlistDocument();
             plist.ReadFromFile(path);
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
-            // With PO approval on 2026-12-16, the TestFlight archive shares Documents again. Revisit this before App Store release.
-            plist.root.SetBoolean("UIFileSharingEnabled", true);
-            plist.root.SetBoolean("LSSupportsOpeningDocumentsInPlace", true);
+            bool shareDocuments = !(distribution && appStoreRelease);
+            plist.root.SetBoolean("UIFileSharingEnabled", shareDocuments);
+            plist.root.SetBoolean("LSSupportsOpeningDocumentsInPlace", shareDocuments);
             // English (spec 2026-12-11-ingles): Spanish is the base language and the bundle declares Spanish and English.
             plist.root.SetString("CFBundleDevelopmentRegion", "es");
             var languages = plist.root.CreateArray("CFBundleLocalizations");

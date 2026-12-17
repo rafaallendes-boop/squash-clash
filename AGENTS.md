@@ -81,7 +81,7 @@ La correspondencia anterior entre builds y commits está en el [archivo del 16 d
 - Búfer de la repetición a 60 s: Rafael aprobó la propuesta y el tope (#174). Medir en el iPhone necesita el sí a la pregunta 2 y una ventana coordinada con Rafael para esa medición. La implementación requiere otra aprobación, y la medición es condición previa para fusionarla.
 - Prueba presencial con 3–5 personas ([RAL-132](https://linear.app/rallyiq/issue/RAL-132/ola0-prueba-presencial-con-3-a-5-personas)).
 - Consultas abiertas: con «Saque nuevo» apagado, falta decidir qué hacer con la placa «vs» (#126).
-- Decisiones de App Store pendientes del informe de #85: compartir Documents en la build pública, la visibilidad de la versión, los módulos sin uso y el ID de equipo en ProjectSettings y docs.
+- Decisiones de App Store pendientes del informe de #85: la visibilidad de la versión, los módulos sin uso y el ID de equipo en ProjectSettings y docs. La decisión sobre compartir Documents se registra en §8.
 - Globo defensivo del humano (experimento del 27 nov): Claude recomendó no integrarlo y archivarlo. Nada se integra sin el sí del PO.
 
 ### Aceptaciones acotadas vigentes
@@ -141,4 +141,4 @@ La correspondencia anterior entre builds y commits está en el [archivo del 16 d
   1. Antes de instalar, respaldo nuevo de `Documents/presets` y `Documents/metrics` con `xcrun devicectl device copy from --domain-type appDataContainer`.
   2. Copia posterior de presets y métricas y cotejo byte a byte: presets idénticos y P0-calib-1 igual a §5. En métricas, la rotación de 32 archivos borra en el teléfono la más antigua, que queda en el respaldo, y la nueva debe traer la versión instalada.
   3. Evidencia en `Logs/evidence/install-<sha>-<fecha>/`, con `NOTE.md`.
-- **Carpeta de métricas en el archivo de TestFlight — en `main` desde #242 (`0e3c00eb`).** Rafael dijo el 16 dic 2026 a las 10:15 hora de Chile «Sí, apruebo que el archivo que sube scripts/release-ios.sh a TestFlight vuelva a dejar UIFileSharingEnabled y LSSupportsOpeningDocumentsInPlace en true, invirtiendo los dos casos de IosReleaseLaneTests; antes del App Store se vuelve a decidir». La build de TestFlight lleva `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` en `true`. La decisión para la App Store queda pendiente.
+- **Carpeta de métricas en el archivo de TestFlight — en `main` desde #242 (`0e3c00eb`).** Rafael dijo el 16 dic 2026 a las 10:15 hora de Chile «Sí, apruebo que el archivo que sube scripts/release-ios.sh a TestFlight vuelva a dejar UIFileSharingEnabled y LSSupportsOpeningDocumentsInPlace en true, invirtiendo los dos casos de IosReleaseLaneTests; antes del App Store se vuelve a decidir». A las 19:09 aprobó mantener ambas claves en `true` para TestFlight y fijarlas en `false` para el archivo de App Store 1.0, que se genera con `SC_APP_STORE_RELEASE=1`. [Registro del PO](docs/reviews/2026-11-18-po-approvals.md#16-dic-2026--cierre-de-app-store-10-sp-82).
