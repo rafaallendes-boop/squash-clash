@@ -9,9 +9,6 @@ namespace SquashClash.Runtime.Input
     public sealed class TouchInputAdapter : MonoBehaviour
     {
         private readonly HashSet<int> suppressed=new HashSet<int>(),active=new HashSet<int>();
-        private readonly HashSet<(InputDevice Device, int Finger)> consumedUiTouches = new HashSet<(InputDevice, int)>();
-        private InputEventPtr ordinaryUiBegan;
-        private (InputDevice Device, int Finger) ordinaryUiContact;
         private readonly Dictionary<int, InputDevice> guidedTouches = new Dictionary<int, InputDevice>();
         private Action<TouchSample> guidedReceiver;
         private Func<Vector2, bool> guidedUiBlocker;
@@ -42,25 +39,6 @@ namespace SquashClash.Runtime.Input
         public Func<Vector2,bool> UiBlocker {get;set;}
         public Func<double> ReadRealTime {get;set;}=()=>Time.realtimeSinceStartupAsDouble;
         public bool IsPointAllowed(Vector2 point)=>(InputAreaOverride??Screen.safeArea).Contains(point);
-
-        // A control that already acted in UiBlocker can own the raw touch instead of also receiving a panel action.
-        internal bool ConsumeOrdinaryUiTouch()
-        {
-            if (!ordinaryUiBegan.valid) return false;
-            ordinaryUiBegan.handled = true;
-            consumedUiTouches.Add(ordinaryUiContact);
-            return true;
-        }
-
-        private bool IsOverUi(InputEventPtr e, (InputDevice Device, int Finger) contact, Vector2 position)
-        {
-            if (guidedReceiver != null) return guidedUiBlocker?.Invoke(position) ?? false;
-            ordinaryUiBegan = e;
-            ordinaryUiContact = contact;
-            try { return UiBlocker?.Invoke(position) ?? false; }
-            finally { ordinaryUiBegan = default; ordinaryUiContact = default; }
-        }
-
         private void OnEnable()
         {
             boundSettings=InputSystem.settings;mergingBefore=boundSettings.disableRedundantEventsMerging;
@@ -78,7 +56,6 @@ namespace SquashClash.Runtime.Input
         {
             InputSystem.onEvent-=OnInput;InputSystem.onDeviceChange-=OnDeviceChange;CancelSystem();
             guidedTouches.Clear();
-            consumedUiTouches.Clear();
             if(boundSettings!=null)boundSettings.disableRedundantEventsMerging=mergingBefore;
 #if UNITY_IOS && !UNITY_EDITOR
             UnityEngine.iOS.Device.deferSystemGesturesMode=gesturesBefore;
@@ -102,22 +79,18 @@ namespace SquashClash.Runtime.Input
             }
             var sample=new TouchSample(raw.touchId,phase,raw.position,e.time,++sequence);
             Stats.Record(sample,ReadRealTime(),Time.frameCount);
-            var contact = (device, raw.touchId);
             if(phase==TouchPhaseKind.Began)
             {
-                consumedUiTouches.Remove(contact);
                 active.Add(raw.touchId);
                 if(guidedReceiver!=null)guidedTouches[raw.touchId]=device;
                 else guidedTouches.Remove(raw.touchId);
-                if(blocked||!focused||paused||e.time<canceledBefore||!IsPointAllowed(raw.position)||IsOverUi(e,contact,raw.position))suppressed.Add(raw.touchId);
+                if(blocked||!focused||paused||e.time<canceledBefore||!IsPointAllowed(raw.position)||((guidedReceiver!=null?guidedUiBlocker:UiBlocker)?.Invoke(raw.position)??false))suppressed.Add(raw.touchId);
                 else suppressed.Remove(raw.touchId);
             }
             bool ending=phase==TouchPhaseKind.Ended||phase==TouchPhaseKind.Canceled;
-            bool consumedByUi=consumedUiTouches.Contains(contact);
-            if(consumedByUi)e.handled=true;
-            bool ignore=consumedByUi||suppressed.Contains(raw.touchId)||blocked||!focused||paused||e.time<canceledBefore;
+            bool ignore=suppressed.Contains(raw.touchId)||blocked||!focused||paused||e.time<canceledBefore;
             bool guided=guidedTouches.TryGetValue(raw.touchId,out var origin)&&origin==device;
-            if(ending){active.Remove(raw.touchId);suppressed.Remove(raw.touchId);guidedTouches.Remove(raw.touchId);consumedUiTouches.Remove(contact);}
+            if(ending){active.Remove(raw.touchId);suppressed.Remove(raw.touchId);guidedTouches.Remove(raw.touchId);}
             if(!ignore)
             {
                 if(guided)guidedReceiver?.Invoke(sample);
@@ -127,12 +100,10 @@ namespace SquashClash.Runtime.Input
         }
         private void OnDeviceChange(InputDevice device, InputDeviceChange change)
         {
+            if(guidedReceiver==null||!guidedTouches.ContainsValue(device))return;
             if(change==InputDeviceChange.Removed||change==InputDeviceChange.Disconnected||
                 change==InputDeviceChange.Disabled||change==InputDeviceChange.SoftReset||change==InputDeviceChange.HardReset)
-            {
-                consumedUiTouches.RemoveWhere(contact => contact.Device == device);
-                if(guidedReceiver!=null&&guidedTouches.ContainsValue(device))CancelSystem();
-            }
+                CancelSystem();
         }
         public void CancelSystem()
         {
