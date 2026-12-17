@@ -472,7 +472,6 @@
 .sc-store-link-footer { margin-top: 4px; align-items: flex-start; }
 .sc-store-link-notice { flex-grow: 1; flex-basis: 0; min-width: 0; color: var(--line-press); }
 #settings-body #settings-version { flex-shrink: 0; margin: 0 0 0 8px; }
-#settings-support-email { margin-top: 3px; }
 
 /* Shot drills use the menu's wall and the live header's glass. */
 .sc-drills-title { white-space: normal; }

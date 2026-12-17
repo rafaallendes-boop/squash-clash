@@ -42,6 +42,10 @@ namespace SquashClash.Runtime.Tests
             Open();
             yield return null;
             var pulled = run.BeginAndPull();
+            var camera = UnityEngine.Camera.main;
+            var projection = new FrontisProjection(camera.cameraToWorldMatrix, camera.projectionMatrix,
+                camera.pixelRect, Screen.safeArea, app.Host.ActiveConfig.Court, app.Host.ObservedRealTime, Time.frameCount);
+            Assert.That(projection.TryMap(run.Guide.AimTargetPx, out var aim, out _), Is.True);
             run.Until(() => run.Guide.Step == GuidedStep.Release, "the tutorial shows when to release");
             run.Send(Phase.Ended, pulled);
 
@@ -51,14 +55,18 @@ namespace SquashClash.Runtime.Tests
             double observedAt = host.LaunchRealTime;
             var advanceFrame = typeof(BallSimulationHost).GetMethod("AdvanceCore",
                 BindingFlags.Instance | BindingFlags.NonPublic);
+            var discardDeltaFrame = typeof(BallSimulationHost).GetField("discardDeltaFrame",
+                BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(advanceFrame, Is.Not.Null);
+            Assert.That(discardDeltaFrame, Is.Not.Null);
             // Unity reports the whole frame delta even when the touch relaunches the ball
             // immediately before Update. The first observation is only 2 ms after launch.
             for (int frame = 0; frame < 240 && host.LaunchId == launch && run.Results.All(r => r.LaunchId != launch); frame++)
             {
                 double delta = frame == 0 ? 8 * run.StepReal : 1d / 60;
                 observedAt += frame == 0 ? .002 : delta;
-                advanceFrame.Invoke(host, new object[] { delta, observedAt });
+                bool discard = frame == 0 && (int)discardDeltaFrame.GetValue(host) == Time.frameCount;
+                advanceFrame.Invoke(host, new object[] { discard ? 0d : delta, observedAt });
                 controller.ProcessPending();
                 run.Guide.Tick();
                 Refresh();
@@ -71,6 +79,8 @@ namespace SquashClash.Runtime.Tests
             Assert.That(shot.Applied, Is.True, evidence);
             Assert.That(shot.Result, Is.EqualTo(nameof(ShotResult.Perfect)));
             Assert.That(shot.ContactStep, Is.EqualTo(contact));
+            Assert.That(new Vector2(shot.AimX, shot.AimY), Is.EqualTo(aim));
+            Assert.That(shot.Power, Is.InRange(.45f, .55f));
             Assert.That(errors, Is.Empty);
         }
 
