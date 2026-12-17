@@ -343,7 +343,7 @@ namespace SquashClash.Core.Localization
             T("settings.language.note","Automático usa el idioma del iPhone.","Automatic uses your iPhone's language.");
             T("store.privacy","Privacidad","Privacy");
             T("store.support","Soporte","Support");
-            T("store.linkCopied","Enlace copiado: ábrelo en Safari","Link copied: open it in Safari");
+            T("store.openingInSafari","Abriendo en Safari…","Opening in Safari…");
             // Runtime: replay
             T("replay.best","Mejor punto","Best point");
             T("replay.longest","Rally más largo","Longest rally");

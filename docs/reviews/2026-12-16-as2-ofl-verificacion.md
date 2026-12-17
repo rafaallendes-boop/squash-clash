@@ -1,4 +1,4 @@
-# SP-80 · Verificación de las licencias tipográficas (AS-2)
+# SP-82 · Verificación de las licencias tipográficas (AS-2)
 
 16 dic 2026. Autoría de Codex. Revisión independiente de Claude pendiente.
 
@@ -11,14 +11,25 @@ Los dos archivos de `Assets/SquashClash/Runtime/Visual/Fonts/` incluyen el aviso
 | `OFL.txt` (Rubik) | `Rubik-OFL.txt` | `e3b3b4e82f3a0cd32d458b1f14ea855b6fc0d94bf56fd52b982f836b9e8338a3` |
 | `Barlow-OFL.txt` | `Barlow-OFL.txt` | `10b0e6bb43166a50fbe7cde2895bd7f703738a5da843acb5c97c95dc9ea26817` |
 
-El cotejo con `cmp` de los dos archivos dio salida 0 en la exportación iOS `prod` del 15 dic 2026 (`9e99a957`, versión 0.1.0, worktree `sc-traits`). El proyecto Xcode de esa exportación incluye `Data` entre sus recursos.
+Desde la raíz del repositorio, ejecutar este cotejo tras `scripts/check-release.sh` sobre el mismo `HEAD`. El gate genera `Builds/iOS-dev` y `Builds/iOS-prod` en este worktree. `cmp` termina con código 0 para cada copia idéntica.
 
 ```sh
-fonts=Assets/SquashClash/Runtime/Visual/Fonts
-exported_licenses=../sc-traits/Builds/iOS-prod/Data/Raw/Licenses
-shasum -a 256 "$fonts/OFL.txt" "$fonts/Barlow-OFL.txt"
-cmp "$fonts/OFL.txt" "$exported_licenses/Rubik-OFL.txt"
-cmp "$fonts/Barlow-OFL.txt" "$exported_licenses/Barlow-OFL.txt"
+(
+    set -eu
+    git rev-parse HEAD
+    build_number=$(git rev-list --count HEAD)
+    fonts=Assets/SquashClash/Runtime/Visual/Fonts
+    shasum -a 256 "$fonts/OFL.txt" "$fonts/Barlow-OFL.txt"
+    for profile in dev prod; do
+        export_dir="Builds/iOS-$profile"
+        licenses="$export_dir/Data/Raw/Licenses"
+        test "$(plutil -extract CFBundleShortVersionString raw "$export_dir/Info.plist")" = 1.0
+        test "$(plutil -extract CFBundleVersion raw "$export_dir/Info.plist")" = "$build_number"
+        cmp "$fonts/OFL.txt" "$licenses/Rubik-OFL.txt"
+        cmp "$fonts/Barlow-OFL.txt" "$licenses/Barlow-OFL.txt"
+        shasum -a 256 "$licenses/Rubik-OFL.txt" "$licenses/Barlow-OFL.txt"
+    done
+)
 ```
 
 ## Tabla `name` de los TTF
@@ -57,4 +68,29 @@ PY
 
 `PlayerBuildAssets.PrepareForBuild` registra ambos archivos con `AddAdditionalPathToStreamingAssets` en `BuildScript.cs`. `scripts/check-release.sh` exporta `dev` y `prod` e invoca `scripts/verify-ios-export.py` para cada perfil. El verificador compara con `read_bytes()` cada copia de `Data/Raw/Licenses/` con su original y falla si falta un archivo o difieren los bytes. `AppStoreReadinessTests.FontLicenses_AreRegisteredAndDisclosedInCredits` cubre el registro, el aviso de copyright, el encabezado OFL y la clave del aviso de Créditos en español e inglés.
 
-**Resultado de `check-release` para 1.0** pendiente de ejecución y registro por SC-PM.
+## Resultados
+
+Registrados por SC-PM el 16 dic 2026, 22:53 hora de Chile, sobre el `HEAD` `5108ba84` (árbol limpio). `scripts/check-release.sh` exportó `dev` y `prod` frescos (build 2111, versión 1.0, `gitHash` `5108ba84`) y terminó con `RELEASE-CHECK: OK` (`flags=OK` en ambos perfiles).
+
+```text
+HEAD 5108ba8436c465a78abe13893cebaf56010993e6
+e3b3b4e82f3a0cd32d458b1f14ea855b6fc0d94bf56fd52b982f836b9e8338a3  Assets/SquashClash/Runtime/Visual/Fonts/OFL.txt
+10b0e6bb43166a50fbe7cde2895bd7f703738a5da843acb5c97c95dc9ea26817  Assets/SquashClash/Runtime/Visual/Fonts/Barlow-OFL.txt
+cmp Rubik dev exit=0
+cmp Barlow dev exit=0
+cmp Rubik prod exit=0
+cmp Barlow prod exit=0
+```
+
+Comandos ejecutados desde la raíz del repositorio, con `fonts=Assets/SquashClash/Runtime/Visual/Fonts`:
+
+```sh
+for p in dev prod; do
+  d=Builds/iOS-$p/Data/Raw/Licenses
+  cmp "$fonts/OFL.txt" "$d/Rubik-OFL.txt"
+  cmp "$fonts/Barlow-OFL.txt" "$d/Barlow-OFL.txt"
+done
+```
+
+Los dos archivos de licencia están en `Builds/iOS-dev/Data/Raw/Licenses/` y `Builds/iOS-prod/Data/Raw/Licenses/` y coinciden byte a byte con los originales.
+
