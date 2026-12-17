@@ -170,6 +170,7 @@ namespace SquashClash.Runtime.Tests
             var card=root.Q("match-result-card").worldBound;
             Assert.That(card.xMin,Is.GreaterThanOrEqualTo(root.worldBound.xMin));Assert.That(card.xMax,Is.LessThanOrEqualTo(root.worldBound.xMax));
             Assert.That(card.yMin,Is.GreaterThanOrEqualTo(root.Q("boot-header").worldBound.yMax),"the card does not cover the header buttons");
+            hud.Tick(RallyHud.ResultInSeconds);
             Click("match-result-rematch");hud.Refresh();yield return null;
             Assert.That(Shown(root.Q("match-result")),Is.False);Assert.That(rally.Phase,Is.Not.EqualTo(RallyPhase.MatchOver));
             Assert.That(root.Q<Label>("rally-score-human").text,Is.EqualTo("0"));Assert.That(root.Q<Label>("rally-score-rival").text,Is.EqualTo("0"));

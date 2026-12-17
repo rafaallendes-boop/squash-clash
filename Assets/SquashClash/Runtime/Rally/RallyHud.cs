@@ -69,6 +69,8 @@ namespace SquashClash.Runtime.Rally
         // result (a rematch or any other match is a new MatchScore) and raises the request, the menu flow does the rest.
         public MatchScore ReceptionPracticeMatch {get;set;}
         public event System.Action<string> PracticeRequested;
+        // Keep both offers suspended while practice opens from the menu only.
+        private static readonly bool PracticeOffersEnabled = false;
         private enum PracticeOffer { None, Reception, Volley }
         private Button resultPracticeReception, resultPracticeVolley;
         private PracticeOffer practiceShown;
@@ -165,7 +167,7 @@ namespace SquashClash.Runtime.Rally
             demo=Add(row,"rally-demo","Demo: no",ToggleDemo);
             toggle.AddToClassList("sc-button--primary");match.AddToClassList("sc-button--primary");
             // Match result: a card over the court, shown only when the match is over.
-            result=new VisualElement{name="match-result",pickingMode=PickingMode.Ignore};result.AddToClassList("sc-result-layer");result.AddToClassList("sc-result-layer--compact");result.style.display=DisplayStyle.None;top.Add(result);
+            result=new VisualElement{name="match-result",pickingMode=PickingMode.Ignore};result.AddToClassList("sc-result-layer");result.AddToClassList("sc-result-layer--compact");result.style.display=DisplayStyle.None;result.SetEnabled(false);top.Add(result);
             var card=new VisualElement{name="match-result-card"};card.AddToClassList("sc-result-card");card.AddToClassList("sc-result-card--compact");card.AddToClassList("sc-wall");result.Add(card);resultCard=card;
             app.GetComponent<SafeAreaLayout>()?.Fit(result,float.NaN,0);
             BuildSidesRow(result,card);
@@ -612,6 +614,7 @@ namespace SquashClash.Runtime.Rally
             {
                 resultAge=Mathf.Min(ResultInSeconds,resultAge+dt);float k=Ease(resultAge/ResultInSeconds),scale=.88f+.12f*k;
                 resultCard.style.opacity=k;resultCard.style.scale=new Scale(new Vector3(scale,scale,1));
+                if(resultAge>=ResultInSeconds)result.SetEnabled(true);
             }
             TickReviewPrompt(dt);
         }
@@ -726,6 +729,8 @@ namespace SquashClash.Runtime.Rally
             int over=active&&rally.Phase==RallyPhase.MatchOver&&rally.Match!=null&&rally.Match.Winner.HasValue?(rally.Match.Winner.Value==PlayerId.Human?1:2):0;
             if(over!=resultShown)
             {
+                result.SetEnabled(false);
+                resultAge=-1;
                 resultShown=over;result.style.display=over!=0&&!replayOpen?DisplayStyle.Flex:DisplayStyle.None;
                 if(over!=0)
                 {
@@ -753,10 +758,11 @@ namespace SquashClash.Runtime.Rally
                     string recordLine=PersonalRecords.CardLine(broken);resultRecord.text=recordLine;resultRecord.style.display=recordLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     ShowSides(extended);
                     resultAge=0;resultCard.style.opacity=0;
+                    resultCard.style.scale=new Scale(new Vector3(.88f,.88f,1));
                 }
             }
             PracticeOffer practiceOffer = PracticeOffer.None;
-            if (over != 0)
+            if (PracticeOffersEnabled && over != 0)
             {
                 if (ReferenceEquals(rally.Match, ReceptionPracticeMatch)) practiceOffer = PracticeOffer.Reception;
                 else if (app.FirstRun?.TryShowVolleyPractice() == true) practiceOffer = PracticeOffer.Volley;

@@ -1,0 +1,11 @@
+# Tarjeta de resultado y métricas de tienda · base 811514fa
+
+Rafa autorizó la excepción al límite semanal, la reparación y la build para TestFlight interno. Codex implementa y verifica. La revisión propia no es independiente.
+
+En 2128, `RallyHud.Refresh` mostraba la tarjeta y ponía su opacidad a cero sin desactivar la entrada. La oferta de recepción podía insertarse en ese mismo cuadro al terminar el primer partido elegible con al menos dos devoluciones falladas. Al activar el botón, `OpenOfferedPractice` ejecutaba `rally.StopMode()`, que deja la fase Off, oculta el HUD del partido y relanza práctica, y luego intentaba abrir la tanda. La ventana de interacción y la ruta se confirmaron con código y RED. No se dispone del evento concreto del iPhone para demostrar qué botón se activó o por qué no apareció el HUD de la tanda.
+
+El HUD deja deshabilitada la capa de resultado hasta que su tarjeta llega a opacidad completa, también después de la revancha. El mismo control suspende en todas las builds las dos ofertas de práctica. Se conserva el recorrido a recepción y volea desde «Entrena tu golpe». La compilación fija `BuildInfo.disableLocalMetrics` cuando `SC_APP_STORE_RELEASE=1`. `MetricsLog` conserva su interfaz, pero en ese perfil no crea archivos ni toca la retención. Las builds de TestFlight conservan el registro habitual.
+
+El RED de aserción del commit 3b340a5c registró 3 fallas en 6 casos. La primera comprobación durante la implementación pasó el HUD y encontró que se omitía proteger `MetricsLog.Write` en el perfil de tienda. Ese resultado se conserva como `first-green-editmode`. Después de completar esa protección, EditMode filtrado pasó 64/64. Se actualizan las expectativas de los recorridos de prueba para la decisión explícita de suspender ambas ofertas y probar el acceso desde el menú.
+
+El primer PlayMode filtrado registró 251/252. El único fallo fue una expectativa nueva que todavía exigía «Revancha», el rótulo corto exclusivo de la oferta activa. Con la suspensión, el rótulo habitual al perder incluye el marcador. Se corrigió la prueba para comprobar literalmente ambos puntajes usando el marcador del partido. Se conserva la corrida original y se ejecuta únicamente el caso modificado.

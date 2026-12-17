@@ -230,6 +230,7 @@ namespace SquashClash.Runtime.Tests
             Attach();
             Click("menu-play");
             Finish(PlayerId.Human);
+            hud.Tick(RallyHud.ResultInSeconds);
             Click("match-result-rematch");
             yield return SettleResult();
             Assert.That(rally.Phase, Is.Not.EqualTo(RallyPhase.MatchOver));

@@ -40,6 +40,7 @@ namespace SquashClash.EditorTools
                     gitHash = Git(root, "rev-parse --short HEAD"),
                     gitDirty = Git(root, "status --porcelain").Length != 0,
                     profile = profile,
+                    disableLocalMetrics = IosReleaseSettings.IsAppStoreRelease(),
                     builtAtUtc = DateTime.UtcNow.ToString("O"),
                     unityVersion = Application.unityVersion
                 };
