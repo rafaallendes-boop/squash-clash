@@ -169,6 +169,7 @@ namespace SquashClash.Core.Localization
             T("credits.typeface","Tipografía","Typeface");
             T("credits.font","Rubik, de Hubert & Fischer.","Rubik, by Hubert & Fischer.");
             T("credits.license","Se usa con la licencia SIL Open Font License 1.1 (scripts.sil.org/OFL).","Used under the SIL Open Font License 1.1 (scripts.sil.org/OFL).");
+            T("credits.licenseIncluded","La licencia completa está incluida en la app.","The full license is included in the app.");
             T("credits.sound","Sonido y música","Sound and music");
             T("credits.audio","Los efectos y la música se compusieron y generaron con código para " + GameBrand.Title + " en 2026, sin grabaciones, samples ni bibliotecas de sonido externas.","The sound effects and music were composed and generated in code for " + GameBrand.Title + " in 2026, with no recordings, samples or external sound libraries.");
             // The font's legal notice is verbatim in both languages.
@@ -340,6 +341,9 @@ namespace SquashClash.Core.Localization
             T("settings.language.spanish","Español","Español");
             T("settings.language.english","English","English");
             T("settings.language.note","Automático usa el idioma del iPhone.","Automatic uses your iPhone's language.");
+            T("store.privacy","Privacidad","Privacy");
+            T("store.support","Soporte","Support");
+            T("store.linkCopied","Enlace copiado: ábrelo en Safari","Link copied: open it in Safari");
             // Runtime: replay
             T("replay.best","Mejor punto","Best point");
             T("replay.longest","Rally más largo","Longest rally");

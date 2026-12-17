@@ -87,7 +87,8 @@ namespace SquashClash.Runtime.Menu
         private void AddSettingsMatchSetup(VisualElement row)
         {
             settingsMatchSetup=Add(row,"settings-match-setup","",ToggleMatchSetupSetting);
-            settingsMatchSetup.AddToClassList("sc-menu-switch");settingsMatchSetup.AddToClassList("sc-settings-switch");settingsMatchSetup.AddToClassList("sc-menu-switch--last");
+            settingsMatchSetup.AddToClassList("sc-menu-switch");
+            settingsMatchSetup.AddToClassList("sc-settings-switch");
         }
         public void ToggleMatchSetupSetting()
         {
