@@ -1,8 +1,11 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
+using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -152,6 +155,89 @@ namespace SquashClash.Runtime.Tests
             Assert.That(pill.worldBound.yMin,Is.GreaterThanOrEqualTo(Find("menu-links").worldBound.yMax),context+": "+pill.worldBound+" below the links row");
             AssertFits("menu-layer",context);
         }
+
+        [UnityTest]
+        public IEnumerator StoreLinks_OpenLocalizedUrlsOnTheSE(
+            [Values("credits", "settings")] string screen,
+            [Values(Language.Spanish, Language.English)] Language language)
+        {
+            yield return OpenStoreScreenOnTheSE(screen, language);
+            bool english = language == Language.English;
+            string context = $"{phone}, {screen}, {language}";
+            string layerName = screen + "-layer";
+            var layer = Find(layerName);
+            var privacy = layer.Q<Button>(screen + "-privacy");
+            var support = layer.Q<Button>(screen + "-support");
+            Assert.That(Shown(privacy), Is.True, "privacy is visible");
+            Assert.That(Shown(support), Is.True, "support is visible");
+            Assert.That(privacy.text, Is.EqualTo(english ? "Privacy" : "Privacidad"));
+            Assert.That(support.text, Is.EqualTo(english ? "Support" : "Soporte"));
+            AssertFits(layerName, context);
+            AssertStoreTextFits(privacy, context);
+            AssertStoreTextFits(support, context);
+
+            // Reflection lets the test compile before the runtime opener exists.
+            var opener = typeof(FirstRunFlow).GetField("openExternalUrl", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(opener?.FieldType, Is.EqualTo(typeof(System.Action<string>)),
+                "FirstRunFlow must allow a test to capture external URLs before they reach the browser");
+            var previous = opener.GetValue(flow);
+            var opened = new List<string>();
+            const string site = "https://rafaallendes-boop.github.io/squash-clash/";
+            string privacyUrl = site + (english ? "#english" : "#privacidad");
+            string supportUrl = site + (english ? "#english" : "#soporte");
+            opener.SetValue(flow, new System.Action<string>(opened.Add));
+            try
+            {
+                Click(privacy.name);
+                Assert.That(opened, Is.EqualTo(new[] { privacyUrl }));
+                Click(support.name);
+                Assert.That(opened, Is.EqualTo(new[] { privacyUrl, supportUrl }));
+            }
+            finally { opener.SetValue(flow, previous); }
+        }
+
+        [UnityTest]
+        public IEnumerator Credits_ExplainThatTheFullLicenseIsIncludedOnTheSE(
+            [Values(Language.Spanish, Language.English)] Language language)
+        {
+            yield return OpenStoreScreenOnTheSE("credits", language);
+            var notice = Find("credits-layer").Q<Label>("credits-license-included");
+            Assert.That(Shown(notice), Is.True, "the full license notice is visible");
+            Assert.That(notice.text, Is.EqualTo(language == Language.English
+                ? "The full license is included in the app."
+                : "La licencia completa está incluida en la app."));
+            string context = $"{phone}, credits, {language}";
+            AssertFits("credits-layer", context);
+            AssertStoreTextFits(notice, context);
+        }
+
+        private IEnumerator OpenStoreScreenOnTheSE(string screen, Language language)
+        {
+            previousLanguage = (Loc.Current, PlayerPrefs.HasKey(LanguageSettings.Key)
+                ? PlayerPrefs.GetInt(LanguageSettings.Key) : (int?)null);
+            yield return Boot(Phones[0], true);
+            app.DevTools = false;
+            Click("menu-settings");
+            Click(language == Language.English ? "settings-language-english" : "settings-language-spanish");
+            Assert.That(Loc.Current, Is.EqualTo(language));
+            if (screen == "credits")
+            {
+                Click("settings-back");
+                Click("menu-credits");
+            }
+            yield return Settle();
+        }
+
+        private static void AssertStoreTextFits(TextElement text, string context)
+        {
+            var size = text.contentRect.size;
+            var width = text.resolvedStyle.whiteSpace == WhiteSpace.Normal
+                ? VisualElement.MeasureMode.AtMost : VisualElement.MeasureMode.Undefined;
+            var needed = text.MeasureTextSize(text.text, size.x, width, 0, VisualElement.MeasureMode.Undefined);
+            Assert.That(needed.x, Is.LessThanOrEqualTo(size.x + 1.5f), $"{context}, {text.name} width");
+            Assert.That(needed.y, Is.LessThanOrEqualTo(size.y + 1.5f), $"{context}, {text.name} height");
+        }
+
         // Menu redesign (19 nov): the credits screen, from the 16:9 SE to the Pro Max.
         [UnityTest] public IEnumerator Credits_FitInsideTheSafeArea([ValueSource(nameof(Phones))] PhoneScreen screen)
         {
