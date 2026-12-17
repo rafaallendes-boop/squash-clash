@@ -78,6 +78,7 @@ Corte del 15 dic 2026 (tarde), con `main` en `84fb868e` (merge de #229, solo doc
 ## En curso
 
 - #193 (Game Center) sigue abierta, fuera de las builds. Rafael la dejó fuera por ahora.
+- **Game Center**, rama `feat/game-center` ([#193](https://github.com/rafaallendes-boop/squash-clash/pull/193)): 10 logros y 2 tablas, botón «Logros» solo con sesión; se activa solo en el archivo de distribución (`SC_RELEASE_ARCHIVE=1`). Faltan la revisión cruzada, las puertas en el Mac y que el PO cree los IDs en App Store Connect. [IDs y pasos](release/2026-12-11-game-center.md)
 
 PRs abiertas al 15 dic: [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193) (Game Center).
 

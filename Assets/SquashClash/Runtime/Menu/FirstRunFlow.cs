@@ -45,7 +45,7 @@ namespace SquashClash.Runtime.Menu
         private ShotController shotController;
         private VisualElement drills,drillEnd,drillBar,drillEndSummary;
         private Label drillDetail,drillError,drillBarName,drillBarCount,drillEndTitle,drillEndText,drillEndRecord;
-        private Button menuDrill,settingsDifficulty;
+        private Button menuDrill,settingsDifficulty,menuAchievements;
         private PlayerPicker picker;
         private VisualElement playerSwatch;
         private System.Action afterSelection;
@@ -167,6 +167,9 @@ namespace SquashClash.Runtime.Menu
             menuDrill=Add(controls,"menu-drill",Loc.Get("menu.drills"),OpenDrills);
             menuDrill.AddToClassList("sc-menu-drill");
             CobrePoster.AddSymbol(menuDrill,CobrePoster.Target);
+            // Game Center: the system achievements screen. Shown only while the player is signed in, so never in the Editor, the tests or DEV.
+            menuAchievements=Add(controls,"menu-achievements",Loc.Get("menu.achievements"),GameCenterService.ShowAchievements);
+            menuAchievements.AddToClassList("sc-menu-drill");menuAchievements.style.display=DisplayStyle.None;
             // The level is chosen in «Prepara el partido» (14 Dec); Ajustes keeps an entry to its own screen for when that one is off.
             var links=Row(controls,"menu-links","sc-menu-links");
             var howto=Add(links,"menu-howto",Loc.Get("menu.howTo"),OpenTutorial);howto.AddToClassList("sc-menu-link");howto.AddToClassList("sc-menu-link--first");howto.AddToClassList("sc-menu-link--wide");
@@ -1332,6 +1335,8 @@ namespace SquashClash.Runtime.Menu
             if(!PersonalRecords.Enabled)return;
             var (broken,best)=PersonalRecords.ApplyDrill(run.Drill.Id,run.Count(ShotDrillVerdict.Perfect));
             drillEndRecord.text=Loc.Format(broken?"drills.record.new":"drills.record.best",PersonalRecords.PerfectsText(best));
+            // Game Center: a finished run's Perfects (cut runs never get here). Not signed in, it waits on the device; off the device, nothing.
+            if(GameCenterService.Active)GameCenterService.Report(AchievementRules.ForDrill(run.Count(ShotDrillVerdict.Perfect)));
         }
         // Rebuilt once, when the end card opens: the rows come from the pure core summary.
         private void BuildDrillSummary(ShotDrillRun run)
@@ -1364,9 +1369,10 @@ namespace SquashClash.Runtime.Menu
             var current=showDrillBar&&!cut&&drillMode!=null?drillMode.Current:null;
             int ball=current==null?0:System.Math.Min(current.Played+1,current.Drill.Launches.Count);
             bool linkedEnd=practiceLinked&&Screen==FirstRunScreen.DrillEnd;
+            bool gameCenter=GameCenterService.Authenticated;
             // Screen takes the low four bits.
             int key=(int)Screen|(dev?16:0)|(can?32:0)|(paused?64:0)|
-                (showDrillBar?128:0)|(cut?256:0)|(drillStartFailed?512:0)|(linkedEnd?1024:0)|(ball<<11);
+                (showDrillBar?128:0)|(cut?256:0)|(drillStartFailed?512:0)|(linkedEnd?1024:0)|(ball<<11)|(gameCenter?1<<20:0);
             if(key==shownKey)return;shownKey=key;
             if(Screen==FirstRunScreen.Menu)
             {
@@ -1399,6 +1405,7 @@ namespace SquashClash.Runtime.Menu
             menuDrill.SetEnabled(can);
             menuCareer.SetEnabled(can);
             menuChallenge.SetEnabled(can);
+            menuAchievements.style.display=gameCenter?DisplayStyle.Flex:DisplayStyle.None;
         }
         private void Update()
         {

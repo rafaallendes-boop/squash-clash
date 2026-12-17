@@ -79,6 +79,62 @@ namespace SquashClash.Core.Tests
             Assert.That(File.ReadAllText(Path.Combine(root,"scripts","release-ios.sh")),Does.Contain("export "+IosReleaseSettings.DistributionEnvironmentVariable+"=1"));
             foreach(var name in new[]{"build-ios.sh","install-ios.sh"})Assert.That(File.ReadAllText(Path.Combine(root,"scripts",name)),Does.Not.Contain(IosReleaseSettings.DistributionEnvironmentVariable),name);
         }
+        // Game Center (#193, 15 Dec): the capability, the entitlement and the SQUASH_GAMECENTER define follow one condition, the distribution
+        // archive of scripts/release-ios.sh (SC_RELEASE_ARCHIVE=1). Nothing else turns it on, not even the old SQUASH_GAMECENTER variable.
+        [Test] public void GameCenterExport_FollowsOnlyTheDistributionArchiveVariable()
+        {
+            var archive=Environment.GetEnvironmentVariable(IosReleaseSettings.DistributionEnvironmentVariable);
+            var legacy=Environment.GetEnvironmentVariable("SQUASH_GAMECENTER");
+            try
+            {
+                Environment.SetEnvironmentVariable("SQUASH_GAMECENTER",null);
+                Environment.SetEnvironmentVariable(IosReleaseSettings.DistributionEnvironmentVariable,"1");
+                Assert.That(IosReleaseSettings.GameCenterExport,Is.True,"the distribution archive carries Game Center");
+                Environment.SetEnvironmentVariable(IosReleaseSettings.DistributionEnvironmentVariable,null);
+                Assert.That(IosReleaseSettings.GameCenterExport,Is.False,"an install build (build-ios.sh) does not");
+                Environment.SetEnvironmentVariable("SQUASH_GAMECENTER","1");
+                Assert.That(IosReleaseSettings.GameCenterExport,Is.False,"the old variable no longer switches anything");
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable(IosReleaseSettings.DistributionEnvironmentVariable,archive);
+                Environment.SetEnvironmentVariable("SQUASH_GAMECENTER",legacy);
+            }
+        }
+        // The scripts are not touched for Game Center: none of them mentions the define or the old variable.
+        [Test] public void Scripts_DoNotMentionTheGameCenterSwitch()
+        {
+            var root=Path.GetFullPath(Path.Combine(Application.dataPath,".."));
+            foreach(var name in new[]{"release-ios.sh","build-ios.sh","install-ios.sh","check-release.sh"})
+                Assert.That(File.ReadAllText(Path.Combine(root,"scripts",name)),Does.Not.Contain("SQUASH_GAMECENTER"),name);
+        }
+        // Every Social call (UnityEngine.Social, deprecated in 6000.3) lives inside the #if of GameCenterService, the one file that has them,
+        // so no other build keeps a reference for the stripper to find. Comments do not count.
+        [Test] public void SocialApi_IsOnlyUsedInsideTheGameCenterGuard()
+        {
+            var root=Path.GetFullPath(Path.Combine(Application.dataPath,"SquashClash"));
+            foreach(var file in Directory.GetFiles(root,"*.cs",SearchOption.AllDirectories))
+            {
+                if(file.Contains(Path.DirectorySeparatorChar+"Tests"+Path.DirectorySeparatorChar))continue;
+                bool service=Path.GetFileName(file)=="GameCenterService.cs";
+                int depth=0;bool guarded=false;var lines=File.ReadAllLines(file);
+                for(int i=0;i<lines.Length;i++)
+                {
+                    string line=lines[i].Trim();
+                    if(line.StartsWith("#if "))
+                    {
+                        depth++;
+                        if(depth==1&&line.Contains("SQUASH_GAMECENTER")&&!line.Contains("!SQUASH_GAMECENTER"))guarded=true;
+                    }
+                    else if(line.StartsWith("#else")||line.StartsWith("#elif")){if(depth==1)guarded=false;}
+                    else if(line.StartsWith("#endif")){if(depth==1)guarded=false;depth--;}
+                    if(line.StartsWith("//"))continue;
+                    bool uses=System.Text.RegularExpressions.Regex.IsMatch(line,@"\bSocial\.|using\s+UnityEngine\.SocialPlatforms");
+                    if(!uses)continue;
+                    Assert.That(service&&guarded,Is.True,Path.GetFileName(file)+":"+(i+1)+" uses the Social API outside the SQUASH_GAMECENTER guard");
+                }
+            }
+        }
         // English (spec 2026-12-11-ingles): Spanish is the development region and the bundle declares both languages.
         [Test] public void PlistPostprocess_DeclaresSpanishAndEnglish()
         {
@@ -89,6 +145,17 @@ namespace SquashClash.Core.Tests
             var languages=(XElement)root.Elements("key").Single(e=>e.Value=="CFBundleLocalizations").NextNode;
             Assert.That(languages.Name.LocalName,Is.EqualTo("array"));
             Assert.That(languages.Elements("string").Select(e=>e.Value).ToArray(),Is.EqualTo(new[]{"es","en"}));
+            Assert.That(root.Elements("key").Single(e=>e.Value=="custom").NextNode.ToString(),Does.Contain("keep"));
+        }
+        // Review of #193 (item 4): AddGameCenter() lists gamekit as required; Game Center is optional here, so the postprocess takes it out
+        // and keeps every other requirement and key.
+        [Test] public void GameCenterExport_DoesNotRequireGameKit()
+        {
+            string path=Path.Combine(directory,"Info.plist");
+            File.WriteAllText(path,"<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict><key>UIRequiredDeviceCapabilities</key><array><string>arm64</string><string>gamekit</string></array><key>custom</key><string>keep</string></dict></plist>");
+            IosReleaseSettings.RemoveGameKitRequirement(directory);var root=XDocument.Load(path).Root.Element("dict");
+            var required=(XElement)root.Elements("key").Single(e=>e.Value=="UIRequiredDeviceCapabilities").NextNode;
+            Assert.That(required.Elements("string").Select(e=>e.Value).ToArray(),Is.EqualTo(new[]{"arm64"}));
             Assert.That(root.Elements("key").Single(e=>e.Value=="custom").NextNode.ToString(),Does.Contain("keep"));
         }
     }
