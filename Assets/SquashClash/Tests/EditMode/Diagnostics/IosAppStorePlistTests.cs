@@ -49,6 +49,7 @@ namespace SquashClash.Core.Tests
                 Environment.SetEnvironmentVariable(ArchiveFlag, archive);
                 Environment.SetEnvironmentVariable(AppStoreFlag, appStore);
 
+                Assert.That(IosReleaseSettings.IsAppStoreRelease(), Is.EqualTo(appStore == "1"));
                 IosReleaseSettings.UpdatePlist(directory);
 
                 var plist = XDocument.Load(path).Root.Element("dict");

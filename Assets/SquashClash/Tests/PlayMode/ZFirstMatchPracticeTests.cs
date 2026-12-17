@@ -61,54 +61,28 @@ namespace SquashClash.Runtime.Tests
         }
 
         [UnityTest]
-        public IEnumerator FirstMatch_OffersTheServeDrill_AndPlaysAgainDirectly()
+        public IEnumerator FirstMatchKeepsResultActionsAndReturnsPracticeIsAvailableFromTheMenu()
         {
-            // The hints can all be retired before an abandoned match. Their window is not proof of a completed match.
+            // A retired hint window is not proof of a completed match.
             PlayerPrefs.SetInt(FirstMatchHints.WindowKey, 1);
             StartFromMenu();
-            var firstMatch = rally.Match;
             yield return FinishMatch();
-            Assert.That(missed, Is.GreaterThanOrEqualTo(2), "the player missed at least two rival serves");
-            Assert.That(PlayerPrefs.GetInt(CompletedKey), Is.EqualTo(1), "the completed match was recorded");
-            var practice = root.Q<Button>(PracticeButton);
-            Assert.That(Shown(practice), Is.True, "the result offers Practicar recepción");
-            Assert.That(practice.text, Is.EqualTo("Practicar recepción"));
-            var rematch = Find<Button>("match-result-rematch");
-            Assert.That(Shown(rematch), Is.True);
-            Assert.That(practice.parent, Is.SameAs(rematch.parent));
-
-            Click(PracticeButton);
+            Assert.That(missed, Is.GreaterThanOrEqualTo(2));
+            Assert.That(PlayerPrefs.GetInt(CompletedKey), Is.EqualTo(1));
+            Assert.That(root.Q(PracticeButton), Is.Null);
+            Assert.That(Shown(Find("match-result-rematch")), Is.True);
+            Click("match-result-menu");
+            Click("menu-drill");
+            Click("drills-item-serve");
+            Click("drills-start");
             Refresh();
-            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None));
-            Assert.That(rally.Active, Is.False, "the drill owns the court");
+            Assert.That(rally.Active, Is.False);
             Assert.That(app.ShotDrill.Active, Is.True);
             Assert.That(app.ShotDrill.Current.Drill.Id, Is.EqualTo("serve"));
             Assert.That(Shown(Find("match-result")), Is.False);
-
             yield return FinishDrill();
-            var playAgain = Find<Button>(PlayAgainButton);
-            Assert.That(Shown(playAgain), Is.True);
-            Assert.That(playAgain.text, Is.EqualTo("Volver a jugar"));
-            Click(PlayAgainButton);
-            Refresh();
-            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None));
-            Assert.That(rally.Active, Is.True);
-            Assert.That(rally.Match, Is.Not.Null.And.Not.SameAs(firstMatch));
-            Assert.That(rally.Level, Is.EqualTo(AiLevel.Medium));
-            Assert.That(app.ShotDrill.Current, Is.Null, "the finished drill released the court");
-
-            missed = 0;
-            yield return FinishMatch();
-            Assert.That(missed, Is.GreaterThanOrEqualTo(2));
-            Assert.That(Shown(root.Q<Button>(PracticeButton)), Is.False, "the offer is for the first completed match only");
-            Assert.That(PlayerPrefs.GetInt(CompletedKey), Is.EqualTo(1));
-
-            Click("match-result-menu");
-            missed = 0;
-            StartFromMenu();
-            yield return FinishMatch();
-            Assert.That(missed, Is.GreaterThanOrEqualTo(2));
-            Assert.That(Shown(root.Q<Button>(PracticeButton)), Is.False, "the next Jugar also respects the recorded completion");
+            Assert.That(root.Q(PlayAgainButton), Is.Null);
+            Assert.That(Shown(Find("drill-end-menu")), Is.True);
         }
 
         [UnityTest]
@@ -150,18 +124,18 @@ namespace SquashClash.Runtime.Tests
         }
 
         [UnityTest]
-        public IEnumerator ExactlyTwoMissedServes_OfferTheServeDrill()
+        public IEnumerator ExactlyTwoMissedServes_DoNotOfferTheServeDrill()
         {
             StartFromMenu();
             yield return FinishWithMissedServes(2);
-            Assert.That(Shown(root.Q<Button>(PracticeButton)), Is.True, "two missed rival serves reach the threshold");
+            Assert.That(root.Q(PracticeButton), Is.Null, "the qualifying result keeps the offer suspended");
             Assert.That(PlayerPrefs.GetInt(CompletedKey), Is.EqualTo(1));
         }
 
         // Regression (Codex review of 47a28bbf): the first match played with the DEV «Saque nuevo» off is excluded, yet its result
         // writes the match records. That record must not pass for a history older than the feature: the next Jugar is still evaluated.
         [UnityTest]
-        public IEnumerator AMatchWithTheOldServe_DoesNotUseUpTheOffer()
+        public IEnumerator AMatchWithTheOldServe_DoesNotEvaluateFirstMatch()
         {
             rally.SetNewServe(false);
             StartFromMenu();
@@ -178,14 +152,14 @@ namespace SquashClash.Runtime.Tests
             StartFromMenu();
             yield return FinishWithMissedServes(2);
             Assert.That(rally.Params.ServeKindOn, Is.EqualTo(1), "the next match has the new serve");
-            Assert.That(Shown(root.Q<Button>(PracticeButton)), Is.True, "the first evaluated match still gets the offer");
+            Assert.That(root.Q(PracticeButton), Is.Null);
             Assert.That(PlayerPrefs.GetInt(CompletedKey), Is.EqualTo(1));
         }
 
         // Regression (Codex review of 47a28bbf): a DEV rematch (RallyHud's rally-rematch, rally.Rematch) started during the first match
         // replaces it, and the rematch's result writes the match records. The next Jugar is still evaluated.
         [UnityTest]
-        public IEnumerator ADevRematchDuringTheFirstMatch_DoesNotUseUpTheOffer()
+        public IEnumerator ADevRematchDuringTheFirstMatch_DoesNotEvaluateFirstMatch()
         {
             StartFromMenu();
             Assert.That(Drive(() => rally.Phase == RallyPhase.PointOver), Is.True);
@@ -203,7 +177,7 @@ namespace SquashClash.Runtime.Tests
             missed = 0;
             StartFromMenu();
             yield return FinishWithMissedServes(2);
-            Assert.That(Shown(root.Q<Button>(PracticeButton)), Is.True, "the first evaluated match still gets the offer");
+            Assert.That(root.Q(PracticeButton), Is.Null);
             Assert.That(PlayerPrefs.GetInt(CompletedKey), Is.EqualTo(1));
         }
 
@@ -278,7 +252,7 @@ namespace SquashClash.Runtime.Tests
         }
 
         [UnityTest]
-        public IEnumerator LinkedActions_FitTheSafeAreaAndTouchTargetsOnTheSE()
+        public IEnumerator MenuActionsFitOnTheResultCardAndTheDrillEnd()
         {
             ClearFirstMatchProgress();
             yield return Boot(Phones[0], true);
@@ -290,9 +264,12 @@ namespace SquashClash.Runtime.Tests
             Refresh();
             hud.Tick(RallyHud.ResultInSeconds);
             yield return Settle();
-            AssertActionFits("match-result", ZFirstMatchPracticeTests.PracticeButton);
-
-            Click(ZFirstMatchPracticeTests.PracticeButton);
+            Assert.That(root.Q(ZFirstMatchPracticeTests.PracticeButton), Is.Null);
+            AssertActionFits("match-result", "match-result-menu");
+            Click("match-result-menu");
+            Click("menu-drill");
+            Click("drills-item-serve");
+            Click("drills-start");
             var run = app.ShotDrill.Current;
             Assert.That(run, Is.Not.Null);
             Assert.That(run.Drill.Id, Is.EqualTo("serve"));
@@ -304,7 +281,7 @@ namespace SquashClash.Runtime.Tests
             flow.TickDrillEnd(0);
             flow.TickDrillEnd(app.Tuning.Applied.Get("practice.repeatSeconds") + .1);
             yield return Settle();
-            AssertActionFits("drill-end-layer", ZFirstMatchPracticeTests.PlayAgainButton);
+            AssertActionFits("drill-end-layer", "drill-end-menu");
         }
 
         private IEnumerator Settle()

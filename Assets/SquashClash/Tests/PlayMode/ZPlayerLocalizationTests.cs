@@ -222,20 +222,16 @@ namespace SquashClash.Runtime.Tests
             note.SetVisible(false);
 
             yield return FinishMatch(PlayerId.Rival);
-            yield return Inspect("Defeat and reception offer", "match-result-title", "match-result-practice-reception", "match-result-replay");
+            yield return Inspect("Defeat", "match-result-title", "match-result-menu", "match-result-replay");
+            Assert.That(root.Q("match-result-practice-reception"), Is.Null);
             Assert.That(Find<Button>("match-result-replay").enabledInHierarchy, Is.True);
             Click("match-result-replay");
             yield return Inspect("Replay", "match-replay-title", "match-replay-slow", "match-replay-skip");
             Click("match-replay-slow");
             yield return Inspect("Replay in slow motion", "match-replay-title", "match-replay-slow");
             Click("match-replay-skip");
-            yield return Inspect("Result after replay", "match-result-practice-reception");
-
-            Click("match-result-practice-reception");
-            yield return Inspect("Offered return drill", "drill-bar-name", "drill-bar-count");
-            yield return FinishDrill();
-            yield return Inspect("Offered return drill result", "drill-end-play", "drill-end-summary");
-            Click("drill-end-menu");
+            yield return Inspect("Result after replay", "match-result-menu");
+            Click("match-result-menu");
 
             foreach (var drill in ShotDrills.All)
             {
@@ -284,11 +280,8 @@ namespace SquashClash.Runtime.Tests
             rally.PointEnded += SeedVolleyOffer;
             yield return FinishMatch(PlayerId.Rival);
             rally.PointEnded -= SeedVolleyOffer;
-            yield return Inspect("Defeat and volley offer", "match-result-title", "match-result-practice-volley");
-            Click("match-result-practice-volley");
-            yield return Inspect("Offered volley drill", "drill-bar-name", "drill-bar-count");
-            yield return FinishDrill();
-            yield return Inspect("Offered volley drill result", "drill-end-play", "drill-end-summary");
+            yield return Inspect("Defeat after missed volleys", "match-result-title", "match-result-menu");
+            Assert.That(root.Q("match-result-practice-volley"), Is.Null);
 
             if (overflow.Count > 0)
                 TestContext.WriteLine("English overflow on " + phone + Environment.NewLine + string.Join(Environment.NewLine, overflow.OrderBy(x => x)));
@@ -296,7 +289,7 @@ namespace SquashClash.Runtime.Tests
         }
 
         [UnityTest]
-        public IEnumerator SettingsRelabelTheMatchAndTheLinkedDrill()
+        public IEnumerator SettingsRelabelTheMatchAndTheReturnsDrill()
         {
             SaveLanguagePreference();
             yield return BootPlayer(Language.Spanish);
@@ -324,29 +317,19 @@ namespace SquashClash.Runtime.Tests
             Assert.That(next.text, Is.EqualTo("Next"));
 
             yield return FinishMatch(PlayerId.Rival);
-            var offer = Find<Button>("match-result-practice-reception");
+            Assert.That(root.Q("match-result-practice-reception"), Is.Null);
             var challenge = Find<Button>("match-result-challenge");
-            Assert.That(Shown(offer), Is.True);
             Assert.That(Shown(challenge), Is.True);
-            string offerText = offer.text;
-            string challengeText = challenge.text;
+            Assert.That(challenge.text, Is.EqualTo(Loc.Get("result.challenge", Language.English)));
             Click("match-result-challenge");
-            string copiedText = Find<Label>("match-result-copied").text;
-            Click("match-result-practice-reception");
+            Assert.That(Find<Label>("match-result-copied").text, Is.EqualTo(Loc.Get("challenge.copied", Language.English)));
+            Click("match-result-menu");
+            Click("menu-drill");
+            Click("drills-item-serve");
+            Click("drills-start");
             yield return FinishDrill();
-
-            var playAgain = Find<Button>("drill-end-play");
-            Assert.That(Shown(playAgain), Is.True);
-            Assert.That(new[] { playAgain.text, offerText, challengeText, copiedText }, Is.EqualTo(new[]
-            {
-                "Play again",
-                Loc.Get("result.practiceReception", Language.English),
-                Loc.Get("result.challenge", Language.English),
-                Loc.Get("challenge.copied", Language.English)
-            }), "linked drill action, practice offer, challenge action and copy notice");
-            Click("drill-end-play");
-            Assert.That(rally.Active, Is.True);
-            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None));
+            Assert.That(root.Q("drill-end-play"), Is.Null);
+            Assert.That(Find<Button>("drill-end-repeat").text, Is.EqualTo(Loc.Get("drills.repeat", Language.English)));
         }
 
         [UnityTest]

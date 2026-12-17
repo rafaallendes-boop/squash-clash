@@ -40,6 +40,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Events("menu").Any(r=>r.screen=="menu"&&r.action=="menu-play"),Is.True);
             var lines=Lines();Assert.That(lines.All(r=>Guid.TryParse(r.installId,out _)),Is.True);Assert.That(lines.Select(r=>r.installId).Distinct().Count(),Is.EqualTo(1));
             Assert.That(lines.Count(r=>r.kind=="rally-point"),Is.EqualTo(rally.PointsPlayed));
+            hud.Tick(RallyHud.ResultInSeconds);
             Click("match-result-menu");Refresh();Assert.That(Events("match-end"),Has.Length.EqualTo(1));
         }
         [UnityTest] public IEnumerator NewServeRecordsTheSixthTutorialStep()

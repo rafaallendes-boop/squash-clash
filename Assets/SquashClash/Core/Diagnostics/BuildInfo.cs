@@ -7,7 +7,7 @@ namespace SquashClash.Core.Diagnostics
     public sealed class BuildInfo
     {
         public string version, gitHash, profile, builtAtUtc, unityVersion, projectPhysics;
-        public bool gitDirty;
+        public bool gitDirty, disableLocalMetrics;
 
         public static BuildInfo FromJson(string json) => JsonUtility.FromJson<BuildInfo>(json);
         public string Label => $"{version}+{gitHash}{(gitDirty ? "*" : "")} {profile}";

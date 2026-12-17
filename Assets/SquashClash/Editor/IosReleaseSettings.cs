@@ -78,8 +78,9 @@ namespace SquashClash.EditorTools
         // Set by the release operator for App Store archives. Install exports ignore this flag.
         private const string AppStoreReleaseEnvironmentVariable = "SC_APP_STORE_RELEASE";
 
-        public static void UpdatePlist(string projectPath) => UpdatePlist(projectPath, IsDistributionExport(),
-            Environment.GetEnvironmentVariable(AppStoreReleaseEnvironmentVariable) == "1");
+        public static bool IsAppStoreRelease() => Environment.GetEnvironmentVariable(AppStoreReleaseEnvironmentVariable) == "1";
+
+        public static void UpdatePlist(string projectPath) => UpdatePlist(projectPath, IsDistributionExport(), IsAppStoreRelease());
 
         public static void UpdatePlist(string projectPath, bool distribution) =>
             UpdatePlist(projectPath, distribution, appStoreRelease: false);
