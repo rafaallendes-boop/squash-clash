@@ -9,7 +9,7 @@ namespace SquashClash.Runtime.Menu
 {
     // «Prepara el partido» (brief 2026-12-13-t, PO 13 Dec; the level joined it on 14 Dec, brief W): Jugar opens a screen with the player, the rival's level and the court before a free match. Jugar plays with
     // what is chosen and saves it; Saltar plays with what was saved and drops what was not confirmed; Volver goes back to the menu; «Mostrar antes
-    // de jugar» turns the screen off (Settings has the same switch). Only the menu's Jugar opens it, and never before the tutorial has been seen.
+    // de jugar» turns the screen off (Settings has the same switch). Jugar opens it after any pending guided practice.
     // The player is chosen in a compact row, not the full picker: the picker's 3D studio (its own camera and render texture) does not fit under a
     // court selector on the SE. The row uses the picker's own PlayerSelection, the same saved key (PlayerPicker.Commit) and the same catalog.
     public sealed partial class FirstRunFlow

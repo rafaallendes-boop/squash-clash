@@ -189,6 +189,7 @@ namespace SquashClash.Runtime.App
 
         [SerializeField] private CourtView courtView;
         [SerializeField] private BallView ballView;
+        internal BallView LiveBall => ballView;
         private CourtDimensions shownCourt;
         [SerializeField] private PlaceholderPlayers placeholderPlayers;
         [SerializeField] private CourtCameraRig cameraRig;

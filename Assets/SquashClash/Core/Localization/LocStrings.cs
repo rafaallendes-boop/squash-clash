@@ -239,6 +239,26 @@ namespace SquashClash.Core.Localization
             T("tutorial.next","Siguiente","Next");
             T("tutorial.play","¡A jugar!","Let's play!");
             T("tutorial.done","Listo","Done");
+            T("guidedRally.start", "Práctica guiada", "Guided practice");
+            T("guidedRally.replay", "Repetir tutorial", "Replay tutorial");
+            T("guidedRally.aim", "Toca la pared del frente donde quieres mandar la pelota.", "Touch the front wall where you want the ball to go.");
+            T("guidedRally.pull", "Sin levantar el dedo, deslízalo hacia abajo para cargar el golpe.", "Keep your finger down and pull down to build power.");
+            T("guidedRally.waitForRing", "Mantén el dedo apoyado hasta que el anillo calce dentro del triángulo.", "Keep your finger down until the ring fits inside the triangle.");
+            T("guidedRally.releaseNow", "¡Suelta ahora!", "Release now!");
+            T("guidedRally.tryAgain", "Vuelve a tocar la pared del frente y mantén el dedo apoyado hasta que te avisemos.", "Touch the front wall again and keep your finger down until you see the cue.");
+            T("guidedRally.watchShot", "Mira el golpe.", "Watch the shot.");
+            T("guidedRally.releaseLive", "Suelta cuando el anillo calce dentro del triángulo.", "Release when the ring fits inside the triangle.");
+            T("guidedRally.held", "Soltaste un poco antes. Te ayudamos.", "You released a little early. We helped.");
+            T("guidedRally.normalAttempt", "Sin ayuda. Intento {0} de {1}.", "No assist. Attempt {0} of {1}.");
+            T("guidedRally.nextBall", "Inténtalo con la siguiente pelota.", "Try with the next ball.");
+            T("guidedRally.done", "Práctica guiada completa", "Guided practice complete");
+            T("guidedRally.summaryPerfect", "Perfectos: {0} de {1}", "Perfect shots: {0} of {1}");
+            T("guidedRally.again", "Otra vez", "Play again");
+            T("guidedRally.goToMatch", "Ir al partido", "Go to match");
+            T("guidedRally.back", "Volver", "Back");
+            T("guidedRally.unavailable", "No pudimos preparar la pelota.", "We couldn't set up the ball.");
+            T("guidedRally.retry", "Reintentar", "Try again");
+            T("hint.stamina", "Esta es tu barra de energía. Si baja lo suficiente, corres más despacio.", "This is your stamina bar. If it drops low enough, you run slower.");
             // Runtime: pause card
             T("pause.title","PAUSA","PAUSED");
             T("pause.continue","Continuar","Resume");

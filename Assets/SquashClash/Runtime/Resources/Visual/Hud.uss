@@ -602,3 +602,42 @@
 .sc-vs-style { font-size: 34px; color: var(--rival); }
 .sc-vs-versus { font-size: 20px; color: var(--ink); background-color: var(--dot); margin-right: 0; padding: 0 8px; -unity-text-align: middle-center; }
 .sc-vs-rival-label { font-size: 13px; color: var(--glass-soft); -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; white-space: nowrap; margin: 0; padding: 0; }
+
+.sc-menu-controls .unity-button.sc-menu-guided {
+    flex-grow: 0; flex-basis: auto; flex-shrink: 0;
+    white-space: normal; padding: 2px 8px; margin-bottom: 0;
+}
+.sc-guided-layer { position: absolute; }
+.sc-guided-instruction {
+    align-self: center; max-width: 86%; margin: 0; padding: 6px 12px;
+    font-size: 16px; color: var(--glass-text); background-color: var(--ink);
+    white-space: normal; -unity-text-align: middle-center; border-radius: 6px;
+}
+.sc-guided-actions {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    flex-direction: row; flex-wrap: wrap; justify-content: center;
+}
+.unity-button.sc-guided-button {
+    min-height: 48px; min-width: 48px; margin: 2px; padding: 4px 12px;
+    font-size: 15px; white-space: normal; -unity-text-align: middle-center;
+}
+.sc-guided-summary {
+    position: absolute; bottom: 0; left: 20px; right: 20px;
+    padding: 12px; background-color: var(--ink); border-radius: 6px;
+}
+.sc-guided-title, .sc-guided-total {
+    color: var(--glass-text); white-space: normal; -unity-text-align: middle-center;
+    padding: 4px; font-size: 17px;
+}
+.sc-guided-aim-cue {
+    position: absolute; width: 22px; height: 22px; border-width: 2px;
+    border-color: #e6ff37; border-radius: 11px;
+}
+.sc-guided-pull { position: absolute; width: 16px; height: 40px; }
+
+.sc-stamina-hint {
+    position: absolute; margin: 0; padding: 10px;
+    border-left-width: 3px; border-left-color: #e6ff37; border-radius: 4px;
+    background-color: var(--ink); color: var(--glass-text);
+    font-size: 15px; white-space: normal;
+}
