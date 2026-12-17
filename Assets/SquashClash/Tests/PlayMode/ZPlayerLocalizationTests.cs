@@ -177,13 +177,14 @@ namespace SquashClash.Runtime.Tests
             Click("difficulty-level-medium");
             Click("difficulty-back");Click("settings-back");
 
-            Click("menu-play");
+            Click("menu-howto");
             for (int step = 1; step <= FirstRunFlow.TutorialSteps + 1; step++)
             {
                 yield return Inspect("Tutorial step " + step, "tutorial-title", "tutorial-body", "tutorial-next");
                 Click("tutorial-next");
             }
 
+            Click("menu-play");
             yield return Inspect("Match opening", "rally-score", "vs-plate-card");
             vsNow += RallyText.VsInSeconds;
             yield return Inspect("Settled vs plate", "vs-plate-style");

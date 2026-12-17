@@ -1,4 +1,5 @@
 using SquashClash.Core.Rally;
+using SquashClash.Runtime.Input;
 using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Rally
@@ -11,6 +12,8 @@ namespace SquashClash.Runtime.Rally
     {
         public const float VsPlateHeight=64,VsPlateMargin=8,VsPlateGap=6;
         private VisualElement vsLayer,vsCard,vsLeft,vsRight;private Label vsYou,vsVersus,vsRivalLabel,vsStyleLabel;
+        private TouchInputAdapter vsInput;
+        private IVisualElementScheduledItem vsSwallowCompletion;
         private double vsShownAt,vsSwallowUntil;private bool vsVisible,vsSwallowing;private long vsLaunchId;
         // Read-out for the tests and the HUD: the plate is on screen right now.
         public bool VsPlateVisible=>vsVisible;
@@ -20,7 +23,10 @@ namespace SquashClash.Runtime.Rally
         private static float VsTotal=>RallyText.VsInSeconds+RallyText.VsHoldSeconds+RallyText.VsOutSeconds;
         private void BuildVsPlate(VisualElement top)
         {
+            vsInput=app.GetComponent<TouchInputAdapter>();
             vsLayer=new VisualElement{name="vs-plate-layer",pickingMode=PickingMode.Position};vsLayer.AddToClassList("sc-vs-layer");vsLayer.style.display=DisplayStyle.None;top.Add(vsLayer);
+            vsSwallowCompletion=vsLayer.schedule.Execute(EndVsSwallow);
+            vsSwallowCompletion.Pause();
             vsLayer.RegisterCallback<PointerDownEvent>(_=>{CloseVsPlate(TouchReason());EndVsSwallow();});
             vsCard=new VisualElement{name="vs-plate-card",pickingMode=PickingMode.Ignore};vsCard.AddToClassList("sc-vs-card");vsLayer.Add(vsCard);
             vsLeft=new VisualElement{name="vs-plate-left",pickingMode=PickingMode.Ignore};vsLeft.AddToClassList("sc-vs-half");vsLeft.AddToClassList("sc-vs-half--human");vsCard.Add(vsLeft);
@@ -35,6 +41,7 @@ namespace SquashClash.Runtime.Rally
         public void ShowVsPlate()
         {
             if(!VsPlateOn||vsLayer==null||vsVisible||rally==null||!rally.Active||rally.Match==null||rally.Phase!=RallyPhase.RivalReception)return;
+            EndVsSwallow();
             vsStyleLabel.text=RallyText.VsStyle(rally.Style);
             vsShownAt=VsPlate.Now();vsVisible=true;vsSwallowing=false;ResetVsLayerBox();vsLaunchId=app.Host!=null?app.Host.LaunchId:0;
             vsCard.style.display=DisplayStyle.Flex;vsLayer.style.display=DisplayStyle.Flex;vsLayer.style.opacity=1;
@@ -47,9 +54,8 @@ namespace SquashClash.Runtime.Rally
             vsVisible=false;vsSwallowing=false;vsLayer.style.display=DisplayStyle.None;
             app.UserEvents?.Menu("vs",reason);
         }
-        // The touch filter (GesturePreview.OverUi) recognised the layer under a Began and calls this in that same frame: it closes with «tapped» (a single
-        // closing line, CloseVsPlate ignores a closed plate). The panel hands the very same touch to the layer some frames later, so the empty layer keeps
-        // taking it for a moment (invisible, no card) instead of letting it fall through to whatever is under it; the delivery or a short timeout ends that.
+        // GesturePreview.OverUi closes the plate in the Began frame. Claim that raw contact so a later UI action cannot hit the court or a control below it.
+        // Keep the small shield for the rest of this panel pass, then retire it even if the panel would never have generated a PointerDown.
         // First of: the plate's age reached the total (timeout) or the touch (tapped), decided with the same clock as RefreshVsPlate (spec §1), because a
         // touch can arrive between the moment the age expired and the next refresh.
         private string TouchReason()=>VsPlate.Now()-vsShownAt>=VsTotal?"timeout":"tapped";
@@ -64,11 +70,12 @@ namespace SquashClash.Runtime.Rally
             vsLayer.style.left=local.x-VsSwallowBox/2;vsLayer.style.top=local.y-VsSwallowBox/2;vsLayer.style.width=VsSwallowBox;vsLayer.style.height=VsSwallowBox;
             vsLayer.style.right=StyleKeyword.Auto;vsLayer.style.bottom=StyleKeyword.Auto;
             vsSwallowing=true;vsSwallowUntil=VsPlate.Now()+VsSwallowSeconds;
+            if(vsInput?.ConsumeOrdinaryUiTouch()==true)vsSwallowCompletion.ExecuteLater(0);
         }
         private const double VsSwallowSeconds=0.5;
         private const float VsSwallowBox=64;
         private void ResetVsLayerBox(){vsLayer.style.left=StyleKeyword.Null;vsLayer.style.right=StyleKeyword.Null;vsLayer.style.bottom=StyleKeyword.Null;vsLayer.style.width=StyleKeyword.Null;vsLayer.style.height=StyleKeyword.Null;}
-        private void EndVsSwallow(){if(!vsSwallowing)return;vsSwallowing=false;vsLayer.style.display=DisplayStyle.None;ResetVsLayerBox();}
+        private void EndVsSwallow(){vsSwallowCompletion.Pause();if(!vsSwallowing)return;vsSwallowing=false;vsLayer.style.display=DisplayStyle.None;ResetVsLayerBox();}
         // The phase leaves RivalReception inside the director's own call (the human's reception launches, or the point ends), so these close the plate
         // in that frame whatever the order of HUD.Update and RallyDirector.Update. RefreshVsPlate stays as the net for any other way out.
         private void OnVsHostLaunched(SquashClash.Core.Config.EffectiveConfig _){if(vsVisible&&app.Host.LaunchId!=vsLaunchId)CloseVsPlate("phase");}

@@ -49,9 +49,13 @@ namespace SquashClash.Runtime.Tests
             var record = run.Results.Single(r => r.AttemptId == gesture.AttemptId);
             Assert.That(record.Result, Is.EqualTo(expected.Result.ToString()));
             Assert.That(record.ContactStep, Is.EqualTo(expected.ContactStep));
-            var order = ZGuidedRallyDriver.Metrics(app).Single(l => l.kind == "shot-order" && l.Shot.AttemptId == gesture.AttemptId).Shot;
-            Assert.That(order.Reason, Is.EqualTo(expected.Reason ?? string.Empty));
-            Assert.That(order.ReleaseCorrectedAtReal, Is.EqualTo(expected.ReleaseCorrectedAtReal));
+            Assert.That(record.ReleaseCorrectedAtReal, Is.EqualTo(expected.ReleaseCorrectedAtReal));
+            var order = ZGuidedRallyDriver.Metrics(app).Single(l => l.kind == "shot-order" && l.Shot.AttemptId == gesture.AttemptId);
+            Assert.That(order.Shot.Reason, Is.EqualTo(expected.Reason ?? string.Empty));
+            const string correctedField = nameof(ShotRecord.ReleaseCorrectedAtReal);
+            var expectedOrder = new ShotRecord { ReleaseCorrectedAtReal = expected.ReleaseCorrectedAtReal }.ToJson();
+            Assert.That(ZGuidedRallyDriver.MetricNumber(order.payload, correctedField),
+                Is.EqualTo(ZGuidedRallyDriver.MetricNumber(expectedOrder, correctedField)));
             Assert.That(controller.LastPresentation.HasValue, Is.True);
             Assert.That(controller.LastPresentation.Value.Category, Is.EqualTo(late ? PresentationCategory.Failed : PresentationCategory.Perfect));
             yield return null;

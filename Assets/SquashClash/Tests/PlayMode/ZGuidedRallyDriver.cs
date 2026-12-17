@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using SquashClash.Core.Shot;
 using SquashClash.Runtime.App;
@@ -174,6 +175,15 @@ namespace SquashClash.Runtime.Tests
         {
             public string kind, payload;
             public ShotRecord Shot => JsonUtility.FromJson<ShotRecord>(payload);
+        }
+
+        // Compare the token on disk to the exact token emitted for the expected in-memory double.
+        // JsonUtility.FromJson can give a neighboring double for a timestamp.
+        internal static string MetricNumber(string payload, string field)
+        {
+            var match = Regex.Match(payload, $@"[{{,]\s*""{Regex.Escape(field)}""\s*:\s*(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*(?=[,}}])");
+            Assert.That(match.Success, Is.True, "missing numeric metric " + field);
+            return match.Groups[1].Value;
         }
 
         internal static MetricLine[] Metrics(AppBootstrap app) => File.ReadLines(app.Metrics.CurrentFilePath)

@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using SquashClash.Runtime.Shot;
+using SquashClash.Core.Shot;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -12,6 +12,8 @@ namespace SquashClash.Runtime.Tests
 {
     public sealed class ZGuidedRallyMetricsTests : ZFirstRunFixture
     {
+        private const string ReleaseField = nameof(ShotRecord.ReleaseEventAtReal);
+
         [Serializable]
         private sealed class GuidedTouch
         {
@@ -37,15 +39,21 @@ namespace SquashClash.Runtime.Tests
             Assert.That(lines.Where(l => l.kind == "shot-order" || l.kind == "shot").Any(l =>
                 l.Shot.LaunchId == launch && l.Shot.AttemptId == order.AttemptId), Is.False);
             var touch = lines.Where(l => l.kind == provenance + "-touch")
-                .Select(l => JsonUtility.FromJson<GuidedTouch>(l.payload))
-                .Where(l => l.LaunchId == launch && l.AttemptId == order.AttemptId).ToArray();
+                .Select(l => (l.payload, Value: JsonUtility.FromJson<GuidedTouch>(l.payload)))
+                .Where(l => l.Value.LaunchId == launch && l.Value.AttemptId == order.AttemptId).ToArray();
             Assert.That(touch, Has.Length.EqualTo(1));
-            Assert.That(touch[0].TouchBeganAtReal, Is.GreaterThan(0));
-            Assert.That(touch[0].TouchReleaseAtReal, Is.GreaterThan(touch[0].TouchBeganAtReal));
-            Assert.That(touch[0].TouchReceivedAtReal, Is.GreaterThanOrEqualTo(touch[0].TouchReleaseAtReal));
-            Assert.That(order.ReleaseEventAtReal, Is.Not.EqualTo(touch[0].TouchReleaseAtReal));
+            var original = touch[0].Value;
+            Assert.That(original.TouchBeganAtReal, Is.GreaterThan(0));
+            Assert.That(original.TouchReleaseAtReal, Is.GreaterThan(original.TouchBeganAtReal));
+            Assert.That(original.TouchReceivedAtReal, Is.GreaterThanOrEqualTo(original.TouchReleaseAtReal));
+            Assert.That(order.ReleaseEventAtReal, Is.Not.EqualTo(original.TouchReleaseAtReal));
             if (expectedTouchRelease.HasValue)
-                Assert.That(touch[0].TouchReleaseAtReal, Is.EqualTo(expectedTouchRelease.Value));
+            {
+                const string touchReleaseField = nameof(GuidedTouch.TouchReleaseAtReal);
+                string expected = JsonUtility.ToJson(new GuidedTouch { TouchReleaseAtReal = expectedTouchRelease.Value });
+                Assert.That(ZGuidedRallyDriver.MetricNumber(touch[0].payload, touchReleaseField),
+                    Is.EqualTo(ZGuidedRallyDriver.MetricNumber(expected, touchReleaseField)));
+            }
         }
 
         [UnityTest]
@@ -70,7 +78,9 @@ namespace SquashClash.Runtime.Tests
                     (l.kind == "shot-order" || l.kind == "shot") && l.Shot.LaunchId == secondLaunch &&
                     l.Shot.AttemptId == second.AttemptId).ToArray();
                 Assert.That(ordinary.Select(l => l.kind), Is.EqualTo(new[] { "shot-order", "shot" }));
-                Assert.That(ordinary.All(l => l.Shot.ReleaseEventAtReal == release), Is.True);
+                string expected = ZGuidedRallyDriver.MetricNumber(new ShotRecord { ReleaseEventAtReal = release }.ToJson(), ReleaseField);
+                foreach (var line in ordinary)
+                    Assert.That(ZGuidedRallyDriver.MetricNumber(line.payload, ReleaseField), Is.EqualTo(expected));
             }
 
             for (int i = 3; i <= 6; i++)
@@ -80,12 +90,13 @@ namespace SquashClash.Runtime.Tests
                 var original = run.Close(run.LateRelease(), "calibration-normal-" + i);
                 run.Deliver(original);
                 var lines = ZGuidedRallyDriver.Metrics(app);
+                string expected = ZGuidedRallyDriver.MetricNumber(new ShotRecord { ReleaseEventAtReal = original.ReleaseAt }.ToJson(), ReleaseField);
                 foreach (var kind in new[] { "shot-order", "shot" })
                 {
                     var ordinary = lines.Where(l => l.kind == kind && l.Shot.LaunchId == original.LaunchId &&
                         l.Shot.AttemptId == original.AttemptId).ToArray();
                     Assert.That(ordinary, Has.Length.EqualTo(1));
-                    Assert.That(ordinary[0].Shot.ReleaseEventAtReal, Is.EqualTo(original.ReleaseAt));
+                    Assert.That(ZGuidedRallyDriver.MetricNumber(ordinary[0].payload, ReleaseField), Is.EqualTo(expected));
                 }
             }
             yield return null;

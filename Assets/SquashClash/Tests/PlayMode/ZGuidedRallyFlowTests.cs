@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using SquashClash.Core.Localization;
+using SquashClash.Core.Players;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Players;
@@ -80,9 +81,10 @@ namespace SquashClash.Runtime.Tests
             if (origin == "play")
             {
                 Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.MatchSetup));
+                Assert.That(PlayerPrefs.HasKey(PlayerSelection.PublicPreferenceKey), Is.False);
                 Click("match-setup-play");
-                Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Player));
-                Click("picker-confirm");
+                Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None));
+                Assert.That(PlayerPrefs.GetString(PlayerSelection.PublicPreferenceKey), Is.EqualTo(PlayerCatalog.ReferenceId));
             }
             Assert.That(rally.Active, Is.True);
             Assert.That(rally.Match, Is.Not.Null);
@@ -303,8 +305,13 @@ namespace SquashClash.Runtime.Tests
             var ordinary = run.Close(target + controller.Snapshot.Timing.LatencyCompMs / 1000d, "after-skip-" + activity);
             run.Deliver(ordinary);
             var records = ZGuidedRallyDriver.Metrics(app);
-            Assert.That(records.Count(l => l.kind == "shot-order" && l.Shot.LaunchId == ordinary.LaunchId &&
-                l.Shot.AttemptId == ordinary.AttemptId && l.Shot.ReleaseEventAtReal == ordinary.ReleaseAt), Is.EqualTo(1));
+            var orders = records.Where(l => l.kind == "shot-order" && l.Shot.LaunchId == ordinary.LaunchId &&
+                l.Shot.AttemptId == ordinary.AttemptId).ToArray();
+            Assert.That(orders, Has.Length.EqualTo(1));
+            const string releaseField = nameof(ShotRecord.ReleaseEventAtReal);
+            var expected = new ShotRecord { ReleaseEventAtReal = ordinary.ReleaseAt }.ToJson();
+            Assert.That(ZGuidedRallyDriver.MetricNumber(orders[0].payload, releaseField),
+                Is.EqualTo(ZGuidedRallyDriver.MetricNumber(expected, releaseField)));
             Assert.That(records.Any(l => l.kind.StartsWith("guided-") && l.kind.EndsWith("shot-order")), Is.False);
         }
 

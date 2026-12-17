@@ -78,6 +78,8 @@ namespace SquashClash.Runtime.Tests
         [UnityTest]
         public IEnumerator CrossingDefersToAnExistingHintAndOnlySeenPreventsLaterMatches()
         {
+            // H0 has priority on the first rival serve pause. Make the explicitly armed volley the banner hint.
+            PlayerPrefs.SetInt(FirstMatchHints.ServeKey, 1);
             StartPublic();
             var note = Find<Label>(Note);
             hud.Hints.ArmForTests(HintId.Volley);
