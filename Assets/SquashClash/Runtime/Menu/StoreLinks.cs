@@ -9,7 +9,6 @@ namespace SquashClash.Runtime.Menu
         private const string SpanishPrivacy = Site + "#privacidad";
         private const string SpanishSupport = Site + "#soporte";
         private const string English = Site + "#english";
-        internal const string SupportEmail = "rafa.allendes@gmail.com";
 
         internal static string PrivacyUrl => Loc.Current == Language.English ? English : SpanishPrivacy;
         internal static string SupportUrl => Loc.Current == Language.English ? English : SpanishSupport;

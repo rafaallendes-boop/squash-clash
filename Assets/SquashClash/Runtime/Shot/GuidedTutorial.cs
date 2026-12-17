@@ -259,6 +259,9 @@ namespace SquashClash.Runtime.Shot
             input.CancelSystem();
             view.SetPresentation(false);
             if (!Launch(false)) return;
+            // The input event can relaunch before the host's Update. Its frame delta
+            // includes time before this flight and would advance the ball ahead of the new clock map.
+            app.Host.ResumeAfterSystemPause();
             controller.ArmGuided(token, launchId, _ => true);
             var order = new ClosedGesture(launchId, Guid.NewGuid().ToString("N"), touch.FingerId,
                 app.Host.LaunchRealTime, touch.ReleaseAt, true, GestureOutcome.Swing, touch.Aim, touch.P,

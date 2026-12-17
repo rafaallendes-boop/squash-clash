@@ -176,6 +176,14 @@ namespace SquashClash.Runtime.Tests
             AssertStoreTextFits(privacy, context);
             AssertStoreTextFits(support, context);
 
+            if (screen == "settings")
+            {
+                Assert.That(layer.Q("settings-privacy-url"), Is.Null);
+                Assert.That(layer.Q("settings-support-url"), Is.Null);
+                Assert.That(layer.Q("settings-support-email"), Is.Null);
+                Assert.That(layer.Q("settings-link-notice"), Is.Null);
+            }
+
             const string site = "https://rafaallendes-boop.github.io/squash-clash/";
             string privacyUrl = site + (english ? "#english" : "#privacidad");
             string supportUrl = site + (english ? "#english" : "#soporte");
@@ -204,7 +212,7 @@ namespace SquashClash.Runtime.Tests
         }
 
         [UnityTest]
-        public IEnumerator StoreLinks_ShowLocalizedSafariNoticeOnTheSE(
+        public IEnumerator StoreLinks_ShowSafariNoticeOnlyInCreditsOnTheSE(
             [Values("credits", "settings")] string screen,
             [Values(Language.Spanish, Language.English)] Language language)
         {
@@ -219,7 +227,10 @@ namespace SquashClash.Runtime.Tests
                 yield return Settle();
                 var visibleText = footer.Query<Label>().ToList().Where(Shown).Select(label => label.text);
                 string expected = language == Language.English ? "Opening in Safari…" : "Abriendo en Safari…";
-                Assert.That(visibleText, Does.Contain(expected));
+                if (screen == "credits")
+                    Assert.That(visibleText, Does.Contain(expected));
+                else
+                    Assert.That(visibleText, Does.Not.Contain(expected));
             }
             finally
             {

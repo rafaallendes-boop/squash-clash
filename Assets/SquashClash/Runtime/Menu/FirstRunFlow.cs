@@ -209,7 +209,7 @@ namespace SquashClash.Runtime.Menu
             Named(body,"credits-license-included",Loc.Get("credits.licenseIncluded"),"sc-credits-fine");
             body.Add(Text(Loc.Get("credits.sound"),"sc-credits-section"));
             Named(body,"credits-audio",Loc.Get("credits.audio"),"sc-credits-text");
-            AddStoreLinks(body, "credits", showSupportEmail: false);
+            AddStoreLinks(body, "credits", showDetails: true);
             var back=Add(credits,"credits-back",Loc.Get("common.back"),CloseCredits);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
             credits.Add(Decor("credits-tin","sc-menu-tin"));
         }
@@ -250,7 +250,7 @@ namespace SquashClash.Runtime.Menu
                 if(i>0)languages[i].AddToClassList("sc-level--divided");else languages[i].AddToClassList("sc-settings-language--auto");
             }
             Named(body,"settings-language-note",Loc.Get("settings.language.note"),"sc-credits-fine");
-            var footer = AddStoreLinks(body, "settings", showSupportEmail: true);
+            var footer = AddStoreLinks(body, "settings", showDetails: false);
             // The technical version lives here for the public build (the start menu shows it only in DEV); no Loc: it is the same in both languages.
             Named(footer,"settings-version","v"+app.Build.Label,"sc-credits-fine");
             var back=Add(settings,"settings-back",Loc.Get("common.back"),CloseSettings);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
@@ -260,19 +260,24 @@ namespace SquashClash.Runtime.Menu
             ShowLanguage();
         }
 
-        private VisualElement AddStoreLinks(VisualElement body, string screen, bool showSupportEmail)
+        private VisualElement AddStoreLinks(VisualElement body, string screen, bool showDetails)
         {
             var links = Row(body, screen + "-store-links", "sc-store-links");
             var columns = Row(links, screen + "-store-link-columns", "sc-store-link-columns");
-            var notice = Text(Loc.Get("store.openingInSafari"), "sc-store-link-notice");
-            notice.name = screen + "-link-notice";
-            notice.style.visibility = Visibility.Hidden;
-            var hideNotice = notice.schedule.Execute(() => notice.style.visibility = Visibility.Hidden);
-            hideNotice.Pause();
+            Label notice = null;
+            IVisualElementScheduledItem hideNotice = null;
+            if (showDetails)
+            {
+                notice = Text(Loc.Get("store.openingInSafari"), "sc-store-link-notice");
+                notice.name = screen + "-link-notice";
+                notice.style.visibility = Visibility.Hidden;
+                hideNotice = notice.schedule.Execute(() => notice.style.visibility = Visibility.Hidden);
+                hideNotice.Pause();
+            }
 
             void OpenUrl(string url)
             {
-                if (!StoreLinks.TryOpen(url)) return;
+                if (!StoreLinks.TryOpen(url) || notice == null) return;
                 notice.style.visibility = Visibility.Visible;
                 hideNotice.ExecuteLater(3000);
             }
@@ -282,17 +287,15 @@ namespace SquashClash.Runtime.Menu
                 string name = screen + "-" + key;
                 var column = Row(columns, name + "-column", "sc-store-link-column");
                 Add(column, name, Loc.Get("store." + key), () => OpenUrl(url())).AddToClassList("sc-store-link");
-                Named(column, name + "-url", url(), "sc-store-link-url");
+                if (showDetails) Named(column, name + "-url", url(), "sc-store-link-url");
                 return column;
             }
 
             var privacy = AddLink("privacy", () => StoreLinks.PrivacyUrl);
             privacy.AddToClassList("sc-store-link-column--first");
-            var support = AddLink("support", () => StoreLinks.SupportUrl);
-            if (showSupportEmail)
-                Named(support, screen + "-support-email", StoreLinks.SupportEmail, "sc-store-link-url");
+            AddLink("support", () => StoreLinks.SupportUrl);
             var footer = Row(links, screen + "-store-footer", "sc-store-link-footer");
-            footer.Add(notice);
+            if (notice != null) footer.Add(notice);
             return footer;
         }
 
@@ -346,7 +349,6 @@ namespace SquashClash.Runtime.Menu
             // TryTranslate leaves them alone: the two built once are set again by name. The other two are set each time they show.
             Retext("pause-continue","pause.continue");Retext("rally-next","hud.next");
             RelabelStoreLinks(credits, "credits");
-            RelabelStoreLinks(settings, "settings");
             picker.Relabel();
             SelectLevel(Level);ShowSound();ShowCourt();ShowMatchSetupSwitch();shownKey=-1;Refresh();
         }
