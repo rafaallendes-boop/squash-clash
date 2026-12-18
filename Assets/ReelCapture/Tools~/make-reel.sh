@@ -22,6 +22,10 @@ if [[ "${1:-}" == HumorClips ]]; then
     out="$ROOT/Recordings/reel-humor"; mkdir -p "$out"
     "$ROOT/Logs/reel/encode" "$ROOT/Logs/reel/tin" "$out/03-tin.mp4"
     "$ROOT/Logs/reel/encode" "$ROOT/Logs/reel/boast" "$out/04-boast.mp4"
+elif [[ "${1:-}" == GagClips ]]; then
+    out="$ROOT/Recordings/reel-humor"; mkdir -p "$out"
+    "$ROOT/Logs/reel/encode" "$ROOT/Logs/reel/warmup" "$out/05-calentamiento.mp4"
+    "$ROOT/Logs/reel/encode" "$ROOT/Logs/reel/trip" "$out/06-zancadilla.mp4"
 else
     "$ROOT/Logs/reel/encode" "$ROOT/Logs/reel/nick" "$out/01-nick.mp4"
     "$ROOT/Logs/reel/encode" "$ROOT/Logs/reel/baile" "$out/02-baile.mp4"
