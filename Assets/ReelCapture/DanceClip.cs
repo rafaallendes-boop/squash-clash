@@ -14,7 +14,7 @@ namespace SquashClash.ReelCapture
         private const float Seconds = 7.2f, Beat = .46f;
         private const float Thigh = .40f, Shin = .40f, UpperArm = .27f, Forearm = .26f, Grip = .32f;
 
-        private struct Pose
+        internal struct Pose
         {
             public Vector3 Hip, Spine, Head, FootL, FootR, HandR, HandF, Racket, KneeL, KneeR, ElbowR, ElbowF;
             public float Yaw;
@@ -31,7 +31,7 @@ namespace SquashClash.ReelCapture
         }
 
         // The racket hand is on -x ("R" fields); the free hand on +x ("F").
-        private static Pose Stand() => new Pose
+        internal static Pose Stand() => new Pose
         {
             Hip = new Vector3(0, .78f, 0), FootL = new Vector3(-.24f, .06f, 0), FootR = new Vector3(.24f, .06f, 0),
             HandR = new Vector3(-.42f, .85f, -.12f), HandF = new Vector3(.42f, .85f, -.08f), Racket = new Vector3(-.3f, -.5f, -.8f),
@@ -129,7 +129,7 @@ namespace SquashClash.ReelCapture
             return Pose.Mix(previous, pose, blend);
         }
 
-        private static void Apply(Transform figure, Pose p)
+        internal static void Apply(Transform figure, Pose p)
         {
             Transform Part(string name) => figure.Find(name);
             figure.localRotation = Quaternion.Euler(0, 180 + p.Yaw, 0); // face the camera
