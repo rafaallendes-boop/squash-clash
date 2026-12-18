@@ -107,10 +107,19 @@ namespace SquashClash.ReelCapture
             var glare = flat;
             glare.Spine = V(-68, 14, 0); glare.Head = V(52, 62, 0); glare.HandF = V(.30f, .08f, -.55f);
 
+            var stumble = Run(t * 1.9f);
+            float w = Mathf.Sin(t * 30);
+            stumble.Spine = V(-48, 0, 18 * w); stumble.Head = V(34, 20 * w, 0);
+            stumble.HandR = V(-.62f, 1.15f + .45f * w, -.35f); stumble.HandF = V(.62f, 1.15f - .45f * w, -.35f); stumble.Racket = V(-.6f, w, -.4f);
+            var bounce = flat;
+            float kick = Mathf.Sin(Mathf.PI * Mathf.InverseLerp(3.75f, 4.6f, t));
+            bounce.FootL = V(-.34f, .09f + .75f * kick, .72f - .2f * kick); bounce.FootR = V(.30f, .30f + .55f * kick, .62f - .1f * kick);
+
             var p = Pose.Mix(Watch(t), Run(t), S(1.55f, 1.8f, t));
-            p = Pose.Mix(p, flail, S(2.3f, 2.55f, t));
-            p = Pose.Mix(p, flat, S(3.05f, 3.35f, t));
-            return Pose.Mix(p, glare, S(5.8f, 6.4f, t));
+            p = Pose.Mix(p, stumble, S(2.25f, 2.4f, t));
+            p = Pose.Mix(p, flail, S(2.95f, 3.15f, t));
+            p = Pose.Mix(p, bounce, S(3.6f, 3.75f, t));
+            return Pose.Mix(p, glare, S(6.6f, 7.2f, t));
         }
 
         private static Pose Tripper(float t)
@@ -124,10 +133,18 @@ namespace SquashClash.ReelCapture
             whistle.HandR = V(-.10f, .86f, .24f); whistle.HandF = V(.10f, .86f, .24f); whistle.Racket = V(-.6f, -.7f, .4f);
             whistle.FootR = V(.22f, .06f + .09f * tap, -.12f);
             var peek = whistle; peek.Head = V(-6, 26, 0); // a quick look at the victim
+            var innocent = Facing(0);
+            float no = Mathf.Sin(t * 11);
+            innocent.Hip = V(0, .80f, 0); innocent.Spine = V(8, 0, 0); innocent.Head = V(4, 22 * no, 8);
+            innocent.HandR = V(-.52f, 1.40f, -.28f); innocent.HandF = V(.52f, 1.40f, -.28f);
+            innocent.ElbowR = V(-.6f, -1, 0); innocent.ElbowF = V(.6f, -1, 0); innocent.Racket = V(-.35f, .9f, -.2f);
+
             var p = Pose.Mix(Watch(t + .4f), foot, S(1.7f, 2.1f, t));
-            p = Pose.Mix(p, whistle, S(2.9f, 3.5f, t));
-            p = Pose.Mix(p, peek, S(6.5f, 6.8f, t));
-            return Pose.Mix(p, whistle, S(7.4f, 7.7f, t));
+            p = Pose.Mix(p, innocent, S(3.6f, 4.0f, t));
+            p = Pose.Mix(p, whistle, S(5.3f, 5.7f, t));
+            p = Pose.Mix(p, peek, S(6.9f, 7.2f, t));
+            p = Pose.Mix(p, innocent, S(7.7f, 8.0f, t));
+            return Pose.Mix(p, whistle, S(8.9f, 9.2f, t));
         }
 
         private static LineRenderer Line(ReelStage stage, Material material, float width)
@@ -172,17 +189,43 @@ namespace SquashClash.ReelCapture
             var white = VisualKit.NewFx("Note", Color.white, false, Texture2D.whiteTexture);
             var heads = new LineRenderer[3]; var stems = new LineRenderer[3];
             for (int i = 0; i < 3; i++) { heads[i] = Line(stage, white, .11f); stems[i] = Line(stage, white, .025f); }
-            Vector3 start = V(2.55f, .9f, 5.1f), stumble = V(2.25f, .9f, 5.85f), land = V(2.15f, .9f, 6.7f), other = V(3.45f, .9f, 5.15f);
-            for (int frame = 0; frame < 9 * ReelStage.Fps; frame++)
+            Vector3 start = V(2.55f, .9f, 5.1f), stumble = V(2.25f, .9f, 5.85f), land = V(2.15f, .9f, 7.05f), other = V(3.45f, .9f, 5.15f);
+            var puff = VisualKit.NewFx("Dust", new Color(.95f, .9f, .8f, .7f), false);
+            var quad = VisualKit.FloorQuad("Dust");
+            var dust = new Transform[12];
+            for (int i = 0; i < dust.Length; i++) { dust[i] = VisualKit.Part("Dust", stage.Root, quad, puff).transform; dust[i].gameObject.SetActive(false); }
+            for (int frame = 0; frame < 10 * ReelStage.Fps; frame++)
             {
                 float t = frame / (float)ReelStage.Fps;
-                var at = Vector3.Lerp(start, stumble, Mathf.InverseLerp(1.6f, 2.35f, t));
-                at = Vector3.Lerp(at, land, 1 - Mathf.Pow(1 - Mathf.InverseLerp(2.35f, 3.9f, t), 2));
-                at.y += .45f * Mathf.Sin(Mathf.PI * Mathf.InverseLerp(2.35f, 3.2f, t));
+                var at = Vector3.Lerp(start, stumble, Mathf.InverseLerp(1.6f, 3.0f, t));
+                at = Vector3.Lerp(at, land, 1 - Mathf.Pow(1 - Mathf.InverseLerp(3.0f, 4.3f, t), 2));
+                at.y += .14f * Mathf.Abs(Mathf.Sin(Mathf.PI * 3 * Mathf.InverseLerp(2.3f, 3.0f, t))); // three frantic hops
+                at.y += .95f * Mathf.Sin(Mathf.PI * Mathf.InverseLerp(3.0f, 3.7f, t));
+                at.y += .22f * Mathf.Sin(Mathf.PI * Mathf.InverseLerp(3.75f, 4.15f, t));
                 runner.transform.parent.position = at;
                 tripper.transform.parent.position = other;
                 DanceClip.Apply(runner.transform, Runner(t));
                 DanceClip.Apply(tripper.transform, Tripper(t));
+                // The racket flies out of the hand and clatters down ahead.
+                if (t >= 3.1f)
+                {
+                    float k = Mathf.InverseLerp(3.1f, 4.5f, t);
+                    var racket = runner.transform.Find("Racket");
+                    var away = Vector3.Lerp(V(2.1f, 1.5f, 6.5f), V(3.35f, .05f, 7.6f), k);
+                    away.y += .9f * Mathf.Sin(Mathf.PI * k);
+                    racket.position = away;
+                    racket.rotation = k < 1 ? Quaternion.Euler(k * 900, k * 500, 0) : Quaternion.Euler(0, 40, 90);
+                }
+                for (int i = 0; i < dust.Length; i++)
+                {
+                    float age = t - 3.7f;
+                    dust[i].gameObject.SetActive(age >= 0 && age < .7f);
+                    if (age < 0 || age >= .7f) continue;
+                    float a = Mathf.PI * 2 * i / dust.Length;
+                    dust[i].position = V(2.1f, .06f + age * .35f, 6.6f) + V(Mathf.Cos(a), 0, Mathf.Sin(a)) * (.25f + .9f * Mathf.Sqrt(age / .7f));
+                    dust[i].rotation = stage.Camera.transform.rotation * Quaternion.Euler(-90, 0, 0);
+                    dust[i].localScale = Vector3.one * (.34f * (1 - age / .7f));
+                }
                 // The ball goes to the back corner and dies there, unreached.
                 var ball = t < 1.3f ? Vector3.Lerp(V(3.6f, 1.0f, 5.6f), V(2.4f, 1.9f, .04f), t / 1.3f)
                     : Vector3.Lerp(V(2.4f, 1.9f, .04f), V(.7f, .05f, 8.3f), Mathf.InverseLerp(1.3f, 3.4f, t));
@@ -191,16 +234,19 @@ namespace SquashClash.ReelCapture
                 stage.Ball.localScale = Vector3.one * .09f;
                 for (int i = 0; i < 3; i++)
                 {
-                    float age = t < 3.6f ? -1 : Mathf.Repeat(t - 3.6f - i * .55f, 1.65f);
-                    bool on = age >= 0 && t > 3.6f + i * .55f && !(t > 6.5f && t < 7.5f);
+                    float age = t < 5.7f ? -1 : Mathf.Repeat(t - 5.7f - i * .55f, 1.65f);
+                    bool on = age >= 0 && t > 5.7f + i * .55f && !(t > 6.9f && t < 9.2f);
                     heads[i].enabled = stems[i].enabled = on;
                     if (!on) continue;
                     var p = other + V(-.30f - .25f * age + .08f * Mathf.Sin(age * 7), .85f + .50f * age, .15f);
                     heads[i].SetPosition(0, p); heads[i].SetPosition(1, p + V(.02f, .004f, 0));
                     stems[i].SetPosition(0, p + V(-.03f, 0, 0)); stems[i].SetPosition(1, p + V(-.03f, .22f, 0));
                 }
-                stage.Look(V(2.7f, 2.7f, 12.4f), V(2.6f, .7f, 5.9f), 45);
-                stage.Crowd(t, t > 2.4f && t < 5 ? .5f : 0, Mathf.Max(0, t - 2.4f));
+                var eye = V(2.7f, 2.7f, 12.4f);
+                float hitAge = t - 3.7f; // camera shake on the slam
+                if (hitAge >= 0 && hitAge < .3f) eye += V(Mathf.Sin(hitAge * 90), Mathf.Cos(hitAge * 70), 0) * (.09f * (1 - hitAge / .3f));
+                stage.Look(eye, V(2.6f, .7f, 5.9f), 45);
+                stage.Crowd(t, t > 3.7f && t < 6 ? .6f : 0, Mathf.Max(0, t - 3.7f));
                 yield return stage.Shoot();
             }
             yield return stage.Shutdown();
