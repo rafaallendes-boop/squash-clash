@@ -1,8 +1,10 @@
 using NUnit.Framework;
 using SquashClash.Core.Court;
+using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Simulation;
 using SquashClash.Runtime.App;
+using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -34,10 +36,13 @@ namespace SquashClash.Core.Tests
         [TearDown]
         public void TearDown() => Object.DestroyImmediate(court);
 
-        private void ShowFinishedMatch()
+        private void ShowFinishedMatch(MatchScore match = null)
         {
-            var match = new MatchScore(7, 2, PlayerId.Human);
-            for (var i = 0; i < 7; i++) match.PointWon(PlayerId.Human);
+            if (match == null)
+            {
+                match = new MatchScore(7, 2, PlayerId.Human);
+                for (var i = 0; i < 7; i++) match.PointWon(PlayerId.Human);
+            }
             SetProperty(director, "Match", match);
             SetProperty(director, "Rules", new PointRules(CourtDimensions.Standard(), .02f));
             SetProperty(director, "Phase", RallyPhase.MatchOver);
@@ -77,7 +82,13 @@ namespace SquashClash.Core.Tests
         {
             Assert.That(root.Q<Button>("match-result-share"), Is.Null);
             hud.MenuMatch = true;
-            ShowFinishedMatch();
+            bool recordsEnabled = PersonalRecords.Enabled;
+            try
+            {
+                PersonalRecords.Enabled = false;
+                ShowFinishedMatch();
+            }
+            finally { PersonalRecords.Enabled = recordsEnabled; }
             var share = root.Q<Button>("match-result-share");
             Assert.That(share, Is.Not.Null, "A completed player match can share its result card.");
             Assert.That(share.enabledInHierarchy, Is.False);
@@ -86,6 +97,27 @@ namespace SquashClash.Core.Tests
             SetProperty(director, "Active", false);
             hud.Refresh();
             Assert.That(root.Q<Button>("match-result-share"), Is.Null);
+        }
+
+        [Test]
+        public void SeriesResultShowsGamesWonAndTheScoreOfEachGame()
+        {
+            var match = MatchScore.ForFormat(MatchFormat.BestOfThree, PlayerId.Human);
+            foreach (var winner in new[] { PlayerId.Human, PlayerId.Rival, PlayerId.Human })
+            {
+                match.BeginNextGame();
+                for (var i = 0; i < 7; i++) match.PointWon(winner);
+            }
+
+            var language = Loc.Current;
+            try
+            {
+                Loc.Current = Language.English;
+                ShowFinishedMatch(match);
+                Assert.That(root.Q<Label>("match-result-score").text, Is.EqualTo("2 – 1"));
+                Assert.That(root.Q<Label>("match-result-format").text, Is.EqualTo("Games: 7–0 · 0–7 · 7–0"));
+            }
+            finally { Loc.Current = language; }
         }
 
         [Test]
