@@ -390,7 +390,7 @@ namespace SquashClash.Runtime.Menu
             if(Screen!=FirstRunScreen.Difficulty)return;
             Screen=FirstRunScreen.Settings;app.UserEvents?.Menu("settings","open");Refresh();
         }
-        // «Camino a Los Ángeles» (spec 2026-12-11): eight stages, one plate each; a tap on an open or won stage starts its match at once.
+        // «Camino a Los Ángeles» (spec 2026-12-11): one plate per stage, with a poster before each boss and mini-boss.
         private void BuildCareer()
         {
             career=new VisualElement{name="career-layer"};career.AddToClassList("sc-menu-layer");career.AddToClassList("sc-credits");career.AddToClassList("sc-wall");career.style.display=DisplayStyle.None;root.Add(career);
@@ -426,7 +426,7 @@ namespace SquashClash.Runtime.Menu
                 // The rival line, a third line inside the plate; it ignores picking, so a touch on it is a touch on the plate.
                 careerScouts[i]=Text("","sc-career-scout");careerScouts[i].name="career-stage-"+(i+1)+"-scout";careerStages[i].Add(careerScouts[i]);
             }
-            // The foot (13 dic): «Volver» and «Empezar de nuevo» side by side, so the eight stages keep their room on the SE. «Empezar de nuevo» asks
+            // The foot (13 dic): «Volver» and «Empezar de nuevo» side by side, so the stages keep their room on the SE. «Empezar de nuevo» asks
             // in this same screen: the question and «Sí, empezar de nuevo» / «Cancelar» take the row's place until one is tapped (no native dialog).
             var foot=Row(career,"career-foot","sc-career-foot");
             careerAsk=Text(CareerLadder.RestartConfirmText,"sc-career-ask");careerAsk.name="career-restart-confirm";foot.Add(careerAsk);
@@ -583,7 +583,7 @@ namespace SquashClash.Runtime.Menu
         internal string ChallengeToShare(bool counted,int human,int rival)
         {
             // The challenge code cannot reproduce the boss modifiers or the series.
-            if(app==null||!counted||matchNumber<0||!rally.Active||rally.Stage?.IsBoss==true)return null;
+            if(app==null||!counted||matchNumber<0||!rally.Active||rally.Stage?.IsBossMatch==true)return null;
             return ChallengeCode.TryCreate(rally.Level,rally.Style,human,rival,matchNumber,out var code)?code.ShareText:null;
         }
         // On a match started from a friend's code: both scores and who won the challenge. "" on any other match.
@@ -1093,7 +1093,7 @@ namespace SquashClash.Runtime.Menu
         }
         private void PresentMatch(bool fromPlay, int stage, ChallengeCode? challengeCode)
         {
-            if (stage < 0 || !CareerLadder.Stages[stage].IsBoss)
+            if (stage < 0 || !CareerLadder.Stages[stage].IsBossMatch)
             {
                 LaunchMatch(fromPlay, stage, challengeCode);
                 return;
@@ -1143,7 +1143,7 @@ namespace SquashClash.Runtime.Menu
             hud.BeginStaminaMatch(fromPlay||stage>=0||challengeCode.HasValue?rally.Match:null);
             if(!seeded){PlayerPrefs.SetInt(RivalMatchesKey,nextCounter);PlayerPrefs.Save();}
             app.UserEvents?.Menu("game","open");
-            if (careerMatch?.IsBoss != true) hud.ShowVsPlate();
+            if (careerMatch?.IsBossMatch != true) hud.ShowVsPlate();
             Refresh();hud.Refresh();
         }
         // Dev only: leave the menu for the practice court and the developer tools.

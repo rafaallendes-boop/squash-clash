@@ -669,25 +669,25 @@
 /* Career. The chapter bands use the space above the title and between plates on short screens. */
 /* Reserve a gutter for the star or crown without narrowing the two approved lines. */
 #career-stages { margin-left: -10px; margin-right: -10px; }
-#career-title { flex-shrink: 0; margin: 4px 0; padding: 0; font-size: 36px; }
-#career-rule { margin-bottom: 6px; }
-#career-lead { flex-shrink: 0; font-size: 16px; padding: 0; margin: 0 0 5px 0; }
+#career-title { flex-shrink: 0; margin: 0; padding: 0; font-size: 28px; }
+#career-rule { margin-bottom: 2px; }
+#career-lead { flex-shrink: 0; font-size: 14px; padding: 0; margin: 0 0 2px 0; }
 .sc-career-band {
     flex-direction: row; align-items: center; justify-content: space-between; flex-shrink: 0;
-    background-color: var(--ink); height: 25px; margin: 3px 0; padding: 0 10px;
+    background-color: var(--ink); height: 19px; margin: 0 0 1px 0; padding: 0 10px;
 }
 .sc-career-region { font-size: 16px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); padding: 0; margin: 0; }
 .sc-career-venue { font-size: 13px; color: var(--glass-text); margin: 0; padding: 0; }
-#career-stages .unity-button.sc-career-stage { margin-bottom: 3px; height: 46px; padding-left: 10px; padding-right: 27px; }
-#career-stages .unity-button.sc-career-stage--scout { height: 64px; }
+#career-stages .unity-button.sc-career-stage { margin-bottom: 1px; height: 44.5px; padding: 2px 25px 2px 8px; }
+#career-stages .unity-button.sc-career-stage--scout { height: 62px; padding-bottom: 21px; }
 #career-stages .unity-button.sc-career-boss { background-color: #4a303b; color: var(--plaster-card); }
 #career-stages .unity-button.sc-career-boss:active { background-color: var(--line); }
 #career-stages .sc-career-boss .sc-career-scout { color: var(--glass-text); }
 #career-stages .unity-button.sc-career-stage--next { border-color: var(--line); }
 #career-stages .unity-button.sc-career-boss.sc-career-stage--next { border-color: var(--dot); }
 .sc-career-stamp { position: absolute; right: 4px; top: 9px; width: 22px; height: 22px; }
-#career-layer .sc-career-foot-row .unity-button.sc-credits-back { height: 48px; margin-top: 6px; }
-#career-restart-confirm { margin-top: 2px; }
+#career-layer .sc-career-foot-row .unity-button.sc-credits-back { height: 46px; margin-top: 3px; }
+#career-restart-confirm { margin: 1px 0; padding: 0; }
 
 /* Portrait and trophy share the same safe-area stage. Tint and artwork are chosen per chapter. */
 #career-presentation { align-items: stretch; justify-content: center; background-color: var(--ink); }

@@ -14,7 +14,7 @@ namespace SquashClash.Runtime.Menu
         internal static Color Accent(int chapter) => chapter == 1 ? new Color32(83, 226, 189, 255)
             : chapter == 2 ? new Color32(255, 128, 93, 255) : new Color32(234, 250, 82, 255);
 
-        internal static void Draw(MeshGenerationContext ctx, int chapter, bool award)
+        internal static void Draw(MeshGenerationContext ctx, int chapter, bool award, bool miniBoss)
         {
             var rect = ctx.visualElement.contentRect;
             float s = Mathf.Min(rect.width / 320, rect.height / 282);
@@ -112,7 +112,17 @@ namespace SquashClash.Runtime.Menu
             Shape(Ink, 167,77, 192,72, 187,78, 166,82);
             Shape(shadow, 158,79, 151,96, 164,97);
             Shape(Ink, 146,105, 177,103, 166,108, 154,108);
-            if (chapter == 1)
+            if (miniBoss)
+            {
+                // Visor and short hair distinguish the challengers from the chapter champions.
+                Shape(Ink, 119,76, 109,44, 129,26, 163,21, 196,31, 207,60, 199,78, 188,54, 132,57);
+                Shape(accent, 113,50, 130,31, 165,26, 191,34, 201,51, 171,47, 131,53);
+                Shape(Ink, 115,48, 175,44, 207,48, 223,59, 176,56, 115,63);
+                Shape(Chalk, 117,51, 174,47, 204,51, 212,55, 171,53, 117,59);
+                if (chapter == 2) Shape(Ink, 146,112, 172,112, 168,126, 153,126);
+                if (chapter == 3) Shape(Ink, 130,99, 148,114, 174,115, 195,96, 189,116, 174,130, 145,127);
+            }
+            else if (chapter == 1)
             {
                 Shape(Ink, 120,72, 106,37, 131,41, 126,25, 160,32, 181,18, 203,39, 199,65, 177,50, 138,57);
                 Shape(Chalk, 116,57, 202,48, 203,58, 118,67);
@@ -143,12 +153,24 @@ namespace SquashClash.Runtime.Menu
 
         internal static void Stamp(MeshGenerationContext ctx, CareerStage stage, bool won)
         {
-            if (!won && !stage.IsBoss) return;
+            if (!won && !stage.IsBossMatch) return;
             var p = ctx.painter2D;
             var center = ctx.visualElement.contentRect.center;
             if (won)
             {
                 Star(p, center, 10, stage.IsBoss ? Gold : Bronze);
+                return;
+            }
+            if (stage.IsMiniBoss)
+            {
+                p.fillColor = Bronze;
+                p.BeginPath();
+                p.MoveTo(center + new Vector2(0, -8));
+                p.LineTo(center + new Vector2(7, 0));
+                p.LineTo(center + new Vector2(0, 8));
+                p.LineTo(center + new Vector2(-7, 0));
+                p.ClosePath();
+                p.Fill();
                 return;
             }
             p.fillColor = Accent(stage.Chapter);

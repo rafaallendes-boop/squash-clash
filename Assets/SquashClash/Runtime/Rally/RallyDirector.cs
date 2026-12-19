@@ -285,7 +285,7 @@ namespace SquashClash.Runtime.Rally
             double? rivalRead=!resetEnergy&&rivalBrain is RivalAi previousRival?previousRival.OpponentRead:(double?)null;
             resetEnergy=false;testEnergy=null;HumanEnergy.BeginPoint();RivalEnergy.BeginPoint();
             long pointSeed = MatchSeed + PointsPlayed * 7919L;
-            var rivalAi = Stage?.IsBoss == true && Stage.Level == Level && Stage.Style == Style
+            var rivalAi = Stage?.IsBossMatch == true && Stage.Level == Level && Stage.Style == Style
                 ? new RivalAi(context, Stage.Difficulty(context.Params), Style, pointSeed, Level)
                 : RivalAi.For(context, Level, Style, pointSeed);
             if(rivalRead.HasValue)rivalAi.OpponentRead=rivalRead.Value;

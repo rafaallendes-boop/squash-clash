@@ -5,23 +5,8 @@ namespace SquashClash.Runtime.Menu
     // Read old installations without writing. The next win stores one star per stage in the same key.
     public static class CareerProgress
     {
-        internal static string Encode(CareerLadder ladder) => ladder.Won == 0 ? ladder.Serialize()
-            : "2:" + new string('1', ladder.Won).PadRight(CareerLadder.Stages.Count, '0');
-
-        internal static CareerLadder Decode(string text)
-        {
-            if (text == null || !text.StartsWith("2:", System.StringComparison.Ordinal))
-                return CareerLadder.Parse(text);
-            var ladder = new CareerLadder();
-            if (text.Length != CareerLadder.Stages.Count + 2) return ladder;
-            for (int i = 2; i < text.Length; i++)
-            {
-                if (text[i] == '0') continue;
-                if (text[i] != '1' || ladder.Won != i - 2) return new CareerLadder();
-                ladder.Record(i - 2, true);
-            }
-            return ladder;
-        }
+        internal static string Encode(CareerLadder ladder) => ladder.Serialize();
+        internal static CareerLadder Decode(string text) => CareerLadder.Parse(text);
 
         public const string Key="sc.career.camino";
         public static CareerLadder Load()=>Decode(PlayerPrefs.GetString(Key,""));
