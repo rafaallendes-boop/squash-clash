@@ -546,7 +546,8 @@ namespace SquashClash.Runtime.Menu
         // and the match number it was played with, so a rematch shares the same challenge. Null when there is nothing to share.
         internal string ChallengeToShare(bool counted,int human,int rival)
         {
-            if(app==null||!counted||matchNumber<0||!rally.Active)return null;
+            // The challenge code cannot reproduce the boss modifiers or the series.
+            if(app==null||!counted||matchNumber<0||!rally.Active||rally.Stage?.IsBoss==true)return null;
             return ChallengeCode.TryCreate(rally.Level,rally.Style,human,rival,matchNumber,out var code)?code.ShareText:null;
         }
         // On a match started from a friend's code: both scores and who won the challenge. "" on any other match.
@@ -1070,8 +1071,8 @@ namespace SquashClash.Runtime.Menu
             if(careerMatch!=null)rally.StyleOverride=careerMatch.Style;
             if(challengeCode.HasValue)rally.StyleOverride=challengeCode.Value.Style;
             // The court look is decided here, between matches: a stage's stretch, or the one chosen in Settings.
-            app.SetCourtTheme(stage>=0?CourtThemes.ForStage(stage):CourtChoice.Current);
-            bool started=rally.StartMatch();
+            app.SetCourtTheme(careerMatch?.Court ?? CourtChoice.Current);
+            bool started=rally.StartMatch(careerMatch);
             rally.StyleOverride=styleOverride;
             int nextCounter=rally.StyleCounter;
             if(seeded||!started)

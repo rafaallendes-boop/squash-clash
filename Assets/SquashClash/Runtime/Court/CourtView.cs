@@ -71,6 +71,7 @@ namespace SquashClash.Runtime.Court
                     standing = Mathf.Clamp01((float)(rally.WaitBetweenPoints - rally.PauseElapsed) / SitBeforeServeSeconds);
                 }
             }
+            if (rally.Stage != null) participation *= rally.Stage.CrowdScale;
             SetCrowdMotion(new Vector4(breathingTime, participation, reactionAge, standing));
         }
 
