@@ -48,7 +48,9 @@ namespace SquashClash.Runtime.Menu
         public static string PointsText(int points)=>Loc.Count("unit.points",points);
         private static string PointStreakText(int streak)=>Loc.Format("records.inARow",streak);
         // Writes the finished match and returns one line per record it broke ("Rally más largo: 23 golpes").
-        public static List<string> Apply(MatchSummary match)
+        public static List<string> Apply(MatchSummary match)=>Apply(match,true);
+
+        internal static List<string> Apply(MatchSummary match,bool standardGame)
         {
             var broken=new List<string>();
             if(!Enabled)return broken;
@@ -67,10 +69,13 @@ namespace SquashClash.Runtime.Menu
                     if(streak>=2)broken.Add(Loc.Format("records.line.bestStreak",StreakText(streak)));
                 }
                 var winsKey=WinsKeyPrefix+LevelKeys[(int)match.Level];PlayerPrefs.SetInt(winsKey,PlayerPrefs.GetInt(winsKey,0)+1);
-                int margin=match.Human-match.Rival;
-                if(margin>BestMargin){PlayerPrefs.SetInt(BestMarginKey,margin);broken.Add(Loc.Format("records.line.margin",PointsText(margin)));}
-                float fastest=FastestWin;
-                if(match.Seconds>0&&(fastest<=0||match.Seconds<fastest)){PlayerPrefs.SetFloat(FastestWinKey,match.Seconds);broken.Add(Loc.Format("records.line.fastestWin",RallyHud.DurationText(match.Seconds)));}
+                if(standardGame)
+                {
+                    int margin=match.Human-match.Rival;
+                    if(margin>BestMargin){PlayerPrefs.SetInt(BestMarginKey,margin);broken.Add(Loc.Format("records.line.margin",PointsText(margin)));}
+                    float fastest=FastestWin;
+                    if(match.Seconds>0&&(fastest<=0||match.Seconds<fastest)){PlayerPrefs.SetFloat(FastestWinKey,match.Seconds);broken.Add(Loc.Format("records.line.fastestWin",RallyHud.DurationText(match.Seconds)));}
+                }
             }
             else PlayerPrefs.SetInt(StreakKey,0);
             if(match.PointStreak>BestPointStreak)

@@ -1,3 +1,4 @@
+using SquashClash.Core.Rally;
 using UnityEngine;
 namespace SquashClash.Runtime.Menu
 {
@@ -6,10 +7,22 @@ namespace SquashClash.Runtime.Menu
     public static class MatchSetup
     {
         public const string Key="sc.match.setup";
+        internal const string FormatKey="sc.match.format";
         public static bool Show
         {
             get=>PlayerPrefs.GetInt(Key,1)!=0;
             set{PlayerPrefs.SetInt(Key,value?1:0);PlayerPrefs.Save();}
+        }
+
+        internal static MatchFormat Format
+        {
+            get=>PlayerPrefs.GetInt(FormatKey) switch
+            {
+                (int)MatchFormat.Eleven => MatchFormat.Eleven,
+                (int)MatchFormat.BestOfThree => MatchFormat.BestOfThree,
+                _ => MatchFormat.Seven
+            };
+            set{PlayerPrefs.SetInt(FormatKey,(int)value);PlayerPrefs.Save();}
         }
     }
 }

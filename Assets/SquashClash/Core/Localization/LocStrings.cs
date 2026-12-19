@@ -273,6 +273,9 @@ namespace SquashClash.Core.Localization
             T("hud.serveLob","Toca arriba: globo","Tap high: lob");
             T("hud.serveDrive","Toca abajo: saque rápido","Tap low: drive serve");
             T("banner.yourPoint","PUNTO PARA TI","YOUR POINT");
+            T("banner.yourGame","GAME PARA TI","YOUR GAME");
+            T("banner.rivalGame","GAME PARA EL RIVAL","RIVAL WINS THE GAME");
+            T("hud.games","Games: {0}–{1}","Games: {0}–{1}");
             T("banner.rivalPoint","PUNTO RIVAL","RIVAL'S POINT");
             T("banner.noPoint","SIN PUNTO","NO POINT");
             T("banner.serves","Saca {0} ({1})","{0} to serve ({1})");
@@ -289,6 +292,10 @@ namespace SquashClash.Core.Localization
             T("result.rematchScore","Revancha {0}–{1}","Rematch {0}–{1}");
             T("result.menu","Volver al inicio","Main menu");
             T("result.menuShort","Inicio","Menu");
+            T("result.games","Games: {0}","Games: {0}");
+            T("result.shareCard","Compartir","Share");
+            T("result.shareRival","Rival: {0} · {1}","Rival: {0} · {1}");
+            T("result.shareUnavailable","No se pudo abrir la hoja para compartir.","Could not open the share sheet.");
             T("result.practiceReception","Practicar recepción","Practice returns");
             T("result.practiceVolley","Practicar volea","Practice volleys");
             // Core and Runtime: «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md). {0}–{1}: the challenger's score; {2}: style; {3}: level; {4}: code.
@@ -321,6 +328,11 @@ namespace SquashClash.Core.Localization
             T("challenge.play","Jugar el reto","Play the challenge");
             T("challenge.empty","Primero pega o escribe el código.","Paste or type the code first.");
             T("challenge.invalid","Código inválido. Revisa el código del mensaje.","Invalid code. Check the code in the message.");
+            T("daily.title","Desafío diario","Daily challenge");
+            T("daily.rival","Rival: {0} · {1}","Rival: {0} · {1}");
+            T("daily.rules","Un game a 7, con dos puntos de diferencia.","One game to 7, win by two.");
+            T("daily.play","Jugar el desafío","Play daily challenge");
+            T("daily.result","Desafío diario · {0}","Daily challenge · {0}");
             // Runtime: «Ajustes» (docs/reviews/2026-12-11-ajustes.md). The menu entry, the vibration switch and the language. Español and English
             // name each language in its own words, in both tables.
             T("menu.settings","Ajustes","Settings");
@@ -328,8 +340,16 @@ namespace SquashClash.Core.Localization
             T("settings.vibrationOn","Vibración: sí","Vibration: on");
             T("settings.vibrationOff","Vibración: no","Vibration: off");
             T("settings.court","Cancha: {0}","Court: {0}");
+            T("settings.feedback","Enviar comentarios","Send feedback");
+            T("settings.feedbackSubject","Comentarios sobre Squash Titans","Squash Titans feedback");
+            T("settings.feedbackBody","Hola,\n\nQuiero compartir mis comentarios sobre Squash Titans:\n\n",
+                "Hi,\n\nI'd like to share my feedback about Squash Titans:\n\n");
             T("matchSetup.title","Prepara el partido","Match setup");
             T("matchSetup.court","Cancha","Court");
+            T("matchSetup.format","Formato","Format");
+            T("matchSetup.seven","A 7","To 7");
+            T("matchSetup.eleven","A 11","To 11");
+            T("matchSetup.bestOfThree","Mejor de 3","Best of 3");
             T("matchSetup.showOn","Mostrar antes de jugar: sí","Show before playing: on");
             T("matchSetup.showOff","Mostrar antes de jugar: no","Show before playing: off");
             T("matchSetup.skip","Saltar","Skip");

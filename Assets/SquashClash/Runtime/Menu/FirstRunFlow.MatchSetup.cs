@@ -59,6 +59,16 @@ namespace SquashClash.Runtime.Menu
                 setupLevels[i]=SetupButton(levelRow,"match-setup-level-"+LevelNames[i],()=>ChooseSetupLevel(level));
                 setupLevels[i].AddToClassList("sc-level");if(i>0)setupLevels[i].AddToClassList("sc-level--divided");
             }
+            Named(body,"match-setup-format-title",Loc.Get("matchSetup.format"),"sc-credits-section");
+            var formats=Row(body,"match-setup-formats","sc-level-row");formats.AddToClassList("sc-match-levels");
+            for(int i=0;i<setupFormats.Length;i++)
+            {
+                var format=(MatchFormat)i;
+                var button=SetupButton(formats,"match-setup-format-"+i,()=>ChooseSetupFormat(format));
+                button.AddToClassList("sc-level");button.AddToClassList("sc-match-format");
+                if(i>0)button.AddToClassList("sc-level--divided");
+                setupFormats[i]=button;
+            }
             setupCourtHeading=Text("","sc-credits-section");setupCourtHeading.name="match-setup-court-title";body.Add(setupCourtHeading);
             var courts=Row(body,"match-setup-courts","sc-match-courts");
             for(int i=0;i<SetupCourts.Length;i++)
@@ -82,6 +92,26 @@ namespace SquashClash.Runtime.Menu
             setupSkip=SetupButton(foot,"match-setup-skip",SetupSkip);setupSkip.AddToClassList("sc-credits-back");setupSkip.AddToClassList("sc-match-secondary");
             setupBack=SetupButton(foot,"match-setup-back",SetupBack);setupBack.AddToClassList("sc-credits-back");setupBack.AddToClassList("sc-match-secondary");setupBack.AddToClassList("sc-match-secondary--last");
             matchSetup.Add(Decor("match-setup-tin","sc-menu-tin"));
+        }
+
+        private readonly Button[] setupFormats=new Button[3];
+        private MatchFormat setupFormat;
+
+        private void ChooseSetupFormat(MatchFormat format)
+        {
+            if(Screen!=FirstRunScreen.MatchSetup)return;
+            setupFormat=format;
+            ShowSetupFormat();
+        }
+
+        private void ShowSetupFormat()
+        {
+            for(int i=0;i<setupFormats.Length;i++)
+            {
+                var button=setupFormats[i];
+                button.text=Loc.Get(i==0?"matchSetup.seven":i==1?"matchSetup.eleven":"matchSetup.bestOfThree");
+                button.EnableInClassList("sc-level--selected",i==(int)setupFormat);
+            }
         }
         // Settings' copy of the switch: the same key, so either one turns the screen back on.
         private void AddSettingsMatchSetup(VisualElement row)
@@ -111,7 +141,7 @@ namespace SquashClash.Runtime.Menu
             setupSelection=new PlayerSelection(PlayerPicker.Catalog,PlayerSelection.PublicPreferenceKey);
             var players=PlayerPicker.Catalog.Players;
             setupPlayer=0;while(setupPlayer<players.Count-1&&players[setupPlayer].Id!=setupSelection.Saved.Id)setupPlayer++;
-            setupCourt=CourtChoice.Current;setupLevel=Level;
+            setupCourt=CourtChoice.Current;setupLevel=Level;setupFormat=MatchSetup.Format;
             setupTitle.text=Loc.Get("matchSetup.title");
             setupPlayerHeading.text=Loc.Get("menu.player");
             setupLevelHeading.text=Loc.Get("menu.difficulty");
@@ -119,7 +149,7 @@ namespace SquashClash.Runtime.Menu
             setupCourtHeading.text=Loc.Get("matchSetup.court");
             setupPlay.text=Loc.Get("menu.play");setupSkip.text=Loc.Get("matchSetup.skip");setupBack.text=Loc.Get("common.back");
             for(int i=0;i<SetupCourts.Length;i++)setupCardNames[i].text=CourtThemes.DisplayName(SetupCourts[i]);
-            ShowSetupPlayer();ShowSetupLevel();ShowSetupCourt();ShowMatchSetupSwitch();
+            ShowSetupPlayer();ShowSetupLevel();ShowSetupFormat();ShowSetupCourt();ShowMatchSetupSwitch();
             Screen=FirstRunScreen.MatchSetup;app.UserEvents?.Menu("match-setup","open");Refresh();
         }
         private void BrowseSetupPlayer(int delta)
@@ -160,7 +190,7 @@ namespace SquashClash.Runtime.Menu
         {
             if(Screen!=FirstRunScreen.MatchSetup||!rally.CanStart)return;
             PlayerPicker.Commit(app,setupSelection);
-            CourtChoice.Set(setupCourt);SelectLevel(setupLevel);
+            CourtChoice.Set(setupCourt);SelectLevel(setupLevel);MatchSetup.Format=setupFormat;
             app.UserEvents?.Menu("match-setup","player-"+setupSelection.Saved.Id);
             app.UserEvents?.Menu("match-setup","level-"+LevelNames[(int)setupLevel]);
             app.UserEvents?.Menu("match-setup","court-"+CourtThemes.Key(setupCourt));
