@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<test-run result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" start-time="2026-12-19 19:41:48Z" end-time="2026-12-19 19:43:08Z" duration="79.6025295">
+  <test-case fullname="SquashClash.Capture.ZDeviceCapture.CourtLooks" result="Passed" duration="79.584115" asserts="0" />
+</test-run>
