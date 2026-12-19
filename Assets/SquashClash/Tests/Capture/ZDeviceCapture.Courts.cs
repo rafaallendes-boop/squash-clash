@@ -25,11 +25,13 @@ namespace SquashClash.Capture
         [UnityTest]
         public IEnumerator CourtLooks()
         {
+            const string guidedRallyKey = "sc.firstRun.guidedRally";
             string baseDir = Environment.GetEnvironmentVariable("SQUASH_CAPTURE_DIR") ?? Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "art");
             directory = Path.Combine(baseDir, Environment.GetEnvironmentVariable("SQUASH_CAPTURE_SET") ?? "courts");
             Directory.CreateDirectory(directory);
             var keys = new List<string>(FirstMatchHints.AllKeys()) {
-                FirstRunFlow.TutorialSeenKey, FirstRunFlow.LevelKey, FirstRunFlow.RivalMatchesKey, FirstRunFlow.ReceivingPracticeSeenKey, LanguageSettings.Key
+                FirstRunFlow.TutorialSeenKey, FirstRunFlow.LevelKey, FirstRunFlow.RivalMatchesKey, FirstRunFlow.ReceivingPracticeSeenKey,
+                LanguageSettings.Key, guidedRallyKey, MatchSetup.Key
             };
             var previous = keys.ConvertAll(key => PlayerPrefs.HasKey(key) ? (int?)PlayerPrefs.GetInt(key) : null);
             var textKeys = new[] { PlayerSelection.PublicPreferenceKey, CareerProgress.Key, CourtChoice.Key };
@@ -51,6 +53,8 @@ namespace SquashClash.Capture
                         index = 0;
                         foreach (string key in keys) PlayerPrefs.DeleteKey(key);
                         PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey, 1);
+                        // Play checks guided practice separately from the legacy tutorial cards.
+                        GuidedRallyProgress.Skip(null);
                         PlayerPrefs.SetString(PlayerSelection.PublicPreferenceKey, PlayerCatalog.ReferenceId);
                         PlayerPrefs.SetString(CareerProgress.Key, CareerLadder.Version + ":7");
                         CourtChoice.Set(theme);
