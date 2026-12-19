@@ -103,15 +103,15 @@ namespace SquashClash.Runtime.Tests
         private sealed class Trace
         {
             public readonly List<string> Launches = new List<string>(), Results = new List<string>();
-            public readonly List<(int Point, int Launch, int Ticks, double Start, double Waited, double Limit)> Pauses =
-                new List<(int, int, int, double, double, double)>();
+            public readonly List<(int Point, int Launch, int Ticks, double Epoch, double Start, double Before, double After, double Limit)> Pauses =
+                new List<(int, int, int, double, double, double, double, double)>();
             public string End;
 
             public void WritePauses(string label)
             {
                 foreach (var pause in Pauses)
                     TestContext.WriteLine($"{label}: point={pause.Point} launch={pause.Launch} ticks={pause.Ticks} " +
-                        $"start={pause.Start:R} waited={pause.Waited:R} limit={pause.Limit:R}");
+                        $"epoch={pause.Epoch:R} start={pause.Start:R} waited={pause.Before:R}->{pause.After:R} limit={pause.Limit:R}");
             }
         }
         private static readonly FieldInfo PointWait = typeof(RallyDirector).GetField("waited", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -138,6 +138,8 @@ namespace SquashClash.Runtime.Tests
             {
                 bool inPause = rally.Phase == RallyPhase.PointOver;
                 double pauseLimit = inPause ? rally.WaitBetweenPoints : 0;
+                double epoch = inPause ? app.Host.LaunchRealTime : 0;
+                double before = inPause ? (double)PointWait.GetValue(rally) : 0;
                 if (inPause)
                 {
                     if (pauseTicks == 0) pauseStart = app.Host.ObservedRealTime;
@@ -146,8 +148,8 @@ namespace SquashClash.Runtime.Tests
                 StepSim();
                 if (inPause && rally.Phase != RallyPhase.PointOver)
                 {
-                    trace.Pauses.Add((rally.PointsPlayed, trace.Launches.Count, pauseTicks, pauseStart,
-                        (double)PointWait.GetValue(rally), pauseLimit));
+                    trace.Pauses.Add((rally.PointsPlayed, trace.Launches.Count, pauseTicks, epoch, pauseStart,
+                        before, (double)PointWait.GetValue(rally), pauseLimit));
                     pauseTicks = 0;
                 }
             }
