@@ -701,6 +701,7 @@
 #career-kicker { margin: 12px 0; }
 .sc-career-art { flex-grow: 1; flex-basis: 0; flex-shrink: 1; max-height: 390px; }
 #career-boss-name {
+    align-self: center; max-width: 90%;
     -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset");
     font-size: 44px; margin: 8px 0 4px 0;
 }

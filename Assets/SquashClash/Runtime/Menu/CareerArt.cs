@@ -45,6 +45,8 @@ namespace SquashClash.Runtime.Menu
             Disc(accent, 160, 136, 116);
             for (int i = 0; i < 16; i++)
             {
+                // The lower diamonds would peek out from under the jersey or the trophy base.
+                if (i >= 3 && i <= 5) continue;
                 float a = i * Mathf.PI / 8;
                 float x = Mathf.Cos(a), y = Mathf.Sin(a);
                 Shape(accent, 160+x*129,136+y*129, 160+x*134-y*3,136+y*134+x*3,
