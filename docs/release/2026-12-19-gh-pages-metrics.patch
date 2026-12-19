@@ -1,0 +1,22 @@
+--- a/index.html
++++ b/index.html
+@@ -34 +34,2 @@
+-    <li>En la carpeta de documentos de la app (Documents), <code>presets</code> contiene las configuraciones de juego guardadas, si las hay. En <code>metrics</code> quedan registrados los partidos, puntos, golpes, pausas, la elección de saque, el uso de menús, tutoriales, ayudas y entrenamientos, y cuánto duran los partidos y las sesiones. También se guardan datos de diagnóstico como la fluidez del juego, la versión de la app y un identificador aleatorio de la instalación que no está ligado a tu identidad.</li>
++    <li>En la carpeta de documentos de la app (Documents), <code>presets</code> contiene las configuraciones de juego guardadas, si las hay.</li>
++    <li>En algunas versiones de prueba de TestFlight, <code>metrics</code> registra los partidos, puntos, golpes, pausas, la elección de saque, el uso de menús, tutoriales, ayudas y entrenamientos, y cuánto duran los partidos y las sesiones. También se guardan datos de diagnóstico como la fluidez del juego, la versión de la app y un identificador aleatorio de la instalación que no está ligado a tu identidad. La versión 1.0 de App Store y su build candidata no crean estos archivos de métricas.</li>
+@@ -36 +37 @@
+-  <p>Las repeticiones se guardan solo en memoria. El registro de juego puede indicar si abriste una repetición.</p>
++  <p>Las repeticiones se guardan solo en memoria. Si está activo, el registro de juego puede indicar si abriste una repetición.</p>
+@@ -39 +40 @@
+-  <p>Al iniciar el juego, la app depura los registros de métricas y conserva hasta 30 archivos anteriores, con un máximo de 50 MB en total para esos archivos. El registro de la sesión nueva se añade después. Las preferencias y los presets se conservan entre sesiones. La limpieza de registros no borra el archivo del identificador de instalación (<code>install-id.txt</code>). El archivo se recupera si restauras un respaldo que lo incluya.</p>
++  <p>En las versiones de prueba que generan métricas, la app depura sus registros al iniciar y conserva hasta 30 archivos anteriores, con un máximo de 50 MB en total para esos archivos. El registro de la sesión nueva se añade después. Las preferencias y los presets se conservan entre sesiones. La limpieza de registros no borra el archivo del identificador de instalación (<code>install-id.txt</code>). El archivo se recupera si restauras un respaldo que lo incluya.</p>
+@@ -66 +67,2 @@
+-      <li>In the app’s Documents folder, <code>presets</code> contains saved game configurations, if any. The <code>metrics</code> folder logs matches, points, strokes, pauses, serve choices, use of menus, tutorials, hints and drills, and how long matches and sessions last. It also stores diagnostic data such as frame rate, the app version and a random installation identifier that is not linked to your identity.</li>
++      <li>In the app’s Documents folder, <code>presets</code> contains saved game configurations, if any.</li>
++      <li>In some TestFlight builds, the <code>metrics</code> folder logs matches, points, strokes, pauses, serve choices, use of menus, tutorials, hints and drills, and how long matches and sessions last. It also stores diagnostic data such as frame rate, the app version and a random installation identifier that is not linked to your identity. The App Store 1.0 release and its release candidate do not create these metrics files.</li>
+@@ -68 +70 @@
+-    <p>Replays are held only in memory. The game log may record whether you opened a replay.</p>
++    <p>Replays are held only in memory. When enabled, the game log may record whether you opened a replay.</p>
+@@ -71 +73 @@
+-    <p>When the game starts, the app prunes its metrics logs, keeping up to 30 previous files totaling no more than 50 MB. The new session log is added afterward. Preferences and presets are kept between sessions. Log cleanup does not delete the installation identifier file (<code>install-id.txt</code>). The file is recovered if you restore a backup that includes it.</p>
++    <p>In test builds that record metrics, the app prunes its logs at startup, keeping up to 30 previous files totaling no more than 50 MB. The new session log is added afterward. Preferences and presets are kept between sessions. Log cleanup does not delete the installation identifier file (<code>install-id.txt</code>). The file is recovered if you restore a backup that includes it.</p>
