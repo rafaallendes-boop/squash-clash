@@ -22,15 +22,30 @@ namespace SquashClash.Runtime.Visual
             replay.CopyFrom(game);
             replay.depth = game.depth + 1;
             replay.allowHDR = false;
-            replay.transform.position = new Vector3(court.Width * .5f, 3.8f, court.Length + 6.4f);
-            replay.transform.LookAt(new Vector3(court.Width * .5f, 1.32f, court.Length * .52f));
-            replay.fieldOfView = Fit(clip, court.Width);
+            Compose(replay, court, clip);
             game.cullingMask = 0; // Draw the scene once. UI Toolkit still draws on top.
         }
 
-        internal static void Compose(Lens view, CourtDimensions court, ReplayBuffer clip) { }
+        internal static void Compose(Lens view, CourtDimensions court, ReplayBuffer clip)
+        {
+            // Choose a seat once, on the flank of the last visible ball. Hidden tail
+            // frames and the playback speed cannot swing the lens to the other side.
+            float middle = court.Width * .5f;
+            float offset = 0;
+            for (int i = clip.Count - 1; i >= 0; --i)
+            {
+                clip.ReadPositions(i, out var ball, out _, out _);
+                if (!ball.HasValue) continue;
+                offset = (ball.Value.x - middle) * .45f;
+                break;
+            }
+            offset = Mathf.Clamp(offset, -middle * .45f, middle * .45f);
+            view.transform.position = new Vector3(middle + offset, 3.8f, court.Length + 6.4f);
+            view.transform.LookAt(new Vector3(middle, 1.32f, court.Length * .52f));
+            view.fieldOfView = Fit(view, clip, court.Width);
+        }
 
-        private float Fit(ReplayBuffer clip, float width)
+        private static float Fit(Lens replay, ReplayBuffer clip, float width)
         {
             var worldToLens = replay.transform.worldToLocalMatrix;
             float tangent = .52f;
