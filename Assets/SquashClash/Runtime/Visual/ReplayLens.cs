@@ -28,6 +28,8 @@ namespace SquashClash.Runtime.Visual
             game.cullingMask = 0; // Draw the scene once. UI Toolkit still draws on top.
         }
 
+        internal static void Compose(Lens view, CourtDimensions court, ReplayBuffer clip) { }
+
         private float Fit(ReplayBuffer clip, float width)
         {
             var worldToLens = replay.transform.worldToLocalMatrix;

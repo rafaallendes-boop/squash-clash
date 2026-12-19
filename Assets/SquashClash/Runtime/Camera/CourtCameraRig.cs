@@ -85,7 +85,7 @@ namespace SquashClash.Runtime.Camera
             UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += BeginDraw;
             UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += EndDraw;
         }
-        private void OnDisable()
+        internal void OnDisable()
         {
             UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= BeginDraw;
             UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= EndDraw;
@@ -104,7 +104,9 @@ namespace SquashClash.Runtime.Camera
         {
             if (camera == view) Restore();
         }
-        private void Restore()
+        internal void DrawPose(UnityEngine.Camera camera, float push) { }
+
+        internal void Restore()
         {
             if (!drawing) return;
             drawing = false; transform.position = placedPosition; view.fieldOfView = placedFov;

@@ -1,0 +1,108 @@
+<?xml version='1.0' encoding='utf-8'?>
+<test-run result="Failed(Child)" total="15" passed="0" failed="15" inconclusive="0" skipped="0" start-time="2026-12-19 17:09:44Z" end-time="2026-12-19 17:09:44Z" duration="0.0361847">
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ExistingCourtShaderCarriesEachVenuesLight(Barrio)" result="Failed" duration="0.008770" asserts="0">
+    <failure>
+      <message>  Expected: True
+  But was:  False
+</message>
+    </failure>
+  </test-case>
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ExistingCourtShaderCarriesEachVenuesLight(Cobre)" result="Failed" duration="0.000221" asserts="0">
+    <failure>
+      <message>  Expected: True
+  But was:  False
+</message>
+    </failure>
+  </test-case>
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ExistingCourtShaderCarriesEachVenuesLight(Noche)" result="Failed" duration="0.000157" asserts="0">
+    <failure>
+      <message>  Expected: True
+  But was:  False
+</message>
+    </failure>
+  </test-case>
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.LongPointNeedsTwelveAndAWinner_EvenOutsideAMatch(Human)" result="Failed" duration="0.001825" asserts="0">
+    <failure>
+      <message>  Expected: LongRally
+  But was:  Quiet
+</message>
+    </failure>
+  </test-case>
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.LongPointNeedsTwelveAndAWinner_EvenOutsideAMatch(Rival)" result="Failed" duration="0.000072" asserts="0">
+    <failure>
+      <message>  Expected: LongRally
+  But was:  Quiet
+</message>
+    </failure>
+  </test-case>
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.MatchBallAndSaveFollowTheActualTargetAndMargin" result="Failed" duration="0.000154" asserts="0">
+    <failure>
+      <message>  Expected: MatchBall
+  But was:  Quiet
+</message>
+    </failure>
+  </test-case>
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.OnlyTheDrawSeesThePushAndDisablingRestoresTheLens" result="Failed" duration="0.001927" asserts="0">
+    <failure>
+      <message>  Expected: less than 8
+  But was:  8.0f
+</message>
+    </failure>
+  </test-case>
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.OnlyTheFirstTieAfterThreeDownGetsTheWave(Human)" result="Failed" duration="0.000159" asserts="0">
+    <failure>
+      <message>  Expected: Comeback
+  But was:  Quiet
+</message>
+    </failure>
+  </test-case>
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.OnlyTheFirstTieAfterThreeDownGetsTheWave(Rival)" result="Failed" duration="0.000061" asserts="0">
+    <failure>
+      <message>  Expected: Comeback
+  But was:  Quiet
+</message>
+    </failure>
+  </test-case>
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.RematchDoesNotInheritAnUnfinishedComeback" result="Failed" duration="0.000105" asserts="0">
+    <failure>
+      <message>  Expected: Comeback
+  But was:  Quiet
+</message>
+    </failure>
+  </test-case>
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.46f,-1)" result="Failed" duration="0.000758" asserts="0">
+    <failure>
+      <message>  Expected: in range (0.01,0.99)
+  But was:  1.73580003f
+</message>
+    </failure>
+  </test-case>
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.46f,1)" result="Failed" duration="0.000079" asserts="0">
+    <failure>
+      <message>  Expected: in range (0.4,3.2)
+  But was:  -3.20000005f
+</message>
+    </failure>
+  </test-case>
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.562f,-1)" result="Failed" duration="0.000077" asserts="0">
+    <failure>
+      <message>  Expected: in range (0.01,0.99)
+  But was:  1.51150894f
+</message>
+    </failure>
+  </test-case>
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.562f,1)" result="Failed" duration="0.000071" asserts="0">
+    <failure>
+      <message>  Expected: in range (0.4,3.2)
+  But was:  -3.20000005f
+</message>
+    </failure>
+  </test-case>
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.TheMoveIsConfinedToTheBreakAndNeverMovesTheServeGuide" result="Failed" duration="0.000438" asserts="0">
+    <failure>
+      <message>  Expected: in range (0.15,0.8)
+  But was:  0.0f
+</message>
+    </failure>
+  </test-case>
+</test-run>
