@@ -13,7 +13,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
 {
-    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally}
+    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,CareerPoster}
     // First run: what a player with no context sees between launching the app and playing a match. A start menu
     // (title, Jugar, difficulty, how to play, build label) laid over the court with the game paused. It adds no
     // mechanic: Jugar asks for a player once, then calls RallyDirector.StartMatch at the chosen AiLevel.
@@ -51,6 +51,9 @@ namespace SquashClash.Runtime.Menu
         private System.Action afterSelection;
         // «Camino a Los Ángeles» (spec 2026-12-11): the stage list, its rows, and the stage whose match is on the court (-1: none).
         private VisualElement career;private Label careerLead;private Button menuCareer;private Button[] careerStages;private Label[] careerScouts;private Button careerBack,careerRestart,careerRestartYes,careerRestartNo;private Label careerAsk;
+        private CareerPresentation careerPoster;
+        private readonly Label[] chapterTitles = new Label[3];
+        private readonly Label[] chapterVenues = new Label[3];
         private int careerStage=-1;
         public int CareerStagePlaying=>careerStage;
         // «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md): the panel where a friend's code is typed, the challenge whose match is on
@@ -140,6 +143,7 @@ namespace SquashClash.Runtime.Menu
                 safeArea.Fit(drillEnd,MenuTop,MenuBottom);
                 safeArea.Fit(difficulty,MenuTop,MenuBottom);
                 safeArea.Fit(career,MenuTop,MenuBottom);
+                safeArea.Fit(careerPoster.View,MenuTop,MenuBottom);
                 safeArea.Fit(challenge,MenuTop,MenuBottom);
                 safeArea.Fit(settings,MenuTop,SettingsBottom);
                 safeArea.Fit(matchSetup,MenuTop,MenuBottom);
@@ -395,12 +399,30 @@ namespace SquashClash.Runtime.Menu
             career.Add(Decor("career-rule","sc-menu-rule"));
             var body=Row(career,"career-body","sc-credits-body");
             careerLead=Text("","sc-credits-lead");careerLead.name="career-lead";body.Add(careerLead);
+            careerPoster = new CareerPresentation();
+            root.Add(careerPoster.View);
             var list=Row(body,"career-stages","sc-career-stages");
             careerStages=new Button[CareerLadder.Stages.Count];careerScouts=new Label[careerStages.Length];
             for(int i=0;i<careerStages.Length;i++)
             {
                 int index=i;
+                var stage = CareerLadder.Stages[i];
+                if (i == 0 || CareerLadder.Stages[i - 1].IsBoss)
+                {
+                    int slot = stage.Chapter - 1;
+                    var band = Row(list, "career-chapter-" + stage.Chapter, "sc-career-band");
+                    var heading = chapterTitles[slot] = Text("", "sc-career-region");
+                    heading.style.color = CareerArt.Accent(stage.Chapter);
+                    band.Add(heading);
+                    var venue = chapterVenues[slot] = Text("", "sc-career-venue");
+                    band.Add(venue);
+                }
                 careerStages[i]=Add(list,"career-stage-"+(i+1),"",()=>PlayStage(index));careerStages[i].AddToClassList("sc-career-stage");
+                var plate = careerStages[i];
+                plate.EnableInClassList("sc-career-boss", stage.IsBoss);
+                var stamp = Decor("career-stamp-" + stage.Number, "sc-career-stamp");
+                stamp.generateVisualContent += ctx => CareerArt.Stamp(ctx, stage, plate.ClassListContains("sc-career-stage--won"));
+                plate.Add(stamp);
                 // The rival line, a third line inside the plate; it ignores picking, so a touch on it is a touch on the plate.
                 careerScouts[i]=Text("","sc-career-scout");careerScouts[i].name="career-stage-"+(i+1)+"-scout";careerStages[i].Add(careerScouts[i]);
             }
@@ -446,11 +468,19 @@ namespace SquashClash.Runtime.Menu
             careerLead.text=ladder.Lead;ShowCareerFoot(ladder);
             for(int i=0;i<careerStages.Length;i++)
             {
+                var stage = CareerLadder.Stages[i];
+                if (i == 0 || CareerLadder.Stages[i - 1].IsBoss)
+                {
+                    int slot = stage.Chapter - 1;
+                    chapterTitles[slot].text = new string('I', stage.Chapter) + "   " + stage.ChapterName;
+                    chapterVenues[slot].text = CourtThemes.DisplayName(stage.Court);
+                }
                 var state=ladder.State(i);var row=careerStages[i];
                 row.text=ladder.RowText(i);row.SetEnabled(state!=CareerStageState.Locked);
                 row.EnableInClassList("sc-career-stage--won",state==CareerStageState.Won);
                 row.EnableInClassList("sc-career-stage--next",i==ladder.NextStage);
-                careerScouts[i].text=CareerLadder.Stages[i].Scout;
+                row.Q("career-stamp-" + stage.Number).MarkDirtyRepaint();
+                careerScouts[i].text=stage.Scout;
             }
         }
         public void OpenCareer()
@@ -485,6 +515,12 @@ namespace SquashClash.Runtime.Menu
             if(outcome==CareerOutcome.StageWon||outcome==CareerOutcome.Champion)CareerProgress.Save(ladder);
             app.UserEvents?.Menu("career","stage-"+(careerStage+1)+"-"+outcome.ToString().ToLowerInvariant());
             CareerNextStageReady=humanWon&&ladder.HasOpenStageAfter(careerStage);
+            if (stage.BestOfThree && (outcome == CareerOutcome.Champion || outcome == CareerOutcome.WonAgain))
+            {
+                Screen = FirstRunScreen.CareerPoster;
+                careerPoster.Show(stage, true, () => { Screen = FirstRunScreen.None; Refresh(); });
+                Refresh();
+            }
             return CareerLadder.ResultLine(careerStage,outcome);
         }
         // «Siguiente etapa» on the result card: the stage after the one just played, started at once through the same StartMatch as the list
@@ -989,6 +1025,7 @@ namespace SquashClash.Runtime.Menu
             drillSession=false;
             practiceLinked=false;hud.ReceptionPracticeMatch=null;volleyPracticeMatch=null;
             if(Screen==FirstRunScreen.GuidedRally)CloseGuided();
+            careerPoster.Cancel();
             EndFixedLevelMatch();
             if(Screen==FirstRunScreen.Tutorial)SkipTutorialMetrics();
             if(Screen==FirstRunScreen.Player){afterSelection=null;picker.Hide();}
@@ -1049,10 +1086,27 @@ namespace SquashClash.Runtime.Menu
         {
             if(!picker.Confirmed)
             {
-                ShowPlayer(()=>LaunchMatch(fromPlay,stage,challengeCode));
+                ShowPlayer(()=>PresentMatch(fromPlay,stage,challengeCode));
                 return;
             }
-            LaunchMatch(fromPlay,stage,challengeCode);
+            PresentMatch(fromPlay,stage,challengeCode);
+        }
+        private void PresentMatch(bool fromPlay, int stage, ChallengeCode? challengeCode)
+        {
+            if (stage < 0 || !CareerLadder.Stages[stage].IsBoss)
+            {
+                LaunchMatch(fromPlay, stage, challengeCode);
+                return;
+            }
+            // No serve, seed reservation or active match clock while the player reads the card.
+            Screen = FirstRunScreen.CareerPoster;
+            app.Clock.Paused = true;
+            careerPoster.Show(CareerLadder.Stages[stage], false, () =>
+            {
+                if (!rally.CanStart || !CareerProgress.Load().IsUnlocked(stage)) { OpenMenu(); return; }
+                LaunchMatch(fromPlay, stage, challengeCode);
+            });
+            Refresh();
         }
         private void LaunchMatch(bool fromPlay,int stage,ChallengeCode? challengeCode)
         {
@@ -1088,7 +1142,9 @@ namespace SquashClash.Runtime.Menu
             hud.MenuMatch=true;hud.Hints?.BeginMatch();
             hud.BeginStaminaMatch(fromPlay||stage>=0||challengeCode.HasValue?rally.Match:null);
             if(!seeded){PlayerPrefs.SetInt(RivalMatchesKey,nextCounter);PlayerPrefs.Save();}
-            app.UserEvents?.Menu("game","open");hud.ShowVsPlate();Refresh();hud.Refresh();
+            app.UserEvents?.Menu("game","open");
+            if (careerMatch?.IsBoss != true) hud.ShowVsPlate();
+            Refresh();hud.Refresh();
         }
         // Dev only: leave the menu for the practice court and the developer tools.
         public void ClosePractice()
@@ -1405,6 +1461,8 @@ namespace SquashClash.Runtime.Menu
         }
         private void Update()
         {
+            if (Screen == FirstRunScreen.CareerPoster && app.DevHasInputFocus)
+                careerPoster.Tick(Time.unscaledDeltaTime);
             TickDrillEnd(Time.unscaledDeltaTime);
             Refresh();
         }
@@ -1413,6 +1471,8 @@ namespace SquashClash.Runtime.Menu
             if(hud!=null){hud.MenuRequested-=OpenMenu;hud.NextStageRequested-=PlayNextStage;hud.PracticeRequested-=OpenOfferedPractice;}
             if(rally!=null){rally.ModeChanged-=OnDrillRallyModeChanged;rally.RallyStarted-=OnFirstMatchRallyStarted;rally.PointEnded-=OnFirstMatchPointEnded;}
             if(safeArea!=null)safeArea.Changed-=PlaceBuild;
+            careerPoster?.Cancel();
+            careerPoster?.View.RemoveFromHierarchy();
             picker?.Dispose();
             menu?.RemoveFromHierarchy();tutorial?.RemoveFromHierarchy();credits?.RemoveFromHierarchy();records?.RemoveFromHierarchy();pause?.RemoveFromHierarchy();
             drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();challenge?.RemoveFromHierarchy();settings?.RemoveFromHierarchy();matchSetup?.RemoveFromHierarchy();
