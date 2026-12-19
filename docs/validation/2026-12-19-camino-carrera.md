@@ -31,3 +31,13 @@ El XML registra 10 casos de carrera nueva, 47 de escalera, 27 de consejos, 9 de 
 SHA-256 del XML GREEN `dc5b6ee09ec2afb497fae1eb3b3c7060005bba1f2ed8a3b0ea6b83cfb02b4295`.
 
 La prueba de presentación construye los elementos, comprueba textos y presencia de retrato y copa, y llama al temporizador, al salto y a la cancelación. No renderiza la pantalla ni inyecta un toque físico. Falta verificar el recorrido en escena y el guardado real de PlayerPrefs. No se ejecutó la regresión completa.
+
+## Ronda 2 · captura gráfica del 19 dic
+
+Con el lock compartido, `scripts/capture.sh camino-carrera "$PWD/Recordings" ZDeviceCapture.CareerHighlights`. Evidencia local en `Logs/evidence/camino-carrera/`. El RED gráfico de `8be7d475` detectó 603 × 1311 en vez de 1206 × 2622. Durante el desarrollo faltó importar el espacio de nombres de SafeAreaLayout (CS0103, sin XML ni ejecución de tests, `capture-initial`). La primera captura de escena en `5d9a5323` pasó 1/1. Se conservan los originales en `capture-render/originals/`.
+
+El RED de EditMode en `48e0a054` falló por la frase de Lucho sin salto tras la coma. XML guardado antes de implementar en `polish-red/`, SHA-256 `83bdc6dbeb0518d5a313c3583130201d3afe01416547ca42b67569c51b46cc66`. Filtro GREEN en `d0f352f3` con `CareerCampaignTests;CareerLadderTests;CareerScoutTests;MatchScoreTests;LocTests;CoreEnglishTests`.
+
+El arnés abre las etapas 3, 6 y 8 desde el menú en español con progreso preparado. Deja terminar la entrada de Lucho, establece 1–1 y 3–2 con `MatchScore.PointWon` y completa la serie 2–1 para mostrar la copa. La cancha, el público, el marcador y las animaciones son de Main. No acredita un partido jugado de principio a fin ni una prueba física.
+
+GREEN 118/118 y captura final 1/1 sin errores CS. Cinco PNG de 1206 × 2622 revisados y video de 804 × 1748, 300 cuadros a 30 fps. [Archivos de la PR](evidence/camino-carrera/) y originales en `Recordings/camino-carrera/`.
