@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
@@ -115,16 +116,26 @@ namespace SquashClash.Core.Tests
         public void FeedbackOpensOnlyALocalizedMailDraft(Language language, string button, string subject)
         {
             var before = Loc.Current;
-            Loc.Current = language;
+            var previousOpener = StoreLinks.BrowserOpenOverride;
+            var opened = new List<string>();
             try
             {
+                Loc.Current = language;
+                StoreLinks.BrowserOpenOverride = opened.Add;
                 Assert.That(Loc.Get("settings.feedback"), Is.EqualTo(button));
                 var uri = FeedbackMail.DraftUrl;
                 Assert.That(uri, Does.StartWith("mailto:rafa.allendes@gmail.com?subject="));
                 Assert.That(Uri.UnescapeDataString(uri), Does.Contain(subject).And.Contain("&body="));
                 Assert.That(uri.Split('&'), Has.Length.EqualTo(2));
+
+                StoreLinks.OpenFeedbackDraft();
+                Assert.That(opened, Is.EqualTo(new[] { uri }));
             }
-            finally { Loc.Current = before; }
+            finally
+            {
+                StoreLinks.BrowserOpenOverride = previousOpener;
+                Loc.Current = before;
+            }
         }
 
         private static void WinGame(MatchScore score, PlayerId player)

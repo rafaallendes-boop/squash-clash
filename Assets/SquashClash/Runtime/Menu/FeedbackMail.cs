@@ -1,6 +1,5 @@
 using System;
 using SquashClash.Core.Localization;
-using UnityEngine;
 
 namespace SquashClash.Runtime.Menu
 {
@@ -10,7 +9,5 @@ namespace SquashClash.Runtime.Menu
         public static string DraftUrl =>
             "mailto:" + Address + "?subject=" + Uri.EscapeDataString(Loc.Get("settings.feedbackSubject"))
             + "&body=" + Uri.EscapeDataString(Loc.Get("settings.feedbackBody"));
-
-        public static void OpenDraft() => Application.OpenURL(DraftUrl);
     }
 }

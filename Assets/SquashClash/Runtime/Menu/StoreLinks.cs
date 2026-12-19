@@ -22,16 +22,23 @@ namespace SquashClash.Runtime.Menu
             if (url != SpanishPrivacy && url != SpanishSupport && url != English)
                 return false;
 
+            Open(url);
+            return true;
+        }
+
+        internal static void OpenFeedbackDraft() => Open(FeedbackMail.DraftUrl);
+
+        private static void Open(string url)
+        {
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
             var open = BrowserOpenOverride;
             if (open != null)
             {
                 open(url);
-                return true;
+                return;
             }
 #endif
             Application.OpenURL(url);
-            return true;
         }
     }
 }

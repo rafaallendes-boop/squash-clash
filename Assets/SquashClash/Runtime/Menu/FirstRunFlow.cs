@@ -298,7 +298,7 @@ namespace SquashClash.Runtime.Menu
             {
                 support.AddToClassList("sc-store-link-column--first");
                 var column = Row(columns, "settings-feedback-column", "sc-store-link-column");
-                var feedback = new Button(FeedbackMail.OpenDraft)
+                var feedback = new Button(StoreLinks.OpenFeedbackDraft)
                 {
                     name = "settings-feedback",
                     text = Loc.Get("settings.feedback")
