@@ -56,7 +56,7 @@ namespace SquashClash.Runtime.Tests
         private IEnumerator OpenList(int won,bool asking=false)
         {
             if(flow.Screen==FirstRunScreen.Career){flow.CloseCareer();yield return Settle();}
-            PlayerPrefs.SetString(CareerProgress.Key,CareerLadder.Version+":"+won);
+            ZCareerPrefs.Seed(won);
             Click("menu-career");yield return Settle();
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Career),"the stage list is open");
             if(asking){Click("career-restart");yield return Settle();}
@@ -103,8 +103,8 @@ namespace SquashClash.Runtime.Tests
         }
 
         // ---- Criterion 7: touching the line is touching the plate, with the real flow.
-        // Three stages won, so the next plate is stage 4: a Definidor at Media.
-        private const int TouchedStage=3;
+        // Four stages won, so the next plate is stage 5: a Definidor at Media.
+        private const int TouchedStage=4;
         private int metricsBaseline;
         private int Logged(string screen,string action)=>File.ReadAllLines(app.Metrics.CurrentFilePath).Skip(metricsBaseline)
             .Select(JsonUtility.FromJson<Line>).Where(l=>l.kind=="menu").Select(l=>JsonUtility.FromJson<Payload>(l.payload))
@@ -144,7 +144,7 @@ namespace SquashClash.Runtime.Tests
         {
             var stage=CareerLadder.Stages[TouchedStage];
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None),"criterion 7: the court is on screen");
-            Assert.That(flow.CareerStagePlaying,Is.EqualTo(TouchedStage),"criterion 7: the match of stage 4 started");
+            Assert.That(flow.CareerStagePlaying,Is.EqualTo(TouchedStage),"criterion 7: the match of stage 5 started");
             Assert.That(rally.Level,Is.EqualTo(stage.Level),"criterion 7: with the stage's level");
             Assert.That(rally.Style,Is.EqualTo(stage.Style),"criterion 7: and the stage's style");
         }
@@ -316,7 +316,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootIn(screen,language);
             var failures=new List<string>();
-            foreach(int won in new[]{0,3,6,7})
+            foreach(int won in new[]{0,3,4,6,7,8,10})
                 foreach(bool asking in new[]{false,true})
                 {
                     if(asking&&won==0)continue;
@@ -348,7 +348,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootIn(screen,language);
             var failures=new List<string>();
-            foreach(int won in new[]{0,3,6,7})
+            foreach(int won in new[]{0,3,4,6,7,8,10})
             {
                 yield return OpenList(won);
                 CheckCriterion9(won,false,failures);
@@ -356,12 +356,12 @@ namespace SquashClash.Runtime.Tests
             AssertNone(failures);
         }
         // Criterion 9, last point: the plates without a line meet the first three points. A guard: it passes without the feature, and if it
-        // failed there it would be a problem that predates it, to take to Rafael. 0 won has the locked (longest) rows, 8 won the won ones.
+        // failed there it would be a problem that predates it, to take to Rafael. 0 won has the locked (longest) rows, 11 won the won ones.
         [UnityTest] public IEnumerator Criterion09_PlatesWithoutALine_KeepRowTextWholeOnTwoLines([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(Language.Spanish,Language.English)] Language language)
         {
             yield return BootIn(screen,language);
             var failures=new List<string>();
-            foreach(int won in new[]{0,8})
+            foreach(int won in new[]{0,8,11})
             {
                 yield return OpenList(won);
                 int next=CareerProgress.Load().NextStage;
@@ -376,7 +376,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootIn(screen,language);
             var failures=new List<string>();
-            foreach(int won in new[]{0,3,6,7})
+            foreach(int won in new[]{0,3,4,6,7,8,10})
             {
                 yield return OpenList(won);
                 CheckCriterion10(won,false,failures);
@@ -393,7 +393,7 @@ namespace SquashClash.Runtime.Tests
             AssertNone(failures);
         }
 
-        // ---- Criterion 11: the eight lines, in both languages, pass 8, 9 and 10 on the narrowest panels and on the lowest one. With the question
+        // ---- Criterion 11: the eleven lines, in both languages, pass 8, 9 and 10 on the narrowest panels and on the lowest one. With the question
         // up (SE only) the line is hidden: 8 in its open form and the points of 9 that do not measure the line; 10 does not apply.
         private IEnumerator AllLines(bool asking,List<string> failures)
         {

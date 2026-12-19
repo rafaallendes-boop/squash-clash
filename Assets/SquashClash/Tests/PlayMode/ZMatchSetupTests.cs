@@ -47,7 +47,7 @@ namespace SquashClash.Runtime.Tests
         private IEnumerator OpenMenu(PhoneScreen screen,Language? language=null,CourtThemeId? court=null,bool tutorialSeen=true,int stagesWon=0)
         {
             previousLanguage=(Loc.Current,PlayerPrefs.HasKey(LanguageSettings.Key)?PlayerPrefs.GetInt(LanguageSettings.Key):(int?)null);
-            if(stagesWon>0)PlayerPrefs.SetString(CareerProgress.Key,CareerLadder.Version+":"+stagesWon);
+            if(stagesWon>0)ZCareerPrefs.Seed(stagesWon);
             yield return Boot(screen,true,guidedState:tutorialSeen ? 2 : (int?)null);
             PlayerPrefs.DeleteKey(MatchSetup.Key);
             if(tutorialSeen)PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey,1);

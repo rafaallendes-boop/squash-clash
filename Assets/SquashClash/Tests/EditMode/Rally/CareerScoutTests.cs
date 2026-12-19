@@ -13,16 +13,19 @@ namespace SquashClash.Core.Tests.Rally
     {
         private static readonly Language[] Languages = { Language.Spanish, Language.English };
 
-        // §6 of the spec, literally (P9).
+        // Approved lines from §6 (P9) plus one new tip for each mini-boss.
         private static readonly string[] Spanish =
         {
             "Espera lejos de la T: juega corto.",
             "En la T suele atacar tus cortos: juega largo.",
+            "Juega corto cuando se quede atrás.",
             "De todo un poco: mantenlo detrás de la T.",
             "Busca la volea: juégale globos altos al fondo.",
             "Lee tus largos y se va atrás: juega corto.",
+            "Evita dejarle la pelota a media pista.",
             "Delante de la T suele atacar: tenlo al fondo.",
             "El que más arriesga: juega siempre largo.",
+            "Sácalo del fondo con una dejada.",
             "Más adelantado, más ataca: juega alto y largo.",
         };
 
@@ -30,11 +33,14 @@ namespace SquashClash.Core.Tests.Rally
         {
             "Waits deep behind the T: play short.",
             "On the T, short balls invite attack: go deep.",
+            "Play short when he hangs back.",
             "A bit of everything: keep him behind the T.",
             "Looks for the volley: lob him high and deep.",
             "Reads your deep game, drops back: go short.",
+            "Keep the ball out of midcourt.",
             "In front of the T he tends to attack: go deep.",
             "Takes the most risks: keep your shots deep.",
+            "Draw him forward with a drop.",
             "Further up, he attacks more: lob him deep.",
         };
 
@@ -47,9 +53,9 @@ namespace SquashClash.Core.Tests.Rally
                 Assert.That(Loc.Has(Key(stage), language), Is.True, criterion + ": " + Key(stage) + " has no " + language + " text");
         }
 
-        // Criterion 1: the eight keys exist in both languages and are not empty.
+        // Criterion 1: the eleven keys exist in both languages and are not empty.
         [Test]
-        public void Criterion01_EveryStageHasItsLineInBothLanguages([Values(1, 2, 3, 4, 5, 6, 7, 8)] int stage)
+        public void Criterion01_EveryStageHasItsLineInBothLanguages([Values(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)] int stage)
         {
             RequireKey(stage, "criterion 1");
             foreach (var language in Languages)
@@ -58,7 +64,7 @@ namespace SquashClash.Core.Tests.Rally
 
         // Criterion 2: the texts are literally those of §6, in both languages.
         [Test]
-        public void Criterion02_TheLinesAreLiterallyTheApprovedOnes([Values(1, 2, 3, 4, 5, 6, 7, 8)] int stage)
+        public void Criterion02_TheLinesAreLiterallyTheApprovedOnes([Values(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)] int stage)
         {
             Assert.That(Loc.Get(Key(stage), Language.Spanish), Is.EqualTo(Spanish[stage - 1]), "criterion 2: " + Key(stage) + ", Spanish");
             Assert.That(Loc.Get(Key(stage), Language.English), Is.EqualTo(English[stage - 1]), "criterion 2: " + Key(stage) + ", English");
@@ -67,7 +73,7 @@ namespace SquashClash.Core.Tests.Rally
         // Criterion 3 and P8: 46 characters at most (editorial cap) and 300 u at most with Rubik-Bold SDF at 13 px, the worst font the line
         // could inherit from the plate (advance of each glyph x 13 / pointSize; the asset has no kerning pairs).
         [Test]
-        public void Criterion03_EveryLineFitsTheCharacterAndTheWidthCaps([Values(1, 2, 3, 4, 5, 6, 7, 8)] int stage)
+        public void Criterion03_EveryLineFitsTheCharacterAndTheWidthCaps([Values(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)] int stage)
         {
             RequireKey(stage, "criterion 3");
             var font = AssetDatabase.LoadAssetAtPath<FontAsset>("Assets/SquashClash/Runtime/Visual/Fonts/Rubik-Bold SDF.asset");
@@ -88,44 +94,50 @@ namespace SquashClash.Core.Tests.Rally
             }
         }
 
-        // Criterion 4: the lines go through the trademark test that already exists, unchanged. It walks Loc.Keys, so the eight keys have to be
+        // Criterion 4: the lines go through the trademark test that already exists, unchanged. It walks Loc.Keys, so the eleven keys have to be
         // there; then that same test is run as it is.
         [Test]
         public void Criterion04_TheLinesPassTheExistingTrademarkTest()
         {
             var keys = Loc.Keys.ToArray();
-            var missing = Enumerable.Range(1, 8).Select(Key).Where(key => !keys.Contains(key)).ToArray();
+            var missing = Enumerable.Range(1, 11).Select(Key).Where(key => !keys.Contains(key)).ToArray();
             Assert.That(missing, Is.Empty, "criterion 4: these lines are not in Loc.Keys, so the trademark test does not read them");
             new CareerLadderTests().NoTextOfTheGame_NamesTheYearOrTheOlympicBrand();
         }
 
-        // Criterion 5: RowText does not change. A guard: it passes before the feature exists and must keep passing after it.
-        // Three stages won, so the eight rows cover the three states.
+        // Criterion 5: lock down both lines of every plate, including the inserted stages.
+        // Four stages won, so the eleven rows cover the three states.
         [Test]
-        public void Criterion05_RowTextIsUnchanged([Values(Language.Spanish, Language.English)] Language language)
+        public void Criterion05_EveryRowHasItsLiteralText([Values(Language.Spanish, Language.English)] Language language)
         {
             var expected = language == Language.Spanish
                 ? new[]
                 {
                     "1. Liga del barrio · Ñuñoa\nChecho Valdivia · Fondista · Fácil · Ganada",
                     "2. Abierto de verano · Viña del Mar\nNico Araneda · Definidor · Fácil · Ganada",
-                    "3. Copa del Biobío · Concepción\nPancho Sanhueza · Completo · Fácil · Ganada",
-                    "4. Regional Metropolitano · Santiago\nFeña Riquelme · Definidor · Media · Por jugar",
-                    "5. Abierto de Cuyo · Mendoza\nFacu Giménez · Fondista · Media · Bloqueada",
-                    "6. Nacional · Santiago\nCote Errázuriz · Completo · Media · Bloqueada",
-                    "7. Semifinal internacional · Los Ángeles\nJuanca Villacís · Definidor · Difícil · Bloqueada",
-                    "8. Gran final · Los Ángeles\nLucho Paredes · Completo · Difícil · Bloqueada",
+                    "3. Copa del Biobío · Concepción\nPancho Sanhueza · Fondista · Fácil · Ganada",
+                    "4. Copa de Chile · Santiago\nSanti Tongoy · Completo · Fácil · Ganada",
+                    "5. Regional Metropolitano · Santiago\nFeña Riquelme · Definidor · Media · Por jugar",
+                    "6. Abierto de Cuyo · Mendoza\nFacu Giménez · Fondista · Media · Bloqueada",
+                    "7. Copa del Plata · Córdoba\nTomi Peralta · Definidor · Media · Bloqueada",
+                    "8. Nacional · Santiago\nCote Errázuriz · Completo · Media · Bloqueada",
+                    "9. Cuartos de final · Los Ángeles\nJuanca Villacís · Definidor · Difícil · Bloqueada",
+                    "10. Semifinal internacional · Los Ángeles\nLeo Cruz · Fondista · Difícil · Bloqueada",
+                    "11. Gran final · Los Ángeles\nLucho Paredes · Completo · Difícil · Bloqueada",
                 }
                 : new[]
                 {
                     "1. Neighborhood League · Ñuñoa\nChecho Valdivia · Retriever · Easy · Won",
                     "2. Summer Open · Viña del Mar\nNico Araneda · Attacker · Easy · Won",
-                    "3. Biobío Cup · Concepción\nPancho Sanhueza · All-round · Easy · Won",
-                    "4. Metropolitan Regional · Santiago\nFeña Riquelme · Attacker · Medium · To play",
-                    "5. Cuyo Open · Mendoza\nFacu Giménez · Retriever · Medium · Locked",
-                    "6. Nationals · Santiago\nCote Errázuriz · All-round · Medium · Locked",
-                    "7. International Semifinal · Los Ángeles\nJuanca Villacís · Attacker · Hard · Locked",
-                    "8. Grand Final · Los Ángeles\nLucho Paredes · All-round · Hard · Locked",
+                    "3. Biobío Cup · Concepción\nPancho Sanhueza · Retriever · Easy · Won",
+                    "4. Chile Cup · Santiago\nSanti Tongoy · All-round · Easy · Won",
+                    "5. Metropolitan Regional · Santiago\nFeña Riquelme · Attacker · Medium · To play",
+                    "6. Cuyo Open · Mendoza\nFacu Giménez · Retriever · Medium · Locked",
+                    "7. Plata Cup · Córdoba\nTomi Peralta · Attacker · Medium · Locked",
+                    "8. Nationals · Santiago\nCote Errázuriz · All-round · Medium · Locked",
+                    "9. Quarterfinals · Los Ángeles\nJuanca Villacís · Attacker · Hard · Locked",
+                    "10. International Semifinal · Los Ángeles\nLeo Cruz · Retriever · Hard · Locked",
+                    "11. Grand Final · Los Ángeles\nLucho Paredes · All-round · Hard · Locked",
                 };
             var previous = Loc.Current;
             try

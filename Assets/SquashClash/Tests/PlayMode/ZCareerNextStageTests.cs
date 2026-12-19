@@ -30,7 +30,7 @@ namespace SquashClash.Runtime.Tests
             .Where(l=>l.kind=="menu").Select(l=>JsonUtility.FromJson<Payload>(l.payload)).Where(p=>p.screen==screen).Select(p=>p.action).ToList();
         private IEnumerator OpenCareerMenu(int stagesWon=0)
         {
-            if(stagesWon>0)PlayerPrefs.SetString(CareerProgress.Key,CareerLadder.Version+":"+stagesWon);
+            if(stagesWon>0)ZCareerPrefs.Seed(stagesWon);
             yield return Boot(true);
             baseline=File.ReadAllLines(app.Metrics.CurrentFilePath).Length;
             PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);rally.SetNewServe(false);
@@ -40,6 +40,11 @@ namespace SquashClash.Runtime.Tests
         {
             Click("menu-career");Refresh();yield return null;
             Click("career-stage-"+(index+1));Refresh();yield return null;
+            if (CareerLadder.Stages[index].IsBoss)
+            {
+                Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.CareerPoster));
+                ZCareerPrefs.SkipPoster(root);Refresh();yield return null;
+            }
             Assert.That(flow.CareerStagePlaying,Is.EqualTo(index),"the stage match started");Assert.That(rally.Match,Is.Not.Null);
         }
         private void Finish(PlayerId winner)
@@ -66,23 +71,40 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator NextStage_StartsTheNextStageAtOnce_WithItsLevelAndStyle_AndRestoresTheOverrides()
         {
-            yield return OpenCareerMenu(3);yield return StartStage(2);
+            yield return OpenCareerMenu(4);yield return StartStage(3);
             var levelBefore=flow.Level;
             Finish(PlayerId.Human);yield return KeepUpdating();
             Assert.That(NextShown,Is.True);
             Click("match-result-next-stage");Refresh();yield return null;
-            Assert.That(flow.CareerStagePlaying,Is.EqualTo(3),"stage 4 is on the court");
+            Assert.That(flow.CareerStagePlaying,Is.EqualTo(4),"stage 5 is on the court");
             Assert.That(rally.Phase,Is.Not.EqualTo(RallyPhase.MatchOver));
-            Assert.That(rally.Level,Is.EqualTo(CareerLadder.Stages[3].Level));Assert.That(rally.Style,Is.EqualTo(CareerLadder.Stages[3].Style));
+            Assert.That(rally.Level,Is.EqualTo(CareerLadder.Stages[4].Level));Assert.That(rally.Style,Is.EqualTo(CareerLadder.Stages[4].Style));
             Assert.That(rally.StyleOverride,Is.Null,"the style override is put back");
             Assert.That(flow.Level,Is.EqualTo(levelBefore),"the level chosen in «Dificultad» did not change");
             Assert.That(NextShown,Is.False,"the card is gone");
-            Assert.That(Actions("career"),Does.Contain("career-next-stage-4"));
-            // And the new stage counts: winning it opens stage 5.
+            Assert.That(Actions("career"),Does.Contain("career-next-stage-5"));
+            // And the new stage counts: winning it opens stage 6.
             Finish(PlayerId.Human);yield return KeepUpdating();
-            Assert.That(Won,Is.EqualTo(4),"stage 4 won");
-            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("¡Etapa 4 superada! Se abre la etapa 5: Abierto de Cuyo."));
+            Assert.That(Won,Is.EqualTo(5),"stage 5 won");
+            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("¡Etapa 5 superada! Se abre la etapa 6: Abierto de Cuyo."));
         }
+        [UnityTest] public IEnumerator NextStage_PresentsTheMiniBossThenTheChapterBoss()
+        {
+            yield return OpenCareerMenu(1);yield return StartStage(1);
+            foreach (int index in new[] { 2, 3 })
+            {
+                Finish(PlayerId.Human);yield return KeepUpdating();
+                Assert.That(NextShown, Is.True);
+                Click("match-result-next-stage");Refresh();yield return null;
+                Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.CareerPoster));
+                Assert.That(Find<Label>("career-boss-name").text, Is.EqualTo(CareerLadder.Stages[index].Rival));
+                ZCareerPrefs.SkipPoster(root);Refresh();yield return null;
+                Assert.That(flow.CareerStagePlaying, Is.EqualTo(index));
+                Assert.That(rally.Match.BestOfThree, Is.False);
+                Assert.That(Won, Is.EqualTo(index));
+            }
+        }
+
         [UnityTest] public IEnumerator Defeat_DoesNotOfferNextStage()
         {
             yield return OpenCareerMenu(1);yield return StartStage(1);
@@ -93,8 +115,14 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator WinningTheFinal_DoesNotOfferNextStage_ButCrownsTheChampion()
         {
-            yield return OpenCareerMenu(7);yield return StartStage(7);
+            yield return OpenCareerMenu(10);yield return StartStage(10);
+            for(int i=0;i<rally.Match.Target;i++)rally.Match.PointWon(PlayerId.Human);
+            Assert.That(rally.Match.Finished,Is.False);
+            Assert.That(rally.Match.HumanGames,Is.EqualTo(1));
             Finish(PlayerId.Human);yield return KeepUpdating();
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.CareerPoster));
+            ZCareerPrefs.SkipPoster(root);Refresh();yield return null;
+            Assert.That(Won,Is.EqualTo(11));
             Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("¡Campeón en Los Ángeles!"));
             Assert.That(NextShown,Is.False);
         }

@@ -276,16 +276,16 @@ namespace SquashClash.Runtime.Tests
         {
             ReplayRecorder.Reset();
             PersonalRecords.Enabled = true;
-            PlayerPrefs.SetString(CareerProgress.Key, CareerLadder.Version + ":6");
+            ZCareerPrefs.Seed(8);
             yield return OpenMenu(screen, language);
             app.DevTools = false;
             PrepareRecording();
             rally.Autopilot = false;
             Click("menu-career");
             yield return Settle();
-            Click("career-stage-7");
+            Click("career-stage-9");
             yield return Settle();
-            Assert.That(flow.CareerStagePlaying, Is.EqualTo(6), "scenario: the stage match started");
+            Assert.That(flow.CareerStagePlaying, Is.EqualTo(8), "scenario: the stage match started");
             RecordARealPoint();
             while (!rally.Match.Finished) Assert.That(rally.Match.PointWon(PlayerId.Human), Is.True);
             yield return CloseTheMatch();
