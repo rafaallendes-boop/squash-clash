@@ -101,6 +101,7 @@ namespace SquashClash.Runtime.Rally
         public PointResult? LastPoint {get;private set;}
         // Null in the plain rally (neutral launch, open score). Set in match mode: serve, rotation, game to 7 by 2.
         public MatchScore Match {get;private set;}
+        private MatchFormat? matchFormat;
         public double WaitBetweenPoints => HumanServePause ? Params.ServeKindHumanPauseSeconds :
             Match != null ? Params.MatchPauseSeconds : Params.RestartSeconds;
         public bool HumanServePause => Active && Phase == RallyPhase.PointOver && Match != null &&
@@ -155,16 +156,18 @@ namespace SquashClash.Runtime.Rally
             BeginPoint();return true;
         }
         // First Match: every point starts with the automatic serve; the human serves first.
-        public bool StartMatch()
+        public bool StartMatch()=>StartMatch(null);
+        internal bool StartMatch(MatchFormat? format, long? fixedSeed = null)
         {
             if(Active)StopMode(false);
             if(!CanStart)return false;
-            Active=true;practice.enabled=false;Human=Rival=null;ResetScore();Match=NewMatch();PickStyle();ModeChanged?.Invoke(true);
+            matchFormat=format;
+            Active=true;practice.enabled=false;Human=Rival=null;ResetScore();Match=NewMatch();PickStyle(fixedSeed);ModeChanged?.Invoke(true);
             BeginPoint();return true;
         }
-        private void PickStyle()
+        private void PickStyle(long? fixedSeed)
         {
-            MatchSeed=RandomStyles?(long)(new RallyRng(Seed*1000003L+StyleCounter++).NextBits()>>2):Seed;
+            MatchSeed=fixedSeed??(RandomStyles?(long)(new RallyRng(Seed*1000003L+StyleCounter++).NextBits()>>2):Seed);
             Style=StyleOverride??(RandomStyles?RivalStyle.FromSeed(MatchSeed):RivalStyleId.Fondista);RivalVolleys=0;
         }
         private Vector2 RivalWait()=>rivalBrain is IRallyPositioning p?p.Wait:context.WaitPosition(PlayerId.Rival);
@@ -175,7 +178,8 @@ namespace SquashClash.Runtime.Rally
 #else
             matchPlayerProfile = MatchPlayerMobility.PublicProfile;
 #endif
-            return new MatchScore((int)Params.MatchTarget, (int)Params.MatchMargin, PlayerId.Human);
+            return matchFormat.HasValue ? MatchScore.ForFormat(matchFormat.Value, PlayerId.Human)
+                : new MatchScore((int)Params.MatchTarget, (int)Params.MatchMargin, PlayerId.Human);
         }
         // Skips the rest of the pause between points; the next tick starts the point.
         public void SkipWait(){if(Active&&Phase==RallyPhase.PointOver)waited=double.MaxValue/4;}
@@ -259,6 +263,7 @@ namespace SquashClash.Runtime.Rally
         public void Rematch(){if(!Active)return;ResetScore();if(Match!=null)Match=NewMatch();BeginPoint();}
         private void BeginPoint()
         {
+            Match?.BeginNextGame();
             rivalDrawnInBox=false;
             pointCausal.Clear();SidePoints.BeginPoint();
             if(pendingSprintFatigue.HasValue){var p=Params.Clone();p.HumanVolleySprintFatigue=pendingSprintFatigue.Value?1:0;Params=p;pendingSprintFatigue=null;}
