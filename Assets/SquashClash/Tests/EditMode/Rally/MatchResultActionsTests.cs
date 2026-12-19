@@ -73,6 +73,22 @@ namespace SquashClash.Core.Tests
         }
 
         [Test]
+        public void ResultShareIsOnlyVisibleForACompletedPlayerMatchAndWaitsForTheCard()
+        {
+            Assert.That(root.Q<Button>("match-result-share"), Is.Null);
+            hud.MenuMatch = true;
+            ShowFinishedMatch();
+            var share = root.Q<Button>("match-result-share");
+            Assert.That(share, Is.Not.Null, "A completed player match can share its result card.");
+            Assert.That(share.enabledInHierarchy, Is.False);
+            hud.Tick(RallyHud.ResultInSeconds);
+            Assert.That(share.enabledInHierarchy, Is.True);
+            SetProperty(director, "Active", false);
+            hud.Refresh();
+            Assert.That(root.Q<Button>("match-result-share"), Is.Null);
+        }
+
+        [Test]
         public void MatchResultNeverOffersReceptionOrVolleyPractice()
         {
             ShowFinishedMatch();
