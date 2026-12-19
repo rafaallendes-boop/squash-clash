@@ -23,6 +23,20 @@ namespace SquashClash.Capture
             new Phone("se-375x667",750,1334,0,0,1,false),
             new Phone("pro-402x874",1206,2622,177,102,2,true)
         };
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator CareerHighlights()
+        {
+            phone = CareerPhones[1];
+            Assert.That((phone.Width / phone.Scale, phone.Height / phone.Scale), Is.EqualTo((1206, 2622)));
+            yield return CaptureHighlights();
+            Assert.That(written.Count, Is.EqualTo(5));
+            foreach (var file in written) Assert.That(new FileInfo(file).Length, Is.GreaterThan(2000), file);
+            Assert.That(new FileInfo(Path.Combine(directory, "career.mp4")).Length, Is.GreaterThan(2000));
+        }
+
+        private IEnumerator CaptureHighlights() { yield break; }
+#endif
         private Language careerLanguage;
         private void SelectCareerLanguage(Scene scene,LoadSceneMode mode){if(scene.name=="Main")Loc.Current=careerLanguage;}
         private static string[] CareerKeys()=>new[]{CareerProgress.Key,FirstRunFlow.ReceivingPracticeSeenKey,FirstRunFlow.RivalMatchesKey,FirstRunFlow.LevelKey,FirstRunFlow.TutorialSeenKey,"sc.firstRun.sound","sc.music","sc.hand"}
