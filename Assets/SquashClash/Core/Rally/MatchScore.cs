@@ -13,14 +13,16 @@ namespace SquashClash.Core.Rally
         public PlayerId Server {get;private set;}
         public ServiceBox Box {get;private set;}
         public int PointsPlayed {get;private set;}
-        public bool Finished=>Closes(Math.Max(Human,Rival),Math.Min(Human,Rival));
+        public bool BestOfThree { get; }
+        private int GamesToWin => BestOfThree ? 2 : 1;
+        public bool Finished => HumanGames == GamesToWin || RivalGames == GamesToWin;
         public int HumanGames { get; private set; }
         public int RivalGames { get; private set; }
-        public MatchScore(int target, int margin, PlayerId firstServer, bool bestOfThree) : this(target, margin, firstServer) { }
         public int Target=>target;
         public int Margin=>margin;
-        // True when one more point by either player would end the game (target and margin are the match's own).
-        public bool MatchBall=>!Finished&&(Closes(Human+1,Rival)||Closes(Rival+1,Human));
+        // A game ball in the opening game of a series is never a match ball.
+        public bool MatchBall => !Finished && ((HumanGames + 1 == GamesToWin && Closes(Human + 1, Rival))
+            || (RivalGames + 1 == GamesToWin && Closes(Rival + 1, Human)));
         // True when both players have reached target-1, the game is tied and no point can close it: it is played by margin.
         public bool TiedAtTarget=>!Finished&&!MatchBall&&Human==Rival&&Human>=target-1;
         private bool Closes(int a,int b)=>Closes(a,b,target,margin);
@@ -34,8 +36,10 @@ namespace SquashClash.Core.Rally
                 && !Closes(winner - 1, loser, target, margin);
         }
         public PlayerId? Winner=>!Finished?(PlayerId?)null:Human>Rival?PlayerId.Human:PlayerId.Rival;
-        public MatchScore(int target,int margin,PlayerId firstServer)
+        public MatchScore(int target,int margin,PlayerId firstServer) : this(target, margin, firstServer, false) { }
+        public MatchScore(int target, int margin, PlayerId firstServer, bool bestOfThree)
         {
+            BestOfThree = bestOfThree;
             if(target<1||margin<1)throw new ArgumentOutOfRangeException(nameof(target));
             this.target=target;this.margin=margin;Server=firstServer;Box=ServiceBox.Right;
         }
@@ -48,6 +52,16 @@ namespace SquashClash.Core.Rally
             // The winner serves: the same server changes box, a new server starts from the right.
             if(winner==Server)Box=Box==ServiceBox.Right?ServiceBox.Left:ServiceBox.Right;
             else{Server=winner;Box=ServiceBox.Right;}
+            if (Closes(Math.Max(Human, Rival), Math.Min(Human, Rival)))
+            {
+                if (Human > Rival) HumanGames++; else RivalGames++;
+                // Keep the deciding score. Between games only the points and service box reset.
+                if (!Finished)
+                {
+                    Human = Rival = 0;
+                    Box = ServiceBox.Right;
+                }
+            }
             return true;
         }
     }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SquashClash.Core.Court;
 using SquashClash.Core.Localization;
 namespace SquashClash.Core.Rally
 {
@@ -9,12 +10,23 @@ namespace SquashClash.Core.Rally
     public sealed class CareerStage
     {
         public readonly int Number;public readonly string City,Rival;public readonly RivalStyleId Style;public readonly AiLevel Level;
-        public int Chapter => 0;
-        public SquashClash.Core.Court.CourtThemeId Court => default;
-        public bool IsBoss => false;
-        public bool BestOfThree => false;
-        public float CrowdScale => 1;
-        public AiDifficulty Difficulty(RallyParams p) => RivalStyle.Difficulty(p, Style, Level);
+        public CourtThemeId Court => CourtThemes.ForStage(Number - 1);
+        public int Chapter => Court == CourtThemeId.Barrio ? 1 : Court == CourtThemeId.Cobre ? 2 : 3;
+        public string ChapterName => Loc.Get("career.chapter." + Chapter);
+        public bool BestOfThree => Number == CareerLadder.Stages.Count;
+        public bool IsBoss => BestOfThree || Court != CourtThemes.ForStage(Number);
+        public float CrowdScale => .68f + .05f * Number;
+
+        // The per-point brain receives this value. The shared style and match parameters stay intact.
+        public AiDifficulty Difficulty(RallyParams p)
+        {
+            var d = RivalStyle.Difficulty(p, Style, Level);
+            if (!IsBoss) return d;
+            double factor = Chapter == 1 ? .85 : Chapter == 2 ? .80 : .75;
+            return new AiDifficulty(d.PerceptionS, d.StanceSigma, d.AimSigma * factor,
+                d.PowerSigma * factor, d.TimingSigmaMs, d.Temperature);
+        }
+
         private readonly string spanishEvent;
         // The event's name in the player's language (career.event.N); cities and rivals are names and stay as they are.
         public string Event=>Loc.Has("career.event."+Number)?Loc.Get("career.event."+Number):spanishEvent;
@@ -25,7 +37,7 @@ namespace SquashClash.Core.Rally
     }
     // «Camino a Los Ángeles» (spec 2026-12-11-camino-a-lima): eight matches from the club to the final in Los Ángeles. Stage 1 is open; winning a
     // stage's match opens the next; a loss changes nothing; any open stage can be replayed. Stages open in order, so the whole state is
-    // how many stages are won from the first one (Won). Pure logic: the device keeps Serialize() and gives it back to Parse().
+    // how many stages are won from the first one (Won). CareerProgress maps the device star record to this contiguous count.
     public sealed class CareerLadder
     {
         public static string Title=>Loc.Get("career.title");
