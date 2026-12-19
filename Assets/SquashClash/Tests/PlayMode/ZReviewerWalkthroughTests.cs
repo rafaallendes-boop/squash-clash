@@ -302,7 +302,14 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(Drive(() => !app.Host.IsRunning), Is.True, drill.Id + " ball " + played);
                 app.Practice.Tick(0);
                 Assert.That(run.Played, Is.EqualTo(played), drill.Id);
-                if (!run.Finished) app.Practice.Tick(repeat);
+                if (!run.Finished)
+                {
+                    long launch = app.Host.LaunchId;
+                    app.Practice.Tick(repeat);
+                    Assert.That(app.Host.LaunchId, Is.GreaterThan(launch),
+                        $"{drill.Id}: no next feed after ball {played}, practice={app.Practice.Phase}, " +
+                        $"paused={app.Clock.Paused}, focused={app.DevHasInputFocus}");
+                }
                 Refresh();
             }
             Assert.That(run.Finished, Is.True, drill.Id);
