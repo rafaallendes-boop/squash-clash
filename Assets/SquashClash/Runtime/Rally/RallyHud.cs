@@ -55,6 +55,8 @@ namespace SquashClash.Runtime.Rally
         private Label rivalName;private string rivalNameShown;
         private Label status,humanPoints,rivalPoints,resultTitle,resultScore,resultKicker,bootTitle,fps,buildLabel,resultDuration,resultLongest,resultHighlight,resultRecord,resultCareer;
         private Button resultRematch;
+        private Label seriesScore;
+        private int shownHumanGames = -1, shownRivalGames = -1;
         public const string DevTitle=GameBrand.Title+" — First Ball",PlayerTitle=GameBrand.Title;
         private VisualElement score,humanChip,humanServe,rivalServe,result,scoreTie;
         private Button toggle,match,pause,next,rematch,demo,leave;
@@ -144,7 +146,11 @@ namespace SquashClash.Runtime.Rally
             box.style.alignItems=Align.Center;box.style.marginTop=6;box.style.maxWidth=Length.Percent(100);box.style.flexShrink=1;parent.Add(box);
             // Score: big digits between the two shirt colours; the yellow dot marks the server during a match.
             score=new VisualElement{name="rally-score",pickingMode=PickingMode.Ignore};score.AddToClassList("sc-score");score.style.display=DisplayStyle.None;box.Add(score);
-            humanChip=Chip("sc-chip--human");score.Add(humanChip);score.Add(NameColumn(Loc.Get("hud.you"),"human",humanBar));humanServe=Chip("sc-serve");score.Add(humanServe);
+            humanChip=Chip("sc-chip--human");score.Add(humanChip);
+            var humanColumn=NameColumn(Loc.Get("hud.you"),"human",humanBar);score.Add(humanColumn);
+            seriesScore=Text("","sc-score-name");seriesScore.name="career-series-score";seriesScore.AddToClassList("sc-score-style");
+            seriesScore.style.display=DisplayStyle.None;humanColumn.Add(seriesScore);
+            humanServe=Chip("sc-serve");score.Add(humanServe);
             humanPoints=Text("0","sc-score-points");humanPoints.name="rally-score-human";score.Add(humanPoints);var dash=Text("–","sc-score-dash");score.Add(dash);
             rivalPoints=Text("0","sc-score-points");rivalPoints.name="rally-score-rival";score.Add(rivalPoints);
             rivalServe=Chip("sc-serve");score.Add(rivalServe);var rivalColumn=NameColumn(Loc.Get("hud.rival"),"rival",rivalBar);score.Add(rivalColumn);
@@ -738,7 +744,9 @@ namespace SquashClash.Runtime.Rally
                     var header=result.parent.Q("boot-header");
                     if(header!=null&&!float.IsNaN(header.worldBound.yMax))result.style.top=header.worldBound.yMax-result.parent.worldBound.yMin+8;
                     resultTitle.text=Loc.Get(over==1?"result.won":"result.lost");
-                    resultScore.text=rally.Match.Human+" – "+rally.Match.Rival;
+                    int humanResult = rally.Match.BestOfThree ? rally.Match.HumanGames : rally.Match.Human;
+                    int rivalResult = rally.Match.BestOfThree ? rally.Match.RivalGames : rally.Match.Rival;
+                    resultScore.text=humanResult+" – "+rivalResult;
                     resultKicker.text=Loc.Get(over==1?"result.victory":"result.defeat");
                     resultCard.EnableInClassList("sc-result-card--won",over==1);resultCard.EnableInClassList("sc-result-card--lost",over==2);
                     bool hasLast=rally.LastPoint.HasValue;resultLast.style.display=hasLast?DisplayStyle.Flex:DisplayStyle.None;
@@ -747,7 +755,7 @@ namespace SquashClash.Runtime.Rally
                     string pointLine=extended?pointSummary.Line:"";resultSummary.text=pointLine;resultSummary.style.display=pointLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.style.display=resultLongest.style.display=extended?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.text=Loc.Format("result.duration",DurationText(MatchSeconds));resultLongest.text=Loc.Format("result.longestRally",StrokesText(LongestRally));
-                    resultRematch.text=resultRematchText=extended?RematchText(over==1,rally.Match.Human,rally.Match.Rival):Loc.Get("result.rematch");
+                    resultRematch.text=resultRematchText=extended?RematchText(over==1,humanResult,rivalResult):Loc.Get("result.rematch");
                     var summary=new MatchSummary(over==1,rally.Level,rally.Match.Human,rally.Match.Rival,LongestRally,MatchSeconds,Strokes.Perfects,Strokes.BoastWinners,Strokes.Volleys,pointStreak:PointStreak.Best);
                     bool counted=MenuMatch&&!autopilotSeen&&!rally.Autopilot;
                     reviewPrompt?.ObserveResult(rally.Match,counted);
@@ -810,8 +818,19 @@ namespace SquashClash.Runtime.Rally
                 return;
             }
             // A point just won makes its digit pulse; a reset to zero (rematch) does not.
-            if(scoreHuman!=rally.HumanPoints){if(scoreHuman>=0&&rally.HumanPoints>scoreHuman)pulseHuman=PulseSeconds;scoreHuman=rally.HumanPoints;humanPoints.text=scoreHuman.ToString();}
-            if(scoreRival!=rally.RivalPoints){if(scoreRival>=0&&rally.RivalPoints>scoreRival)pulseRival=PulseSeconds;scoreRival=rally.RivalPoints;rivalPoints.text=scoreRival.ToString();}
+            bool series = rally.Match?.BestOfThree == true;
+            int humanNow = series ? rally.Match.Human : rally.HumanPoints;
+            int rivalNow = series ? rally.Match.Rival : rally.RivalPoints;
+            if(scoreHuman!=humanNow){if(scoreHuman>=0&&humanNow>scoreHuman)pulseHuman=PulseSeconds;scoreHuman=humanNow;humanPoints.text=scoreHuman.ToString();}
+            if(scoreRival!=rivalNow){if(scoreRival>=0&&rivalNow>scoreRival)pulseRival=PulseSeconds;scoreRival=rivalNow;rivalPoints.text=scoreRival.ToString();}
+            int games = series ? rally.Match.HumanGames : -1, opponent = series ? rally.Match.RivalGames : -1;
+            if (games != shownHumanGames || opponent != shownRivalGames)
+            {
+                shownHumanGames = games;
+                shownRivalGames = opponent;
+                seriesScore.style.display = series ? DisplayStyle.Flex : DisplayStyle.None;
+                if (series) seriesScore.text = Loc.Format("career.series", games, opponent);
+            }
             int tie=rally.Match!=null&&rally.Match.TiedAtTarget?1:0;
             if(tie!=tieShown){tieShown=tie;scoreTie.style.display=tie==1?DisplayStyle.Flex:DisplayStyle.None;}
             // The rival's style in a match (design 2026-11-19), under «RIVAL» on the scoreboard.

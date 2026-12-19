@@ -155,10 +155,13 @@ namespace SquashClash.Runtime.Rally
             BeginPoint();return true;
         }
         // First Match: every point starts with the automatic serve; the human serves first.
-        public bool StartMatch()
+        public bool StartMatch() => StartMatch(null);
+        internal CareerStage Stage { get; private set; }
+        internal bool StartMatch(CareerStage stage)
         {
             if(Active)StopMode(false);
             if(!CanStart)return false;
+            Stage = stage;
             Active=true;practice.enabled=false;Human=Rival=null;ResetScore();Match=NewMatch();PickStyle();ModeChanged?.Invoke(true);
             BeginPoint();return true;
         }
@@ -175,7 +178,7 @@ namespace SquashClash.Runtime.Rally
 #else
             matchPlayerProfile = MatchPlayerMobility.PublicProfile;
 #endif
-            return new MatchScore((int)Params.MatchTarget, (int)Params.MatchMargin, PlayerId.Human);
+            return new MatchScore((int)Params.MatchTarget, (int)Params.MatchMargin, PlayerId.Human, Stage?.BestOfThree == true);
         }
         // Skips the rest of the pause between points; the next tick starts the point.
         public void SkipWait(){if(Active&&Phase==RallyPhase.PointOver)waited=double.MaxValue/4;}
@@ -183,6 +186,7 @@ namespace SquashClash.Runtime.Rally
         private void StopMode(bool relaunchPractice)
         {
             if(!Active)return;
+            Stage = null;
             Active=false;SidePoints.Reset();Phase=RallyPhase.Off;hasPending=needDecision=false;practice.enabled=true;pendingHumanServe=null;RefreshServeAim();ModeChanged?.Invoke(false);
             if(relaunchPractice)app.LaunchCurrent();
         }
@@ -280,7 +284,11 @@ namespace SquashClash.Runtime.Rally
             // previous point's rival and starts again from the prior whenever the score resets (ResetScore sets resetEnergy), as energy does.
             double? rivalRead=!resetEnergy&&rivalBrain is RivalAi previousRival?previousRival.OpponentRead:(double?)null;
             resetEnergy=false;testEnergy=null;HumanEnergy.BeginPoint();RivalEnergy.BeginPoint();
-            var rivalAi=RivalAi.For(context,Level,Style,MatchSeed+PointsPlayed*7919L);if(rivalRead.HasValue)rivalAi.OpponentRead=rivalRead.Value;
+            long pointSeed = MatchSeed + PointsPlayed * 7919L;
+            var rivalAi = Stage?.IsBoss == true && Stage.Level == Level && Stage.Style == Style
+                ? new RivalAi(context, Stage.Difficulty(context.Params), Style, pointSeed, Level)
+                : RivalAi.For(context, Level, Style, pointSeed);
+            if(rivalRead.HasValue)rivalAi.OpponentRead=rivalRead.Value;
             rivalBrain=rivalAi;
             var humanMovement = context.Move;
             if (Match != null) humanMovement = humanTraits.Movement(humanMovement);

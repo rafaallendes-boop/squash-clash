@@ -77,6 +77,18 @@ namespace SquashClash.Core.Localization
             T("level.hard","Difícil","Hard");
             // Core: Camino a Los Ángeles (no year and no event brand: trademarks)
             T("career.title","Camino a Los Ángeles","Road to Los Angeles");
+            T("career.chapter.1","Chile","Chile");
+            T("career.chapter.2","Sudamérica","South America");
+            T("career.chapter.3","Los Ángeles","Los Angeles");
+            T("career.boss","Jefe de capítulo","Chapter boss");
+            T("career.series","Sets {0}–{1}","Games {0}–{1}");
+            T("career.final","Gran final · Al mejor de tres","Grand final · Best of three");
+            T("career.quote.3","Si me das la T, te hago correr.","Give me the T and I’ll make you run.");
+            T("career.quote.6","Ese globo se queda corto.","That lob won’t reach the back wall.");
+            T("career.quote.8","Esta noche,\ncada rincón es mío.","Tonight, every corner is mine.");
+            T("career.skip","Toca para saltar","Tap to skip");
+            T("career.cup","Copa de Los Ángeles","Los Angeles Cup");
+            T("career.stars","{0} de {1} estrellas","{0} of {1} stars");
             T("career.champion","¡Campeón en Los Ángeles!","Champion in Los Angeles!");
             T("career.state.won","Ganada","Won");
             T("career.state.open","Por jugar","To play");
