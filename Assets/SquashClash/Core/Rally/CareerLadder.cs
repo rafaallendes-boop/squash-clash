@@ -9,6 +9,12 @@ namespace SquashClash.Core.Rally
     public sealed class CareerStage
     {
         public readonly int Number;public readonly string City,Rival;public readonly RivalStyleId Style;public readonly AiLevel Level;
+        public int Chapter => 0;
+        public SquashClash.Core.Court.CourtThemeId Court => default;
+        public bool IsBoss => false;
+        public bool BestOfThree => false;
+        public float CrowdScale => 1;
+        public AiDifficulty Difficulty(RallyParams p) => RivalStyle.Difficulty(p, Style, Level);
         private readonly string spanishEvent;
         // The event's name in the player's language (career.event.N); cities and rivals are names and stay as they are.
         public string Event=>Loc.Has("career.event."+Number)?Loc.Get("career.event."+Number):spanishEvent;

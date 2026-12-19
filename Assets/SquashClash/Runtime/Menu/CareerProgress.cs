@@ -6,6 +6,8 @@ namespace SquashClash.Runtime.Menu
     // stored text is CareerLadder's own versioned format, and missing or corrupt data reads as a new ladder.
     public static class CareerProgress
     {
+        internal static string Encode(CareerLadder ladder) => ladder.Serialize();
+        internal static CareerLadder Decode(string text) => CareerLadder.Parse(text);
         public const string Key="sc.career.camino";
         public static CareerLadder Load()=>CareerLadder.Parse(PlayerPrefs.GetString(Key,""));
         public static void Save(CareerLadder ladder){PlayerPrefs.SetString(Key,ladder.Serialize());PlayerPrefs.Save();}

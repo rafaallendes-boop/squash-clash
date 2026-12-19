@@ -14,6 +14,9 @@ namespace SquashClash.Core.Rally
         public ServiceBox Box {get;private set;}
         public int PointsPlayed {get;private set;}
         public bool Finished=>Closes(Math.Max(Human,Rival),Math.Min(Human,Rival));
+        public int HumanGames { get; private set; }
+        public int RivalGames { get; private set; }
+        public MatchScore(int target, int margin, PlayerId firstServer, bool bestOfThree) : this(target, margin, firstServer) { }
         public int Target=>target;
         public int Margin=>margin;
         // True when one more point by either player would end the game (target and margin are the match's own).
