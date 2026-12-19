@@ -41,3 +41,11 @@ El RED de EditMode en `48e0a054` falló por la frase de Lucho sin salto tras la 
 El arnés abre las etapas 3, 6 y 8 desde el menú en español con progreso preparado. Deja terminar la entrada de Lucho, establece 1–1 y 3–2 con `MatchScore.PointWon` y completa la serie 2–1 para mostrar la copa. La cancha, el público, el marcador y las animaciones son de Main. No acredita un partido jugado de principio a fin ni una prueba física.
 
 GREEN 118/118 y captura final 1/1 sin errores CS. Cinco PNG de 1206 × 2622 revisados y video de 804 × 1748, 300 cuadros a 30 fps. [Archivos de la PR](evidence/camino-carrera/) y originales en `Recordings/camino-carrera/`.
+
+## Ronda 3 · 19 dic · Santi Tongoy y tres subjefes
+
+Autoría y verificación de Codex G **no independiente**. Base `a6d41d5224bb6666911e3c79e6e1fe6db5473757`. La revisión del snapshot anterior no cubre este cambio. Evidencia local en `Logs/evidence/camino-carrera/r3/`, con los archivos anteriores en `previous/` dentro de cada corrida y las copias cotejadas byte a byte. Cada ejecución adquiere el lock compartido antes de Unity y lo libera al salir.
+
+- RED en `e6c7fd44499c299c8adbee48e40767abdee543bc`, `scripts/test.sh editmode CareerCampaignTests`. A las 16:43:52 de Chile se ejecutaron 20 casos, 3 pasaron y 17 fallaron por aserción. El recorrido todavía tenía ocho etapas, faltaba Santi, la ficha seguía abierta a los dos segundos y ambas lecturas antiguas dejaban dos victorias en vez de tres. Sin omisiones, inconclusos ni errores CS. XML guardado antes de implementar, SHA-256 `f3ebf512e01a6f8b80736867525d509ea26f33711a98024b2605d35dd0bd8148`.
+- Código y arnés en `3be23863aa08efe24a235b6ecf25d267a5192698`. Los subjefes de las etapas 3, 7 y 10 usan factores 0,925, 0,90 y 0,875 sobre las desviaciones de puntería y potencia de su estilo y nivel. Los jefes 4, 8 y 11 conservan 0,85, 0,80 y 0,75. Solo la etapa 11 exige dos parciales ganados.
+- Los índices de avance 0–8 de `1:N` y `2:` con ocho marcas pasan a 0, 1, 3, 4, 5, 7, 8, 10 y 11. Se acredita el subjefe si el jefe ya estaba disponible. La lectura conserva el valor almacenado. La próxima victoria nueva escribe `3:` con once marcas contiguas. El reinicio conserva `1:0`.
