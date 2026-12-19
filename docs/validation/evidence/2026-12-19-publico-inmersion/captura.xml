@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<test-run result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" start-time="2026-12-19 17:14:40Z" end-time="2026-12-19 17:14:42Z" duration="1.8677777">
+  <test-case fullname="SquashClash.Capture.ZDeviceCapture.CourtLooks" result="Failed" duration="1.849135" asserts="0">
+    <failure>
+      <message>  Expected: Barrio
+  But was:  Cobre
+</message>
+    </failure>
+  </test-case>
+</test-run>
