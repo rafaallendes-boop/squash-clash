@@ -193,6 +193,25 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(score.PointsPlayed, Is.EqualTo(28));
         }
 
+        [TestCase(8, "That lob won’t reach\nthe back wall.")]
+        [TestCase(11, "Tonight,\nevery corner is mine.")]
+        public void EnglishBossQuotesKeepTheLastPhraseTogether(int stage, string line)
+        {
+            Assert.That(Loc.Get("career.quote." + stage, Language.English), Is.EqualTo(line));
+        }
+
+        [Test]
+        public void OnlyTheTrophyUsesTheNarrowChampionHeading()
+        {
+            var poster = new CareerPresentation();
+            var title = poster.View.Q<Label>("career-boss-name");
+            poster.Show(CareerLadder.Stages[10], true, () => { });
+            Assert.That(title.ClassListContains("sc-career-champion"), Is.True);
+            Assert.That(title.text, Is.EqualTo(CareerLadder.ChampionText));
+            poster.Show(CareerLadder.Stages[3], false, () => { });
+            Assert.That(title.ClassListContains("sc-career-champion"), Is.False);
+        }
+
         [Test]
         public void FinalPosterBreaksAtThePauseAndCupAvoidsRepeatedPlaceNames()
         {
