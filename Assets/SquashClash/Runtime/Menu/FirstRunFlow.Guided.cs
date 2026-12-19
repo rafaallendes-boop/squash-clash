@@ -7,13 +7,14 @@ namespace SquashClash.Runtime.Menu
 {
     public sealed partial class FirstRunFlow
     {
-        private enum GuidedDestination { Menu, Drills, Play, Stage, Challenge }
+        private enum GuidedDestination { Menu, Drills, Play, Stage, Challenge, Daily }
 
         private GuidedTutorial guided;
         private Button menuGuided;
         private GuidedDestination guidedDestination;
         private int guidedStage;
         private ChallengeCode? guidedChallenge;
+        private DailyChallenge? guidedDaily;
 
         private void RelabelGuidedEntry()
         {
@@ -26,18 +27,19 @@ namespace SquashClash.Runtime.Menu
             if (Screen == FirstRunScreen.Menu) OpenGuided(GuidedDestination.Menu, -1, null);
         }
 
-        private bool TryOpenGuided(GuidedDestination destination, int stage = -1, ChallengeCode? challengeCode = null)
+        private bool TryOpenGuided(GuidedDestination destination, int stage = -1, ChallengeCode? challengeCode = null, DailyChallenge? daily = null)
         {
             if (GuidedRallyProgress.Initialize() != 0) return false;
-            OpenGuided(destination, stage, challengeCode);
+            OpenGuided(destination, stage, challengeCode, daily);
             return true;
         }
 
-        private void OpenGuided(GuidedDestination destination, int stage, ChallengeCode? challengeCode)
+        private void OpenGuided(GuidedDestination destination, int stage, ChallengeCode? challengeCode, DailyChallenge? daily = null)
         {
             guidedDestination = destination;
             guidedStage = stage;
             guidedChallenge = challengeCode;
+            guidedDaily = daily;
             Screen = FirstRunScreen.GuidedRally;
             app.Clock.Paused = true;
             Refresh();
@@ -91,6 +93,7 @@ namespace SquashClash.Runtime.Menu
         {
             int stage = guidedStage;
             var code = guidedChallenge;
+            var daily = guidedDaily;
             CloseGuided();
             if (destination == GuidedDestination.Menu || !rally.CanStart ||
                 (destination == GuidedDestination.Stage && !CareerProgress.Load().IsUnlocked(stage)))
@@ -106,6 +109,7 @@ namespace SquashClash.Runtime.Menu
                 case GuidedDestination.Play: PlayWithSavedSettings(); break;
                 case GuidedDestination.Stage: StartMatch(false, stage); break;
                 case GuidedDestination.Challenge: StartMatch(false, challengeCode: code); break;
+                case GuidedDestination.Daily: StartMatch(false, daily: daily); break;
             }
         }
 
@@ -115,6 +119,7 @@ namespace SquashClash.Runtime.Menu
             guidedDestination = GuidedDestination.Menu;
             guidedStage = -1;
             guidedChallenge = null;
+            guidedDaily = null;
         }
     }
 }

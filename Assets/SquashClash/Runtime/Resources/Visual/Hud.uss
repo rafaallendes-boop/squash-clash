@@ -283,6 +283,7 @@
 .sc-result-title { font-size: 24px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal; color: var(--ink); margin-top: 2px; -unity-text-align: middle-center; white-space: normal; }
 .sc-result-score { font-size: 52px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal; color: var(--ink); margin-top: 0; margin-bottom: 0; }
 .sc-result-note { font-size: 13px; color: var(--ink-soft); margin-bottom: 8px; -unity-text-align: middle-center; white-space: normal; }
+.sc-series-score { font-size: 14px; color: var(--glass-text); background-color: var(--glass); padding: 2px 8px; border-radius: 4px; }
 .sc-result-buttons { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 /* 46: still 44 or more once its edges snap to whole pixels, at any panel scale and any card position. */
 .sc-result-buttons .unity-button.sc-button { height: 46px; margin-top: 2px; margin-bottom: 2px; padding-left: 14px; padding-right: 14px; font-size: 14px; }
@@ -466,6 +467,8 @@
 .sc-store-link-columns, .sc-store-link-footer { flex-direction: row; }
 .sc-store-link-column { flex-grow: 1; flex-basis: 0; min-width: 0; }
 .sc-store-link-column--first { margin-right: 8px; }
+#settings-feedback-column { flex-grow: 1.65; }
+#settings-feedback.sc-store-link { padding-left: 4px; padding-right: 4px; font-size: 14px; white-space: normal; }
 /* 52 panel units leave room for pixel snapping and still give 44 pt on the SE. */
 .sc-wall .unity-button.sc-store-link { height: 52px; flex-shrink: 0; margin: 0; margin-bottom: 4px; }
 .sc-store-link-url, .sc-store-link-notice { flex-shrink: 0; margin: 0; padding: 0; white-space: normal; font-size: 13px; color: var(--ink-soft); }
@@ -531,6 +534,7 @@
 .sc-match-swatch { width: 22px; height: 22px; flex-shrink: 0; margin-right: 10px; border-radius: 11px; border-width: 2px; border-color: var(--ink); }
 .sc-match-name { font-size: 20px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: var(--ink); flex-shrink: 1; white-space: normal; }
 .sc-match-levels { margin-bottom: 10px; }
+.sc-wall .unity-button.sc-match-format { font-size: 14px; white-space: normal; }
 .sc-match-courts { flex-direction: row; flex-shrink: 0; margin-bottom: 10px; border-width: 2px; border-color: var(--ink); border-radius: 4px; overflow: hidden; }
 .sc-wall .unity-button.sc-match-court { transition-property: none; height: auto; min-height: 84px; flex-direction: column; align-items: center; justify-content: flex-start; padding: 12px 4px 8px 4px; }
 .sc-match-sample { flex-direction: row; flex-shrink: 0; width: 66px; height: 18px; margin-bottom: 8px; border-width: 2px; border-color: var(--ink-line); border-radius: 3px; overflow: hidden; }
