@@ -116,6 +116,24 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(score.PointsPlayed, Is.EqualTo(28));
         }
 
+        [Test]
+        public void FinalPosterBreaksAtThePauseAndCupAvoidsRepeatedPlaceNames()
+        {
+            var before = Loc.Current;
+            try
+            {
+                Loc.Current = Language.Spanish;
+                var poster = new CareerPresentation();
+                var stage = CareerLadder.Stages[7];
+                poster.Show(stage, false, () => { });
+                string line = poster.View.Q<Label>("career-quote").text;
+                poster.Show(stage, true, () => { });
+                Assert.That(new[] { line, poster.View.Q<Label>("career-kicker").text, poster.View.Q<Label>("career-quote").text },
+                    Is.EqualTo(new[] { "Esta noche,\ncada rincón es mío.", Loc.Get("career.cup"), Loc.Get("career.final") }));
+            }
+            finally { Loc.Current = before; }
+        }
+
         [TestCase(Language.Spanish)]
         [TestCase(Language.English)]
         public void PortraitShowsTheRivalAndCanOnlyLaunchOnce(Language language)
