@@ -232,7 +232,10 @@ namespace SquashClash.Core.Localization
             T("tutorial.body.pull","Sin levantar el dedo, tira hacia abajo: mientras más tiras, más fuerte sale el golpe. Suelta para pegar. Si te arrepientes, vuelve a subir el dedo hasta donde lo apoyaste y suelta: no pegas.","Keep your finger on the screen and pull down: the further you pull, the harder the shot. Release to hit. Changed your mind? Slide back up to where you started and release: no shot.");
             T("tutorial.body.timing","Cuando la pelota viene hacia ti aparece un triángulo donde le vas a pegar y un anillo que se achica. Suelta justo cuando el anillo calce dentro del triángulo. Tienes un solo intento por pelota.","When the ball comes to you, a triangle shows where you'll hit it and a ring starts to shrink. Release just as the ring fits inside the triangle. One try per ball.");
             T("tutorial.body.boast","Toca la pared lateral: la pelota pega ahí y luego en el frontis (frente). Tócala bajo: si no, pega alto y puede quedar larga. Una marca muestra más o menos dónde. No en el saque.","Tap the side wall: the ball hits it, then the front wall. Tap low: otherwise it hits high and may go long. A mark shows roughly where. Not on the serve.");
-            T("tutorial.body.serve","Empiezas sacando tú. Toca el frontis: arriba de la línea, globo; abajo, drive. Si no tocas, globo. Cada rally es un punto y saca quien lo gana. Partido a {0}, con {1} de ventaja.","You serve first. Tap the front wall: above the line for a lob, below for a drive. No tap means a lob. Every rally is a point and the winner serves. First to {0}, win by {1}.");
+            const string serveEs="Empiezas sacando tú. Toca el frontis: arriba de la línea, globo; abajo, drive. Si no tocas, globo. Cada rally es un punto y saca quien lo gana.";
+            const string serveEn="You serve first. Tap the front wall: above the line for a lob, below for a drive. No tap means a lob. Every rally is a point and the winner serves.";
+            T("tutorial.body.serve",serveEs+" Partido a {0}, con {1} de ventaja.",serveEn+" First to {0}, win by {1}.");
+            T("tutorial.body.serveBestOfThree",serveEs+" Mejor de 3 games a {0}, con {1} de ventaja por game.",serveEn+" Best of 3 games to {0}, win each game by {1}.");
             T("tutorial.perfect","Perfecto: justo a tiempo. Destello dorado.","Perfect: right on time. Gold flash.");
             T("tutorial.valid","Válido: un poco antes o después. Destello blanco.","Good: a little early or late. White flash.");
             T("tutorial.failed","Fallido: demasiado antes o demasiado tarde. Sin destello: no le pegas.","Missed: far too early or too late. No flash: no shot.");
@@ -273,6 +276,9 @@ namespace SquashClash.Core.Localization
             T("hud.serveLob","Toca arriba: globo","Tap high: lob");
             T("hud.serveDrive","Toca abajo: saque rápido","Tap low: drive serve");
             T("banner.yourPoint","PUNTO PARA TI","YOUR POINT");
+            T("banner.yourGame","GAME PARA TI","YOUR GAME");
+            T("banner.rivalGame","GAME PARA EL RIVAL","RIVAL WINS THE GAME");
+            T("hud.games","Games: {0}–{1}","Games: {0}–{1}");
             T("banner.rivalPoint","PUNTO RIVAL","RIVAL'S POINT");
             T("banner.noPoint","SIN PUNTO","NO POINT");
             T("banner.serves","Saca {0} ({1})","{0} to serve ({1})");
@@ -289,6 +295,10 @@ namespace SquashClash.Core.Localization
             T("result.rematchScore","Revancha {0}–{1}","Rematch {0}–{1}");
             T("result.menu","Volver al inicio","Main menu");
             T("result.menuShort","Inicio","Menu");
+            T("result.games","Games: {0}","Games: {0}");
+            T("result.shareCard","Compartir","Share");
+            T("result.shareRival","Rival: {0} · {1}","Rival: {0} · {1}");
+            T("result.shareUnavailable","No se pudo abrir la hoja para compartir.","Could not open the share sheet.");
             T("result.practiceReception","Practicar recepción","Practice returns");
             T("result.practiceVolley","Practicar volea","Practice volleys");
             // Core and Runtime: «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md). {0}–{1}: the challenger's score; {2}: style; {3}: level; {4}: code.
@@ -321,6 +331,11 @@ namespace SquashClash.Core.Localization
             T("challenge.play","Jugar el reto","Play the challenge");
             T("challenge.empty","Primero pega o escribe el código.","Paste or type the code first.");
             T("challenge.invalid","Código inválido. Revisa el código del mensaje.","Invalid code. Check the code in the message.");
+            T("daily.title","Desafío diario","Daily challenge");
+            T("daily.rival","Rival: {0} · {1}","Rival: {0} · {1}");
+            T("daily.rules","Un game a 7, con dos puntos de diferencia.","One game to 7, win by two.");
+            T("daily.play","Jugar el desafío","Play daily challenge");
+            T("daily.result","Desafío diario · {0}","Daily challenge · {0}");
             // Runtime: «Ajustes» (docs/reviews/2026-12-11-ajustes.md). The menu entry, the vibration switch and the language. Español and English
             // name each language in its own words, in both tables.
             T("menu.settings","Ajustes","Settings");
@@ -330,8 +345,16 @@ namespace SquashClash.Core.Localization
             T("settings.vibrationOn","Vibración: sí","Vibration: on");
             T("settings.vibrationOff","Vibración: no","Vibration: off");
             T("settings.court","Cancha: {0}","Court: {0}");
+            T("settings.feedback","Enviar comentarios","Send feedback");
+            T("settings.feedbackSubject","Comentarios sobre Squash Titans","Squash Titans feedback");
+            T("settings.feedbackBody","Hola,\n\nQuiero compartir mis comentarios sobre Squash Titans:\n\n",
+                "Hi,\n\nI'd like to share my feedback about Squash Titans:\n\n");
             T("matchSetup.title","Prepara el partido","Match setup");
             T("matchSetup.court","Cancha","Court");
+            T("matchSetup.format","Formato","Format");
+            T("matchSetup.seven","A 7","To 7");
+            T("matchSetup.eleven","A 11","To 11");
+            T("matchSetup.bestOfThree","Mejor de 3","Best of 3");
             T("matchSetup.showOn","Mostrar antes de jugar: sí","Show before playing: on");
             T("matchSetup.showOff","Mostrar antes de jugar: no","Show before playing: off");
             T("matchSetup.skip","Saltar","Skip");

@@ -19,7 +19,7 @@ namespace SquashClash.Runtime.Menu
 
         internal static bool TryOpen(string url)
         {
-            if (url != SpanishPrivacy && url != SpanishSupport && url != English)
+            if (url != SpanishPrivacy && url != SpanishSupport && url != English && url != FeedbackMail.DraftUrl)
                 return false;
 
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
@@ -33,5 +33,7 @@ namespace SquashClash.Runtime.Menu
             Application.OpenURL(url);
             return true;
         }
+
+        internal static void OpenFeedbackDraft() => TryOpen(FeedbackMail.DraftUrl);
     }
 }

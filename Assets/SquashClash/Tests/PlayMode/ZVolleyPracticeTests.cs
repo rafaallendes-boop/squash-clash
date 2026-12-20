@@ -19,6 +19,7 @@ namespace SquashClash.Runtime.Tests
         private const string VolleyButton = "match-result-practice-volley";
         private const string ReceptionButton = "match-result-practice-reception";
         private const string RematchButton = "match-result-rematch";
+        private const string ShareButton = "match-result-share";
         private const string MenuButton = "match-result-menu";
         private const string LeaveButton = "match-result-leave";
         private const string PlayAgainButton = "drill-end-play";
@@ -80,12 +81,13 @@ namespace SquashClash.Runtime.Tests
             yield return FinishQualifyingMatch();
             var practice = Find<Button>(VolleyButton);
             var rematch = Find<Button>(RematchButton);
+            var share = Find<Button>(ShareButton);
             var menu = Find<Button>(MenuButton);
-            Assert.That(new[] { rematch.text, practice.text, menu.text }, Is.EqualTo(new[] { "Revancha", "Practicar volea", "Inicio" }));
+            Assert.That(new[] { rematch.text, practice.text, share.text, menu.text }, Is.EqualTo(new[] { "Revancha", "Practicar volea", "Compartir", "Inicio" }));
             var layer = Find("match-result").worldBound;
             // One physical pixel at this panel scale, to allow for snapped edges.
             float onePixel = root.worldBound.height / phone.Height;
-            foreach (var button in new[] { rematch, practice, menu })
+            foreach (var button in new[] { rematch, practice, share, menu })
             {
                 Assert.That(Shown(button), Is.True, button.name);
                 Assert.That(button.parent, Is.SameAs(rematch.parent), button.name);
@@ -260,7 +262,7 @@ namespace SquashClash.Runtime.Tests
             LoseThreeVolleys();
             rally.Rematch();
             yield return FinishLoss();
-            Assert.That(Find(RematchButton).parent.Children().Select(e => e.name), Is.EqualTo(new[] { RematchButton, MenuButton, LeaveButton }));
+            Assert.That(Find(RematchButton).parent.Children().Select(e => e.name), Is.EqualTo(new[] { RematchButton, ShareButton, MenuButton, LeaveButton }));
             Assert.That(Shown(Find(LeaveButton)), Is.False, "Práctica stays hidden with DEV off");
             Assert.That(Find<Button>(MenuButton).text, Is.EqualTo("Volver al inicio"));
             Click(MenuButton);
