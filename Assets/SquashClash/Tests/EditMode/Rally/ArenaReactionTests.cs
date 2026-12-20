@@ -69,6 +69,46 @@ namespace SquashClash.Core.Tests.Rally
         }
 
         [Test]
+        public void CareerGameResetAtSevenLoveIsNotAComeback()
+        {
+            match = new MatchScore(7, 2, H, bestOfThree: true);
+            for (int i = 0; i < 6; i++) Win(R);
+            var closingMoment = Win(R);
+            Assert.That(match.CompletedGames[0], Is.EqualTo((0, 7)));
+            Assert.That(match.Finished, Is.False);
+            Assert.That((match.Human, match.Rival), Is.EqualTo((0, 0)));
+            Assert.That(closingMoment, Is.EqualTo(ArenaMoment.Quiet));
+        }
+
+        [Test]
+        public void MatchSetupGameDoesNotCarrySevenLoveIntoOneAll()
+        {
+            match = MatchScore.ForFormat(MatchFormat.BestOfThree, H);
+            for (int i = 0; i < 7; i++) Win(R);
+            Assert.That(match.CompletedGames[0], Is.EqualTo((0, 7)));
+            Assert.That(match.BeginNextGame(), Is.True);
+            Win(R);
+            Assert.That(Win(H), Is.EqualTo(ArenaMoment.Quiet));
+        }
+
+        [Test]
+        public void ThreeDownThenLevelInEitherGameIsAComeback([Values(true, false)] bool career)
+        {
+            match = career ? new MatchScore(7, 2, H, bestOfThree: true) : MatchScore.ForFormat(MatchFormat.BestOfThree, H);
+            for (int game = 0; game < 2; game++)
+            {
+                for (int i = 0; i < 3; i++) Win(R);
+                Win(H); Win(H);
+                Assert.That(Win(H), Is.EqualTo(ArenaMoment.Comeback), $"game {game + 1} at 3–3");
+                if (game == 0)
+                {
+                    for (int i = 0; i < 4; i++) Win(R);
+                    if (!career) Assert.That(match.BeginNextGame(), Is.True);
+                }
+            }
+        }
+
+        [Test]
         public void MatchBallAndSaveFollowTheActualTargetAndMargin()
         {
             match = new MatchScore(4, 2, R);

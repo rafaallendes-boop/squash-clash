@@ -7,6 +7,7 @@ using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Ball;
 using SquashClash.Runtime.Camera;
+using SquashClash.Runtime.Court;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
@@ -78,6 +79,33 @@ namespace SquashClash.Runtime.Tests
             rig.Shake(.05f,1f);Call(rig,"LateUpdate");var live=rig.RenderOffset;Assert.That(live,Is.Not.EqualTo(Vector3.zero),"shaking");
             PointEndFreeze.Begin(1.6,()=>true);Call(rig,"LateUpdate");Assert.That(rig.RenderOffset,Is.EqualTo(live),"shake pose held");
             t+=.11;Call(rig,"LateUpdate");Assert.That(rig.RenderOffset,Is.Not.EqualTo(live),"shake continues after the hold");
+        }
+        [UnityTest] public IEnumerator CourtView_HoldsTheMatchBallFraming_During49msFrames()
+        {
+            var court = Object.FindFirstObjectByType<CourtView>();
+            court.enabled = false;
+            rally.Seed = 9;
+            rally.StyleOverride = RivalStyleId.Completo;
+            Assert.That(rally.StartMatch(), Is.True);
+            for (int i = 0; i < rally.Match.Target - 2; i++)
+                Assert.That(rally.Match.PointWon(PlayerId.Rival), Is.True);
+            Assert.That(Drive(() => rally.Phase == RallyPhase.PointOver, 30), Is.True);
+            Assert.That(rally.Match.MatchBall, Is.True);
+            Assert.That(rally.HumanServePause, Is.False);
+
+            Assert.That(court.CameraPush, Is.Zero);
+            for (int frame = 0; frame < 3; frame++)
+            {
+                Assert.That(PointEndFreeze.Active, Is.True, $"frame {frame + 1}");
+                court.TickCrowd(.049f);
+                Assert.That(court.CameraPush, Is.Zero, "the rendered camera must hold during the freeze");
+                t += .049;
+            }
+
+            Assert.That(PointEndFreeze.Active, Is.False);
+            for (int frame = 0; frame < 3; frame++) court.TickCrowd(.049f);
+            Assert.That(court.CameraPush, Is.Positive, "the match-ball framing resumes after the freeze");
+            yield return null;
         }
         [UnityTest] public IEnumerator PointEnd_StartsTheFreeze_InsideThePause_AndTheNextPointEndsIt()
         {
