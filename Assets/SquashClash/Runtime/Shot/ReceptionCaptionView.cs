@@ -1,4 +1,8 @@
+using SquashClash.Core.Localization;
+using SquashClash.Core.Shot;
 using SquashClash.Runtime.App;
+using SquashClash.Runtime.Rally;
+using SquashClash.Runtime.Visual;
 using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Shot
@@ -11,7 +15,8 @@ namespace SquashClash.Runtime.Shot
         public static string BounceText=>ReceptionRule.White;
         private const float Gap=.05f,Side=8,FallbackHalfWidth=60;
         private ShotController controller;private TimingRingView ring;private VisualElement root;private Label label;
-        public string Text=>BounceText;
+        private RallyDirector rally;
+        public string Text=>IsShown ? label.text : BounceText;
         public bool IsShown {get;private set;}
         public void Initialize(AppBootstrap app,ShotController controller,TimingRingView ring)
         {
@@ -20,13 +25,27 @@ namespace SquashClash.Runtime.Shot
             label=new Label(BounceText){name="ring-caption",pickingMode=PickingMode.Ignore};label.AddToClassList("sc-ring-caption");
             label.style.display=DisplayStyle.None;root.Add(label);
         }
-        // The white ring only (the amber one carries no text), only in the serve reception, only while the ring itself is on the court.
+        // Keep the white serve reminder. In assisted play show the side of the visible opportunity,
+        // using the drawn hand only for the label. Neither the plan nor the stroke is mirrored.
         public void Tick()
         {
             if(controller==null||label==null)return;
-            IsShown=controller.ServeReception&&ring.Visible&&ring.Tint!=ShotController.VolleyTint;
+            if(rally==null)rally=GetComponent<RallyDirector>();
+            bool volley=ring.Tint==ShotController.VolleyTint;
+            bool reminder=controller.ServeReception&&!volley;
+            bool assisted=rally!=null&&rally.AssistedReception;
+            IsShown=ring.Visible&&(reminder||assisted);
             label.style.display=IsShown?DisplayStyle.Flex:DisplayStyle.None;
-            if(IsShown)Place();
+            if(!IsShown)return;
+            if(assisted)
+            {
+                var plan=volley?controller.Volley.Plan:controller.Plan;
+                bool drive=(plan.Side==StrokeSide.Drive)!=Handedness.Left;
+                string side=Loc.Get(drive?"trait.forehand":"trait.backhand");
+                label.text=reminder?side+"\n"+BounceText:side;
+            }
+            else label.text=BounceText;
+            Place();
         }
         private void LateUpdate()=>Tick();
         private void Place()

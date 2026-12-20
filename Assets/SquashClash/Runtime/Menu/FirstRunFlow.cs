@@ -58,7 +58,8 @@ namespace SquashClash.Runtime.Menu
         private VisualElement challenge;private TextField challengeInput;private Label challengeError;private Button menuChallenge;
         private ChallengeCode? challengePlaying;private int matchNumber=-1;
         public ChallengeCode? ChallengePlaying=>challengePlaying;
-        // «Ajustes» (docs/reviews/2026-12-11-ajustes.md): the entry in the menu's corner, the screen, its four switches and the language choice.
+        // Settings screen, switches and language choice.
+        private Button settingsAssistedShot;
         private VisualElement settings;private Button menuSettings,settingsSound,settingsMusic,settingsVibration,settingsHand,settingsCourt;
         private readonly Button[] languages=new Button[3];
         public LanguageChoice ChosenLanguage {get;private set;}
@@ -213,8 +214,7 @@ namespace SquashClash.Runtime.Menu
             var back=Add(credits,"credits-back",Loc.Get("common.back"),CloseCredits);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
             credits.Add(Decor("credits-tin","sc-menu-tin"));
         }
-        // «Ajustes» (docs/reviews/2026-12-11-ajustes.md): only what the game already lets the player switch (sound, music, the drawn hand),
-        // the player's vibration switch and the language. The switches are the same stored values as the menu's and the pause card's.
+        // The audio switches share the stored values used by the pause card.
         private void BuildSettings()
         {
             settings=new VisualElement{name="settings-layer"};settings.AddToClassList("sc-menu-layer");settings.AddToClassList("sc-credits");settings.AddToClassList("sc-wall");settings.style.display=DisplayStyle.None;root.Add(settings);
@@ -233,7 +233,10 @@ namespace SquashClash.Runtime.Menu
             settingsCourt=Add(third,"settings-court","",ToggleCourt);
             settingsCourt.AddToClassList("sc-menu-switch");
             settingsCourt.AddToClassList("sc-settings-switch");
-            settingsCourt.AddToClassList("sc-menu-switch--last");
+            settingsAssistedShot=Add(third,"settings-assisted-shot","",ToggleAssistedShot);
+            settingsAssistedShot.AddToClassList("sc-menu-switch");
+            settingsAssistedShot.AddToClassList("sc-settings-switch");
+            settingsAssistedShot.AddToClassList("sc-menu-switch--last");
             var fourth=Row(body,"settings-switches-4","sc-menu-switches");
             AddSettingsMatchSetup(fourth);
             settingsDifficulty=Add(fourth,"settings-difficulty","",OpenDifficulty);
@@ -327,6 +330,7 @@ namespace SquashClash.Runtime.Menu
         }
         private void ShowCourt(){if(settingsCourt!=null)settingsCourt.text=Loc.Format("settings.court",CourtThemes.DisplayName(CourtChoice.Current));}
         public void ToggleVibration(){Haptics.PlayerOn=!Haptics.PlayerOn;ShowSound();}
+        private void ToggleAssistedShot(){AssistedShot.Enabled=!AssistedShot.Enabled;ShowSound();}
         // Saved at once, and applied at once: everything already on screen is relabeled in the new language (Loc.TryTranslate), the texts
         // built from a template are built again, and every other screen builds its texts when it opens.
         public void ChooseLanguage(LanguageChoice choice)
@@ -955,6 +959,7 @@ namespace SquashClash.Runtime.Menu
             if(menuHand!=null)menuHand.text=Loc.Get(Handedness.Left?"menu.handLeft":"menu.handRight");
             Switch(settingsSound,sound,soundOn,soundOff);Switch(settingsMusic,music,musicOn,musicOff);
             Switch(settingsVibration,Haptics.PlayerOn,Loc.Get("settings.vibrationOn"),Loc.Get("settings.vibrationOff"));
+            Switch(settingsAssistedShot,AssistedShot.Enabled,Loc.Get("settings.assistedOn"),Loc.Get("settings.assistedOff"));
             if(settingsHand!=null)settingsHand.text=Loc.Get(Handedness.Left?"menu.handLeft":"menu.handRight");
         }
         // A switch says its state in words and in look: an off switch is marked (sc-toggle--off).
