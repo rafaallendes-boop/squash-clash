@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
@@ -99,7 +100,21 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find<Label>("vs-plate-style").text,Is.EqualTo(RivalStyle.Name(rally.Style)));
         }
         // What one run observed. Launches are recorded in the Host.Launched event itself (never after the click), results are the whole PointResult.
-        private sealed class Trace {public readonly List<string> Launches=new List<string>(),Results=new List<string>();public string End;}
+        private sealed class Trace
+        {
+            public readonly List<string> Launches = new List<string>(), Results = new List<string>();
+            public readonly List<(int Point, int Launch, int Ticks, double Epoch, double Start, double Before, double After, double Limit)> Pauses =
+                new List<(int, int, int, double, double, double, double, double)>();
+            public string End;
+
+            public void WritePauses(string label)
+            {
+                foreach (var pause in Pauses)
+                    TestContext.WriteLine($"{label}: point={pause.Point} launch={pause.Launch} ticks={pause.Ticks} " +
+                        $"epoch={pause.Epoch:R} start={pause.Start:R} waited={pause.Before:R}->{pause.After:R} limit={pause.Limit:R}");
+            }
+        }
+        private static readonly FieldInfo PointWait = typeof(RallyDirector).GetField("waited", BindingFlags.Instance | BindingFlags.NonPublic);
         private static string R(float v)=>v.ToString("R");
         private static string Format(PointResult r)=>r.Winner+"/"+r.Cause+"/"+r.Shots+"/"+r.Reception+"/tin="+r.TinTouched;
         // Both runs: same level, preset, seed, style counter, autopilot sigma and the same test clock; only the plate switch differs. The whole match is played,
@@ -117,7 +132,27 @@ namespace SquashClash.Runtime.Tests
             Click("menu-play");Refresh();
             Assert.That(trace.Launches.Count,Is.GreaterThanOrEqualTo(1),"the first serve was launched by the click, and the event saw it");
             clock+=shiftSteps*StepReal;
-            for(int i=0;i<400000&&!rally.Match.Finished;i++)StepSim();
+            int pauseTicks = 0;
+            double pauseStart = 0;
+            for (int i = 0; i < 400000 && !rally.Match.Finished; i++)
+            {
+                bool inPause = rally.Phase == RallyPhase.PointOver;
+                double pauseLimit = inPause ? rally.WaitBetweenPoints : 0;
+                double epoch = inPause ? app.Host.LaunchRealTime : 0;
+                double before = inPause ? (double)PointWait.GetValue(rally) : 0;
+                if (inPause)
+                {
+                    if (pauseTicks == 0) pauseStart = app.Host.ObservedRealTime;
+                    pauseTicks++;
+                }
+                StepSim();
+                if (inPause && rally.Phase != RallyPhase.PointOver)
+                {
+                    trace.Pauses.Add((rally.PointsPlayed, trace.Launches.Count, pauseTicks, epoch, pauseStart,
+                        before, (double)PointWait.GetValue(rally), pauseLimit));
+                    pauseTicks = 0;
+                }
+            }
             Assert.That(rally.Match.Finished,Is.True,"the whole match must be played to its end");
             Assert.That(trace.Results.Count,Is.EqualTo(rally.Match.PointsPlayed),"one PointResult per point of the match");
             trace.End="steps="+app.Host.Current.Step+" sinceJugar="+(clock-tapAt).ToString("R")+" sinceStart="+(clock-start).ToString("R")+" score="+rally.Match.Human+"-"+rally.Match.Rival+" winner="+rally.Match.Winner;
@@ -131,6 +166,8 @@ namespace SquashClash.Runtime.Tests
             Assert.That(PlateShown||VsLines().Any(),Is.True,"the plate really ran in the first run");
             yield return Shutdown();
             yield return Run(false,off);
+            on.WritePauses("plate on");
+            off.WritePauses("plate off");
             Assert.That(VsLines().Any(),Is.False,"the switch is off: no plate line at all");
             Assert.That(off.Results.Count,Is.GreaterThanOrEqualTo(7),"a real match: at least the target of 7 points");
             Assert.That(on.Launches[0],Is.EqualTo(off.Launches[0]),"the very first launch, read in its own event: same id, same simulation step, same ball state, same time since «Jugar» and since the start");

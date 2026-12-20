@@ -69,7 +69,7 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator Rematch_StartsTheClockAndTheLongestRallyOver()
         {
             yield return StartMatch();
-            Assert.That(Play(out var first,out var firstLongest),Is.True);Refresh();
+            Assert.That(Play(out var first,out var firstLongest),Is.True);Refresh();hud.Tick(RallyHud.ResultInSeconds);yield return null;
             Click("match-result-rematch");Refresh();yield return null;
             Assert.That(rally.Phase,Is.Not.EqualTo(RallyPhase.MatchOver));
             Assert.That(Play(out var second,out var secondLongest),Is.True);Refresh();hud.Tick(RallyHud.ResultInSeconds);yield return null;

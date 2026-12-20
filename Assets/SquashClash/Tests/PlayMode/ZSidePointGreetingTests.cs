@@ -20,6 +20,7 @@ namespace SquashClash.Runtime.Tests
         private double t;
         private GreetingFigures figures;
         private SwingView swingView;
+        private string beforeResultSettle, afterResultSettle;
 
         protected override void BeforeShutdown()
         {
@@ -70,8 +71,18 @@ namespace SquashClash.Runtime.Tests
             hud.Tick(RallyHud.ResultInSeconds);
             app.DevTools = false;
             Find("dev-toggle").style.display = DisplayStyle.None;
+            beforeResultSettle = GreetingState();
             yield return Settle();
+            afterResultSettle = GreetingState();
         }
+
+        private string GreetingState() =>
+            $"frame={Time.frameCount}, paused={app.Clock.Paused}, focused={app.DevHasInputFocus}, " +
+            $"resume={app.GetComponent<ResumeOverlay>().IsVisible}, enabled={RacketGreetingPose.Enabled}, " +
+            $"freeze={PointEndFreeze.Active}, bodies={rally.Human?.Phase}/{rally.Rival?.Phase}, " +
+            $"swing={swingView.Phase} ({figures.Views[0].Swinging}/{figures.Views[1].Swinging}), " +
+            $"greeting={figures.Greets[0].Greeting}/{figures.Greets[1].Greeting}, " +
+            $"turn={figures.Greets[0].TurnWeight:R}/{figures.Greets[1].TurnWeight:R}";
 
         private string Card()
         {
@@ -172,7 +183,19 @@ namespace SquashClash.Runtime.Tests
             var recordLabel = Find<Label>("match-result-record");
             string highlight = highlightLabel.resolvedStyle.display == DisplayStyle.None ? "" : highlightLabel.text;
             string record = recordLabel.resolvedStyle.display == DisplayStyle.None ? "" : recordLabel.text;
-            Assert.That(Until(() => figures.Greets[0].RacketWeight >= .999f && figures.Greets[1].RacketWeight >= .999f, 30), Is.True, "scenario: racket weight is 1");
+            float humanPeak = 0, rivalPeak = 0;
+            bool RacketsUp()
+            {
+                var human = figures.Greets[0].RacketWeight;
+                var rival = figures.Greets[1].RacketWeight;
+                humanPeak = Mathf.Max(humanPeak, human);
+                rivalPeak = Mathf.Max(rivalPeak, rival);
+                return human >= .999f && rival >= .999f;
+            }
+            Assert.That(Until(RacketsUp, 30), Is.True,
+                $"scenario: racket weight is 1, peak racket={humanPeak:R}/{rivalPeak:R}\n" +
+                $"before result layout: {beforeResultSettle}\nafter result layout: {afterResultSettle}\n" +
+                $"end of greeting wait: {GreetingState()}");
             yield return ClearWithEveryContent(phone + " " + style + " racket up", highlight, record);
             RunFor(RacketGreetingPose.Seconds);
             for (int i = 0; i < 2; i++)
