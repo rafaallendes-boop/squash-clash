@@ -339,7 +339,9 @@ namespace SquashClash.Core.Localization
             // Runtime: «Ajustes» (docs/reviews/2026-12-11-ajustes.md). The menu entry, the vibration switch and the language. Español and English
             // name each language in its own words, in both tables.
             T("menu.settings","Ajustes","Settings");
-            T("settings.switches","Sonido, vibración y mano","Sound, vibration and hand");
+            T("settings.switches","Sonido y juego","Sound and gameplay");
+            T("settings.assistedOn","Golpe asistido: sí","Shot assist: on");
+            T("settings.assistedOff","Golpe asistido: no","Shot assist: off");
             T("settings.vibrationOn","Vibración: sí","Vibration: on");
             T("settings.vibrationOff","Vibración: no","Vibration: off");
             T("settings.court","Cancha: {0}","Court: {0}");

@@ -64,6 +64,8 @@ namespace SquashClash.Runtime.Rally
         public FatigueState RivalEnergy {get;private set;}
         public FatigueSettings FatigueSettings=>context?.Fatigue;
         public double HumanReceptionFatigue {get;private set;}
+        private bool assisted;
+        internal bool AssistedReception => Phase == RallyPhase.HumanReception && assisted;
         public double RivalReceptionFatigue {get;private set;}
         public RallyParams Params {get;private set;}=new RallyParams();
         public AiLevel Level {get;set;}=AiLevel.Medium;
@@ -356,7 +358,9 @@ namespace SquashClash.Runtime.Rally
                 else controller.SetNextVolley((t,bounce)=>ctx.VolleyFor(t,rules,positions,bounce,delay,version));
             }
             controller.SetNextReceptionFatigue(HumanReceptionFatigue);controller.SetNextReceptionServe(serve);
-            controller.SetNextServeReceptionEarlyMs(context.ServeReceptionEarlyMs(PlayerId.Human,committed));
+            // Snapshot the opt-in alongside the allowance. The existing input is a total, not an increment.
+            assisted = !Autopilot && AssistedShot.Enabled;
+            controller.SetNextServeReceptionEarlyMs(assisted ? AssistedShot.EarlyMs : context.ServeReceptionEarlyMs(PlayerId.Human,committed));
             // The human's arm is read at its exact contact step, inside the authoritative solve, so bodies must be advanced to it.
             if(context.Fatigue.Enabled||!humanTraits.IsNeutral)controller.SetNextStrikerFatigue(HumanStrikerArm);
             // The fixed-body contact planner reads the human from the launch configuration, as practice already does.
