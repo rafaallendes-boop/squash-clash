@@ -287,11 +287,18 @@ namespace SquashClash.Runtime.Tests
 
         private IEnumerator CompleteDrill(ShotDrill drill)
         {
+            var lifecycle = new System.Collections.Generic.List<string>();
+            void Record(string checkpoint) => lifecycle.Add(
+                $"{checkpoint}: frame={Time.frameCount}, focused={app.DevHasInputFocus}, paused={app.Clock.Paused}, " +
+                $"screen={flow.Screen}, practice={app.Practice.Phase}, launch={app.Host.LaunchId}");
+            Record("menu before opening drills");
             Press("menu-drill");
             yield return Show(Drills);
+            Record("before starting the drill");
             Press("drills-item-" + drill.Id);
             Press("drills-start");
             yield return Show(DrillBar);
+            Record("after opening the drill bar");
             var run = app.ShotDrill.Current;
             Assert.That(run, Is.Not.Null, drill.Id);
             Assert.That(run.Drill.Id, Is.EqualTo(drill.Id));
@@ -302,7 +309,15 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(Drive(() => !app.Host.IsRunning), Is.True, drill.Id + " ball " + played);
                 app.Practice.Tick(0);
                 Assert.That(run.Played, Is.EqualTo(played), drill.Id);
-                if (!run.Finished) app.Practice.Tick(repeat);
+                if (!run.Finished)
+                {
+                    long launch = app.Host.LaunchId;
+                    Record($"before next feed after ball {played}");
+                    app.Practice.Tick(repeat);
+                    Record($"after next feed after ball {played}");
+                    Assert.That(app.Host.LaunchId, Is.GreaterThan(launch),
+                        $"{drill.Id}: no next feed after ball {played}\n{string.Join("\n", lifecycle)}");
+                }
                 Refresh();
             }
             Assert.That(run.Finished, Is.True, drill.Id);

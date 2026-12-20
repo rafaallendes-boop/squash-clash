@@ -655,7 +655,7 @@ namespace SquashClash.Runtime.Tests
             var needed = notice.MeasureTextSize(notice.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
             Assert.That(needed.x, Is.LessThanOrEqualTo(notice.contentRect.width + 1.5f), where + " copy notice is cut");
             Assert.That(Shown(Find(Line)), Is.True);
-            Assert.That(root.Q("match-result-practice-reception"), Is.Null);
+            Assert.That(Shown(Find("match-result-practice-reception")), Is.True);
             Assert.That(Find("match-result-card").worldBound.yMin, Is.GreaterThanOrEqualTo(Find("boot-header").worldBound.yMax));
             AssertFits("match-result", where);
         }

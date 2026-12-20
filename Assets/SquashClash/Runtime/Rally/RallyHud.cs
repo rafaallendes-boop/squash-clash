@@ -71,8 +71,6 @@ namespace SquashClash.Runtime.Rally
         // result (a rematch or any other match is a new MatchScore) and raises the request, the menu flow does the rest.
         public MatchScore ReceptionPracticeMatch {get;set;}
         public event System.Action<string> PracticeRequested;
-        // Keep both offers suspended while practice opens from the menu only.
-        private static readonly bool PracticeOffersEnabled = false;
         private enum PracticeOffer { None, Reception, Volley }
         private Button resultPracticeReception, resultPracticeVolley;
         private PracticeOffer practiceShown;
@@ -819,7 +817,7 @@ namespace SquashClash.Runtime.Rally
                 }
             }
             PracticeOffer practiceOffer = PracticeOffer.None;
-            if (PracticeOffersEnabled && over != 0)
+            if (over != 0)
             {
                 if (ReferenceEquals(rally.Match, ReceptionPracticeMatch)) practiceOffer = PracticeOffer.Reception;
                 else if (app.FirstRun?.TryShowVolleyPractice() == true) practiceOffer = PracticeOffer.Volley;
