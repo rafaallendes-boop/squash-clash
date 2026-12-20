@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using SquashClash.Core.Rally;
 using SquashClash.Runtime.Menu;
+using UnityEngine.UIElements;
 using UnityEngine;
 namespace SquashClash.Runtime.Tests
 {
@@ -16,6 +18,21 @@ namespace SquashClash.Runtime.Tests
     // The backup is static and taken once while pending: a skipped Restore leaves the true original for the next test and for the safety net.
     public sealed class ZCareerPrefs
     {
+        internal static void Seed(int won)
+        {
+            var ladder = new CareerLadder();
+            for (int i = 0; i < won; i++) ladder.Record(i, true);
+            CareerProgress.Save(ladder);
+        }
+
+        internal static void SkipPoster(VisualElement root)
+        {
+            var poster = root.Q("career-presentation");
+            using var tap = ClickEvent.GetPooled();
+            tap.target = poster;
+            poster.SendEvent(tap);
+        }
+
         internal static string[] AllKeys=>Keys;
         private static readonly string[] Keys=new[]{CareerProgress.Key,CourtChoice.Key,FirstRunFlow.ReceivingPracticeSeenKey,FirstRunFlow.RivalMatchesKey,FirstRunFlow.LevelKey,FirstRunFlow.TutorialSeenKey,"sc.firstRun.guidedRally",MatchSetup.Key,"sc.firstRun.sound","sc.music","sc.hand"}
             .Concat(PersonalRecords.AllKeys()).Concat(FirstMatchHints.AllKeys()).Distinct().ToArray();

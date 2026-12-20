@@ -77,6 +77,22 @@ namespace SquashClash.Core.Localization
             T("level.hard","Difícil","Hard");
             // Core: Camino a Los Ángeles (no year and no event brand: trademarks)
             T("career.title","Camino a Los Ángeles","Road to Los Angeles");
+            T("career.chapter.1","Chile","Chile");
+            T("career.chapter.2","Sudamérica","South America");
+            T("career.chapter.3","Los Ángeles","Los Angeles");
+            T("career.boss","Jefe de capítulo","Chapter boss");
+            T("career.miniBoss","Subjefe","Mini-boss");
+            T("career.series","Sets {0}–{1}","Games {0}–{1}");
+            T("career.final","Gran final · Al mejor de tres","Grand final · Best of three");
+            T("career.quote.3","Si me das la T, te hago correr.","Give me the T and I’ll make you run.");
+            T("career.quote.4","Déjame la T, chico","Leave me the T, kid");
+            T("career.quote.7","A la primera, ataco.","One chance is all I need.");
+            T("career.quote.8","Ese globo se queda corto.","That lob won’t reach\nthe back wall.");
+            T("career.quote.10","Llego a todas.","I get to every ball.");
+            T("career.quote.11","Esta noche,\ncada rincón es mío.","Tonight,\nevery corner is mine.");
+            T("career.skip","Toca para saltar","Tap to skip");
+            T("career.cup","Copa de Los Ángeles","Los Angeles Cup");
+            T("career.stars","{0} de {1} estrellas","{0} of {1} stars");
             T("career.champion","¡Campeón en Los Ángeles!","Champion in Los Angeles!");
             T("career.state.won","Ganada","Won");
             T("career.state.open","Por jugar","To play");
@@ -94,20 +110,26 @@ namespace SquashClash.Core.Localization
             T("career.event.1","Liga del barrio","Neighborhood League");
             T("career.event.2","Abierto de verano","Summer Open");
             T("career.event.3","Copa del Biobío","Biobío Cup");
-            T("career.event.4","Regional Metropolitano","Metropolitan Regional");
-            T("career.event.5","Abierto de Cuyo","Cuyo Open");
-            T("career.event.6","Nacional","Nationals");
-            T("career.event.7","Semifinal internacional","International Semifinal");
-            T("career.event.8","Gran final","Grand Final");
-            // The rival line on the next stage's plate (spec 2026-12-15-linea-rival-etapa, section 6): approved word for word.
+            T("career.event.4","Copa de Chile","Chile Cup");
+            T("career.event.5","Regional Metropolitano","Metropolitan Regional");
+            T("career.event.6","Abierto de Cuyo","Cuyo Open");
+            T("career.event.7","Copa del Plata","Plata Cup");
+            T("career.event.8","Nacional","Nationals");
+            T("career.event.9","Cuartos de final","Quarterfinals");
+            T("career.event.10","Semifinal internacional","International Semifinal");
+            T("career.event.11","Gran final","Grand Final");
+            // The rival line on the next stage's plate (spec 2026-12-15-linea-rival-etapa, section 6), plus the three new mini-bosses.
             T("career.scout.1","Espera lejos de la T: juega corto.","Waits deep behind the T: play short.");
             T("career.scout.2","En la T suele atacar tus cortos: juega largo.","On the T, short balls invite attack: go deep.");
-            T("career.scout.3","De todo un poco: mantenlo detrás de la T.","A bit of everything: keep him behind the T.");
-            T("career.scout.4","Busca la volea: juégale globos altos al fondo.","Looks for the volley: lob him high and deep.");
-            T("career.scout.5","Lee tus largos y se va atrás: juega corto.","Reads your deep game, drops back: go short.");
-            T("career.scout.6","Delante de la T suele atacar: tenlo al fondo.","In front of the T he tends to attack: go deep.");
-            T("career.scout.7","El que más arriesga: juega siempre largo.","Takes the most risks: keep your shots deep.");
-            T("career.scout.8","Más adelantado, más ataca: juega alto y largo.","Further up, he attacks more: lob him deep.");
+            T("career.scout.3","Juega corto cuando se quede atrás.","Play short when he hangs back.");
+            T("career.scout.4","De todo un poco: mantenlo detrás de la T.","A bit of everything: keep him behind the T.");
+            T("career.scout.5","Busca la volea: juégale globos altos al fondo.","Looks for the volley: lob him high and deep.");
+            T("career.scout.6","Lee tus largos y se va atrás: juega corto.","Reads your deep game, drops back: go short.");
+            T("career.scout.7","Evita dejarle la pelota a media pista.","Keep the ball out of midcourt.");
+            T("career.scout.8","Delante de la T suele atacar: tenlo al fondo.","In front of the T he tends to attack: go deep.");
+            T("career.scout.9","El que más arriesga: juega siempre largo.","Takes the most risks: keep your shots deep.");
+            T("career.scout.10","Sácalo del fondo con una dejada.","Draw him forward with a drop.");
+            T("career.scout.11","Más adelantado, más ataca: juega alto y largo.","Further up, he attacks more: lob him deep.");
             // Core: result card lines
             T("summary.points","Tus puntos: {0}","Your points: {0}");
             T("summary.long.one","1 largo","1 deep");
@@ -232,7 +254,10 @@ namespace SquashClash.Core.Localization
             T("tutorial.body.pull","Sin levantar el dedo, tira hacia abajo: mientras más tiras, más fuerte sale el golpe. Suelta para pegar. Si te arrepientes, vuelve a subir el dedo hasta donde lo apoyaste y suelta: no pegas.","Keep your finger on the screen and pull down: the further you pull, the harder the shot. Release to hit. Changed your mind? Slide back up to where you started and release: no shot.");
             T("tutorial.body.timing","Cuando la pelota viene hacia ti aparece un triángulo donde le vas a pegar y un anillo que se achica. Suelta justo cuando el anillo calce dentro del triángulo. Tienes un solo intento por pelota.","When the ball comes to you, a triangle shows where you'll hit it and a ring starts to shrink. Release just as the ring fits inside the triangle. One try per ball.");
             T("tutorial.body.boast","Toca la pared lateral: la pelota pega ahí y luego en el frontis (frente). Tócala bajo: si no, pega alto y puede quedar larga. Una marca muestra más o menos dónde. No en el saque.","Tap the side wall: the ball hits it, then the front wall. Tap low: otherwise it hits high and may go long. A mark shows roughly where. Not on the serve.");
-            T("tutorial.body.serve","Empiezas sacando tú. Toca el frontis: arriba de la línea, globo; abajo, drive. Si no tocas, globo. Cada rally es un punto y saca quien lo gana. Partido a {0}, con {1} de ventaja.","You serve first. Tap the front wall: above the line for a lob, below for a drive. No tap means a lob. Every rally is a point and the winner serves. First to {0}, win by {1}.");
+            const string serveEs="Empiezas sacando tú. Toca el frontis: arriba de la línea, globo; abajo, drive. Si no tocas, globo. Cada rally es un punto y saca quien lo gana.";
+            const string serveEn="You serve first. Tap the front wall: above the line for a lob, below for a drive. No tap means a lob. Every rally is a point and the winner serves.";
+            T("tutorial.body.serve",serveEs+" Partido a {0}, con {1} de ventaja.",serveEn+" First to {0}, win by {1}.");
+            T("tutorial.body.serveBestOfThree",serveEs+" Mejor de 3 games a {0}, con {1} de ventaja por game.",serveEn+" Best of 3 games to {0}, win each game by {1}.");
             T("tutorial.perfect","Perfecto: justo a tiempo. Destello dorado.","Perfect: right on time. Gold flash.");
             T("tutorial.valid","Válido: un poco antes o después. Destello blanco.","Good: a little early or late. White flash.");
             T("tutorial.failed","Fallido: demasiado antes o demasiado tarde. Sin destello: no le pegas.","Missed: far too early or too late. No flash: no shot.");
@@ -273,6 +298,9 @@ namespace SquashClash.Core.Localization
             T("hud.serveLob","Toca arriba: globo","Tap high: lob");
             T("hud.serveDrive","Toca abajo: saque rápido","Tap low: drive serve");
             T("banner.yourPoint","PUNTO PARA TI","YOUR POINT");
+            T("banner.yourGame","GAME PARA TI","YOUR GAME");
+            T("banner.rivalGame","GAME PARA EL RIVAL","RIVAL WINS THE GAME");
+            T("hud.games","Games: {0}–{1}","Games: {0}–{1}");
             T("banner.rivalPoint","PUNTO RIVAL","RIVAL'S POINT");
             T("banner.noPoint","SIN PUNTO","NO POINT");
             T("banner.serves","Saca {0} ({1})","{0} to serve ({1})");
@@ -289,6 +317,10 @@ namespace SquashClash.Core.Localization
             T("result.rematchScore","Revancha {0}–{1}","Rematch {0}–{1}");
             T("result.menu","Volver al inicio","Main menu");
             T("result.menuShort","Inicio","Menu");
+            T("result.games","Games: {0}","Games: {0}");
+            T("result.shareCard","Compartir","Share");
+            T("result.shareRival","Rival: {0} · {1}","Rival: {0} · {1}");
+            T("result.shareUnavailable","No se pudo abrir la hoja para compartir.","Could not open the share sheet.");
             T("result.practiceReception","Practicar recepción","Practice returns");
             T("result.practiceVolley","Practicar volea","Practice volleys");
             // Core and Runtime: «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md). {0}–{1}: the challenger's score; {2}: style; {3}: level; {4}: code.
@@ -321,15 +353,30 @@ namespace SquashClash.Core.Localization
             T("challenge.play","Jugar el reto","Play the challenge");
             T("challenge.empty","Primero pega o escribe el código.","Paste or type the code first.");
             T("challenge.invalid","Código inválido. Revisa el código del mensaje.","Invalid code. Check the code in the message.");
+            T("daily.title","Desafío diario","Daily challenge");
+            T("daily.rival","Rival: {0} · {1}","Rival: {0} · {1}");
+            T("daily.rules","Un game a 7, con dos puntos de diferencia.","One game to 7, win by two.");
+            T("daily.play","Jugar el desafío","Play daily challenge");
+            T("daily.result","Desafío diario · {0}","Daily challenge · {0}");
             // Runtime: «Ajustes» (docs/reviews/2026-12-11-ajustes.md). The menu entry, the vibration switch and the language. Español and English
             // name each language in its own words, in both tables.
             T("menu.settings","Ajustes","Settings");
-            T("settings.switches","Sonido, vibración y mano","Sound, vibration and hand");
+            T("settings.switches","Sonido y juego","Sound and gameplay");
+            T("settings.assistedOn","Golpe asistido: sí","Shot assist: on");
+            T("settings.assistedOff","Golpe asistido: no","Shot assist: off");
             T("settings.vibrationOn","Vibración: sí","Vibration: on");
             T("settings.vibrationOff","Vibración: no","Vibration: off");
             T("settings.court","Cancha: {0}","Court: {0}");
+            T("settings.feedback","Enviar comentarios","Send feedback");
+            T("settings.feedbackSubject","Comentarios sobre Squash Titans","Squash Titans feedback");
+            T("settings.feedbackBody","Hola,\n\nQuiero compartir mis comentarios sobre Squash Titans:\n\n",
+                "Hi,\n\nI'd like to share my feedback about Squash Titans:\n\n");
             T("matchSetup.title","Prepara el partido","Match setup");
             T("matchSetup.court","Cancha","Court");
+            T("matchSetup.format","Formato","Format");
+            T("matchSetup.seven","A 7","To 7");
+            T("matchSetup.eleven","A 11","To 11");
+            T("matchSetup.bestOfThree","Mejor de 3","Best of 3");
             T("matchSetup.showOn","Mostrar antes de jugar: sí","Show before playing: on");
             T("matchSetup.showOff","Mostrar antes de jugar: no","Show before playing: off");
             T("matchSetup.skip","Saltar","Skip");

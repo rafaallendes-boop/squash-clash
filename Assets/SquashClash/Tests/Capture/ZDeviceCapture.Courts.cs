@@ -56,7 +56,7 @@ namespace SquashClash.Capture
                         // Play checks guided practice separately from the legacy tutorial cards.
                         GuidedRallyProgress.Skip(null);
                         PlayerPrefs.SetString(PlayerSelection.PublicPreferenceKey, PlayerCatalog.ReferenceId);
-                        PlayerPrefs.SetString(CareerProgress.Key, CareerLadder.Version + ":7");
+                        PlayerPrefs.SetString(CareerProgress.Key, "1:7");
                         CourtChoice.Set(theme);
                         double vs = 0;
                         VsPlate.Now = () => vs;
@@ -105,7 +105,7 @@ namespace SquashClash.Capture
                     index = 0;
                     foreach (string key in keys) PlayerPrefs.DeleteKey(key);
                     PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey, 1);
-                    PlayerPrefs.SetString(CareerProgress.Key, CareerLadder.Version + ":7");
+                    PlayerPrefs.SetString(CareerProgress.Key, "1:7");
                     CourtChoice.Set(CourtThemeId.Noche);
                     yield return Boot();
                     Click("menu-settings");

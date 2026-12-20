@@ -1,5 +1,7 @@
 using System.Collections;
 using NUnit.Framework;
+using SquashClash.Core.Localization;
+using SquashClash.Core.Rally;
 using SquashClash.Runtime.Menu;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -105,15 +107,37 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find<Label>("tutorial-step").text, Is.EqualTo("1 de 5"));
             yield return null;
         }
-        // The target and the margin in the serve step come from the rally parameters, not from the text.
-        [UnityTest] public IEnumerator ServeStepTakesTheTargetAndMarginFromTheParameters()
+        [UnityTest] public IEnumerator ServeStepUsesTheSavedMatchFormatInBothLanguages()
         {
-            rally.SetNewServe(true);
-            var p = rally.Params.Clone(); p.MatchTarget = 11; p.MatchMargin = 3; rally.SetParams(p);
-            Click("menu-howto");
-            for (int i = 0; i < 5; i++) Click("tutorial-next");
-            Assert.That(Find<Label>("tutorial-body").text, Does.EndWith("Partido a 11, con 3 de ventaja."));
-            yield return null;
+            var previousLanguage = Loc.Current;
+            bool hadFormat = PlayerPrefs.HasKey(MatchSetup.FormatKey);
+            int previousFormat = PlayerPrefs.GetInt(MatchSetup.FormatKey);
+            try
+            {
+                rally.SetNewServe(true);
+                var p = rally.Params.Clone(); p.MatchTarget = 9; p.MatchMargin = 3; rally.SetParams(p);
+                foreach (var (language, format, rules) in new[]
+                {
+                    (Language.Spanish, MatchFormat.Eleven, "Partido a 11, con 2 de ventaja."),
+                    (Language.English, MatchFormat.BestOfThree, "Best of 3 games to 7, win each game by 2.")
+                })
+                {
+                    Loc.Current = language;
+                    MatchSetup.Format = format;
+                    Click("menu-howto");
+                    for (int i = 0; i < 5; i++) Click("tutorial-next");
+                    Assert.That(Find<Label>("tutorial-body").text, Does.EndWith(rules));
+                    yield return null;
+                    Click("tutorial-next");
+                }
+            }
+            finally
+            {
+                Loc.Current = previousLanguage;
+                if (hadFormat) PlayerPrefs.SetInt(MatchSetup.FormatKey, previousFormat);
+                else PlayerPrefs.DeleteKey(MatchSetup.FormatKey);
+                PlayerPrefs.Save();
+            }
         }
 
         [UnityTest] public IEnumerator EveryStep_FitsThePortraitScreen_WithFingerSizedButtons()

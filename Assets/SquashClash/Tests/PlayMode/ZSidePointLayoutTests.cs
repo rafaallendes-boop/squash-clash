@@ -244,7 +244,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Shown(notice), Is.True, "scenario: «Copiado» is shown");
             Assert.That(notice.text, Is.EqualTo(Loc.Get("challenge.copied")));
             Assert.That(Shown(Find("match-result-challenge-line")), Is.True);
-            Assert.That(root.Q("match-result-practice-reception"), Is.Null);
+            Assert.That(Shown(Find("match-result-practice-reception")), Is.True);
             Assert.That(Shown(Find("match-result-replay-row")), Is.True);
             var row = Find(RowName);
             var box = row.worldBound;
@@ -276,16 +276,16 @@ namespace SquashClash.Runtime.Tests
         {
             ReplayRecorder.Reset();
             PersonalRecords.Enabled = true;
-            PlayerPrefs.SetString(CareerProgress.Key, CareerLadder.Version + ":6");
+            ZCareerPrefs.Seed(8);
             yield return OpenMenu(screen, language);
             app.DevTools = false;
             PrepareRecording();
             rally.Autopilot = false;
             Click("menu-career");
             yield return Settle();
-            Click("career-stage-7");
+            Click("career-stage-9");
             yield return Settle();
-            Assert.That(flow.CareerStagePlaying, Is.EqualTo(6), "scenario: the stage match started");
+            Assert.That(flow.CareerStagePlaying, Is.EqualTo(8), "scenario: the stage match started");
             RecordARealPoint();
             while (!rally.Match.Finished) Assert.That(rally.Match.PointWon(PlayerId.Human), Is.True);
             yield return CloseTheMatch();

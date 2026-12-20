@@ -89,6 +89,7 @@ namespace SquashClash.Runtime.Court
                     standing = Mathf.Clamp01(Remaining / SitBeforeServeSeconds);
                 }
             }
+            if (rally.Stage != null) participation *= rally.Stage.CrowdScale;
             SetCue(reaction.Cue(phase, reactionAge, Remaining));
             SetCrowdMotion(new Vector4(breathingTime, participation, reactionAge, standing));
         }

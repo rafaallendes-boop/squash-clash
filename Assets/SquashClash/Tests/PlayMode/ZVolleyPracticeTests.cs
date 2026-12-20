@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -18,6 +19,7 @@ namespace SquashClash.Runtime.Tests
         private const string VolleyButton = "match-result-practice-volley";
         private const string ReceptionButton = "match-result-practice-reception";
         private const string RematchButton = "match-result-rematch";
+        private const string ShareButton = "match-result-share";
         private const string MenuButton = "match-result-menu";
         private const string LeaveButton = "match-result-leave";
         private const string PlayAgainButton = "drill-end-play";
@@ -72,18 +74,20 @@ namespace SquashClash.Runtime.Tests
         }
 
         [UnityTest]
-        public IEnumerator QualifyingMatchKeepsResultActionsAndVolleyPracticeIsAvailableFromTheMenu()
+        public IEnumerator QualifyingMatch_OffersVolleyOnOneSeRow_AndStartsTheLinkedDrill()
         {
             Start();
+            var previousMatch = rally.Match;
             yield return FinishQualifyingMatch();
-            Assert.That(root.Q(VolleyButton), Is.Null);
+            var practice = Find<Button>(VolleyButton);
             var rematch = Find<Button>(RematchButton);
+            var share = Find<Button>(ShareButton);
             var menu = Find<Button>(MenuButton);
-            Assert.That(rematch.text, Is.EqualTo($"Revancha {rally.Match.Human}–{rally.Match.Rival}"));
-            Assert.That(menu.text, Is.EqualTo("Volver al inicio"));
+            Assert.That(new[] { rematch.text, practice.text, share.text, menu.text }, Is.EqualTo(new[] { "Revancha", "Practicar volea", "Compartir", "Inicio" }));
             var layer = Find("match-result").worldBound;
+            // One physical pixel at this panel scale, to allow for snapped edges.
             float onePixel = root.worldBound.height / phone.Height;
-            foreach (var button in new[] { rematch, menu })
+            foreach (var button in new[] { rematch, practice, share, menu })
             {
                 Assert.That(Shown(button), Is.True, button.name);
                 Assert.That(button.parent, Is.SameAs(rematch.parent), button.name);
@@ -95,22 +99,51 @@ namespace SquashClash.Runtime.Tests
             }
             AssertFits("match-result", phone.ToString());
 
-            Click(MenuButton);
-            Click("menu-drill");
-            Click("drills-item-volley");
-            Click("drills-start");
+            Click(VolleyButton);
             Refresh();
             Assert.That(rally.Active, Is.False);
             Assert.That(app.ShotDrill.Active, Is.True);
             Assert.That(app.ShotDrill.Current.Drill.Id, Is.EqualTo("volley"));
+            var rows = File.ReadAllLines(app.Metrics.CurrentFilePath).Select(JsonUtility.FromJson<MetricRow>).ToArray();
+            var click = rows.Single(row => row.payload.Contains(VolleyButton));
+            Assert.That(click.kind, Is.EqualTo("menu"));
+            Assert.That(JsonUtility.FromJson<MenuMetric>(click.payload).screen, Is.EqualTo("result"));
+            Assert.That(JsonUtility.FromJson<MenuMetric>(click.payload).action, Is.EqualTo(VolleyButton));
+
             yield return FinishDrill();
-            Assert.That(root.Q(PlayAgainButton), Is.Null);
+            var play = Find<Button>(PlayAgainButton);
+            var repeat = Find<Button>("drill-end-repeat");
+            Assert.That(play.text, Is.EqualTo("Volver a jugar"));
+            Assert.That(repeat.parent, Is.SameAs(play.parent));
+            Assert.That(repeat.worldBound.y, Is.EqualTo(play.worldBound.y).Within(onePixel));
             Assert.That(Shown(Find("drill-end-choose")), Is.True);
             Assert.That(Shown(Find("drill-end-menu")), Is.True);
+
+            Click(PlayAgainButton);
+            Refresh();
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None));
+            Assert.That(rally.Active, Is.True);
+            Assert.That(rally.Match, Is.Not.SameAs(previousMatch));
+            Assert.That(rally.Level, Is.EqualTo(AiLevel.Medium));
+            Assert.That(app.ShotDrill.Current, Is.Null);
+            yield return FinishQualifyingMatch();
+            Assert.That(root.Q(VolleyButton), Is.Null, "there is one offer per session");
+        }
+
+        [Serializable] private sealed class MetricRow
+        {
+            public string kind = null;
+            public string payload = null;
+        }
+
+        [Serializable] private sealed class MenuMetric
+        {
+            public string screen = null;
+            public string action = null;
         }
 
         [UnityTest]
-        public IEnumerator SameLossWritesIdenticalPrefsAcrossMatchesAndFlows()
+        public IEnumerator SessionControl_SameLossWritesIdenticalPrefs_AndNewFlowCanOfferAgain()
         {
             PersonalRecords.Clear();
             FirstMatchHints.Clear();
@@ -120,15 +153,15 @@ namespace SquashClash.Runtime.Tests
 
             Start();
             yield return FinishQualifyingMatch();
-            Assert.That(root.Q(VolleyButton), Is.Null);
-            var firstLoss = ReadPrefs();
+            Assert.That(Shown(root.Q(VolleyButton)), Is.True);
+            var offered = ReadPrefs();
             var firstFlow = flow;
             Click(MenuButton);
             WritePrefs(start);
             Start();
             yield return FinishQualifyingMatch();
             Assert.That(root.Q(VolleyButton), Is.Null);
-            Assert.That(ReadPrefs(), Is.EqualTo(firstLoss), "the same eligible loss writes the same match preferences");
+            Assert.That(ReadPrefs(), Is.EqualTo(offered), "the same eligible loss writes the same match preferences");
 
             yield return Shutdown();
             WritePrefs(start);
@@ -138,27 +171,27 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow, Is.Not.SameAs(firstFlow));
             Start();
             yield return FinishQualifyingMatch();
-            Assert.That(root.Q(VolleyButton), Is.Null);
+            Assert.That(Shown(root.Q(VolleyButton)), Is.True, "a new flow starts with an unused session offer");
         }
 
         [UnityTest]
-        public IEnumerator NeitherOfferAppearsWhenBothQualify()
+        public IEnumerator ReceptionWinsWhenBothQualify_AndTheSameSessionCanStillOfferVolley()
         {
             PersonalRecords.Clear();
             PlayerPrefs.DeleteKey(FirstRunFlow.ReceivingPracticeSeenKey);
             Start();
             yield return FinishQualifyingMatch();
             Assert.That(PlayerPrefs.GetInt(FirstRunFlow.ReceivingPracticeSeenKey), Is.EqualTo(1));
-            Assert.That(root.Q(ReceptionButton), Is.Null);
+            Assert.That(Shown(root.Q(ReceptionButton)), Is.True);
             Assert.That(root.Q(VolleyButton), Is.Null);
             Click(RematchButton);
             yield return FinishQualifyingMatch();
             Assert.That(root.Q(ReceptionButton), Is.Null);
-            Assert.That(root.Q(VolleyButton), Is.Null);
+            Assert.That(Shown(root.Q(VolleyButton)), Is.True);
         }
 
         [UnityTest]
-        public IEnumerator AbandoningAndThenCompletingAMatchDoesNotShowAnOffer()
+        public IEnumerator AbandoningAMatch_DoesNotShowOrConsumeItsOffer()
         {
             Start();
             LoseThreeVolleys();
@@ -167,7 +200,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(root.Q(VolleyButton), Is.Null);
             Start();
             yield return FinishQualifyingMatch();
-            Assert.That(root.Q(VolleyButton), Is.Null);
+            Assert.That(Shown(root.Q(VolleyButton)), Is.True);
         }
 
         [UnityTest]
@@ -219,7 +252,7 @@ namespace SquashClash.Runtime.Tests
             Click(MenuButton);
             Start();
             yield return FinishQualifyingMatch();
-            Assert.That(root.Q(VolleyButton), Is.Null);
+            Assert.That(Shown(root.Q(VolleyButton)), Is.True, "the exclusions did not spend the session offer");
         }
 
         [UnityTest]
@@ -229,7 +262,7 @@ namespace SquashClash.Runtime.Tests
             LoseThreeVolleys();
             rally.Rematch();
             yield return FinishLoss();
-            Assert.That(Find(RematchButton).parent.Children().Select(e => e.name), Is.EqualTo(new[] { RematchButton, MenuButton, LeaveButton }));
+            Assert.That(Find(RematchButton).parent.Children().Select(e => e.name), Is.EqualTo(new[] { RematchButton, ShareButton, MenuButton, LeaveButton }));
             Assert.That(Shown(Find(LeaveButton)), Is.False, "Práctica stays hidden with DEV off");
             Assert.That(Find<Button>(MenuButton).text, Is.EqualTo("Volver al inicio"));
             Click(MenuButton);
@@ -247,7 +280,7 @@ namespace SquashClash.Runtime.Tests
         }
 
         [UnityTest]
-        public IEnumerator TwoUnreturnedServesIncludingNotEvaluableDoNotShowAnOffer()
+        public IEnumerator ReceptionStillOffersAfterExactlyTwoUnreturnedServes_IncludingNotEvaluable()
         {
             PersonalRecords.Clear();
             PlayerPrefs.DeleteKey(FirstRunFlow.ReceivingPracticeSeenKey);
@@ -270,7 +303,7 @@ namespace SquashClash.Runtime.Tests
             while (rally.Match.Rival < rally.Match.Target - 1)
                 Assert.That(rally.Match.PointWon(PlayerId.Rival), Is.True);
             yield return FinishLoss();
-            Assert.That(root.Q(ReceptionButton), Is.Null);
+            Assert.That(Shown(root.Q(ReceptionButton)), Is.True);
         }
 
         private void Start()

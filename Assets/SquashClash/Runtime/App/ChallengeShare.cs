@@ -1,5 +1,9 @@
 using System;
+using SquashClash.Core.Localization;
 using UnityEngine;
+#if UNITY_IOS && !UNITY_EDITOR
+using System.Runtime.InteropServices;
+#endif
 #if UNITY_EDITOR
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("SquashClash.Core.Tests")]
 #endif
@@ -33,6 +37,15 @@ namespace SquashClash.Runtime.App
 
         private static void CopyToClipboard(string text) => GUIUtility.systemCopyBuffer = text;
 
+        internal static bool ShowResult(string outcome, string score, string context, string detail, bool won)
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            return SquashShareResult(GameBrand.Title, outcome, score, context, detail, won ? 1 : 0) != 0;
+#else
+            return false;
+#endif
+        }
+
         private static bool TryShowSheet(string text)
         {
 #if UNITY_IOS && !UNITY_EDITOR
@@ -43,9 +56,18 @@ namespace SquashClash.Runtime.App
         }
 
 #if UNITY_IOS && !UNITY_EDITOR
-        [System.Runtime.InteropServices.DllImport("__Internal")]
+        [DllImport("__Internal")]
         private static extern int SquashChallengeShare(
-            [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPUTF8Str)] string text);
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string text);
+
+        [DllImport("__Internal")]
+        private static extern int SquashShareResult(
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string brand,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string outcome,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string score,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string context,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string detail,
+            int won);
 #endif
     }
 }
