@@ -1,0 +1,65 @@
+run	test	result	message
+editmode RhythmGuideTests	Diagnose_OnlyAnAssistedTimingLoss(True,True,True,Air,Early,2)	Failed	Expected: Early But was: None
+editmode RhythmGuideTests	Diagnose_OnlyAnAssistedTimingLoss(True,True,True,Late,Late,3)	Failed	Expected: Late But was: None
+editmode RhythmGuideTests	Diagnose_OnlyAnAssistedTimingLoss(True,True,True,NoSwing,NoCharge,1)	Failed	Expected: NoCharge But was: None
+editmode RhythmGuideTests	Diagnose_OnlyAnAssistedTimingLoss(True,True,True,Unreachable,None,0)	Failed	Expected: 0 But was: -1
+editmode RhythmGuideTests	Diagnose_OnlyAnAssistedTimingLoss(True,True,True,SystemFault,None,0)	Failed	Expected: 0 But was: -1
+editmode RhythmGuideTests	Diagnose_OnlyAnAssistedTimingLoss(True,True,True,NotEvaluable,None,0)	Failed	Expected: 0 But was: -1
+editmode RhythmGuideTests	Diagnose_OnlyAnAssistedTimingLoss(False,True,True,Air,None,0)	Failed	Expected: 0 But was: -1
+editmode RhythmGuideTests	Diagnose_OnlyAnAssistedTimingLoss(True,False,True,Air,None,0)	Failed	Expected: 0 But was: -1
+editmode RhythmGuideTests	Diagnose_OnlyAnAssistedTimingLoss(True,True,False,Air,None,0)	Failed	Expected: 0 But was: -1
+editmode RhythmGuideTests	Diagnose_WithoutAReception_IsNone	Passed	
+editmode RhythmGuideTests	Graduation_ALossOrAnUnassistedMatch_ResetsTheCount	Failed	Expected: 0 But was: -1
+editmode RhythmGuideTests	Graduation_TwoAssistedWinsInARow_Invite	Failed	Expected: 1 But was: -1
+editmode RhythmGuideTests	Keys_NameEveryStepAndMiss	Failed	Expected: "rhythm.aim" But was: null
+editmode RhythmGuideTests	ReleaseWindow_CompensatesLatencyLikeTheContract	Failed	Expected: True But was: False
+editmode RhythmGuideTests	ReleaseWindow_OpensFiftyMsBeforeKInAndClosesAtKOut_Inclusive	Failed	the early edge is inclusive Expected: True But was: False
+editmode RhythmGuideTests	ReleaseWindow_WithoutEarlyAllowance_OpensAtKIn	Failed	Expected: True But was: False
+editmode RhythmGuideTests	ReleaseWindow_WithTheValidLimitOn_IsAlsoInsideV	Failed	Expected: True But was: False
+editmode RhythmGuideTests	Step_FollowsTheFingerAndTheWindow(False,False,False,Aim,1)	Failed	Expected: 1 But was: 0
+editmode RhythmGuideTests	Step_FollowsTheFingerAndTheWindow(True,False,False,WaitBounce,1)	Failed	Expected: WaitBounce But was: Aim
+editmode RhythmGuideTests	Step_FollowsTheFingerAndTheWindow(False,True,False,Charge,2)	Failed	Expected: Charge But was: Aim
+editmode RhythmGuideTests	Step_FollowsTheFingerAndTheWindow(True,True,False,Charge,2)	Failed	Expected: Charge But was: Aim
+editmode RhythmGuideTests	Step_FollowsTheFingerAndTheWindow(False,False,True,Release,3)	Failed	Expected: Release But was: Aim
+editmode RhythmGuideTests	Step_FollowsTheFingerAndTheWindow(True,True,True,Release,3)	Failed	Expected: Release But was: Aim
+editmode RhythmGuideTests	Streak_AMissBeforeCompact_RestartsTheGoodRun	Failed	Expected: True But was: False
+editmode RhythmGuideTests	Streak_Reset_ReturnsToFull	Failed	three new goods after the reset Expected: True But was: False
+editmode RhythmGuideTests	Streak_ThreeGoodInARow_GoesCompact	Failed	Expected: True But was: False
+editmode RhythmGuideTests	Streak_TwoMissesWhileCompact_ReturnToFull	Failed	one miss keeps it compact Expected: True But was: False
+editmode RhythmGuideTests	aim","Apunta")	Failed	Expected string length 6 but was 10. Strings differ at index 0. Expected: "Apunta" But was: "rhythm.aim" -----------^
+editmode RhythmGuideTests	waitBounce","Espera el bote")	Failed	Expected string length 14 but was 17. Strings differ at index 0. Expected: "Espera el bote" But was: "rhythm.waitBounce" -----------^
+editmode RhythmGuideTests	charge","Carga")	Failed	Expected string length 5 but was 13. Strings differ at index 0. Expected: "Carga" But was: "rhythm.charge" -----------^
+editmode RhythmGuideTests	release","¡Suelta!")	Failed	Expected string length 8 but was 14. Strings differ at index 0. Expected: "¡Suelta!" But was: "rhythm.release" -----------^
+editmode RhythmGuideTests	missEarly","Soltaste antes")	Failed	Expected string length 14 but was 16. Strings differ at index 0. Expected: "Soltaste antes" But was: "rhythm.missEarly" -----------^
+editmode RhythmGuideTests	missLate","Soltaste tarde")	Failed	Expected string length 14 but was 15. Strings differ at index 0. Expected: "Soltaste tarde" But was: "rhythm.missLate" -----------^
+editmode RhythmGuideTests	missCharge","Faltó cargar")	Failed	Expected string length 12 but was 17. Strings differ at index 0. Expected: "Faltó cargar" But was: "rhythm.missCharge" -----------^
+editmode RhythmGuideTests	assistedNote","Te marca cuándo apuntar, cargar y soltar")	Failed	Expected string length 40 but was 21. Strings differ at index 0. Expected: "Te marca cuándo apuntar, cargar y soltar" But was: "settings.assistedNote" ---------
+editmode RhythmGuideTests	 ¿Pruebas sin ayuda?")	Failed	Expected string length 40 but was 19. Strings differ at index 0. Expected: "Ya dominas el ritmo. ¿Pruebas sin ayuda?" But was: "result.assistInvite" -----------
+editmode RhythmGuideTests	assistOff","Jugar sin ayuda")	Failed	Expected string length 15 but was 16. Strings differ at index 0. Expected: "Jugar sin ayuda" But was: "result.assistOff" -----------^
+playmode ZAssistedShotTests	Diagnosis_OnlyInThePauseAfterALostPoint("early",False)	Failed	Expected: True But was: False
+playmode ZAssistedShotTests	Diagnosis_OnlyInThePauseAfterALostPoint("early",True)	Failed	Expected: True But was: False
+playmode ZAssistedShotTests	Diagnosis_OnlyInThePauseAfterALostPoint("late",False)	Failed	Expected: True But was: False
+playmode ZAssistedShotTests	Diagnosis_OnlyInThePauseAfterALostPoint("late",True)	Failed	Expected: True But was: False
+playmode ZAssistedShotTests	Diagnosis_OnlyInThePauseAfterALostPoint("none",False)	Failed	Expected: True But was: False
+playmode ZAssistedShotTests	Diagnosis_OnlyInThePauseAfterALostPoint("none",True)	Failed	Expected: True But was: False
+playmode ZAssistedShotTests	EarlyReleaseAndSide(False)	Passed	
+playmode ZAssistedShotTests	EarlyReleaseAndSide(True)	Failed	Expected: True But was: False
+playmode ZAssistedShotTests	Graduation_InviteAfterTwoAssistedWins_AndOneTapTurnsItOff(0)	Failed	the stored run follows the results Expected: 1 But was: 0
+playmode ZAssistedShotTests	Graduation_InviteAfterTwoAssistedWins_AndOneTapTurnsItOff(2)	Failed	the stored run follows the results Expected: 1 But was: 0
+playmode ZAssistedShotTests	Graduation_NeverWithTheAssistOff	Passed	
+playmode ZAssistedShotTests	Guide_ChargesWhileTheFingerIsDown	Failed	Expected: True But was: False
+playmode ZAssistedShotTests	Guide_GoesCompactAfterThreeGood_AndBackAfterTwoMisses	Failed	three good strokes in a row Expected: True But was: False
+playmode ZAssistedShotTests	Guide_WaitsForTheBounceOnTheRivalServe(False)	Passed	
+playmode ZAssistedShotTests	Guide_WaitsForTheBounceOnTheRivalServe(True)	Failed	Expected: True But was: False
+playmode ZAssistedShotTests	SettingsNote_FitsOnSEAndPro(0,Spanish)	Failed	missing element settings-assisted-note Expected: not null But was: null
+playmode ZAssistedShotTests	SettingsNote_FitsOnSEAndPro(0,English)	Failed	missing element settings-assisted-note Expected: not null But was: null
+playmode ZAssistedShotTests	SettingsNote_FitsOnSEAndPro(2,Spanish)	Failed	missing element settings-assisted-note Expected: not null But was: null
+playmode ZAssistedShotTests	SettingsNote_FitsOnSEAndPro(2,English)	Failed	missing element settings-assisted-note Expected: not null But was: null
+playmode ZAssistedShotTests	SettingsOptIn	Failed	missing element settings-assisted-note Expected: not null But was: null
+playmode rerun after fixture fix (Charge, Diagnosis)	Diagnosis_OnlyInThePauseAfterALostPoint("early",False)	Passed	
+playmode rerun after fixture fix (Charge, Diagnosis)	Diagnosis_OnlyInThePauseAfterALostPoint("early",True)	Failed	missing element rally-banner-assist Expected: not null But was: null
+playmode rerun after fixture fix (Charge, Diagnosis)	Diagnosis_OnlyInThePauseAfterALostPoint("late",False)	Passed	
+playmode rerun after fixture fix (Charge, Diagnosis)	Diagnosis_OnlyInThePauseAfterALostPoint("late",True)	Failed	missing element rally-banner-assist Expected: not null But was: null
+playmode rerun after fixture fix (Charge, Diagnosis)	Diagnosis_OnlyInThePauseAfterALostPoint("none",False)	Passed	
+playmode rerun after fixture fix (Charge, Diagnosis)	Diagnosis_OnlyInThePauseAfterALostPoint("none",True)	Failed	missing element rally-banner-assist Expected: not null But was: null
+playmode rerun after fixture fix (Charge, Diagnosis)	Guide_ChargesWhileTheFingerIsDown	Failed	Expected: Aim But was: -1

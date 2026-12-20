@@ -18,6 +18,13 @@ namespace SquashClash.Runtime.Shot
         private RallyDirector rally;
         public string Text=>IsShown ? label.text : BounceText;
         public bool IsShown {get;private set;}
+        // RED stub: the rhythm guide's read-outs, no behaviour yet.
+        public bool GuideShown=>false;
+        public RhythmStep GuideStep=>(RhythmStep)(-1);
+        public int GuideDots=>-1;
+        public string GuideText=>null;
+        public bool GuideSideRight=>false;
+        public bool GuideCompact=>false;
         public void Initialize(AppBootstrap app,ShotController controller,TimingRingView ring)
         {
             if(this.controller!=null)return;this.controller=controller;this.ring=ring;
