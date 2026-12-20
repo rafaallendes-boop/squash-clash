@@ -64,6 +64,8 @@ namespace SquashClash.Runtime.Rally
         public FatigueState RivalEnergy {get;private set;}
         public FatigueSettings FatigueSettings=>context?.Fatigue;
         public double HumanReceptionFatigue {get;private set;}
+        private bool assisted;
+        internal bool AssistedReception => Phase == RallyPhase.HumanReception && assisted;
         public double RivalReceptionFatigue {get;private set;}
         public RallyParams Params {get;private set;}=new RallyParams();
         public AiLevel Level {get;set;}=AiLevel.Medium;
@@ -101,6 +103,8 @@ namespace SquashClash.Runtime.Rally
         public PointResult? LastPoint {get;private set;}
         // Null in the plain rally (neutral launch, open score). Set in match mode: serve, rotation, game to 7 by 2.
         public MatchScore Match {get;private set;}
+        private MatchFormat? matchFormat;
+        internal CareerStage Stage { get; private set; }
         public double WaitBetweenPoints => HumanServePause ? Params.ServeKindHumanPauseSeconds :
             Match != null ? Params.MatchPauseSeconds : Params.RestartSeconds;
         public bool HumanServePause => Active && Phase == RallyPhase.PointOver && Match != null &&
@@ -155,19 +159,19 @@ namespace SquashClash.Runtime.Rally
             BeginPoint();return true;
         }
         // First Match: every point starts with the automatic serve; the human serves first.
-        public bool StartMatch() => StartMatch(null);
-        internal CareerStage Stage { get; private set; }
-        internal bool StartMatch(CareerStage stage)
+        public bool StartMatch()=>StartMatch(null);
+        internal bool StartMatch(MatchFormat? format, long? fixedSeed = null, CareerStage stage = null)
         {
             if(Active)StopMode(false);
             if(!CanStart)return false;
-            Stage = stage;
-            Active=true;practice.enabled=false;Human=Rival=null;ResetScore();Match=NewMatch();PickStyle();ModeChanged?.Invoke(true);
+            Stage=stage;
+            matchFormat=format;
+            Active=true;practice.enabled=false;Human=Rival=null;ResetScore();Match=NewMatch();PickStyle(fixedSeed);ModeChanged?.Invoke(true);
             BeginPoint();return true;
         }
-        private void PickStyle()
+        private void PickStyle(long? fixedSeed)
         {
-            MatchSeed=RandomStyles?(long)(new RallyRng(Seed*1000003L+StyleCounter++).NextBits()>>2):Seed;
+            MatchSeed=fixedSeed??(RandomStyles?(long)(new RallyRng(Seed*1000003L+StyleCounter++).NextBits()>>2):Seed);
             Style=StyleOverride??(RandomStyles?RivalStyle.FromSeed(MatchSeed):RivalStyleId.Fondista);RivalVolleys=0;
         }
         private Vector2 RivalWait()=>rivalBrain is IRallyPositioning p?p.Wait:context.WaitPosition(PlayerId.Rival);
@@ -178,7 +182,10 @@ namespace SquashClash.Runtime.Rally
 #else
             matchPlayerProfile = MatchPlayerMobility.PublicProfile;
 #endif
-            return new MatchScore((int)Params.MatchTarget, (int)Params.MatchMargin, PlayerId.Human, Stage?.BestOfThree == true);
+            if(Stage?.BestOfThree==true)
+                return new MatchScore((int)Params.MatchTarget, (int)Params.MatchMargin, PlayerId.Human, bestOfThree: true);
+            return matchFormat.HasValue ? MatchScore.ForFormat(matchFormat.Value, PlayerId.Human)
+                : new MatchScore((int)Params.MatchTarget, (int)Params.MatchMargin, PlayerId.Human);
         }
         // Skips the rest of the pause between points; the next tick starts the point.
         public void SkipWait(){if(Active&&Phase==RallyPhase.PointOver)waited=double.MaxValue/4;}
@@ -187,6 +194,7 @@ namespace SquashClash.Runtime.Rally
         {
             if(!Active)return;
             Stage = null;
+            matchFormat = null;
             Active=false;SidePoints.Reset();Phase=RallyPhase.Off;hasPending=needDecision=false;practice.enabled=true;pendingHumanServe=null;RefreshServeAim();ModeChanged?.Invoke(false);
             if(relaunchPractice)app.LaunchCurrent();
         }
@@ -263,6 +271,7 @@ namespace SquashClash.Runtime.Rally
         public void Rematch(){if(!Active)return;ResetScore();if(Match!=null)Match=NewMatch();BeginPoint();}
         private void BeginPoint()
         {
+            Match?.BeginNextGame();
             rivalDrawnInBox=false;
             pointCausal.Clear();SidePoints.BeginPoint();
             if(pendingSprintFatigue.HasValue){var p=Params.Clone();p.HumanVolleySprintFatigue=pendingSprintFatigue.Value?1:0;Params=p;pendingSprintFatigue=null;}
@@ -359,7 +368,9 @@ namespace SquashClash.Runtime.Rally
                 else controller.SetNextVolley((t,bounce)=>ctx.VolleyFor(t,rules,positions,bounce,delay,version));
             }
             controller.SetNextReceptionFatigue(HumanReceptionFatigue);controller.SetNextReceptionServe(serve);
-            controller.SetNextServeReceptionEarlyMs(context.ServeReceptionEarlyMs(PlayerId.Human,committed));
+            // Snapshot the opt-in alongside the allowance. The existing input is a total, not an increment.
+            assisted = !Autopilot && AssistedShot.Enabled;
+            controller.SetNextServeReceptionEarlyMs(assisted ? AssistedShot.EarlyMs : context.ServeReceptionEarlyMs(PlayerId.Human,committed));
             // The human's arm is read at its exact contact step, inside the authoritative solve, so bodies must be advanced to it.
             if(context.Fatigue.Enabled||!humanTraits.IsNeutral)controller.SetNextStrikerFatigue(HumanStrikerArm);
             // The fixed-body contact planner reads the human from the launch configuration, as practice already does.

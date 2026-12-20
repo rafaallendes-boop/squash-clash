@@ -68,6 +68,11 @@ namespace SquashClash.Runtime.Tests
             Assert.That(next.text,Is.EqualTo("Siguiente etapa"));
             Assert.That(next.ClassListContains("sc-button--primary"),Is.True,"primary");
             Assert.That(Find<Button>("match-result-rematch").ClassListContains("sc-button--primary"),Is.False,"«Revancha» is secondary now");
+            var share=Find<Button>("match-result-share");
+            Assert.That(Shown(share)&&share.enabledInHierarchy,Is.True,"a completed stage win can be shared");
+            Click("match-result-share");yield return null;
+            Assert.That(Shown(Find("match-result-share-notice")),Is.True,"the editor reports that the native share sheet is unavailable");
+            Assert.That(NextShown,Is.True,"sharing keeps the next-stage action");
         }
         [UnityTest] public IEnumerator NextStage_StartsTheNextStageAtOnce_WithItsLevelAndStyle_AndRestoresTheOverrides()
         {
@@ -112,6 +117,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(NextShown,Is.False);
             Assert.That(Find<Button>("match-result-rematch").ClassListContains("sc-button--primary"),Is.True,"«Revancha» stays the primary action");
             Assert.That(Find<Label>("match-result-career").text,Does.Contain("vuelve a intentarlo"),"a stage card, so the missing button is not a missing card");
+            Assert.That(Shown(Find<Button>("match-result-share")),Is.True,"a completed stage loss can be shared");
         }
         [UnityTest] public IEnumerator WinningTheFinal_DoesNotOfferNextStage_ButCrownsTheChampion()
         {
@@ -149,6 +155,7 @@ namespace SquashClash.Runtime.Tests
             Click("rally-demo");Refresh();yield return null;
             Finish(PlayerId.Human);yield return KeepUpdating();
             Assert.That(NextShown,Is.False,"the autopilot played: it counts for nothing");
+            Assert.That(root.Q<Button>("match-result-share"),Is.Null,"demo results cannot be shared");
         }
         [UnityTest] public IEnumerator NextStageButton_DoesNotStayOnTheNextCard()
         {

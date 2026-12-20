@@ -54,9 +54,9 @@ namespace SquashClash.Runtime.Rally
         private ReviewPrompt reviewPrompt;
         private Label rivalName;private string rivalNameShown;
         private Label status,humanPoints,rivalPoints,resultTitle,resultScore,resultKicker,bootTitle,fps,buildLabel,resultDuration,resultLongest,resultHighlight,resultRecord,resultCareer;
-        private Button resultRematch;
-        private Label seriesScore;
-        private int shownHumanGames = -1, shownRivalGames = -1;
+        private Button resultRematch, resultShare;
+        private Label seriesScore, careerSeriesScore, resultFormat, resultShareNotice;
+        private (int Human, int Rival, bool Career)? shownGames;
         public const string DevTitle=GameBrand.Title+" — First Ball",PlayerTitle=GameBrand.Title;
         private VisualElement score,humanChip,humanServe,rivalServe,result,scoreTie;
         private Button toggle,match,pause,next,rematch,demo,leave;
@@ -76,7 +76,7 @@ namespace SquashClash.Runtime.Rally
         private PracticeOffer practiceShown;
         private VisualElement resultActions;private Button resultMenu;private string resultRematchText=Loc.Get("result.rematch");
         public const string PracticeOfferClass="sc-result-buttons--practice";
-        // With the offer, three actions share one row at 46 px: short labels (the score is already on the card) and, in Hud.uss, less side padding.
+        // Short labels leave room for the practice offer and the share button on the same row.
         private void ShowPracticeOffer(PracticeOffer offer)
         {
             resultPracticeReception.RemoveFromHierarchy();
@@ -146,8 +146,8 @@ namespace SquashClash.Runtime.Rally
             score=new VisualElement{name="rally-score",pickingMode=PickingMode.Ignore};score.AddToClassList("sc-score");score.style.display=DisplayStyle.None;box.Add(score);
             humanChip=Chip("sc-chip--human");score.Add(humanChip);
             var humanColumn=NameColumn(Loc.Get("hud.you"),"human",humanBar);score.Add(humanColumn);
-            seriesScore=Text("","sc-score-name");seriesScore.name="career-series-score";seriesScore.AddToClassList("sc-score-style");
-            seriesScore.style.display=DisplayStyle.None;humanColumn.Add(seriesScore);
+            careerSeriesScore=Text("","sc-score-name");careerSeriesScore.name="career-series-score";careerSeriesScore.AddToClassList("sc-score-style");
+            careerSeriesScore.style.display=DisplayStyle.None;humanColumn.Add(careerSeriesScore);
             humanServe=Chip("sc-serve");score.Add(humanServe);
             humanPoints=Text("0","sc-score-points");humanPoints.name="rally-score-human";score.Add(humanPoints);var dash=Text("–","sc-score-dash");score.Add(dash);
             rivalPoints=Text("0","sc-score-points");rivalPoints.name="rally-score-rival";score.Add(rivalPoints);
@@ -158,6 +158,8 @@ namespace SquashClash.Runtime.Rally
             // Absolute, out of the flow, so no sibling moves. It is not a child of the dash: a child would stop the label from measuring its text.
             scoreTie=new VisualElement{name="rally-score-tie",pickingMode=PickingMode.Ignore};scoreTie.AddToClassList("sc-score-tie");scoreTie.style.display=DisplayStyle.None;score.Add(scoreTie);
             dash.RegisterCallback<GeometryChangedEvent>(_=>PlaceTie(dash));
+            seriesScore=Text("","sc-series-score");seriesScore.name="rally-series-score";
+            seriesScore.style.display=DisplayStyle.None;box.Add(seriesScore);
             status=new Label{name="rally-status",pickingMode=PickingMode.Ignore};
             status.AddToClassList("sc-status");status.style.whiteSpace=WhiteSpace.NoWrap;status.style.height=22;status.style.display=DisplayStyle.None;
             // One line always: a text longer than the screen is cut with an ellipsis, never wrapped or spilled.
@@ -182,6 +184,7 @@ namespace SquashClash.Runtime.Rally
             resultKicker=Text(Loc.Get("result.kicker"),"sc-result-kicker");resultKicker.name="match-result-kicker";headText.Add(resultKicker);
             resultTitle=Text("","sc-result-title");resultTitle.name="match-result-title";headText.Add(resultTitle);
             resultScore=Text("","sc-result-score");resultScore.name="match-result-score";head.Add(resultScore);
+            resultFormat=Text("","sc-result-last");resultFormat.name="match-result-format";
             resultLast=Text("","sc-result-last");resultLast.name="match-result-last";card.Add(resultLast);
             resultSummary=Text("","sc-result-last");resultSummary.name="match-result-summary";card.Add(resultSummary);
             resultDuration=Text("","sc-result-last");resultDuration.name="match-result-duration";card.Add(resultDuration);
@@ -201,6 +204,9 @@ namespace SquashClash.Runtime.Rally
             resultActions=actions;
             resultMenu=Add(actions,"match-result-menu",Loc.Get("result.menu"),()=>{MenuRequested?.Invoke();Refresh();});
             leave=Add(actions,"match-result-leave","Práctica",()=>{rally.StopMode();Refresh();});
+            resultShare=new Button(ShareResult){name="match-result-share"};
+            resultShare.AddToClassList("sc-button");
+            resultShareNotice=Text("","sc-result-note");resultShareNotice.name="match-result-share-notice";
             BuildChallengeRow(card);
             // Point banner: over the front wall, only during the pause between points (the ball is dead then).
             banner=new VisualElement{name="rally-banner",pickingMode=PickingMode.Ignore};banner.AddToClassList("sc-banner-layer");banner.style.display=DisplayStyle.None;top.Add(banner);
@@ -638,6 +644,38 @@ namespace SquashClash.Runtime.Rally
                 resultCard.resolvedStyle.opacity >= 1f && resultCard.worldBound.width > 0 && resultCard.worldBound.height > 0)
                 reviewPrompt.TickVisibleResult(rally.Match, dt);
         }
+
+        private void ShareResult()
+        {
+            if (resultAge < ResultInSeconds || replayOpen || !rally.Active ||
+                rally.Phase != RallyPhase.MatchOver || resultShare.parent == null) return;
+
+            var game = rally.Match;
+            string context = Loc.Format("result.shareRival", RivalStyle.DisplayName(rally.Style), CareerLadder.LevelName(rally.Level));
+            string detail = resultFormat.text;
+            int careerStage = app.FirstRun?.CareerStagePlaying ?? -1;
+            if (careerStage >= 0)
+            {
+                var stage = CareerLadder.Stages[careerStage];
+                detail = stage.Event + " · " + stage.Rival;
+            }
+            bool shown = ChallengeShare.ShowResult(resultTitle.text, resultScore.text, context, detail, game.Winner == PlayerId.Human);
+            if (shown)
+            {
+                resultShareNotice.RemoveFromHierarchy();
+                return;
+            }
+            resultShareNotice.text = Loc.Get("result.shareUnavailable");
+            if (resultShareNotice.parent == null)
+                resultCard.Insert(resultCard.IndexOf(resultActions) + 1, resultShareNotice);
+        }
+
+        private static string GameScores(MatchScore match)
+        {
+            var scores = new System.Collections.Generic.List<string>(match.CompletedGames.Count);
+            foreach (var game in match.CompletedGames) scores.Add(RefereeCall.Score(game.Human, game.Rival));
+            return string.Join(" · ", scores);
+        }
         public PointStreak PointStreak { get; } = new PointStreak();
         // Tally each completed point for records. A rematch or leaving clears the match totals.
         private void TrackMatch(bool active)
@@ -729,11 +767,30 @@ namespace SquashClash.Runtime.Rally
             if(next.style.display.value==DisplayStyle.Flex)PlaceNext();
             if(resultShown>0)PlaceResultFloor();
             TrackMatch(active);
+            var series=rally.Match?.IsSeries==true?rally.Match:null;
+            (int Human,int Rival,bool Career)? games=active&&series!=null
+                ?(series.HumanGames,series.RivalGames,rally.Stage!=null):null;
+            if(shownGames!=games)
+            {
+                shownGames=games;
+                seriesScore.style.display=games?.Career==false?DisplayStyle.Flex:DisplayStyle.None;
+                careerSeriesScore.style.display=games?.Career==true?DisplayStyle.Flex:DisplayStyle.None;
+                if(games.HasValue)
+                {
+                    var (humanGames,rivalGames,career)=games.Value;
+                    var label=career?careerSeriesScore:seriesScore;
+                    label.text=Loc.Format(career?"career.series":"hud.games",humanGames,rivalGames);
+                }
+            }
             // Score, server dot and result card: touched only when their value changes.
             int over=active&&rally.Phase==RallyPhase.MatchOver&&rally.Match!=null&&rally.Match.Winner.HasValue?(rally.Match.Winner.Value==PlayerId.Human?1:2):0;
             if(over!=resultShown)
             {
                 result.SetEnabled(false);
+                resultFormat.RemoveFromHierarchy();
+                resultFormat.text="";
+                resultShare.RemoveFromHierarchy();
+                resultShareNotice.RemoveFromHierarchy();
                 resultAge=-1;
                 resultShown=over;result.style.display=over!=0&&!replayOpen?DisplayStyle.Flex:DisplayStyle.None;
                 if(over!=0)
@@ -742,9 +799,13 @@ namespace SquashClash.Runtime.Rally
                     var header=result.parent.Q("boot-header");
                     if(header!=null&&!float.IsNaN(header.worldBound.yMax))result.style.top=header.worldBound.yMax-result.parent.worldBound.yMin+8;
                     resultTitle.text=Loc.Get(over==1?"result.won":"result.lost");
-                    int humanResult = rally.Match.BestOfThree ? rally.Match.HumanGames : rally.Match.Human;
-                    int rivalResult = rally.Match.BestOfThree ? rally.Match.RivalGames : rally.Match.Rival;
-                    resultScore.text=humanResult+" – "+rivalResult;
+                    int resultHuman=series?.HumanGames??rally.Match.Human;
+                    int resultRival=series?.RivalGames??rally.Match.Rival;
+                    resultScore.text=resultHuman+" – "+resultRival;
+                    var daily=app.FirstRun?.DailyPlaying;
+                    resultFormat.text=series!=null?Loc.Format("result.games",GameScores(series)):
+                        daily.HasValue?Loc.Format("daily.result",daily.Value.DateLabel):"";
+                    if(resultFormat.text.Length>0)resultCard.Insert(resultCard.IndexOf(resultLast),resultFormat);
                     resultKicker.text=Loc.Get(over==1?"result.victory":"result.defeat");
                     resultCard.EnableInClassList("sc-result-card--won",over==1);resultCard.EnableInClassList("sc-result-card--lost",over==2);
                     bool hasLast=rally.LastPoint.HasValue;resultLast.style.display=hasLast?DisplayStyle.Flex:DisplayStyle.None;
@@ -753,11 +814,16 @@ namespace SquashClash.Runtime.Rally
                     string pointLine=extended?pointSummary.Line:"";resultSummary.text=pointLine;resultSummary.style.display=pointLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.style.display=resultLongest.style.display=extended?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.text=Loc.Format("result.duration",DurationText(MatchSeconds));resultLongest.text=Loc.Format("result.longestRally",StrokesText(LongestRally));
-                    resultRematch.text=resultRematchText=extended?RematchText(over==1,humanResult,rivalResult):Loc.Get("result.rematch");
+                    resultRematch.text=resultRematchText=extended?RematchText(over==1,resultHuman,resultRival):Loc.Get("result.rematch");
                     var summary=new MatchSummary(over==1,rally.Level,rally.Match.Human,rally.Match.Rival,LongestRally,MatchSeconds,Strokes.Perfects,Strokes.BoastWinners,Strokes.Volleys,pointStreak:PointStreak.Best);
                     bool counted=MenuMatch&&!autopilotSeen&&!rally.Autopilot;
+                    if(counted)
+                    {
+                        resultShare.text=Loc.Get("result.shareCard");
+                        resultActions.Insert(resultActions.IndexOf(resultMenu),resultShare);
+                    }
                     reviewPrompt?.ObserveResult(rally.Match,counted);
-                    var broken=counted?PersonalRecords.Apply(summary):null;
+                    var broken=counted?PersonalRecords.Apply(summary,rally.Match.IsStandardGame):null;
                     string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";ShowCareerLine(careerLine);ShowNextStage(over==1&&app.FirstRun?.CareerNextStageReady==true);
                     ShowChallenge(counted,rally.Match.Human,rally.Match.Rival);
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
@@ -787,7 +853,9 @@ namespace SquashClash.Runtime.Rally
                 else
                 {
                     var ended=rally.LastPoint.Value;int tone=!ended.Winner.HasValue?0:ended.Winner.Value==PlayerId.Human?1:2;
-                    bannerTitle.text=Loc.Get(tone==1?"banner.yourPoint":tone==2?"banner.rivalPoint":"banner.noPoint");
+                    bool gameEnded=rally.Match?.BetweenGames==true;
+                    bannerTitle.text=Loc.Get(gameEnded?(tone==1?"banner.yourGame":"banner.rivalGame"):
+                        tone==1?"banner.yourPoint":tone==2?"banner.rivalPoint":"banner.noPoint");
                     bannerCause.text=CauseLine(ended)+" · "+StrokesText(ended.Shots);
                     bool serves=rally.Match!=null&&!rally.Match.Finished;bannerNext.style.display=serves?DisplayStyle.Flex:DisplayStyle.None;
                     if(serves)bannerNext.text=Loc.Format("banner.serves",RallyText.Player(rally.Match.Server),RallyText.Box(rally.Match.Box));
@@ -816,19 +884,9 @@ namespace SquashClash.Runtime.Rally
                 return;
             }
             // A point just won makes its digit pulse; a reset to zero (rematch) does not.
-            bool series = rally.Match?.BestOfThree == true;
-            int humanNow = series ? rally.Match.Human : rally.HumanPoints;
-            int rivalNow = series ? rally.Match.Rival : rally.RivalPoints;
-            if(scoreHuman!=humanNow){if(scoreHuman>=0&&humanNow>scoreHuman)pulseHuman=PulseSeconds;scoreHuman=humanNow;humanPoints.text=scoreHuman.ToString();}
-            if(scoreRival!=rivalNow){if(scoreRival>=0&&rivalNow>scoreRival)pulseRival=PulseSeconds;scoreRival=rivalNow;rivalPoints.text=scoreRival.ToString();}
-            int games = series ? rally.Match.HumanGames : -1, opponent = series ? rally.Match.RivalGames : -1;
-            if (games != shownHumanGames || opponent != shownRivalGames)
-            {
-                shownHumanGames = games;
-                shownRivalGames = opponent;
-                seriesScore.style.display = series ? DisplayStyle.Flex : DisplayStyle.None;
-                if (series) seriesScore.text = Loc.Format("career.series", games, opponent);
-            }
+            int liveHuman=series?.Human??rally.HumanPoints,liveRival=series?.Rival??rally.RivalPoints;
+            if(scoreHuman!=liveHuman){if(scoreHuman>=0&&liveHuman>scoreHuman)pulseHuman=PulseSeconds;scoreHuman=liveHuman;humanPoints.text=scoreHuman.ToString();}
+            if(scoreRival!=liveRival){if(scoreRival>=0&&liveRival>scoreRival)pulseRival=PulseSeconds;scoreRival=liveRival;rivalPoints.text=scoreRival.ToString();}
             int tie=rally.Match!=null&&rally.Match.TiedAtTarget?1:0;
             if(tie!=tieShown){tieShown=tie;scoreTie.style.display=tie==1?DisplayStyle.Flex:DisplayStyle.None;}
             // The rival's style in a match (design 2026-11-19), under «RIVAL» on the scoreboard.
@@ -842,12 +900,12 @@ namespace SquashClash.Runtime.Rally
             }
             var rules=rally.Rules;
             // Rebuild the line only when something it shows changed.
-            if(shown!=null&&phase==rally.Phase&&human==rally.HumanPoints&&rival==rally.RivalPoints&&shots==rules.Shots&&toHit==rules.ToHit&&played==rally.PointsPlayed)return;
+            if(shown!=null&&phase==rally.Phase&&human==liveHuman&&rival==liveRival&&shots==rules.Shots&&toHit==rules.ToHit&&played==rally.PointsPlayed)return;
             // A new point in a match: the server's dot pulses once.
             if(phase==RallyPhase.PointOver&&rally.Phase!=RallyPhase.PointOver&&rally.Phase!=RallyPhase.MatchOver&&rally.Match!=null)servePulse=ServePulseSeconds;
-            phase=rally.Phase;human=rally.HumanPoints;rival=rally.RivalPoints;shots=rules.Shots;toHit=rules.ToHit;played=rally.PointsPlayed;
+            phase=rally.Phase;human=liveHuman;rival=liveRival;shots=rules.Shots;toHit=rules.ToHit;played=rally.PointsPlayed;
             var last=rally.LastPoint;var game=rally.Match;
-            shown=phase==RallyPhase.MatchOver&&game!=null&&game.Winner.HasValue?RallyText.MatchOver(game.Winner.Value,game.Human,game.Rival)
+            shown=phase==RallyPhase.MatchOver&&game!=null&&game.Winner.HasValue?RallyText.MatchOver(game.Winner.Value,series?.HumanGames??game.Human,series?.RivalGames??game.Rival)
                 :phase==RallyPhase.PointOver&&last.HasValue?RallyText.Point(last.Value.Winner,last.Value.Cause,last.Value.Reception,last.Value.Shots,human,rival)
                 :game!=null?(played==0?RallyText.RivalIntro(rally.Style)+" · ":"")+RallyText.LiveMatch(human,rival,shots,toHit,game.Server,game.Box)
                 :RallyText.Live(human,rival,shots,toHit);
