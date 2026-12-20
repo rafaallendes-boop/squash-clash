@@ -63,7 +63,7 @@ namespace SquashClash.Runtime.Court
                 SetCrowdMotion(Vector4.zero);
                 return;
             }
-            if (app.Clock.Paused || resume.IsVisible) return;
+            if (app.Clock.Paused || resume.IsVisible || PointEndFreeze.Active) return;
 
             var phase = rally.Phase;
             if (lastCrowdPhase != phase || lastCrowdPoint != rally.PointsPlayed)

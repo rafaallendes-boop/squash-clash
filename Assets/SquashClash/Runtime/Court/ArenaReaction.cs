@@ -12,6 +12,7 @@ namespace SquashClash.Runtime.Court
     {
         internal ArenaMoment Moment { get; private set; }
         private MatchScore match;
+        private int completedGames;
         private bool matchBall, largeLead;
 
         internal void Close(MatchScore score, PointResult point)
@@ -19,6 +20,7 @@ namespace SquashClash.Runtime.Court
             if (match != score)
             {
                 match = score;
+                completedGames = 0;
                 matchBall = largeLead = false;
             }
             Moment = ArenaMoment.Quiet;
@@ -26,9 +28,17 @@ namespace SquashClash.Runtime.Court
             if (LongRally.IsLong(point.Winner, point.Shots)) Moment = ArenaMoment.LongRally;
             if (score == null) return;
 
-            // The first tie consumes the deficit. Only one side can have led since the last tie.
+            // A closed game may already read 0–0, or keep its final score until the next serve.
             int lead = Mathf.Abs(score.Human - score.Rival);
-            if (lead >= 3) largeLead = true;
+            int games = score.CompletedGames.Count;
+            if (games != completedGames)
+            {
+                completedGames = games;
+                largeLead = false;
+            }
+            else if (lead >= 3) largeLead = true;
+
+            // The first tie in the same game consumes the deficit.
             if (matchBall || score.MatchBall) Moment = ArenaMoment.MatchBall;
             matchBall = score.MatchBall;
             if (lead == 0 && largeLead)
