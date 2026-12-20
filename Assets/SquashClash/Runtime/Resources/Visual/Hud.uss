@@ -23,7 +23,7 @@
 }
 
 /* Fonts: set on the player's surfaces only (the developer panel keeps the theme font). */
-.sc-header, .sc-menu-layer, .sc-pause-layer, .sc-result-layer, .sc-banner-layer, .sc-referee-layer, .sc-shot-note, .sc-serve-guide-hint, .sc-ring-caption {
+.sc-header, .sc-menu-layer, .sc-pause-layer, .sc-result-layer, .sc-banner-layer, .sc-referee-layer, .sc-shot-note, .sc-serve-guide-hint, .sc-ring-caption, .sc-rhythm {
     -unity-font-definition: url("../../Visual/Fonts/Rubik-Regular SDF.asset");
     -unity-font-style: normal;
 }
@@ -228,6 +228,51 @@
     border-radius: 4px; border-width: 1px; border-color: var(--glass-edge);
 }
 
+/* «Golpe asistido», rhythm guide (spec 2026-12-20-assisted-rhythm-guide.md). A round glass capsule over the ring, so it never reads
+   as one of the square notes. Three dots fill copper, white, amber as the stroke moves from aim to charge to release; the bottom edge
+   takes the colour of the last lit dot, so the phase reads from the corner of the eye. A 3 px edge on one side hints the stroke side.
+   Compact: dots only, the word comes back at the release. Never takes a touch. */
+.sc-rhythm {
+    position: absolute;
+    flex-direction: row; align-items: center;
+    height: 30px;
+    padding-left: 11px; padding-right: 12px;
+    background-color: var(--glass);
+    border-radius: 15px;
+    border-width: 1px; border-color: var(--glass-edge);
+    border-bottom-width: 3px; border-bottom-color: var(--copper);
+    transition-property: scale; transition-duration: 0.08s;
+}
+.sc-rhythm--left { border-left-width: 3px; border-left-color: var(--glass-text); }
+.sc-rhythm--right { border-right-width: 3px; border-right-color: var(--glass-text); }
+.sc-rhythm--charge { border-bottom-color: rgb(255, 255, 255); }
+.sc-rhythm--release { border-bottom-color: var(--volley); scale: 1.08 1.08; }
+.sc-rhythm--compact { height: 24px; border-radius: 12px; padding-left: 9px; padding-right: 9px; }
+.sc-rhythm-dots { flex-direction: row; align-items: center; flex-shrink: 0; }
+.sc-rhythm-dot {
+    width: 8px; height: 8px; border-radius: 4px; margin-right: 4px;
+    border-width: 1px; border-color: rgba(255, 243, 220, 0.45);
+    background-color: rgba(0, 0, 0, 0);
+}
+.sc-rhythm-dot--3 { margin-right: 0; }
+.sc-rhythm-dot--1.sc-rhythm-dot--on { background-color: var(--copper); border-color: var(--copper); }
+.sc-rhythm-dot--2.sc-rhythm-dot--on { background-color: rgb(255, 255, 255); border-color: rgb(255, 255, 255); }
+.sc-rhythm-dot--3.sc-rhythm-dot--on { background-color: var(--volley); border-color: var(--volley); }
+.sc-rhythm-verb {
+    margin: 0; margin-left: 8px; padding: 0;
+    font-size: 19px; letter-spacing: 0.5px;
+    -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal;
+    color: var(--glass-text); white-space: nowrap; -unity-text-align: middle-left;
+}
+.sc-rhythm--release .sc-rhythm-verb { color: var(--volley); }
+/* The diagnosis between points: one more row inside the banner glass, the dots showing how far the stroke got. */
+.sc-banner-assist {
+    flex-direction: row; align-items: center;
+    margin-top: 8px; padding-top: 8px;
+    border-top-width: 1px; border-top-color: var(--glass-edge);
+}
+.sc-banner-assist-text { font-size: 14px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: var(--glass-text); margin: 0; margin-left: 8px; padding: 0; white-space: nowrap; }
+
 .sc-serve-guide {
     position: absolute;
     left: 0; right: 0; top: 0; bottom: 0;
@@ -295,6 +340,11 @@
 .sc-result-last { font-size: 14px; color: var(--ink); margin-bottom: 2px; -unity-text-align: middle-center; white-space: normal; }
 /* Stroke of the match (25 nov): one line under the longest rally, same type as the record line but in ink. */
 .sc-result-highlight { font-size: 14px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: var(--ink); margin-top: 2px; margin-bottom: 2px; -unity-text-align: middle-center; white-space: normal; }
+/* Graduation offer (rhythm guide §7): a quiet line over the actions, under a hairline, with one outlined button. */
+.sc-result-assist { width: 100%; flex-direction: row; align-items: center; margin-top: 4px; margin-bottom: 2px; padding-top: 6px; border-top-width: 1px; border-top-color: var(--ink-line); }
+.sc-result-assist-text { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: 13px; color: var(--ink); white-space: normal; -unity-text-align: middle-left; }
+.sc-result-assist .unity-button.sc-button.sc-result-assist-off { flex-shrink: 0; height: 46px; margin: 0; margin-left: 8px; padding-left: 10px; padding-right: 10px; font-size: 13px; color: var(--ink); background-color: rgba(0, 0, 0, 0); border-width: 2px; border-color: var(--ink-line); }
+.sc-result-assist .unity-button.sc-button.sc-result-assist-off:active { background-color: rgba(33, 28, 38, 0.08); }
 /* Personal records (20 nov): one line in line red when the match broke a best. */
 .sc-result-record { font-size: 14px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: var(--line-press); margin-top: 2px; margin-bottom: 2px; -unity-text-align: middle-center; white-space: normal; }
 
@@ -466,6 +516,8 @@
 #credits-body .sc-credits-section, #settings-body .sc-credits-section { margin-top: 0; margin-bottom: 4px; padding: 0; }
 #credits-body .sc-credits-lead, #credits-body .sc-credits-text, #credits-body .sc-credits-fine,
 #settings-body .sc-credits-fine { margin-bottom: 4px; padding: 0; }
+/* Under the court and shot assist row: what the assist does (rhythm guide §8). Tucked up to its row. */
+#settings-body .sc-credits-fine.sc-settings-assisted-note { margin-top: -4px; margin-bottom: 8px; }
 .sc-store-links { flex-shrink: 0; margin-top: 4px; }
 .sc-store-link-columns, .sc-store-link-footer { flex-direction: row; }
 .sc-store-link-column { flex-grow: 1; flex-basis: 0; min-width: 0; }

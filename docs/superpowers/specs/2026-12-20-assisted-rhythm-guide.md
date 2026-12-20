@@ -59,7 +59,7 @@ Un acento de 3 px en el borde izquierdo o derecho de la cápsula (`sc-rhythm--le
 
 ## 7. Graduación (mejora 7)
 
-- `sc.shot.assisted.wins`: partidos ganados seguidos con asistido. Un partido cuenta si terminó, no hubo piloto automático y todas las recepciones humanas del partido fueron asistidas (al menos una). Ganar suma 1. Perder, o terminar un partido no asistido, lo deja en 0. Apagar el asistido lo borra.
+- `sc.shot.assisted.wins`: partidos ganados seguidos con asistido. Un partido cuenta si terminó, no hubo piloto automático, el asistido seguía encendido al final y ninguna recepción humana del partido se jugó sin asistido. Un partido que se gana sin recepciones (por ejemplo, con saques ganadores) también cuenta. Ganar suma 1. Perder, o terminar un partido no asistido, lo deja en 0. Apagar el asistido lo borra.
 - Con 2 o más, la tarjeta final de un partido ganado y asistido trae `match-result-assist`: «Ya dominas el ritmo. ¿Pruebas sin ayuda?» y el botón `match-result-assist-off`, «Jugar sin ayuda» / «Play without help». Al tocarlo, el asistido queda apagado y la línea pasa a «Golpe asistido: no» (el texto del interruptor de Ajustes).
 
 ## 8. Ajustes

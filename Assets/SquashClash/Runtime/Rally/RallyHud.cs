@@ -792,6 +792,7 @@ namespace SquashClash.Runtime.Rally
                 resultShare.RemoveFromHierarchy();
                 resultShareNotice.RemoveFromHierarchy();
                 resultAge=-1;
+                ShowGraduation(false);
                 resultShown=over;result.style.display=over!=0&&!replayOpen?DisplayStyle.Flex:DisplayStyle.None;
                 if(over!=0)
                 {
@@ -828,6 +829,7 @@ namespace SquashClash.Runtime.Rally
                     ShowChallenge(counted,rally.Match.Human,rally.Match.Rival);
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     string recordLine=PersonalRecords.CardLine(broken);resultRecord.text=recordLine;resultRecord.style.display=recordLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
+                    ShowGraduation(over==1);
                     ShowSides(extended);
                     resultAge=0;resultCard.style.opacity=0;
                     resultCard.style.scale=new Scale(new Vector3(.88f,.88f,1));
@@ -849,7 +851,7 @@ namespace SquashClash.Runtime.Rally
             if(point!=bannerPoint)
             {
                 bannerPoint=point;
-                if(point<0){bannerAge=-1;}
+                if(point<0){bannerAge=-1;ShowBannerAssist(false);}
                 else
                 {
                     var ended=rally.LastPoint.Value;int tone=!ended.Winner.HasValue?0:ended.Winner.Value==PlayerId.Human?1:2;
@@ -860,6 +862,7 @@ namespace SquashClash.Runtime.Rally
                     bool serves=rally.Match!=null&&!rally.Match.Finished;bannerNext.style.display=serves?DisplayStyle.Flex:DisplayStyle.None;
                     if(serves)bannerNext.text=Loc.Format("banner.serves",RallyText.Player(rally.Match.Server),RallyText.Box(rally.Match.Box));
                     if(tone!=bannerTone){bannerTone=tone;Tone(bannerCard,"sc-banner",tone);}
+                    ShowBannerAssist(true);
                     PlaceBanner();
                     bannerAge=0;bannerCard.style.opacity=0;bannerCard.style.translate=new Translate(0,-12);
                 }

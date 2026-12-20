@@ -112,7 +112,10 @@ namespace SquashClash.Runtime.Tests
                 input.ReadRealTime = () => app.Host.ObservedRealTime;
                 screen = InputSystem.AddDevice<Touchscreen>();
             }
-            InputSystem.QueueStateEvent(screen, new TouchState { touchId = 1, phase = phase, position = new Vector2(200, 300) }, app.Host.ObservedRealTime);
+            // On the front wall (z = 0), centred and high above the tin: an M2-4 aim, as a player holds it.
+            var court = app.Host.ActiveConfig.Court;
+            Vector2 at = UnityEngine.Camera.main.WorldToScreenPoint(new Vector3(court.Width / 2, 2.5f, 0));
+            InputSystem.QueueStateEvent(screen, new TouchState { touchId = 1, phase = phase, position = at }, app.Host.ObservedRealTime);
             InputSystem.Update();
         }
         private VisualElement Optional(string name) => root.Q(name);
@@ -295,7 +298,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Drive(ReceptionAhead, 60), Is.True);
             Caption.Tick();
             Assert.That(Caption.GuideCompact, Is.True, "three good strokes in a row");
-            Assert.That(Caption.GuideStep, Is.EqualTo(RhythmStep.Aim));
+            Assert.That(Caption.GuideStep, Is.EqualTo(RhythmStep.Aim).Or.EqualTo(RhythmStep.WaitBounce), "the first step (a rival lob asks for the bounce)");
             Assert.That(Caption.GuideText, Is.Empty, "compact: no word before the window");
             Assert.That(Find("rhythm-guide-verb").style.display.value, Is.EqualTo(DisplayStyle.None));
             Assert.That(Find("rhythm-guide").ClassListContains("sc-rhythm--compact"), Is.True);
@@ -316,7 +319,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Drive(ReceptionAhead, 60), Is.True);
             Caption.Tick();
             Assert.That(Caption.GuideCompact, Is.False, "two misses bring the words back");
-            Assert.That(Caption.GuideText, Is.EqualTo("Apunta"));
+            Assert.That(Caption.GuideText, Is.EqualTo("Apunta").Or.EqualTo("Espera el bote"));
         }
 
         // The one-line diagnosis appears only in the pause after a point lost on timing, and never with the assist off.
@@ -343,6 +346,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Drive(() => rally.Phase == RallyPhase.PointOver, 30), Is.True);
             Assert.That(rally.LastPoint.Value.Winner, Is.EqualTo(PlayerId.Rival));
             hud.Refresh();
+            hud.Tick(RallyHud.BannerInSeconds);
             yield return Settle();
             if (!assisted)
             {

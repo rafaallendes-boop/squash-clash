@@ -308,6 +308,7 @@ namespace SquashClash.Runtime.App
             gameObject.AddComponent<SquashClash.Runtime.Shot.PracticeTask>().Initialize(this,shot);
             var practice=gameObject.AddComponent<SquashClash.Runtime.Shot.PracticeMode>();practice.Initialize(this,shot);
             var rally=gameObject.AddComponent<SquashClash.Runtime.Rally.RallyDirector>();rally.Initialize(this,shot,practice,placeholderPlayers);
+            gameObject.AddComponent<SquashClash.Runtime.Shot.AssistedCoach>().Initialize(shot,rally);
             gameObject.AddComponent<SquashClash.Runtime.Shot.ShotDrillMode>().Initialize(this,shot,practice,rally);
             gameObject.AddComponent<SquashClash.Runtime.Visual.RivalServeRitualView>().Initialize(this,rally,ballView,aids);
             userRally=rally;rally.RallyStarted+=OnUserRallyStarted;rally.PointEnded+=OnUserPointEnded;rally.ModeChanged+=OnUserModeChanged;

@@ -66,6 +66,11 @@ namespace SquashClash.Runtime.Rally
         public double HumanReceptionFatigue {get;private set;}
         private bool assisted;
         internal bool AssistedReception => Phase == RallyPhase.HumanReception && assisted;
+        // Rhythm guide (spec 2026-12-20-assisted-rhythm-guide.md), presentation only: the last human reception was assisted, and it
+        // asks for the bounce first (the rival's serve or a rival lob, ShotHeight.High). Snapshotted with the opt-in at each launch.
+        private bool bounceFirst;
+        internal bool LastHumanReceptionAssisted => assisted;
+        internal bool AssistedBounceFirst => AssistedReception && bounceFirst;
         public double RivalReceptionFatigue {get;private set;}
         public RallyParams Params {get;private set;}=new RallyParams();
         public AiLevel Level {get;set;}=AiLevel.Medium;
@@ -344,7 +349,7 @@ namespace SquashClash.Runtime.Rally
             var stance=p.Stance;
             return new VolleyCommit(true,p.Plan,body,()=>{Human.Sprint=sprint;Human.MoveTo(stance,remaining,BodyPhase.Approaching,BodyPhase.Set);HumanSprintCost=cost;},"committed");
         }
-        private void LaunchToHuman(BallState ball,double? frozenFatigue=null,bool serve=false)
+        private void LaunchToHuman(BallState ball,double? frozenFatigue=null,bool serve=false,bool rivalLob=false)
         {
             Human.Sprint=1;HumanSprintCost=0;LastHumanOffer=VolleyOfferDetail.None("not-planned");
             HumanReceptionFatigue=frozenFatigue??context.Fatigue.Factor(HumanEnergy.Energy);
@@ -369,7 +374,7 @@ namespace SquashClash.Runtime.Rally
             }
             controller.SetNextReceptionFatigue(HumanReceptionFatigue);controller.SetNextReceptionServe(serve);
             // Snapshot the opt-in alongside the allowance. The existing input is a total, not an increment.
-            assisted = !Autopilot && AssistedShot.Enabled;
+            assisted = !Autopilot && AssistedShot.Enabled;bounceFirst = serve || rivalLob;
             controller.SetNextServeReceptionEarlyMs(assisted ? AssistedShot.EarlyMs : context.ServeReceptionEarlyMs(PlayerId.Human,committed));
             // The human's arm is read at its exact contact step, inside the authoritative solve, so bodies must be advanced to it.
             if(context.Fatigue.Enabled||!humanTraits.IsNeutral)controller.SetNextStrikerFatigue(HumanStrikerArm);
@@ -639,7 +644,7 @@ namespace SquashClash.Runtime.Rally
                     // Style recovery: from the ball just struck and the shared predictor only (cover after an own short ball).
                     Rival.MoveTo(rivalBrain is IRallyPositioning p?p.Recovery(new AiObservation(struck,Rival.Position,Rival.Velocity,Human.Position,Human.Velocity,committed.Shots,committed.FloorBounces,committed.FrontWallReached)):context.WaitPosition(PlayerId.Rival),0,BodyPhase.Recovering,BodyPhase.Waiting);
                     // The rival's stroke: a new launch from the exact state of its contact step.
-                    LaunchToHuman(struck,humanFatigue);
+                    LaunchToHuman(struck,humanFatigue,rivalLob:pendingShot.Option.Height==ShotHeight.High);
                     return;
                 }
                 SystemFaults++;rivalReception=ReceptionResult.SystemFault;

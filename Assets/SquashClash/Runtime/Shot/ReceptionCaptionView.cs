@@ -10,62 +10,106 @@ namespace SquashClash.Runtime.Shot
     // The white-ring half of the rule («Anillo blanco: espera el bote y golpea.», ReceptionRule.White), on the white (bounce) ring of the human's reception of the rival's serve (PO, 23 nov). Pure view: it reads the
     // ring and the controller and never touches a clock, a timing window, a contact or the ball. Its look lives in Visual/Hud.uss
     // (.sc-ring-caption): a small glass pill above the ring's outer circle, kept inside the panel.
+    // With «Golpe asistido» on, the rhythm guide (spec 2026-12-20-assisted-rhythm-guide.md) takes the pill's place: three phase dots,
+    // the verb of the step (Apunta / Espera el bote / Carga / ¡Suelta!) and a side accent. It is built the first time it is needed, so
+    // with the assist off the panel holds exactly what it held before.
     public sealed class ReceptionCaptionView : MonoBehaviour
     {
         public static string BounceText=>ReceptionRule.White;
         private const float Gap=.05f,Side=8,FallbackHalfWidth=60;
-        private ShotController controller;private TimingRingView ring;private VisualElement root;private Label label;
-        private RallyDirector rally;
-        public string Text=>IsShown ? label.text : BounceText;
+        private static readonly string[] StepClasses={"sc-rhythm--aim","sc-rhythm--wait","sc-rhythm--charge","sc-rhythm--release"};
+        private AppBootstrap app;private ShotController controller;private TimingRingView ring;private VisualElement root;private Label label;
+        private RallyDirector rally;private GesturePreview preview;private AssistedCoach coach;
+        private VisualElement guide;private readonly VisualElement[] dots=new VisualElement[3];private Label verb;private int painted=-1;
+        public string Text=>GuideShown?GuideText:BounceText;
         public bool IsShown {get;private set;}
-        // RED stub: the rhythm guide's read-outs, no behaviour yet.
-        public bool GuideShown=>false;
-        public RhythmStep GuideStep=>(RhythmStep)(-1);
-        public int GuideDots=>-1;
-        public string GuideText=>null;
-        public bool GuideSideRight=>false;
-        public bool GuideCompact=>false;
+        // The guide as last drawn: whether it shows, its step, how many dots are lit, the verb ("" when compact hides it), the side.
+        public bool GuideShown {get;private set;}
+        public RhythmStep GuideStep {get;private set;}
+        public int GuideDots=>GuideShown?RhythmGuide.Dots(GuideStep):0;
+        public string GuideText {get;private set;}="";
+        public bool GuideSideRight {get;private set;}
+        public bool GuideCompact {get;private set;}
         public void Initialize(AppBootstrap app,ShotController controller,TimingRingView ring)
         {
-            if(this.controller!=null)return;this.controller=controller;this.ring=ring;
+            if(this.controller!=null)return;this.app=app;this.controller=controller;this.ring=ring;
             root=app.GetComponent<UIDocument>().rootVisualElement;
             label=new Label(BounceText){name="ring-caption",pickingMode=PickingMode.Ignore};label.AddToClassList("sc-ring-caption");
             label.style.display=DisplayStyle.None;root.Add(label);
         }
-        // Keep the white serve reminder. In assisted play show the side of the visible opportunity,
-        // using the drawn hand only for the label. Neither the plan nor the stroke is mirrored.
+        // Off: the white serve reminder only, as before. On: the guide replaces it (its first step says «Espera el bote» there).
         public void Tick()
         {
             if(controller==null||label==null)return;
             if(rally==null)rally=GetComponent<RallyDirector>();
             bool volley=ring.Tint==ShotController.VolleyTint;
-            bool reminder=controller.ServeReception&&!volley;
             bool assisted=rally!=null&&rally.AssistedReception;
+            bool reminder=!assisted&&controller.ServeReception&&!volley;
             IsShown=ring.Visible&&(reminder||assisted);
-            label.style.display=IsShown?DisplayStyle.Flex:DisplayStyle.None;
-            if(!IsShown)return;
-            if(assisted)
+            bool showReminder=ring.Visible&&reminder;
+            label.style.display=showReminder?DisplayStyle.Flex:DisplayStyle.None;
+            if(showReminder){label.text=BounceText;Place(label);}
+            GuideShown=ring.Visible&&assisted;
+            if(guide!=null)guide.style.display=GuideShown?DisplayStyle.Flex:DisplayStyle.None;
+            if(GuideShown)TickGuide(volley);
+        }
+        private void TickGuide(bool volley)
+        {
+            if(preview==null)preview=GetComponent<GesturePreview>();
+            if(coach==null)coach=GetComponent<AssistedCoach>();
+            var plan=volley?controller.Volley.Plan:controller.Plan;
+            var clock=app.Host.ClockMap;double now=app.Host.ObservedRealTime;
+            bool open=plan.Exists&&plan.TStarStep>=0&&clock.TrySimToReal(plan.KIn.Step,plan.KIn.Fraction,out double kin)&&
+                clock.TrySimToReal(plan.KOut.Step,plan.KOut.Fraction,out double kout)&&clock.TrySimToReal(plan.TStarStep,0,out double target)&&
+                RhythmGuide.ReleaseOpen(now,kin,kout,target,controller.ServeReceptionEarlyMs,controller.Snapshot.Timing);
+            bool waitBounce=!volley&&rally.AssistedBounceFirst&&rally.Rules.FloorBounces==0;
+            GuideStep=RhythmGuide.StepFor(waitBounce,preview!=null&&preview.Active,open);
+            GuideCompact=coach!=null&&coach.Compact;
+            // The side as #260 named it, drawn rather than written: drive on the right, backhand on the left, for the drawn hand.
+            GuideSideRight=(plan.Side==StrokeSide.Drive)!=Handedness.Left;
+            bool word=!GuideCompact||GuideStep==RhythmStep.Release;
+            GuideText=word?Loc.Get(RhythmGuide.TextKey(GuideStep)):"";
+            EnsureGuide();
+            int key=(int)GuideStep|(GuideCompact?8:0)|(GuideSideRight?16:0)|((int)Loc.Current<<5);
+            if(key!=painted)
             {
-                var plan=volley?controller.Volley.Plan:controller.Plan;
-                bool drive=(plan.Side==StrokeSide.Drive)!=Handedness.Left;
-                string side=Loc.Get(drive?"trait.forehand":"trait.backhand");
-                label.text=reminder?side+"\n"+BounceText:side;
+                painted=key;
+                for(int i=0;i<StepClasses.Length;i++)guide.EnableInClassList(StepClasses[i],i==(int)GuideStep);
+                guide.EnableInClassList("sc-rhythm--compact",GuideCompact);
+                guide.EnableInClassList("sc-rhythm--right",GuideSideRight);guide.EnableInClassList("sc-rhythm--left",!GuideSideRight);
+                int lit=RhythmGuide.Dots(GuideStep);
+                for(int i=0;i<dots.Length;i++)dots[i].EnableInClassList("sc-rhythm-dot--on",i<lit);
+                verb.text=GuideText;verb.style.display=word?DisplayStyle.Flex:DisplayStyle.None;
             }
-            else label.text=BounceText;
-            Place();
+            Place(guide);
+        }
+        private void EnsureGuide()
+        {
+            if(guide!=null)return;
+            guide=new VisualElement{name="rhythm-guide",pickingMode=PickingMode.Ignore};guide.AddToClassList("sc-rhythm");
+            var row=new VisualElement{name="rhythm-guide-dots",pickingMode=PickingMode.Ignore};row.AddToClassList("sc-rhythm-dots");guide.Add(row);
+            for(int i=0;i<dots.Length;i++)
+            {
+                dots[i]=new VisualElement{name="rhythm-guide-dot",pickingMode=PickingMode.Ignore};
+                dots[i].AddToClassList("sc-rhythm-dot");dots[i].AddToClassList("sc-rhythm-dot--"+(i+1));row.Add(dots[i]);
+            }
+            verb=new Label{name="rhythm-guide-verb",pickingMode=PickingMode.Ignore};verb.AddToClassList("sc-rhythm-verb");guide.Add(verb);
+            root.Add(guide);
         }
         private void LateUpdate()=>Tick();
-        private void Place()
+        private void Place(VisualElement element)
         {
             var camera=UnityEngine.Camera.main;float panelW=root.layout.width,panelH=root.layout.height;
-            if(camera==null||float.IsNaN(panelW)||float.IsNaN(panelH)||panelW<=0||panelH<=0||Screen.width<=0||Screen.height<=0)return;
+            if(camera==null||float.IsNaN(panelW)||float.IsNaN(panelH)||panelW<=0||panelH<=0)return;
             var top=ring.CuePosition+camera.transform.up*(TimingRingView.OuterRadius+Gap);
-            var screen=camera.WorldToScreenPoint(top);if(screen.z<=0)return;
-            float half=label.resolvedStyle.width;half=float.IsNaN(half)||half<=0?FallbackHalfWidth:half/2;
-            float x=Mathf.Clamp(screen.x/Screen.width*panelW,half+Side,Mathf.Max(half+Side,panelW-half-Side));
-            label.style.left=x;label.style.top=(Screen.height-screen.y)/Screen.height*panelH;
-            label.style.translate=new Translate(Length.Percent(-50),Length.Percent(-100));
+            // Through the camera's viewport, as the serve guide projects (RallyHud): the same point on a phone, where the camera fills the
+            // screen, and also right when the camera draws into a texture of another size (device tests and captures).
+            var point=camera.WorldToViewportPoint(top);if(point.z<=0)return;var viewport=camera.rect;
+            float half=element.resolvedStyle.width;half=float.IsNaN(half)||half<=0?FallbackHalfWidth:half/2;
+            float x=Mathf.Clamp((viewport.x+point.x*viewport.width)*panelW,half+Side,Mathf.Max(half+Side,panelW-half-Side));
+            element.style.left=x;element.style.top=(1-viewport.y-point.y*viewport.height)*panelH;
+            element.style.translate=new Translate(Length.Percent(-50),Length.Percent(-100));
         }
-        private void OnDestroy()=>label?.RemoveFromHierarchy();
+        private void OnDestroy(){label?.RemoveFromHierarchy();guide?.RemoveFromHierarchy();}
     }
 }
