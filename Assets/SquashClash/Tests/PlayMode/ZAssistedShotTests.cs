@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using SquashClash.Core.Court;
 using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
@@ -119,6 +120,51 @@ namespace SquashClash.Runtime.Tests
             InputSystem.Update();
         }
         private VisualElement Optional(string name) => root.Q(name);
+        private TimingRingView Ring => app.GetComponent<TimingRingView>();
+        // The first floor contact of the prediction, on the real clock through ClockMap (spec §2): what «Espera el bote» waits for.
+        private bool PredictedBounce(out double real)
+        {
+            foreach (var e in app.Host.Prediction.Contacts)
+                if (e.Surface == SurfaceId.Floor && !e.Persistent)
+                    return app.Host.ClockMap.TrySimToReal(e.Step - 1, e.TimeInStep * app.Clock.StepHz, out real);
+            real = 0;
+            return false;
+        }
+        // The first step of the guide as the spec defines it: «Espera el bote» while a serve or a rival lob has its bounce still ahead.
+        private RhythmStep FirstStep() =>
+            rally.AssistedBounceFirst && !controller.VolleyShown && PredictedBounce(out double bounce) && app.Host.ObservedRealTime < bounce
+                ? RhythmStep.WaitBounce : RhythmStep.Aim;
+        // No piece of the guide or of the diagnosis row anywhere in the HUD tree (spec §1, C2).
+        private static readonly string[] GuideNames = { "rhythm-guide", "rhythm-guide-dots", "rhythm-guide-dot", "rhythm-guide-verb", "rally-banner-assist", "rally-banner-assist-text" };
+        private void AssertNoGuide(string context)
+        {
+            foreach (var name in GuideNames) Assert.That(Optional(name), Is.Null, context + ": " + name + " is still in the tree");
+            foreach (var cls in new[] { "sc-rhythm", "sc-rhythm-dots", "sc-rhythm-dot", "sc-rhythm-verb", "sc-banner-assist" })
+                Assert.That(root.Query(className: cls).ToList(), Is.Empty, context + ": ." + cls + " is still in the tree");
+        }
+        // Matches to one point, as the graduation test plays them.
+        private void StartOnePointMatches()
+        {
+            rally.Autopilot = false; rally.RandomStyles = false; rally.Seed = 3; rally.Level = AiLevel.Medium; rally.StyleOverride = RivalStyleId.Fondista;
+            rally.SetNewServe(false);
+            rally.SetParams(new RallyParams { MatchTarget = 1, MatchMargin = 1 });
+            Assert.That(rally.StartMatch(), Is.True);
+        }
+        // One match, perfect releases at T*, the guide drawn every step; true if the guide showed at some point. step runs before each swing.
+        private bool PlayOnePointMatch(Action step = null)
+        {
+            bool guided = false;
+            bool over = Drive(() =>
+            {
+                Caption.Tick(); guided |= Caption.GuideShown;
+                if (rally.Phase == RallyPhase.MatchOver) return true;
+                step?.Invoke();
+                if (ReceptionAhead()) Swing(Real(new SimTime(controller.Plan.TStarStep, 0)));
+                return false;
+            }, 120);
+            Assert.That(over, Is.True, "the match must finish");
+            return guided;
+        }
 
         [UnityTest] public IEnumerator SettingsOptIn()
         {
@@ -298,7 +344,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Drive(ReceptionAhead, 60), Is.True);
             Caption.Tick();
             Assert.That(Caption.GuideCompact, Is.True, "three good strokes in a row");
-            Assert.That(Caption.GuideStep, Is.EqualTo(RhythmStep.Aim).Or.EqualTo(RhythmStep.WaitBounce), "the first step (a rival lob asks for the bounce)");
+            Assert.That(Caption.GuideStep, Is.EqualTo(FirstStep()), "the first step: «Espera el bote» before the bounce of a serve or a rival lob, «Apunta» otherwise");
             Assert.That(Caption.GuideText, Is.Empty, "compact: no word before the window");
             Assert.That(Find("rhythm-guide-verb").style.display.value, Is.EqualTo(DisplayStyle.None));
             Assert.That(Find("rhythm-guide").ClassListContains("sc-rhythm--compact"), Is.True);
@@ -319,7 +365,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Drive(ReceptionAhead, 60), Is.True);
             Caption.Tick();
             Assert.That(Caption.GuideCompact, Is.False, "two misses bring the words back");
-            Assert.That(Caption.GuideText, Is.EqualTo("Apunta").Or.EqualTo("Espera el bote"));
+            Assert.That(Caption.GuideText, Is.EqualTo(FirstStep() == RhythmStep.WaitBounce ? "Espera el bote" : "Apunta"));
         }
 
         // The one-line diagnosis appears only in the pause after a point lost on timing, and never with the assist off.
@@ -423,6 +469,124 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Optional("match-result-assist"), Is.Null);
             Assert.That(Optional("rhythm-guide"), Is.Null);
             Assert.That(Optional("rally-banner-assist"), Is.Null);
+        }
+
+        // C2 after use: the guide was built in a match, then the assist goes off in Ajustes. Nothing of the guide stays in the tree, there or
+        // in the next match.
+        [UnityTest] public IEnumerator AssistOffInSettings_AfterTheGuideWasUsed_LeavesNoGuideInTheTree()
+        {
+            yield return Boot(Phones[2], true);
+            PlayerPrefs.SetInt("sc.firstRun.tutorialSeen", 1);
+            PlayerPrefs.SetInt(Key, 1);
+            yield return Settle();
+            Click("menu-play");
+            yield return Settle();
+            Assert.That(Drive(() => { Caption.Tick(); return Caption.GuideShown; }, 60), Is.True, "fixture: the guide shows in the match");
+            Assert.That(Optional("rhythm-guide"), Is.Not.Null, "fixture: the guide was built");
+            flow.OpenMenu();
+            yield return Settle();
+            Click("menu-settings");
+            Click("settings-assisted-shot");
+            Assert.That(PlayerPrefs.GetInt(Key), Is.Zero, "fixture: the assist is off");
+            yield return Settle();
+            AssertNoGuide("assist off in Ajustes");
+            Click("settings-back");
+            yield return Settle();
+            Click("menu-play");
+            yield return Settle();
+            Assert.That(Drive(() => { Caption.Tick(); return rally.Phase == RallyPhase.HumanReception && Ring.Visible; }, 60), Is.True,
+                "fixture: a human reception with the ring in the next match");
+            Caption.Tick();
+            yield return Settle();
+            AssertNoGuide("next match with the assist off");
+        }
+
+        // C2 after use: «Jugar sin ayuda» on the result card switches the assist off; the card keeps its «Golpe asistido: no» line (§7), and
+        // no piece of the guide stays in the tree, there or in the rematch.
+        [UnityTest] public IEnumerator AssistOffFromTheResultCard_AfterTheGuideWasUsed_LeavesNoGuideInTheTree()
+        {
+            yield return Boot(Phones[2], false);
+            PlayerPrefs.SetInt(Key, 1);
+            app.Clock.Paused = false;
+            StartOnePointMatches();
+            bool offered = false;
+            for (int match = 0; match < 24 && !offered; match++)
+            {
+                if (match > 0) { rally.Rematch(); hud.Refresh(); }
+                PlayerPrefs.SetInt(WinsKey, 1);
+                bool guided = PlayOnePointMatch();
+                offered = guided && rally.Match.Winner == PlayerId.Human;
+            }
+            Assert.That(offered, Is.True, "fixture: an assisted win, with the guide used, after one stored win");
+            hud.Tick(RallyHud.ResultInSeconds);
+            yield return Settle();
+            Click("match-result-assist-off");
+            yield return Settle();
+            Assert.That(PlayerPrefs.GetInt(Key), Is.Zero, "fixture: the assist is off");
+            Assert.That(Find<Label>("match-result-assist-text").text, Is.EqualTo("Golpe asistido: no"));
+            AssertNoGuide("assist off from «Jugar sin ayuda»");
+            rally.Rematch(); hud.Refresh();
+            Assert.That(Drive(() => { Caption.Tick(); return rally.Phase == RallyPhase.HumanReception && Ring.Visible; }, 60), Is.True,
+                "fixture: a human reception with the ring in the rematch");
+            Caption.Tick();
+            yield return Settle();
+            AssertNoGuide("rematch with the assist off");
+            Assert.That(Optional("match-result-assist"), Is.Null, "no offer row once the card is gone");
+        }
+
+        // §7: a match that went through Demo at any moment never counts, even when Demo was switched on during the rival's reception and
+        // off again before the next human reception.
+        [UnityTest] public IEnumerator Graduation_AMatchThatWentThroughDemo_NeverCounts()
+        {
+            yield return Boot(Phones[2], false);
+            PlayerPrefs.SetInt(Key, 1);
+            app.Clock.Paused = false;
+            StartOnePointMatches();
+            bool checkedWin = false;
+            for (int match = 0; match < 24 && !checkedWin; match++)
+            {
+                if (match > 0) { rally.Rematch(); hud.Refresh(); }
+                PlayerPrefs.SetInt(WinsKey, 1);
+                bool demo = false;
+                PlayOnePointMatch(() =>
+                {
+                    if (demo || rally.Phase != RallyPhase.RivalReception) return;
+                    // One step of Demo while the rival receives: no human launch is snapshotted under it.
+                    rally.Autopilot = true; StepOnce(StepReal); rally.Autopilot = false; demo = true;
+                });
+                if (!demo || rally.Match.Winner != PlayerId.Human) continue;
+                checkedWin = true;
+                Assert.That(PlayerPrefs.GetInt(WinsKey, 0), Is.Zero, "a won match that went through Demo resets the run");
+                hud.Tick(RallyHud.ResultInSeconds);
+                yield return Settle();
+                Assert.That(Optional("match-result-assist"), Is.Null, "no offer after a match that went through Demo");
+            }
+            Assert.That(checkedWin, Is.True, "fixture: a won match with Demo during the rival's reception");
+        }
+
+        // A rival lob (ShotHeight.High) asks for the bounce too: «Espera el bote» until the first floor contact of the prediction.
+        [UnityTest] public IEnumerator Guide_WaitsForTheBounceOnARivalLob()
+        {
+            yield return Boot(Phones[2], false);
+            PlayerPrefs.SetInt(Key, 1);
+            app.Clock.Paused = false;
+            rally.Autopilot = false; rally.RandomStyles = false; rally.Seed = 1; rally.Level = AiLevel.Medium; rally.StyleOverride = RivalStyleId.Fondista;
+            rally.AutoRestart = true;
+            Assert.That(rally.StartMode(), Is.True);
+            bool lob = Drive(() =>
+            {
+                if (rally.Phase == RallyPhase.HumanReception && !controller.ServeReception && rally.AssistedBounceFirst && !controller.VolleyShown &&
+                    Ring.Visible && Ring.Tint != ShotController.VolleyTint && PredictedBounce(out double bounce) && bounce > app.Host.ObservedRealTime + StepReal)
+                    return true;
+                if (ReceptionAhead()) Swing(Real(new SimTime(controller.Plan.TStarStep, 0)));
+                return false;
+            }, 240);
+            Assert.That(lob, Is.True, "fixture: a rival lob reaches the human with its bounce ahead");
+            Caption.Tick();
+            Assert.That(Caption.GuideShown, Is.True);
+            Assert.That(Caption.GuideStep, Is.EqualTo(RhythmStep.WaitBounce));
+            Assert.That(Caption.GuideText, Is.EqualTo("Espera el bote"));
+            Assert.That(Find<Label>("rhythm-guide-verb").text, Is.EqualTo("Espera el bote"));
         }
     }
 }

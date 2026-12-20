@@ -1,4 +1,5 @@
 using SquashClash.Core.Rally;
+using SquashClash.Core.Simulation;
 namespace SquashClash.Core.Shot
 {
     // Assisted rhythm guide (spec 2026-12-20-assisted-rhythm-guide.md). Presentation only: nothing here decides a contact.
@@ -27,6 +28,16 @@ namespace SquashClash.Core.Shot
             if(nowReal<(kInReal-earlyMs/1000)+timing.LatencyCompMs/1000)return false;
             if(corrected>kOutReal)return false;
             return !timing.ValidLimitOn||corrected>=targetReal-timing.ValidMs/1000&&corrected<=targetReal+timing.ValidMs/1000;
+        }
+        // RED stub (to be replaced): today's view behaviour, the volley plan whenever one is offered and the time edges alone.
+        public static bool ReleaseOpen(double releaseReal,PresentedPlans bounce,PresentedPlans volleyPlans,in VolleyOpportunity volley,ClockMap clock,
+            Trajectory authoritative,TimingSettings timing,double earlyAllowanceMs,out Opportunity used)
+        {
+            used=volleyPlans!=null&&volley.Exists?Opportunity.Volley:Opportunity.Bounce;
+            var plans=used==Opportunity.Volley?volleyPlans:bounce;
+            return plans!=null&&plans.TryVisibleAt(releaseReal,out var plan,out double target)&&plan.Exists&&plan.TStarStep>=0&&
+                clock.TrySimToReal(plan.KIn.Step,plan.KIn.Fraction,out double kin)&&clock.TrySimToReal(plan.KOut.Step,plan.KOut.Fraction,out double kout)&&
+                ReleaseOpen(releaseReal,kin,kout,target,earlyAllowanceMs,timing);
         }
         // Only a point the human lost by a double bounce on an assisted reception that was judged on timing.
         public static RhythmMiss Diagnose(bool assisted,bool humanLost,bool doubleBounce,ReceptionResult? reception)
