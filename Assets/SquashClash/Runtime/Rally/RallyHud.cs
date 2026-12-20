@@ -55,8 +55,8 @@ namespace SquashClash.Runtime.Rally
         private Label rivalName;private string rivalNameShown;
         private Label status,humanPoints,rivalPoints,resultTitle,resultScore,resultKicker,bootTitle,fps,buildLabel,resultDuration,resultLongest,resultHighlight,resultRecord,resultCareer;
         private Button resultRematch, resultShare;
-        private Label seriesScore, resultFormat, resultShareNotice;
-        private (int Human, int Rival)? shownGames;
+        private Label seriesScore, careerSeriesScore, resultFormat, resultShareNotice;
+        private (int Human, int Rival, bool Career)? shownGames;
         public const string DevTitle=GameBrand.Title+" — First Ball",PlayerTitle=GameBrand.Title;
         private VisualElement score,humanChip,humanServe,rivalServe,result,scoreTie;
         private Button toggle,match,pause,next,rematch,demo,leave;
@@ -144,7 +144,11 @@ namespace SquashClash.Runtime.Rally
             box.style.alignItems=Align.Center;box.style.marginTop=6;box.style.maxWidth=Length.Percent(100);box.style.flexShrink=1;parent.Add(box);
             // Score: big digits between the two shirt colours; the yellow dot marks the server during a match.
             score=new VisualElement{name="rally-score",pickingMode=PickingMode.Ignore};score.AddToClassList("sc-score");score.style.display=DisplayStyle.None;box.Add(score);
-            humanChip=Chip("sc-chip--human");score.Add(humanChip);score.Add(NameColumn(Loc.Get("hud.you"),"human",humanBar));humanServe=Chip("sc-serve");score.Add(humanServe);
+            humanChip=Chip("sc-chip--human");score.Add(humanChip);
+            var humanColumn=NameColumn(Loc.Get("hud.you"),"human",humanBar);score.Add(humanColumn);
+            careerSeriesScore=Text("","sc-score-name");careerSeriesScore.name="career-series-score";careerSeriesScore.AddToClassList("sc-score-style");
+            careerSeriesScore.style.display=DisplayStyle.None;humanColumn.Add(careerSeriesScore);
+            humanServe=Chip("sc-serve");score.Add(humanServe);
             humanPoints=Text("0","sc-score-points");humanPoints.name="rally-score-human";score.Add(humanPoints);var dash=Text("–","sc-score-dash");score.Add(dash);
             rivalPoints=Text("0","sc-score-points");rivalPoints.name="rally-score-rival";score.Add(rivalPoints);
             rivalServe=Chip("sc-serve");score.Add(rivalServe);var rivalColumn=NameColumn(Loc.Get("hud.rival"),"rival",rivalBar);score.Add(rivalColumn);
@@ -763,13 +767,20 @@ namespace SquashClash.Runtime.Rally
             if(next.style.display.value==DisplayStyle.Flex)PlaceNext();
             if(resultShown>0)PlaceResultFloor();
             TrackMatch(active);
-            var series=active&&rally.Match?.GamesToWin>1?rally.Match:null;
-            (int Human,int Rival)? games=series==null?null:(series.HumanGames,series.RivalGames);
+            var series=rally.Match?.IsSeries==true?rally.Match:null;
+            (int Human,int Rival,bool Career)? games=active&&series!=null
+                ?(series.HumanGames,series.RivalGames,rally.Stage!=null):null;
             if(shownGames!=games)
             {
                 shownGames=games;
-                seriesScore.style.display=games.HasValue?DisplayStyle.Flex:DisplayStyle.None;
-                if(games.HasValue)seriesScore.text=Loc.Format("hud.games",games.Value.Human,games.Value.Rival);
+                seriesScore.style.display=games?.Career==false?DisplayStyle.Flex:DisplayStyle.None;
+                careerSeriesScore.style.display=games?.Career==true?DisplayStyle.Flex:DisplayStyle.None;
+                if(games.HasValue)
+                {
+                    var (humanGames,rivalGames,career)=games.Value;
+                    var label=career?careerSeriesScore:seriesScore;
+                    label.text=Loc.Format(career?"career.series":"hud.games",humanGames,rivalGames);
+                }
             }
             // Score, server dot and result card: touched only when their value changes.
             int over=active&&rally.Phase==RallyPhase.MatchOver&&rally.Match!=null&&rally.Match.Winner.HasValue?(rally.Match.Winner.Value==PlayerId.Human?1:2):0;

@@ -28,7 +28,7 @@ namespace SquashClash.Runtime.Tests
             .Where(l=>l.kind=="menu").Select(l=>JsonUtility.FromJson<Payload>(l.payload)).Where(p=>p.screen=="career").Select(p=>p.action).ToList();
         private IEnumerator OpenList(int stagesWon)
         {
-            if(stagesWon>0)PlayerPrefs.SetString(CareerProgress.Key,CareerLadder.Version+":"+stagesWon);
+            if(stagesWon>0)ZCareerPrefs.Seed(stagesWon);
             yield return Boot(true);
             baseline=File.ReadAllLines(app.Metrics.CurrentFilePath).Length;
             Refresh();yield return null;
@@ -77,7 +77,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(PlayerPrefs.GetString(CareerProgress.Key,""),Is.EqualTo("1:0"));
             Assert.That(Find<Button>("career-stage-2").enabledSelf,Is.False,"stage 2 is locked again");
             Assert.That(Find<Button>("career-stage-1").enabledSelf,Is.True);
-            Assert.That(Find<Label>("career-lead").text,Does.StartWith("Etapa 1 de 8"));
+            Assert.That(Find<Label>("career-lead").text,Does.StartWith("Etapa 1 de 11"));
             Assert.That(Visible("career-restart"),Is.False,"nothing left to restart");Assert.That(Visible("career-restart-yes"),Is.False);
             Assert.That(PlayerPrefs.GetInt(PersonalRecords.LongestRallyKey,0),Is.EqualTo(9),"records are not touched");
             Assert.That(PlayerPrefs.GetInt(PersonalRecords.WinsKeyPrefix+"easy",0),Is.EqualTo(4));
@@ -96,7 +96,7 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator CompleteLadder_CanBeRestarted()
         {
-            yield return OpenList(8);
+            yield return OpenList(11);
             Assert.That(Visible("career-restart"),Is.True);
             Click("career-restart");Refresh();yield return null;Click("career-restart-yes");Refresh();yield return null;
             Assert.That(Won,Is.EqualTo(0));

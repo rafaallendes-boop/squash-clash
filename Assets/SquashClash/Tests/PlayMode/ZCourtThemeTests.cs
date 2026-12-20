@@ -34,7 +34,7 @@ namespace SquashClash.Runtime.Tests
             .Where(l=>l.kind=="menu").Select(l=>JsonUtility.FromJson<Payload>(l.payload)).Where(p=>p.screen==screen).Select(p=>p.action).ToList();
         private IEnumerator OpenMenu(int stagesWon=0,CourtThemeId? chosen=null)
         {
-            if(stagesWon>0)PlayerPrefs.SetString(CareerProgress.Key,CareerLadder.Version+":"+stagesWon);
+            if(stagesWon>0)ZCareerPrefs.Seed(stagesWon);
             if(chosen.HasValue)CourtChoice.Set(chosen.Value);
             yield return Boot(true);
             baseline=File.ReadAllLines(app.Metrics.CurrentFilePath).Length;
@@ -45,6 +45,11 @@ namespace SquashClash.Runtime.Tests
         {
             Click("menu-career");Refresh();yield return null;
             Click("career-stage-"+(index+1));Refresh();yield return null;
+            if (CareerLadder.Stages[index].IsBoss)
+            {
+                Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.CareerPoster));
+                ZCareerPrefs.SkipPoster(root);Refresh();yield return null;
+            }
             Assert.That(flow.CareerStagePlaying,Is.EqualTo(index),"the stage match started");Assert.That(rally.Match,Is.Not.Null);
         }
         private IEnumerator StartPlay()
@@ -64,8 +69,8 @@ namespace SquashClash.Runtime.Tests
 
         [UnityTest] public IEnumerator CareerStage_BuildsItsStretchCourt()
         {
-            yield return OpenMenu(7);
-            foreach(var pair in new[]{(0,CourtThemeId.Barrio),(3,CourtThemeId.Cobre),(6,CourtThemeId.Noche)})
+            yield return OpenMenu(8);
+            foreach(var pair in new[]{(0,CourtThemeId.Barrio),(4,CourtThemeId.Cobre),(8,CourtThemeId.Noche)})
             {
                 flow.OpenMenu();Refresh();yield return null;
                 yield return StartStage(pair.Item1);
@@ -77,14 +82,14 @@ namespace SquashClash.Runtime.Tests
 
         [UnityTest] public IEnumerator NextStageButton_BuildsTheNextStagesCourt()
         {
-            yield return OpenMenu(5);
-            yield return StartStage(5);
-            Assert.That(Court.Theme,Is.EqualTo(CourtThemeId.Cobre),"stage 6 is the last on Cobre");
+            yield return OpenMenu(7);
+            yield return StartStage(7);
+            Assert.That(Court.Theme,Is.EqualTo(CourtThemeId.Cobre),"stage 8 is the last on Cobre");
             Finish(PlayerId.Human);yield return KeepUpdating();
             Assert.That(Shown(root.Q<Button>("match-result-next-stage")),Is.True);
             Click("match-result-next-stage");Refresh();yield return null;
-            Assert.That(flow.CareerStagePlaying,Is.EqualTo(6));
-            Assert.That(Court.Theme,Is.EqualTo(CourtThemeId.Noche),"stage 7 plays at night");
+            Assert.That(flow.CareerStagePlaying,Is.EqualTo(8));
+            Assert.That(Court.Theme,Is.EqualTo(CourtThemeId.Noche),"stage 9 plays at night");
         }
 
         [UnityTest] public IEnumerator PlayUsesTheChosenCourt_AndAChallengeToo()

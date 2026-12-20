@@ -46,7 +46,7 @@ namespace SquashClash.Runtime.Tests
                 case "play": Click("menu-play"); break;
                 case "stage-1": Click("menu-career"); Click("career-stage-1"); break;
                 case "stage-2":
-                    PlayerPrefs.SetString(CareerProgress.Key, CareerLadder.Version + ":1");
+                    ZCareerPrefs.Seed(1);
                     Click("menu-career"); Click("career-stage-2"); break;
                 case "challenge":
                     Click("menu-challenge");

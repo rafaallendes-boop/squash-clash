@@ -104,6 +104,7 @@ namespace SquashClash.Runtime.Rally
         // Null in the plain rally (neutral launch, open score). Set in match mode: serve, rotation, game to 7 by 2.
         public MatchScore Match {get;private set;}
         private MatchFormat? matchFormat;
+        internal CareerStage Stage { get; private set; }
         public double WaitBetweenPoints => HumanServePause ? Params.ServeKindHumanPauseSeconds :
             Match != null ? Params.MatchPauseSeconds : Params.RestartSeconds;
         public bool HumanServePause => Active && Phase == RallyPhase.PointOver && Match != null &&
@@ -159,10 +160,11 @@ namespace SquashClash.Runtime.Rally
         }
         // First Match: every point starts with the automatic serve; the human serves first.
         public bool StartMatch()=>StartMatch(null);
-        internal bool StartMatch(MatchFormat? format, long? fixedSeed = null)
+        internal bool StartMatch(MatchFormat? format, long? fixedSeed = null, CareerStage stage = null)
         {
             if(Active)StopMode(false);
             if(!CanStart)return false;
+            Stage=stage;
             matchFormat=format;
             Active=true;practice.enabled=false;Human=Rival=null;ResetScore();Match=NewMatch();PickStyle(fixedSeed);ModeChanged?.Invoke(true);
             BeginPoint();return true;
@@ -180,6 +182,8 @@ namespace SquashClash.Runtime.Rally
 #else
             matchPlayerProfile = MatchPlayerMobility.PublicProfile;
 #endif
+            if(Stage?.BestOfThree==true)
+                return new MatchScore((int)Params.MatchTarget, (int)Params.MatchMargin, PlayerId.Human, bestOfThree: true);
             return matchFormat.HasValue ? MatchScore.ForFormat(matchFormat.Value, PlayerId.Human)
                 : new MatchScore((int)Params.MatchTarget, (int)Params.MatchMargin, PlayerId.Human);
         }
@@ -189,6 +193,8 @@ namespace SquashClash.Runtime.Rally
         private void StopMode(bool relaunchPractice)
         {
             if(!Active)return;
+            Stage = null;
+            matchFormat = null;
             Active=false;SidePoints.Reset();Phase=RallyPhase.Off;hasPending=needDecision=false;practice.enabled=true;pendingHumanServe=null;RefreshServeAim();ModeChanged?.Invoke(false);
             if(relaunchPractice)app.LaunchCurrent();
         }
@@ -287,7 +293,11 @@ namespace SquashClash.Runtime.Rally
             // previous point's rival and starts again from the prior whenever the score resets (ResetScore sets resetEnergy), as energy does.
             double? rivalRead=!resetEnergy&&rivalBrain is RivalAi previousRival?previousRival.OpponentRead:(double?)null;
             resetEnergy=false;testEnergy=null;HumanEnergy.BeginPoint();RivalEnergy.BeginPoint();
-            var rivalAi=RivalAi.For(context,Level,Style,MatchSeed+PointsPlayed*7919L);if(rivalRead.HasValue)rivalAi.OpponentRead=rivalRead.Value;
+            long pointSeed = MatchSeed + PointsPlayed * 7919L;
+            var rivalAi = Stage?.IsBossMatch == true && Stage.Level == Level && Stage.Style == Style
+                ? new RivalAi(context, Stage.Difficulty(context.Params), Style, pointSeed, Level)
+                : RivalAi.For(context, Level, Style, pointSeed);
+            if(rivalRead.HasValue)rivalAi.OpponentRead=rivalRead.Value;
             rivalBrain=rivalAi;
             var humanMovement = context.Move;
             if (Match != null) humanMovement = humanTraits.Movement(humanMovement);

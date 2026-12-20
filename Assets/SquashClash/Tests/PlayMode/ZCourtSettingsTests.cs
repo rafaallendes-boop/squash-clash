@@ -38,7 +38,7 @@ namespace SquashClash.Runtime.Tests
         private IEnumerator Settle(){Refresh();yield return null;yield return null;Refresh();yield return null;}
         private IEnumerator OpenSettings(PhoneScreen screen,int stagesWon=0,Language? language=null)
         {
-            if(stagesWon>0)PlayerPrefs.SetString(CareerProgress.Key,CareerLadder.Version+":"+stagesWon);
+            if(stagesWon>0)ZCareerPrefs.Seed(stagesWon);
             previousLanguage=(Loc.Current,PlayerPrefs.HasKey(LanguageSettings.Key)?PlayerPrefs.GetInt(LanguageSettings.Key):(int?)null);
             yield return Boot(screen,true);
             PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);

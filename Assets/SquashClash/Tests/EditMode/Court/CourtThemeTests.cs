@@ -12,11 +12,11 @@ namespace SquashClash.Core.Tests.Court
         public void ForStage_MapsTheThreeStretches()
         {
             Assert.That(CourtThemes.ForStage(0), Is.EqualTo(CourtThemeId.Barrio));
-            Assert.That(CourtThemes.ForStage(2), Is.EqualTo(CourtThemeId.Barrio));
-            Assert.That(CourtThemes.ForStage(3), Is.EqualTo(CourtThemeId.Cobre));
-            Assert.That(CourtThemes.ForStage(5), Is.EqualTo(CourtThemeId.Cobre));
-            Assert.That(CourtThemes.ForStage(6), Is.EqualTo(CourtThemeId.Noche));
-            Assert.That(CourtThemes.ForStage(7), Is.EqualTo(CourtThemeId.Noche));
+            Assert.That(CourtThemes.ForStage(3), Is.EqualTo(CourtThemeId.Barrio));
+            Assert.That(CourtThemes.ForStage(4), Is.EqualTo(CourtThemeId.Cobre));
+            Assert.That(CourtThemes.ForStage(7), Is.EqualTo(CourtThemeId.Cobre));
+            Assert.That(CourtThemes.ForStage(8), Is.EqualTo(CourtThemeId.Noche));
+            Assert.That(CourtThemes.ForStage(10), Is.EqualTo(CourtThemeId.Noche));
         }
 
         [TestCase("luna")]

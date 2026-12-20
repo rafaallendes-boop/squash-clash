@@ -10,6 +10,7 @@ namespace SquashClash.Core.Rally
     public sealed class MatchScore
     {
         private readonly int target,margin;
+        private readonly bool startNextGameImmediately;
         private readonly List<(int Human, int Rival)> games = new List<(int, int)>(3);
         public int Human {get;private set;}
         public int Rival {get;private set;}
@@ -19,6 +20,8 @@ namespace SquashClash.Core.Rally
         public int HumanGames {get;private set;}
         public int RivalGames {get;private set;}
         public int GamesToWin {get;}
+        public bool IsSeries=>GamesToWin>1;
+        public bool BestOfThree=>GamesToWin==2;
         public IReadOnlyList<(int Human, int Rival)> CompletedGames {get;}
         public bool Finished=>HumanGames==GamesToWin||RivalGames==GamesToWin;
         public bool BetweenGames=>GameFinished&&!Finished;
@@ -52,10 +55,15 @@ namespace SquashClash.Core.Rally
 
         public MatchScore(int target,int margin,PlayerId firstServer) : this(target,margin,firstServer,1) {}
 
-        private MatchScore(int target,int margin,PlayerId firstServer,int gamesToWin)
+        // Career series advance as soon as a game closes, as in the original ladder.
+        public MatchScore(int target, int margin, PlayerId firstServer, bool bestOfThree)
+            : this(target, margin, firstServer, gamesToWin: bestOfThree ? 2 : 1, startNextGameImmediately: bestOfThree) {}
+
+        private MatchScore(int target,int margin,PlayerId firstServer,int gamesToWin,bool startNextGameImmediately=false)
         {
             if(target<1||margin<1)throw new ArgumentOutOfRangeException(nameof(target));
             this.target=target;this.margin=margin;Server=firstServer;Box=ServiceBox.Right;GamesToWin=gamesToWin;
+            this.startNextGameImmediately=startNextGameImmediately;
             CompletedGames=games.AsReadOnly();
         }
 
@@ -79,7 +87,11 @@ namespace SquashClash.Core.Rally
             {
                 games.Add((Human,Rival));
                 if(winner==PlayerId.Human)HumanGames++;else RivalGames++;
-                if(!Finished)Box=ServiceBox.Right;
+                if(!Finished)
+                {
+                    Box=ServiceBox.Right;
+                    if(startNextGameImmediately)BeginNextGame();
+                }
             }
             return true;
         }
