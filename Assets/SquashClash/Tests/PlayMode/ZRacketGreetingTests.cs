@@ -230,7 +230,7 @@ namespace SquashClash.Runtime.Tests
         {
             StartMatch(1);ToMatchOver();UntilGreeting();
             Run(at);Assert.That(figures.BothGreeting,Is.True,"premise: still greeting at "+at+" s");
-            hud.Tick(RallyHud.ResultInSeconds);Refresh();yield return null;
+            Refresh();hud.Tick(RallyHud.ResultInSeconds);yield return null;
             Click(button);
             Step(); // the first frame after the tap
             bool rematch=button=="match-result-rematch";string why=button+" at "+at+" s";
@@ -270,7 +270,7 @@ namespace SquashClash.Runtime.Tests
             RacketGreetingPose.Enabled=false;
             StartMatch(1);ToMatchOver();
             if(at>0){Assert.That(Until(()=>Ready,20),Is.True,"both bodies end up waiting");Run(at);}
-            hud.Tick(RallyHud.ResultInSeconds);Refresh();yield return null;yield return null;
+            Refresh();hud.Tick(RallyHud.ResultInSeconds);yield return null;yield return null;
             int without=ShownButtons();Assert.That(without,Is.GreaterThan(0));
             RacketGreetingPose.Enabled=true;
             if(at>0)Run(at);else figures.Draw((float)StepReal);

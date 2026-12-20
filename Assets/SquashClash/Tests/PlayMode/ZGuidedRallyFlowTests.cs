@@ -269,10 +269,10 @@ namespace SquashClash.Runtime.Tests
 
         [UnityTest]
         public IEnumerator SubsequentOrdinaryActivitiesRecordOrdinaryOrdersOnly(
-            [Values("match", "rematch", "dev", "drill", "returns")] string activity)
+            [Values("match", "rematch", "dev", "drill", "offer")] string activity)
         {
             yield return Menu();
-            rally.SetNewServe(activity == "returns");
+            rally.SetNewServe(activity == "offer");
             rally.StyleOverride = RivalStyleId.Fondista;
             PlayerPrefs.DeleteKey(FirstRunFlow.ReceivingPracticeSeenKey);
             Request(activity == "drill" ? "drill" : "play");
@@ -286,21 +286,15 @@ namespace SquashClash.Runtime.Tests
                 Refresh();
                 Click("menu-practice");
             }
-            if (activity == "rematch" || activity == "returns")
+            if (activity == "rematch" || activity == "offer")
             {
                 Assert.That(Drive(() => rally.Phase == RallyPhase.MatchOver, 600), Is.True);
                 hud.Tick(RallyHud.ResultInSeconds);
                 Refresh();
                 yield return null;
-                if (activity == "rematch") Click("match-result-rematch");
-                else
-                {
-                    Assert.That(root.Q(ZFirstMatchPracticeTests.PracticeButton), Is.Null);
-                    Click("match-result-menu");
-                    Click("menu-drill");
-                    Click("drills-item-serve");
-                    Click("drills-start");
-                }
+                string next = activity == "rematch" ? "match-result-rematch" : ZFirstMatchPracticeTests.PracticeButton;
+                Assert.That(Shown(Find(next)), Is.True);
+                Click(next);
             }
             Refresh();
             Assert.That(Shown(root.Q(ZGuidedRallyDriver.Layer)), Is.False);
