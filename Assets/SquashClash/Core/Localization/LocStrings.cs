@@ -87,9 +87,9 @@ namespace SquashClash.Core.Localization
             T("career.quote.3","Si me das la T, te hago correr.","Give me the T and I’ll make you run.");
             T("career.quote.4","Déjame la T, chico","Leave me the T, kid");
             T("career.quote.7","A la primera, ataco.","One chance is all I need.");
-            T("career.quote.8","Ese globo se queda corto.","That lob won’t reach the back wall.");
+            T("career.quote.8","Ese globo se queda corto.","That lob won’t reach\nthe back wall.");
             T("career.quote.10","Llego a todas.","I get to every ball.");
-            T("career.quote.11","Esta noche,\ncada rincón es mío.","Tonight, every corner is mine.");
+            T("career.quote.11","Esta noche,\ncada rincón es mío.","Tonight,\nevery corner is mine.");
             T("career.skip","Toca para saltar","Tap to skip");
             T("career.cup","Copa de Los Ángeles","Los Angeles Cup");
             T("career.stars","{0} de {1} estrellas","{0} of {1} stars");

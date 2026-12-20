@@ -50,6 +50,7 @@ namespace SquashClash.Runtime.Menu
             kicker.text = award ? Loc.Get("career.cup") : stage.ChapterName + "   /   " + Loc.Get(stage.IsMiniBoss ? "career.miniBoss" : "career.boss");
             kicker.style.color = time.style.backgroundColor = CareerArt.Accent(stage.Chapter);
             title.text = award ? CareerLadder.ChampionText : stage.Rival;
+            title.EnableInClassList("sc-career-champion", award);
             info.text = award ? Loc.Format("career.stars", stage.Number, CareerLadder.Stages.Count)
                 : stage.City + " · " + RivalStyle.DisplayName(stage.Style) + " · " + CareerLadder.LevelName(stage.Level);
             quote.text = award ? Loc.Get("career.final") : Loc.Get("career.quote." + stage.Number);
