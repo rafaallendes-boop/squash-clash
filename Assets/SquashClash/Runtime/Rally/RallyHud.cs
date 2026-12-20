@@ -76,7 +76,7 @@ namespace SquashClash.Runtime.Rally
         private PracticeOffer practiceShown;
         private VisualElement resultActions;private Button resultMenu;private string resultRematchText=Loc.Get("result.rematch");
         public const string PracticeOfferClass="sc-result-buttons--practice";
-        // With the offer, three actions share one row at 46 px: short labels (the score is already on the card) and, in Hud.uss, less side padding.
+        // Short labels leave room for the practice offer and the share button on the same row.
         private void ShowPracticeOffer(PracticeOffer offer)
         {
             resultPracticeReception.RemoveFromHierarchy();

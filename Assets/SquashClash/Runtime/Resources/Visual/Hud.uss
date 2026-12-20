@@ -318,8 +318,8 @@
 .sc-result-card--compact .sc-result-record { font-size: 13px; }
 .sc-result-card--compact .sc-result-buttons { width: 100%; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
 .sc-result-card--compact .sc-result-buttons .unity-button.sc-button { flex-grow: 1; margin-left: 1px; margin-right: 1px; padding-left: 8px; padding-right: 8px; }
-/* Reception practice offered (first match): «Revancha», «Practicar recepción» and «Inicio» share one row; only the side padding tightens, height stays 46. */
-.sc-result-buttons.sc-result-buttons--practice .unity-button.sc-button { padding-left: 6px; padding-right: 6px; }
+/* With a practice offer, the four actions fit on one row while keeping 46px touch targets. */
+.sc-result-buttons.sc-result-buttons--practice .unity-button.sc-button { padding-left: 3px; padding-right: 3px; font-size: 13px; }
 /* «Retar a un amigo»: a row of its own under the card's buttons (shown only when it can be sent), in the card's outline style. «Copiado» floats over the card's
    top edge for 2.5 s and takes no touch. */
 .sc-result-card--compact .sc-result-buttons.sc-challenge-row { margin-top: 0; }
@@ -433,6 +433,9 @@
 .sc-menu-controls .unity-button.sc-menu-link--wide { flex-grow: 2; }
 /* 48.3 and not 48: on the iPhone SE (dev) the fractional position left by the row made Unity snap the Entrena entry to 48.52 u; a fractional height moves the snap (same trick as .sc-menu-pair). */
 .sc-menu-controls .sc-menu-more .unity-button.sc-menu-link { height: 48.3px; }
+/* Give «Accept challenge» more of the row while keeping the daily challenge at its usual width. */
+.sc-menu-controls .sc-menu-more .unity-button#menu-challenge { flex-grow: 1.2; }
+.sc-menu-controls .sc-menu-more .unity-button#menu-settings { flex-grow: 0.8; }
 .sc-menu-controls .unity-button.sc-menu-link:hover { background-color: #382d3a; }
 .sc-menu-switches { margin-bottom: 8px; }
 .sc-menu-controls .unity-button.sc-menu-switch {
