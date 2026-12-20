@@ -55,7 +55,9 @@ namespace SquashClash.Runtime.Tests
             var kind=assembly.GetType("UnityEditor.GameViewSizeType");
             var size=Activator.CreateInstance(assembly.GetType("UnityEditor.GameViewSize"),Enum.Parse(kind,"FixedResolution"),phone.Width,phone.Height,"Device test");
             groupType.GetMethod("AddCustomSize").Invoke(sizeGroup,new[]{size});
-            var viewType=assembly.GetType("UnityEditor.GameView");gameView=UnityEditor.EditorWindow.GetWindow(viewType);
+            var viewType=assembly.GetType("UnityEditor.GameView");
+            gameView=UnityEditor.EditorWindow.GetWindow(viewType, false, null, false);
+            gameView.ShowTab();
             selectedSize=viewType.GetProperty("selectedSizeIndex",BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance);
             previousSize=(int)selectedSize.GetValue(gameView);
             selectedSize.SetValue(gameView,(int)groupType.GetMethod("GetTotalCount").Invoke(sizeGroup,null)-1);gameView.Repaint();
