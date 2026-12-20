@@ -692,7 +692,7 @@
 #career-stages .unity-button.sc-career-stage--scout { height: 62px; padding-bottom: 21px; }
 #career-stages .unity-button.sc-career-boss { background-color: #4a303b; color: var(--plaster-card); }
 #career-stages .unity-button.sc-career-boss:active { background-color: var(--line); }
-#career-stages .sc-career-boss .sc-career-scout { color: var(--glass-text); }
+#career-stages .sc-career-boss .sc-career-scout { color: var(--glass-soft); }
 #career-stages .unity-button.sc-career-stage--next { border-color: var(--line); }
 #career-stages .unity-button.sc-career-boss.sc-career-stage--next { border-color: var(--dot); }
 .sc-career-stamp { position: absolute; right: 4px; top: 9px; width: 22px; height: 22px; }
