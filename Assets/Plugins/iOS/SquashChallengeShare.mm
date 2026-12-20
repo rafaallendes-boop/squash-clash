@@ -7,6 +7,7 @@ static int PresentShareSheet(UIViewController* presenter, NSArray* items) {
 
     UIActivityViewController* sheet = [[UIActivityViewController alloc] initWithActivityItems:items
                                                                         applicationActivities:nil];
+    sheet.excludedActivityTypes = @[UIActivityTypeSaveToCameraRoll];
 #if !__has_feature(objc_arc)
     [sheet autorelease];
 #endif

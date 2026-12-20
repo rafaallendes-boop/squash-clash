@@ -47,6 +47,16 @@ namespace SquashClash.Core.Tests
             Assert.That(importer.GetCompatibleWithAnyPlatform(),Is.False);
             Assert.That(importer.GetCompatibleWithEditor(),Is.False);
         }
+
+        [Test]
+        public void IosShareSheet_ExcludesSavingToCameraRoll()
+        {
+            const string pluginPath = "Assets/Plugins/iOS/SquashChallengeShare.mm";
+            string source = File.ReadAllText(pluginPath);
+            Assert.That(source, Does.Match(@"\bsheet\s*\.\s*excludedActivityTypes\s*=\s*@\[\s*UIActivityTypeSaveToCameraRoll\s*\]\s*;"),
+                "The native share sheet must exclude UIActivityTypeSaveToCameraRoll in excludedActivityTypes.");
+        }
+
         private static IEnumerable<string> ShippedSourceFiles()
         {
             return Directory.EnumerateFiles("Assets/SquashClash", "*.cs", SearchOption.AllDirectories)

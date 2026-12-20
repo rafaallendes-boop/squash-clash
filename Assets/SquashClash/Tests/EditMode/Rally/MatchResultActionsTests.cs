@@ -146,6 +146,15 @@ namespace SquashClash.Core.Tests
             finally { Loc.Current = language; }
         }
 
+        [TestCase("match-result-format")]
+        [TestCase("match-result-share-notice")]
+        public void OptionalResultLabelIsAbsentFromTheTreeWhenUnused(string labelName)
+        {
+            ShowFinishedMatch(reception: false);
+            var card = root.Q("match-result-card");
+            Assert.That(card.Q<Label>(labelName), Is.Null, $"The result card must not contain the unused {labelName} label.");
+        }
+
         [Test]
         public void MatchResultNeverOffersReceptionOrVolleyPractice()
         {

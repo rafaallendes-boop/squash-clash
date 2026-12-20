@@ -181,7 +181,6 @@ namespace SquashClash.Runtime.Rally
             resultTitle=Text("","sc-result-title");resultTitle.name="match-result-title";headText.Add(resultTitle);
             resultScore=Text("","sc-result-score");resultScore.name="match-result-score";head.Add(resultScore);
             resultFormat=Text("","sc-result-last");resultFormat.name="match-result-format";
-            resultFormat.style.display=DisplayStyle.None;card.Add(resultFormat);
             resultLast=Text("","sc-result-last");resultLast.name="match-result-last";card.Add(resultLast);
             resultSummary=Text("","sc-result-last");resultSummary.name="match-result-summary";card.Add(resultSummary);
             resultDuration=Text("","sc-result-last");resultDuration.name="match-result-duration";card.Add(resultDuration);
@@ -204,7 +203,6 @@ namespace SquashClash.Runtime.Rally
             resultShare=new Button(ShareResult){name="match-result-share"};
             resultShare.AddToClassList("sc-button");
             resultShareNotice=Text("","sc-result-note");resultShareNotice.name="match-result-share-notice";
-            resultShareNotice.style.display=DisplayStyle.None;card.Add(resultShareNotice);
             BuildChallengeRow(card);
             // Point banner: over the front wall, only during the pause between points (the ball is dead then).
             banner=new VisualElement{name="rally-banner",pickingMode=PickingMode.Ignore};banner.AddToClassList("sc-banner-layer");banner.style.display=DisplayStyle.None;top.Add(banner);
@@ -658,8 +656,14 @@ namespace SquashClash.Runtime.Rally
                 detail = stage.Event + " · " + stage.Rival;
             }
             bool shown = ChallengeShare.ShowResult(resultTitle.text, resultScore.text, context, detail, game.Winner == PlayerId.Human);
+            if (shown)
+            {
+                resultShareNotice.RemoveFromHierarchy();
+                return;
+            }
             resultShareNotice.text = Loc.Get("result.shareUnavailable");
-            resultShareNotice.style.display = shown ? DisplayStyle.None : DisplayStyle.Flex;
+            if (resultShareNotice.parent == null)
+                resultCard.Insert(resultCard.IndexOf(resultActions) + 1, resultShareNotice);
         }
 
         private static string GameScores(MatchScore match)
@@ -772,8 +776,10 @@ namespace SquashClash.Runtime.Rally
             if(over!=resultShown)
             {
                 result.SetEnabled(false);
+                resultFormat.RemoveFromHierarchy();
+                resultFormat.text="";
                 resultShare.RemoveFromHierarchy();
-                resultShareNotice.style.display=DisplayStyle.None;
+                resultShareNotice.RemoveFromHierarchy();
                 resultAge=-1;
                 resultShown=over;result.style.display=over!=0&&!replayOpen?DisplayStyle.Flex:DisplayStyle.None;
                 if(over!=0)
@@ -788,7 +794,7 @@ namespace SquashClash.Runtime.Rally
                     var daily=app.FirstRun?.DailyPlaying;
                     resultFormat.text=series!=null?Loc.Format("result.games",GameScores(series)):
                         daily.HasValue?Loc.Format("daily.result",daily.Value.DateLabel):"";
-                    resultFormat.style.display=resultFormat.text.Length==0?DisplayStyle.None:DisplayStyle.Flex;
+                    if(resultFormat.text.Length>0)resultCard.Insert(resultCard.IndexOf(resultLast),resultFormat);
                     resultKicker.text=Loc.Get(over==1?"result.victory":"result.defeat");
                     resultCard.EnableInClassList("sc-result-card--won",over==1);resultCard.EnableInClassList("sc-result-card--lost",over==2);
                     bool hasLast=rally.LastPoint.HasValue;resultLast.style.display=hasLast?DisplayStyle.Flex:DisplayStyle.None;
