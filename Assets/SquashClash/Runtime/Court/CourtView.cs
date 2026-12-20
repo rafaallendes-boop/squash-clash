@@ -14,6 +14,9 @@ namespace SquashClash.Runtime.Court
     public sealed class CourtView : MonoBehaviour
     {
         private static readonly int CrowdMotion = Shader.PropertyToID("_CrowdMotion");
+        private static readonly int ArenaCue = Shader.PropertyToID("_ArenaCue");
+        private readonly ArenaReaction reaction = new ArenaReaction();
+        private Vector4 cue;
         private const float SitBeforeServeSeconds = .5f;
         private GameObject geometry;
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
@@ -29,11 +32,25 @@ namespace SquashClash.Runtime.Court
 
         internal void BindCrowd(AppBootstrap app, RallyDirector rally, ReplayPlayer replay)
         {
+            if (this.rally != null) this.rally.PointEnded -= PointClosed;
             this.app = app;
             this.rally = rally;
             this.replay = replay;
+            rally.PointEnded += PointClosed;
             resume = app.GetComponent<ResumeOverlay>();
         }
+
+        private void PointClosed(PointResult point)
+        {
+            reactionAge = 0;
+            reaction.Close(rally.Match, point);
+        }
+
+        private float Remaining => (float)(rally.WaitBetweenPoints - rally.PauseElapsed);
+
+        // Read the phase at draw time, even if the next serve began after LateUpdate.
+        internal float CameraPush => rally == null || !rally.Active || replay == null ? 0 :
+            reaction.Push(rally.Phase, reactionAge, Remaining, rally.HumanServePause, replay.Playing);
 
         private void LateUpdate() => TickCrowd(Mathf.Min(Time.unscaledDeltaTime, .05f));
 
@@ -42,10 +59,11 @@ namespace SquashClash.Runtime.Court
             if (courtMaterial == null || app == null) return;
             if (replay.Playing || !rally.Active)
             {
+                SetCue(Vector4.zero);
                 SetCrowdMotion(Vector4.zero);
                 return;
             }
-            if (app.Clock.Paused || resume.IsVisible) return;
+            if (app.Clock.Paused || resume.IsVisible || PointEndFreeze.Active) return;
 
             var phase = rally.Phase;
             if (lastCrowdPhase != phase || lastCrowdPoint != rally.PointsPlayed)
@@ -68,11 +86,19 @@ namespace SquashClash.Runtime.Court
                 else
                 {
                     participation = point.Shots <= 3 ? .27f : point.Shots < LongRally.ApplauseShots ? .43f : .63f;
-                    standing = Mathf.Clamp01((float)(rally.WaitBetweenPoints - rally.PauseElapsed) / SitBeforeServeSeconds);
+                    standing = Mathf.Clamp01(Remaining / SitBeforeServeSeconds);
                 }
             }
             if (rally.Stage != null) participation *= rally.Stage.CrowdScale;
+            SetCue(reaction.Cue(phase, reactionAge, Remaining));
             SetCrowdMotion(new Vector4(breathingTime, participation, reactionAge, standing));
+        }
+
+        private void SetCue(Vector4 value)
+        {
+            if (cue == value) return;
+            cue = value;
+            courtMaterial.SetVector(ArenaCue, cue);
         }
 
         private void SetCrowdMotion(Vector4 motion)
@@ -124,6 +150,8 @@ namespace SquashClash.Runtime.Court
 
             courtMaterial = Keep(new Material(Resources.Load<Shader>("Visual/CobreCourt")) { name = "Cobre" });
             courtMaterial.SetTexture("_BaseMap", Resources.Load<Texture2D>(CourtPalette.AtlasPath(theme)));
+            ArenaReaction.Light(courtMaterial, d, palette);
+            courtMaterial.SetVector(ArenaCue, cue);
             courtMaterial.SetVector(CrowdMotion, crowdState);
             Draw(club.Build(d), courtMaterial);
             var glass = Keep(VisualKit.NewFx("Reflections", Color.white, false, Texture2D.whiteTexture));
@@ -195,6 +223,10 @@ namespace SquashClash.Runtime.Court
             foreach (var resource in owned) if (resource != null) Destroy(resource);
             owned.Clear();
         }
-        private void OnDestroy() => Clear();
+        private void OnDestroy()
+        {
+            if (rally != null) rally.PointEnded -= PointClosed;
+            Clear();
+        }
     }
 }

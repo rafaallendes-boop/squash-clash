@@ -4,6 +4,10 @@ Shader "SquashClash/CobreCourt"
     {
         _BaseMap ("Court atlas", 2D) = "white" {}
         [HideInInspector] _CrowdMotion ("Crowd motion", Vector) = (0,0,0,0)
+        [HideInInspector] _ArenaSize ("Width, height, depth, rig", Vector) = (0,0,0,0)
+        [HideInInspector] _ArenaAccent ("Venue trim", Vector) = (0,0,0,0)
+        [HideInInspector] _ArenaLamp ("Lamp tint", Vector) = (0,0,0,0)
+        [HideInInspector] _ArenaCue ("Light, sweep, wave, participation", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -18,12 +22,25 @@ Shader "SquashClash/CobreCourt"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             CBUFFER_START(UnityPerMaterial)
-                float4 _CrowdMotion;
+                float4 _CrowdMotion, _ArenaSize, _ArenaAccent, _ArenaLamp, _ArenaCue;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; float4 crowd : TEXCOORD1; };
-            struct Varyings { float4 positionCS : SV_POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                half4 color : COLOR;
+                float2 uv : TEXCOORD0;
+                float3 venue : TEXCOORD1;
+            };
 
-            float3 MoveSpectator(float3 position, float4 crowd)
+            // AX-1: the travelling light starts at high X (the viewer's left).
+            float Wave(float x)
+            {
+                float crest = lerp(1.65, -1.65, _ArenaCue.y);
+                return (1 - smoothstep(.05, .54, abs(x - crest))) * _ArenaCue.z;
+            }
+
+            float3 MoveSpectator(float3 position, float4 crowd, float wave)
             {
                 if (crowd.x == 0 || _CrowdMotion.w == 0) return position;
                 float phase = abs(crowd.x);
@@ -32,13 +49,14 @@ Shader "SquashClash/CobreCourt"
                 if (_CrowdMotion.y == 0) return position;
 
                 float age = _CrowdMotion.z - phase * .46;
-                float joins = smoothstep(phase - .04, phase + .04, _CrowdMotion.y);
+                float joins = smoothstep(phase - .04, phase + .04, max(_CrowdMotion.y, _ArenaCue.w));
                 float rise = smoothstep(0, .29, age) * joins * smoothstep(0, 1, _CrowdMotion.w);
                 position.y += rise * (.29 * crowd.y + (.31 + phase * .14) * crowd.w);
+                position.y += wave * rise * (.15 * crowd.y + .23 * crowd.w);
 
                 float claps = .5 + .5 * sin(age * (17 + phase * 10) + phase * 6.283185);
                 float energy = 1 - smoothstep(1.25, 2.65, age);
-                float hand = rise * crowd.z * (.045 + .13 * claps * energy);
+                float hand = rise * crowd.z * (.045 + .13 * claps * energy - .12 * wave);
                 if (crowd.x > 0) position.x -= hand;
                 else position.z -= hand;
                 return position;
@@ -47,14 +65,73 @@ Shader "SquashClash/CobreCourt"
             Varyings Vert(Attributes input)
             {
                 Varyings output;
-                output.positionCS = TransformObjectToHClip(MoveSpectator(input.positionOS.xyz, input.crowd));
+                float3 p = input.positionOS.xyz;
+                float halfWidth = max(.01, _ArenaSize.x * .5);
+                float x = (p.x - halfWidth) / halfWidth;
+                float wave = Wave(x);
+                output.positionCS = TransformObjectToHClip(MoveSpectator(p, input.crowd, wave));
                 output.color = input.color;
+                if (input.crowd.x != 0)
+                {
+                    // Edge light catches heads, shoulders and hands, leaving the steps in shadow.
+                    float rim = input.crowd.y * (.055 + .13 * _ArenaCue.x + .24 * wave);
+                    output.color.rgb += rim * lerp(_ArenaAccent.rgb, _ArenaLamp.rgb, input.crowd.w);
+                }
                 output.uv = input.uv;
+                output.venue = float3(x, p.y - _ArenaSize.y, p.z);
                 return output;
             }
+
+            // Project the skyline onto the plane of the real lamp housings. The pools
+            // of light stay behind the lamps even from the off-centre replay seat.
+            half3 SkyLight(float3 p)
+            {
+                float3 eye = TransformWorldToObject(_WorldSpaceCameraPos);
+                float2 sky = float2((p.x + 1) * _ArenaSize.x * .5, p.y + _ArenaSize.y);
+                float2 q = lerp(eye.xy, sky, (eye.z + 3.8) / max(.01, eye.z - p.z));
+                q -= float2(_ArenaSize.x * .5, _ArenaSize.y);
+                q.x = abs(q.x);
+                if (_ArenaSize.w > 1.5) // Barrio: two lengths of fluorescent tubing.
+                    q = float2(max(0, q.x - 2.5), q.y - 3.25);
+                else if (_ArenaSize.w > .5)
+                    q -= float2(5.6, 5.65);
+                else
+                    q -= float2(4.6, 3.92);
+                q.y *= 1.36;
+                float halo = saturate(1 - dot(q, q) * .12);
+                float streak = saturate(1 - abs(q.y) * 4) * saturate(1 - abs(q.x) * .24);
+                return _ArenaLamp.rgb * (halo * halo * .23 + streak * .26) * (.68 + _ArenaCue.x);
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
-                return input.color * SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
+                half4 color = input.color * SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
+                float3 p = input.venue;
+                float rear = p.z - _ArenaSize.z;
+                if (p.z < -8)
+                    color.rgb += SkyLight(p);
+                else if (p.y >= 0 && (p.z <= 0 || abs(p.x) >= 1))
+                {
+                    // Crown rail and side returns. A line of inset bulbs above the court.
+                    float rail = 1 - smoothstep(.025, .17, abs(p.y - .19));
+                    float along = abs(p.x) + max(0, p.z) * .32;
+                    float bulbs = 1 - smoothstep(.16, .4, abs(frac(along * 10) - .5));
+                    float light = .22 + .49 * _ArenaCue.x + .6 * Wave(p.x);
+                    color.rgb += rail * light * lerp(_ArenaAccent.rgb, _ArenaLamp.rgb, bulbs);
+                }
+                else if (rear > .01 && abs(p.x) < 1 && p.y < -_ArenaSize.y)
+                {
+                    // The sill reflects on the aisle beyond the rear glass. Segmented
+                    // brass inlays taper to the centre; no light spills onto the parquet.
+                    float falloff = saturate(1 - rear * .35);
+                    float u = abs(p.x);
+                    float lane = frac(u * 8);
+                    float inset = smoothstep(.04, .13, lane) * (1 - smoothstep(.86, .96, lane));
+                    float chevron = 1 - smoothstep(.018, .05, abs(rear - .83 - .24 * lane));
+                    float glow = .13 + .25 * _ArenaCue.x + .48 * Wave(p.x);
+                    color.rgb += _ArenaAccent.rgb * falloff * falloff * glow * (.35 + inset * (.6 + chevron * 3));
+                }
+                return color;
             }
             ENDHLSL
         }

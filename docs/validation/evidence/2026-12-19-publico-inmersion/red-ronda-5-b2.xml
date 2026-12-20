@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="19" result="Failed(Child)" total="19" passed="17" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.0375621">
+  <test-suite type="TestSuite" id="1000" name="Squash Titans" fullname="Squash Titans" runstate="Runnable" testcasecount="1971" result="Failed" site="Child" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.037562" total="19" passed="17" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="3258" name="SquashClash.Core.Tests.dll" fullname="/Users/rafaallendes/orca/workspaces/squash-clash/publico-inmersion/Library/ScriptAssemblies/SquashClash.Core.Tests.dll" runstate="Runnable" testcasecount="1896" result="Failed" site="Child" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.033474" total="19" passed="17" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="5713" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="3259" name="SquashClash" fullname="SquashClash" runstate="Runnable" testcasecount="1896" result="Failed" site="Child" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.032095" total="19" passed="17" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="3260" name="Core" fullname="SquashClash.Core" runstate="Runnable" testcasecount="1896" result="Failed" site="Child" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.030785" total="19" passed="17" failed="2" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="3261" name="Tests" fullname="SquashClash.Core.Tests" runstate="Runnable" testcasecount="1896" result="Failed" site="Child" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.029490" total="19" passed="17" failed="2" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="3266" name="Rally" fullname="SquashClash.Core.Tests.Rally" runstate="Runnable" testcasecount="748" result="Failed" site="Child" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.025170" total="19" passed="17" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="2102" name="ArenaReactionTests" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" testcasecount="19" result="Failed" site="Child" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.021730" total="19" passed="17" failed="2" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="2110" name="CareerGameResetAtSevenLoveIsNotAComeback" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.CareerGameResetAtSevenLoveIsNotAComeback" methodname="CareerGameResetAtSevenLoveIsNotAComeback" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="1178375105" result="Failed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.007210" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: Quiet
+  But was:  Comeback
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.ArenaReactionTests.CareerGameResetAtSevenLoveIsNotAComeback () [0x00099] in /Users/rafaallendes/orca/workspaces/squash-clash/publico-inmersion/Assets/SquashClash/Tests/EditMode/Rally/ArenaReactionTests.cs:80
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="2126" name="ExistingCourtShaderCarriesEachVenuesLight" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ExistingCourtShaderCarriesEachVenuesLight" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.005042" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2123" name="ExistingCourtShaderCarriesEachVenuesLight(Barrio)" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ExistingCourtShaderCarriesEachVenuesLight(Barrio)" methodname="ExistingCourtShaderCarriesEachVenuesLight" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="1984812568" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.004169" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2124" name="ExistingCourtShaderCarriesEachVenuesLight(Cobre)" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ExistingCourtShaderCarriesEachVenuesLight(Cobre)" methodname="ExistingCourtShaderCarriesEachVenuesLight" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="2111132596" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000150" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2125" name="ExistingCourtShaderCarriesEachVenuesLight(Noche)" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ExistingCourtShaderCarriesEachVenuesLight(Noche)" methodname="ExistingCourtShaderCarriesEachVenuesLight" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="345347272" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000126" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="2105" name="LongPointNeedsTwelveAndAWinner_EvenOutsideAMatch" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.LongPointNeedsTwelveAndAWinner_EvenOutsideAMatch" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000826" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2103" name="LongPointNeedsTwelveAndAWinner_EvenOutsideAMatch(Human)" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.LongPointNeedsTwelveAndAWinner_EvenOutsideAMatch(Human)" methodname="LongPointNeedsTwelveAndAWinner_EvenOutsideAMatch" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="1848712929" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000652" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2104" name="LongPointNeedsTwelveAndAWinner_EvenOutsideAMatch(Rival)" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.LongPointNeedsTwelveAndAWinner_EvenOutsideAMatch(Rival)" methodname="LongPointNeedsTwelveAndAWinner_EvenOutsideAMatch" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="951177658" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000033" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="2115" name="MatchBallAndSaveFollowTheActualTargetAndMargin" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.MatchBallAndSaveFollowTheActualTargetAndMargin" methodname="MatchBallAndSaveFollowTheActualTargetAndMargin" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="826094780" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000402" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="2111" name="MatchSetupGameDoesNotCarrySevenLoveIntoOneAll" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.MatchSetupGameDoesNotCarrySevenLoveIntoOneAll" methodname="MatchSetupGameDoesNotCarrySevenLoveIntoOneAll" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="1054669750" result="Failed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000179" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: Quiet
+  But was:  Comeback
+]]></message>
+                    <stack-trace><![CDATA[at SquashClash.Core.Tests.Rally.ArenaReactionTests.MatchSetupGameDoesNotCarrySevenLoveIntoOneAll () [0x00067] in /Users/rafaallendes/orca/workspaces/squash-clash/publico-inmersion/Assets/SquashClash/Tests/EditMode/Rally/ArenaReactionTests.cs:91
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="2117" name="OnlyTheDrawSeesThePushAndDisablingRestoresTheLens" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.OnlyTheDrawSeesThePushAndDisablingRestoresTheLens" methodname="OnlyTheDrawSeesThePushAndDisablingRestoresTheLens" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="1463499473" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.001766" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="2108" name="OnlyTheFirstTieAfterThreeDownGetsTheWave" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.OnlyTheFirstTieAfterThreeDownGetsTheWave" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000348" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2106" name="OnlyTheFirstTieAfterThreeDownGetsTheWave(Human)" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.OnlyTheFirstTieAfterThreeDownGetsTheWave(Human)" methodname="OnlyTheFirstTieAfterThreeDownGetsTheWave" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="849262719" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000124" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2107" name="OnlyTheFirstTieAfterThreeDownGetsTheWave(Rival)" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.OnlyTheFirstTieAfterThreeDownGetsTheWave(Rival)" methodname="OnlyTheFirstTieAfterThreeDownGetsTheWave" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="642635494" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000032" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="2109" name="RematchDoesNotInheritAnUnfinishedComeback" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.RematchDoesNotInheritAnUnfinishedComeback" methodname="RematchDoesNotInheritAnUnfinishedComeback" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="1768150906" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000070" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="2122" name="ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.001254" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2118" name="ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.46f,-1)" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.46f,-1)" methodname="ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="1880903758" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000950" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2119" name="ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.46f,1)" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.46f,1)" methodname="ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="647210057" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000042" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2120" name="ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.562f,-1)" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.562f,-1)" methodname="ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="644081685" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000038" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2121" name="ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.562f,1)" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.562f,1)" methodname="ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="336356716" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000036" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="2116" name="TheMoveIsConfinedToTheBreakAndNeverMovesTheServeGuide" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.TheMoveIsConfinedToTheBreakAndNeverMovesTheServeGuide" methodname="TheMoveIsConfinedToTheBreakAndNeverMovesTheServeGuide" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="214119227" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000197" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="2114" name="ThreeDownThenLevelInEitherGameIsAComeback" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ThreeDownThenLevelInEitherGameIsAComeback" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000289" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="2112" name="ThreeDownThenLevelInEitherGameIsAComeback(True)" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ThreeDownThenLevelInEitherGameIsAComeback(True)" methodname="ThreeDownThenLevelInEitherGameIsAComeback" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="1621140277" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000114" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="2113" name="ThreeDownThenLevelInEitherGameIsAComeback(False)" fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ThreeDownThenLevelInEitherGameIsAComeback(False)" methodname="ThreeDownThenLevelInEitherGameIsAComeback" classname="SquashClash.Core.Tests.Rally.ArenaReactionTests" runstate="Runnable" seed="1258442363" result="Passed" start-time="2026-12-20 17:45:41Z" end-time="2026-12-20 17:45:41Z" duration="0.000031" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[Saving results to: /Users/rafaallendes/Library/Application Support/Rafael Allendes/Squash Titans/TestResults.xml
+]]></output>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

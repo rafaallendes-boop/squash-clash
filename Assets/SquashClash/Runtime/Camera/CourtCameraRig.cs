@@ -1,5 +1,6 @@
 using SquashClash.Core.Config;
 using SquashClash.Core.Court;
+using SquashClash.Runtime.Court;
 using UnityEngine;
 
 namespace SquashClash.Runtime.Camera
@@ -7,6 +8,7 @@ namespace SquashClash.Runtime.Camera
     [RequireComponent(typeof(UnityEngine.Camera))]
     public sealed class CourtCameraRig : MonoBehaviour
     {
+        internal CourtView Venue { get; set; }
         private Vector3 basePosition, baseTarget;
         private float offset, velocity, damping, maximum;
         private bool follow;
@@ -85,7 +87,7 @@ namespace SquashClash.Runtime.Camera
             UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += BeginDraw;
             UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += EndDraw;
         }
-        private void OnDisable()
+        internal void OnDisable()
         {
             UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= BeginDraw;
             UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= EndDraw;
@@ -94,17 +96,26 @@ namespace SquashClash.Runtime.Camera
         private void BeginDraw(UnityEngine.Rendering.ScriptableRenderContext context, UnityEngine.Camera camera)
         {
             if (camera != view || drawing) return;
+            DrawPose(camera, Venue != null ? Venue.CameraPush : 0);
+        }
+
+        internal void DrawPose(UnityEngine.Camera camera, float push)
+        {
             float fov = RenderFovOffset;
-            if (shakeOffset == Vector3.zero && fov == 0) return;
-            drawing = true; placedPosition = transform.position; placedFov = view.fieldOfView;
-            // Camera and look-at target move together, so the rotation is untouched.
-            transform.position = placedPosition + shakeOffset; view.fieldOfView = placedFov + fov;
+            if (drawing || (shakeOffset == Vector3.zero && fov == 0 && push == 0)) return;
+            view = camera;
+            drawing = true;
+            placedPosition = transform.position;
+            placedFov = view.fieldOfView;
+            // Lower the seat as it moves forward to keep both players above the result card.
+            transform.position = placedPosition + shakeOffset + (transform.forward * 1.65f + Vector3.down * 1.1f) * push;
+            view.fieldOfView = (placedFov + fov) * (1 - .12f * push);
         }
         private void EndDraw(UnityEngine.Rendering.ScriptableRenderContext context, UnityEngine.Camera camera)
         {
             if (camera == view) Restore();
         }
-        private void Restore()
+        internal void Restore()
         {
             if (!drawing) return;
             drawing = false; transform.position = placedPosition; view.fieldOfView = placedFov;

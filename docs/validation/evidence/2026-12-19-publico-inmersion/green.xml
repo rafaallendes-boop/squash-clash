@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<test-run result="Passed" total="1827" passed="1827" failed="0" inconclusive="0" skipped="0" start-time="2026-12-19 17:11:41Z" end-time="2026-12-19 17:14:17Z" duration="155.631438">
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ExistingCourtShaderCarriesEachVenuesLight(Barrio)" result="Passed" duration="0.000548" asserts="0" />
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ExistingCourtShaderCarriesEachVenuesLight(Cobre)" result="Passed" duration="0.000133" asserts="0" />
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ExistingCourtShaderCarriesEachVenuesLight(Noche)" result="Passed" duration="0.000121" asserts="0" />
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.LongPointNeedsTwelveAndAWinner_EvenOutsideAMatch(Human)" result="Passed" duration="0.000428" asserts="0" />
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.LongPointNeedsTwelveAndAWinner_EvenOutsideAMatch(Rival)" result="Passed" duration="0.000033" asserts="0" />
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.MatchBallAndSaveFollowTheActualTargetAndMargin" result="Passed" duration="0.000150" asserts="0" />
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.OnlyTheDrawSeesThePushAndDisablingRestoresTheLens" result="Passed" duration="0.001404" asserts="0" />
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.OnlyTheFirstTieAfterThreeDownGetsTheWave(Human)" result="Passed" duration="0.000128" asserts="0" />
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.OnlyTheFirstTieAfterThreeDownGetsTheWave(Rival)" result="Passed" duration="0.000033" asserts="0" />
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.RematchDoesNotInheritAnUnfinishedComeback" result="Passed" duration="0.000071" asserts="0" />
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.46f,-1)" result="Passed" duration="0.000866" asserts="0" />
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.46f,1)" result="Passed" duration="0.000045" asserts="0" />
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.562f,-1)" result="Passed" duration="0.000043" asserts="0" />
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.562f,1)" result="Passed" duration="0.000039" asserts="0" />
+  <test-case fullname="SquashClash.Core.Tests.Rally.ArenaReactionTests.TheMoveIsConfinedToTheBreakAndNeverMovesTheServeGuide" result="Passed" duration="0.000196" asserts="0" />
+</test-run>
