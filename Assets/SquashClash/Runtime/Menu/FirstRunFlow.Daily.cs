@@ -12,6 +12,7 @@ namespace SquashClash.Runtime.Menu
         private Label dailyDate, dailyRival;
         private DailyChallenge dailyPreview;
         internal DailyChallenge? DailyPlaying { get; private set; }
+        internal Func<DateTime> DailyLocalDate { get; set; } = () => DateTime.Today;
 
         private void BuildDaily()
         {
@@ -43,24 +44,43 @@ namespace SquashClash.Runtime.Menu
         private void OpenDaily()
         {
             if (Screen != FirstRunScreen.Menu || !rally.CanStart) return;
-            RefreshDaily(force: true);
+            ShowDaily(ReadDailyDate());
+        }
+
+        private void ShowDaily(DateTime today)
+        {
+            RefreshDaily(today, force: true);
             Screen = FirstRunScreen.Daily;
             Refresh();
         }
 
-        private void RefreshDaily(bool force = false)
+        private void RefreshDaily(DateTime today, bool force = false)
         {
-            var today = DateTime.Today;
             if (!force && dailyPreview.Date == today) return;
             dailyPreview = DailyChallenge.ForDate(today);
             dailyDate.text = dailyPreview.DateLabel;
             dailyRival.text = Loc.Format("daily.rival", RivalStyle.DisplayName(dailyPreview.Style), CareerLadder.LevelName(dailyPreview.Level));
         }
 
+        private DateTime ReadDailyDate()
+        {
+            // A system time-zone change can move the calendar date while the game is open.
+            // Refresh the zone at navigation and launch boundaries, not on every UI frame.
+            TimeZoneInfo.ClearCachedData();
+            return DailyLocalDate();
+        }
+
+        private bool ReturnToCurrentDaily(DailyChallenge daily)
+        {
+            var today = ReadDailyDate();
+            if (daily.Date == today) return false;
+            ShowDaily(today);
+            return true;
+        }
+
         private void PlayDaily()
         {
-            if (Screen != FirstRunScreen.Daily || !rally.CanStart) return;
-            RefreshDaily();
+            if (Screen != FirstRunScreen.Daily || !rally.CanStart || ReturnToCurrentDaily(dailyPreview)) return;
             if (TryOpenGuided(GuidedDestination.Daily, daily: dailyPreview)) return;
             StartMatch(false, daily: dailyPreview);
         }

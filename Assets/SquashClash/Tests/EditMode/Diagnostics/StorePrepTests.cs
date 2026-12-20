@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using NUnit.Framework;
+using SquashClash.Core.Localization;
 using SquashClash.Runtime.Menu;
 using UnityEditor;
 namespace SquashClash.Core.Tests
@@ -72,6 +74,35 @@ namespace SquashClash.Core.Tests
         {
             var callers = ShippedSourceFiles().Where(file => File.ReadAllText(file).Contains(OpenUrlToken));
             Assert.That(callers, Is.EqualTo(new[] { StoreLinksPath }));
+            Assert.That(Regex.Matches(File.ReadAllText(StoreLinksPath), Regex.Escape(OpenUrlToken)).Count, Is.EqualTo(1));
+        }
+
+        [TestCase(Language.Spanish)]
+        [TestCase(Language.English)]
+        public void StoreLinks_AcceptsOnlyTheCurrentLocalizedSupportDraft(Language language)
+        {
+            var previousLanguage = Loc.Current;
+            var previousOpen = StoreLinks.BrowserOpenOverride;
+            var opened = new List<string>();
+            try
+            {
+                StoreLinks.BrowserOpenOverride = opened.Add;
+                Loc.Current = language == Language.Spanish ? Language.English : Language.Spanish;
+                string otherDraft = FeedbackMail.DraftUrl;
+                Loc.Current = language;
+                string draft = FeedbackMail.DraftUrl;
+                Assert.That(StoreLinks.TryOpen(otherDraft), Is.False);
+                Assert.That(StoreLinks.TryOpen(draft + "&bcc=extra@example.invalid"), Is.False);
+                Assert.That(StoreLinks.TryOpen(draft + " "), Is.False);
+                Assert.That(StoreLinks.TryOpen(draft), Is.True, "the exact support draft goes through the same allowlist");
+                StoreLinks.OpenFeedbackDraft();
+                Assert.That(opened, Is.EqualTo(new[] { draft, draft }));
+            }
+            finally
+            {
+                StoreLinks.BrowserOpenOverride = previousOpen;
+                Loc.Current = previousLanguage;
+            }
         }
 
         [TestCase(StoreSite + "#privacidad")]
@@ -101,6 +132,9 @@ namespace SquashClash.Core.Tests
         [TestCase(StoreSite + "#Privacidad")]
         [TestCase(StoreSite + "?src=app#english")]
         [TestCase(StoreSite + "#soporte ")]
+        [TestCase("mailto:other@example.invalid?subject=Support")]
+        [TestCase("mailto:rafa.allendes@gmail.com")]
+        [TestCase("mailto:rafa.allendes@gmail.com?subject=Other&body=Other")]
         public void StoreLinks_RejectsAnyOtherUrlWithoutOpeningIt(string url)
         {
             var opened = new List<string>();

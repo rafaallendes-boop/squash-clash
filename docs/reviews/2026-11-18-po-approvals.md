@@ -574,3 +574,7 @@ Efecto:
 
 - **19:09, hora de Chile.** Por intermedio de SC-Lead, Rafael aprobó fijar `UIFileSharingEnabled` y `LSSupportsOpeningDocumentsInPlace` en `false` en la build 1.0 de App Store y conservar ambas en `true` en TestFlight. También aprobó alinear el texto de privacidad de `gh-pages` antes del envío a Apple.
 - **21:31, hora de Chile.** Rafael respondió directamente a SC-PM, en cita literal «Sí, apruebo fusionar el PR #247 (head a0f94299) a main ahora y autorizo excepción estrecha de Application.OpenURL solo en StoreLinks.cs para las URLs propias de privacidad y soporte (ajustando el oráculo solo para ese archivo) en el siguiente PR junto a métricas App Store 1.0, gh-pages y el registro AS-2.»
+
+## 20 dic 2026 — Borrador de soporte de #258
+
+- **00:55, hora de Chile.** Rafael autorizó ampliar la excepción de `Application.OpenURL` exclusivamente en `StoreLinks.cs` al `mailto:` fijo de soporte formado por `FeedbackMail.DraftUrl`. `TryOpen` admite ese borrador y las tres URLs propias de privacidad y soporte por coincidencia exacta. El borrador lleva destinatario fijo y texto editable localizado. La persona decide si lo envía desde su app de correo. Se mantiene «Data Not Collected». [PR #258](https://github.com/rafaallendes-boop/squash-clash/pull/258)

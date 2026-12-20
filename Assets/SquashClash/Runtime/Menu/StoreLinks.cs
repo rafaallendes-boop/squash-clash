@@ -19,26 +19,21 @@ namespace SquashClash.Runtime.Menu
 
         internal static bool TryOpen(string url)
         {
-            if (url != SpanishPrivacy && url != SpanishSupport && url != English)
+            if (url != SpanishPrivacy && url != SpanishSupport && url != English && url != FeedbackMail.DraftUrl)
                 return false;
 
-            Open(url);
-            return true;
-        }
-
-        internal static void OpenFeedbackDraft() => Open(FeedbackMail.DraftUrl);
-
-        private static void Open(string url)
-        {
 #if UNITY_EDITOR || UNITY_INCLUDE_TESTS
             var open = BrowserOpenOverride;
             if (open != null)
             {
                 open(url);
-                return;
+                return true;
             }
 #endif
             Application.OpenURL(url);
+            return true;
         }
+
+        internal static void OpenFeedbackDraft() => TryOpen(FeedbackMail.DraftUrl);
     }
 }

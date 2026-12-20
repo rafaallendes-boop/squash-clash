@@ -102,10 +102,15 @@ namespace SquashClash.Runtime.Menu
         private static readonly string[] StepKeys={"aim","pull","timing","volley","boast","serve"};
         private const int VolleyStep=3;
         private static string StepTitle(int step)=>Loc.Get("tutorial.title."+StepKeys[step]);
-        // The serve step's body is a template: the target and the margin are the rally's own (RallyParams.MatchTarget / MatchMargin), never fixed in the text.
-        private string StepBody(int step)=>step==StepKeys.Length-1
-            ?Loc.Format("tutorial.body.serve",(int)rally.Params.MatchTarget,(int)rally.Params.MatchMargin)
-            :step==VolleyStep?SquashClash.Runtime.Shot.ReceptionRule.Full:Loc.Get("tutorial.body."+StepKeys[step]);
+        private string StepBody(int step)
+        {
+            if(step==VolleyStep)return SquashClash.Runtime.Shot.ReceptionRule.Full;
+            if(step!=StepKeys.Length-1)return Loc.Get("tutorial.body."+StepKeys[step]);
+
+            var score=MatchScore.ForFormat(MatchSetup.Format,PlayerId.Human);
+            string key=score.GamesToWin>1?"tutorial.body.serveBestOfThree":"tutorial.body.serve";
+            return Loc.Format(key,score.Target,score.Margin);
+        }
         private VisualElement tutorial,tutorialArt,tutorialResults;private Label tutorialStep,tutorialTitle,tutorialBody;private Button tutorialNext;
         private int tutorialStepCount = TutorialSteps;
         public int TutorialStep {get;private set;}
@@ -1063,6 +1068,7 @@ namespace SquashClash.Runtime.Menu
         {
             if(!picker.Confirmed)
             {
+                if(daily.HasValue&&ReturnToCurrentDaily(daily.Value))return;
                 ShowPlayer(()=>LaunchMatch(fromPlay,stage,challengeCode,daily));
                 return;
             }
@@ -1070,6 +1076,7 @@ namespace SquashClash.Runtime.Menu
         }
         private void LaunchMatch(bool fromPlay,int stage,ChallengeCode? challengeCode,DailyChallenge? daily)
         {
+            if(daily.HasValue&&ReturnToCurrentDaily(daily.Value))return;
             var careerMatch=stage>=0?CareerLadder.Stages[stage]:null;
             // The previous stage or challenge ends here, so the restart inside rally.StartMatch() leaves this start's level alone.
             careerStage=-1;challengePlaying=null;DailyPlaying=null;
@@ -1424,7 +1431,7 @@ namespace SquashClash.Runtime.Menu
         private void Update()
         {
             TickDrillEnd(Time.unscaledDeltaTime);
-            if(Screen==FirstRunScreen.Daily)RefreshDaily();
+            if(Screen==FirstRunScreen.Daily)RefreshDaily(DailyLocalDate());
             Refresh();
         }
         private void OnDestroy()

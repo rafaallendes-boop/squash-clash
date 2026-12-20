@@ -15,3 +15,21 @@
 **GREEN de la ronda 2.** El 19 dic a las 09:56 Chile, `scripts/test.sh editmode` ejecutó los mismos 294 casos de la ronda 1 con su filtro de 15 clases. Pasaron **294/294**, incluidos **19/19** de `StorePrepTests` y **2/2** del borrador de correo. El script salió con 0, el XML fue nuevo y hubo cero fallos, omisiones, casos inconclusos o errores de compilación CS. El filtro exacto y el XML están en `Logs/partido-retencion/round2/{filter.txt,editmode-results.xml}`. SHA-256 del XML `db99baa77e9a58ae5a60b5f0edb503cf7bfbd94285025a599034bec131bf9d31`.
 
 **Pendientes.** PlayMode completo, AutoQA, `check-release` y revisión cruzada quedaron aplazados el 19 dic. En iPhone sigue pendiente verificar ambos idiomas y las pantallas compactas, la transición entre games, el cambio de fecha local, el borrador de correo y la hoja que recibe la tarjeta. Se preservó la build 2131 y la PR #258 sigue en borrador contra `main`.
+
+## Ronda 4 · 20 dic 2026
+
+**Autoría.** Codex implementó el ajuste sobre `52bf91cb`. La revisión propia es no independiente.
+
+**Cambios.** El borrador fijo de soporte pasa por la misma lista cerrada que los enlaces propios, según la [autorización de Rafael](2026-11-18-po-approvals.md#20-dic-2026--borrador-de-soporte-de-258). El desafío comprueba la fecha local al salir de la guía y antes de lanzar el partido. Si el día cambió, muestra la fecha, el rival y el nivel vigentes y espera otra pulsación. La revancha conserva fecha, rival, nivel y semilla del partido iniciado. «Cómo jugar» describe el formato guardado en español e inglés. «Compartir» está disponible tras ganar o perder una etapa de Camino jugada por la persona e incluye el evento y rival de la etapa.
+
+**RED.** A las 07:01 Chile, el filtro `StorePrepTests;MatchRetentionTests;MatchResultActionsTests` ejecutó 45 casos sobre `52bf91cb` con el parche de pruebas previo a producción. Resultado: **37 aprobados, 8 fallos por aserción, 0 omitidos, 0 inconclusos**. Fallaron dos borradores localizados, una fecha vencida, cuatro textos de formato y el botón de compartir en Camino. El script salió con 1 y generó XML nuevo sin errores CS. El filtro, el parche, el XML y los logs están en `Logs/partido-retencion/round4/red/`. SHA-256 del XML `79ff67bf952f5ecead2d00b6e8da50abb556dbffab6007063c5fd05c3889084d`.
+
+**Primer intento de EditMode completo.** A las 07:03 Chile salió con 1 antes de ejecutar casos. Unity informó `CS0103` en dos usos de `PlayerSelection` en la nueva prueba de PlayMode. El XML de trabajo aún era el del RED. Los logs quedan en `Logs/partido-retencion/round4/editmode/`. Rafael autorizó corregir el import de `SquashClash.Runtime.Players` y repetir la corrida de acuerdo con AGENTS §2.
+
+**EditMode completo.** La repetición autorizada terminó a las 07:16 Chile con **1.836 aprobados de 1.836, 0 fallos, 0 omitidos, 0 inconclusos** y salida 0. Incluye los 45 casos del filtro RED, todos aprobados. El XML nuevo y los logs están en `Logs/partido-retencion/round4/editmode-authorized-rerun/`. SHA-256 del XML `2a30b244f69db492c876f6c2232e0fe9be46f8df65a1415d311a049f248cd179`.
+
+**PlayMode filtrado.** Terminó a las 07:17 Chile con **52 aprobados de 52, 0 fallos, 0 omitidos, 0 inconclusos** y salida 0. El filtro ejecutó `ZMatchRetentionTests` (4), `ZFirstRunTutorialTests` (7), `ZFirstRunMatchFlowTests` (4), `ZMatchSetupTests` (29) y `ZCareerNextStageTests` (8). El filtro exacto, el XML nuevo y los logs están en `Logs/partido-retencion/round4/playmode/`. SHA-256 del XML `4f9f09defaacd63346847b80e86c738e7de36dd293e19994a85faf97c0fbb9ad`.
+
+**check-release.** Salida **0**, `RELEASE-CHECK: OK`. Las exportaciones iOS dev y prod de la build 2139 aprobaron sus comprobaciones de módulos y manifiesto de privacidad. Se ejecutó sobre el worktree antes del commit. Los logs y recibos están en `Logs/partido-retencion/round4/check-release/`.
+
+**PlayMode completo.** Fuera de esta ronda por los 11 fallos conocidos de la base `main` con #255 en `ZMatchCardTests` y `ZRacketGreetingTests`, con seguimiento en [#255](https://github.com/rafaallendes-boop/squash-clash/pull/255) y [#256](https://github.com/rafaallendes-boop/squash-clash/pull/256).

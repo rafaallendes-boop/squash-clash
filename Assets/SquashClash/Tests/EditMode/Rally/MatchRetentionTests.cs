@@ -1,10 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
+using SquashClash.Core.Simulation;
+using SquashClash.Runtime.App;
 using SquashClash.Runtime.Menu;
+using SquashClash.Runtime.Rally;
 using UnityEngine;
+using UnityEngine.UIElements;
+using Object = UnityEngine.Object;
 
 namespace SquashClash.Core.Tests
 {
@@ -109,6 +115,84 @@ namespace SquashClash.Core.Tests
             Assert.That((evening.Date, evening.Seed, evening.Level, evening.Style),
                 Is.EqualTo((morning.Date, morning.Seed, morning.Level, morning.Style)));
             Assert.That(tomorrow.Seed, Is.Not.EqualTo(morning.Seed));
+        }
+
+        [Test]
+        public void LaunchingAnExpiredDailySelectionReturnsToTheCurrentPreview()
+        {
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            var court = new GameObject("Pending daily match fixture");
+            court.SetActive(false);
+            bool hadHistory = PlayerPrefs.HasKey(FirstRunFlow.ReceivingPracticeSeenKey);
+            try
+            {
+                var app = court.AddComponent<AppBootstrap>();
+                var flow = court.AddComponent<FirstRunFlow>();
+                var rally = court.AddComponent<RallyDirector>();
+                var hud = court.AddComponent<RallyHud>();
+                var clock = new SimClock(120, .65) { Paused = true };
+                app.Host.GetType().GetProperty("Clock").SetValue(app.Host, clock);
+                typeof(FirstRunFlow).GetField("app", fields).SetValue(flow, app);
+                typeof(FirstRunFlow).GetField("rally", fields).SetValue(flow, rally);
+                typeof(FirstRunFlow).GetField("hud", fields).SetValue(flow, hud);
+                typeof(FirstRunFlow).GetProperty("Screen").SetValue(flow, FirstRunScreen.Player);
+                var dateLabel = new Label();
+                var rivalLabel = new Label();
+                typeof(FirstRunFlow).GetField("dailyDate", fields).SetValue(flow, dateLabel);
+                typeof(FirstRunFlow).GetField("dailyRival", fields).SetValue(flow, rivalLabel);
+                var today = DailyChallenge.ForDate(DateTime.Today);
+                var yesterday = DailyChallenge.ForDate(today.Date.AddDays(-1));
+
+                typeof(FirstRunFlow).GetMethod("LaunchMatch", fields)
+                    .Invoke(flow, new object[] { false, -1, null, yesterday });
+
+                Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Daily));
+                Assert.That(dateLabel.text, Is.EqualTo(today.DateLabel));
+                Assert.That(rivalLabel.text, Is.EqualTo(Loc.Format("daily.rival",
+                    RivalStyle.DisplayName(today.Style), CareerLadder.LevelName(today.Level))));
+                Assert.That(flow.DailyPlaying, Is.Null);
+                Assert.That(clock.Paused, Is.True);
+            }
+            finally
+            {
+                if (!hadHistory) PlayerPrefs.DeleteKey(FirstRunFlow.ReceivingPracticeSeenKey);
+                Object.DestroyImmediate(court);
+            }
+        }
+
+        [TestCase(Language.Spanish, MatchFormat.Seven, "Partido a 7, con 2 de ventaja.")]
+        [TestCase(Language.Spanish, MatchFormat.Eleven, "Partido a 11, con 2 de ventaja.")]
+        [TestCase(Language.Spanish, MatchFormat.BestOfThree, "Mejor de 3 games a 7, con 2 de ventaja por game.")]
+        [TestCase(Language.English, MatchFormat.Seven, "First to 7, win by 2.")]
+        [TestCase(Language.English, MatchFormat.Eleven, "First to 11, win by 2.")]
+        [TestCase(Language.English, MatchFormat.BestOfThree, "Best of 3 games to 7, win each game by 2.")]
+        public void HowToPlayDescribesTheSavedMatchFormat(Language language, MatchFormat format, string rules)
+        {
+            const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;
+            var court = new GameObject("How to Play fixture");
+            court.SetActive(false);
+            var previousLanguage = Loc.Current;
+            bool hadFormat = PlayerPrefs.HasKey(MatchSetup.FormatKey);
+            int previousFormat = PlayerPrefs.GetInt(MatchSetup.FormatKey);
+            try
+            {
+                Loc.Current = language;
+                MatchSetup.Format = format;
+                var flow = court.AddComponent<FirstRunFlow>();
+                var rally = court.AddComponent<RallyDirector>();
+                typeof(FirstRunFlow).GetField("rally", members).SetValue(flow, rally);
+                var body = (string)typeof(FirstRunFlow).GetMethod("StepBody", members)
+                    .Invoke(flow, new object[] { FirstRunFlow.TutorialSteps });
+                Assert.That(body, Does.EndWith(rules));
+            }
+            finally
+            {
+                Loc.Current = previousLanguage;
+                if (hadFormat) PlayerPrefs.SetInt(MatchSetup.FormatKey, previousFormat);
+                else PlayerPrefs.DeleteKey(MatchSetup.FormatKey);
+                PlayerPrefs.Save();
+                Object.DestroyImmediate(court);
+            }
         }
 
         [TestCase(Language.Spanish, "Enviar comentarios", "Comentarios sobre Squash Titans")]

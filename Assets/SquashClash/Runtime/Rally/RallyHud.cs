@@ -653,6 +653,12 @@ namespace SquashClash.Runtime.Rally
             var game = rally.Match;
             string context = Loc.Format("result.shareRival", RivalStyle.DisplayName(rally.Style), CareerLadder.LevelName(rally.Level));
             string detail = resultFormat.text;
+            int careerStage = app.FirstRun?.CareerStagePlaying ?? -1;
+            if (careerStage >= 0)
+            {
+                var stage = CareerLadder.Stages[careerStage];
+                detail = stage.Event + " · " + stage.Rival;
+            }
             bool shown = ChallengeShare.ShowResult(resultTitle.text, resultScore.text, context, detail, game.Winner == PlayerId.Human);
             resultShareNotice.text = Loc.Get("result.shareUnavailable");
             resultShareNotice.style.display = shown ? DisplayStyle.None : DisplayStyle.Flex;
@@ -796,7 +802,7 @@ namespace SquashClash.Runtime.Rally
                     resultRematch.text=resultRematchText=extended?RematchText(over==1,resultHuman,resultRival):Loc.Get("result.rematch");
                     var summary=new MatchSummary(over==1,rally.Level,rally.Match.Human,rally.Match.Rival,LongestRally,MatchSeconds,Strokes.Perfects,Strokes.BoastWinners,Strokes.Volleys,pointStreak:PointStreak.Best);
                     bool counted=MenuMatch&&!autopilotSeen&&!rally.Autopilot;
-                    if(counted&&!(app.FirstRun?.CareerStagePlaying>=0))
+                    if(counted)
                     {
                         resultShare.text=Loc.Get("result.shareCard");
                         resultActions.Insert(resultActions.IndexOf(resultMenu),resultShare);

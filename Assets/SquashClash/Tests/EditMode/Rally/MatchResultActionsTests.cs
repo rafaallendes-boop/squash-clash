@@ -77,9 +77,13 @@ namespace SquashClash.Core.Tests
             Assert.That(menu.enabledInHierarchy, Is.False, "a second result starts locked again");
         }
 
-        [Test]
-        public void ResultShareIsOnlyVisibleForACompletedPlayerMatchAndWaitsForTheCard()
+        [TestCase(-1)]
+        [TestCase(0)]
+        public void ResultShareIsOnlyVisibleForACompletedPlayerMatchAndWaitsForTheCard(int stage)
         {
+            var flow = court.AddComponent<FirstRunFlow>();
+            typeof(FirstRunFlow).GetField("careerStage",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(flow, stage);
             Assert.That(root.Q<Button>("match-result-share"), Is.Null);
             hud.MenuMatch = true;
             bool recordsEnabled = PersonalRecords.Enabled;
