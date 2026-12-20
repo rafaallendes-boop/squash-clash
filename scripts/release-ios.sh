@@ -45,7 +45,7 @@ if pgrep -f '/Unity[.]app/Contents/|/Unity Hub[.]app/Contents/' >/dev/null; then
 fi
 mkdir -p "$ROOT/Logs" "$ROOT/Builds/Release"
 export BUILD_PROFILE=prod
-# Marks this Unity export as the distribution archive: Info.plist keeps Documents unshared (IosReleaseSettings.UpdatePlist).
+# Marks this Unity export as a distribution archive. IosReleaseSettings closes Documents sharing only with SC_APP_STORE_RELEASE=1.
 export SC_RELEASE_ARCHIVE=1
 if ! "$UNITY" -batchmode -quit -buildTarget iOS -projectPath "$ROOT" \
     -executeMethod SquashClash.EditorTools.BuildScript.BuildIos \

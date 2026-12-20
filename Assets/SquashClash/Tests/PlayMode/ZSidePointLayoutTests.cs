@@ -244,7 +244,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Shown(notice), Is.True, "scenario: «Copiado» is shown");
             Assert.That(notice.text, Is.EqualTo(Loc.Get("challenge.copied")));
             Assert.That(Shown(Find("match-result-challenge-line")), Is.True);
-            Assert.That(root.Q("match-result-practice-reception"), Is.Null);
+            Assert.That(Shown(Find("match-result-practice-reception")), Is.True);
             Assert.That(Shown(Find("match-result-replay-row")), Is.True);
             var row = Find(RowName);
             var box = row.worldBound;
