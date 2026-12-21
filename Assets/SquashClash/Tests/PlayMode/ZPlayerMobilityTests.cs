@@ -81,7 +81,7 @@ namespace SquashClash.Runtime.Tests
                 string who=figure.IsHuman?"human":"rival";
                 Assert.That(lowest,Is.LessThanOrEqualTo(baseLow-.05f),who+": the split step lands with the hip at least 5 cm lower");
                 Assert.That(widest,Is.GreaterThanOrEqualTo(baseWidth+.15f),who+": and the feet at least 15 cm wider apart");
-                Assert.That(Mathf.Abs(figure.HipLocal.y-(baseLow+baseHigh)*.5f),Is.LessThanOrEqualTo(.02f),who+": back to the neutral height by 0.45 s");
+                Assert.That(Mathf.Abs(figure.HipLocal.y-(baseLow+baseHigh)*.5f),Is.LessThan(.01f),who+": back within 1 cm of the neutral height by 0.45 s");
             }
         }
 
@@ -195,7 +195,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(humanPrep,Is.GreaterThanOrEqualTo(.8f),"the human prepares while still more than 1.5 m away");
             Assert.That(rivalPrep,Is.GreaterThanOrEqualTo(.8f),"the rival prepares while still more than 1.5 m away");
             Assert.That(armed,Is.GreaterThan(0),"armed rival samples were evaluated");
-            Assert.That(armedRight,Is.GreaterThanOrEqualTo((int)(.8f*armed)),"the rival's racket is already back, on the side of the planned contact ("+armedRight+"/"+armed+")");
+            Assert.That(armedRight*5,Is.GreaterThanOrEqualTo(armed*4),"at least 80 % of the armed samples (integer check, no truncation): the rival's racket is already back, on the side of the planned contact ("+armedRight+"/"+armed+")");
         }
 
         // ---- fix 1 (PlayMode 4be1de4b, ZPointSummaryTests Mini-375x812 Fondista): the rest of a point played without

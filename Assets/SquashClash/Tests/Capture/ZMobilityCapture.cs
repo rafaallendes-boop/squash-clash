@@ -20,8 +20,10 @@ namespace SquashClash.Capture
     // rally, through the unchanged match camera and HUD, at iPhone SE (375x667 pt) and iPhone Pro (402x874 pt) with the
     // safe area of each simulated. Writes the whole phone frame per state and one sheet of the four close-ups per phone.
     // Run with scripts/capture.sh <set> <dir> ZMobilityCapture. Separate capture assembly: no regression counts.
-    // PlayerPrefs: the Demo rally writes none (records are applied only at the end of a match) and nothing here sets one,
-    // so there is nothing to restore; the static boot flag and the simulated safe area are reset in Shutdown.
+    // PlayerPrefs: the Demo rally writes none (records are applied only at the end of a match), but loading Main initialises
+    // FirstRunFlow even with OpenAtBoot off: SelectLevel writes and saves sc.firstRun.level, and GuidedRallyProgress creates
+    // sc.firstRun.guidedRally when it is missing. Boot keeps the value or the absence of both before loading Main and
+    // Shutdown puts them back. The static boot flag and the simulated safe area are reset in Shutdown too.
     public sealed class ZMobilityCapture
     {
         private readonly struct Phone
@@ -35,10 +37,24 @@ namespace SquashClash.Capture
         private CharacterView human,rival;private UnityEngine.Camera camera;private RenderTexture target;private PanelSettings panel;
         private string directory;private double StepReal=>1d/app.Config.Physics.StepHz/app.Config.Tempo;
         private readonly Texture2D[] tiles=new Texture2D[4];private readonly string[] notes=new string[4];
+        private static readonly string[] TouchedPrefs={FirstRunFlow.LevelKey,"sc.firstRun.guidedRally"};
+        private int?[] savedPrefs; // null: nothing saved yet; an entry is null when that key did not exist
+        private void SavePrefs()
+        {
+            if(savedPrefs!=null)return;
+            savedPrefs=Array.ConvertAll(TouchedPrefs,key=>PlayerPrefs.HasKey(key)?PlayerPrefs.GetInt(key):(int?)null);
+        }
+        private void RestorePrefs()
+        {
+            if(savedPrefs==null)return;
+            for(int i=0;i<TouchedPrefs.Length;i++)
+                if(savedPrefs[i].HasValue)PlayerPrefs.SetInt(TouchedPrefs[i],savedPrefs[i].Value);else PlayerPrefs.DeleteKey(TouchedPrefs[i]);
+            PlayerPrefs.Save();savedPrefs=null;
+        }
 
         private IEnumerator Boot()
         {
-            FirstRunFlow.OpenAtBoot=false;
+            FirstRunFlow.OpenAtBoot=false;SavePrefs();
             if(AppBootstrap.Instance!=null){UnityEngine.Object.Destroy(AppBootstrap.Instance.gameObject);yield return null;}
             SafeAreaLayout.Simulate(new Vector2(phone.Width,phone.Height),new Rect(0,phone.Bottom,phone.Width,phone.Height-phone.Top-phone.Bottom));
             yield return SceneManager.LoadSceneAsync("Main");yield return null;yield return null;
@@ -66,7 +82,7 @@ namespace SquashClash.Capture
             var metrics=app!=null?app.Metrics?.CurrentFilePath:null;
             if(app!=null)UnityEngine.Object.Destroy(app.gameObject);yield return null;
             if(metrics!=null&&File.Exists(metrics))File.Delete(metrics);
-            SafeAreaLayout.StopSimulating();FirstRunFlow.ResetOpenAtBoot();
+            SafeAreaLayout.StopSimulating();FirstRunFlow.ResetOpenAtBoot();RestorePrefs();
         }
         [UnityTearDown] public IEnumerator Cleanup(){yield return Shutdown();}
         private Texture2D Read(RectInt r)
