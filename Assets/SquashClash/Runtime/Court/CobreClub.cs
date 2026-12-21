@@ -30,8 +30,22 @@ namespace SquashClash.Runtime.Court
         public CobreClub(CourtPalette palette) { this.palette = palette; }
         // Tests only: how many spectators a full build seats.
         internal int CountSpectators(CourtDimensions d) { spectators = 0; Build(d); return spectators; }
-        // RED stub (SP-93): the light gantry's fixtures.
-        internal List<Vector3> GantryLamps(CourtDimensions d) => new List<Vector3>();
+        // The Show Court's overhead gantry (spec 2026-12-21-show-court-trails-shadows): two rows of LED fixtures on a truss above the gallery
+        // of the head wall. Centres in court space; empty on every other court. Tests and Lights() read the same layout.
+        internal const float GantryRise = 4.4f, GantryDepth = 3.8f, GantryOverhang = 2.6f;
+        private const int GantryColumns = 8;
+        private static readonly Vector2 FixtureSize = new Vector2(.62f, .36f);
+        internal List<Vector3> GantryLamps(CourtDimensions d)
+        {
+            var lamps = new List<Vector3>();
+            if (palette.Lights != LightRig.Gantry) return lamps;
+            float half = d.Width * .5f + GantryOverhang - 1.2f;
+            for (int row = 0; row < 2; row++)
+                for (int i = 0; i < GantryColumns; i++)
+                    lamps.Add(new Vector3(d.Width * .5f - half + i * (2 * half / (GantryColumns - 1)),
+                        d.WallHeight + GantryRise + (row == 0 ? -.26f : .32f), -GantryDepth + .02f));
+            return lamps;
+        }
         private readonly List<Vector3> vertices = new List<Vector3>();
         private readonly List<Color32> colors = new List<Color32>();
         private readonly List<Vector2> uv = new List<Vector2>();
@@ -144,6 +158,11 @@ namespace SquashClash.Runtime.Court
         private void Lights(CourtDimensions d, Vector3 edge, Vector3 center)
         {
             var right = Vector3.right; var forward = Vector3.forward; var up = Vector3.up;
+            if (palette.Lights == LightRig.Gantry)
+            {
+                GantryRig(d, edge, center);
+                return;
+            }
             if (palette.Lights == LightRig.Tubes)
             {
                 // Bare fluorescent tubes on rods. The frame is a visible steel truss with two columns, so nothing floats in the sky.
@@ -166,6 +185,29 @@ namespace SquashClash.Runtime.Court
                     var lamp = box + right * (.09f + cell * (i % cols)) + up * (.09f + .37f * (i / cols));
                     Panel(lamp + forward * .015f, right * lampW, up * .29f, Lamp, palette.LampTop);
                 }
+            }
+        }
+
+        // A black truss across the head wall, carried by a column at each end, with two rows of LED fixtures facing the court.
+        private void GantryRig(CourtDimensions d, Vector3 edge, Vector3 center)
+        {
+            var right = Vector3.right; var forward = Vector3.forward; var up = Vector3.up;
+            var mid = center + edge - forward * GantryDepth;
+            float half = d.Width * .5f + GantryOverhang;
+            for (int side = -1; side <= 1; side += 2)
+                Panel(mid + right * (side * (half - .12f)) - right * .09f, right * .18f, up * (GantryRise + .86f), Charcoal, palette.PostTop);
+            Panel(mid + up * (GantryRise - .58f) - right * half, right * half * 2, up * .12f, Charcoal, palette.TubeHousing);
+            Panel(mid + up * (GantryRise + .62f) - right * half, right * half * 2, up * .12f, Charcoal, palette.TubeHousing);
+            for (int i = 0; i < 18; i++)
+            {
+                var foot = mid + up * (GantryRise - .46f) - right * half + right * (i * half * 2 / 18f);
+                Panel(foot + forward * .01f, right * .04f, up * 1.08f + right * (half * 2 / 18f), Charcoal, Charcoal);
+            }
+            foreach (var lamp in GantryLamps(d))
+            {
+                var origin = lamp - right * (FixtureSize.x * .5f) - up * (FixtureSize.y * .5f);
+                Panel(origin - right * .05f - up * .05f + forward * .005f, right * (FixtureSize.x + .1f), up * (FixtureSize.y + .1f), Charcoal, palette.BoxTop);
+                Panel(origin + forward * .015f, right * FixtureSize.x, up * FixtureSize.y, Lamp, palette.LampTop);
             }
         }
 
@@ -317,7 +359,21 @@ namespace SquashClash.Runtime.Court
                     palette.GlassReflection, clear);
                 pane.Panel(edge + inward * .45f, inward * .04f, reflection, glint, clear);
             }
-            if (palette.Halo)
+            if (palette.Halo && palette.Lights == LightRig.Gantry)
+            {
+                // A glow along the whole gantry and a small one on every fixture (same transparent draw as the glass).
+                var glow = new Color32(210, 230, 255, 0);
+                void Halo(Vector3 mid, float hw, float hh, byte alpha)
+                {
+                    var peak = new Color32(glow.r, glow.g, glow.b, alpha);
+                    pane.Panel(mid - Vector3.right * hw - Vector3.up * hh, Vector3.right * hw * 2, Vector3.up * hh, glow, peak);
+                    pane.Panel(mid - Vector3.right * hw, Vector3.right * hw * 2, Vector3.up * hh, peak, glow);
+                }
+                var band = new Vector3(d.Width * .5f, d.WallHeight + GantryRise + .03f, -GantryDepth + .1f);
+                Halo(band, d.Width * .5f + GantryOverhang + 1.4f, 1.7f, 16);
+                foreach (var lamp in pane.GantryLamps(d)) Halo(lamp + Vector3.forward * .08f, .72f, .46f, 34);
+            }
+            else if (palette.Halo)
             {
                 // Soft halos around the cold floodlights (same transparent draw as the glass).
                 var ctr = Vector3.right * (d.Width * .5f) + Vector3.up * d.WallHeight - Vector3.forward * 3.8f;

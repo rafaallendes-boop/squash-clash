@@ -584,7 +584,7 @@
 #settings-court.sc-settings-switch { flex-basis: auto; flex-grow: 0; padding-left: 5px; padding-right: 5px; }
 #settings-assisted-shot.sc-settings-switch { white-space: normal; padding-left: 3px; padding-right: 3px; }
 #settings-layer .unity-button.sc-credits-back { margin-top: 8px; }
-/* «Prepara el partido» (13 dic). The player in a compact row (an arrow on each side), the three courts as cards with a sample of their palette
+/* «Prepara el partido» (13 dic). The player in a compact row (an arrow on each side), the courts as cards (four since SP-93: the sample narrows so they fit an SE) with a sample of their palette
    (the chosen one is the level segment's ink with the ball's yellow lip), the switch, Jugar, and Saltar / Volver side by side. */
 .sc-match-player { flex-direction: row; flex-shrink: 0; align-items: stretch; height: 56px; margin-bottom: 10px; border-width: 2px; border-color: var(--ink); border-radius: 4px; }
 .sc-wall .unity-button.sc-match-arrow { width: 56px; flex-shrink: 0; height: auto; margin: 0; padding: 0; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); }
@@ -594,11 +594,11 @@
 .sc-match-levels { margin-bottom: 10px; }
 .sc-wall .unity-button.sc-match-format { font-size: 14px; white-space: normal; }
 .sc-match-courts { flex-direction: row; flex-shrink: 0; margin-bottom: 10px; border-width: 2px; border-color: var(--ink); border-radius: 4px; overflow: hidden; }
-.sc-wall .unity-button.sc-match-court { transition-property: none; height: auto; min-height: 84px; flex-direction: column; align-items: center; justify-content: flex-start; padding: 12px 4px 8px 4px; }
-.sc-match-sample { flex-direction: row; flex-shrink: 0; width: 66px; height: 18px; margin-bottom: 8px; border-width: 2px; border-color: var(--ink-line); border-radius: 3px; overflow: hidden; }
+.sc-wall .unity-button.sc-match-court { transition-property: none; height: auto; min-height: 72px; flex-direction: column; align-items: center; justify-content: flex-start; padding: 8px 2px 6px 2px; }
+.sc-match-sample { flex-direction: row; flex-shrink: 0; width: 54px; height: 14px; margin-bottom: 6px; border-width: 2px; border-color: var(--ink-line); border-radius: 3px; overflow: hidden; }
 .sc-match-radar { width: 44px; height: 44px; flex-shrink: 0; margin-left: 10px; }
 .sc-match-tone { flex-grow: 1; flex-basis: 0; }
-.sc-match-court-name { font-size: 13px; white-space: normal; -unity-text-align: upper-center; flex-shrink: 1; }
+.sc-match-court-name { font-size: 12px; white-space: normal; -unity-text-align: upper-center; flex-shrink: 1; }
 .sc-wall .unity-button.sc-match-show { flex-grow: 0; flex-basis: auto; align-self: stretch; margin-right: 0; margin-bottom: 4px; }
 .sc-match-foot { flex-direction: row; flex-shrink: 0; }
 .sc-wall .sc-match-foot .unity-button.sc-match-secondary { flex-grow: 1; flex-basis: 0; height: 48px; font-size: 16px; margin: 8px 8px 0 0; border-width: 2px; border-bottom-width: 2px; border-color: var(--ink-line); background-color: rgba(0, 0, 0, 0); color: var(--ink); }

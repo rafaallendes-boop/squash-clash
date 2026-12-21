@@ -395,6 +395,7 @@ namespace SquashClash.Core.Localization
             T("court.theme.barrio","Club del barrio","Neighborhood club");
             T("court.theme.cobre","Cobre","Copper");
             T("court.theme.noche","Noche en Los Ángeles","Night in Los Angeles");
+            T("court.theme.show","Show Court","Show Court");
             T("settings.language","Idioma","Language");
             T("settings.language.auto","Automático (iPhone)","Automatic (iPhone)");
             T("settings.language.spanish","Español","Español");

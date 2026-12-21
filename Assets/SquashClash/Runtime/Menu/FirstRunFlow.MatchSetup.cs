@@ -14,15 +14,15 @@ namespace SquashClash.Runtime.Menu
     // court selector on the SE. The row uses the picker's own PlayerSelection, the same saved key (PlayerPicker.Commit) and the same catalog.
     public sealed partial class FirstRunFlow
     {
-        private static readonly CourtThemeId[] SetupCourts={CourtThemeId.Barrio,CourtThemeId.Cobre,CourtThemeId.Noche};
+        private static readonly CourtThemeId[] SetupCourts={CourtThemeId.Barrio,CourtThemeId.Cobre,CourtThemeId.Noche,CourtThemeId.Show};
         private VisualElement matchSetup;
         private Label setupTitle,setupPlayerHeading,setupLevelHeading,setupCourtHeading,setupPlayerName;
         private VisualElement setupSwatch;
         private TraitRadar setupRadar;
         private Button setupPrev,setupNext,setupShow,setupPlay,setupSkip,setupBack,settingsMatchSetup;
-        private readonly Button[] setupCards=new Button[3],setupLevels=new Button[3];
+        private readonly Button[] setupCards=new Button[SetupCourts.Length],setupLevels=new Button[3];
         private AiLevel setupLevel;
-        private readonly Label[] setupCardNames=new Label[3];
+        private readonly Label[] setupCardNames=new Label[SetupCourts.Length];
         private PlayerSelection setupSelection;
         private int setupPlayer;
         private CourtThemeId setupCourt;

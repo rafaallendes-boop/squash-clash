@@ -14,7 +14,7 @@ namespace SquashClash.Runtime.Ball
         private MeshRenderer shadow;
         private Material shadowMaterial;
         private Material strokeMaterial, impactMaterial;
-        private LineRenderer trail;
+        private LineRenderer trail, trailEdge;
         private struct TrailPoint { public Vector3 Position; public float Age; }
         private readonly List<TrailPoint> trailPoints = new List<TrailPoint>();
         private float trailSeconds;
@@ -36,10 +36,16 @@ namespace SquashClash.Runtime.Ball
             shadow.transform.rotation = Quaternion.FromToRotation(Vector3.forward, Vector3.up);
             strokeMaterial = NewMaterial("Ball trajectory", Color.white);
             impactMaterial = NewMaterial("Wall impact", Color.white);
+            // A soft ink edge under the white trail (BallTrailLook), drawn first so it cuts the trail out on light walls.
+            var edgeObject = new GameObject("Ball trail edge"); edgeObject.transform.SetParent(transform, false);
+            trailEdge = edgeObject.AddComponent<LineRenderer>(); trailEdge.sharedMaterial = strokeMaterial;
+            trailEdge.useWorldSpace = true; trailEdge.numCapVertices = 2; trailEdge.sortingOrder = -1;
+            trailEdge.startColor = BallTrailLook.EdgeTail; trailEdge.endColor = BallTrailLook.Edge;
+            trailEdge.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; trailEdge.receiveShadows = false;
             var trailObject = new GameObject("Ball trail"); trailObject.transform.SetParent(transform, false);
             trail = trailObject.AddComponent<LineRenderer>(); trail.sharedMaterial = strokeMaterial;
             trail.useWorldSpace = true; trail.numCapVertices = 2;
-            trail.startColor = new Color32(243, 140, 38, 0); trail.endColor = new Color32(247, 255, 102, 215);
+            trail.startColor = BallTrailLook.Tail; trail.endColor = BallTrailLook.Head;
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; trail.receiveShadows = false;
             var lineObject = new GameObject("Ball prediction"); lineObject.transform.SetParent(transform, false);
             prediction = lineObject.AddComponent<LineRenderer>(); prediction.sharedMaterial = strokeMaterial;
@@ -74,8 +80,9 @@ namespace SquashClash.Runtime.Ball
             trailSeconds = (float)tuning.Applied.Get("aids.trailSeconds");
             bool showTrail = tuning.Applied.GetBool("aids.trail") && trailSeconds > 0;
             if (!showTrail) ClearTrail();
-            trail.enabled = showTrail;
-            trail.startWidth = 0; trail.endWidth = view.transform.lossyScale.x * 1.4f;
+            trail.enabled = trailEdge.enabled = showTrail;
+            trail.startWidth = 0; trail.endWidth = view.transform.lossyScale.x * BallTrailLook.WidthInDiameters;
+            trailEdge.startWidth = 0; trailEdge.endWidth = trail.endWidth * BallTrailLook.EdgeWidthFactor;
             if (!tuning.Applied.GetBool("aids.impactMarks")) ClearMarks();
             prediction.enabled = tuning.Applied.GetBool("aids.prediction");
             prediction.positionCount = prediction.enabled ? host.Prediction.States.Count : 0;
@@ -94,8 +101,8 @@ namespace SquashClash.Runtime.Ball
             if (trail.enabled && realSeconds > 0 && (trailPoints.Count == 0 ||
                 Vector3.Distance(trailPoints[trailPoints.Count - 1].Position, ballRenderPosition) >= .015f))
                 trailPoints.Add(new TrailPoint { Position = ballRenderPosition });
-            trail.positionCount = trailPoints.Count;
-            for (int i = 0; i < trailPoints.Count; i++) trail.SetPosition(i, trailPoints[i].Position);
+            trail.positionCount = trailEdge.positionCount = trailPoints.Count;
+            for (int i = 0; i < trailPoints.Count; i++) { trail.SetPosition(i, trailPoints[i].Position); trailEdge.SetPosition(i, trailPoints[i].Position); }
             for (int i = marks.Count - 1; i >= 0; i--)
             {
                 var mark = marks[i]; mark.Age += ageSeconds;
@@ -112,7 +119,7 @@ namespace SquashClash.Runtime.Ball
             shadow.transform.localScale = Vector3.one * (.085f + .085f * proximity);
             block.SetColor("_BaseColor", new Color(0, 0, 0, BallShadowLook.Alpha(height))); shadow.SetPropertyBlock(block);
         }
-        private void ClearTrail() { trailPoints.Clear(); trail.positionCount = 0; }
+        private void ClearTrail() { trailPoints.Clear(); trail.positionCount = 0; trailEdge.positionCount = 0; }
         public void RecordContact(ContactEvent contact)
         {
             if (!tuning.Applied.GetBool("aids.impactMarks") || contact.Persistent) return;
@@ -143,8 +150,8 @@ namespace SquashClash.Runtime.Ball
             if (host == null) return;
             // Rival serve ritual: the shadow follows the drawn ritual ball and the real ball's trail is not drawn meanwhile.
             var standIn = StandIn?.Invoke();
-            if (standIn.HasValue) { PlaceShadow(standIn.Value); trail.forceRenderingOff = true; return; }
-            trail.forceRenderingOff = false;
+            if (standIn.HasValue) { PlaceShadow(standIn.Value); trail.forceRenderingOff = trailEdge.forceRenderingOff = true; return; }
+            trail.forceRenderingOff = trailEdge.forceRenderingOff = false;
             Tick(host.RenderPosition, Time.unscaledDeltaTime);
         }
         private Material NewMaterial(string name, Color color)
@@ -194,7 +201,7 @@ namespace SquashClash.Runtime.Ball
             if (tuning != null) tuning.Changed -= OnChanged;
             if (host != null) { host.ContactRaised -= RecordContact; host.Launched -= OnLaunched; host.PredictionReplaced -= OnPredictionReplaced; host.ReadVisualBallDiameter=null; }
             if (shadow != null) Destroy(shadow.gameObject);
-            if (trail != null) Destroy(trail.gameObject); if (prediction != null) Destroy(prediction.gameObject);
+            if (trail != null) Destroy(trail.gameObject); if (trailEdge != null) Destroy(trailEdge.gameObject); if (prediction != null) Destroy(prediction.gameObject);
             ClearMarks();
             if (disc != null) Destroy(disc); if (shadowMaterial != null) Destroy(shadowMaterial);
             if (strokeMaterial != null) Destroy(strokeMaterial); if (impactMaterial != null) Destroy(impactMaterial);

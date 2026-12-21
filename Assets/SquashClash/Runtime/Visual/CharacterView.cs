@@ -167,7 +167,7 @@ namespace SquashClash.Runtime.Visual
             racket=VisualKit.Part("Racket",transform,Own(VisualKit.Racket("Figure racket",frame,VisualKit.Ink,new Color(1,.95f,.82f),openFace:true)),toon).transform;
             racket.localScale=RacketScale;
             var shadow=VisualKit.Part("Contact shadow",transform,Own(VisualKit.FloorQuad("Figure shadow")),VisualKit.ContactShadow).transform;
-            shadow.localPosition=new Vector3(0,.004f,.03f);shadow.localScale=new Vector3(.95f,1,.68f);
+            shadow.localPosition=new Vector3(0,.004f,.03f);shadow.localScale=new Vector3(BlobShadowLook.Footprint.x,1,BlobShadowLook.Footprint.y);
             // The racket head leaves a short arc while it swings: it is what makes the instant of the stroke readable from the camera.
             var line=new GameObject("Racket trail");line.transform.SetParent(transform,false);
             trail=line.AddComponent<LineRenderer>();trailMaterial=VisualKit.NewFx("Racket trail",Color.white,false,Texture2D.whiteTexture);
@@ -615,13 +615,15 @@ namespace SquashClash.Runtime.Visual
             trailAlpha=Mathf.MoveTowards(trailAlpha,swinging?1:0,dt/(swinging?.03f:TrailFadeSeconds));
             if(trailAlpha<=0){if(trail.enabled)trail.enabled=false;trailLive=false;return;}
             var headAt=transform.TransformPoint(racketPosition);
+            // The head's speed this frame: a subtle trail for fast swings only (RacketTrailLook).
+            float headSpeed=trailLive?Vector3.Distance(headAt,trailPoints[TrailPoints-1])/dt:0;
             if(!trailLive){trailLive=true;for(int i=0;i<TrailPoints;i++)trailPoints[i]=headAt;}
             else{for(int i=0;i<TrailPoints-1;i++)trailPoints[i]=trailPoints[i+1];trailPoints[TrailPoints-1]=headAt;}
             trail.SetPositions(trailPoints);
             bool perfect=human&&strokeClock>=0&&strokeKind==StrokeKind.Perfect;
-            var colour=missed?MissTrail:perfect?PerfectTrail:human?HumanTrail:RivalTrail;
-            trail.widthMultiplier=perfect?.21f:.15f+.05f*power;
-            trail.startColor=new Color(colour.r,colour.g,colour.b,0);trail.endColor=new Color(colour.r,colour.g,colour.b,(missed?.45f:.7f)*trailAlpha);
+            var colour=RacketTrailLook.Tint(missed?MissTrail:perfect?PerfectTrail:human?HumanTrail:RivalTrail);
+            trail.widthMultiplier=RacketTrailLook.Width(perfect?1:power);
+            trail.startColor=new Color(colour.r,colour.g,colour.b,0);trail.endColor=new Color(colour.r,colour.g,colour.b,RacketTrailLook.Alpha(headSpeed)*(missed?.65f:1)*trailAlpha);
             if(!trail.enabled)trail.enabled=true;
         }
         private void OnDestroy()
