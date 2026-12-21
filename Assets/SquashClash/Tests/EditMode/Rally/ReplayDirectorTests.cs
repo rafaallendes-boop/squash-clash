@@ -374,6 +374,153 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(new ReplayDirector(Main(), CourtDimensions.Standard(), .5625f).Pose(7.3f).Position, Is.EqualTo(director.Pose(7.3f).Position), "a second director gives the same pose");
         }
 
+
+        // ---- RAL-210 Codex r1: the follow window is a mean over TIME, clipped (not moved) at the ends of the clip ----
+        // Every figure and the ball at the same x (so the centre is that x), z fixed, frames every `step` seconds; a human stroke near the end gives a CourtLevel finale.
+        private static ReplayBuffer Lateral(float seconds, float step, Func<float, float> x, float strokeAt, float pointEndAt)
+        {
+            int frames = Mathf.RoundToInt(seconds / step) + 1;
+            var clip = new ReplayBuffer(frames + 4, 60f, 16);
+            for (int k = 0; k < frames; k++)
+            {
+                float t = k * step, px = x(t);
+                clip.Append(k == 0 ? 0f : step, new Vector3(px, 1f, 5f), false);
+                clip.SetRoot(0, new Vector3(px, 0, 5f), Quaternion.identity);
+                clip.SetRoot(1, new Vector3(px, 0, 5f), Quaternion.identity);
+                for (int f = 0; f < ReplayBuffer.Figures; f++)
+                {
+                    for (int p = 0; p < ReplayBuffer.Parts; p++) clip.SetPart(f, p, Vector3.zero, Quaternion.identity, Vector3.one);
+                    clip.SetTrail(f, false, 0f);
+                }
+                if (k == Mathf.RoundToInt(strokeAt / step)) clip.AddHumanStroke(false, false, false);
+                if (k == Mathf.RoundToInt(pointEndAt / step)) clip.AddPointEnd();
+            }
+            return clip;
+        }
+        private static int FinaleOf(ReplayDirector director)
+        {
+            for (int i = 0; i < director.Plan.Count; i++) if (director.Plan.Shot(i).Angle == ReplayAngle.CourtLevel) return i;
+            return -1;
+        }
+        [Test]
+        public void CourtLevel_NearTheEndOfTheClip_FollowsTheTimeMeanOfTheClippedWindow()
+        {
+            // x(t) = 1.7 + .3 t over 8 s at 60 fps: at 7.9 s the window [7.5, 8.0] has the analytic mean x(7.75) = 4.025 (a window moved to fit would give 3.995).
+            var clip = Lateral(8f, 1f / 60f, t => 1.7f + .3f * t, 7.4f, 7.8f);
+            var director = Direct(clip);
+            int finale = FinaleOf(director);
+            Assert.That(finale, Is.GreaterThanOrEqualTo(0), "not vacuous: the clip has a CourtLevel finale");
+            Assert.That(director.Plan.Shot(finale).From, Is.LessThan(7.9f), "not vacuous: 7.9 s is inside the finale");
+            Assert.That(director.Pose(7.9f).Position.x, Is.EqualTo(1.7f + .3f * 7.75f).Within(1e-3f), "camera x at 0.1 s from the end");
+        }
+        [Test]
+        public void CourtLevel_WithAGapRecording_MovesSmoothly_EvenWithFramesEveryQuarterSecond()
+        {
+            // The recorder keeps up to MaxFrameSeconds (0.25 s) per frame: the centre moves sideways at up to 2 m/s between sparse frames.
+            var clip = Lateral(12f, .25f, t => 3.2f + 1.2f * Mathf.Sin(t * 1.6667f), 11.3f, 11.7f);
+            var director = Direct(clip);
+            int finale = FinaleOf(director);
+            Assert.That(finale, Is.GreaterThanOrEqualTo(0), "not vacuous: the clip has a CourtLevel finale");
+            var shot = director.Plan.Shot(finale);
+            int steps = 0;
+            float widest = 0, farthest = 0;
+            foreach (float offset in new[] { 0f, .004f, .011f })
+                for (float t = shot.From + offset; t + 1f / 60f < shot.To; t += 1f / 60f)
+                {
+                    var a = director.Pose(t);
+                    var b = director.Pose(t + 1f / 60f);
+                    widest = Mathf.Max(widest, Turn(a.Rotation, b.Rotation));
+                    farthest = Mathf.Max(farthest, Vector3.Distance(a.Position, b.Position));
+                    steps++;
+                }
+            Assert.That(steps, Is.GreaterThan(100), "not vacuous: many steps were measured");
+            Assert.That(farthest, Is.GreaterThan(0f), "not vacuous: the lens moves");
+            Assert.That(farthest, Is.LessThanOrEqualTo(.05f), "moves at most 5 cm per 1/60 s");
+            Assert.That(widest, Is.LessThanOrEqualTo(2f), "turns at most 2 degrees per 1/60 s");
+        }
+
+
+        // ---- (8, Codex r1) the seat of main 88a404d7 as an oracle: ReplayLens.Compose and Fit, copied literally (private to this test) ----
+        private static void OracleCompose(Lens view, CourtDimensions court, ReplayBuffer clip)
+        {
+            float middle = court.Width * .5f;
+            float offset = 0;
+            for (int i = clip.Count - 1; i >= 0; --i)
+            {
+                clip.ReadPositions(i, out var ball, out _, out _);
+                if (!ball.HasValue) continue;
+                offset = (ball.Value.x - middle) * .45f;
+                break;
+            }
+            offset = Mathf.Clamp(offset, -middle * .45f, middle * .45f);
+            view.transform.position = new Vector3(middle + offset, 3.8f, court.Length + 6.4f);
+            view.transform.LookAt(new Vector3(middle, 1.32f, court.Length * .52f));
+            view.fieldOfView = OracleFit(view, clip, court.Width);
+        }
+        private static float OracleFit(Lens replay, ReplayBuffer clip, float width)
+        {
+            var worldToLens = replay.transform.worldToLocalMatrix;
+            float tangent = .52f;
+            float aspect = replay.aspect;
+            void Include(Vector3 point, float margin)
+            {
+                var v = worldToLens.MultiplyPoint3x4(point);
+                float depth = Mathf.Max(1, v.z);
+                tangent = Mathf.Max(tangent, (Mathf.Abs(v.x) + margin) / (depth * aspect));
+                tangent = Mathf.Max(tangent, (Mathf.Abs(v.y) + margin) / (depth * .68f));
+            }
+            Include(new Vector3(0, 4.57f, 0), .12f);
+            Include(new Vector3(width, 4.57f, 0), .12f);
+            for (int frame = 0; frame < clip.Count; ++frame)
+            {
+                clip.ReadPositions(frame, out var ball, out var human, out var rival);
+                if (ball.HasValue) Include(ball.Value, .24f);
+                Include(human + Vector3.up, .69f);
+                Include(rival + Vector3.up, .69f);
+            }
+            return 2 * Mathf.Rad2Deg * Mathf.Atan(tangent);
+        }
+        // Characterization: today's behaviour, so it may already pass in RED. The lens has scale 1, as Replay camera does.
+        [Test]
+        public void TodaysSeatOracle_AgreesWithComposeAndWithBackGlassOverTheWholeBuffer([ValueSource(nameof(AspectBoth))] float aspect)
+        {
+            var court = CourtDimensions.Standard();
+            float mid = court.Width / 2;
+            var corners = new ReplayBuffer(3, 1, 1);
+            var points = new[] { new Vector3(0, .05f, court.Length), new Vector3(court.Width, .05f, court.Length) };
+            foreach (var p in points) { corners.Append(.05f, p, false); corners.SetRoot(0, new Vector3(2.2f, 0, 5), Quaternion.identity); corners.SetRoot(1, new Vector3(4.2f, 0, 5), Quaternion.identity); }
+            corners.Append(.05f, points[0], true); corners.SetRoot(0, new Vector3(2.2f, 0, 5), Quaternion.identity); corners.SetRoot(1, new Vector3(4.2f, 0, 5), Quaternion.identity);
+            var buffers = new Dictionary<string, ReplayBuffer>
+            {
+                { "short", Rally(2.5f, 3.2f, NoTimes, NoTimes, float.NaN) },
+                { "back corners with a hidden tail", corners },
+                { "hidden ball tail", Rally(6f, 2f, NoTimes, NoTimes, float.NaN, 60, 3f, 6.1f) },
+                { "main rally", Main() },
+            };
+            foreach (var entry in buffers)
+            {
+                var clip = entry.Value;
+                var oracle = new GameObject("Oracle", typeof(Lens));
+                var lens = new GameObject("Compose", typeof(Lens));
+                try
+                {
+                    var truth = oracle.GetComponent<Lens>(); truth.aspect = aspect;
+                    var composed = lens.GetComponent<Lens>(); composed.aspect = aspect;
+                    OracleCompose(truth, court, clip);
+                    ReplayLens.Compose(composed, court, clip);
+                    var back = ReplayDirector.BackGlass(clip, court, aspect, 0f, clip.Duration);
+                    Assert.That(truth.transform.position.z, Is.EqualTo(court.Length + 6.4f).Within(1e-4f), entry.Key + ": not vacuous: the oracle placed its lens");
+                    Assert.That(Vector3.Distance(composed.transform.position, truth.transform.position), Is.LessThan(1e-4f), entry.Key + ": Compose position");
+                    Assert.That(Quaternion.Angle(composed.transform.rotation, truth.transform.rotation), Is.LessThan(1e-2f), entry.Key + ": Compose rotation");
+                    Assert.That(composed.fieldOfView, Is.EqualTo(truth.fieldOfView).Within(1e-4f), entry.Key + ": Compose field of view");
+                    Assert.That(Vector3.Distance(back.Position, truth.transform.position), Is.LessThan(1e-4f), entry.Key + ": BackGlass position");
+                    Assert.That(Quaternion.Angle(back.Rotation, truth.transform.rotation), Is.LessThan(1e-2f), entry.Key + ": BackGlass rotation");
+                    Assert.That(back.FieldOfView, Is.EqualTo(truth.fieldOfView).Within(1e-4f), entry.Key + ": BackGlass field of view");
+                }
+                finally { UnityEngine.Object.DestroyImmediate(oracle); UnityEngine.Object.DestroyImmediate(lens); }
+            }
+        }
+
         // ---- (10) ReplayBuffer.FrameTime ----
         [Test]
         public void FrameTime_IsTheTimeSinceTheOldestFrame_AlsoAfterTheRingDropsFrames()

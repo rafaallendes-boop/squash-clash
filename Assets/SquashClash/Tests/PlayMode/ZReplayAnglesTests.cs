@@ -121,6 +121,48 @@ namespace SquashClash.Runtime.Tests
             Assert.That(view == null, Is.True, "the replay camera is gone");
         }
 
+
+        // Codex r1: cutting in the middle of the replay (Playing, on the glass corner) gives the game camera back and removes Replay camera.
+        [UnityTest] public IEnumerator CuttingInTheMiddle_GivesTheGameCameraBack_AndRemovesTheReplayCamera()
+        {
+            yield return Boot(Phones[2], false);
+            player = app.GetComponent<ReplayPlayer>();player.enabled = false;
+            var input = Lens.main;
+            var projection = input.projectionMatrix;var world = input.worldToCameraMatrix;int mask = input.cullingMask;
+            var position = input.transform.position;var rotation = input.transform.rotation;
+            var clip = new ReplayBuffer(800, 40, 128);Fill(clip);
+            Assert.That(player.Play(clip), Is.True);
+            var view = GameObject.Find("Replay camera").GetComponent<Lens>();
+            for (int i = 0; i < 1200 && player.Angle != ReplayAngle.GlassCorner; i++) player.Tick(Frame);
+            Assert.That(player.Angle, Is.EqualTo(ReplayAngle.GlassCorner), "not vacuous: on the glass corner");
+            Assert.That(player.Playing, Is.True, "not vacuous: still playing");
+            Assert.That(input.cullingMask, Is.Zero, "not vacuous: the game camera draws nothing meanwhile");
+            player.Cut();
+            Assert.That(player.Playing, Is.False);
+            Assert.That(input.cullingMask, Is.EqualTo(mask), "the game camera draws again");
+            Assert.That(input.projectionMatrix, Is.EqualTo(projection));Assert.That(input.worldToCameraMatrix, Is.EqualTo(world));
+            Assert.That(input.transform.position, Is.EqualTo(position));Assert.That(input.transform.rotation, Is.EqualTo(rotation));
+            Assert.That(Lens.main, Is.SameAs(input));
+            yield return null;
+            Assert.That(view == null, Is.True, "the replay camera is gone on the next frame");
+            Assert.That(GameObject.Find("Replay camera"), Is.Null);
+        }
+
+        // Codex r1: the whole camera row (bar and name) fades in, not just the label.
+        [UnityTest] public IEnumerator TheWholeCameraRow_FadesIn_OverTheFirstEighteenHundredthsOfASecond()
+        {
+            yield return OpenResult(Phones[2]);
+            rec.Best.Clear();Fill(rec.Best);
+            yield return OpenTheReplay();
+            var row = Find("match-replay-camera");
+            Assert.That(row.resolvedStyle.opacity, Is.LessThan(1f), "right after opening the row is not fully shown");
+            hud.Tick(.09f);
+            Assert.That(row.style.opacity.value, Is.InRange(.3f, .7f), "half way");
+            hud.Tick(.2f);
+            Assert.That(row.style.opacity.value, Is.EqualTo(1f), "faded in after 0.18 s");
+            Assert.That(Find("match-replay-camera-name").resolvedStyle.opacity, Is.EqualTo(1f), "the label itself is not faded on its own");
+        }
+
         // ---- (12) the tag names the camera ----
         private void StepMatch()
         {
@@ -199,7 +241,7 @@ namespace SquashClash.Runtime.Tests
                     Loc.Current = language;
                     yield return OpenTheReplay();
                     string where = phone + " " + language;
-                    var name = Find<Label>("match-replay-camera-name");
+                    var name = Find<Label>("match-replay-camera-name");var camera = Find("match-replay-camera");
                     var plan = player.Director.Plan;
                     Assert.That(plan.Count, Is.EqualTo(5), where + ": not vacuous: the replay is cut");
                     var expected = new List<ReplayAngle>();
@@ -214,11 +256,11 @@ namespace SquashClash.Runtime.Tests
                             string ctx = where + " " + last;
                             Refresh();
                             Assert.That(name.text, Is.EqualTo(Expected(language, last.Value)), ctx + ": the name of the camera in the air");
-                            Assert.That(name.style.opacity.value, Is.EqualTo(0f), ctx + ": the new name starts transparent");
+                            Assert.That(camera.style.opacity.value, Is.EqualTo(0f), ctx + ": the new name starts transparent");
                             hud.Tick(.09f);
-                            Assert.That(name.style.opacity.value, Is.EqualTo(.5f).Within(.01f), ctx + ": half way through its 0.18 s fade");
+                            Assert.That(camera.style.opacity.value, Is.EqualTo(.5f).Within(.01f), ctx + ": half way through its 0.18 s fade");
                             hud.Tick(.2f);
-                            Assert.That(name.style.opacity.value, Is.EqualTo(1f), ctx + ": faded in");
+                            Assert.That(camera.style.opacity.value, Is.EqualTo(1f), ctx + ": faded in");
                             Assert.That(Shown(name), Is.True, ctx + ": the name shows");
                             yield return null;yield return null; // the layout reads the new text on the next frames
                             AssertFits("match-replay", ctx);
