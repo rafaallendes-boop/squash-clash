@@ -87,9 +87,9 @@ namespace SquashClash.Runtime.Tests
             }
         }
 
-        [UnityTest] public IEnumerator EveryPlate_ScrollsWhollyIntoTheList([ValueSource(nameof(Phones))] PhoneScreen screen)
+        [UnityTest] public IEnumerator EveryPlate_ScrollsWhollyIntoTheList([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(Language.Spanish,Language.English)] Language language)
         {
-            yield return BootIn(screen,Language.Spanish);
+            yield return BootIn(screen,language);
             Assert.That(CareerLadder.Stages.Count,Is.EqualTo(Total),"sixteen stages");
             yield return OpenList(4);
             var scroll=Scroll();
@@ -97,11 +97,49 @@ namespace SquashClash.Runtime.Tests
             {
                 var plate=Find<Button>("career-stage-"+n);
                 scroll.ScrollTo(plate);yield return Settle();
-                string where=phone+" stage "+n;
+                string where=phone+" "+language+" stage "+n;
                 Assert.That(Within(plate.worldBound,scroll.contentViewport.worldBound),Is.True,where+": "+plate.worldBound+" whole in the list "+scroll.contentViewport.worldBound);
                 Assert.That(plate.worldBound.height,Is.GreaterThanOrEqualTo(43.5f),where+": a touch target");
                 AssertFits("career-layer",where);
             }
+        }
+
+        // RAL-209 r1 (Codex's review): a finger that drags on the plate to play scrolls the list and never starts the stage, also at the ends of
+        // the list, where the offset cannot move, and in its middle. A still tap on the same plate does start it, so the events reach the button.
+        private static readonly PhoneScreen[] DragPhones={Phones[0],Phones[2]};
+        private static void Finger(VisualElement at,Vector2 point,UnityEngine.TouchPhase phase,Vector2 delta)
+        {
+            var touch=new Touch{fingerId=0,position=point,deltaPosition=delta,phase=phase,tapCount=1};
+            EventBase e=phase==UnityEngine.TouchPhase.Began?PointerDownEvent.GetPooled(touch,EventModifiers.None)
+                :phase==UnityEngine.TouchPhase.Moved?PointerMoveEvent.GetPooled(touch,EventModifiers.None)
+                :(EventBase)PointerUpEvent.GetPooled(touch,EventModifiers.None);
+            using(e){e.target=at;at.SendEvent(e);}
+        }
+        [UnityTest] public IEnumerator ADragOnThePlateToPlay_NeverStartsTheStage([ValueSource(nameof(DragPhones))] PhoneScreen screen,[Values(0,8,15)] int won)
+        {
+            yield return BootIn(screen,Language.Spanish);
+            yield return OpenList(won);
+            string where=phone+" "+won+" won";
+            var plate=Find<Button>("career-stage-"+(won+1));
+            var box=plate.worldBound;
+            // At the start the finger drags down (the list is at its top); otherwise it drags up.
+            float step=won==0?6:-6;
+            var point=new Vector2(box.center.x,won==0?box.yMin+6:box.yMax-6);
+            var picked=root.panel.Pick(point);
+            Assert.That(picked==plate||plate.Contains(picked),Is.True,where+": precondition, the finger lands on stage "+(won+1));
+            float before=Scroll().scrollOffset.y;
+            Finger(picked,point,UnityEngine.TouchPhase.Began,Vector2.zero);yield return null;
+            for(int i=0;i<6;i++){point.y+=step;Finger(picked,point,UnityEngine.TouchPhase.Moved,new Vector2(0,step));yield return null;}
+            Assert.That(plate.worldBound.Contains(point),Is.True,where+": precondition, the finger is still on stage "+(won+1)+" when it lifts ("+point+" in "+plate.worldBound+")");
+            Finger(picked,point,UnityEngine.TouchPhase.Ended,Vector2.zero);
+            yield return Settle();
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Career),where+": a drag of 36 points (the list went from "+before+" to "+Scroll().scrollOffset.y+") does not start stage "+(won+1));
+            // The control: a still tap on the same plate starts it.
+            box=plate.worldBound;point=box.center;picked=root.panel.Pick(point);
+            Finger(picked,point,UnityEngine.TouchPhase.Began,Vector2.zero);yield return null;
+            Finger(picked,point,UnityEngine.TouchPhase.Ended,Vector2.zero);
+            yield return Settle();
+            Assert.That(flow.Screen,Is.Not.EqualTo(FirstRunScreen.Career),where+": a still tap starts stage "+(won+1));
         }
 
         [UnityTest] public IEnumerator TheMeter_MarksWonOpenAndLockedStages()

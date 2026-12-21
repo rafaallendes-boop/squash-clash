@@ -62,6 +62,11 @@ namespace SquashClash.Runtime.Menu
         private readonly VisualElement[] chapterBands = new VisualElement[CareerLadder.Chapters];
         // RAL-209: the road's meter (one mark per stage, its count) and the list that scrolls to the stage to play when it opens.
         private VisualElement[] careerMarks;private Label careerProgress;private ScrollView careerScroll;private bool careerFocusPending;
+        // A press on a plate that moves more than this many points is a drag: it scrolls and never starts the stage. In the middle of the list
+        // the ScrollView takes the pointer from the plate and the click is cancelled; at an end the offset cannot move, the plate keeps the
+        // pointer and would click on the lift (RAL-209 r1). Roughly iOS's own touch slop.
+        internal const float CareerDragSlop=10f;
+        private Vector2 careerPressAt;private bool careerPressed,careerDragged;
         private int careerStage=-1;
         public int CareerStagePlaying=>careerStage;
         // «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md): the panel where a friend's code is typed, the challenge whose match is on
@@ -487,7 +492,9 @@ namespace SquashClash.Runtime.Menu
             // Until the player touches the list, each new layout keeps the stage to play in view (the plates settle a frame after they are filled).
             careerScroll.RegisterCallback<GeometryChangedEvent>(_=>FocusCareer());
             careerScroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_=>FocusCareer());
-            careerScroll.RegisterCallback<PointerDownEvent>(_=>careerFocusPending=false,TrickleDown.TrickleDown);
+            careerScroll.RegisterCallback<PointerDownEvent>(e=>{careerFocusPending=false;careerPressAt=e.position;careerPressed=true;careerDragged=false;},TrickleDown.TrickleDown);
+            careerScroll.RegisterCallback<PointerUpEvent>(_=>careerPressed=false,TrickleDown.TrickleDown);
+            careerScroll.RegisterCallback<PointerCancelEvent>(_=>careerPressed=careerDragged=false,TrickleDown.TrickleDown);
             careerScroll.RegisterCallback<WheelEvent>(_=>careerFocusPending=false,TrickleDown.TrickleDown);
             var list=Row(careerScroll,"career-stages","sc-career-stages");
             careerStages=new Button[CareerLadder.Stages.Count];careerScouts=new Label[careerStages.Length];
@@ -508,7 +515,11 @@ namespace SquashClash.Runtime.Menu
                     count.name = "career-chapter-" + stage.Chapter + "-count";
                     band.Add(count);
                 }
-                careerStages[i]=Add(list,"career-stage-"+(i+1),"",()=>PlayStage(index));careerStages[i].AddToClassList("sc-career-stage");
+                careerStages[i]=Add(list,"career-stage-"+(i+1),"",()=>{if(!careerDragged)PlayStage(index);});
+                // The plate holds the pointer from the press on, so its moves and its lift reach only the plate: they are watched here, after the
+                // button's own callbacks (the click is read on the lift, before the drag is forgotten).
+                careerStages[i].RegisterCallback<PointerMoveEvent>(e=>{if(careerPressed&&((Vector2)e.position-careerPressAt).sqrMagnitude>CareerDragSlop*CareerDragSlop)careerDragged=true;});
+                careerStages[i].RegisterCallback<PointerUpEvent>(_=>careerPressed=careerDragged=false);careerStages[i].AddToClassList("sc-career-stage");
                 var plate = careerStages[i];
                 plate.EnableInClassList("sc-career-boss", stage.IsBoss);
                 plate.EnableInClassList("sc-career-miniboss", stage.IsMiniBoss);
@@ -581,7 +592,7 @@ namespace SquashClash.Runtime.Menu
                 row.Q("career-stamp-" + stage.Number).MarkDirtyRepaint();
                 careerScouts[i].text=stage.Scout;
             }
-            careerFocusPending=true;FocusCareer();
+            careerPressed=careerDragged=false;careerFocusPending=true;FocusCareer();
         }
         // The chapter of the stage to play (the final's, once all is won) at the top of the list, as far as the list scrolls: its heading, the plate
         // and its rival line are then whole in view on every phone. Waits for a layout with sizes.
