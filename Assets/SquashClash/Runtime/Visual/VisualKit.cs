@@ -202,6 +202,91 @@ namespace SquashClash.Runtime.Visual
             Bar(z0,z1,hx*.74f,frame);Bar(z1,z1-.07f,hx,strings);Bar(z1-.07f,z2,hx,grip);Bar(z2,z2-.045f,hx*1.2f,frame);
             var mesh=new Mesh{name=name};mesh.SetVertices(v);mesh.SetNormals(n);mesh.SetColors(c);mesh.SetTriangles(t,0);mesh.RecalculateBounds();return mesh;
         }
+        // Squash racket of the drawn players (SP-97, spec 2026-12-21-stylized-3d-player): a teardrop head that runs into the throat without a
+        // bridge, a dark bumper on top, a string bed of six mains and six crosses that leaves the sweet spot clear (the ball stays visible at
+        // impact), a wrapped grip and a butt cap. Same unit box and layout as Racket, which SwingView keeps: head centre at the origin on the XZ
+        // plane, long axis +Z, grip 0.32 m (1.07 units) behind the head centre. Closed single-sided surfaces; strings are drawn on both sides.
+        public static Mesh TeardropRacket(string name,Color frame,Color dark,Color strings)
+        {
+            const int segments=32,dense=256;const float half=.39f,rim=.095f,centre=-.17f,reach=.67f,spread=.754f,taper=1.6f,bumper=.55f;
+            var v=new List<Vector3>();var n=new List<Vector3>();var c=new List<Color>();var t=new List<int>();
+            // A planar quad a-b-d-e, wound so that its front faces `facing` whatever order the corners come in.
+            void Face(Vector3 a,Vector3 b,Vector3 d,Vector3 e,Vector3 facing,Color color,Vector3? na=null,Vector3? nb=null)
+            {
+                int i=v.Count;v.Add(a);v.Add(b);v.Add(d);v.Add(e);
+                n.Add(na??facing);n.Add(na??facing);n.Add(nb??facing);n.Add(nb??facing);for(int k=0;k<4;k++)c.Add(color);
+                if(Vector3.Dot(Vector3.Cross(b-a,d-a),facing)>=0){t.Add(i);t.Add(i+1);t.Add(i+2);t.Add(i);t.Add(i+2);t.Add(i+3);}
+                else{t.Add(i);t.Add(i+2);t.Add(i+1);t.Add(i);t.Add(i+3);t.Add(i+2);}
+            }
+            // Outline: a drop whose point is the throat (theta 0 at the throat, pi at the top of the head).
+            Vector3 Outline(float a)=>new Vector3(spread*Mathf.Sin(a)*Mathf.Pow(Mathf.Abs(Mathf.Sin(a/2)),taper),0,centre-reach*Mathf.Cos(a));
+            Vector3 Normal(float a)
+            {
+                var d=Outline(a+1e-3f)-Outline(a-1e-3f);
+                if(d.sqrMagnitude<1e-12f)return Mathf.Cos(a)>0?Vector3.back:Vector3.forward; // the tip of the throat or the top
+                var normal=new Vector3(d.z,0,-d.x).normalized;
+                return Vector3.Dot(normal,Outline(a)-new Vector3(0,0,centre))<0?-normal:normal;
+            }
+            // Inside the frame. Near the throat the two sides meet on the centre line, so the throat is solid.
+            Vector3 Inner(float a)
+            {
+                var o=Outline(a);var i=o-Normal(a)*rim;
+                if(Mathf.Abs(o.x)<1e-5f||Mathf.Sign(i.x)!=Mathf.Sign(o.x))i.x=0;
+                return i;
+            }
+            var up=Vector3.up*half;
+            for(int s=0;s<segments;s++)
+            {
+                float a0=s*2*Mathf.PI/segments,a1=(s+1)*2*Mathf.PI/segments;
+                Vector3 o0=Outline(a0),o1=Outline(a1),i0=Inner(a0),i1=Inner(a1),n0=Normal(a0),n1=Normal(a1);
+                float mid=(a0+a1)/2;var paint=Mathf.Abs(mid-Mathf.PI)<bumper?dark:frame;
+                Face(i0+up,o0+up,o1+up,i1+up,Vector3.up,paint);Face(i0-up,o0-up,o1-up,i1-up,Vector3.down,paint);
+                Face(o0-up,o0+up,o1+up,o1-up,(n0+n1).normalized,paint,n0,n1);
+                if((i1-i0).sqrMagnitude>1e-8f)Face(i0-up,i0+up,i1+up,i1-up,-(n0+n1).normalized,dark,-n0,-n1);
+            }
+            // Strings: where a line x = k (a main) or z = k (a cross) meets the inside of the frame, sampled finely.
+            var inside=new Vector3[dense];for(int k=0;k<dense;k++)inside[k]=Inner(k*2*Mathf.PI/dense);
+            bool Span(bool main,float k,out float lo,out float hi)
+            {
+                lo=float.MaxValue;hi=float.MinValue;
+                for(int j=0;j<dense;j++)
+                {
+                    Vector3 p=inside[j],q=inside[(j+1)%dense];float pa=main?p.x:p.z,qa=main?q.x:q.z;
+                    if((pa-k)*(qa-k)>0||Mathf.Approximately(pa,qa))continue;
+                    float along=Mathf.Lerp(main?p.z:p.x,main?q.z:q.x,(k-pa)/(qa-pa));lo=Mathf.Min(lo,along);hi=Mathf.Max(hi,along);
+                }
+                lo+=.012f;hi-=.012f;return hi>lo;
+            }
+            const float width=.008f;
+            foreach(float k in new[]{-.35f,-.26f,-.17f,.17f,.26f,.35f})
+                if(Span(true,k,out float lo,out float hi))
+                {
+                    Vector3 a=new Vector3(k-width,0,lo),b=new Vector3(k+width,0,lo),d=new Vector3(k+width,0,hi),e=new Vector3(k-width,0,hi);
+                    Face(a,b,d,e,Vector3.up,strings);Face(a,b,d,e,Vector3.down,strings);
+                }
+            foreach(float k in new[]{-.36f,-.26f,-.17f,.17f,.26f,.34f})
+                if(Span(false,k,out float lo,out float hi))
+                {
+                    Vector3 a=new Vector3(lo,0,k-width),b=new Vector3(hi,0,k-width),d=new Vector3(hi,0,k+width),e=new Vector3(lo,0,k+width);
+                    Face(a,b,d,e,Vector3.up,strings);Face(a,b,d,e,Vector3.down,strings);
+                }
+            // Shaft, grip and butt: square bars along -Z from the throat; three pale wraps on the grip.
+            void Bar(float za,float zb,float hx,float hy,Color color,bool cap=false)
+            {
+                Vector3 P(float x,float y,float z)=>new Vector3(x,y,z);
+                Face(P(-hx,hy,za),P(hx,hy,za),P(hx,hy,zb),P(-hx,hy,zb),Vector3.up,color);
+                Face(P(-hx,-hy,za),P(hx,-hy,za),P(hx,-hy,zb),P(-hx,-hy,zb),Vector3.down,color);
+                Face(P(-hx,-hy,za),P(-hx,hy,za),P(-hx,hy,zb),P(-hx,-hy,zb),Vector3.left,color);
+                Face(P(hx,-hy,za),P(hx,hy,za),P(hx,hy,zb),P(hx,-hy,zb),Vector3.right,color);
+                if(cap)Face(P(-hx,-hy,zb),P(hx,-hy,zb),P(hx,hy,zb),P(-hx,hy,zb),Vector3.back,color);
+            }
+            float throat=centre-reach;
+            Bar(throat+.06f,-.90f,.055f,half*.85f,frame);
+            Bar(-.90f,-1.13f,.082f,half,dark);
+            foreach(float z in new[]{-.95f,-1.02f,-1.09f})Bar(z,z-.018f,.086f,half*1.06f,strings);
+            Bar(-1.13f,-1.17f,.095f,half*1.1f,frame,true);
+            var mesh=new Mesh{name=name};mesh.SetVertices(v);mesh.SetNormals(n);mesh.SetColors(c);mesh.SetTriangles(t,0);mesh.RecalculateBounds();return mesh;
+        }
         // Two-bone IK: the joint between root and target for bone lengths l1, l2, bending toward hint.
         public static Vector3 Joint(Vector3 root,Vector3 target,float l1,float l2,Vector3 hint,out Vector3 end)
         {

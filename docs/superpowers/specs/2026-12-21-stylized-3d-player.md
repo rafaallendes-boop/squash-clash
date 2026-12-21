@@ -58,7 +58,7 @@ Toda la audacia va en la **silueta**: hombros con deltoides, pecho adelante, cin
 - **Mismo rig procedimental.** `CharacterView` sigue posando piezas rígidas con IK de dos huesos (`VisualKit.Joint`, `VisualKit.Bone`) y `MobilityPose` sigue entregando sus pesos. Las mallas nuevas viven en el mismo espacio que las viejas: huesos de largo unitario en +Y escalados solo en Y, cabeza centrada en `hip + spine·(0; 0,745; 0)`, zapatilla puesta en el tobillo sin rotación y raqueta en la caja (0,22; 0,03; 0,30).
 - **Un solo material.** Todo sigue siendo color por vértice sobre `VisualKit.Toon`, así que el batcher SRP las dibuja juntas. El tono de volumen de los paneles laterales es color por vértice, no luz.
 - **Constructores.** `AthleteModel` gana dos ayudas: anillos con desplazamiento del centro (pecho adelante) y anillos con color por ángulo (paneles laterales). `VisualKit.TeardropRacket` es una función nueva; `VisualKit.Racket` no cambia, porque `SwingView` la usa.
-- **Presupuesto móvil.** Menos de 5500 triángulos por atleta con raqueta, el mismo tope de `ZAthleteModelTests` (hoy 4358 en el perfil más cargado). Mismo número de renderers, cero texturas, cero materiales nuevos, cero sombras reales.
+- **Presupuesto móvil.** Menos de 5500 triángulos por atleta con raqueta, el mismo tope de `ZAthleteModelTests`. Base: 4246 a 4802 según el perfil. Con SP-97: all-round 4776, retriever 5228, finisher 4928 y tactician 4804. Para no pasarse, los ojos, las cejas y los rulos de la cabeza, que ahora es más chica, usan menos caras. Mismo número de renderers, cero texturas, cero materiales nuevos, cero sombras reales.
 - **Las mallas se generan al elegir el perfil**, como hoy (`Dress`), y la repetición comparte la malla viva.
 
 ## 5. Criterios de aceptación
@@ -89,6 +89,9 @@ Visuales, en las capturas de SE (375×667) y Pro (402×874) sobre la Show Court:
 
 - **RED** en un commit aparte, solo con los tests y el arnés de captura. Evidencia en `docs/validation/evidence/2026-12-21-stylized-3d-player/red.tsv`.
 - **GREEN** con la implementación. Evidencia en `green.tsv`.
+- **Dos correcciones del instrumento después del commit RED**, sin cambiar ningún umbral ni criterio, para que los tests midan lo que dicen:
+  1. El contorno de la raqueta se medía con los vértices de cada franja de ±0,02. Un aro de 32 segmentos deja franjas sin vértices, y el «cuello» salía en la primera franja vacía. Ahora se mide donde las aristas de los triángulos cortan cada línea z. Re-verificado contra la raqueta base: sigue fallando con 1,32 < 1,45 (al final de `red.tsv`).
+  2. `Covers` daba «adentro» cuando el centro caía sobre la recta de una arista sin estar en el triángulo, y la garganta maciza está justo en x = 0. Ahora exige signos estrictos y deja el borde a la distancia a las aristas. El radio (0,14) no cambia.
 
 | Qué | Dónde | Sin iPhone |
 |---|---|---|
@@ -108,7 +111,13 @@ Visuales, en las capturas de SE (375×667) y Pro (402×874) sobre la Show Court:
 - `docs/validation/evidence/2026-12-21-stylized-3d-player/antes/` y `despues/`, con `scripts/capture.sh <conjunto> <dir> ZStylizedPlayerCapture`: vista de partido, carrera, estocada (completa, recorte y primer plano), primer plano del humano y del rival, raqueta del humano y los cuatro perfiles del selector, en SE y Pro.
 - Puertas completas sobre el head final: EditMode, PlayMode, check-release y AutoQA.
 
-## 9. Qué mirar en el iPhone
+## 9. Observaciones
+
+- **Rodilla.** Con una rótula marcada aparte, las dos superficies de 10 lados se cruzaban en un corte dentado al doblar la rodilla. El muslo termina ahora en un solo bulbo suave, y la canilla nace dentro de él.
+- **Mano.** La mano de la base terminaba en un anillo abierto (se veía un agujero). Ahora se cierra en punta.
+- **Fuera de alcance, sin cambios:** en el contacto de una estocada, visto desde atrás, el mango de la raqueta puede cruzar la espalda. Viene de la pose del contacto (`CharacterView`, E1), que este trabajo no toca. Desde la cámara de partido no se ve.
+
+## 10. Qué mirar en el iPhone
 
 - En la Show Court y en Cobre: ¿se distinguen el humano y el rival sin mirar el marcador?
 - ¿La raqueta se ve de squash (lágrima) en el saque y en el golpe? ¿La pelota se ve a través de las cuerdas en el contacto?

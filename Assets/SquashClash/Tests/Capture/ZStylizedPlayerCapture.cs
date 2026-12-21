@@ -188,7 +188,7 @@ namespace SquashClash.Capture
                         {
                             lunge=true;yield return Full("3-estocada",who+" en estocada a "+body.Position.y.ToString("0.0")+" m del frontis");
                             Crop(figure.transform.parent,"3b-estocada-detalle");
-                            yield return Close(figure.transform.position+Vector3.up*.7f,new Vector3(figure.transform.position.x<3.2f?2.4f:-2.4f,.55f,-2.2f),34,"3c-estocada-primer-plano",who+" en estocada, de lado");
+                            yield return Close(figure.transform.position+Vector3.up*.7f,new Vector3(figure.transform.position.x<3.2f?2.5f:-2.5f,.6f,1.5f),34,"3c-estocada-primer-plano",who+" en estocada, de lado y desde atrás (el frontis está a 1-2 m)");
                             break;
                         }
                     }

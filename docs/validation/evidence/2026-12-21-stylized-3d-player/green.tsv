@@ -1,0 +1,9 @@
+# GREEN at the GREEN commit. PlayMode filter "ZStylizedPlayerTests": total=7 passed=7 failed=0. Triangles per athlete with racket: all-round 4776, retriever 5228, finisher 4928, tactician 4804 (base 4246 / 4802 / 4358 / 4274; cap 5500).
+suite	test	result	message
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Figure_StaysWithinTheMobileBudget_AndKeepsItsFifteenParts	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Head_IsAthleticallyScaled_AgainstCappedShoulders_ForEveryKit	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.HumanAndRival_ReadApart_InKitAndRacket_ForEveryPairing	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Limbs_AreSculpted_AndStayRoundSoTheBoneRollNeverShows	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Racket_IsALongTeardrop_WithASixBySixStringBed_AndAClearSweetSpot	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Shoes_HaveAnOutsoleThatContrastsWithTheUpper_AndAToeBumper_ForEveryKit	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Torso_HasShoulderCapsOverTheArmJoint_AndAChestAheadOfTheBack_ForEveryKit	Passed	

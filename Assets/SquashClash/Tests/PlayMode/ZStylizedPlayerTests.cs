@@ -70,13 +70,22 @@ namespace SquashClash.Runtime.Tests
                 // Silhouette in metres (the swing code scales the unit box to 0.22 x 0.03 x 0.30): widest head width against the length from the
                 // top of the head to where the outline has narrowed to the shaft. A round head on a stick is about 1.2; a teardrop about 1.5.
                 float top=v.Max(p=>p.z),widest=v.Max(p=>Mathf.Abs(p.x)),width=2*widest*RacketBox.x;
-                // From the widest row down, the first row whose outline is no wider than the shaft (rows 0.02 units apart).
+                // From the widest point down, the first line z whose outline (where the triangle edges cross it, seen from above) is no
+                // wider than the shaft. Edges, not vertices: a coarse ring has long stretches with no vertex at a given height.
                 float shaft=.09f,neck=top,z0=v.First(p=>Mathf.Abs(p.x)==widest).z;
-                for(float z=z0;z>-1.3f;z-=.02f)
+                float Outline(float z)
                 {
-                    float half=v.Where(p=>Mathf.Abs(p.z-z)<.02f).Select(p=>Mathf.Abs(p.x)).DefaultIfEmpty(0).Max();
-                    if(half<=shaft){neck=z;break;}
+                    float half=0;
+                    for(int i=0;i<t.Length;i+=3)for(int e=0;e<3;e++)
+                    {
+                        Vector3 p=v[t[i+e]],q=v[t[i+(e+1)%3]];
+                        if((p.z-z)*(q.z-z)>0)continue;
+                        float x=Mathf.Approximately(p.z,q.z)?Mathf.Max(Mathf.Abs(p.x),Mathf.Abs(q.x)):Mathf.Abs(Mathf.Lerp(p.x,q.x,(z-p.z)/(q.z-p.z)));
+                        half=Mathf.Max(half,x);
+                    }
+                    return half;
                 }
+                for(float z=z0;z>-1.3f;z-=.01f)if(Outline(z)<=shaft){neck=z;break;}
                 float length=(top-neck)*RacketBox.z;
                 Assert.That(length/width,Is.GreaterThanOrEqualTo(1.45f),who+": a teardrop head that flows into the throat (length "+length.ToString("0.000")+" m, width "+width.ToString("0.000")+" m)");
                 // The string bed: thin flat strips inside the head, grouped by direction and offset.
@@ -107,8 +116,8 @@ namespace SquashClash.Runtime.Tests
             Vector2 A=new Vector2(a.x,a.z),B=new Vector2(b.x,b.z),C=new Vector2(c.x,c.z);
             float Side(Vector2 p,Vector2 q,Vector2 r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);
             float d1=Side(A,B,point),d2=Side(B,C,point),d3=Side(C,A,point);
-            bool inside=!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0));
-            if(inside)return true;
+            // Strictly inside; a point on an edge's line (a zero) is settled by the distance to the edges below.
+            if(d1>0&&d2>0&&d3>0||d1<0&&d2<0&&d3<0)return true;
             float Dist(Vector2 p,Vector2 q){var e=q-p;float k=Mathf.Clamp01(Vector2.Dot(point-p,e)/Mathf.Max(e.sqrMagnitude,1e-9f));return Vector2.Distance(point,p+k*e);}
             return Mathf.Min(Dist(A,B),Mathf.Min(Dist(B,C),Dist(C,A)))<radius;
         }
