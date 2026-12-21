@@ -1,0 +1,16 @@
+run	test	result	message
+editmode MobilityPoseTests	EarlyPrep_ArmsWithinAQuarterSecondOfRunningToTheBall_AndReleasesWithoutRising	Failed	armed within 0.25 s of the run Expected: greater than or equal to 0.949999988f But was: 0.0f
+editmode MobilityPoseTests	EarlyPrep_StaysAtZero_WhileTheOpponentReceives	Failed	Expected: greater than 0.899999976f But was: 0.0f
+editmode MobilityPoseTests	Frontness_IsFullNearTheFrontWall_HalfAtTwoPointNine_AndZeroAtTheT	Failed	Expected: 1 +/- 9.99999997E-07f But was: 0.0f
+editmode MobilityPoseTests	Lunge_PeaksQuicklyOnAShortBall_AndIsGoneAfterThreeQuartersOfASecond	Failed	a full lunge by 0.16 s on a short ball Expected: greater than or equal to 0.949999988f But was: 0.0f
+editmode MobilityPoseTests	Lunge_StaysFlat_OnABallAtTheBack	Failed	Expected: greater than 0.899999976f But was: 0.0f
+editmode MobilityPoseTests	Ready_EasesIntoTheWaitingStance_InsteadOfSnapping	Failed	one tick in, the waiting stance has only begun Expected: greater than 0 and less than 0.100000001f But was: 0.0f
+editmode MobilityPoseTests	Recover_RisesWhileReturningToTheT_FallsContinuously_AndAPauseFreezesEverything	Failed	fully in the recovery within 0.3 s Expected: 1 +/- 9.99999975E-06f But was: 0.0f
+editmode MobilityPoseTests	Serving_ClearsEveryMobilityState	Failed	precondition: something is posed Expected: greater than 0.100000001f But was: 0.0f
+editmode MobilityPoseTests	SplitStep_RisesThenLandsLowAndWide_ThenSettlesToZero	Failed	the split step is reported while it runs Expected: True But was: False
+playmode ZPlayerMobilityTests	HumanLunge_OnARealDeliveredStroke_OnlyNearTheFrontWall	Failed	the delivered stroke near the front wall is a lunge Expected: greater than or equal to 0.800000012f But was: 0.0f
+playmode ZPlayerMobilityTests	InARally_AnimatingNeverChangesGameState_AndAllFourStatesShow	Failed	a split step showed Expected: True But was: False
+playmode ZPlayerMobilityTests	InARally_BothPlayersPrepareWhileStillRunning_TheRivalRacketOnThePlannedSide	Failed	the human prepares while still more than 1.5 m away Expected: greater than or equal to 0.800000012f But was: 0.0f
+playmode ZPlayerMobilityTests	Recovery_FromTheLungeBackToTheT_HasNoJumpAndEndsNeutral	Failed	precondition: a full lunge to recover from Expected: greater than or equal to 0.899999976f But was: 0.0f
+playmode ZPlayerMobilityTests	RivalLunge_IsDeepNearTheFrontWall_AndShallowAtTheBack	Failed	a short ball: the hip goes down at least 15 cm Expected: greater than or equal to 0.150000006f But was: 0.0673490167f
+playmode ZPlayerMobilityTests	SplitStep_BothPlayersLandLowAndWide_AndSettleBack	Failed	human: the split step lands with the hip at least 5 cm lower Expected: less than or equal to 0.702000201f But was: 0.754024982f
