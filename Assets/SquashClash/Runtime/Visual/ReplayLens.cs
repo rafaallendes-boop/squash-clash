@@ -14,7 +14,8 @@ namespace SquashClash.Runtime.Visual
         private readonly Lens replay;
         private readonly int layers;
 
-        public ReplayLens(Lens game, CourtDimensions court, ReplayBuffer clip)
+        // With a target (RAL-212, the clip export) the camera draws there, over the whole texture, and the director uses its aspect.
+        public ReplayLens(Lens game, CourtDimensions court, ReplayBuffer clip, RenderTexture target = null)
         {
             this.game = game;
             layers = game.cullingMask;
@@ -22,12 +23,20 @@ namespace SquashClash.Runtime.Visual
             replay.CopyFrom(game);
             replay.depth = game.depth + 1;
             replay.allowHDR = false;
+            if (target != null)
+            {
+                replay.targetTexture = target;
+                replay.rect = new Rect(0f, 0f, 1f, 1f);
+                replay.ResetAspect();
+                replay.allowMSAA = false;
+            }
             Director = new ReplayDirector(clip, court, replay.aspect);
             Show(0f);
             game.cullingMask = 0; // Draw the scene once. UI Toolkit still draws on top.
         }
 
         public ReplayDirector Director { get; }
+        internal Lens Camera => replay;
 
         // The camera of the shot on the air at head seconds from the oldest recorded frame.
         public void Show(float head)

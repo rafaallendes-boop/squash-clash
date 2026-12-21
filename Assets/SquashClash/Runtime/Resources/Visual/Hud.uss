@@ -402,6 +402,22 @@
 /* Slow motion on: the ball's yellow, the colour of the thing that slows down. */
 .sc-replay-card .unity-button.sc-button.sc-replay-slow--on { background-color: var(--dot); border-color: var(--dot); color: var(--ink); }
 
+/* RAL-212: the vertical clip's label and closing, drawn off screen at the video's size (1080x1920, 1 unit = 1 pixel; ClipOverlay). The label is the
+   front wall in miniature: the graphite wall with the point, the red tin with the brand. No yellow: on the video the only yellow that moves is the ball. */
+.sc-clip { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.sc-clip .unity-label { margin: 0; padding: 0; -unity-font-style: normal; -unity-text-align: middle-left; white-space: nowrap; }
+.sc-clip-label { position: absolute; left: 65px; top: 270px; max-width: 950px; }
+.sc-clip-wall { height: 126px; padding: 10px 28px 8px 24px; background-color: rgba(33, 28, 38, 0.94); }
+.sc-clip .unity-label.sc-clip-title { height: 72px; font-size: 72px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); color: var(--plaster-card); }
+.sc-clip .unity-label.sc-clip-context { height: 36px; font-size: 34px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Regular SDF.asset"); color: var(--glass-soft); }
+.sc-clip-plate { height: 50px; justify-content: center; padding-left: 24px; padding-right: 28px; background-color: var(--line); }
+.sc-clip .unity-label.sc-clip-plate-text { font-size: 32px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); color: var(--plaster-card); }
+.sc-clip-veil { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background-color: rgba(33, 28, 38, 0.62); }
+.sc-clip-closing-plate { position: absolute; left: 0; top: 640px; width: 1080px; height: 210px; align-items: center; justify-content: center; background-color: var(--line); }
+.sc-clip .unity-label.sc-clip-wordmark { width: 950px; font-size: 160px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); color: var(--plaster-card); -unity-text-align: middle-center; }
+.sc-clip-account { position: absolute; left: 0; top: 850px; width: 1080px; height: 92px; align-items: center; justify-content: center; background-color: rgba(33, 28, 38, 0.94); }
+.sc-clip .unity-label.sc-clip-account-text { font-size: 48px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); color: var(--plaster-card); -unity-text-align: middle-center; }
+
 /* Home. An expandable poster and a predictable thumb zone even on the shortest phone. */
 .sc-menu-layer {
     position: absolute;
