@@ -87,6 +87,9 @@ namespace SquashClash.Runtime.Visual
             Show();
             return true;
         }
+        // RAL-212, driven mode. Stub.
+        public bool OpenDriven(ReplayBuffer buffer,RenderTexture target)=>false;
+        public void ShowAt(float source){}
         // The best point the recorder kept. The automatic slow motion only applies to a point the human won (a confirmed stroke to anchor on): never to the longest rally.
         public bool PlayBest(float speed=NormalSpeed,bool autoSlow=false)=>recorder!=null&&Play(recorder.Best,speed,autoSlow&&recorder.Tally.Kind==BestPointKind.HumanWon);
         public bool SetSpeed(float speed)
