@@ -523,7 +523,8 @@ namespace SquashClash.Runtime.Tests
             Click("match-result-assist-off");
             yield return Settle();
             Assert.That(PlayerPrefs.GetInt(Key), Is.Zero, "fixture: the assist is off");
-            Assert.That(Find<Label>("match-result-assist-text").text, Is.EqualTo("Golpe asistido: no"));
+            Assert.That(Optional("match-result-assist"), Is.Null, "C2: the offer leaves this same card at the tap");
+            Assert.That(Find<Label>("match-result-assist-done-text").text, Is.EqualTo("Golpe asistido: no"), "§7: this card confirms it");
             AssertNoGuide("assist off from «Jugar sin ayuda»");
             rally.Rematch(); hud.Refresh();
             Assert.That(Drive(() => { Caption.Tick(); return rally.Phase == RallyPhase.HumanReception && Ring.Visible; }, 60), Is.True,
@@ -532,6 +533,60 @@ namespace SquashClash.Runtime.Tests
             yield return Settle();
             AssertNoGuide("rematch with the assist off");
             Assert.That(Optional("match-result-assist"), Is.Null, "no offer row once the card is gone");
+        }
+
+        // C2 and §7 on the card itself, right after the tap: the offer row (its text and its button) leaves the tree of this same card, and
+        // in its place the card confirms «Golpe asistido: no» / «Shot assist: off», inside the card, above the action row, overlapping
+        // nothing. The card stays up on the same finished match.
+        [UnityTest] public IEnumerator ResultCard_PlayWithoutHelp_SwapsTheOfferForTheConfirmation_OnTheSameCard(
+            [Values(Language.Spanish, Language.English)] Language language)
+        {
+            var previous = Loc.Current;
+            try
+            {
+                yield return Boot(Phones[2], false);
+                Loc.Current = language;
+                PlayerPrefs.SetInt(Key, 1);
+                app.Clock.Paused = false;
+                StartOnePointMatches();
+                bool offered = false;
+                for (int match = 0; match < 24 && !offered; match++)
+                {
+                    if (match > 0) { rally.Rematch(); hud.Refresh(); }
+                    PlayerPrefs.SetInt(WinsKey, 1);
+                    PlayOnePointMatch();
+                    offered = rally.Match.Winner == PlayerId.Human;
+                }
+                Assert.That(offered, Is.True, "fixture: an assisted win after one stored win");
+                hud.Tick(RallyHud.ResultInSeconds);
+                yield return Settle();
+                var card = Find("match-result-card");
+                var finished = rally.Match;
+                Assert.That(Optional("match-result-assist"), Is.Not.Null, "fixture: the card offers to play without help");
+                Click("match-result-assist-off");
+                yield return Settle();
+                string context = language.ToString();
+                Assert.That(PlayerPrefs.GetInt(Key), Is.Zero, context + ": the assist is off");
+                Assert.That(rally.Phase, Is.EqualTo(RallyPhase.MatchOver), context + ": still the result card");
+                Assert.That(rally.Match, Is.SameAs(finished), context + ": the same match");
+                Assert.That(Shown(Find("match-result")), Is.True, context + ": the card is still up");
+                Assert.That(Optional("match-result-assist"), Is.Null, context + ": the offer row left this card");
+                Assert.That(Optional("match-result-assist-text"), Is.Null, context + ": the offer line left this card");
+                Assert.That(Optional("match-result-assist-off"), Is.Null, context + ": the button left this card");
+                var done = Find("match-result-assist-done");
+                Assert.That(Contains(card, done), Is.True, context + ": the confirmation is on this card");
+                var text = Find<Label>("match-result-assist-done-text");
+                Assert.That(text.text, Is.EqualTo(language == Language.English ? "Shot assist: off" : "Golpe asistido: no"), context);
+                Assert.That(Shown(text), Is.True, context + ": the confirmation shows");
+                Assert.That(text.worldBound.height, Is.GreaterThanOrEqualTo(text.resolvedStyle.fontSize), context + ": not squashed");
+                var box = done.worldBound;var inside = card.worldBound;
+                Assert.That(box.xMin >= inside.xMin - .5f && box.xMax <= inside.xMax + .5f && box.yMin >= inside.yMin - .5f && box.yMax <= inside.yMax + .5f,
+                    Is.True, context + ": " + box + " inside the card " + inside);
+                foreach (var other in card.Query<Button>().ToList().Where(Shown))
+                    Assert.That(other.worldBound.Overlaps(box), Is.False, context + ": the confirmation overlaps " + other.name);
+                Assert.That(box.yMax, Is.LessThanOrEqualTo(Find("match-result-rematch").parent.worldBound.yMin + .5f), context + ": above the action row");
+            }
+            finally { Loc.Current = previous; }
         }
 
         // §7: a match that went through Demo at any moment never counts, even when Demo was switched on during the rival's reception and
@@ -587,6 +642,18 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Caption.GuideStep, Is.EqualTo(RhythmStep.WaitBounce));
             Assert.That(Caption.GuideText, Is.EqualTo("Espera el bote"));
             Assert.That(Find<Label>("rhythm-guide-verb").text, Is.EqualTo("Espera el bote"));
+            // Past the fractional instant of the bounce, inside its step, before the step that raises it to the rules: the wait is over.
+            Assert.That(PredictedBounce(out double at), Is.True);
+            long bounceStep = app.Host.Prediction.Contacts.First(e => e.Surface == SurfaceId.Floor && !e.Persistent).Step;
+            double raised = Real(new SimTime(bounceStep, 0)), inside = (at + raised) / 2;
+            Assert.That(inside, Is.GreaterThan(at).And.LessThan(raised), "fixture: an instant between the bounce and its step");
+            At(inside);
+            Assert.That(app.Host.Current.Step, Is.LessThan(bounceStep), "fixture: the step that raises the bounce is still ahead");
+            Assert.That(rally.Rules.FloorBounces, Is.Zero, "fixture: the rules have not counted the bounce");
+            Caption.Tick();
+            Assert.That(Caption.GuideShown, Is.True, "fixture: the guide still shows");
+            Assert.That(Caption.GuideStep, Is.Not.EqualTo(RhythmStep.WaitBounce), "after the fractional bounce, before the rules count it");
+            Assert.That(Caption.GuideText, Is.Not.EqualTo("Espera el bote"));
         }
     }
 }

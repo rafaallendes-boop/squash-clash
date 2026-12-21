@@ -78,6 +78,10 @@ namespace SquashClash.Core.Shot
             }
             return clock.TrySimToReal(contact,0,out _)&&clock.TrySimToReal(contact+1,0,out _);
         }
+        // RED stub (r2): today's reading, which stops at the contract.
+        public static bool ReleaseOpen(double releaseReal,PresentedPlans bounce,PresentedPlans volleyPlans,in VolleyOpportunity volley,ClockMap clock,
+            Trajectory authoritative,TimingSettings s,double earlyAllowanceMs,long presentStep,System.Func<long,bool> historyHolds,out Opportunity used)
+            =>ReleaseOpen(releaseReal,bounce,volleyPlans,volley,clock,authoritative,s,earlyAllowanceMs,out used);
         // Only a point the human lost by a double bounce on an assisted reception that was judged on timing.
         public static RhythmMiss Diagnose(bool assisted,bool humanLost,bool doubleBounce,ReceptionResult? reception)
         {
