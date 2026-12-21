@@ -38,12 +38,14 @@ namespace SquashClash.Capture
         private readonly List<string> written=new List<string>();
         // «Prepara el partido» is off for the captures that tap Jugar to reach a match; MatchSetupScreens turns it on.
         private bool setupOn;private int? setupBefore;
+        // The rhythm guide captures play on the bare court (ZDeviceCapture.Assist.cs).
+        private bool bootWithoutMenu;
         private IEnumerator Boot()
         {
             setupBefore=PlayerPrefs.HasKey(MatchSetup.Key)?PlayerPrefs.GetInt(MatchSetup.Key):(int?)null;
             if(setupOn)PlayerPrefs.DeleteKey(MatchSetup.Key);else PlayerPrefs.SetInt(MatchSetup.Key,0);
             if(AppBootstrap.Instance!=null){UnityEngine.Object.Destroy(AppBootstrap.Instance.gameObject);yield return null;}
-            FirstRunFlow.OpenAtBoot=true;
+            FirstRunFlow.OpenAtBoot=!bootWithoutMenu;
             SafeAreaLayout.Simulate(new Vector2(phone.Width,phone.Height),new Rect(0,phone.Bottom,phone.Width,phone.Height-phone.Top-phone.Bottom));
             yield return SceneManager.LoadSceneAsync("Main");yield return null;yield return null;
             app=AppBootstrap.Instance;app.GetComponent<ResumeOverlay>().Continue();app.DevTools=false;

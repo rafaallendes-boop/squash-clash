@@ -364,6 +364,18 @@ namespace SquashClash.Core.Localization
             T("settings.switches","Sonido y juego","Sound and gameplay");
             T("settings.assistedOn","Golpe asistido: sí","Shot assist: on");
             T("settings.assistedOff","Golpe asistido: no","Shot assist: off");
+            // Rhythm guide of the shot assist (spec 2026-12-20-assisted-rhythm-guide.md): the steps, the one-line diagnosis between points,
+            // the Settings note and the graduation offer on the result card.
+            T("settings.assistedNote","Te marca cuándo apuntar, cargar y soltar","Shows you when to aim, charge and release");
+            T("rhythm.aim","Apunta","Aim");
+            T("rhythm.waitBounce","Espera el bote","Wait for the bounce");
+            T("rhythm.charge","Carga","Charge");
+            T("rhythm.release","¡Suelta!","Release!");
+            T("rhythm.missEarly","Soltaste antes","You released early");
+            T("rhythm.missLate","Soltaste tarde","You released late");
+            T("rhythm.missCharge","Faltó cargar","You didn't charge");
+            T("result.assistInvite","Ya dominas el ritmo. ¿Pruebas sin ayuda?","You've got the rhythm. Try without help?");
+            T("result.assistOff","Jugar sin ayuda","Play without help");
             T("settings.vibrationOn","Vibración: sí","Vibration: on");
             T("settings.vibrationOff","Vibración: no","Vibration: off");
             T("settings.court","Cancha: {0}","Court: {0}");

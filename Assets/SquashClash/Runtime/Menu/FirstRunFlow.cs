@@ -246,6 +246,9 @@ namespace SquashClash.Runtime.Menu
             settingsAssistedShot.AddToClassList("sc-menu-switch");
             settingsAssistedShot.AddToClassList("sc-settings-switch");
             settingsAssistedShot.AddToClassList("sc-menu-switch--last");
+            // What the switch does, under its row, whatever its state (spec 2026-12-20-assisted-rhythm-guide.md §8).
+            var assistedNote=Text(Loc.Get("settings.assistedNote"),"sc-credits-fine");assistedNote.name="settings-assisted-note";
+            assistedNote.AddToClassList("sc-settings-assisted-note");body.Add(assistedNote);
             var fourth=Row(body,"settings-switches-4","sc-menu-switches");
             AddSettingsMatchSetup(fourth);
             settingsDifficulty=Add(fourth,"settings-difficulty","",OpenDifficulty);
