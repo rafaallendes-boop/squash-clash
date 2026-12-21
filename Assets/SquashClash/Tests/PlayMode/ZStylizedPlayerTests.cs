@@ -206,6 +206,48 @@ namespace SquashClash.Runtime.Tests
             Assert.That(holes,Is.Empty,"open edges past the wristband: "+string.Join("; ",holes));
         }
 
+        // SP-97 fix 2 (Codex r2, blocker 2). The shoe is a closed shell: the rear foot of a lunge, seen from the side and behind, showed the
+        // inside of the shoe through the open ring at its collar. Vertices are welded by position (a colour seam is not an edge); an open
+        // edge of a millimetre or more is a cut the camera can see (the poles of the small ovals close on rings of a few hundredths of a
+        // millimetre). Every triangle also faces its own normals, so a cap wound the wrong way (culled, so still a hole) fails too.
+        [UnityTest] public IEnumerator Shoe_IsAClosedShell_SoTheLungeNeverShowsItsInside_ForEveryKit()
+        {
+            yield return null;
+            var cuts=new List<string>();
+            foreach(var (label,figure) in EveryKit())
+                foreach(var part in new[]{"ShoeL","ShoeR"})
+                {
+                    var mesh=MeshOf(figure,part);var v=mesh.vertices;var n=mesh.normals;var t=mesh.triangles;
+                    var weld=new Dictionary<Vector3Int,int>();var id=new int[v.Length];
+                    for(int i=0;i<v.Length;i++)
+                    {
+                        var key=Vector3Int.RoundToInt(v[i]*1e5f);
+                        if(!weld.TryGetValue(key,out id[i])){id[i]=weld.Count;weld[key]=id[i];}
+                    }
+                    var position=new Vector3[weld.Count];for(int i=0;i<v.Length;i++)position[id[i]]=v[i];
+                    var edges=new Dictionary<(int,int),int>();int inverted=0;
+                    for(int i=0;i<t.Length;i+=3)
+                    {
+                        for(int e=0;e<3;e++)
+                        {
+                            int p=id[t[i+e]],q=id[t[i+(e+1)%3]];if(p==q)continue;
+                            var edge=p<q?(p,q):(q,p);edges.TryGetValue(edge,out int count);edges[edge]=count+1;
+                        }
+                        Vector3 a=v[t[i]],b=v[t[i+1]],c=v[t[i+2]];var face=Vector3.Cross(b-a,c-a);
+                        if(face.sqrMagnitude<1e-18f)continue;
+                        if(Vector3.Dot(face.normalized,(n[t[i]]+n[t[i+1]]+n[t[i+2]]).normalized)<0)inverted++;
+                    }
+                    var open=edges.Where(e=>e.Value==1&&Vector3.Distance(position[e.Key.Item1],position[e.Key.Item2])>=.001f).ToArray();
+                    if(open.Length>0)
+                    {
+                        float low=open.Min(e=>Mathf.Min(position[e.Key.Item1].y,position[e.Key.Item2].y)),high=open.Max(e=>Mathf.Max(position[e.Key.Item1].y,position[e.Key.Item2].y));
+                        cuts.Add(label+" "+part+": "+open.Length+" open edges (from "+low.ToString("0.000")+" to "+high.ToString("0.000")+" m)");
+                    }
+                    if(inverted>0)cuts.Add(label+" "+part+": "+inverted+" triangles turned against their normals");
+                }
+            Assert.That(cuts,Is.Empty,"cuts in the shoe: "+string.Join("; ",cuts));
+        }
+
         [UnityTest] public IEnumerator Limbs_AreSculpted_AndStayRoundSoTheBoneRollNeverShows()
         {
             yield return null;
