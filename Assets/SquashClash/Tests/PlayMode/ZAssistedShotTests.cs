@@ -21,8 +21,10 @@ namespace SquashClash.Runtime.Tests
 {
     // «Golpe asistido» (#260) and its rhythm guide (spec 2026-12-20-assisted-rhythm-guide.md): the opt-in and its note, the live guide
     // (Apunta, Espera el bote, Carga, ¡Suelta!), the side accent, the compact mode, the diagnosis between points and the graduation offer.
-    // The control with the assist off keeps the white-ring reminder and adds nothing.
-    public sealed class ZAssistedShotTests : ZDeviceFixture
+    // The control with the assist off keeps the white-ring reminder and adds nothing. Since 21 dic 2026 (SP-98, Rafael 09:02) the assist is
+    // on when no choice is stored; the off variants store 0 explicitly. The default, the pause switch and the tutorial dots are in
+    // ZAssistedShotTests.Default.cs.
+    public sealed partial class ZAssistedShotTests : ZDeviceFixture
     {
         private const string Key = "sc.shot.assisted", WinsKey = "sc.shot.assisted.wins";
         private int? saved, savedWins;
@@ -172,15 +174,18 @@ namespace SquashClash.Runtime.Tests
             Click("menu-settings");
             yield return null;
             const string id = "settings-assisted-shot";
-            Assert.That(Find<Button>(id).text, Is.EqualTo("Golpe asistido: no"));
-            Assert.That(Find<Label>("settings-assisted-note").text, Is.EqualTo("Te marca cuándo apuntar, cargar y soltar"));
-            Click(id);
-            Assert.That(PlayerPrefs.GetInt(Key), Is.EqualTo(1));
+            // SP-98 (Rafael, 21 dic 2026 09:02): with no stored choice the assist starts on.
+            Assert.That(PlayerPrefs.HasKey(Key), Is.False, "fixture: a first launch, no stored choice");
             Assert.That(Find<Button>(id).text, Is.EqualTo("Golpe asistido: sí"));
+            Assert.That(Find<Label>("settings-assisted-note").text, Is.EqualTo("Te marca cuándo apuntar, cargar y soltar"));
             PlayerPrefs.SetInt(WinsKey, 1);
             Click(id);
             Assert.That(PlayerPrefs.GetInt(Key), Is.Zero);
+            Assert.That(Find<Button>(id).text, Is.EqualTo("Golpe asistido: no"));
             Assert.That(PlayerPrefs.HasKey(WinsKey), Is.False, "switching the assist off clears the win run");
+            Click(id);
+            Assert.That(PlayerPrefs.GetInt(Key), Is.EqualTo(1));
+            Assert.That(Find<Button>(id).text, Is.EqualTo("Golpe asistido: sí"));
         }
 
         // The note fits under its row on the SE (the whole screen) and on the Pro (the switch and its note), in both languages.
@@ -218,7 +223,7 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator EarlyReleaseAndSide([Values(false, true)] bool assisted)
         {
             yield return Boot(Phones[2], false);
-            if (assisted) PlayerPrefs.SetInt(Key, 1);
+            PlayerPrefs.SetInt(Key, assisted ? 1 : 0);
             app.Clock.Paused = false;
             Handedness.Left = false;
             Assert.That(rally.StartMode(), Is.True);
@@ -296,7 +301,7 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator Guide_WaitsForTheBounceOnTheRivalServe([Values(false, true)] bool assisted)
         {
             yield return Boot(Phones[2], false);
-            if (assisted) PlayerPrefs.SetInt(Key, 1);
+            PlayerPrefs.SetInt(Key, assisted ? 1 : 0);
             app.Clock.Paused = false;
             rally.Autopilot = false; rally.RandomStyles = false; rally.Seed = 1; rally.Level = AiLevel.Medium; rally.StyleOverride = RivalStyleId.Fondista;
             rally.SetParams(new RallyParams { HumanServeEarlyMs = 25 });
@@ -372,7 +377,7 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator Diagnosis_OnlyInThePauseAfterALostPoint([Values("early", "late", "none")] string miss, [Values(false, true)] bool assisted)
         {
             yield return Boot(Phones[2], false);
-            if (assisted) PlayerPrefs.SetInt(Key, 1);
+            PlayerPrefs.SetInt(Key, assisted ? 1 : 0);
             app.Clock.Paused = false;
             rally.AutoRestart = false;
             Assert.That(rally.StartMode(), Is.True);
@@ -463,6 +468,7 @@ namespace SquashClash.Runtime.Tests
             rally.SetNewServe(false);
             PlayerPrefs.SetInt("sc.firstRun.tutorialSeen", 1);
             PlayerPrefs.SetInt(WinsKey, 5);
+            PlayerPrefs.SetInt(Key, 0);
             rally.Autopilot = true; rally.AutopilotTimingSigmaMs = 30; rally.Seed = 9;
             Click("menu-play");
             yield return Settle();
