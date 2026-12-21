@@ -66,7 +66,7 @@ namespace SquashClash.Runtime.Tests
 
         private Rect Box(string name) => Find(name).worldBound;
 
-        // C1: every public entry is still on the start menu, shown, enabled, labelled, and opens its screen.
+        // C1: all 14 public entries (Jugar, 4 plates, 6 links, 3 switches) stay on the start menu, shown, enabled, labelled, and open their screen.
         [UnityTest]
         public IEnumerator EveryEntryStaysAndOpensItsScreen(
             [ValueSource(nameof(TargetPhones))] PhoneScreen screen,
@@ -193,7 +193,7 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(link.worldBound.xMax, Is.LessThanOrEqualTo(play.xMax + .5f), where + ": " + name + " within Jugar's edges");
             }
 
-            // C5: the switches come last, 46 pt.
+            // C5: the switches come last, 46 u (panel units, spec §2.1).
             var audio = Find("menu-audio");
             Assert.That(audio.worldBound.yMin, Is.GreaterThanOrEqualTo(more.worldBound.yMax - .5f), where + ": the switches are under more");
             foreach (var name in Switches)
