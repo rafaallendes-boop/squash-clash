@@ -1,0 +1,53 @@
+run	test	result	message
+playmode ZGuidedRallyLayoutTests	GuidedEntryAndReplaysFitTheSafeAreaAndOpenInOneTouch(SE-375x667,Spanish,0)	Failed	Expected: same as <VisualElement menu-links (x:0.00, y:207.21, width:380.18, height:58.23) world rect: (x:23.98, y:508.04, width:380.18, height:58.23)> But was: <VisualElement menu-controls (x:23.98, y:300.83, width:380.18, height:425.84) world rect: (x:23.98, y:300.83, width:380.18, height:425.84)>
+playmode ZGuidedRallyLayoutTests	GuidedEntryAndReplaysFitTheSafeAreaAndOpenInOneTouch(SE-375x667,Spanish,1)	Failed	Expected: same as <VisualElement menu-links (x:0.00, y:207.21, width:380.18, height:58.23) world rect: (x:23.98, y:508.04, width:380.18, height:58.23)> But was: <VisualElement menu-controls (x:23.98, y:300.83, width:380.18, height:425.84) world rect: (x:23.98, y:300.83, width:380.18, height:425.84)>
+playmode ZGuidedRallyLayoutTests	GuidedEntryAndReplaysFitTheSafeAreaAndOpenInOneTouch(SE-375x667,Spanish,2)	Failed	Expected: same as <VisualElement menu-links (x:0.00, y:207.21, width:380.18, height:58.23) world rect: (x:23.98, y:508.04, width:380.18, height:58.23)> But was: <VisualElement menu-controls (x:23.98, y:300.83, width:380.18, height:425.84) world rect: (x:23.98, y:300.83, width:380.18, height:425.84)>
+playmode ZGuidedRallyLayoutTests	GuidedEntryAndReplaysFitTheSafeAreaAndOpenInOneTouch(SE-375x667,English,0)	Failed	Expected: same as <VisualElement menu-links (x:0.00, y:207.21, width:380.18, height:58.23) world rect: (x:23.98, y:508.04, width:380.18, height:58.23)> But was: <VisualElement menu-controls (x:23.98, y:300.83, width:380.18, height:425.84) world rect: (x:23.98, y:300.83, width:380.18, height:425.84)>
+playmode ZGuidedRallyLayoutTests	GuidedEntryAndReplaysFitTheSafeAreaAndOpenInOneTouch(SE-375x667,English,1)	Failed	Expected: same as <VisualElement menu-links (x:0.00, y:207.21, width:380.18, height:58.23) world rect: (x:23.98, y:508.04, width:380.18, height:58.23)> But was: <VisualElement menu-controls (x:23.98, y:300.83, width:380.18, height:425.84) world rect: (x:23.98, y:300.83, width:380.18, height:425.84)>
+playmode ZGuidedRallyLayoutTests	GuidedEntryAndReplaysFitTheSafeAreaAndOpenInOneTouch(SE-375x667,English,2)	Failed	Expected: same as <VisualElement menu-links (x:0.00, y:207.21, width:380.18, height:58.23) world rect: (x:23.98, y:508.04, width:380.18, height:58.23)> But was: <VisualElement menu-controls (x:23.98, y:300.83, width:380.18, height:425.84) world rect: (x:23.98, y:300.83, width:380.18, height:425.84)>
+playmode ZGuidedRallyLayoutTests	GuidedEntryAndReplaysFitTheSafeAreaAndOpenInOneTouch(ProMax-440x956,Spanish,0)	Failed	Expected: same as <VisualElement menu-links (x:0.00, y:206.41, width:341.46, height:57.79) world rect: (x:23.88, y:561.43, width:341.46, height:57.79)> But was: <VisualElement menu-controls (x:23.88, y:355.02, width:341.46, height:424.61) world rect: (x:23.88, y:355.02, width:341.46, height:424.61)>
+playmode ZGuidedRallyLayoutTests	GuidedEntryAndReplaysFitTheSafeAreaAndOpenInOneTouch(ProMax-440x956,Spanish,1)	Failed	Expected: same as <VisualElement menu-links (x:0.00, y:206.41, width:341.46, height:57.79) world rect: (x:23.88, y:561.43, width:341.46, height:57.79)> But was: <VisualElement menu-controls (x:23.88, y:355.02, width:341.46, height:424.61) world rect: (x:23.88, y:355.02, width:341.46, height:424.61)>
+playmode ZGuidedRallyLayoutTests	GuidedEntryAndReplaysFitTheSafeAreaAndOpenInOneTouch(ProMax-440x956,Spanish,2)	Failed	Expected: same as <VisualElement menu-links (x:0.00, y:206.41, width:341.46, height:57.79) world rect: (x:23.88, y:561.43, width:341.46, height:57.79)> But was: <VisualElement menu-controls (x:23.88, y:355.02, width:341.46, height:424.61) world rect: (x:23.88, y:355.02, width:341.46, height:424.61)>
+playmode ZGuidedRallyLayoutTests	GuidedEntryAndReplaysFitTheSafeAreaAndOpenInOneTouch(ProMax-440x956,English,0)	Failed	Expected: same as <VisualElement menu-links (x:0.00, y:206.41, width:341.46, height:57.79) world rect: (x:23.88, y:561.43, width:341.46, height:57.79)> But was: <VisualElement menu-controls (x:23.88, y:355.02, width:341.46, height:424.61) world rect: (x:23.88, y:355.02, width:341.46, height:424.61)>
+playmode ZGuidedRallyLayoutTests	GuidedEntryAndReplaysFitTheSafeAreaAndOpenInOneTouch(ProMax-440x956,English,1)	Failed	Expected: same as <VisualElement menu-links (x:0.00, y:206.41, width:341.46, height:57.79) world rect: (x:23.88, y:561.43, width:341.46, height:57.79)> But was: <VisualElement menu-controls (x:23.88, y:355.02, width:341.46, height:424.61) world rect: (x:23.88, y:355.02, width:341.46, height:424.61)>
+playmode ZGuidedRallyLayoutTests	GuidedEntryAndReplaysFitTheSafeAreaAndOpenInOneTouch(ProMax-440x956,English,2)	Failed	Expected: same as <VisualElement menu-links (x:0.00, y:206.41, width:341.46, height:57.79) world rect: (x:23.88, y:561.43, width:341.46, height:57.79)> But was: <VisualElement menu-controls (x:23.88, y:355.02, width:341.46, height:424.61) world rect: (x:23.88, y:355.02, width:341.46, height:424.61)>
+playmode ZShotDrillMenuLayoutTests	Chooser_DetailsAndErrorFit(SE-375x667)	Passed	
+playmode ZShotDrillMenuLayoutTests	Chooser_DetailsAndErrorFit(Mini-375x812)	Passed	
+playmode ZShotDrillMenuLayoutTests	Chooser_DetailsAndErrorFit(Pro-402x874)	Passed	
+playmode ZShotDrillMenuLayoutTests	Chooser_DetailsAndErrorFit(ProMax-430x932)	Passed	
+playmode ZShotDrillMenuLayoutTests	Chooser_DetailsAndErrorFit(ProMax-440x956)	Passed	
+playmode ZShotDrillMenuLayoutTests	Chooser_DetailsAndErrorFit(iPhone16-393x852)	Passed	
+playmode ZShotDrillMenuLayoutTests	DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(SE-375x667)	Passed	
+playmode ZShotDrillMenuLayoutTests	DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(Mini-375x812)	Passed	
+playmode ZShotDrillMenuLayoutTests	DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(Pro-402x874)	Passed	
+playmode ZShotDrillMenuLayoutTests	DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(ProMax-430x932)	Passed	
+playmode ZShotDrillMenuLayoutTests	DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(ProMax-440x956)	Passed	
+playmode ZShotDrillMenuLayoutTests	DrillBar_FitsAboveTheFrontWall_InPlayAndWhenCut(iPhone16-393x852)	Passed	
+playmode ZShotDrillMenuLayoutTests	End_CardFits(SE-375x667)	Passed	
+playmode ZShotDrillMenuLayoutTests	End_CardFits(Mini-375x812)	Passed	
+playmode ZShotDrillMenuLayoutTests	End_CardFits(Pro-402x874)	Passed	
+playmode ZShotDrillMenuLayoutTests	End_CardFits(ProMax-430x932)	Passed	
+playmode ZShotDrillMenuLayoutTests	End_CardFits(ProMax-440x956)	Passed	
+playmode ZShotDrillMenuLayoutTests	End_CardFits(iPhone16-393x852)	Passed	
+playmode ZShotDrillMenuLayoutTests	Menu_EntryFitsUnderJugar(SE-375x667)	Failed	missing element menu-modes Expected: not null But was: null
+playmode ZShotDrillMenuLayoutTests	Menu_EntryFitsUnderJugar(Mini-375x812)	Failed	missing element menu-modes Expected: not null But was: null
+playmode ZShotDrillMenuLayoutTests	Menu_EntryFitsUnderJugar(Pro-402x874)	Failed	missing element menu-modes Expected: not null But was: null
+playmode ZShotDrillMenuLayoutTests	Menu_EntryFitsUnderJugar(ProMax-430x932)	Failed	missing element menu-modes Expected: not null But was: null
+playmode ZShotDrillMenuLayoutTests	Menu_EntryFitsUnderJugar(ProMax-440x956)	Failed	missing element menu-modes Expected: not null But was: null
+playmode ZShotDrillMenuLayoutTests	Menu_EntryFitsUnderJugar(iPhone16-393x852)	Failed	missing element menu-modes Expected: not null But was: null
+playmode ZStartMenuCleanupTests	EveryEntryStaysAndOpensItsScreen(SE-375x667,Spanish)	Passed	
+playmode ZStartMenuCleanupTests	EveryEntryStaysAndOpensItsScreen(SE-375x667,English)	Passed	
+playmode ZStartMenuCleanupTests	EveryEntryStaysAndOpensItsScreen(Pro-402x874,Spanish)	Passed	
+playmode ZStartMenuCleanupTests	EveryEntryStaysAndOpensItsScreen(Pro-402x874,English)	Passed	
+playmode ZStartMenuCleanupTests	SixRowsUnderAFullPosterAndNoLabelIsCut(SE-375x667,Spanish,0)	Failed	SE-375x667 Spanish guided 0: rows of buttons under the poster Expected: less than or equal to 6 But was: 7
+playmode ZStartMenuCleanupTests	SixRowsUnderAFullPosterAndNoLabelIsCut(SE-375x667,Spanish,2)	Failed	SE-375x667 Spanish guided 2: rows of buttons under the poster Expected: less than or equal to 6 But was: 7
+playmode ZStartMenuCleanupTests	SixRowsUnderAFullPosterAndNoLabelIsCut(SE-375x667,English,0)	Failed	SE-375x667 English guided 0: rows of buttons under the poster Expected: less than or equal to 6 But was: 7
+playmode ZStartMenuCleanupTests	SixRowsUnderAFullPosterAndNoLabelIsCut(SE-375x667,English,2)	Failed	SE-375x667 English guided 2: rows of buttons under the poster Expected: less than or equal to 6 But was: 7
+playmode ZStartMenuCleanupTests	SixRowsUnderAFullPosterAndNoLabelIsCut(Pro-402x874,Spanish,0)	Failed	Pro-402x874 Spanish guided 0: rows of buttons under the poster Expected: less than or equal to 6 But was: 7
+playmode ZStartMenuCleanupTests	SixRowsUnderAFullPosterAndNoLabelIsCut(Pro-402x874,Spanish,2)	Failed	Pro-402x874 Spanish guided 2: rows of buttons under the poster Expected: less than or equal to 6 But was: 7
+playmode ZStartMenuCleanupTests	SixRowsUnderAFullPosterAndNoLabelIsCut(Pro-402x874,English,0)	Failed	Pro-402x874 English guided 0: rows of buttons under the poster Expected: less than or equal to 6 But was: 7
+playmode ZStartMenuCleanupTests	SixRowsUnderAFullPosterAndNoLabelIsCut(Pro-402x874,English,2)	Failed	Pro-402x874 English guided 2: rows of buttons under the poster Expected: less than or equal to 6 But was: 7
+playmode ZStartMenuCleanupTests	TheMenuReadsInThreeTiersUnderTheTin(SE-375x667,Spanish)	Failed	missing element menu-modes Expected: not null But was: null
+playmode ZStartMenuCleanupTests	TheMenuReadsInThreeTiersUnderTheTin(SE-375x667,English)	Failed	missing element menu-modes Expected: not null But was: null
+playmode ZStartMenuCleanupTests	TheMenuReadsInThreeTiersUnderTheTin(Pro-402x874,Spanish)	Failed	missing element menu-modes Expected: not null But was: null
+playmode ZStartMenuCleanupTests	TheMenuReadsInThreeTiersUnderTheTin(Pro-402x874,English)	Failed	missing element menu-modes Expected: not null But was: null

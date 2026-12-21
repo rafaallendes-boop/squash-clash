@@ -168,31 +168,39 @@ namespace SquashClash.Runtime.Menu
             var controls=Row(menu,"menu-controls","sc-menu-controls");
             play=Add(controls,"menu-play",Loc.Get("menu.play"),Play);play.AddToClassList("sc-button--primary");play.AddToClassList("sc-menu-play");
             CobrePoster.AddSymbol(play,CobrePoster.Play);
-            var pair=Row(controls,"menu-pair","sc-menu-pair");
-            menuCareer=Add(pair,"menu-career",CareerLadder.Title,OpenCareer);
-            menuCareer.AddToClassList("sc-menu-career");
+            // Start menu cleanup (spec 2026-12-20-start-menu-cleanup.md). Above the tin, what is in play: Jugar, then the four
+            // ways to play as a 2×2 grid of plates. Below it, help and more as quiet text, then the switches.
+            var modes=Row(controls,"menu-modes","sc-menu-modes");
+            var modesTop=Row(modes,"menu-modes-top","sc-menu-pair");
+            menuCareer=Add(modesTop,"menu-career",CareerLadder.Title,OpenCareer);
+            menuCareer.AddToClassList("sc-menu-mode");menuCareer.AddToClassList("sc-menu-mode--left");
             CobrePoster.AddSymbol(menuCareer,CobrePoster.Peak);
-            var player=Add(pair,"menu-player",Loc.Get("menu.player"),OpenPlayer);
-            player.AddToClassList("sc-menu-player");
-            playerSwatch=CobrePoster.AddSymbol(player,CobrePoster.Shirt);
-            menuDrill=Add(controls,"menu-drill",Loc.Get("menu.drills"),OpenDrills);
-            menuDrill.AddToClassList("sc-menu-drill");
+            menuDrill=Add(modesTop,"menu-drill",Loc.Get("menu.drills"),OpenDrills);
+            menuDrill.AddToClassList("sc-menu-mode");
             CobrePoster.AddSymbol(menuDrill,CobrePoster.Target);
-            // The level is chosen in «Prepara el partido» (14 Dec); Ajustes keeps an entry to its own screen for when that one is off.
+            var modesBottom=Row(modes,"menu-modes-bottom","sc-menu-pair");
+            menuDaily=Add(modesBottom,"menu-daily",Loc.Get("daily.title"),OpenDaily);
+            menuDaily.AddToClassList("sc-menu-mode");menuDaily.AddToClassList("sc-menu-mode--left");
+            CobrePoster.AddSymbol(menuDaily,CobrePoster.Calendar);
+            var player=Add(modesBottom,"menu-player",Loc.Get("menu.player"),OpenPlayer);
+            player.AddToClassList("sc-menu-mode");
+            playerSwatch=CobrePoster.AddSymbol(player,CobrePoster.Shirt);
+            modes.RegisterCallback<GeometryChangedEvent>(_=>FitModes(modes));
+            controls.Add(Decor("menu-tin","sc-menu-tinline"));
+            // Help: how to play, the guided practice and the records. The level is chosen in «Prepara el partido» (14 Dec);
+            // Ajustes keeps an entry to its own screen for when that one is off.
             var links=Row(controls,"menu-links","sc-menu-links");
-            var howto=Add(links,"menu-howto",Loc.Get("menu.howTo"),OpenTutorial);howto.AddToClassList("sc-menu-link");howto.AddToClassList("sc-menu-link--first");howto.AddToClassList("sc-menu-link--wide");
-            var recordsLink=Add(links,"menu-records",Loc.Get("menu.records"),OpenRecords);recordsLink.AddToClassList("sc-menu-link");recordsLink.AddToClassList("sc-menu-link--first");
-            Add(links,"menu-credits",Loc.Get("menu.credits"),OpenCredits).AddToClassList("sc-menu-link");
+            Add(links,"menu-howto",Loc.Get("menu.howTo"),OpenTutorial).AddToClassList("sc-menu-link");
+            menuGuided=Add(links,"menu-guided-rally","",OpenGuidedFromMenu);
+            menuGuided.AddToClassList("sc-menu-link");
+            Add(links,"menu-records",Loc.Get("menu.records"),OpenRecords).AddToClassList("sc-menu-link");
+            // More: «Aceptar reto» (paste a friend's code), Ajustes and the credits.
             var more=Row(controls,"menu-more","sc-menu-more");
-            menuDaily=Add(more,"menu-daily",Loc.Get("daily.title"),OpenDaily);
-            menuDaily.AddToClassList("sc-menu-link");menuDaily.AddToClassList("sc-menu-link--first");
-            // «Aceptar reto» (paste a friend's code) sits in the extension slot, in the secondary-button style of the links row.
             menuChallenge=Add(more,"menu-challenge",Loc.Get("menu.challenge"),OpenChallenge);
-            menuChallenge.AddToClassList("sc-menu-link");menuChallenge.AddToClassList("sc-menu-link--first");
+            menuChallenge.AddToClassList("sc-menu-link");
             menuSettings=Add(more,"menu-settings",Loc.Get("menu.settings"),OpenSettings);
             menuSettings.AddToClassList("sc-menu-link");
-            menuGuided=Add(controls,"menu-guided-rally","",OpenGuidedFromMenu);
-            menuGuided.AddToClassList("sc-menu-link");menuGuided.AddToClassList("sc-menu-guided");
+            Add(more,"menu-credits",Loc.Get("menu.credits"),OpenCredits).AddToClassList("sc-menu-link");
             // Sound, music and the hand the drawn player holds the racket in (cosmetic): three switches in a row.
             var audio=Row(controls,"menu-audio","sc-menu-switches");
             menuSound=Add(audio,"menu-sound","",ToggleSound);menuSound.AddToClassList("sc-menu-switch");
@@ -200,6 +208,23 @@ namespace SquashClash.Runtime.Menu
             menuHand=Add(audio,"menu-hand","",ToggleHand);menuHand.AddToClassList("sc-menu-switch");menuHand.AddToClassList("sc-menu-switch--last");
             practice=Add(controls,"menu-practice","Práctica (dev)",ClosePractice);practice.AddToClassList("sc-menu-dev");
             if(ShowMenuVersion){build=Text("v"+app.Build.Label,"sc-menu-build");build.name="menu-build";menu.Add(build);}
+        }
+        // The four plates take a whole number of physical pixels, so Unity's snap to the pixel grid leaves them all the same
+        // width (spec C2, ±0.5 u: one pixel is 0.57 u on the SE). The gap between the columns keeps its 6 u (the left plate's
+        // margin in Hud.uss) and takes what is left, one to two pixels more, while the right plates end on Jugar's edge.
+        private const float ModesGap=6;
+        private static void FitModes(VisualElement modes)
+        {
+            float ppp=modes.scaledPixelsPerPoint,width=modes.contentRect.width;
+            if(!(ppp>0)||!(width>ModesGap))return;
+            // One pixel of slack: the grid's own width is already snapped and can be up to a pixel wider than the space it fills.
+            float plate=Mathf.Max(0,Mathf.Floor(((width-ModesGap)*ppp-1)/2))/ppp;
+            foreach(var row in modes.Children())
+                foreach(var mode in row.Children())
+                {
+                    if(mode.style.flexBasis.value.value==plate&&mode.style.flexGrow.value==0)continue;
+                    mode.style.flexGrow=0;mode.style.flexShrink=0;mode.style.flexBasis=new StyleLength(plate);
+                }
         }
         // Credits (19 nov), owed before publishing: the font and its licence, as the font's own name table states them, and
         // where the sound comes from (Resources/Audio/PROVENANCE.md).
