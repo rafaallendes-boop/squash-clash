@@ -20,6 +20,8 @@ namespace SquashClash.Capture
     // rally, through the unchanged match camera and HUD, at iPhone SE (375x667 pt) and iPhone Pro (402x874 pt) with the
     // safe area of each simulated. Writes the whole phone frame per state and one sheet of the four close-ups per phone.
     // Run with scripts/capture.sh <set> <dir> ZMobilityCapture. Separate capture assembly: no regression counts.
+    // PlayerPrefs: the Demo rally writes none (records are applied only at the end of a match) and nothing here sets one,
+    // so there is nothing to restore; the static boot flag and the simulated safe area are reset in Shutdown.
     public sealed class ZMobilityCapture
     {
         private readonly struct Phone
@@ -82,7 +84,7 @@ namespace SquashClash.Capture
         }
         private IEnumerator Shoot(int state,CharacterView figure,string note)
         {
-            app.GetComponent<RallyHud>().Refresh();yield return null;yield return new WaitForEndOfFrame();
+            app.GetComponent<RallyHud>().Refresh();yield return null;
             var full=Read(new RectInt(0,0,phone.Width,phone.Height));
             File.WriteAllBytes(Path.Combine(directory,phone.Name+"-"+States[state]+".png"),full.EncodeToPNG());UnityEngine.Object.Destroy(full);
             tiles[state]=Tile(figure.IsHuman?app.Players.Human:app.Players.Rival);notes[state]=note;
@@ -96,6 +98,12 @@ namespace SquashClash.Capture
             sheet.Apply();File.WriteAllBytes(Path.Combine(directory,phone.Name+"-hoja-4-estados.png"),sheet.EncodeToPNG());UnityEngine.Object.Destroy(sheet);
         }
         private static bool RunningFar(PlayerBody body)=>body.Phase==BodyPhase.Approaching&&Vector2.Distance(body.Position,body.Target)>1.5f;
+        // Both players apart on screen, so the one shown is not hidden behind the other.
+        private bool Apart()
+        {
+            var a=camera.WorldToViewportPoint(app.Players.Human.position);var b=camera.WorldToViewportPoint(app.Players.Rival.position);
+            return Mathf.Abs(a.x-b.x)>.12f;
+        }
 
         [UnityTest] public IEnumerator CaptureTheFourMobilityStatesOnBothPhones()
         {
@@ -119,9 +127,11 @@ namespace SquashClash.Capture
                         var figure=figures[f];var body=f==0?rally.Human:rally.Rival;string who=f==0?"humano":"rival";
                         lungeAge[f]=figure.Lunge>=.9f?0:lungeAge[f]+frame;
                         if(tiles[0]==null&&figure.SplitOpen>=.97f&&figure.SplitStepping){yield return Shoot(0,figure,who+" split-step, apertura "+figure.SplitOpen.ToString("0.00"));break;}
-                        if(tiles[1]==null&&figure.EarlyPrep>=.97f&&RunningFar(body)&&body.Speed>2f&&!figure.IsHuman){yield return Shoot(1,figure,who+" prepara corriendo, "+Vector2.Distance(body.Position,body.Target).ToString("0.0")+" m del objetivo");break;}
+                        if(tiles[1]==null&&figure.EarlyPrep>=.9f&&body.Phase==BodyPhase.Approaching&&Vector2.Distance(body.Position,body.Target)>1f&&body.Speed>1.5f&&!figure.IsHuman&&Apart()){yield return Shoot(1,figure,who+" prepara corriendo, "+Vector2.Distance(body.Position,body.Target).ToString("0.0")+" m del objetivo");break;}
                         if(tiles[2]==null&&figure.Lunge>=.97f){yield return Shoot(2,figure,who+" estocada a "+body.Position.y.ToString("0.0")+" m del frontis");break;}
-                        if(tiles[3]==null&&figure.Recover>=.9f&&body.Speed>1.2f&&lungeAge[f]>.30f&&lungeAge[f]<1.2f){yield return Shoot(3,figure,who+" vuelve a la T tras la estocada, lunge "+figure.Lunge.ToString("0.00"));break;}
+                        // Mid-transition: on the way back to the T while the lunge is still being released (after 150 s, any return after a lunge).
+                        bool releasing=figure.Lunge>=.15f&&figure.Lunge<=.6f&&lungeAge[f]>0&&lungeAge[f]<.5f;
+                        if(tiles[3]==null&&figure.Recover>=.5f&&body.Speed>.8f&&(releasing||t>150&&lungeAge[f]>.30f&&lungeAge[f]<1.2f)){yield return Shoot(3,figure,who+" vuelve a la T soltando la estocada, lunge "+figure.Lunge.ToString("0.00")+", recover "+figure.Recover.ToString("0.00"));break;}
                     }
                     if(i%480==0)yield return null;
                 }

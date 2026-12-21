@@ -37,7 +37,7 @@ Las curvas viven en una clase pura, `Runtime/Visual/MobilityPose.cs`, que solo r
 
 - **Condición:** fase de recepción propia (`HumanReception` el humano, `RivalReception` el rival), cuerpo en `Approaching` y sin golpe en curso. El peso sube en 0,22 s y baja en 0,30 s.
 - **Lado:** en el humano, el del plan mostrado (`racketSign`, como antes). En el rival, el del punto de contacto planificado (`RivalPlan.Contact.PStar.x` respecto del cuerpo). Si no hay plan, el de la pelota.
-- **Efecto en el rival:** la raqueta va de la posición relajada a la de armado (`BackPose`, o `BackhandPrepPose` si cruza el cuerpo) mientras corre, con la cuerda del armado `wind → 0,6·e`.
+- **Efecto en el rival:** mientras corre, la raqueta va de la posición relajada a la de armado (`BackPose`, o `BackhandPrepPose` si cruza el cuerpo), con la cuerda del armado `wind → 0,6·e`. El armado se adelanta al peso: su destino es `min(1; 1,5·e)` y se sigue con tasa 16, de modo que la raqueta ya está atrás cuando el peso llega a 0,95. Mientras prepara, la guardia del split-step (§3.4) cede.
 - **Efecto en los dos:** los hombros giran de lado hacia el golpe sin dejar de correr. El ángulo sale del mismo `twist` de la preparación existente, ponderado por `e`. El giro de carrera se reduce a `travelYaw·(1 − 0,6e)`. Además se carga el cuerpo (`load`) y el brazo libre se recoge en el revés (`freeTuck`).
 - **Prioridad:** cuando el jugador llega (`Set` o a menos de 1,1 m) manda la preparación existente, que es más fuerte. La raqueta humana sigue en la referencia de `SwingView` (§2).
 
@@ -45,19 +45,19 @@ Las curvas viven en una clase pura, `Runtime/Visual/MobilityPose.cs`, que solo r
 
 - **Disparo:** el golpe con contacto. En el humano, la entrega con contacto (`PresentationDelivered`). En el rival, `RivalSwing` con contacto. Un fallo no dispara la estocada.
 - **Delantera:** `f = clamp01((3,6 − z)/1,4)`, donde `z` es la distancia del jugador al frontis (z mundial de la raíz que coloca el juego). Vale 1 hasta 2,2 m del frontis y 0 desde 3,6 m. La línea corta (la T) está a 5,49 m.
-- **Envolvente:** sube con *smoothstep* en 0,14 s, se mantiene hasta 0,38 s y se suelta con *smoothstep* hasta 0,72 s. La amplitud toma `f` en el primer cuadro y, mientras sube y se mantiene, la sigue con tasa 20/s. Al soltarse queda fija.
+- **Envolvente:** el peso nunca cambia más de 12 por segundo, así que un segundo golpe en plena estocada no la corta. Sube con *smoothstep* en 0,14 s, se mantiene hasta 0,38 s y se suelta con *smoothstep* hasta 0,72 s. La amplitud toma `f` en el primer cuadro y, mientras sube y se mantiene, la sigue con tasa 20/s. Al soltarse queda fija.
 - **Pose con peso 1:**
   - El pie del lado de la raqueta avanza 0,42 m hacia el frontis y se abre 0,10 m.
   - El pie de atrás retrocede 0,22 m con el talón levantado 4 cm.
   - La cadera baja 0,20 m y avanza 0,12 m.
   - El tronco se inclina 16° más.
   - El brazo libre se abre hacia atrás para equilibrar.
-- **Prioridad:** se suma al empuje existente del golpe. En el humano se aplica antes de `ReachForGrip`, así que la raqueta sigue fija en el contacto y solo se dobla el modelo.
+- **Prioridad:** se suma al empuje existente del golpe. En el humano se aplica antes de `ReachForGrip`, así que la raqueta sigue fija en el contacto y solo se dobla el modelo. Antes, `ReachForGrip` solo actuaba en rally. Ahora actúa también si hay estocada en un ejercicio de práctica cerca del frontis (SL5, `human.z` = 1,6), para que la mano no suelte el agarre. Cuando el brazo alcanza, no cambia nada.
 
 ### 3.4 Recuperación fluida a la T
 
 - **Condición:** cuerpo en `Recovering`. El peso `r` sube y baja en 0,25 s.
-- **Efecto:** la estocada se suelta con su envolvente, sin cortes. En el rival, mientras vuelve, la raqueta reposa en la posición de espera (alta, delante) en vez de la relajada: es la guardia en movimiento.
+- **Efecto:** la estocada se suelta con su envolvente, sin cortes. En el rival, mientras vuelve y en el aterrizaje del split-step, la raqueta reposa en la posición de espera (alta, delante) en vez de la relajada: es la guardia en movimiento. La guardia cede ante la preparación temprana: guardia · (1 − e).
 - **Arreglo:** la apertura de espera (`ready`) pasaba de 0 a 1 de golpe al llegar a `Waiting`, un salto de 5 cm en los pies. Ahora se suaviza en 0,25 s.
 
 ## 4. Entradas de solo lectura
@@ -94,7 +94,7 @@ Pruebas PlayMode (`ZPlayerMobilityTests`, `CharacterView` real):
 8. **Estocada del humano:** golpe real entregado (práctica) delante: sí. Atrás: no.
 9. **Recuperación sin saltos:** la secuencia estocada → carrera de vuelta → espera, a 60 fps, no tiene saltos por cuadro (en espacio de la figura): cadera ≤ 6 cm, zapatillas ≤ 12 cm y raqueta ≤ 12 cm una vez terminado el golpe. Una teletransportación movería 20 cm o más. Termina sin estocada y con la cadera a menos de 2 cm de la neutra. Como precondición, la estocada previa debe ser completa (peso ≥ 0,9 y cadera ≥ 15 cm más baja).
 10. **Preparación en un rally real** (autopiloto, semilla fija): el humano y el rival llegan a `EarlyPrep ≥ 0,8` mientras corren y están a más de 1,5 m del objetivo. La raqueta del rival queda detrás del cuerpo (z local ≥ 0,15) en el lado del plan.
-11. **Cero mutación:** en un rally real, cada `Animate` deja idénticos la posición, la velocidad, la fase y el objetivo de los dos `PlayerBody`, la pelota (`RenderPosition`), la fase del rally y el transform raíz de cada jugador. En ese mismo rally aparecen los cuatro estados.
+11. **Cero mutación:** la parte de no mutación pasa también en RED, por diseño. La prueba es RED porque exige además ver los cuatro estados. En un rally real, cada `Animate` deja idénticos la posición, la velocidad, la fase y el objetivo de los dos `PlayerBody`, la pelota (`RenderPosition`), la fase del rally y el transform raíz de cada jugador. En ese mismo rally aparecen los cuatro estados.
 
 Las puertas son las de AGENTS §3: EditMode, PlayMode completo, `check-release.sh` y AutoQA `mvp`.
 

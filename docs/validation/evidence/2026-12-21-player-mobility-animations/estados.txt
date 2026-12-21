@@ -1,0 +1,8 @@
+se-375x667 1-split-step: rival split-step, apertura 1.00
+se-375x667 2-preparacion-al-correr: rival prepara corriendo, 1.3 m del objetivo
+se-375x667 3-estocada: humano estocada a 1.3 m del frontis
+se-375x667 4-recuperacion-a-la-t: humano vuelve a la T soltando la estocada, lunge 0.56, recover 0.93
+pro-402x874 1-split-step: rival split-step, apertura 1.00
+pro-402x874 2-preparacion-al-correr: rival prepara corriendo, 1.1 m del objetivo
+pro-402x874 3-estocada: humano estocada a 1.3 m del frontis
+pro-402x874 4-recuperacion-a-la-t: humano vuelve a la T soltando la estocada, lunge 0.56, recover 0.93
