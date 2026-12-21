@@ -16,11 +16,17 @@ namespace SquashClash.Runtime.Shot
             get => PlayerPrefs.GetInt(Key, 1) == 1;
             set
             {
+                bool was = Enabled;
                 PlayerPrefs.SetInt(Key, value ? 1 : 0);
                 if (!value) PlayerPrefs.DeleteKey(WinsKey);
                 PlayerPrefs.Save();
+                if (was != value) Changed?.Invoke(value);
             }
         }
+
+        // Raised at the moment the stored choice changes, wherever it is made (Ajustes, the pause card, «Jugar sin ayuda»), so the rhythm
+        // guide's coach sees every change, also off and on again inside one pause (Codex r1 of SP-98, B2).
+        public static event System.Action<bool> Changed;
 
         public static int WinStreak
         {

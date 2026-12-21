@@ -1527,6 +1527,9 @@ namespace SquashClash.Runtime.Menu
             if(cut)drillBarName.text=Loc.Get("drills.cut");
             drillBarCount.style.display=ball>0?DisplayStyle.Flex:DisplayStyle.None;
             if(ball>0)drillBarCount.text=Loc.Format("drills.ball",ball,current.Drill.Launches.Count);
+            // The card reads its switches as it opens: a choice made elsewhere (the result card's «Jugar sin ayuda») is what it shows and
+            // what its first tap inverts (Codex r1, B1).
+            if(paused&&pause.style.display.value!=DisplayStyle.Flex)ShowSound();
             pause.style.display=paused?DisplayStyle.Flex:DisplayStyle.None;
             // Like the result card, the pause card and its scrim start under the header, whose button stays usable.
             if(paused&&header!=null&&!float.IsNaN(header.worldBound.yMax))pause.style.top=header.worldBound.yMax-root.worldBound.yMin+8;
