@@ -162,6 +162,21 @@ int main() {
         Check(SquashClipState() == Failed && SquashClipError() == 3, "no frames: failed, other");
         Check(WaitFor(^{ return (bool)!Exists(File()); }), "and no file");
 
+        // Cancel while the file is being closed: no file stays, and the next clip is not touched by the earlier one.
+        Check(SquashClipBegin(W, H, Fps, Rate) == 1, "begin for cancel while finishing");
+        Check(Write(frame, 30) == 30, "30 frames");
+        SquashClipFinish();
+        SquashClipCancel();
+        Check(SquashClipState() == Cancelled, "cancelled while finishing");
+        usleep(1500000);
+        Check(!Exists(File()), "no file comes back");
+        Check(SquashClipState() == Cancelled, "a late completion changes nothing");
+        Check(SquashClipBegin(W, H, Fps, Rate) == 1, "begin after it");
+        Check(Write(frame, 90) == 90, "90 frames");
+        SquashClipFinish();
+        Check(WaitFor(^{ return (bool)(SquashClipState() == Done || SquashClipState() == Failed); }), "finishes after a cancelled one");
+        Check(SquashClipState() == Done && Exists(File()), "and its file is there");
+
         // A size the encoder cannot take.
         Check(SquashClipBegin(0, 0, Fps, Rate) == 0 && SquashClipState() == Failed && SquashClipError() == 3, "begin fails cleanly");
 

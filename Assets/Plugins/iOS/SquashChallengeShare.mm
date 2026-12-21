@@ -1,7 +1,9 @@
 #import <UIKit/UIKit.h>
 #import "Unity/UnityInterface.h"
 
-static int PresentShareSheet(UIViewController* presenter, NSArray* items) {
+// The one place that presents a share sheet (and that keeps the camera roll out of it). done, if given, hears how the sheet closed.
+static int PresentShareSheet(UIViewController* presenter, NSArray* items,
+                             UIActivityViewControllerCompletionWithItemsHandler done = nil) {
     UIView* source = presenter.viewIfLoaded;
     if (source.window == nil || presenter.isBeingDismissed || CGRectIsEmpty(source.bounds)) return 0;
 
@@ -19,6 +21,7 @@ static int PresentShareSheet(UIViewController* presenter, NSArray* items) {
         popover.permittedArrowDirections = 0;
     }
 
+    sheet.completionWithItemsHandler = done;
     [presenter presentViewController:sheet animated:YES completion:nil];
     return sheet.presentingViewController != nil;
 }
@@ -98,4 +101,30 @@ extern "C" int SquashShareResult(const char* brand, const char* outcome, const c
     [renderer release];
 #endif
     return card == nil ? 0 : PresentShareSheet(presenter, @[card]);
+}
+
+// RAL-212: the share sheet with the vertical video of the best point, and nothing else. Unity asks for the state; there is no call back.
+// 0 none, 1 open, 2 completed, 3 dismissed, 4 error. UIKit calls the handler on the main thread, the one Unity reads from.
+static int clipShareState = 0;
+
+extern "C" int SquashClipShare(const char* path) {
+    if (![NSThread isMainThread] || path == nullptr) return 0;
+
+    UIViewController* presenter = UnityGetGLViewController();
+    if (presenter.presentedViewController != nil || presenter.viewIfLoaded.window == nil) return 0;
+
+    NSString* file = [NSString stringWithUTF8String:path];
+    if (file.length == 0 || ![[NSFileManager defaultManager] fileExistsAtPath:file]) return 0;
+
+    clipShareState = 1;
+    int shown = PresentShareSheet(presenter, @[[NSURL fileURLWithPath:file]],
+        ^(UIActivityType activity, BOOL completed, NSArray* items, NSError* error) {
+            clipShareState = error != nil ? 4 : completed ? 2 : 3;
+        });
+    if (!shown) clipShareState = 0;
+    return shown;
+}
+
+extern "C" int SquashClipShareState(void) {
+    return clipShareState;
 }

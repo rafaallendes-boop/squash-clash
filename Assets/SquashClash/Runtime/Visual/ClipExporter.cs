@@ -68,6 +68,11 @@ namespace SquashClash.Runtime.Visual
         {
             if (this.app != null) return;
             this.app = app; this.rally = rally; this.recorder = recorder; this.player = player;
+#if UNITY_IOS && !UNITY_EDITOR
+            EncoderFactory = () => new IosClipEncoder(); Sharer = new IosClipSharer();
+#endif
+            // A clip left by a session that was closed or killed does not stay (spec 6.4).
+            if (Available) { using var platform = EncoderFactory(); platform.Purge(); }
             player.Ended += OnPlayerEnded;
             rally.RallyStarted += Discard;
             rally.ModeChanged += OnModeChanged;
