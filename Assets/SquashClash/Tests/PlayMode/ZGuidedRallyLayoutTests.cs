@@ -65,15 +65,17 @@ namespace SquashClash.Runtime.Tests
             Click("settings-back");
             yield return Settle();
 
-            var controls = Find("menu-controls");
-            var more = Find("menu-more");
+            // Start menu cleanup (spec 2026-12-20-start-menu-cleanup.md): the guided entry sits in the help row under the tin,
+            // right after «¿Cómo se juega?».
+            var links = Find("menu-links");
+            var howto = Find("menu-howto");
             var guided = Find<Button>(ZGuidedRallyDriver.Entry);
             Assert.That(guided.text, Is.EqualTo(state == 0 ? Loc.Get("guidedRally.start") : Loc.Get("guidedRally.replay")));
-            Assert.That(guided.parent, Is.SameAs(controls));
-            Assert.That(controls.IndexOf(guided), Is.EqualTo(controls.IndexOf(more) + 1));
-            Assert.That(guided.worldBound.yMin, Is.GreaterThanOrEqualTo(more.worldBound.yMax));
-            Assert.That(guided.worldBound.xMin, Is.EqualTo(more.worldBound.xMin).Within(.5f));
-            Assert.That(guided.worldBound.width, Is.EqualTo(more.worldBound.width).Within(.5f));
+            Assert.That(guided.parent, Is.SameAs(links));
+            Assert.That(links.IndexOf(guided), Is.EqualTo(links.IndexOf(howto) + 1));
+            Assert.That(guided.worldBound.yMin, Is.EqualTo(howto.worldBound.yMin).Within(.5f));
+            Assert.That(guided.worldBound.xMin, Is.GreaterThanOrEqualTo(howto.worldBound.xMax - .5f));
+            Assert.That(guided.worldBound.yMin, Is.GreaterThanOrEqualTo(Find("menu-tin").worldBound.yMax - .5f));
             Assert.That(root.Q("menu-layer").Query<ScrollView>().ToList().Any(Shown), Is.False);
             AssertFits("menu-layer", language + " " + phone);
             foreach (var button in Find("menu-layer").Query<Button>().ToList().Where(Shown))
