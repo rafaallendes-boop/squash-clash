@@ -98,6 +98,18 @@ namespace SquashClash.Runtime.Visual
         private static Vector3 VolleyFollowPose(float s,float height)=>new Vector3(-s*.12f,Mathf.Clamp(height,.55f,1.95f)+.05f,-.62f);
         public const float VolleySwingSeconds=.4f;
         public bool SplitStepping=>hopClock>=0;
+        // SP-94 mobility read-outs (view only): the curve weights and where the hip and the feet are drawn (figure space).
+        private readonly MobilityPose mobility=new MobilityPose();
+        public float EarlyPrep=>mobility.EarlyPrep;
+        public float Lunge=>mobility.Lunge;
+        public float Recover=>mobility.Recover;
+        public float SplitOpen=>mobility.SplitOpen;
+        public Vector3 HipLocal=>torso.localPosition;
+        public Vector3 ShoeLocal(int index)=>shoe[index].localPosition;
+        public Vector3 LeadFootLocal=>shoe[racketSign<0?0:1].localPosition;
+        public float StanceWidth=>Mathf.Abs(shoe[1].localPosition.x-shoe[0].localPosition.x);
+        // The opponent's contact: the same split step the rally events start.
+        public void TriggerSplitStep(){hopClock=0;}
         public bool TrailVisible=>trail!=null&&trail.enabled;
         public float StrokePower=>strokePower;
         // Fatigue feel, section 3: how tired the figure looks (0..1, smoothed); view only.
