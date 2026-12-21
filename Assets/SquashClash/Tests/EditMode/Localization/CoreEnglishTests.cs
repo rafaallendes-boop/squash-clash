@@ -52,17 +52,17 @@ namespace SquashClash.Core.Tests.Localization
         [Test] public void Career_TitleRowsLeadAndResults()=>InEnglish(()=>
         {
             Assert.That(CareerLadder.Title,Is.EqualTo("Road to Los Angeles"));Assert.That(CareerLadder.ChampionText,Is.EqualTo("Champion in Los Angeles!"));
-            Assert.That(CareerLadder.Stages[0].Event,Is.EqualTo("Neighborhood League"));Assert.That(CareerLadder.Stages[10].Event,Is.EqualTo("Grand Final"));
+            Assert.That(CareerLadder.Stages[0].Event,Is.EqualTo("Neighborhood League"));Assert.That(CareerLadder.Stages[15].Event,Is.EqualTo("Grand Final"));
             Assert.That(CareerLadder.Stages[0].City,Is.EqualTo("Ñuñoa"));
             Assert.That(CareerLadder.LevelName(AiLevel.Medium),Is.EqualTo("Medium"));
             var ladder=CareerLadder.Parse("1:1");
             Assert.That(ladder.RowText(0),Is.EqualTo("1. Neighborhood League · Ñuñoa\nChecho Valdivia · Retriever · Easy · Won"));
             Assert.That(ladder.RowText(1),Is.EqualTo("2. Summer Open · Viña del Mar\nNico Araneda · Attacker · Easy · To play"));
             Assert.That(ladder.RowText(2),Does.EndWith(" · Locked"));
-            Assert.That(ladder.Lead,Is.EqualTo("Stage 2 of 11. Win the match to unlock the next one."));
+            Assert.That(ladder.Lead,Is.EqualTo("Stage 2 of 16. Win the match to unlock the next one."));
             Assert.That(CareerLadder.Parse("1:8").Lead,Is.EqualTo("Champion in Los Angeles!"));
             Assert.That(CareerLadder.ResultLine(3,CareerOutcome.StageWon),Is.EqualTo("Stage 4 cleared! Stage 5 unlocked: Metropolitan Regional."));
-            Assert.That(CareerLadder.ResultLine(10,CareerOutcome.Champion),Is.EqualTo("Champion in Los Angeles!"));
+            Assert.That(CareerLadder.ResultLine(15,CareerOutcome.Champion),Is.EqualTo("Champion in Los Angeles!"));
             Assert.That(CareerLadder.ResultLine(2,CareerOutcome.Lost),Is.EqualTo("Road to Los Angeles · Stage 3: try again."));
             Assert.That(CareerLadder.ResultLine(2,CareerOutcome.WonAgain),Is.EqualTo("Road to Los Angeles · Stage 3 won again."));
             Assert.That(CareerLadder.ResultLine(2,CareerOutcome.None),Is.EqualTo(""));
@@ -74,12 +74,12 @@ namespace SquashClash.Core.Tests.Localization
             Assert.That(CareerLadder.RestartConfirmText,Is.EqualTo("Erase your progress on the road?"));
             Assert.That(CareerLadder.RestartYesText,Is.EqualTo("Yes, start over"));
             Assert.That(CareerLadder.RestartNoText,Is.EqualTo("Cancel"));
-            Assert.That(CareerLadder.Stages[9].Event,Is.EqualTo("International Semifinal"));
-            Assert.That(CareerLadder.Stages[10].City,Is.EqualTo("Los Ángeles"));
+            Assert.That(CareerLadder.Stages[14].Event,Is.EqualTo("International Semifinal"));
+            Assert.That(CareerLadder.Stages[15].City,Is.EqualTo("Los Ángeles"));
         });
         // Review of #190 (item 7), in English: the final's guide line promises no next stage.
         [Test] public void Career_FinalLead_PromisesNoNextStage()=>InEnglish(()=>
-            Assert.That(CareerLadder.Parse("1:7").Lead,Is.EqualTo("Stage 11 of 11. Win the final to become champion in Los Angeles.")));
+            Assert.That(CareerLadder.Parse("1:7").Lead,Is.EqualTo("Stage 16 of 16. Win the final to become champion in Los Angeles.")));
         [Test] public void ResultCard_PointSummaryAndStrokeOfTheMatch()=>InEnglish(()=>
         {
             var summary=new PointSummary();

@@ -11,7 +11,8 @@ using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Tests
 {
     // «Camino a Los Ángeles» (spec 2026-12-11-camino-a-lima, section 6): what the spec left to verify in Unity. The menu with its extra button (player's and
-    // developer's), the 11-stage list and the result card with the stage's line fit the safe area of every phone, the 16:9 SE included.
+    // developer's), the stage list (sixteen stages that scroll since RAL-209: each plate is measured by the part the list shows, see ZDeviceFixture.Visible)
+    // and the result card with the stage's line fit the safe area of every phone, the 16:9 SE included.
     // Thresholds are ZDeviceFixture's (AssertFits); nothing here relaxes them.
     public sealed class ZCareerLayoutTests : ZDeviceFixture
     {
@@ -29,6 +30,7 @@ namespace SquashClash.Runtime.Tests
         private void SelectLanguage(UnityEngine.SceneManagement.Scene scene,UnityEngine.SceneManagement.LoadSceneMode mode){if(scene.name=="Main")Loc.Current=testLanguage;}
         private IEnumerator Settle(){Refresh();yield return null;yield return null;Refresh();yield return null;}
         private bool InsideSafe(Rect r){var s=Safe;return r.xMin>=s.xMin-.5f&&r.xMax<=s.xMax+.5f&&r.yMin>=s.yMin-.5f&&r.yMax<=s.yMax+.5f;}
+        private Rect ListWindow=>root.Q<ScrollView>("career-scroll").contentViewport.worldBound;
         [UnityTest] public IEnumerator Menu_WithCamino_FitsInsideTheSafeArea([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(false,true)] bool dev)
         {
             yield return Boot(screen,true);
@@ -45,7 +47,7 @@ namespace SquashClash.Runtime.Tests
             foreach(var b in Find("menu-layer").Query<Button>().ToList().Where(Shown))
                 Assert.That(InsideSafe(b.worldBound),Is.True,where+": "+b.name+" "+b.worldBound+" is cut by the safe area "+Safe);
         }
-        [UnityTest] public IEnumerator CareerList_WholeWithTitleGuideAndBack_FitsInsideTheSafeArea([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(0,3,7,8,10,11)] int stagesWon)
+        [UnityTest] public IEnumerator CareerList_WholeWithTitleGuideAndBack_FitsInsideTheSafeArea([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(0,3,8,12,15,16)] int stagesWon)
         {
             ZCareerPrefs.Seed(stagesWon);
             yield return Boot(screen,true);
@@ -59,28 +61,29 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(Shown(Find(name)),Is.True,where+": "+name+" is shown");
                 Assert.That(InsideSafe(Find(name).worldBound),Is.True,where+": "+name+" "+Find(name).worldBound+" is inside the safe area "+Safe);
             }
+            Assert.That(InsideSafe(ListWindow),Is.True,where+": the list "+ListWindow+" is inside the safe area "+Safe);
             for(int i=1;i<=CareerLadder.Stages.Count;i++)
             {
                 var row=Find<Button>("career-stage-"+i);
                 Assert.That(Shown(row),Is.True,where+": stage "+i+" is shown");
-                Assert.That(InsideSafe(row.worldBound),Is.True,where+": stage "+i+" "+row.worldBound+" is inside the safe area "+Safe);
+                Assert.That(InsideSafe(Visible(row)),Is.True,where+": the part of stage "+i+" the list shows, "+Visible(row)+", is inside the safe area "+Safe);
             }
-            Assert.That(Find("career-back").worldBound.yMin,Is.GreaterThanOrEqualTo(Find("career-stage-"+CareerLadder.Stages.Count).worldBound.yMax-.5f),where+": «Volver» is under the last stage");
-            Assert.That(Find("career-stage-1").worldBound.yMin,Is.GreaterThanOrEqualTo(Find("career-lead").worldBound.yMax-.5f),where+": the list starts under the guide line");
+            Assert.That(Find("career-back").worldBound.yMin,Is.GreaterThanOrEqualTo(ListWindow.yMax-.5f),where+": «Volver» is under the list");
+            Assert.That(ListWindow.yMin,Is.GreaterThanOrEqualTo(Find("career-lead").worldBound.yMax-.5f),where+": the list starts under the guide line");
         }
         [UnityTest] public IEnumerator ResultCard_WithTheStageLine_FitsInsideTheSafeArea([ValueSource(nameof(Phones))] PhoneScreen screen)
         {
-            // Stage 10 won: the line leading to the final («Se abre la etapa 11: Gran final.»).
-            ZCareerPrefs.Seed(9);
+            // Stage 15 won: the line leading to the final («Se abre la etapa 16: Gran final.»).
+            ZCareerPrefs.Seed(14);
             yield return Boot(screen,true);
             rally.SetNewServe(false);
             PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);
             app.DevTools=false;yield return Settle();
             Click("menu-career");yield return Settle();
-            Click("career-stage-10");yield return Settle();
+            Click("career-stage-15");yield return Settle();
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.CareerPoster));
             ZCareerPrefs.SkipPoster(root);yield return Settle();
-            Assert.That(flow.CareerStagePlaying,Is.EqualTo(9),"the stage match started");
+            Assert.That(flow.CareerStagePlaying,Is.EqualTo(14),"the stage match started");
             for(int i=0;i<rally.Match.Target;i++)rally.Match.PointWon(PlayerId.Human);
             Assert.That(Drive(()=>rally.Phase==RallyPhase.MatchOver,600),Is.True,"the match must end");
             hud.Tick(RallyHud.ResultInSeconds);yield return Settle();
@@ -88,17 +91,17 @@ namespace SquashClash.Runtime.Tests
             AssertFits("match-result",where);
             var line=Find<Label>("match-result-career");
             Assert.That(Shown(line),Is.True,where+": the stage line is shown");
-            Assert.That(line.text,Is.EqualTo("¡Etapa 10 superada! Se abre la etapa 11: Gran final."));
+            Assert.That(line.text,Is.EqualTo("¡Etapa 15 superada! Se abre la etapa 16: Gran final."));
             Assert.That(InsideSafe(line.worldBound),Is.True,where+": the stage line "+line.worldBound+" is inside the safe area "+Safe);
             Assert.That(Find("match-result-card").worldBound.yMin,Is.GreaterThanOrEqualTo(Find("boot-header").worldBound.yMax),where+": the card does not cover the header");
         }
-        // 13 dic: the foot button «Empezar de nuevo» and, once tapped, its question with two buttons, under the 11 stages and above «Volver».
+        // 13 dic: the foot button «Empezar de nuevo» and, once tapped, its question with two buttons, under the list of stages and above «Volver».
         [UnityTest] public IEnumerator CareerList_WithRestartAndItsQuestion_FitsInsideTheSafeArea([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(false,true)] bool asking,[Values(Language.Spanish,Language.English)] Language language)
         {
             var previous=Loc.Current;testLanguage=language;UnityEngine.SceneManagement.SceneManager.sceneLoaded+=SelectLanguage;
             try
             {
-            ZCareerPrefs.Seed(11);
+            ZCareerPrefs.Seed(16);
             yield return Boot(screen,true);
             app.DevTools=false;yield return Settle();
             Click("menu-career");yield return Settle();
@@ -112,10 +115,10 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(InsideSafe(Find(name).worldBound),Is.True,where+": "+name+" "+Find(name).worldBound+" is inside the safe area "+Safe);
             }
             for(int i=1;i<=CareerLadder.Stages.Count;i++)
-                Assert.That(InsideSafe(Find("career-stage-"+i).worldBound),Is.True,where+": stage "+i+" is inside the safe area");
+                Assert.That(InsideSafe(Visible(Find("career-stage-"+i))),Is.True,where+": the part of stage "+i+" the list shows is inside the safe area");
             foreach(var name in asking?new[]{"career-restart-yes","career-restart-no"}:new[]{"career-restart"})
                 Assert.That(Find(name).worldBound.height,Is.GreaterThanOrEqualTo(43.5f),where+": "+name+" is a touch target of 44 pt or more");
-            Assert.That(Find(asking?"career-restart-confirm":"career-restart").worldBound.yMin,Is.GreaterThanOrEqualTo(Find("career-stage-11").worldBound.yMax-.5f),where+": it is under the last stage");
+            Assert.That(Find(asking?"career-restart-confirm":"career-restart").worldBound.yMin,Is.GreaterThanOrEqualTo(ListWindow.yMax-.5f),where+": it is under the list");
             if(!asking)Assert.That(Shown(Find("career-back")),Is.True,where+": «Volver» is beside it");
             }
             finally{UnityEngine.SceneManagement.SceneManager.sceneLoaded-=SelectLanguage;Loc.Current=previous;}
@@ -126,13 +129,13 @@ namespace SquashClash.Runtime.Tests
             var previous=Loc.Current;testLanguage=language;UnityEngine.SceneManagement.SceneManager.sceneLoaded+=SelectLanguage;
             try
             {
-            ZCareerPrefs.Seed(9);
+            ZCareerPrefs.Seed(14);
             yield return Boot(screen,true);
             rally.SetNewServe(false);
             PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);
             app.DevTools=false;yield return Settle();
             Click("menu-career");yield return Settle();
-            Click("career-stage-10");yield return Settle();
+            Click("career-stage-15");yield return Settle();
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.CareerPoster));
             ZCareerPrefs.SkipPoster(root);yield return Settle();
             for(int i=0;i<rally.Match.Target;i++)rally.Match.PointWon(PlayerId.Human);

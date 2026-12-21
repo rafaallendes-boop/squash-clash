@@ -79,7 +79,8 @@ namespace SquashClash.Core.Localization
             T("career.title","Camino a Los Ángeles","Road to Los Angeles");
             T("career.chapter.1","Chile","Chile");
             T("career.chapter.2","Sudamérica","South America");
-            T("career.chapter.3","Los Ángeles","Los Angeles");
+            T("career.chapter.3","California","California");
+            T("career.chapter.4","Los Ángeles","Los Angeles");
             T("career.boss","Jefe de capítulo","Chapter boss");
             T("career.miniBoss","Subjefe","Mini-boss");
             T("career.series","Sets {0}–{1}","Games {0}–{1}");
@@ -88,8 +89,10 @@ namespace SquashClash.Core.Localization
             T("career.quote.4","Déjame la T, chico","Leave me the T, kid");
             T("career.quote.7","A la primera, ataco.","One chance is all I need.");
             T("career.quote.8","Ese globo se queda corto.","That lob won’t reach\nthe back wall.");
-            T("career.quote.10","Llego a todas.","I get to every ball.");
-            T("career.quote.11","Esta noche,\ncada rincón es mío.","Tonight,\nevery corner is mine.");
+            T("career.quote.11","En el muelle mando yo.","On this pier, I rule.");
+            T("career.quote.12","Antes de Los Ángeles,\nestoy yo.","Before Los Angeles,\nthere’s me.");
+            T("career.quote.15","Llego a todas.","I get to every ball.");
+            T("career.quote.16","Esta noche,\ncada rincón es mío.","Tonight,\nevery corner is mine.");
             T("career.skip","Toca para saltar","Tap to skip");
             T("career.cup","Copa de Los Ángeles","Los Angeles Cup");
             T("career.stars","{0} de {1} estrellas","{0} of {1} stars");
@@ -115,9 +118,14 @@ namespace SquashClash.Core.Localization
             T("career.event.6","Abierto de Cuyo","Cuyo Open");
             T("career.event.7","Copa del Plata","Plata Cup");
             T("career.event.8","Nacional","Nationals");
-            T("career.event.9","Cuartos de final","Quarterfinals");
-            T("career.event.10","Semifinal internacional","International Semifinal");
-            T("career.event.11","Gran final","Grand Final");
+            T("career.event.9","Abierto del Puerto","Harbor Open");
+            T("career.event.10","Clásico de Pasadena","Pasadena Classic");
+            T("career.event.11","Copa del Muelle","Pier Cup");
+            T("career.event.12","Abierto de California","California Open");
+            T("career.event.13","Octavos de final","Round of 16");
+            T("career.event.14","Cuartos de final","Quarterfinals");
+            T("career.event.15","Semifinal internacional","International Semifinal");
+            T("career.event.16","Gran final","Grand Final");
             // The rival line on the next stage's plate (spec 2026-12-15-linea-rival-etapa, section 6), plus the three new mini-bosses.
             T("career.scout.1","Espera lejos de la T: juega corto.","Waits deep behind the T: play short.");
             T("career.scout.2","En la T suele atacar tus cortos: juega largo.","On the T, short balls invite attack: go deep.");
@@ -127,9 +135,14 @@ namespace SquashClash.Core.Localization
             T("career.scout.6","Lee tus largos y se va atrás: juega corto.","Reads your deep game, drops back: go short.");
             T("career.scout.7","Evita dejarle la pelota a media pista.","Keep the ball out of midcourt.");
             T("career.scout.8","Delante de la T suele atacar: tenlo al fondo.","In front of the T he tends to attack: go deep.");
-            T("career.scout.9","El que más arriesga: juega siempre largo.","Takes the most risks: keep your shots deep.");
-            T("career.scout.10","Sácalo del fondo con una dejada.","Draw him forward with a drop.");
-            T("career.scout.11","Más adelantado, más ataca: juega alto y largo.","Further up, he attacks more: lob him deep.");
+            T("career.scout.9","Remata lo corto: juega pegado a la pared.","Punishes short balls: hug the side wall.");
+            T("career.scout.10","Corre todo atrás: cánsalo con dejadas.","Chases everything deep: tire him with drops.");
+            T("career.scout.11","Volea en cuanto puede: pásale globos altos.","Volleys whenever he can: lob over him.");
+            T("career.scout.12","Sin punto débil: varía alto, bajo y largo.","No clear weakness: mix high, low and deep.");
+            T("career.scout.13","Paciente atrás: ábrele la cancha con cortos.","Patient at the back: open him up with drops.");
+            T("career.scout.14","El que más arriesga: juega siempre largo.","Takes the most risks: keep your shots deep.");
+            T("career.scout.15","Sácalo del fondo con una dejada.","Draw him forward with a drop.");
+            T("career.scout.16","Más adelantado, más ataca: juega alto y largo.","Further up, he attacks more: lob him deep.");
             // Core: result card lines
             T("summary.points","Tus puntos: {0}","Your points: {0}");
             T("summary.long.one","1 largo","1 deep");

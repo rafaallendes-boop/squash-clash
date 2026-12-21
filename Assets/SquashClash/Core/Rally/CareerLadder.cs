@@ -14,27 +14,31 @@ namespace SquashClash.Core.Rally
         // Where the match is drawn: the grand final on the Show Court (spec 2026-12-21-show-court-trails-shadows), every other stage on its
         // stretch. Looks only: the rules below read Court, never Venue.
         public CourtThemeId Venue => BestOfThree ? CourtThemeId.Show : Court;
-        public int Chapter => Court == CourtThemeId.Barrio ? 1 : Court == CourtThemeId.Cobre ? 2 : 3;
+        // Four chapters of four (spec 2026-12-21-camino-los-angeles-expansion): read from the number, since chapters III and IV share the night court.
+        public int Chapter => (Number - 1) / CareerLadder.StagesPerChapter + 1;
         public string ChapterName => Loc.Get("career.chapter." + Chapter);
         public bool BestOfThree => Number == CareerLadder.Stages.Count;
-        public bool IsBoss => BestOfThree || Court != CourtThemes.ForStage(Number);
+        public bool IsBoss => BestOfThree || Number % CareerLadder.StagesPerChapter == 0;
         public bool IsMiniBoss => !IsBoss && CareerLadder.Stages[Number].IsBoss;
         public bool IsBossMatch => IsBoss || IsMiniBoss;
 
-        // Keep the original crowd at each existing match. Insert the new step halfway to the boss.
-        public float CrowdScale => .68f + .05f * (Number - (Chapter - 1) - (IsBoss ? 1f : IsMiniBoss ? .5f : 0f));
+        // Stages 1-8 keep the crowd they had. From there a straight line ends at the final's 1.08, as before the road grew.
+        public float CrowdScale => Number <= 8
+            ? .68f + .05f * (Number - (Chapter - 1) - (IsBoss ? 1f : IsMiniBoss ? .5f : 0f))
+            : .98f + .0125f * (Number - 8);
 
         // The per-point brain receives this value. The shared style and match parameters stay intact.
         public AiDifficulty Difficulty(RallyParams p)
         {
             var d = RivalStyle.Difficulty(p, Style, Level);
             if (!IsBossMatch) return d;
-            double factor = Chapter == 1 ? .85 : Chapter == 2 ? .80 : .75;
+            double factor = BossFactors[Chapter - 1];
             if (IsMiniBoss) factor = (1 + factor) / 2;
             return new AiDifficulty(d.PerceptionS, d.StanceSigma, d.AimSigma * factor,
                 d.PowerSigma * factor, d.TimingSigmaMs, d.Temperature);
         }
 
+        private static readonly double[] BossFactors = { .85, .80, .775, .75 };
         private readonly string spanishEvent;
         // The event's name in the player's language (career.event.N); cities and rivals are names and stay as they are.
         public string Event=>Loc.Has("career.event."+Number)?Loc.Get("career.event."+Number):spanishEvent;
@@ -43,15 +47,20 @@ namespace SquashClash.Core.Rally
         public CareerStage(int number,string @event,string city,string rival,RivalStyleId style,AiLevel level)
         {Number=number;spanishEvent=@event;City=city;Rival=rival;Style=style;Level=level;}
     }
-    // «Camino a Los Ángeles» (spec 2026-12-11-camino-a-lima): eleven matches from the club to the final in Los Ángeles. Stage 1 is open; winning a
+    // «Camino a Los Ángeles» (spec 2026-12-11-camino-a-lima, grown by 2026-12-21-camino-los-angeles-expansion): sixteen matches in four chapters, from
+    // the club to the final in Los Ángeles. Stage 1 is open; winning a
     // stage's match opens the next; a loss changes nothing; any open stage can be replayed. Stages open in order, so the whole state is
     // how many stages are won from the first one (Won). The star record represents this contiguous count.
     public sealed class CareerLadder
     {
         public static string Title=>Loc.Get("career.title");
         public static string ChampionText=>Loc.Get("career.champion");
-        public const int Version = 3;
-        // Santi Tongoy appears with permission. The other two chapter boss names are provisional.
+        public const int Version = 4;
+        public const int StagesPerChapter = 4;
+        public const int Chapters = 4;
+        private static readonly string[] Numerals = { "I", "II", "III", "IV" };
+        public static string ChapterNumeral(int chapter) => Numerals[chapter - 1];
+        // Santi Tongoy appears with permission. Every other name is fictional.
         public static readonly IReadOnlyList<CareerStage> Stages=new[]
         {
             new CareerStage(1,"Liga del barrio","Ñuñoa","Checho Valdivia",RivalStyleId.Fondista,AiLevel.Easy),
@@ -62,9 +71,14 @@ namespace SquashClash.Core.Rally
             new CareerStage(6,"Abierto de Cuyo","Mendoza","Facu Giménez",RivalStyleId.Fondista,AiLevel.Medium),
             new CareerStage(7,"Copa del Plata","Córdoba","Tomi Peralta",RivalStyleId.Definidor,AiLevel.Medium),
             new CareerStage(8,"Nacional","Santiago","Cote Errázuriz",RivalStyleId.Completo,AiLevel.Medium),
-            new CareerStage(9,"Cuartos de final","Los Ángeles","Juanca Villacís",RivalStyleId.Definidor,AiLevel.Hard),
-            new CareerStage(10,"Semifinal internacional","Los Ángeles","Leo Cruz",RivalStyleId.Fondista,AiLevel.Hard),
-            new CareerStage(11,"Gran final","Los Ángeles","Lucho Paredes",RivalStyleId.Completo,AiLevel.Hard)
+            new CareerStage(9,"Abierto del Puerto","Long Beach","Danny Herrera",RivalStyleId.Definidor,AiLevel.Hard),
+            new CareerStage(10,"Clásico de Pasadena","Pasadena","Kenji Sato",RivalStyleId.Fondista,AiLevel.Hard),
+            new CareerStage(11,"Copa del Muelle","Santa Mónica","Marcus Reed",RivalStyleId.Definidor,AiLevel.Hard),
+            new CareerStage(12,"Abierto de California","Malibú","Nate Holloway",RivalStyleId.Completo,AiLevel.Hard),
+            new CareerStage(13,"Octavos de final","Los Ángeles","Gonza Ibarra",RivalStyleId.Fondista,AiLevel.Hard),
+            new CareerStage(14,"Cuartos de final","Los Ángeles","Juanca Villacís",RivalStyleId.Definidor,AiLevel.Hard),
+            new CareerStage(15,"Semifinal internacional","Los Ángeles","Leo Cruz",RivalStyleId.Fondista,AiLevel.Hard),
+            new CareerStage(16,"Gran final","Los Ángeles","Lucho Paredes",RivalStyleId.Completo,AiLevel.Hard)
         };
         private static readonly string[] LevelKeys={"level.easy","level.medium","level.hard"};
         public static string NextStageText=>Loc.Get("career.next");
@@ -93,9 +107,11 @@ namespace SquashClash.Core.Rally
         // Keep reset compatible. Only a new win rewrites an old save.
         public string Serialize() => Won == 0 ? "1:0" : Version + ":" + new string('1', Won).PadRight(Stages.Count, '0');
 
-        // Keep the old open stage (including each boss) unlocked, and a champion crowned.
-        // An inserted mini-boss behind that frontier is credited once, on reading v1 or v2.
-        private static readonly int[] LegacyWins = { 0, 1, 3, 4, 5, 7, 8, 10, 11 };
+        // Old saves (spec 2026-12-21-camino-los-angeles-expansion, §4): the last stage won keeps its star where it is now, and every stage before it
+        // counts as won. No star, finished chapter, open stage or title is lost. Read only: the next new win writes version 4.
+        // v1 and v2 (eight stages) are #257's migration to eleven followed by this one.
+        private static readonly int[] EightStageWins = { 0, 1, 3, 4, 5, 7, 8, 15, 16 };
+        private static readonly int[] ElevenStageWins = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16 };
         public static CareerLadder Parse(string text)
         {
             var ladder = new CareerLadder();
@@ -105,16 +121,20 @@ namespace SquashClash.Core.Rally
             string value = parts[1];
             if (parts[0] == "1")
             {
-                if (int.TryParse(value, out int old) && old < LegacyWins.Length) ladder.Won = LegacyWins[old];
+                if (int.TryParse(value, out int old) && old < EightStageWins.Length) ladder.Won = EightStageWins[old];
                 return ladder;
             }
-            bool legacy = parts[0] == "2";
-            if (!legacy && parts[0] != Version.ToString()) return ladder;
-            if (value.Length != (legacy ? LegacyWins.Length - 1 : Stages.Count)) return ladder;
+            int[] map;
+            if (parts[0] == "2") map = EightStageWins;
+            else if (parts[0] == "3") map = ElevenStageWins;
+            else if (parts[0] == Version.ToString()) map = null;
+            else return ladder;
+            // One mark per stage of that version, the won ones first.
+            if (value.Length != (map == null ? Stages.Count : map.Length - 1)) return ladder;
             int won = 0;
             while (won < value.Length && value[won] == '1') won++;
             for (int i = won; i < value.Length; i++) if (value[i] != '0') return ladder;
-            ladder.Won = legacy ? LegacyWins[won] : won;
+            ladder.Won = map == null ? won : map[won];
             return ladder;
         }
         // Only ASCII digits: int.TryParse would also accept trailing NULs ("1:3\0"), which is corrupt data.

@@ -128,19 +128,19 @@ namespace SquashClash.Capture
                     yield return Shoot("show-swing");
                     yield return Shutdown();
 
-                    // The grand final: stage 11 on the Show Court.
-                    Fresh(10,CourtThemeId.Barrio);vs=0;
+                    // The grand final: stage 16 on the Show Court.
+                    Fresh(15,CourtThemeId.Barrio);vs=0;
                     yield return Boot();
                     rally.Autopilot=true;rally.AutopilotTimingSigmaMs=30;rally.Seed=9;
                     Click("menu-career");yield return null;
-                    Click("career-stage-11");yield return null;
+                    Click("career-stage-16");yield return null;
                     if(flow.Screen==FirstRunScreen.CareerPoster)
                     {
                         var poster=root.Q("career-presentation");
                         using(var tap=ClickEvent.GetPooled()){tap.target=poster;poster.SendEvent(tap);}
                         yield return null;
                     }
-                    Assert.That(flow.CareerStagePlaying,Is.EqualTo(10),"the grand final started");
+                    Assert.That(flow.CareerStagePlaying,Is.EqualTo(15),"the grand final started");
                     Assert.That(app.ActiveCourtTheme,Is.EqualTo(CourtThemeId.Show));
                     vs+=RallyText.VsInSeconds+.01;hud.CloseVsPlateByTouch(root.worldBound.center);
                     yield return Frames(60);

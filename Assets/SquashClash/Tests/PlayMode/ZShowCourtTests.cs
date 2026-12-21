@@ -54,12 +54,12 @@ namespace SquashClash.Runtime.Tests
 
         [UnityTest] public IEnumerator TheGrandFinal_IsPlayedOnTheShowCourt_WithTheSameStageRules()
         {
-            yield return OpenMenu(10,CourtThemeId.Barrio);
-            yield return StartStage(10);
+            yield return OpenMenu(15,CourtThemeId.Barrio);
+            yield return StartStage(15);
             Assert.That(Court.Theme,Is.EqualTo(CourtThemeId.Show),"the final is drawn on the Show Court");
             Assert.That(app.ActiveCourtTheme,Is.EqualTo(CourtThemeId.Show));
             Assert.That(Actions("court"),Does.Contain("theme-show"),"the build is counted");
-            Assert.That(rally.Stage,Is.SameAs(CareerLadder.Stages[10]),"the same stage object drives the match");
+            Assert.That(rally.Stage,Is.SameAs(CareerLadder.Stages[15]),"the same stage object drives the match");
             Assert.That(rally.Stage.BestOfThree,Is.True);
             Assert.That(rally.Stage.Court,Is.EqualTo(CourtThemeId.Noche),"its chapter court, read by the mechanics, is unchanged");
             Assert.That(PlayerPrefs.GetString(CourtChoice.Key),Is.EqualTo("barrio"),"the final does not change the court chosen in Settings");
@@ -67,8 +67,8 @@ namespace SquashClash.Runtime.Tests
 
         [UnityTest] public IEnumerator TheSemifinal_StaysAtNight()
         {
-            yield return OpenMenu(9);
-            yield return StartStage(9);
+            yield return OpenMenu(14);
+            yield return StartStage(14);
             Assert.That(Court.Theme,Is.EqualTo(CourtThemeId.Noche));
         }
 

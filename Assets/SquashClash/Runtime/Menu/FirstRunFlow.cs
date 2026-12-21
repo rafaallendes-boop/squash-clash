@@ -56,8 +56,12 @@ namespace SquashClash.Runtime.Menu
         // «Camino a Los Ángeles» (spec 2026-12-11): the stage list, its rows, and the stage whose match is on the court (-1: none).
         private VisualElement career;private Label careerLead;private Button menuCareer;private Button[] careerStages;private Label[] careerScouts;private Button careerBack,careerRestart,careerRestartYes,careerRestartNo;private Label careerAsk;
         private CareerPresentation careerPoster;
-        private readonly Label[] chapterTitles = new Label[3];
-        private readonly Label[] chapterVenues = new Label[3];
+        private readonly Label[] chapterTitles = new Label[CareerLadder.Chapters];
+        private readonly Label[] chapterVenues = new Label[CareerLadder.Chapters];
+        private readonly Label[] chapterCounts = new Label[CareerLadder.Chapters];
+        private readonly VisualElement[] chapterBands = new VisualElement[CareerLadder.Chapters];
+        // RAL-209: the road's meter (one mark per stage, its count) and the list that scrolls to the stage to play when it opens.
+        private VisualElement[] careerMarks;private Label careerProgress;private ScrollView careerScroll;private bool careerFocusPending;
         private int careerStage=-1;
         public int CareerStagePlaying=>careerStage;
         // «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md): the panel where a friend's code is typed, the challenge whose match is on
@@ -444,7 +448,8 @@ namespace SquashClash.Runtime.Menu
             if(Screen!=FirstRunScreen.Difficulty)return;
             Screen=FirstRunScreen.Settings;app.UserEvents?.Menu("settings","open");Refresh();
         }
-        // «Camino a Los Ángeles» (spec 2026-12-11): one plate per stage, with a poster before each boss and mini-boss.
+        // «Camino a Los Ángeles» (spec 2026-12-11; sixteen stages and the scrolling list, spec 2026-12-21-camino-los-angeles-expansion): one plate per
+        // stage, with a poster before each boss and mini-boss. Title, guide, meter and foot stay; the chapters and their plates scroll.
         private void BuildCareer()
         {
             career=new VisualElement{name="career-layer"};career.AddToClassList("sc-menu-layer");career.AddToClassList("sc-credits");career.AddToClassList("sc-wall");career.style.display=DisplayStyle.None;root.Add(career);
@@ -455,7 +460,36 @@ namespace SquashClash.Runtime.Menu
             careerLead=Text("","sc-credits-lead");careerLead.name="career-lead";body.Add(careerLead);
             careerPoster = new CareerPresentation();
             root.Add(careerPoster.View);
-            var list=Row(body,"career-stages","sc-career-stages");
+            var meter=Row(body,"career-meter","sc-career-meter");
+            var marks=Row(meter,"career-marks","sc-career-marks");
+            careerMarks=new VisualElement[CareerLadder.Stages.Count];
+            for(int c=0;c<CareerLadder.Chapters;c++)
+            {
+                var group=Row(marks,"career-marks-"+(c+1),"sc-career-mark-group");
+                group.EnableInClassList("sc-career-mark-group--last",c==CareerLadder.Chapters-1);
+                for(int i=c*CareerLadder.StagesPerChapter;i<(c+1)*CareerLadder.StagesPerChapter;i++)
+                {
+                    careerMarks[i]=Decor("career-mark-"+(i+1),"sc-career-mark");
+                    careerMarks[i].EnableInClassList("sc-career-mark--last",i==(c+1)*CareerLadder.StagesPerChapter-1);
+                    group.Add(careerMarks[i]);
+                }
+            }
+            var progressStar=Decor("career-progress-star","sc-career-progress-star");
+            progressStar.generateVisualContent+=CareerArt.ProgressStar;
+            meter.Add(progressStar);
+            careerProgress=Text("","sc-career-progress");careerProgress.name="career-progress";meter.Add(careerProgress);
+            careerScroll=new ScrollView(ScrollViewMode.Vertical){name="career-scroll"};
+            careerScroll.AddToClassList("sc-career-scroll");
+            careerScroll.horizontalScrollerVisibility=ScrollerVisibility.Hidden;
+            careerScroll.verticalScrollerVisibility=ScrollerVisibility.Hidden;
+            careerScroll.touchScrollBehavior=ScrollView.TouchScrollBehavior.Clamped;
+            body.Add(careerScroll);
+            // Until the player touches the list, each new layout keeps the stage to play in view (the plates settle a frame after they are filled).
+            careerScroll.RegisterCallback<GeometryChangedEvent>(_=>FocusCareer());
+            careerScroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_=>FocusCareer());
+            careerScroll.RegisterCallback<PointerDownEvent>(_=>careerFocusPending=false,TrickleDown.TrickleDown);
+            careerScroll.RegisterCallback<WheelEvent>(_=>careerFocusPending=false,TrickleDown.TrickleDown);
+            var list=Row(careerScroll,"career-stages","sc-career-stages");
             careerStages=new Button[CareerLadder.Stages.Count];careerScouts=new Label[careerStages.Length];
             for(int i=0;i<careerStages.Length;i++)
             {
@@ -464,16 +498,20 @@ namespace SquashClash.Runtime.Menu
                 if (i == 0 || CareerLadder.Stages[i - 1].IsBoss)
                 {
                     int slot = stage.Chapter - 1;
-                    var band = Row(list, "career-chapter-" + stage.Chapter, "sc-career-band");
+                    var band = chapterBands[slot] = Row(list, "career-chapter-" + stage.Chapter, "sc-career-band");
                     var heading = chapterTitles[slot] = Text("", "sc-career-region");
                     heading.style.color = CareerArt.Accent(stage.Chapter);
                     band.Add(heading);
                     var venue = chapterVenues[slot] = Text("", "sc-career-venue");
                     band.Add(venue);
+                    var count = chapterCounts[slot] = Text("", "sc-career-count");
+                    count.name = "career-chapter-" + stage.Chapter + "-count";
+                    band.Add(count);
                 }
                 careerStages[i]=Add(list,"career-stage-"+(i+1),"",()=>PlayStage(index));careerStages[i].AddToClassList("sc-career-stage");
                 var plate = careerStages[i];
                 plate.EnableInClassList("sc-career-boss", stage.IsBoss);
+                plate.EnableInClassList("sc-career-miniboss", stage.IsMiniBoss);
                 var stamp = Decor("career-stamp-" + stage.Number, "sc-career-stamp");
                 stamp.generateVisualContent += ctx => CareerArt.Stamp(ctx, stage, plate.ClassListContains("sc-career-stage--won"));
                 plate.Add(stamp);
@@ -520,15 +558,22 @@ namespace SquashClash.Runtime.Menu
         {
             var ladder=CareerProgress.Load();
             careerLead.text=ladder.Lead;ShowCareerFoot(ladder);
+            careerProgress.text=ladder.Won+"/"+CareerLadder.Stages.Count;
             for(int i=0;i<careerStages.Length;i++)
             {
                 var stage = CareerLadder.Stages[i];
                 if (i == 0 || CareerLadder.Stages[i - 1].IsBoss)
                 {
                     int slot = stage.Chapter - 1;
-                    chapterTitles[slot].text = new string('I', stage.Chapter) + "   " + stage.ChapterName;
+                    chapterTitles[slot].text = CareerLadder.ChapterNumeral(stage.Chapter) + "   " + stage.ChapterName;
                     chapterVenues[slot].text = CourtThemes.DisplayName(stage.Court);
+                    int first = slot * CareerLadder.StagesPerChapter;
+                    chapterCounts[slot].text = Mathf.Clamp(ladder.Won - first, 0, CareerLadder.StagesPerChapter) + "/" + CareerLadder.StagesPerChapter;
                 }
+                bool won = i < ladder.Won, next = i == ladder.NextStage;
+                careerMarks[i].EnableInClassList("sc-career-mark--won", won);
+                careerMarks[i].EnableInClassList("sc-career-mark--next", next);
+                careerMarks[i].style.backgroundColor = won ? (StyleColor)CareerArt.Accent(stage.Chapter) : new StyleColor(StyleKeyword.Null);
                 var state=ladder.State(i);var row=careerStages[i];
                 row.text=ladder.RowText(i);row.SetEnabled(state!=CareerStageState.Locked);
                 row.EnableInClassList("sc-career-stage--won",state==CareerStageState.Won);
@@ -536,6 +581,21 @@ namespace SquashClash.Runtime.Menu
                 row.Q("career-stamp-" + stage.Number).MarkDirtyRepaint();
                 careerScouts[i].text=stage.Scout;
             }
+            careerFocusPending=true;FocusCareer();
+        }
+        // The chapter of the stage to play (the final's, once all is won) at the top of the list, as far as the list scrolls: its heading, the plate
+        // and its rival line are then whole in view on every phone. Waits for a layout with sizes.
+        private void FocusCareer()
+        {
+            if(!careerFocusPending||careerScroll==null)return;
+            var list=careerScroll.contentContainer;float window=careerScroll.contentViewport.layout.height;
+            if(float.IsNaN(window)||window<=0||float.IsNaN(list.layout.height)||list.layout.height<=0)return;
+            var ladder=CareerProgress.Load();
+            int focus=ladder.Complete?CareerLadder.Stages.Count-1:ladder.NextStage;
+            var band=chapterBands[CareerLadder.Stages[focus].Chapter-1];
+            float top=band.ChangeCoordinatesTo(list,Vector2.zero).y;
+            float most=Mathf.Max(0,list.layout.height-window);
+            careerScroll.scrollOffset=new Vector2(0,Mathf.Clamp(top,0,most));
         }
         public void OpenCareer()
         {
@@ -545,6 +605,7 @@ namespace SquashClash.Runtime.Menu
         public void CloseCareer()
         {
             if(Screen!=FirstRunScreen.Career)return;
+            careerFocusPending=false;
             Screen=FirstRunScreen.Menu;app.UserEvents?.Menu("menu","open");Refresh();
         }
         // A stage's match: its rival's level and style, through the same start as Jugar. The first one goes through the tutorial like Jugar.

@@ -52,6 +52,10 @@ namespace SquashClash.Runtime.Tests
         }
         private IEnumerator Settle(){Refresh();yield return null;yield return null;Refresh();yield return null;}
         private bool InsideSafe(Rect r){var s=Safe;return r.xMin>=s.xMin-.5f&&r.xMax<=s.xMax+.5f&&r.yMin>=s.yMin-.5f&&r.yMax<=s.yMax+.5f;}
+        // RAL-209: the sixteen plates scroll. A plate is measured by the part the list shows (ZDeviceFixture.Visible); the next stage's plate and its
+        // line, where the list opens, are measured whole.
+        private Rect ListWindow=>root.Q<ScrollView>("career-scroll").contentViewport.worldBound;
+        private static bool Whole(Rect inner,Rect outer)=>inner.xMin>=outer.xMin-.5f&&inner.xMax<=outer.xMax+.5f&&inner.yMin>=outer.yMin-.5f&&inner.yMax<=outer.yMax+.5f;
         // Opens (or reopens) the stage list with that many stages won, and with «Empezar de nuevo»'s question up if asked.
         private IEnumerator OpenList(int won,bool asking=false)
         {
@@ -210,19 +214,27 @@ namespace SquashClash.Runtime.Tests
                 if(won>0)names.Add("career-restart");
             }
             if(asking)CheckLineHiddenWhileAsking(won,where,failures);
-            else names.Add(ScoutName(won));
+            else if(won<CareerLadder.Stages.Count)names.Add(ScoutName(won));
             foreach(var name in names)
             {
                 var element=root.Q(name);
                 if(element==null){failures.Add(where+": "+name+" is missing");continue;}
                 if(!Shown(element)){failures.Add(where+": "+name+" is not shown");continue;}
-                if(!InsideSafe(element.worldBound))failures.Add(where+": "+name+" "+element.worldBound+" is not inside the safe area "+Safe);
+                var seen=Visible(element);
+                if(!InsideSafe(seen))failures.Add(where+": "+name+" "+seen+" is not inside the safe area "+Safe);
             }
+            if(!InsideSafe(ListWindow))failures.Add(where+": the list "+ListWindow+" is not inside the safe area "+Safe);
+            if(!asking&&won<CareerLadder.Stages.Count)
+                foreach(var name in new[]{PlateName(won),ScoutName(won)})
+                {
+                    var element=root.Q(name);
+                    if(element!=null&&!Whole(element.worldBound,ListWindow))failures.Add(where+": "+name+" "+element.worldBound+" is not whole in the list "+ListWindow);
+                }
             if(won>0)
             {
                 string foot=asking?"career-restart-confirm":"career-restart";
-                float top=Find(foot).worldBound.yMin,last=Find(PlateName(CareerLadder.Stages.Count-1)).worldBound.yMax;
-                if(!(top>=last-.5f))failures.Add(where+": "+foot+" starts at "+top+", above the bottom of the last plate "+last);
+                float top=Find(foot).worldBound.yMin,last=ListWindow.yMax;
+                if(!(top>=last-.5f))failures.Add(where+": "+foot+" starts at "+top+", above the bottom of the list "+last);
             }
         }
         // Criterion 8 as amended on 15 dic: while «Empezar de nuevo»'s question is up, the next stage's line is hidden. That its plate is back at
@@ -316,7 +328,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootIn(screen,language);
             var failures=new List<string>();
-            foreach(int won in new[]{0,3,4,6,7,8,10})
+            foreach(int won in new[]{0,3,4,6,7,8,10,12,14,15})
                 foreach(bool asking in new[]{false,true})
                 {
                     if(asking&&won==0)continue;
@@ -348,7 +360,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootIn(screen,language);
             var failures=new List<string>();
-            foreach(int won in new[]{0,3,4,6,7,8,10})
+            foreach(int won in new[]{0,3,4,6,7,8,10,12,14,15})
             {
                 yield return OpenList(won);
                 CheckCriterion9(won,false,failures);
@@ -356,12 +368,12 @@ namespace SquashClash.Runtime.Tests
             AssertNone(failures);
         }
         // Criterion 9, last point: the plates without a line meet the first three points. A guard: it passes without the feature, and if it
-        // failed there it would be a problem that predates it, to take to Rafael. 0 won has the locked (longest) rows, 11 won the won ones.
+        // failed there it would be a problem that predates it, to take to Rafael. 0 won has the locked (longest) rows, 16 won the won ones.
         [UnityTest] public IEnumerator Criterion09_PlatesWithoutALine_KeepRowTextWholeOnTwoLines([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(Language.Spanish,Language.English)] Language language)
         {
             yield return BootIn(screen,language);
             var failures=new List<string>();
-            foreach(int won in new[]{0,8,11})
+            foreach(int won in new[]{0,8,16})
             {
                 yield return OpenList(won);
                 int next=CareerProgress.Load().NextStage;
@@ -376,7 +388,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootIn(screen,language);
             var failures=new List<string>();
-            foreach(int won in new[]{0,3,4,6,7,8,10})
+            foreach(int won in new[]{0,3,4,6,7,8,10,12,14,15})
             {
                 yield return OpenList(won);
                 CheckCriterion10(won,false,failures);
@@ -393,7 +405,7 @@ namespace SquashClash.Runtime.Tests
             AssertNone(failures);
         }
 
-        // ---- Criterion 11: the eleven lines, in both languages, pass 8, 9 and 10 on the narrowest panels and on the lowest one. With the question
+        // ---- Criterion 11: the sixteen lines, in both languages, pass 8, 9 and 10 on the narrowest panels and on the lowest one. With the question
         // up (SE only) the line is hidden: 8 in its open form and the points of 9 that do not measure the line; 10 does not apply.
         private IEnumerator AllLines(bool asking,List<string> failures)
         {

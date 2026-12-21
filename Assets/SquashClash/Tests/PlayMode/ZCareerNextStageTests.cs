@@ -121,14 +121,14 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator WinningTheFinal_DoesNotOfferNextStage_ButCrownsTheChampion()
         {
-            yield return OpenCareerMenu(10);yield return StartStage(10);
+            yield return OpenCareerMenu(15);yield return StartStage(15);
             for(int i=0;i<rally.Match.Target;i++)rally.Match.PointWon(PlayerId.Human);
             Assert.That(rally.Match.Finished,Is.False);
             Assert.That(rally.Match.HumanGames,Is.EqualTo(1));
             Finish(PlayerId.Human);yield return KeepUpdating();
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.CareerPoster));
             ZCareerPrefs.SkipPoster(root);Refresh();yield return null;
-            Assert.That(Won,Is.EqualTo(11));
+            Assert.That(Won,Is.EqualTo(16));
             Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("¡Campeón en Los Ángeles!"));
             Assert.That(NextShown,Is.False);
         }
