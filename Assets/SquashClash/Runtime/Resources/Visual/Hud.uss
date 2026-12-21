@@ -386,6 +386,33 @@
 .sc-replay-row .unity-label.sc-replay-kind { font-size: 14px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: rgb(255, 255, 255); white-space: normal; -unity-text-align: middle-left; }
 .sc-replay-row .unity-label.sc-replay-point { font-size: 12px; color: rgba(255, 255, 255, 0.78); white-space: normal; -unity-text-align: middle-left; }
 .sc-replay-row .unity-button.sc-button { flex-shrink: 0; height: 46px; font-size: 14px; margin: 0; padding-left: 16px; padding-right: 16px; border-radius: 4px; }
+/* RAL-212: with «Compartir video» the pill is two rows: what the point is, and two equal glass buttons (neither is primary: «Revancha» stays the main
+   action of the screen). Without an encoder the pill is the one-row pill above. */
+.sc-replay-buttons { flex-direction: row; flex-shrink: 0; }
+.sc-replay-row.sc-replay-row--clip { flex-direction: column; align-items: stretch; width: 320px; padding: 4px; }
+.sc-replay-row--clip .sc-replay-text { flex-direction: row; justify-content: space-between; align-items: center; margin: 2px 8px 6px 8px; }
+.sc-replay-row--clip .sc-replay-buttons .unity-button.sc-button { flex-grow: 1; flex-shrink: 1; flex-basis: 0; padding-left: 4px; padding-right: 4px; }
+.sc-replay-row--clip .sc-replay-buttons .unity-button.sc-button.sc-clip-button { margin-left: 4px; }
+.sc-replay-row .unity-label.sc-clip-notice { font-size: 12px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Regular SDF.asset"); -unity-font-style: normal; color: var(--glass-text); white-space: normal; -unity-text-align: middle-center; margin: 4px 8px 2px 8px; padding: 0; }
+/* The export layer, in the card's place: the clip as it is drawn (9:16), then the progress or the actions. Graphite, opaque. */
+.sc-clip-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; padding: 10px 16px 8px 16px; background-color: var(--ink);
+    -unity-font-definition: url("../../Visual/Fonts/Rubik-Regular SDF.asset"); -unity-font-style: normal; }
+.sc-clip-stage { flex-grow: 1; flex-shrink: 1; flex-basis: 0; align-self: stretch; align-items: center; justify-content: center; }
+.sc-clip-preview { flex-shrink: 0; }
+.sc-clip-panel { flex-shrink: 0; align-self: stretch; margin-top: 10px; align-items: stretch; }
+.sc-clip-heading { flex-direction: row; justify-content: space-between; align-items: flex-end; margin: 0 4px 6px 4px; }
+.sc-clip-layer .unity-label.sc-clip-heading-title { font-size: 26px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal; color: var(--glass-text); margin: 0; padding: 0; }
+.sc-clip-layer .unity-label.sc-clip-percent { font-size: 16px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: var(--glass-text); margin: 0; padding: 0; }
+.sc-clip-bar { height: 4px; margin: 0 4px 12px 4px; background-color: var(--glass-edge); }
+.sc-clip-bar-fill { height: 4px; width: 0; background-color: var(--line-hover); }
+.sc-clip-layer .unity-label.sc-clip-caption { font-size: 14px; color: var(--glass-soft); white-space: normal; -unity-text-align: middle-center; margin: 0 4px 8px 4px; padding: 0; }
+.sc-clip-layer .unity-label.sc-clip-share-notice { font-size: 12px; color: var(--glass-text); white-space: normal; -unity-text-align: middle-center; margin: 0 4px 6px 4px; padding: 0; }
+.sc-clip-layer .unity-button.sc-button { height: 46px; font-size: 15px; margin: 0; border-radius: 4px; }
+.sc-clip-layer .unity-button.sc-button.sc-clip-share { height: 50px; margin-bottom: 6px; }
+.sc-clip-actions { flex-direction: row; }
+.sc-clip-layer .sc-clip-actions .unity-button.sc-button { flex-grow: 1; flex-basis: 0; }
+.sc-clip-layer .sc-clip-actions .unity-button.sc-button.sc-clip-back { margin-left: 6px; }
+
 /* While it plays: it is glass, like the point banner, because it is a thing that happens over the court. The red mark and the red edge are the court's line. */
 .sc-replay-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: space-between;
     -unity-font-definition: url("../../Visual/Fonts/Rubik-Regular SDF.asset"); -unity-font-style: normal; }

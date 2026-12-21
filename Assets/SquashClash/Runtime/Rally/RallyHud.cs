@@ -231,6 +231,7 @@ namespace SquashClash.Runtime.Rally
             BuildServeGuide(top);
             BuildVsPlate(top);
             BuildReplayLayer(top);
+            BuildClipLayer(top);
             // The header grows and shrinks with its buttons ("Seguir" is not one of them, it has its own bottom layer): follow it.
             header=parent;parent.RegisterCallback<GeometryChangedEvent>(_=>PlaceBanner());
             Refresh();
@@ -399,7 +400,7 @@ namespace SquashClash.Runtime.Rally
                 Hints.ReportGuide(visible);
             }
         }
-        private void OnDestroy(){UnhookReplay();Hints?.Dispose();if(strokesController!=null)strokesController.ShotResolved-=OnStrokeResolved;if(rally!=null){rally.RallyStarted-=OnStrokePointStarted;rally.PointEnded-=OnStrokePointEnded;rally.PointEnded-=OnVsPointEnded;}if(app!=null&&app.Host!=null)app.Host.Launched-=OnVsHostLaunched;}
+        private void OnDestroy(){UnhookReplay();UnhookClip();Hints?.Dispose();if(strokesController!=null)strokesController.ShotResolved-=OnStrokeResolved;if(rally!=null){rally.RallyStarted-=OnStrokePointStarted;rally.PointEnded-=OnStrokePointEnded;rally.PointEnded-=OnVsPointEnded;}if(app!=null&&app.Host!=null)app.Host.Launched-=OnVsHostLaunched;}
         // The tally belongs to one MatchScore of an active mode: a new match, a rematch or leaving the mode starts it over (StopMode keeps Match, so Active counts).
         private void SyncStrokes()
         {
@@ -620,6 +621,7 @@ namespace SquashClash.Runtime.Rally
                 var dot=serveShown==1?humanServe:rivalServe;dot.style.scale=new Scale(new Vector3(scale,scale,1));
             }
             TickReplay(dt);
+            TickClip(dt);
             if(resultAge>=0&&resultAge<ResultInSeconds)
             {
                 resultAge=Mathf.Min(ResultInSeconds,resultAge+dt);float k=Ease(resultAge/ResultInSeconds),scale=.88f+.12f*k;
@@ -631,7 +633,7 @@ namespace SquashClash.Runtime.Rally
         private void TickReviewPrompt(float dt)
         {
             if (reviewPrompt?.Pending != true) return;
-            if (!rally.Active || rally.Phase != RallyPhase.MatchOver || replayOpen || rally.Autopilot ||
+            if (!rally.Active || rally.Phase != RallyPhase.MatchOver || replayOpen || clipOpen || rally.Autopilot ||
                 app.FirstRun?.Screen != FirstRunScreen.None || !app.DevHasInputFocus)
             {
                 reviewPrompt.Cancel();
@@ -647,7 +649,7 @@ namespace SquashClash.Runtime.Rally
 
         private void ShareResult()
         {
-            if (resultAge < ResultInSeconds || replayOpen || !rally.Active ||
+            if (resultAge < ResultInSeconds || replayOpen || clipOpen || !rally.Active ||
                 rally.Phase != RallyPhase.MatchOver || resultShare.parent == null) return;
 
             var game = rally.Match;
@@ -793,6 +795,7 @@ namespace SquashClash.Runtime.Rally
                 resultShareNotice.RemoveFromHierarchy();
                 resultAge=-1;
                 ShowGraduation(false);
+                LeaveClip();
                 resultShown=over;result.style.display=over!=0&&!replayOpen?DisplayStyle.Flex:DisplayStyle.None;
                 if(over!=0)
                 {

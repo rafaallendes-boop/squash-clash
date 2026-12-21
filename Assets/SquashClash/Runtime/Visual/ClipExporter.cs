@@ -37,6 +37,10 @@ namespace SquashClash.Runtime.Visual
         // The clip's frames as they are drawn: the preview of the layer. Null without an export.
         public RenderTexture Preview => frame;
         public string Path => encoder != null && (State == ClipState.Ready || State == ClipState.Sharing) ? encoder.Path : null;
+        // Real milliseconds from Export to the finished file, the cancellation or the failure.
+        public double ExportMs { get; private set; }
+        // The share sheet reported a completed share of this clip at least once.
+        public bool Shared { get; private set; }
         public BestPointKind Kind { get; private set; }
         public int Point { get; private set; }
         public int Shots { get; private set; }
@@ -113,7 +117,7 @@ namespace SquashClash.Runtime.Visual
             readsBgra = SystemInfo.IsFormatSupported(GraphicsFormat.B8G8R8A8_UNorm, GraphicsFormatUsage.ReadPixels);
             if (!readsBgra) row = new uint[Width];
             timeline = ClipTimeline.For(clip, kind == BestPointKind.HumanWon);
-            bake = 0; requested = -1; shown = -1; broken = ClipError.None;
+            bake = 0; requested = -1; shown = -1; broken = ClipError.None; Shared = false; ExportMs = 0;
             startedAt = advanced = Now();
             Changed?.Invoke();
             return true;
@@ -226,6 +230,7 @@ namespace SquashClash.Runtime.Visual
         private void Complete()
         {
             if (!session.Complete()) return;
+            ExportMs = (Now() - startedAt) * 1000d;
             Changed?.Invoke();
         }
 
@@ -244,6 +249,7 @@ namespace SquashClash.Runtime.Visual
         // Cancelled or failed: the file is deleted and everything is given back.
         private void Abort()
         {
+            ExportMs = (Now() - startedAt) * 1000d;
             if (encoder != null) { encoder.Cancel(); encoder.Purge(); encoder.Dispose(); encoder = null; }
             ReleaseAll();
             Changed?.Invoke();
@@ -262,6 +268,7 @@ namespace SquashClash.Runtime.Visual
         {
             var state = Sharer.State;
             if (state != ClipShareState.Completed && state != ClipShareState.Dismissed && state != ClipShareState.Failed) return;
+            if (state == ClipShareState.Completed) Shared = true;
             session.ShareClosed();
             Changed?.Invoke();
         }
