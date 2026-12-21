@@ -200,6 +200,109 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Optional("rally-banner-assist"), Is.Null, "off in the pause: the diagnosis leaves the banner");
         }
 
+        // Codex r1, B1: «Jugar sin ayuda» on the result card, then «Revancha», then the pause without going through Ajustes. The pause
+        // switch reads the stored choice when the card opens: «no», marked off, the dots only rings; the first tap turns it on and stores 1.
+        [UnityTest] public IEnumerator PauseSwitch_AfterPlayWithoutHelpAndRematch_ShowsOff_AndTheFirstTapTurnsItOn()
+        {
+            yield return Boot(Phones[2], false);
+            PlayerPrefs.SetInt(Key, 1);
+            app.Clock.Paused = false;
+            StartOnePointMatches();
+            bool offered = false;
+            for (int match = 0; match < 24 && !offered; match++)
+            {
+                if (match > 0) { rally.Rematch(); hud.Refresh(); }
+                PlayerPrefs.SetInt(WinsKey, 1);
+                PlayOnePointMatch();
+                offered = rally.Match.Winner == PlayerId.Human;
+            }
+            Assert.That(offered, Is.True, "fixture: an assisted win after one stored win");
+            hud.Tick(RallyHud.ResultInSeconds);
+            yield return Settle();
+            Assert.That(Optional("match-result-assist"), Is.Not.Null, "fixture: the card offers to play without help");
+            Assert.That(Find<Button>(PauseSwitch).text, Is.EqualTo("Golpe asistido: sí"), "fixture: the pause switch was painted on");
+            Click("match-result-assist-off");
+            yield return Settle();
+            Assert.That(PlayerPrefs.GetInt(Key, -1), Is.Zero, "fixture: «Jugar sin ayuda» stored off");
+            Click("match-result-rematch");
+            yield return Settle();
+            Assert.That(rally.Phase, Is.Not.EqualTo(RallyPhase.MatchOver), "fixture: the rematch is on");
+            OpenPause();
+            var toggle = Find<Button>(PauseSwitch);
+            Assert.That(toggle.text, Is.EqualTo("Golpe asistido: no"), "the pause reads the stored off when it opens");
+            Assert.That(toggle.ClassListContains("sc-toggle--off"), Is.True, "off is marked");
+            Assert.That(LitPause(), Is.Zero, "off: the dots are only rings");
+            Click(PauseSwitch);
+            Assert.That(PlayerPrefs.GetInt(Key, -1), Is.EqualTo(1), "the first tap turns it on and stores 1");
+            Assert.That(toggle.text, Is.EqualTo("Golpe asistido: sí"));
+            Assert.That(toggle.ClassListContains("sc-toggle--off"), Is.False);
+            Assert.That(LitPause(), Is.EqualTo(3), "on: the three dots lit");
+        }
+
+        // Codex r1, B2a (spec 2026-12-20-assisted-rhythm-guide.md §3): every change of the switch starts the compact streak again, also off
+        // and on again inside one pause, with no stroke, point or rally in between.
+        [UnityTest] public IEnumerator PauseSwitch_OffAndOnInOnePause_StartsTheCompactStreakAgain()
+        {
+            yield return Boot(Phones[2], false);
+            PlayerPrefs.SetInt(Key, 1);
+            app.Clock.Paused = false;
+            rally.AutoRestart = true;
+            Assert.That(rally.StartMode(), Is.True);
+            Good(); Good(); Good();
+            Assert.That(Drive(ReceptionAhead, 60), Is.True, "fixture: the next human reception");
+            Caption.Tick();
+            Assert.That(Caption.GuideCompact, Is.True, "fixture: compact after three good strokes");
+            long launch = app.Host.LaunchId;
+            OpenPause();
+            Click(PauseSwitch);
+            Assert.That(PlayerPrefs.GetInt(Key, -1), Is.Zero, "fixture: off");
+            Click(PauseSwitch);
+            Assert.That(PlayerPrefs.GetInt(Key, -1), Is.EqualTo(1), "fixture: on again");
+            Click("pause-continue");
+            Assert.That(flow.PauseVisible, Is.False, "fixture: play resumed");
+            Caption.Tick();
+            yield return Settle();
+            Assert.That(app.Host.LaunchId, Is.EqualTo(launch), "fixture: the same reception");
+            Assert.That(Caption.GuideShown, Is.True, "fixture: the guide shows");
+            Assert.That(Caption.GuideCompact, Is.False, "off and on in the pause starts the compact streak again");
+            Assert.That(Caption.GuideText, Is.Not.Empty, "the words are back");
+        }
+
+        // Codex r1, B2b (spec 2026-12-21-assisted-shot-default-pause-tutorial.md §3.3): a match started with the assist off and switched on
+        // in the pause during the player's own first serve, before any human reception, never counts toward the graduation run.
+        [UnityTest] public IEnumerator PauseSwitch_OnDuringTheFirstOwnServe_OfAMatchStartedOff_NeverCountsTowardGraduation()
+        {
+            yield return Boot(Phones[2], false);
+            app.Clock.Paused = false;
+            AssistedShot.Enabled = false;
+            StartOnePointMatches();
+            bool checkedWin = false;
+            for (int match = 0; match < 24 && !checkedWin; match++)
+            {
+                if (match > 0) { AssistedShot.Enabled = false; rally.Rematch(); hud.Refresh(); }
+                Assert.That(AssistedShot.Enabled, Is.False, "fixture: the match starts with the assist off");
+                Assert.That(PlayerPrefs.GetInt(WinsKey, 0), Is.Zero, "fixture: no stored run");
+                bool received = false, switched = false;
+                PlayOnePointMatch(() =>
+                {
+                    if (rally.Phase == RallyPhase.HumanReception) received = true;
+                    if (switched || received || rally.Phase != RallyPhase.RivalReception || !rally.Rules.Serving || rally.Rules.ToHit != PlayerId.Rival) return;
+                    OpenPause();
+                    Click(PauseSwitch);
+                    Assert.That(AssistedShot.Enabled, Is.True, "fixture: on in the pause during the player's own serve");
+                    Click("pause-continue");
+                    switched = true;
+                });
+                if (!switched || rally.Match.Winner != PlayerId.Human) continue;
+                checkedWin = true;
+                Assert.That(PlayerPrefs.GetInt(WinsKey, 0), Is.Zero, "a match started off and switched on midway does not add to the run");
+                hud.Tick(RallyHud.ResultInSeconds);
+                yield return Settle();
+                Assert.That(Optional("match-result-assist"), Is.Null, "no offer after a match switched on midway");
+            }
+            Assert.That(checkedWin, Is.True, "fixture: a won match started off and switched on during the player's first serve");
+        }
+
         // §3.4: the guided tutorial carries the guide's dots inside its instruction while the assist is on (aim 1, pull 2, wait for the
         // ring 2, release 3), clear of the words; with the assist off the tutorial is what it was.
         [UnityTest] public IEnumerator GuidedTutorial_CarriesTheRhythmDots_OnlyWithTheAssistOn([Values(0, 2)] int phoneIndex, [Values(false, true)] bool assisted)
