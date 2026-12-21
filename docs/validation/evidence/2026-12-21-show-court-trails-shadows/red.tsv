@@ -1,0 +1,86 @@
+# RED at a1ae5852 (stubs only). EditMode filter "ShowCourt|TrailShadowLook|CourtThemeTests": total=30 passed=10 failed=20. PlayMode filter "ShowCourt|ZRacketTrailLook|ZCourtSettingsTests|ZMatchSetupTests": total=54 passed=31 failed=23. Every failure is an assertion; no compile errors.
+suite	test	result	message
+editmode	SquashClash.Core.Tests.Court.CourtThemeTests.AllThreeCourts_AreOpenFromTheStart	Passed	
+editmode	SquashClash.Core.Tests.Court.CourtThemeTests.ForStage_MapsTheThreeStretches	Passed	
+editmode	SquashClash.Core.Tests.Court.CourtThemeTests.KeyAndParse_RoundTrip	Passed	
+editmode	SquashClash.Core.Tests.Court.CourtThemeTests.Names_AreLocalizedInBothLanguages	Passed	
+editmode	SquashClash.Core.Tests.Court.CourtThemeTests.Next_CyclesCobreBarrioNocheCobre_WhateverTheRoad	Failed	Expected: Show But was: Cobre
+editmode	SquashClash.Core.Tests.Court.CourtThemeTests.Parse_UnknownOrEmpty_IsCobre("luna")	Passed	
+editmode	SquashClash.Core.Tests.Court.CourtThemeTests.Parse_UnknownOrEmpty_IsCobre("")	Passed	
+editmode	SquashClash.Core.Tests.Court.CourtThemeTests.Parse_UnknownOrEmpty_IsCobre(null)	Passed	
+editmode	SquashClash.Core.Tests.Court.CourtThemeTests.Selected_ReadsWhatWasSaved_AndFallsBackToCobreWhenUnknown	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.Atlas_IsTheShowCourtsOwn1024Texture	Failed	Expected string length 17 but was 12. Strings differ at index 9. Expected: "Visual/Court-show" But was: "Visual/Cobre" --------------------^
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.BallReadsAtLeastAsWellAsOnCobre_OnEverySurface	Failed	Court-show.png exists Expected: True But was: False
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.Brand_IsWhiteOnTheFrieze_AndOnTheRedTin_AndNeverInTheLiveArea	Failed	Court-show.png exists Expected: True But was: False
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.Floor_IsDark_WithLongBrightReflections	Failed	Court-show.png exists Expected: True But was: False
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.FrontWall_IsDarkNavy_AndTheSideWallsDarkerStill	Failed	Court-show.png exists Expected: True But was: False
+editmode	SquashClash.Core.Tests.Court.ShowCourtPaletteTests.Accent_IsRed_AndTheTrimsNavy	Failed	Expected: less than 0.300000012f But was: 0.427450985f
+editmode	SquashClash.Core.Tests.Court.ShowCourtPaletteTests.Crowd_IsAFullHouse_UnderTheApplauseCeiling	Failed	Expected: 0 But was: 9
+editmode	SquashClash.Core.Tests.Court.ShowCourtPaletteTests.Lights_AreAStadiumGantry_WithHalos_AndNoPennants	Failed	Expected: Gantry But was: Towers
+editmode	SquashClash.Core.Tests.Court.ShowCourtPaletteTests.Lines_AreVibrantRed	Failed	Expected: less than 0.25f But was: 0.949019611f
+editmode	SquashClash.Core.Tests.Court.ShowCourtThemeTests.Key_IsShow_AndRoundTrips	Failed	Expected string length 4 but was 5. Strings differ at index 0. Expected: "show" But was: "cobre" -----------^
+editmode	SquashClash.Core.Tests.Court.ShowCourtThemeTests.Name_IsShowCourt_InBothLanguages	Failed	Expected string length 10 but was 16. Strings differ at index 0. Expected: "Show Court" But was: "court.theme.show" -----------^
+editmode	SquashClash.Core.Tests.Court.ShowCourtThemeTests.Next_CyclesTheFourCourts_EndingOnShowBeforeCobre	Failed	step 2 Expected: Show But was: Cobre
+editmode	SquashClash.Core.Tests.Court.ShowCourtThemeTests.ShowCourt_IsOpenFromTheStart_AndAfterTheRoad	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtThemeTests.TheFinalsVenue_ChangesNothingOfTheRoad	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtThemeTests.TheGrandFinal_IsDrawnOnTheShowCourt_AndEveryOtherStageOnItsStretch	Failed	stage 11 Expected: Show But was: Noche
+editmode	SquashClash.Core.Tests.Court.TrailShadowLookTests.BallTrail_HasADarkEdge_ThatCutsItOutOnLightWalls	Failed	a soft edge, never a second trail Expected: in range (0.2,0.45) But was: 0.0f
+editmode	SquashClash.Core.Tests.Court.TrailShadowLookTests.BallTrail_IsWhite_WithAClearTailAndANearlyOpaqueHead	Failed	Expected: 1.0f But was: 0.968627453f
+editmode	SquashClash.Core.Tests.Court.TrailShadowLookTests.BlobShadow_HasASoftGaussianFalloff_AndAReadableCore	Failed	a core that reads on a dark floor Expected: in range (0.55,0.7) But was: 0.419999987f
+editmode	SquashClash.Core.Tests.Court.TrailShadowLookTests.BlobShadow_Texture_FollowsTheProfile	Failed	Expected string length 11 but was 13. Strings differ at index 0. Expected: "Blob shadow" But was: "Art soft disc" -----------^
+editmode	SquashClash.Core.Tests.Court.TrailShadowLookTests.RacketTrail_ShowsOnlyOnFastSwings_AndStaysSubtle	Failed	Expected: 0.0f But was: 0.699999988f
+editmode	SquashClash.Core.Tests.Court.TrailShadowLookTests.RacketTrail_TintLeansToWhite_ButKeepsItsSide	Failed	warm, lifted toward white Expected: greater than 0.600000024f But was: 0.349999994f
+playmode	SquashClash.Runtime.Tests.ShowCourtMeshTests.CourtView_BuildsTheShowCourt_WithItsAtlas	Failed	Expected string length 10 but was 5. Strings differ at index 2. Expected: "Court-show" But was: "Cobre" -------------^
+playmode	SquashClash.Runtime.Tests.ShowCourtMeshTests.ShowCourt_HasAFullHouse_AndALightGantryOverTheFrontWall	Failed	4 full rows, no aisles Expected: 176 But was: 152
+playmode	SquashClash.Runtime.Tests.ShowCourtMeshTests.ShowCourt_PaintsItsOwnArchitecture_AndItsOwnHalos	Failed	glass vs Barrio Expected: not equal to "92cfd81bbc5a426fae069c86682c1c9995bf377f1b8b0b67325b53df060c6055" But was: "92cfd81bbc5a426fae069c86682c1c9995bf377f1b8b0b67325b53df060c6055"
+playmode	SquashClash.Runtime.Tests.ZCourtSettingsTests.SettingsCourt_CyclesAllThree(0)	Failed	step 3 Expected: Show But was: Cobre
+playmode	SquashClash.Runtime.Tests.ZCourtSettingsTests.SettingsCourt_CyclesAllThree(6)	Failed	step 3 Expected: Show But was: Cobre
+playmode	SquashClash.Runtime.Tests.ZCourtSettingsTests.SettingsCourt_FitsOnSEAndPro_InBothLanguages(0,Spanish)	Passed	
+playmode	SquashClash.Runtime.Tests.ZCourtSettingsTests.SettingsCourt_FitsOnSEAndPro_InBothLanguages(0,English)	Passed	
+playmode	SquashClash.Runtime.Tests.ZCourtSettingsTests.SettingsCourt_FitsOnSEAndPro_InBothLanguages(2,Spanish)	Passed	
+playmode	SquashClash.Runtime.Tests.ZCourtSettingsTests.SettingsCourt_FitsOnSEAndPro_InBothLanguages(2,English)	Passed	
+playmode	SquashClash.Runtime.Tests.ZCourtSettingsTests.SettingsCourt_IsSavedAndUsedByPlay	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.BeforeTheTutorial_JugarGoesToTheTutorial_NotTheSetup	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Difficulty_ATapMarksTheLevel_ButSavesNothingUntilJugar	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Difficulty_RowIsBetweenPlayerAndCourt_WithTheThreeLevels_InBothLanguages(Spanish)	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Difficulty_RowIsBetweenPlayerAndCourt_WithTheThreeLevels_InBothLanguages(English)	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Jugar_OpensTheSetup_NotAMatch	Failed	missing element match-setup-court-show Expected: not null But was: null
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Jugar_PlaysAtTheChosenLevel_AndSavesIt	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Jugar_PlaysWithTheChosenPlayerAndCourt_AndSavesBoth	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Menu_HasNoDifficultyButton_AndSettingsReachesTheOldScreen(Spanish)	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Menu_HasNoDifficultyButton_AndSettingsReachesTheOldScreen(English)	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Metrics_RecordOpenPlaySkipBackChoicesAndTheSwitch	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Metrics_RecordTheLevelWithTheOtherChoices	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.OpenDifficulty_RefusesToOpenFromTheMenu	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Saltar_PlaysAtTheSavedLevel_AndDropsTheTap	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Saltar_PlaysWithTheSavedChoice_AndDropsWhatWasNotConfirmed	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Settings_FitsOnSEAndPro_InBothLanguages(0,Spanish)	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Settings_FitsOnSEAndPro_InBothLanguages(0,English)	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Settings_FitsOnSEAndPro_InBothLanguages(2,Spanish)	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Settings_FitsOnSEAndPro_InBothLanguages(2,English)	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.SettingsSwitch_TurnsItBackOn_InBothLanguages(Spanish)	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.SettingsSwitch_TurnsItBackOn_InBothLanguages(English)	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Setup_FitsOnSEAndPro_InBothLanguages(0,Spanish)	Failed	missing element match-setup-court-show Expected: not null But was: null
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Setup_FitsOnSEAndPro_InBothLanguages(0,English)	Failed	missing element match-setup-court-show Expected: not null But was: null
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Setup_FitsOnSEAndPro_InBothLanguages(2,Spanish)	Failed	missing element match-setup-court-show Expected: not null But was: null
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Setup_FitsOnSEAndPro_InBothLanguages(2,English)	Failed	missing element match-setup-court-show Expected: not null But was: null
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.TheCourtCards_ShowTheSavedCourt_AndTheNameOfEach	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.TheRoad_DoesNotShowTheSetup	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.TheSwitch_TurnsTheScreenOff_AndJugarPlaysAtOnce	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Volver_DoesNotSaveTheLevel	Passed	
+playmode	SquashClash.Runtime.Tests.ZMatchSetupTests.Volver_GoesBackToTheMenu_WithoutAMatchOrSaving	Passed	
+playmode	SquashClash.Runtime.Tests.ZRacketTrailLookTests.AHardStroke_LeavesASubtleTrail_ThatNeverGetsLoud	Failed	subtle Expected: less than or equal to 0.700100005f But was: 0.701960802f
+playmode	SquashClash.Runtime.Tests.ZRacketTrailLookTests.Running_WithTheRacket_DrawsNoTrail	Passed	
+playmode	SquashClash.Runtime.Tests.ZShowCourtDeviceTests.MatchSetup_HasAShowCourtCard_ThatFits_AndPlaysIt(0,Spanish)	Failed	SE-375x667, Spanish: the fourth card Expected: not null But was: null
+playmode	SquashClash.Runtime.Tests.ZShowCourtDeviceTests.MatchSetup_HasAShowCourtCard_ThatFits_AndPlaysIt(0,English)	Failed	SE-375x667, English: the fourth card Expected: not null But was: null
+playmode	SquashClash.Runtime.Tests.ZShowCourtDeviceTests.MatchSetup_HasAShowCourtCard_ThatFits_AndPlaysIt(2,Spanish)	Failed	Pro-402x874, Spanish: the fourth card Expected: not null But was: null
+playmode	SquashClash.Runtime.Tests.ZShowCourtDeviceTests.MatchSetup_HasAShowCourtCard_ThatFits_AndPlaysIt(2,English)	Failed	Pro-402x874, English: the fourth card Expected: not null But was: null
+playmode	SquashClash.Runtime.Tests.ZShowCourtDeviceTests.SettingsCourt_ShowsShowCourt_AndFits(0,Spanish)	Failed	SE-375x667, Spanish Expected string length 18 but was 13. Strings differ at index 8. Expected: "Cancha: Show Court" But was: "Cancha: Cobre" -------------------^
+playmode	SquashClash.Runtime.Tests.ZShowCourtDeviceTests.SettingsCourt_ShowsShowCourt_AndFits(0,English)	Failed	SE-375x667, English Expected string length 17 but was 13. Strings differ at index 7. Expected: "Court: Show Court" But was: "Court: Copper" ------------------^
+playmode	SquashClash.Runtime.Tests.ZShowCourtDeviceTests.SettingsCourt_ShowsShowCourt_AndFits(2,Spanish)	Failed	Pro-402x874, Spanish Expected string length 18 but was 13. Strings differ at index 8. Expected: "Cancha: Show Court" But was: "Cancha: Cobre" -------------------^
+playmode	SquashClash.Runtime.Tests.ZShowCourtDeviceTests.SettingsCourt_ShowsShowCourt_AndFits(2,English)	Failed	Pro-402x874, English Expected string length 17 but was 13. Strings differ at index 7. Expected: "Court: Show Court" But was: "Court: Copper" ------------------^
+playmode	SquashClash.Runtime.Tests.ZShowCourtTests.BallTrail_IsWhite_WithItsInkEdge_InAMatch	Failed	a dark edge under the trail Expected: not null But was: null
+playmode	SquashClash.Runtime.Tests.ZShowCourtTests.Players_CastASoftBlobShadow_OnTheFloor	Failed	Human Expected string length 11 but was 13. Strings differ at index 0. Expected: "Blob shadow" But was: "Art soft disc" -----------^
+playmode	SquashClash.Runtime.Tests.ZShowCourtTests.SettingsCourt_ReachesShowCourt_SavesIt_AndJugarBuildsIt	Failed	Expected: Show But was: Cobre
+playmode	SquashClash.Runtime.Tests.ZShowCourtTests.TheGrandFinal_IsPlayedOnTheShowCourt_WithTheSameStageRules	Failed	the final is drawn on the Show Court Expected: Show But was: Noche
+playmode	SquashClash.Runtime.Tests.ZShowCourtTests.TheSemifinal_StaysAtNight	Passed	

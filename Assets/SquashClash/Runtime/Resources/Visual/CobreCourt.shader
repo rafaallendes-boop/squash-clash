@@ -91,7 +91,9 @@ Shader "SquashClash/CobreCourt"
                 float2 q = lerp(eye.xy, sky, (eye.z + 3.8) / max(.01, eye.z - p.z));
                 q -= float2(_ArenaSize.x * .5, _ArenaSize.y);
                 q.x = abs(q.x);
-                if (_ArenaSize.w > 1.5) // Barrio: two lengths of fluorescent tubing.
+                if (_ArenaSize.w > 2.5) // Show Court: a long bar of LED fixtures on the gantry.
+                    q = float2(max(0, q.x - 4.6), q.y - 4.43);
+                else if (_ArenaSize.w > 1.5) // Barrio: two lengths of fluorescent tubing.
                     q = float2(max(0, q.x - 2.5), q.y - 3.25);
                 else if (_ArenaSize.w > .5)
                     q -= float2(5.6, 5.65);

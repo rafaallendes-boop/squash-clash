@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SquashClash.Runtime.Court
 {
-    public enum LightRig { Towers, TallTowers, Tubes }
+    public enum LightRig { Towers, TallTowers, Tubes, Gantry }
 
     // Everything CobreClub paints with vertex colours, per court look (spec 2026-12-13-canchas). The Cobre values are the literals the
     // club always had; a mesh test pins them. Looks only: nothing here reaches the simulation.
@@ -20,7 +20,7 @@ namespace SquashClash.Runtime.Court
         public float GapChance, ApplauseGain;
         public LightRig Lights;
         public bool Pennants;
-        // The soft halo around the floodlights (Noche only), a transparent quad in the glass draw.
+        // The soft halo around the floodlights (Noche and Show), a transparent quad in the glass draw.
         public bool Halo;
 
         private static Color32 Rgb(uint c) => new Color32((byte)(c >> 16), (byte)(c >> 8), (byte)c, 255);
@@ -28,7 +28,8 @@ namespace SquashClash.Runtime.Court
         private static readonly uint[] DefaultHair = { 0x211e26, 0x42282d, 0x342128, 0x774839 };
 
         public static string AtlasPath(CourtThemeId id) =>
-            id == CourtThemeId.Barrio ? "Visual/Court-barrio" : id == CourtThemeId.Noche ? "Visual/Court-noche" : "Visual/Cobre";
+            id == CourtThemeId.Barrio ? "Visual/Court-barrio" : id == CourtThemeId.Noche ? "Visual/Court-noche" :
+            id == CourtThemeId.Show ? "Visual/Court-show" : "Visual/Cobre";
 
         public static CourtPalette For(CourtThemeId id)
         {
@@ -36,6 +37,7 @@ namespace SquashClash.Runtime.Court
             {
                 case CourtThemeId.Barrio: return Barrio();
                 case CourtThemeId.Noche: return Noche();
+                case CourtThemeId.Show: return Show();
                 default: return Cobre();
             }
         }
@@ -85,6 +87,23 @@ namespace SquashClash.Runtime.Court
             Line = Rgb(0xf4f8ff),
             GlassClear = new Color32(225, 236, 255, 0), GlassGlint = new Color32(225, 238, 255, 25), GlassReflection = new Color32(215, 230, 255, 17),
             Rows = 4, AisleEvery = 0, GapChance = 0, ApplauseGain = 1.25f, Lights = LightRig.TallTowers, Pennants = true, Halo = true
+        };
+
+        // The grand final's exhibition court (spec 2026-12-21-show-court-trails-shadows): navy trims, tournament red, cold white LEDs on an
+        // overhead gantry, a full house in muted colours so the citron ball stays the brightest thing on screen.
+        private static CourtPalette Show() => new CourtPalette
+        {
+            Charcoal = Rgb(0x0a1124), Brass = Rgb(0xd8232c), Lamp = Rgb(0xeef4ff),
+            DeckFar = Rgb(0x1b2140), DeckNear = Rgb(0x070b18), SurroundA = Rgb(0x2a3358), SurroundB = Rgb(0x1d2546),
+            AisleTop = Rgb(0x121831), AisleBottom = Rgb(0x080d1c), AisleLine = Rgb(0x2a3156),
+            FlankBottom = Rgb(0x111833), FlankTop = Rgb(0x2a3156), FlankWall = Rgb(0x151d3c), FlankSkirt = Rgb(0x8f1820), FlankStripe = Rgb(0x232c52),
+            RailTop = Rgb(0x2b3358), Tread = Rgb(0x161d39), Riser = Rgb(0x1b2242),
+            PostTop = Rgb(0x2a3156), BoxTop = Rgb(0x1d2546), LampTop = Rgb(0xffffff), TubeHousing = Rgb(0x1d2546),
+            Shirts = new uint[] { 0x2c3e6e, 0xc9d1e0, 0x8a1d26, 0x3d5a8a, 0x5c6170, 0xd8232c, 0x1f2a44, 0x7f8aa3, 0xe8e8ea },
+            Skin = DefaultSkin, Hair = DefaultHair,
+            Line = Rgb(0xe8262e),
+            GlassClear = new Color32(225, 236, 255, 0), GlassGlint = new Color32(225, 238, 255, 25), GlassReflection = new Color32(215, 230, 255, 17),
+            Rows = 4, AisleEvery = 0, GapChance = 0, ApplauseGain = 1.25f, Lights = LightRig.Gantry, Pennants = false, Halo = true
         };
     }
 }

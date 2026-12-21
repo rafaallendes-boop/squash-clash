@@ -58,11 +58,13 @@ namespace SquashClash.Core.Tests.Court
         [Test]
         public void Next_CyclesCobreBarrioNocheCobre_WhateverTheRoad()
         {
+            // 21 Dec (SP-93): the Show Court joins the cycle between Noche and Cobre (spec 2026-12-21-show-court-trails-shadows, section 4).
             foreach (var ladder in new[] { CareerLadder.Parse("1:0"), CareerLadder.Parse("1:6") })
             {
                 Assert.That(CourtThemes.Next(CourtThemeId.Cobre, ladder), Is.EqualTo(CourtThemeId.Barrio));
                 Assert.That(CourtThemes.Next(CourtThemeId.Barrio, ladder), Is.EqualTo(CourtThemeId.Noche));
-                Assert.That(CourtThemes.Next(CourtThemeId.Noche, ladder), Is.EqualTo(CourtThemeId.Cobre));
+                Assert.That(CourtThemes.Next(CourtThemeId.Noche, ladder), Is.EqualTo(CourtThemeId.Show));
+                Assert.That(CourtThemes.Next(CourtThemeId.Show, ladder), Is.EqualTo(CourtThemeId.Cobre));
             }
         }
 

@@ -51,10 +51,11 @@ namespace SquashClash.Runtime.Tests
         private static string Name(CourtThemeId id,Language language)=>Loc.Get("court.theme."+CourtThemes.Key(id),language);
 
         // 13 Dec (PO: «Abierta desde el inicio»): the three courts cycle on a fresh install and after the road alike.
+        // 21 Dec (SP-93): the Show Court joins the cycle between Noche and Cobre (spec 2026-12-21-show-court-trails-shadows, section 4).
         [UnityTest] public IEnumerator SettingsCourt_CyclesAllThree([Values(0,6)] int stagesWon)
         {
             yield return OpenSettings(Phones[2],stagesWon);
-            var expected=new[]{CourtThemeId.Cobre,CourtThemeId.Barrio,CourtThemeId.Noche,CourtThemeId.Cobre};
+            var expected=new[]{CourtThemeId.Cobre,CourtThemeId.Barrio,CourtThemeId.Noche,CourtThemeId.Show,CourtThemeId.Cobre};
             for(int i=0;i<expected.Length;i++)
             {
                 Assert.That(CourtText,Is.EqualTo("Cancha: "+Name(expected[i],Language.Spanish)),"step "+i);

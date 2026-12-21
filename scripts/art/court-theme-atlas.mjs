@@ -1,6 +1,6 @@
-// Court-barrio.png and Court-noche.png, with the same patch layout as Cobre.png (see make-cobre-atlas.mjs, which calls this
+// Court-barrio.png, Court-noche.png and Court-show.png, with the same patch layout as Cobre.png (see make-cobre-atlas.mjs, which calls this
 // file for --theme barrio|noche). Original procedural art, no external packages. Normalized from the bottom left.
-// Usage: node scripts/art/court-theme-atlas.mjs [barrio|noche ...]   (default: both)
+// Usage: node scripts/art/court-theme-atlas.mjs [barrio|noche|show ...]   (default: all three)
 import { crc32, deflateSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 
@@ -281,10 +281,154 @@ const noche = {
     }
 };
 
+// ---------- the Show Court (SP-93, spec 2026-12-21-show-court-trails-shadows) ----------
+// «SQUASH TITANS» in an original stroke face: condensed, square-cut, slanted like a sports wordmark. Glyphs live on a 3 x 5 grid
+// (y up); straight strokes are boxes (square ends, sharp corners), diagonals are capsules. Coverage is antialiased from the distance.
+const GLYPHS = {
+    S: { w: 3, s: [[[3, 5], [0, 5], [0, 2.5], [3, 2.5], [3, 0], [0, 0]]] },
+    Q: { w: 3, s: [[[0, 0], [0, 5], [3, 5], [3, 0], [0, 0]], [[1.8, 1.2], [3.35, -.45]]] },
+    U: { w: 3, s: [[[0, 5], [0, 0], [3, 0], [3, 5]]] },
+    A: { w: 3, s: [[[0, 0], [0, 5], [3, 5], [3, 0]], [[0, 2.4], [3, 2.4]]] },
+    H: { w: 3, s: [[[0, 0], [0, 5]], [[3, 0], [3, 5]], [[0, 2.5], [3, 2.5]]] },
+    T: { w: 3, s: [[[-.2, 5], [3.2, 5]], [[1.5, 5], [1.5, 0]]] },
+    I: { w: 0, s: [[[0, 0], [0, 5]]] },
+    N: { w: 3, s: [[[0, 0], [0, 5], [3, 0], [3, 5]]] },
+    ' ': { w: .9, s: [] }
+};
+const STROKE = .5, GAP = 1.55, SLANT = .17;
+function segmentDistance(px, py, ax, ay, bx, by) {
+    if (ay === by || ax === bx) {
+        // Box with square ends: the stroke keeps its corners.
+        const x0 = min(ax, bx) - STROKE, x1 = max(ax, bx) + STROKE, y0 = min(ay, by) - STROKE, y1 = max(ay, by) + STROKE;
+        const dx = max(x0 - px, 0, px - x1), dy = max(y0 - py, 0, py - y1);
+        const inside = min(px - x0, x1 - px, py - y0, y1 - py);
+        return dx > 0 || dy > 0 ? hypot(dx, dy) : -inside;
+    }
+    const vx = bx - ax, vy = by - ay, t = clamp(((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy));
+    return hypot(px - ax - vx * t, py - ay - vy * t) - STROKE;
+}
+function wordWidth(text) {
+    let w = 0;
+    for (const c of text) w += GLYPHS[c].w + GAP;
+    return w - GAP;
+}
+// Coverage (0..1) of `text` centred at (cx, cy) with cap height `h`, at point (x, y), all in the same units; aa = one texel in those units.
+// The court mesh maps these patches with u running right to left as seen from the court, so the mark is drawn mirrored in the atlas to
+// read the right way round on screen. The braid sits on the rear sill and is also seen upside down from the gameplay camera: flipY.
+function wordmark(text, x, y, cx, cy, h, aa, flipY = false) {
+    const unit = h / 5, total = wordWidth(text);
+    let gy = (flipY ? cy - y : y - cy) / unit + 2.5;
+    let gx = (cx - x) / unit + total / 2 - SLANT * (gy - 2.5);
+    if (gy < -1.5 || gy > 6.5 || gx < -1.5 || gx > total + 1.5) return 0;
+    let d = 1e9, at = 0;
+    for (const c of text) {
+        const g = GLYPHS[c];
+        if (gx > at - 1.5 && gx < at + g.w + 1.5)
+            for (const line of g.s)
+                for (let i = 0; i + 1 < line.length; i++)
+                    d = min(d, segmentDistance(gx - at, gy, line[i][0], line[i][1], line[i + 1][0], line[i + 1][1]));
+        at += g.w + GAP;
+    }
+    return clamp(.5 - d * unit / aa);
+}
+const BRAND = 'SQUASH TITANS';
+const markWhite = [244, 246, 251], markRed = [232, 38, 46];
+
+const show = {
+    id: 'show',
+    // Dark stained, varnished boards. The gantry's lamps reflect as long cold streaks that run to the front wall, and the navy
+    // front wall tints the varnish next to it: a glossy floor without a new shader.
+    floorShade: (u, v) => {
+        const planks = 52, plank = floor(u * planks), row = v * 5.6 + hash(plank, 7), board = floor(row);
+        const s = frac(u * planks), r = frac(row);
+        const vein = s + .28 * noise(u * 12, v * 16) + .17 * noise(u * 89, v * 8);
+        const grain = noise(vein * 16 + plank, v * 15) * 4 + noise(vein * 42, v * 115) * 2;
+        const cut = smooth(clamp(min(s, 1 - s) * 18)) * smooth(clamp(min(r, 1 - r) * 120));
+        const tone = .9 + .14 * hash(plank, board) + .05 * hash(plank, -1);
+        let c = scale([40, 32, 36], tone * (.78 + .22 * cut), grain);
+        // Varnish: a soft sheen, brighter mid-court, and the front wall's navy mirrored in the first metres.
+        const sheen = .10 * bell((u - .5) * 1.6) * bell((v - .45) * 1.3);
+        c = tint(c, [64, 82, 132], sheen + .34 * exp(-v * 7));
+        // Lamp reflections: soft pools stretched toward the front wall, broken by the boards and the varnish, never a hard line
+        // (a bright straight stripe would read as a court line).
+        let streak = 0;
+        for (const [x0, v0, k] of [[.24, .34, .8], [.5, .26, 1], [.76, .34, .8]]) {
+            const wobble = .012 * noise(v * 9 + x0 * 10, 3);
+            streak += k * bell((u - x0 - wobble) * 13) * bell((v - v0) * 2.3);
+        }
+        streak *= (.62 + .38 * cut) * (.80 + .40 * noise(u * 40, v * 6));
+        c = c.map((ch, i) => ch + streak * [64, 74, 98][i]);
+        const ao = 1 - .40 * exp(-min(u, 1 - u) * 15) - .30 * exp(-v * 30) - .35 * exp((v - 1) * 45);
+        return scale(c, ao);
+    },
+    front: { base: [22, 38, 79], lit: [36, 57, 110], glowAmt: .9, thr: 2, scuffAmt: 0, marks: 0 },
+    side: { base: [15, 26, 56], lit: [26, 42, 84], glowAmt: .75, thr: 2, scuffAmt: 0, marks: 0 },
+    speck: 3,
+    rail: [8, 12, 26], accent: markRed,
+    stripeA: [20, 30, 62], stripeB: [34, 48, 92],
+    // The frieze above the out line: the tournament mark between two red bars (front), a quiet navy band with a red rule (sides).
+    frieze: (u, v, front) => {
+        const x = (u - .5) * (front ? 6.4 : 9.75), y = v * 6 - 5.28;
+        let c = scale([11, 20, 46], .96 + .05 * cos(41 * x) + .10 * y);
+        if (front) {
+            const cover = wordmark(BRAND, x, y, 0, -.02, .40, 6.4 / 496);
+            const bar = abs(y + .02) < .075 && abs(x) > 2.42 && abs(x) < 3.02 ? 1 : 0;
+            const rule = abs(y + .30) < .012 && abs(x) < 2.25 ? 1 : 0;
+            c = tint(c, markRed, max(bar, rule));
+            c = tint(c, markWhite, cover);
+        } else if (abs(y + .02) < .03) c = tint(c, markRed, .85);
+        return c;
+    },
+    // The tin board: tournament red, the mark twice in white, a thin white rule on top.
+    tin: (u, v) => {
+        const x = (u - .5) * 6.4, y = (v - .5) * .48;
+        let c = tint([170, 14, 26], [214, 32, 42], .3 + .5 * v + .06 * cos(u * 9));
+        if (v > .9) c = [236, 238, 244];
+        if (v < .08) c = scale(c, .55);
+        const aa = 6.4 / 496;
+        const cover = max(wordmark(BRAND, x, y, -1.62, -.01, .22, aa), wordmark(BRAND, x, y, 1.62, -.01, .22, aa));
+        return tint(c, markWhite, cover);
+    },
+    braid: (u, v) => {
+        const x = (u - .5) * 4.8, y = (v - .5) * .9;
+        const c = tint([150, 14, 24], [196, 26, 36], v);
+        return tint(c, markWhite, wordmark(BRAND, x, y, 0, 0, .42, 4.8 / 368, true));
+    },
+    // A dark arena behind the crowd: upper tiers in silhouette with a few phone lights, a red LED ribbon with the mark, a roof truss.
+    pano: () => (u, v, x, y) => {
+        let c = tint([4, 6, 14], [16, 22, 44], bell((v - .30) * 2.4));
+        // Upper tiers: stepped dark bands, sparse warm and cold pin lights.
+        if (v < .40) {
+            const step = frac(v * 26);
+            c = scale([14, 18, 34], .8 + .25 * step);
+            const head = bell((step - .55) * 6) * (.5 + .5 * noise(u * 160, floor(v * 26)));
+            c = tint(c, [26, 30, 50], head * .7);
+            if (hash(x * 3, y * 7) > .9965) c = hash(x, y) > .5 ? [250, 236, 200] : [210, 226, 255];
+        }
+        // LED ribbon.
+        const ribbon = abs(v - .47) < .055;
+        if (ribbon) {
+            const xm = u * 42, ym = (v - .47) * 18;
+            c = tint([120, 10, 22], [186, 24, 34], .5 + .5 * cos((v - .47) * 28));
+            const period = 12.6, local = ((xm % period) + period) % period;
+            c = tint(c, markWhite, wordmark(BRAND, local, ym, period / 2, 0, .58, 42 / 512 * .9));
+        }
+        if (abs(v - .47) - .055 < .006 && abs(v - .47) - .055 > -.002) c = [40, 46, 70];
+        // Roof truss: two thin girders with diagonal lacing.
+        for (const g of [.80, .88]) {
+            if (abs(v - g) < .006) c = [30, 36, 58];
+        }
+        if (v > .80 && v < .88 && abs(frac(u * 30 + (v - .8) * 12.5) - .5) < .05) c = tint(c, [30, 36, 58], .8);
+        // A soft spill of the gantry over the ribbon.
+        c = c.map((ch, i) => ch + 18 * [.8, .9, 1.1][i] * bell((v - .62) * 4));
+        return c;
+    }
+};
+
 // ---------- build and write ----------
 function build(T) {
     pixels = Buffer.alloc(size * (size * 3 + 1));
-    patch(0, 0, 512, 1024, floorShade(T.floor));
+    patch(0, 0, 512, 1024, T.floorShade ?? floorShade(T.floor));
     patch(512, 0, 512, 416, plasterShade(T, true));
     patch(512, 416, 512, 256, plasterShade(T, false));
     patch(512, 672, 512, 224, T.pano());
@@ -302,8 +446,8 @@ function build(T) {
         chunk('IDAT', deflateSync(pixels, { level: 9 })), chunk('IEND', Buffer.alloc(0))
     ]));
 }
-export function buildTheme(id) { for (const T of [barrio, noche]) if (T.id === id) build(T); }
+export function buildTheme(id) { for (const T of [barrio, noche, show]) if (T.id === id) build(T); }
 if (import.meta.url === new URL(process.argv[1], 'file://').href) {
     const wanted = process.argv.slice(2);
-    for (const T of [barrio, noche]) if (!wanted.length || wanted.includes(T.id)) build(T);
+    for (const T of [barrio, noche, show]) if (!wanted.length || wanted.includes(T.id)) build(T);
 }

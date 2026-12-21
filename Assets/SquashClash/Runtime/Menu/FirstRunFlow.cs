@@ -1180,8 +1180,8 @@ namespace SquashClash.Runtime.Menu
             if(careerMatch!=null)rally.StyleOverride=careerMatch.Style;
             if(challengeCode.HasValue)rally.StyleOverride=challengeCode.Value.Style;
             if(daily.HasValue)rally.StyleOverride=daily.Value.Style;
-            // The court look is decided here, between matches: a stage's stretch, or the one chosen in Settings.
-            app.SetCourtTheme(careerMatch?.Court ?? CourtChoice.Current);
+            // The court look is decided here, between matches: a stage's venue (its stretch, or the Show Court for the grand final), or the one chosen in Settings.
+            app.SetCourtTheme(careerMatch?.Venue ?? CourtChoice.Current);
             MatchFormat? format=daily.HasValue?MatchFormat.Seven:stage<0&&!challengeCode.HasValue?MatchSetup.Format:(MatchFormat?)null;
             bool started=rally.StartMatch(format,daily?.Seed,careerMatch);
             rally.StyleOverride=styleOverride;

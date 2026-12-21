@@ -77,7 +77,8 @@ namespace SquashClash.Runtime.Visual
         {
             get
             {
-                if(shadow==null){shadow=NewFx("Art contact shadow",new Color(0,0,0,.42f),false);shadow.hideFlags=HideFlags.HideAndDontSave;}
+                // The soft blob under each player (BlobShadowLook, spec 2026-12-21-show-court-trails-shadows).
+                if(shadow==null){shadow=NewFx("Art contact shadow",new Color(0,0,0,BlobShadowLook.Core),false,BlobShadowLook.Texture);shadow.hideFlags=HideFlags.HideAndDontSave;}
                 return shadow;
             }
         }
