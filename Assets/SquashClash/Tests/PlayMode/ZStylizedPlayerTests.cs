@@ -151,6 +151,61 @@ namespace SquashClash.Runtime.Tests
             }
         }
 
+        // SP-97 fix 1 (Codex r1, blocker 1). The jersey is a stack of rings joined bottom to top: where a slanted or chevroned sash ring dips
+        // below the ring under it (or rises above the one over it), the band between them turns inside out and shows as a fold across the
+        // flank. A turned-in band faces into the body while its vertex normals still face out, so every triangle must face its own normals.
+        [UnityTest] public IEnumerator Torso_KeepsEveryRingInOrder_SoTheSashNeverFolds_ForEveryKit()
+        {
+            yield return null;
+            // Every kit is checked before the verdict, so the message names each one that folds.
+            var folds=new List<string>();
+            foreach(var (label,figure) in EveryKit())
+            {
+                var mesh=MeshOf(figure,"Torso");var v=mesh.vertices;var n=mesh.normals;var t=mesh.triangles;
+                int folded=0;float worst=1,lowest=0;
+                for(int i=0;i<t.Length;i+=3)
+                {
+                    Vector3 a=v[t[i]],b=v[t[i+1]],c=v[t[i+2]];var face=Vector3.Cross(b-a,c-a);
+                    if(face.sqrMagnitude<1e-18f)continue;
+                    float facing=Vector3.Dot(face.normalized,(n[t[i]]+n[t[i+1]]+n[t[i+2]]).normalized);
+                    if(facing<0){folded++;if(facing<worst){worst=facing;lowest=Mathf.Min(a.y,Mathf.Min(b.y,c.y));}}
+                }
+                if(folded>0)folds.Add(label+": "+folded+" (worst "+worst.ToString("0.00")+" at "+lowest.ToString("0.000")+" m)");
+            }
+            Assert.That(folds,Is.Empty,"triangles turned against their normals: "+string.Join("; ",folds));
+        }
+
+        // SP-97 fix 1 (Codex r1, blocker 2). The fist closes at the end of the forearm: no open edge past the wristband (a ring left open
+        // shows as a hole through the hand in close-ups). Vertices are welded by position, so a colour seam (a repeated ring) is not an edge.
+        [UnityTest] public IEnumerator Fist_IsClosedAtTheEndOfEveryForearm_ForEveryKit()
+        {
+            yield return null;
+            var holes=new List<string>();
+            foreach(var (label,figure) in EveryKit())
+                foreach(var part in new[]{"ForearmL","ForearmR"})
+                {
+                    var mesh=MeshOf(figure,part);var v=mesh.vertices;var t=mesh.triangles;
+                    var weld=new Dictionary<Vector3Int,int>();var id=new int[v.Length];
+                    for(int i=0;i<v.Length;i++)
+                    {
+                        var key=Vector3Int.RoundToInt(v[i]*1e5f);
+                        if(!weld.TryGetValue(key,out id[i])){id[i]=weld.Count;weld[key]=id[i];}
+                    }
+                    var edges=new Dictionary<(int,int),int>();
+                    for(int i=0;i<t.Length;i+=3)for(int e=0;e<3;e++)
+                    {
+                        int p=id[t[i+e]],q=id[t[i+(e+1)%3]];if(p==q)continue;
+                        var edge=p<q?(p,q):(q,p);edges.TryGetValue(edge,out int count);edges[edge]=count+1;
+                    }
+                    var position=new Vector3[weld.Count];for(int i=0;i<v.Length;i++)position[id[i]]=v[i];
+                    // The wristband ends at 0.82 m along the bone; the hand and the fist are everything past it.
+                    var open=edges.Where(e=>e.Value==1&&position[e.Key.Item1].y>.8f&&position[e.Key.Item2].y>.8f).ToArray();
+                    float far=open.Length==0?0:open.Max(e=>Mathf.Max(position[e.Key.Item1].y,position[e.Key.Item2].y));
+                    if(open.Length>0)holes.Add(label+" "+part+": "+open.Length+" (furthest at "+far.ToString("0.000")+" m)");
+                }
+            Assert.That(holes,Is.Empty,"open edges past the wristband: "+string.Join("; ",holes));
+        }
+
         [UnityTest] public IEnumerator Limbs_AreSculpted_AndStayRoundSoTheBoneRollNeverShows()
         {
             yield return null;
