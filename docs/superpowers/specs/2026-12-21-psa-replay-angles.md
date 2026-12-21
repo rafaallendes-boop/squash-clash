@@ -56,7 +56,7 @@ Con `m` = mitad del ancho y `L` = largo de la cancha. Valores iniciales; el GREE
 
 - **`BackGlass`.** Exactamente `ReplayLens.Compose` de hoy, aplicado al intervalo del plano: x = `m` + 0,45 × (x de la última pelota visible del plano − `m`), acotado a ±0,45 `m`; y 3,8; z `L` + 6,4; mira a (`m`, 1,32, 0,52 `L`); incluye las esquinas superiores del frontis (y 4,57). Aplicado a toda la repetición da el mismo resultado que hoy, así que `Compose` queda como atajo de `BackGlass` sobre el búfer entero.
 - **`GlassCorner`.** Lado `s` = signo de (`m` − x media de la pelota visible del plano), y si no hay pelota visible, de (`m` − x media del humano); 0 cuenta como +1. Es decir, la cámara se pone en la esquina contraria a donde se juega, para cruzar la cancha. Posición (`m` + 0,8 `s m`, 2,9, `L` + 5,6); mira a (`m` − 0,18 `s m`, 1,15, 0,5 `L`).
-- **`CourtLevel`.** Centro `c(t)` = 0,5 pelota + 0,25 humano + 0,25 rival (sin pelota visible: la media de los dos jugadores). `c̄(t)` = media de `c` sobre los cuadros grabados con tiempo en `[t − 0,4; t + 0,4]` (ventana centrada: se puede mirar «adelante» porque todo está grabado). Posición (x de `c̄` acotada a `[0,25 ancho; 0,75 ancho]`, 1,45, `L` + 5,2); mira a (x de `c̄`, 1,05, z de `c̄`). La pose depende solo de `t`, así que es igual a 60, 120 o 30 cuadros por segundo y no tiembla.
+- **`CourtLevel`.** Centro `c(t)` = 0,5 pelota + 0,25 humano + 0,25 rival (sin pelota visible: la media de los dos jugadores). `c̄(t)` = media **en el tiempo** de `c` sobre `[t − 0,4; t + 0,4] ∩ [0; Duration]`, con `c` interpolado linealmente entre cuadros grabados, como `Sample` (ventana centrada: se puede mirar «adelante» porque todo está grabado). *Aclaración tras la revisión de Codex r1 (21 dic): la primera redacción decía «media sobre los cuadros», que salta cuando el grabador deja huecos de hasta `MaxFrameSeconds` (0,25 s); la media en el tiempo es continua. En los extremos la ventana se recorta, no se desplaza.* Posición (x de `c̄` acotada a `[0,25 ancho; 0,75 ancho]`, 1,45, `L` + 5,2); mira a (x de `c̄`, 1,05, z de `c̄`). La pose depende solo de `t`, así que es igual a 60, 120 o 30 cuadros por segundo y no tiembla.
 
 Las tres posiciones están detrás del vidrio trasero (z > `L`) y la de `CourtLevel` está al menos 1,5 m más baja que la de `BackGlass`.
 
@@ -91,8 +91,8 @@ Las tres posiciones están detrás del vidrio trasero (z > `L`) y la de `CourtLe
 | Texto de cámara | blanco al 74 % | Rubik Regular 11 px, espaciado 0,3 px, en frase (no mayúsculas) |
 | Título | sin cambios | Rubik Bold 14 px |
 
-- La etiqueta crece una línea (≈ 15 px). Sigue bajo el encabezado y fuera de la franja de los jugadores.
-- **Movimiento:** solo responde al corte. Cuando cambia la cámara, la línea nueva aparece con un fundido de 0,18 s (opacidad 0 → 1). El resto no se mueve; el punto sigue latiendo como hoy.
+- La etiqueta crece una línea (≈ 15 px) y sigue bajo el encabezado. *Corrección tras la revisión de Codex r1 (21 dic): en el 16 Pro el borde inferior de la etiqueta pasa del ~21 % al ~23 % de la altura, mientras que el encuadre de §5.1 solo deja libre el 15 % superior. Lo mismo pasa en `main` con el título solo, y las líneas de fuera del frontis quedan visibles bajo la etiqueta en los tres ángulos (capturas). Queda como observación abierta (§8).*
+- **Movimiento:** solo responde al corte. Cuando cambia la cámara, la línea nueva (barra y nombre) aparece con un fundido de 0,18 s (opacidad 0 → 1). El resto no se mueve; el punto sigue latiendo como hoy.
 - Nombres en frase, sin mayúsculas ni puntos medios nuevos: «Vidrio trasero», «Esquina de vidrio», «A ras de cancha» / «Back glass», «Glass corner», «Court level». Claves `replay.camera.backGlass`, `replay.camera.glassCorner`, `replay.camera.courtLevel`.
 - Elementos: `match-replay-camera` (fila, `PickingMode.Ignore`), con `match-replay-tally` y la etiqueta `match-replay-camera-name`. El título y el punto conservan sus nombres.
 
@@ -111,15 +111,19 @@ RED guardado antes de implementar, con fallas por aserción (stubs que compilan)
 5. El plan es determinista y no depende del aspecto: dos planes del mismo búfer, y los de aspecto 0,46 y 0,5625, son iguales.
 6. Legibilidad (§5.1) en cada cuadro grabado, para los tres ángulos, en aspectos 0,46 y 0,5625: proyección con una `Camera` temporal puesta en `Pose(FrameTime(i))`.
 7. Posiciones: las tres con z > `L`; `GlassCorner` con |x − `m`| ≥ 0,5 `m`; `CourtLevel` al menos 1,5 m más baja que `BackGlass`; campo de visión finito y < 120° en el peloteo sintético.
-8. `BackGlass` sobre el búfer entero da la misma pose que `ReplayLens.Compose`.
-9. Suavidad de `CourtLevel`: entre `t` y `t + 1/60` dentro de un plano, giro ≤ 2° y desplazamiento ≤ 5 cm; el campo de visión es constante dentro de cada plano. `Pose(t)` es la misma consultada en cualquier orden.
+8. `BackGlass` sobre el búfer entero da la misma pose que `ReplayLens.Compose`, y ambas coinciden con el algoritmo de `ReplayLens.Compose` de `main` `88a404d7`, copiado en la prueba como oráculo, con una cámara de escala 1 (como `Replay camera`; Unity no aplica la escala del transform a la proyección).
+9. Suavidad de `CourtLevel`: entre `t` y `t + 1/60` dentro de un plano, giro ≤ 2° y desplazamiento ≤ 5 cm, también con una grabación de cuadros cada 0,25 s y un centro que se mueve a 2 m/s; en los extremos la ventana se recorta a `[0; Duration]`. El campo de visión es constante dentro de cada plano. `Pose(t)` es la misma consultada en cualquier orden.
 10. `ReplayBuffer.FrameTime` devuelve el tiempo desde el cuadro más antiguo, también después de que el anillo descarta cuadros.
 
 **PlayMode** (`T/PlayMode/ZReplayAnglesTests.cs`):
 
-11. Con un búfer sintético de 12 s, `ReplayPlayer.Play` abre en `BackGlass` y `Replay camera` está en `Director.Pose(0)`. Avanzando con `Tick(1/60)` pasa a `GlassCorner` en el primer corte y la cámara sigue `Pose(Head)`. La cámara de juego conserva transform, proyección y `Camera.main` durante la repetición y recupera su máscara al cortar.
-12. HUD: al abrir la repetición desde la tarjeta, `match-replay-camera-name` muestra el nombre del ángulo de `ReplayPlayer.Angle` (en español y en inglés), la etiqueta cabe (`AssertFits("match-replay")`) en todos los teléfonos de `ZDeviceFixture` y no se cruza con «Cámara lenta» ni «Saltar».
+11. Con un búfer sintético de 12 s, `ReplayPlayer.Play` abre en `BackGlass` y `Replay camera` está en `Director.Pose(0)`. Avanzando con `Tick(1/60)` pasa a `GlassCorner` en el primer corte y la cámara sigue `Pose(Head)`. La cámara de juego conserva transform, proyección y `Camera.main` durante la repetición y recupera su máscara al cortar **a mitad de la repetición** (`Cut()` con `Playing`).
+12. HUD: al abrir la repetición desde la tarjeta, `match-replay-camera-name` muestra el nombre del ángulo de `ReplayPlayer.Angle` (en español y en inglés), la etiqueta cabe (`AssertFits("match-replay")`) en todos los teléfonos de `ZDeviceFixture` y no se cruza con «Cámara lenta» ni «Saltar». Al abrir, la fila `match-replay-camera` entera (barra y nombre) arranca con opacidad 0 y llega a 1 tras 0,18 s de `TickReplay`.
 
 Las pruebas existentes de la repetición (`ZReplayLensTests`, `ZReplayButtonTests`, `ZReplayPlayerTests`, `ZReplayAutoSlowTests`, `ArenaReactionTests.ReplaySeat…`) siguen sin cambios y en verde.
 
 **Puertas sobre el head final exacto**, con el lock de Unity: `scripts/test.sh editmode`, `scripts/test.sh playmode`, `scripts/check-release.sh` y `scripts/autoqa.sh mvp` (PASS / 0 / nivel 1). Capturas de SE y Pro de los tres ángulos con `scripts/capture.sh replay-angles <dir> SquashClash.Capture.ZDeviceCapture.ReplayAngleLooks`, que no es una prueba de regresión.
+
+## 8. Observaciones abiertas
+
+- La parte superior del HUD (encabezado y etiqueta) llega a ~23 % de la altura en el 16 Pro, y el encuadre solo reserva el 15 %. Un globo muy alto podría pasar un instante bajo la etiqueta. Es igual en `main` con el título solo. Reservar más arriba cambiaría el plano `BackGlass` de hoy, así que queda para decidir aparte.
