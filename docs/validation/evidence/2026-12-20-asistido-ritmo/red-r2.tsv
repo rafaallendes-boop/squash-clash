@@ -128,3 +128,5 @@ ZAssistedShotTests	SettingsNote_FitsOnSEAndPro(0,Spanish)	Passed
 ZAssistedShotTests	SettingsNote_FitsOnSEAndPro(2,English)	Passed	
 ZAssistedShotTests	SettingsNote_FitsOnSEAndPro(2,Spanish)	Passed	
 ZAssistedShotTests	SettingsOptIn	Passed	
+ADDENDUM-f21594a3-on-e647cfbe-code:ZAssistedShotTests	Graduation_InviteAfterTwoAssistedWins_AndOneTapTurnsItOff(0)	Failed	the offer row goes once used Expected: null But was: <VisualElement match-result-assist (x:11.99, y:143.28, width:369.90, height:23.40) world rect: (x:29.11, y:639.91, width:369.90, height:23.40)>
+ADDENDUM-f21594a3-on-e647cfbe-code:ZAssistedShotTests	Graduation_InviteAfterTwoAssistedWins_AndOneTapTurnsItOff(2)	Failed	the offer row goes once used Expected: null But was: <VisualElement match-result-assist (x:11.94, y:137.77, width:334.25, height:22.58) world rect: (x:27.42, y:723.67, width:334.25, height:22.58)>
