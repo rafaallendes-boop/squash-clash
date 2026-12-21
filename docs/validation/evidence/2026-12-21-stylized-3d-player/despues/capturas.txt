@@ -20,3 +20,4 @@ pro-402x874 7-perfil-all-round: perfil all-round del selector, equipación local
 pro-402x874 7-perfil-retriever: perfil retriever del selector, equipación local
 pro-402x874 7-perfil-finisher: perfil finisher del selector, equipación local
 pro-402x874 7-perfil-tactician: perfil tactician del selector, equipación local
+estado restaurado tras ambos teléfonos: targetFrameRate -1, volumen 1, OpenAtBoot sin override, área segura simulada False, métricas en carpeta temporal borrada

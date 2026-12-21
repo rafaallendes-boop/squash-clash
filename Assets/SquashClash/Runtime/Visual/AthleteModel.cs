@@ -117,6 +117,18 @@ namespace SquashClash.Runtime.Visual
             }
         }
 
+        // Closes the last ring with a fan to a point on the axis, so the end of a limb has no hole.
+        private void Tip(int sides, float y, Color c)
+        {
+            int ring = vertices.Count - sides;
+            Vertex(new Vector3(0, y, 0), Vector3.up, c);
+            int apex = vertices.Count - 1;
+            for (int i = 0; i < sides; i++)
+            {
+                triangles.Add(ring + i); triangles.Add(apex); triangles.Add(ring + (i + 1) % sides);
+            }
+        }
+
         private static float Luminance(Color c) => .2126f * c.r + .7152f * c.g + .0722f * c.b;
         private static float Saturation(Color c) { Color.RGBToHSV(c, out _, out float s, out float v); return s * v; }
 
@@ -248,14 +260,16 @@ namespace SquashClash.Runtime.Visual
             Row(16, kit.Shorts, .116f, .162f, .118f, .4f, side: Flank(kit.Shorts));
             Row(16, shade, .095f, .176f, .131f, -.5f, start: true, side: Flank(shade));
             Row(16, baseDye, .17f, .158f * waist, .116f, 0, -.004f, side: Flank(baseDye));
-            Row(16, baseDye, .25f, .176f * waist, .121f, -.25f, -.008f, side: Flank(baseDye));
-            // A different sash on both sides of each jersey, right down to the distant T.
+            // A different sash on both sides of each jersey, right down to the distant T. The rings next to it follow part of its
+            // diagonal (0.6 below, 0.65 and 0.3 above) so that no ring ever crosses its neighbour: a ring pushed under the one
+            // below turned that band inside out, a fold across the flank (Codex r1 on PR #266).
+            Row(16, baseDye, .25f, .176f * waist, .121f, -.25f, -.008f, .6f * slant, .6f * v, side: Flank(baseDye));
             Row(16, baseDye, .309f, .19f * waist, .125f, -.2f, -.012f, slant, v, side: Flank(baseDye));
             Row(16, accent, .309f, .19f * waist, .125f, -.2f, -.012f, slant, v, true, Flank(accent));
             Row(16, accent, .377f, .207f * waist, .129f, -.2f, -.016f, slant, v, side: Flank(accent));
             Row(16, baseDye, .377f, .207f * waist, .129f, -.2f, -.016f, slant, v, true, Flank(baseDye));
-            Row(16, baseDye, .43f, chest, .131f, -.15f, -.018f, side: Flank(baseDye));
-            Row(16, baseDye, .475f, chest * 1.02f, .127f, .1f, -.016f, side: Flank(baseDye));
+            Row(16, baseDye, .43f, chest, .131f, -.15f, -.018f, .65f * slant, .65f * v, side: Flank(baseDye));
+            Row(16, baseDye, .475f, chest * 1.02f, .127f, .1f, -.016f, .3f * slant, .3f * v, side: Flank(baseDye));
             Row(16, shade, .515f, chest * .97f, .114f, .5f, -.01f, side: Flank(shade));
             Row(16, shade, .548f, .128f, .086f, 1.2f, -.002f);
             // Collar, then a longer neck that runs up into the smaller head (nape behind the jaw).
@@ -332,10 +346,11 @@ namespace SquashClash.Runtime.Visual
 
         public void Forearm(Mesh mesh)
         {
-            // The forearm swells below the elbow and narrows to the wrist; a wristband; a closed fist round the grip that ends
-            // in a point (an open end showed a hole through the hand).
+            // The forearm swells below the elbow and narrows to the wrist; a wristband; a fist round the grip, closed at its end
+            // by a point on the axis (an open ring, even a narrow one, showed a hole through the hand in close-ups).
             Sculpt(new[] { (-.11f, .03f), (.05f, .056f), (.2f, .065f), (.42f, .056f), (.62f, .045f), (.86f, .04f), (.94f, .052f), (1.04f, .058f), (1.14f, .05f), (1.2f, .03f), (1.235f, .004f) },
                 new[] { (-.11f, kit.Skin), (.66f, kit.Shirt), (.82f, kit.Skin) });
+            Tip(10, 1.24f, kit.Skin);
             Write(mesh);
         }
     }

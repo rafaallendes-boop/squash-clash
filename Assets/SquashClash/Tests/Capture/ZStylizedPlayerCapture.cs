@@ -23,9 +23,13 @@ namespace SquashClash.Capture
     // match view, a run and a lunge; a second camera (made here, never the match camera) frames each player at three quarters, the human's
     // racket and the four selector portraits. Run with scripts/capture.sh <set> <dir> ZStylizedPlayerCapture. Separate capture assembly:
     // no regression counts.
-    // PlayerPrefs: the court is set through AppBootstrap.SetCourtTheme (no preference written). Loading Main initialises FirstRunFlow even
-    // with OpenAtBoot off, which writes sc.firstRun.level and may create sc.firstRun.guidedRally: their value or absence is kept before the
-    // boot and put back in Shutdown, which the TearDown runs as well. The static boot flag and the simulated safe area are reset there too.
+    // State (SP-97 fix 1, Codex r1 on PR #266): before the first boot the capture keeps everything it or the Main scene changes, and
+    // Shutdown puts it all back in a finally, so a failed capture restores it too (the TearDown runs Shutdown as well): the value or absence
+    // of sc.firstRun.level and sc.firstRun.guidedRally (FirstRunFlow writes them even with OpenAtBoot off; SetCourtTheme writes none),
+    // Application.targetFrameRate (AppBootstrap.Awake sets 60), AudioListener.volume (AudioScape.Initialize), the raw OpenAtBoot override
+    // and the simulated safe area as they were found (not their defaults). MetricsLog writes to a fresh temporary folder through
+    // AppBootstrap.MetricsDirectoryOverride, so the app's own metrics are never pruned and its install-id.txt is never created or read;
+    // the folder is deleted afterwards.
     public sealed class ZStylizedPlayerCapture
     {
         private readonly struct Phone
@@ -41,23 +45,46 @@ namespace SquashClash.Capture
         private string directory;private readonly List<string> log=new List<string>();
         private double StepReal=>1d/app.Config.Physics.StepHz/app.Config.Tempo;
         private static readonly string[] TouchedPrefs={FirstRunFlow.LevelKey,"sc.firstRun.guidedRally"};
-        private int?[] savedPrefs; // null: nothing saved yet; an entry is null when that key did not exist
-        private void SavePrefs()
+        private sealed class Saved
         {
-            if(savedPrefs!=null)return;
-            savedPrefs=Array.ConvertAll(TouchedPrefs,key=>PlayerPrefs.HasKey(key)?PlayerPrefs.GetInt(key):(int?)null);
+            public int?[] Prefs; // an entry is null when that key did not exist
+            public int FrameRate;public float Volume;public bool? OpenAtBoot;public (bool on,Vector2 screen,Rect safe) SafeArea;
+            public string MetricsOverride,Metrics;
         }
-        private void RestorePrefs()
+        private Saved saved; // null: nothing kept (before the first boot, or already restored)
+        private void SaveState()
         {
-            if(savedPrefs==null)return;
-            for(int i=0;i<TouchedPrefs.Length;i++)
-                if(savedPrefs[i].HasValue)PlayerPrefs.SetInt(TouchedPrefs[i],savedPrefs[i].Value);else PlayerPrefs.DeleteKey(TouchedPrefs[i]);
-            PlayerPrefs.Save();savedPrefs=null;
+            if(saved!=null)return;
+            saved=new Saved
+            {
+                Prefs=Array.ConvertAll(TouchedPrefs,key=>PlayerPrefs.HasKey(key)?PlayerPrefs.GetInt(key):(int?)null),
+                FrameRate=Application.targetFrameRate,Volume=AudioListener.volume,OpenAtBoot=FirstRunFlow.OpenAtBootOverride,
+                SafeArea=SafeAreaLayout.Simulation,MetricsOverride=AppBootstrap.MetricsDirectoryOverride,
+                Metrics=Path.Combine(Path.GetTempPath(),"squashclash-capture-metrics-"+Guid.NewGuid().ToString("N"))
+            };
+            Directory.CreateDirectory(saved.Metrics);AppBootstrap.MetricsDirectoryOverride=saved.Metrics;
+        }
+        private void RestoreState()
+        {
+            if(saved==null)return;
+            var s=saved;saved=null;
+            try
+            {
+                for(int i=0;i<TouchedPrefs.Length;i++)
+                    if(s.Prefs[i].HasValue)PlayerPrefs.SetInt(TouchedPrefs[i],s.Prefs[i].Value);else PlayerPrefs.DeleteKey(TouchedPrefs[i]);
+                PlayerPrefs.Save();
+            }
+            finally
+            {
+                Application.targetFrameRate=s.FrameRate;AudioListener.volume=s.Volume;FirstRunFlow.OpenAtBootOverride=s.OpenAtBoot;
+                SafeAreaLayout.Simulation=s.SafeArea;AppBootstrap.MetricsDirectoryOverride=s.MetricsOverride;
+                if(Directory.Exists(s.Metrics))Directory.Delete(s.Metrics,true);
+            }
         }
 
         private IEnumerator Boot()
         {
-            FirstRunFlow.OpenAtBoot=false;SavePrefs();
+            SaveState();FirstRunFlow.OpenAtBoot=false;
             if(AppBootstrap.Instance!=null){UnityEngine.Object.Destroy(AppBootstrap.Instance.gameObject);yield return null;}
             SafeAreaLayout.Simulate(new Vector2(phone.Width,phone.Height),new Rect(0,phone.Bottom,phone.Width,phone.Height-phone.Top-phone.Bottom));
             yield return SceneManager.LoadSceneAsync("Main");yield return null;yield return null;
@@ -86,15 +113,17 @@ namespace SquashClash.Capture
         }
         private IEnumerator Shutdown()
         {
-            if(panel!=null)panel.targetTexture=null;if(camera!=null)camera.targetTexture=null;
-            foreach(var p in portraits)if(p!=null)UnityEngine.Object.Destroy(p);portraits.Clear();
-            if(close!=null){UnityEngine.Object.Destroy(close.gameObject);close=null;}
-            foreach(var rt in new[]{target,closeTarget})if(rt!=null){rt.Release();UnityEngine.Object.Destroy(rt);}
-            target=closeTarget=null;
-            var metrics=app!=null?app.Metrics?.CurrentFilePath:null;
-            if(app!=null)UnityEngine.Object.Destroy(app.gameObject);yield return null;
-            if(metrics!=null&&File.Exists(metrics))File.Delete(metrics);
-            SafeAreaLayout.StopSimulating();FirstRunFlow.ResetOpenAtBoot();RestorePrefs();
+            try
+            {
+                if(panel!=null)panel.targetTexture=null;if(camera!=null)camera.targetTexture=null;
+                foreach(var p in portraits)if(p!=null)UnityEngine.Object.Destroy(p);portraits.Clear();
+                if(close!=null){UnityEngine.Object.Destroy(close.gameObject);close=null;}
+                foreach(var rt in new[]{target,closeTarget})if(rt!=null){rt.Release();UnityEngine.Object.Destroy(rt);}
+                target=closeTarget=null;
+                if(app!=null){UnityEngine.Object.Destroy(app.gameObject);app=null;}
+                yield return null;
+            }
+            finally{RestoreState();}
         }
         [UnityTearDown] public IEnumerator Cleanup(){yield return Shutdown();}
 
@@ -156,6 +185,10 @@ namespace SquashClash.Capture
             string set=Environment.GetEnvironmentVariable("SQUASH_CAPTURE_SET")??"sp97";
             string root=Environment.GetEnvironmentVariable("SQUASH_CAPTURE_DIR")??Path.Combine(Directory.GetParent(Application.dataPath).FullName,"Logs","capture");
             directory=Path.Combine(root,set);Directory.CreateDirectory(directory);log.Clear();
+            // What the process had before the capture, to check after it that Shutdown gave all of it back.
+            int rate=Application.targetFrameRate;float volume=AudioListener.volume;bool? boot=FirstRunFlow.OpenAtBootOverride;
+            var safeArea=SafeAreaLayout.Simulation;string metricsOverride=AppBootstrap.MetricsDirectoryOverride;
+            var prefs=Array.ConvertAll(TouchedPrefs,key=>PlayerPrefs.HasKey(key)?PlayerPrefs.GetInt(key):(int?)null);
             foreach(var p in Phones)
             {
                 phone=p;yield return Boot();
@@ -214,6 +247,15 @@ namespace SquashClash.Capture
                 SheetOf(shots,"7-perfiles-selector");
                 yield return Shutdown();
             }
+            Assert.That(Application.targetFrameRate,Is.EqualTo(rate),"targetFrameRate restored");
+            Assert.That(AudioListener.volume,Is.EqualTo(volume),"AudioListener.volume restored");
+            Assert.That(FirstRunFlow.OpenAtBootOverride,Is.EqualTo(boot),"OpenAtBoot override restored");
+            Assert.That(SafeAreaLayout.Simulation,Is.EqualTo(safeArea),"simulated safe area restored");
+            Assert.That(AppBootstrap.MetricsDirectoryOverride,Is.EqualTo(metricsOverride),"metrics folder override restored");
+            for(int i=0;i<TouchedPrefs.Length;i++)
+                Assert.That(PlayerPrefs.HasKey(TouchedPrefs[i])?PlayerPrefs.GetInt(TouchedPrefs[i]):(int?)null,Is.EqualTo(prefs[i]),TouchedPrefs[i]+" restored");
+            log.Add("estado restaurado tras ambos teléfonos: targetFrameRate "+rate+", volumen "+volume+", OpenAtBoot "+(boot?.ToString()??"sin override")+
+                ", área segura simulada "+safeArea.on+", métricas en carpeta temporal borrada");
             File.WriteAllLines(Path.Combine(directory,"capturas.txt"),log);
             Debug.Log("[SquashClash] SP-97 stylized player capture: "+directory+"\n"+string.Join("\n",log));
         }

@@ -17,6 +17,14 @@ namespace SquashClash.Runtime.App
         // Tests and captures: lay the HUD out as a given phone would (pixels, origin at the bottom left, like Screen.safeArea).
         public static void Simulate(Vector2 screenPixels,Rect safePixels){simulating=true;simulatedScreen=screenPixels;simulatedSafe=safePixels;}
         public static void StopSimulating(){simulating=false;}
+#if UNITY_EDITOR
+        // Captures: the whole simulation state, so a capture puts back whatever was simulated before it.
+        internal static (bool on,Vector2 screen,Rect safe) Simulation
+        {
+            get=>(simulating,simulatedScreen,simulatedSafe);
+            set{simulating=value.on;simulatedScreen=value.screen;simulatedSafe=value.safe;}
+        }
+#endif
         private VisualElement root;
         private readonly VisualElement[] layers=new VisualElement[MaxLayers];
         private readonly float[] extraTop=new float[MaxLayers],extraBottom=new float[MaxLayers];

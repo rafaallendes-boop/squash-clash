@@ -29,6 +29,10 @@ namespace SquashClash.Runtime.Menu
         // A normal launch opens the menu. Tests set it to exercise that path under batch mode.
         public static bool OpenAtBoot {get=>openAtBoot??!Application.isBatchMode;set=>openAtBoot=value;}
         public static void ResetOpenAtBoot()=>openAtBoot=null;
+#if UNITY_EDITOR
+        // Captures: the raw override (null: none), so it goes back exactly as it was found.
+        internal static bool? OpenAtBootOverride {get=>openAtBoot;set=>openAtBoot=value;}
+#endif
         private static bool? showMenuVersion;
         // The technical version under the menu (v<build label>) is for DEV builds; the public build shows it only in Settings. Tests set it to check both ways.
         public static bool ShowMenuVersion {get=>showMenuVersion??DevBuild;set=>showMenuVersion=value;}

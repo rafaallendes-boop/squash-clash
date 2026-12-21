@@ -1,0 +1,11 @@
+# SP-97 fix 1 GREEN at the GREEN commit (AthleteModel sash and fist, capture harness and its editor-only seams). PlayMode filter "ZStylizedPlayerTests": total=9 passed=9 failed=0, run ended 2026-12-21 12:22:13Z (09:22 Chile). Triangles per athlete with racket: all-round 4796, retriever 5248, finisher 4948, tactician 4824 (+10 per fist; cap 5500). Capture sp97-fix1 at 09:22 Chile: Passed, state restored and checked, the app metrics folder identical before and after (32 files, same SHA-1).
+suite	test	result	message
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Figure_StaysWithinTheMobileBudget_AndKeepsItsFifteenParts	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Fist_IsClosedAtTheEndOfEveryForearm_ForEveryKit	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Head_IsAthleticallyScaled_AgainstCappedShoulders_ForEveryKit	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.HumanAndRival_ReadApart_InKitAndRacket_ForEveryPairing	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Limbs_AreSculpted_AndStayRoundSoTheBoneRollNeverShows	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Racket_IsALongTeardrop_WithASixBySixStringBed_AndAClearSweetSpot	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Shoes_HaveAnOutsoleThatContrastsWithTheUpper_AndAToeBumper_ForEveryKit	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Torso_HasShoulderCapsOverTheArmJoint_AndAChestAheadOfTheBack_ForEveryKit	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Torso_KeepsEveryRingInOrder_SoTheSashNeverFolds_ForEveryKit	Passed	

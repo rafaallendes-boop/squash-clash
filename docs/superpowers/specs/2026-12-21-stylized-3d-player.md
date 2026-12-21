@@ -27,7 +27,7 @@ Toda la audacia va en la **silueta**: hombros con deltoides, pecho adelante, cin
 
 | Token | Valor | Uso |
 |---|---|---|
-| Proporción | cabeza ≈ 0,82 de la actual; hombros ≥ 1,5 cabezas | Cuerpo de unas 5,5 cabezas, atlético estilizado y no realista |
+| Proporción | cabeza ≈ 0,78 de la actual; hombros ≥ 1,5 cabezas | Cuerpo de unas 5,5 cabezas, atlético estilizado y no realista |
 | Paletas | Sin cambios (`AthleteModel.Kit`) | Local con el color del perfil; visita crema con el color del perfil de acento |
 | Tono de volumen | camiseta × 0,82 hacia los costados | Panel lateral que modela el torso sin un material nuevo |
 | Suela del humano | caucho oscuro `#2A2433`, franja del color del perfil | Contraste con zapatilla crema |
@@ -39,7 +39,7 @@ Toda la audacia va en la **silueta**: hombros con deltoides, pecho adelante, cin
 
 ## 3. Alcance
 
-1. **Cabeza** (`AthleteModel.Head`): misma cara, pelo y banda por perfil, a escala 0,82 alrededor de su centro. Así el cuello se ve y la figura gana estatura relativa.
+1. **Cabeza** (`AthleteModel.Head`): misma cara, pelo y banda por perfil, a escala 0,78 alrededor de su centro. Así el cuello se ve y la figura gana estatura relativa.
 2. **Torso** (`AthleteModel.Jersey`): cuello más largo y trapecios, hombros con deltoides que cubren la articulación del brazo en todos los perfiles, pecho adelante y espalda más plana, cintura en V, paneles laterales en tono de volumen, pretina de los shorts. Se conserva la banda diagonal de cada perfil.
 3. **Extremidades** (`Thigh`, `Shin`, `Sleeve`, `Forearm`): perfiles de revolución con cuádriceps, rótula, gemelo, tobillo fino, bíceps, codo, antebrazo y una mano de puño. Siguen siendo **redondas**: `VisualKit.Bone` orienta cada hueso con `FromToRotation`, cuyo giro sobre su eje es arbitrario, así que cualquier asimetría giraría sola de un cuadro a otro.
 4. **Zapatillas** (`AthleteModel.Shoe`): suela de contraste con franja del color del perfil, puntera de goma que sobresale, talonera, empeine, lengüeta y cordones. La suela sigue tocando el piso donde lo hacía (−0,049 m).
@@ -57,8 +57,9 @@ Toda la audacia va en la **silueta**: hombros con deltoides, pecho adelante, cin
 
 - **Mismo rig procedimental.** `CharacterView` sigue posando piezas rígidas con IK de dos huesos (`VisualKit.Joint`, `VisualKit.Bone`) y `MobilityPose` sigue entregando sus pesos. Las mallas nuevas viven en el mismo espacio que las viejas: huesos de largo unitario en +Y escalados solo en Y, cabeza centrada en `hip + spine·(0; 0,745; 0)`, zapatilla puesta en el tobillo sin rotación y raqueta en la caja (0,22; 0,03; 0,30).
 - **Un solo material.** Todo sigue siendo color por vértice sobre `VisualKit.Toon`, así que el batcher SRP las dibuja juntas. El tono de volumen de los paneles laterales es color por vértice, no luz.
-- **Constructores.** `AthleteModel` gana dos ayudas: anillos con desplazamiento del centro (pecho adelante) y anillos con color por ángulo (paneles laterales). `VisualKit.TeardropRacket` es una función nueva; `VisualKit.Racket` no cambia, porque `SwingView` la usa.
-- **Presupuesto móvil.** Menos de 5500 triángulos por atleta con raqueta, el mismo tope de `ZAthleteModelTests`. Base: 4246 a 4802 según el perfil. Con SP-97: all-round 4776, retriever 5228, finisher 4928 y tactician 4804. Para no pasarse, los ojos, las cejas y los rulos de la cabeza, que ahora es más chica, usan menos caras. Mismo número de renderers, cero texturas, cero materiales nuevos, cero sombras reales.
+- **Constructores.** `AthleteModel` gana dos ayudas: anillos con desplazamiento del centro (pecho adelante) y anillos con color por ángulo (paneles laterales). `VisualKit.TeardropRacket` es una función nueva; `VisualKit.Racket` no cambia, porque `SwingView` la usa. La corrección 1 agrega `Tip`, que cierra el último anillo de una extremidad con un abanico hacia el eje, y los anillos vecinos de la banda reciben una fracción de su inclinación.
+- **Presupuesto móvil.** Menos de 5500 triángulos por atleta con raqueta, el mismo tope de `ZAthleteModelTests`. Base: 4246 a 4802 según el perfil. Con SP-97: all-round 4776, retriever 5228, finisher 4928 y tactician 4804. Con la corrección 1, que suma 10 triángulos por puño: 4796, 5248, 4948 y 4824. Para no pasarse, los ojos, las cejas y los rulos de la cabeza, que ahora es más chica, usan menos caras. Mismo número de renderers, cero texturas, cero materiales nuevos, cero sombras reales.
+- **Costuras de captura, solo en el editor (corrección 1).** `AppBootstrap.MetricsDirectoryOverride`, `FirstRunFlow.OpenAtBootOverride` y `SafeAreaLayout.Simulation` son internos y `#if UNITY_EDITOR`, visibles para el ensamblado `SquashClash.Capture`. Sin override, el juego se comporta igual que antes, y en el iPhone no existen.
 - **Las mallas se generan al elegir el perfil**, como hoy (`Dress`), y la repetición comparte la malla viva.
 
 ## 5. Criterios de aceptación
@@ -92,6 +93,9 @@ Visuales, en las capturas de SE (375×667) y Pro (402×874) sobre la Show Court:
 - **Dos correcciones del instrumento después del commit RED**, sin cambiar ningún umbral ni criterio, para que los tests midan lo que dicen:
   1. El contorno de la raqueta se medía con los vértices de cada franja de ±0,02. Un aro de 32 segmentos deja franjas sin vértices, y el «cuello» salía en la primera franja vacía. Ahora se mide donde las aristas de los triángulos cortan cada línea z. Re-verificado contra la raqueta base: sigue fallando con 1,32 < 1,45 (al final de `red.tsv`).
   2. `Covers` daba «adentro» cuando el centro caía sobre la recta de una arista sin estar en el triángulo, y la garganta maciza está justo en x = 0. Ahora exige signos estrictos y deja el borde a la distancia a las aristas. El radio (0,14) no cambia.
+- **Corrección 1 (revisión cruzada r1 de Codex en la PR #266).** Dos tests nuevos comprueban con la geometría el criterio visual «sin huecos ni piezas atravesadas» de §5, que no cambia. RED en un commit aparte (`fix1-red.tsv`) y GREEN en `fix1-green.tsv`:
+  - `Torso_KeepsEveryRingInOrder_SoTheSashNeverFolds_ForEveryKit`: ningún triángulo de la camiseta queda orientado en contra de sus normales. Si un anillo de la banda baja por debajo del anillo inferior o sube por encima del superior, esa franja se da vuelta y se ve un pliegue en el costado. Con `b29c4855` fallaba en las 8 equipaciones.
+  - `Fist_IsClosedAtTheEndOfEveryForearm_ForEveryKit`: ninguna arista abierta más allá de la muñequera, con los vértices unidos por posición para que una costura de color no cuente como borde. Con `b29c4855` fallaba en los 16 antebrazos, por el anillo abierto a 1,235 m.
 
 | Qué | Dónde | Sin iPhone |
 |---|---|---|
@@ -104,7 +108,7 @@ Visuales, en las capturas de SE (375×667) y Pro (402×874) sobre la Show Court:
 
 - Cero cambios en `SwingView`, física, timing, IA, reglas, `DefaultPreset.json`, SimulationKey, umbrales y zonas de §4 y §7.
 - Ningún test existente se cambia ni se debilita.
-- La captura no escribe PlayerPrefs propias: la cancha se fija con `AppBootstrap.SetCourtTheme`, y las dos claves que toca la carga de Main se guardan y se devuelven en el `TearDown`.
+- La captura no escribe PlayerPrefs propias: la cancha se fija con `AppBootstrap.SetCourtTheme`. Antes del primer arranque guarda las dos claves que toca la carga de Main (valor o ausencia), `Application.targetFrameRate`, `AudioListener.volume`, el override de `OpenAtBoot` tal como estaba y la simulación de área segura. `Shutdown` lo devuelve todo en un `finally`, también si la captura falla, y al final se comprueba que todo volvió a su valor. Las métricas van a una carpeta temporal nueva (`AppBootstrap.MetricsDirectoryOverride`, solo en el editor), que se borra al terminar. Así no se poda ningún archivo de métricas de la app y `install-id.txt` no se crea ni se toca.
 
 ## 8. Evidencia
 
@@ -114,7 +118,8 @@ Visuales, en las capturas de SE (375×667) y Pro (402×874) sobre la Show Court:
 ## 9. Observaciones
 
 - **Rodilla.** Con una rótula marcada aparte, las dos superficies de 10 lados se cruzaban en un corte dentado al doblar la rodilla. El muslo termina ahora en un solo bulbo suave, y la canilla nace dentro de él.
-- **Mano.** La mano de la base terminaba en un anillo abierto (se veía un agujero). Ahora se cierra en punta.
+- **Mano.** La mano de la base terminaba en un anillo abierto (se veía un agujero). En `b29c4855` el anillo se estrechó a 4 mm, pero seguía abierto y el agujero se veía en los primeros planos. La corrección 1 cierra el puño con un abanico de 10 triángulos hacia un vértice sobre el eje.
+- **Banda de la camiseta.** La diagonal (Finisher y Tactician) y la V (All-round y Retriever) movían los anillos de la banda más allá de sus vecinos, y la franja intermedia se daba vuelta. En la corrección 1, los anillos vecinos siguen una parte de la diagonal: 0,6 el de abajo, y 0,65 y 0,3 los de arriba. La banda conserva su inclinación y ningún anillo cruza al siguiente.
 - **Fuera de alcance, sin cambios:** en el contacto de una estocada, visto desde atrás, el mango de la raqueta puede cruzar la espalda. Viene de la pose del contacto (`CharacterView`, E1), que este trabajo no toca. Desde la cámara de partido no se ve.
 
 ## 10. Qué mirar en el iPhone
