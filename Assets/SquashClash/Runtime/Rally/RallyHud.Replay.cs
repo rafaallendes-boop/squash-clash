@@ -25,7 +25,7 @@ namespace SquashClash.Runtime.Rally
         public static string ReplayCameraText(ReplayAngle angle)=>Loc.Get(angle==ReplayAngle.GlassCorner?"replay.camera.glassCorner":angle==ReplayAngle.CourtLevel?"replay.camera.courtLevel":"replay.camera.backGlass");
         private VisualElement replayRow,replayLayer,replayDot;
         private Button replayButton,replaySlowButton,replaySkipButton;
-        private Label replayKind,replayPoint,replayTitle,replayCamera;
+        private Label replayKind,replayPoint,replayTitle,replayCamera;private VisualElement replayCameraRow;
         private ReplayPlayer replayPlayer;private ReplayRecorder replayRecorder;private RacketGreetingPose replayGreeting;
         private bool replayOpen,replaySlow;private int replayKey=-1;private ReplayAngle? replayAngleShown;private float replayFade=1f;private string replayKindShown,replayPointShown;
         // Read-out for the tests: the replay layer is up.
@@ -55,7 +55,7 @@ namespace SquashClash.Runtime.Rally
             // The title and, under it, the camera on the air: a red tally bar and its name (RAL-210), as a broadcast marks the live camera.
             var column=new VisualElement{pickingMode=PickingMode.Ignore};column.AddToClassList("sc-replay-tag-text");tag.Add(column);
             replayTitle=Text("","sc-replay-title");replayTitle.name="match-replay-title";column.Add(replayTitle);
-            var cameraRow=new VisualElement{name="match-replay-camera",pickingMode=PickingMode.Ignore};cameraRow.AddToClassList("sc-replay-camera");column.Add(cameraRow);
+            var cameraRow=new VisualElement{name="match-replay-camera",pickingMode=PickingMode.Ignore};cameraRow.AddToClassList("sc-replay-camera");column.Add(cameraRow);replayCameraRow=cameraRow;
             var tally=new VisualElement{name="match-replay-tally",pickingMode=PickingMode.Ignore};tally.AddToClassList("sc-replay-tally");cameraRow.Add(tally);
             replayCamera=Text("","sc-replay-camera-name");replayCamera.name="match-replay-camera-name";cameraRow.Add(replayCamera);
             var bar=new VisualElement{name="match-replay-card",pickingMode=PickingMode.Ignore};bar.AddToClassList("sc-replay-card");replayLayer.Add(bar);
@@ -112,7 +112,7 @@ namespace SquashClash.Runtime.Rally
             if(replayPlayer==null)return;
             var angle=replayPlayer.Angle;
             if(replayAngleShown==angle)return;
-            replayAngleShown=angle;replayCamera.text=ReplayCameraText(angle);replayFade=0f;replayCamera.style.opacity=0f;
+            replayAngleShown=angle;replayCamera.text=ReplayCameraText(angle);replayFade=0f;replayCameraRow.style.opacity=0f;
         }
 
         private void OpenReplay()
@@ -155,7 +155,7 @@ namespace SquashClash.Runtime.Rally
         {
             if(!replayOpen)return;
             replayPulse+=dt;replayDot.style.opacity=.55f+.45f*(.5f+.5f*Mathf.Sin(replayPulse*Mathf.PI*1.6f));
-            if(replayFade<1f){replayFade=Mathf.Min(1f,replayFade+dt/ReplayCameraFadeSeconds);replayCamera.style.opacity=replayFade;}
+            if(replayFade<1f){replayFade=Mathf.Min(1f,replayFade+dt/ReplayCameraFadeSeconds);replayCameraRow.style.opacity=replayFade;}
         }
         private float replayPulse;
         private const float ReplayCameraFadeSeconds=.18f;

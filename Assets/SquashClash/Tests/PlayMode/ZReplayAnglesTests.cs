@@ -55,6 +55,7 @@ namespace SquashClash.Runtime.Tests
                 if (k == 624) clip.AddPointEnd();
             }
         }
+        // (The names-in-the-table test lives in EditMode, ReplayDirectorTests: a [Test] here would run this class's Shutdown teardown without a Boot.)
         private static string Expected(Language language, ReplayAngle angle)
         {
             bool english = language == Language.English;
@@ -210,21 +211,6 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find<Button>("match-result-replay").enabledSelf, Is.True, "the button is ready");
             Click("match-result-replay");yield return Settle();
             Assert.That(player.Playing, Is.True, "the replay plays");
-        }
-
-        [Test] public void TheCameraNames_AreInTheTable_InBothLanguages()
-        {
-            var previous = Loc.Current;
-            try
-            {
-                foreach (var language in new[] { Language.Spanish, Language.English })
-                {
-                    Loc.Current = language;
-                    foreach (var angle in new[] { ReplayAngle.BackGlass, ReplayAngle.GlassCorner, ReplayAngle.CourtLevel })
-                        Assert.That(RallyHud.ReplayCameraText(angle), Is.EqualTo(Expected(language, angle)), language + " " + angle);
-                }
-            }
-            finally { Loc.Current = previous; }
         }
 
         [UnityTest] public IEnumerator TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons([ValueSource(nameof(Phones))] PhoneScreen screen)

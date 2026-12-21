@@ -521,6 +521,30 @@ namespace SquashClash.Core.Tests.Rally
             }
         }
 
+
+        // Moved from ZReplayAnglesTests (a [Test] in that ZDeviceFixture class ran Shutdown without a Boot and switched the music off for later tests).
+        [Test]
+        public void TheCameraNames_AreInTheTable_InBothLanguages()
+        {
+            var previous = SquashClash.Core.Localization.Loc.Current;
+            try
+            {
+                var names = new Dictionary<ReplayAngle, string[]>
+                {
+                    { ReplayAngle.BackGlass, new[] { "Vidrio trasero", "Back glass" } },
+                    { ReplayAngle.GlassCorner, new[] { "Esquina de vidrio", "Glass corner" } },
+                    { ReplayAngle.CourtLevel, new[] { "A ras de cancha", "Court level" } },
+                };
+                foreach (var language in new[] { SquashClash.Core.Localization.Language.Spanish, SquashClash.Core.Localization.Language.English })
+                {
+                    SquashClash.Core.Localization.Loc.Current = language;
+                    foreach (var entry in names)
+                        Assert.That(SquashClash.Runtime.Rally.RallyHud.ReplayCameraText(entry.Key), Is.EqualTo(entry.Value[(int)language]), language + " " + entry.Key);
+                }
+            }
+            finally { SquashClash.Core.Localization.Loc.Current = previous; }
+        }
+
         // ---- (10) ReplayBuffer.FrameTime ----
         [Test]
         public void FrameTime_IsTheTimeSinceTheOldestFrame_AlsoAfterTheRingDropsFrames()

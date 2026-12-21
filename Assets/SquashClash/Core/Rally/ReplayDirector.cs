@@ -16,8 +16,7 @@ namespace SquashClash.Core.Rally
     // of the shot's recorded frames (the margins and the .52 floor of today's ReplayLens). BackGlass and GlassCorner are fixed seats; CourtLevel turns to follow.
     public sealed class ReplayDirector
     {
-        // CourtLevel looks at the average centre of play over the recorded frames this many seconds either side. Near the ends the window stops at the
-        // first and last seconds that fit, so the lens settles instead of shaking when frames stop coming.
+        // CourtLevel looks at the average centre of play over this many seconds either side (the window is clipped, not moved, at the ends of the clip).
         public const float FollowSeconds = .4f;
         private const float Tangent = .52f, BallMargin = .24f, PlayerMargin = .69f, FrontMargin = .12f, FrontTop = 4.57f;
         private readonly ReplayBuffer clip;
@@ -104,14 +103,23 @@ namespace SquashClash.Core.Rally
             turn = Quaternion.LookRotation(new Vector3(c.x, 1.05f, c.z) - seat, Vector3.up);
         }
 
+        // The mean over time of the centre of play on [t - FollowSeconds, t + FollowSeconds] clipped to [0, Duration], the centre interpolated linearly
+        // between recorded frames (as Sample does): continuous even when the recorder leaves gaps. Exact trapezoids over the clipped segments.
         private Vector3 Centre(float t)
         {
-            float duration = clip.Duration, half = FollowSeconds;
-            float at = duration > 2 * half ? Mathf.Clamp(t, half, duration - half) : duration * .5f;
-            int first = FirstFrame(clip, at - half), n = 0;
+            float from = Mathf.Max(0f, t - FollowSeconds), to = Mathf.Min(clip.Duration, t + FollowSeconds);
+            if (clip.Count < 2 || !(to > from)) return FrameCentre(Mathf.Clamp(FirstFrame(clip, t), 0, clip.Count - 1));
             var sum = Vector3.zero;
-            for (int i = first; i < clip.Count && clip.FrameTime(i) <= at + half; i++) { sum += FrameCentre(i); n++; }
-            return n > 0 ? sum / n : FrameCentre(Mathf.Min(first, clip.Count - 1));
+            for (int i = Mathf.Max(0, FirstFrame(clip, from) - 1); i < clip.Count - 1; i++)
+            {
+                float t0 = clip.FrameTime(i), t1 = clip.FrameTime(i + 1);
+                if (t0 >= to) break;
+                if (t1 <= from || t1 <= t0) continue;
+                float s = Mathf.Max(t0, from), e = Mathf.Min(t1, to);
+                var c0 = FrameCentre(i); var c1 = FrameCentre(i + 1);
+                sum += (Vector3.Lerp(c0, c1, (s - t0) / (t1 - t0)) + Vector3.Lerp(c0, c1, (e - t0) / (t1 - t0))) * (.5f * (e - s));
+            }
+            return sum / (to - from);
         }
 
         private Vector3 FrameCentre(int frame)
