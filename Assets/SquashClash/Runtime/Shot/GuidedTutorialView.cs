@@ -15,6 +15,8 @@ namespace SquashClash.Runtime.Shot
         private readonly VisualElement root, layer, actions, summary, header, devToggle, devBar;
         private readonly Label instruction, count, total, title;
         private readonly VisualElement pullCue, aimCue;
+        private VisualElement rhythm;
+        private readonly VisualElement[] rhythmDots = new VisualElement[3];
         private readonly Button skip, toMenu, retry, resume, again, match, back;
         private readonly SafeAreaLayout safe;
         private readonly BallView liveBall, presentationBall;
@@ -99,6 +101,8 @@ namespace SquashClash.Runtime.Shot
         {
             SetVisible(layer, open);
             layer.SetEnabled(open);
+            // A closed tutorial keeps no piece of the guide in the tree, whatever the switch says later (C2 of #262).
+            if (!open) rhythm?.RemoveFromHierarchy();
         }
 
         internal void SetPresentation(bool visible, float radius = 0)
@@ -218,6 +222,55 @@ namespace SquashClash.Runtime.Shot
             }
             aim.gameObject.SetActive(showPull);
             SetVisible(pullCue, showPull);
+            ShowRhythm(step, lesson && key != null);
+        }
+
+        // «Golpe asistido» on (spec 2026-12-21-assisted-shot-default-pause-tutorial.md §3.4): the guide's three dots lead the instruction,
+        // dots only, since the instruction already says the word: aim ● ○ ○, pull and wait for the ring ● ● ○, release ● ● ●. They sit in
+        // the instruction's own left padding, so they cover neither its words nor the front wall nor the gesture. Presentation only: the
+        // tutorial's timing is untouched. With the assist off they are never built and the instruction keeps its look.
+        private void ShowRhythm(GuidedStep step, bool lesson)
+        {
+            int lit = !lesson ? 0 : step switch
+            {
+                GuidedStep.Flight or GuidedStep.Aim => 1,
+                GuidedStep.Pull or GuidedStep.Approach => 2,
+                GuidedStep.Release => 3,
+                _ => 0
+            };
+            bool on = lit > 0 && AssistedShot.Enabled;
+            instruction.EnableInClassList("sc-guided-instruction--rhythm", on);
+            instruction.EnableInClassList("sc-guided-instruction--charge", on && lit == 2);
+            instruction.EnableInClassList("sc-guided-instruction--release", on && lit == 3);
+            if (!AssistedShot.Enabled)
+            {
+                rhythm?.RemoveFromHierarchy();
+                return;
+            }
+            if (rhythm == null)
+            {
+                rhythm = new VisualElement { name = "guided-rally-rhythm", pickingMode = PickingMode.Ignore };
+                rhythm.AddToClassList("sc-rhythm-dots");
+                rhythm.AddToClassList("sc-guided-rhythm");
+                for (int i = 0; i < rhythmDots.Length; i++)
+                {
+                    rhythmDots[i] = new VisualElement { pickingMode = PickingMode.Ignore };
+                    rhythmDots[i].AddToClassList("sc-rhythm-dot");
+                    rhythmDots[i].AddToClassList("sc-rhythm-dot--" + (i + 1));
+                    rhythm.Add(rhythmDots[i]);
+                }
+            }
+            if (rhythm.parent != layer) layer.Add(rhythm);
+            for (int i = 0; i < rhythmDots.Length; i++) rhythmDots[i].EnableInClassList("sc-rhythm-dot--on", i < lit);
+            SetVisible(rhythm, on);
+            // Placed from the instruction's last layout, inside its left padding and centred on it.
+            var box = instruction.layout;
+            if (on && !float.IsNaN(box.width) && box.width > 0)
+            {
+                float height = float.IsNaN(rhythm.layout.height) || rhythm.layout.height <= 0 ? 7 : rhythm.layout.height;
+                rhythm.style.left = box.xMin + 12;
+                rhythm.style.top = box.center.y - height / 2;
+            }
         }
 
         private float ControlClearance(VisualElement control)

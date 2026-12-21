@@ -66,7 +66,7 @@ namespace SquashClash.Runtime.Menu
         private ChallengeCode? challengePlaying;private int matchNumber=-1;
         public ChallengeCode? ChallengePlaying=>challengePlaying;
         // Settings screen, switches and language choice.
-        private Button settingsAssistedShot;
+        private Button settingsAssistedShot,pauseAssistedShot;private VisualElement pauseAssistedDots;
         private VisualElement settings;private Button menuSettings,settingsSound,settingsMusic,settingsVibration,settingsHand,settingsCourt;
         private readonly Button[] languages=new Button[3];
         public LanguageChoice ChosenLanguage {get;private set;}
@@ -1032,6 +1032,19 @@ namespace SquashClash.Runtime.Menu
             var audio=Row(card,"pause-audio","sc-pause-pair");
             pauseSound=Add(audio,"pause-sound","",ToggleSound);pauseSound.AddToClassList("sc-pause-half");
             pauseMusic=Add(audio,"pause-music","",ToggleMusic);pauseMusic.AddToClassList("sc-pause-half");
+            // «Golpe asistido» (spec 2026-12-21-assisted-shot-default-pause-tutorial.md §3.2): the Ajustes switch, here too, led by the guide's
+            // three dots (lit when on, rings when off) so the row reads as the switch of the guide on the court. Own classes, not the guide's
+            // sc-rhythm-*: with the assist off no piece of the guide is in the tree (spec 2026-12-20-assisted-rhythm-guide.md §1, C2).
+            pauseAssistedShot=Add(card,"pause-assisted-shot","",ToggleAssistedShot);
+            pauseAssistedShot.AddToClassList("sc-pause-button");pauseAssistedShot.AddToClassList("sc-pause-assist");
+            pauseAssistedDots=new VisualElement{name="pause-assisted-dots",pickingMode=PickingMode.Ignore};
+            pauseAssistedDots.AddToClassList("sc-pause-assist-dots");
+            for(int i=1;i<=3;i++)
+            {
+                var dot=new VisualElement{pickingMode=PickingMode.Ignore};
+                dot.AddToClassList("sc-pause-assist-dot");dot.AddToClassList("sc-pause-assist-dot--"+i);pauseAssistedDots.Add(dot);
+            }
+            pauseAssistedShot.Add(pauseAssistedDots);
             ShowSound();
         }
         // "Sonido" (every sound effect of the game) and "Música" (the two loops): one switch each, in the menu and in the pause card.
@@ -1048,7 +1061,9 @@ namespace SquashClash.Runtime.Menu
             if(menuHand!=null)menuHand.text=Loc.Get(Handedness.Left?"menu.handLeft":"menu.handRight");
             Switch(settingsSound,sound,soundOn,soundOff);Switch(settingsMusic,music,musicOn,musicOff);
             Switch(settingsVibration,Haptics.PlayerOn,Loc.Get("settings.vibrationOn"),Loc.Get("settings.vibrationOff"));
-            Switch(settingsAssistedShot,AssistedShot.Enabled,Loc.Get("settings.assistedOn"),Loc.Get("settings.assistedOff"));
+            bool assisted=AssistedShot.Enabled;string assistedOn=Loc.Get("settings.assistedOn"),assistedOff=Loc.Get("settings.assistedOff");
+            Switch(settingsAssistedShot,assisted,assistedOn,assistedOff);Switch(pauseAssistedShot,assisted,assistedOn,assistedOff);
+            if(pauseAssistedDots!=null)foreach(var dot in pauseAssistedDots.Children())dot.EnableInClassList("sc-pause-assist-dot--on",assisted);
             if(settingsHand!=null)settingsHand.text=Loc.Get(Handedness.Left?"menu.handLeft":"menu.handRight");
         }
         // A switch says its state in words and in look: an off switch is marked (sc-toggle--off).
@@ -1512,6 +1527,9 @@ namespace SquashClash.Runtime.Menu
             if(cut)drillBarName.text=Loc.Get("drills.cut");
             drillBarCount.style.display=ball>0?DisplayStyle.Flex:DisplayStyle.None;
             if(ball>0)drillBarCount.text=Loc.Format("drills.ball",ball,current.Drill.Launches.Count);
+            // The card reads its switches as it opens: a choice made elsewhere (the result card's «Jugar sin ayuda») is what it shows and
+            // what its first tap inverts (Codex r1, B1).
+            if(paused&&pause.style.display.value!=DisplayStyle.Flex)ShowSound();
             pause.style.display=paused?DisplayStyle.Flex:DisplayStyle.None;
             // Like the result card, the pause card and its scrim start under the header, whose button stays usable.
             if(paused&&header!=null&&!float.IsNaN(header.worldBound.yMax))pause.style.top=header.worldBound.yMax-root.worldBound.yMin+8;

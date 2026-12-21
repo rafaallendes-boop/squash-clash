@@ -22,6 +22,7 @@ namespace SquashClash.Runtime.Shot
             if(this.controller!=null)return;
             this.controller=controller;this.rally=rally;enabledSeen=AssistedShot.Enabled;
             controller.ShotResolved+=OnResolved;rally.PointEnded+=OnPointEnded;rally.RallyStarted+=OnRallyStarted;rally.ModeChanged+=_=>ResetAll();
+            AssistedShot.Changed+=OnSwitched;
         }
         // One count per launch: a stroke applied (Perfect or Valid) is good; Failed or NoOrder is a miss; anything else is not judged.
         private void OnResolved(ShotRecord record)
@@ -53,19 +54,20 @@ namespace SquashClash.Runtime.Shot
         {
             SyncEnabled();PointMiss=RhythmMiss.None;
             if(ReferenceEquals(rally.Match,match))return;
-            // A new match (or a rematch) starts the streak and the match record again.
-            match=rally.Match;streak.Reset();matchAssisted=true;GraduationMatch=null;
+            // A new match (or a rematch) starts the streak and the match record again: assisted only if it starts with the assist on.
+            match=rally.Match;streak.Reset();matchAssisted=AssistedShot.Enabled;GraduationMatch=null;
         }
         private void ResetAll(){streak.Reset();PointMiss=RhythmMiss.None;GraduationMatch=null;match=null;matchAssisted=true;countedLaunch=-1;}
-        private void SyncEnabled()
-        {
-            bool on=AssistedShot.Enabled;if(on==enabledSeen)return;
-            enabledSeen=on;streak.Reset();
-        }
+        // A change of the stored choice that did not come through the setter (read at the next stroke, point or rally).
+        private void SyncEnabled(){bool on=AssistedShot.Enabled;if(on!=enabledSeen)OnSwitched(on);}
+        // Every change of the switch, as it happens: the compact streak starts again (§3) and a match in which the assist changed, on or
+        // off, never counts toward the graduation run (spec 2026-12-21 §3.3). A new match reads the switch again when it starts.
+        private void OnSwitched(bool on){enabledSeen=on;streak.Reset();matchAssisted=false;}
         // The result card's «Jugar sin ayuda»: the assist goes off (which also clears the win run).
         public void PlayWithoutAssist(){AssistedShot.Enabled=false;SyncEnabled();}
         private void OnDestroy()
         {
+            AssistedShot.Changed-=OnSwitched;
             if(controller!=null)controller.ShotResolved-=OnResolved;
             if(rally!=null){rally.PointEnded-=OnPointEnded;rally.RallyStarted-=OnRallyStarted;}
         }

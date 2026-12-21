@@ -16,7 +16,7 @@ namespace SquashClash.Runtime.Rally
         // Under the cause and the server, above a first-match hint: what broke in the last stroke, with the dots of how far it got.
         private void ShowBannerAssist(bool pause)
         {
-            var miss=pause&&Coach!=null?Coach.PointMiss:RhythmMiss.None;
+            var miss=pause&&Coach!=null&&AssistedShot.Enabled?Coach.PointMiss:RhythmMiss.None;
             if(miss==RhythmMiss.None){bannerAssist?.RemoveFromHierarchy();return;}
             if(bannerAssist==null)
             {
@@ -34,6 +34,8 @@ namespace SquashClash.Runtime.Rally
             bannerAssistText.text=Loc.Get(RhythmGuide.MissKey(miss));
             if(bannerAssist.parent!=bannerCard)bannerCard.Insert(bannerCard.IndexOf(bannerHint),bannerAssist);
         }
+        // Switched off in the pause between points (spec 2026-12-21 §3.3): the row leaves the banner at once. Prefs are read only while it shows.
+        private void SyncBannerAssist(){if(bannerAssist!=null&&bannerAssist.parent!=null&&!AssistedShot.Enabled)bannerAssist.RemoveFromHierarchy();}
         // Above the action row of a match the coach marked: one quiet line and one button. Every card change starts without either row.
         private void ShowGraduation(bool won)
         {
