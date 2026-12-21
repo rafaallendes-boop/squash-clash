@@ -678,6 +678,15 @@
 /* Device robustness: sound and music switches side by side in the pause card (the menu has its own row above). */
 .sc-pause-pair { flex-direction: row; justify-content: space-between; width: 240px; margin-bottom: 10px; flex-shrink: 0; }
 .unity-button.sc-pause-half { width: 116px; height: 54px; font-size: 15px; margin-left: 0; margin-right: 0; }
+/* «Golpe asistido» in the pause card (spec 2026-12-21-assisted-shot-default-pause-tutorial.md §3.2): the Ajustes switch, led by the
+   guide's three dots, lit copper, white and amber when on, salmon rings when off. The words follow the dots, left-aligned. */
+.sc-pause-card .unity-button.sc-pause-assist { font-size: 16px; -unity-text-align: middle-left; padding-left: 52px; padding-right: 10px; }
+.sc-pause-assist-dots { position: absolute; left: 16px; top: 0; bottom: 0; flex-direction: row; align-items: center; }
+.sc-pause-assist-dot { width: 7px; height: 7px; border-radius: 3.5px; margin-right: 4px; border-width: 1px; border-color: #ff9c7b; background-color: rgba(0, 0, 0, 0); }
+.sc-pause-assist-dot--3 { margin-right: 0; }
+.sc-pause-assist-dot--1.sc-pause-assist-dot--on { background-color: var(--copper); border-color: var(--copper); }
+.sc-pause-assist-dot--2.sc-pause-assist-dot--on { background-color: rgb(255, 255, 255); border-color: rgb(255, 255, 255); }
+.sc-pause-assist-dot--3.sc-pause-assist-dot--on { background-color: var(--volley); border-color: var(--volley); }
 
 /* «vs» plate. Two fields of colour meet on the copper line.
    The layer is the touch target (tap skips it) and starts under the header; the card is placed in code in the band under the court. */
@@ -720,6 +729,12 @@
     border-color: #e6ff37; border-radius: 11px;
 }
 .sc-guided-pull { position: absolute; width: 16px; height: 40px; }
+/* «Golpe asistido» on (spec 2026-12-21 §3.4): the guide's dots in the instruction's left padding; its bottom edge takes the colour of the
+   last lit dot, as the guide on the court does. */
+.sc-guided-instruction--rhythm { padding-left: 44px; border-bottom-width: 3px; border-bottom-color: var(--copper); }
+.sc-guided-instruction--charge { border-bottom-color: rgb(255, 255, 255); }
+.sc-guided-instruction--release { border-bottom-color: var(--volley); }
+.sc-guided-rhythm { position: absolute; }
 
 .sc-stamina-hint {
     position: absolute; margin: 0; padding: 10px;

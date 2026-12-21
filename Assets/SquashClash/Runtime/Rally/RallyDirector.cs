@@ -71,7 +71,11 @@ namespace SquashClash.Runtime.Rally
         // The rival marks its lob just before its launch (the launch keeps its signature: tests reach it by reflection).
         private bool bounceFirst,nextLaunchIsLob;
         internal bool LastHumanReceptionAssisted => assisted;
-        internal bool AssistedBounceFirst => AssistedReception && bounceFirst;
+        // What the guide draws (spec 2026-12-21-assisted-shot-default-pause-tutorial.md §3.3): the switch as it is now, so a change made in
+        // the pause card shows on resume, on the reception in play. The early allowance of that reception stays the one snapshotted at its
+        // launch (effective configuration per launch); the guide reads it from the controller, so it never shows a window that is not there.
+        internal bool AssistedGuide => Phase == RallyPhase.HumanReception && !Autopilot && AssistedShot.Enabled;
+        internal bool AssistedBounceFirst => AssistedGuide && bounceFirst;
         public double RivalReceptionFatigue {get;private set;}
         public RallyParams Params {get;private set;}=new RallyParams();
         public AiLevel Level {get;set;}=AiLevel.Medium;

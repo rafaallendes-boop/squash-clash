@@ -867,6 +867,7 @@ namespace SquashClash.Runtime.Rally
                     bannerAge=0;bannerCard.style.opacity=0;bannerCard.style.translate=new Translate(0,-12);
                 }
             }
+            SyncBannerAssist();
             bool showServeGuide = rally.HumanServePause;
             banner.style.display = point >= 0 && !showServeGuide ? DisplayStyle.Flex : DisplayStyle.None;
             RefreshReferee(active);

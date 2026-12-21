@@ -27,6 +27,8 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow.PauseVisible, Is.True, "fixture: the player's pause card is up");
         }
         private int Lit(VisualElement row) => row.Query(className: "sc-rhythm-dot--on").ToList().Count;
+        // The pause switch's dots carry their own classes: with the assist off no sc-rhythm-* piece may be in the tree (C2 of #262).
+        private int LitPause() => Find(PauseDots).Query(className: "sc-pause-assist-dot--on").ToList().Count;
         // 44 pt in panel units on this phone: panel units per point = panel height / screen pixels * pixels per point.
         private float FortyFourPoints => 44f * root.worldBound.height / phone.Height * (phone.Width >= 1000 ? 3f : 2f);
 
@@ -70,12 +72,12 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Contains(Find("pause-card"), toggle), Is.True, "the switch is on the pause card");
             Assert.That(toggle.text, Is.EqualTo("Golpe asistido: sí"), "a first launch shows it on");
             Assert.That(toggle.ClassListContains("sc-toggle--off"), Is.False);
-            Assert.That(Lit(Find(PauseDots)), Is.EqualTo(3), "on: the three dots lit");
+            Assert.That(LitPause(), Is.EqualTo(3), "on: the three dots lit");
             Click(PauseSwitch);
             Assert.That(PlayerPrefs.GetInt(Key, -1), Is.Zero, "off is stored");
             Assert.That(toggle.text, Is.EqualTo("Golpe asistido: no"));
             Assert.That(toggle.ClassListContains("sc-toggle--off"), Is.True, "off is marked");
-            Assert.That(Lit(Find(PauseDots)), Is.Zero, "off: the dots are only rings");
+            Assert.That(LitPause(), Is.Zero, "off: the dots are only rings");
             Assert.That(settings.text, Is.EqualTo("Golpe asistido: no"), "Ajustes says the same");
             Assert.That(settings.ClassListContains("sc-toggle--off"), Is.True);
             Click(PauseSwitch);
@@ -120,7 +122,7 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(Shown(dots), Is.True, context + ": dots shown");
                 Assert.That(toggle.text, Is.EqualTo(Loc.Get(assisted ? "settings.assistedOn" : "settings.assistedOff", language)), context);
                 Assert.That(toggle.ClassListContains("sc-toggle--off"), Is.EqualTo(!assisted), context);
-                Assert.That(Lit(dots), Is.EqualTo(assisted ? 3 : 0), context);
+                Assert.That(LitPause(), Is.EqualTo(assisted ? 3 : 0), context);
                 var box = toggle.worldBound;
                 Assert.That(box.height, Is.GreaterThanOrEqualTo(FortyFourPoints - .5f), context + ": at least 44 pt tall");
                 Assert.That(box.width, Is.GreaterThanOrEqualTo(FortyFourPoints - .5f), context + ": at least 44 pt wide");

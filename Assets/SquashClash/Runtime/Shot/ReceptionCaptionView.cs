@@ -47,7 +47,7 @@ namespace SquashClash.Runtime.Shot
             if(controller==null||label==null)return;
             if(rally==null)rally=GetComponent<RallyDirector>();
             bool volley=ring.Tint==ShotController.VolleyTint;
-            bool assisted=rally!=null&&rally.AssistedReception;
+            bool assisted=rally!=null&&rally.AssistedGuide;
             bool reminder=!assisted&&controller.ServeReception&&!volley;
             IsShown=ring.Visible&&(reminder||assisted);
             bool showReminder=ring.Visible&&reminder;

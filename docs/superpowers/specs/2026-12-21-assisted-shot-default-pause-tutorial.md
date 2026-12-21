@@ -29,7 +29,7 @@ Física, solver, timing, contrato de contacto, `DefaultPreset.json`, SimulationK
 ### 3.2 Interruptor en Pausa
 
 - Fila nueva `pause-assisted-shot` en `pause-card`, bajo Sonido y Música y del mismo ancho (240). Usa los textos de Ajustes, `settings.assistedOn` / `settings.assistedOff` («Golpe asistido: sí / no», «Shot assist: on / off»), y la marca `sc-toggle--off` cuando está apagado (texto salmón `#ff9c7b`, como Sonido y Música).
-- A la izquierda de la fila van los tres puntos de la guía (`pause-assisted-dots`): encendidos en cobre, blanco y ámbar si el asistido está activo, y solo con el aro si está apagado. Así se ve que la fila controla la guía de la cancha. El texto va alineado a la izquierda, después de los puntos, a 16 px. Alto de 54 px: más de 44 pt en el SE y en el Pro.
+- A la izquierda de la fila van los tres puntos de la guía (`pause-assisted-dots`): encendidos en cobre, blanco y ámbar si el asistido está activo, y solo con el aro si está apagado. Así se ve que la fila controla la guía de la cancha. Los puntos usan clases propias (`sc-pause-assist-dot*`), no las de la guía (`sc-rhythm-*`), porque C2 de #262 exige que, con el asistido apagado, no haya ninguna pieza de la guía en el árbol. Esto se detectó en GREEN por el oráculo de #262, que no se tocó. El conteo de puntos de la prueba nueva de Pausa se ajustó a esas clases. El texto va alineado a la izquierda, después de los puntos, a 16 px. Alto de 54 px: más de 44 pt en el SE y en el Pro.
 - Un solo valor guardado: tocar en Pausa o en Ajustes cambia `AssistedShot.Enabled`, y `ShowSound` vuelve a pintar los dos interruptores.
 - El menú inicial no cambia.
 
@@ -45,7 +45,7 @@ Física, solver, timing, contrato de contacto, `DefaultPreset.json`, SimulationK
 - Revisión: el partido guiado (`GuidedTutorial`, `FirstRunFlow.Guided.cs`) no pasa por `RallyDirector`. Usa su propia práctica, con su contrato y su consigna paso a paso. #260 y #262 no lo tocaron: ahí nunca aparecía la guía. No se le agrega el margen de 50 ms, porque eso tocaría el timing.
 - Con el asistido encendido, la consigna del tutorial (`guided-rally-instruction`) lleva a su izquierda los mismos tres puntos de la guía (`guided-rally-rhythm`), solo los puntos y sin palabra, porque la palabra ya la dice la consigna. Pasos: Apunta (vuelo y apuntar) ● ○ ○; Carga (tirar y esperar el anillo) ● ● ○; Suelta ● ● ●. El borde inferior toma el color del último punto, como en la cancha. Así el tutorial enseña el lenguaje de puntos que el jugador verá después en el partido.
 - Los puntos van dentro de la cápsula de la consigna, así que no tapan el texto, el blanco del frontis ni el gesto (la zona que `AllowsAim` protege es la de la consigna). En Ver, Libre y Resumen, con error o en suspensión, no hay puntos.
-- Con el asistido apagado, el tutorial queda igual que antes: sin puntos en el árbol y la consigna con su relleno original.
+- Con el asistido apagado, el tutorial queda igual que antes: sin puntos en el árbol y la consigna con su relleno original. Al cerrar el tutorial, los puntos salen del árbol.
 
 ## 4. Plan de pruebas (TDD)
 
@@ -61,3 +61,7 @@ RED antes de implementar, que falle por aserción:
 8. Tutorial en el SE y el Pro: con el asistido encendido, puntos 1, 2, 2 y 3 en Apunta, Tira, Espera el anillo y Suelta, dentro de la consigna y sin recortes; apagado, sin puntos.
 
 Puertas sobre el head final: EditMode, PlayMode completo, check-release y AutoQA mvp, con los logs en `/Users/rafaallendes/sc-briefs/sp98-modo-asistido-defecto-gates-r1/`.
+
+## 5. Capturas
+
+`ZDeviceCapture.AssistPauseScreens` (`scripts/capture.sh <set> <dir> ZDeviceCapture.AssistPauseScreens`) guarda la Pausa en el SE y el Pro, en ES y EN, encendido y apagado, y el primer paso del tutorial con y sin puntos. Las imágenes no se versionan.
