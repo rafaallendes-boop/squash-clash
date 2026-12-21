@@ -1,0 +1,53 @@
+platform	test	result	kind	message
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion01_FourChaptersOfFour_WithTheirBossesCourtsAndTheFinal	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion01_TheTableIsTheSpecsTable_Literally	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion02_BossFactorsOnlyTouchAimAndPower(3,0.925d)	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion02_BossFactorsOnlyTouchAimAndPower(4,0.85d)	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion02_BossFactorsOnlyTouchAimAndPower(7,0.9d)	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion02_BossFactorsOnlyTouchAimAndPower(8,0.8d)	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion02_BossFactorsOnlyTouchAimAndPower(11,0.8875d)	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion02_BossFactorsOnlyTouchAimAndPower(12,0.775d)	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion02_BossFactorsOnlyTouchAimAndPower(15,0.875d)	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion02_BossFactorsOnlyTouchAimAndPower(16,0.75d)	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion03_CrowdKeepsTheFirstEightAndGrowsToTheFinal	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion04_CorruptOrMismatchedSavesStartANewRoad("4:11111111111")	Passed		
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion04_CorruptOrMismatchedSavesStartANewRoad("4:11111111111111111")	Passed		
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion04_CorruptOrMismatchedSavesStartANewRoad("4:1010000000000000")	Passed		
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion04_CorruptOrMismatchedSavesStartANewRoad("4:111111x000000000")	Passed		
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion04_CorruptOrMismatchedSavesStartANewRoad("3:1111111111111111")	Passed		
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion04_CorruptOrMismatchedSavesStartANewRoad("5:1111111111111111")	Passed		
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion04_CorruptOrMismatchedSavesStartANewRoad("4:")	Passed		
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion04_EightStageSavesMigrateByTheTable(1)	Failed	assertion	1:7   Expected: 15   But was:  10
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion04_EightStageSavesMigrateByTheTable(2)	Failed	assertion	2:11111110   Expected: 15   But was:  10
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion04_ElevenStageSavesKeepTheLastWinAndEverythingBefore	Failed	assertion	3:11111111100   Expected: 14   But was:  9
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion04_LoadingNeverRewritesTheKey	Failed	assertion	the old semifinal stays open as stage 15   Expected: 14   But was:  9
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion04_SixteenStarsRoundTripAndOnlyANewWinRewrites	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion05_EveryStageHasItsTextsInBothLanguages	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion06_PostersNameTheirChapterAndLastTheirTime(Spanish)	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion06_PostersNameTheirChapterAndLastTheirTime(English)	Failed	assertion	the road has sixteen stages (spec §1)   Expected: 16   But was:  11
+editmode	SquashClash.Core.Tests.Rally.CareerExpansionTests.Criterion06_TheGuideCountsSixteenAndTheFinalCrowns	Failed	assertion	String lengths are both 55. Strings differ at index 12.   Expected: "Etapa 1 de 16. Gana el partido para abrir la siguiente."   But was:  "Etapa 1 de 11. Gana el partido para abrir la siguiente."   ----------------------
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.EveryPlate_ScrollsWhollyIntoTheList(SE-375x667)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.EveryPlate_ScrollsWhollyIntoTheList(Mini-375x812)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.EveryPlate_ScrollsWhollyIntoTheList(Pro-402x874)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.EveryPlate_ScrollsWhollyIntoTheList(ProMax-430x932)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.EveryPlate_ScrollsWhollyIntoTheList(ProMax-440x956)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.EveryPlate_ScrollsWhollyIntoTheList(iPhone16-393x852)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.TheList_Scrolls_ShowsTheProgress_AndOpensOnTheOpenStage(SE-375x667,Spanish)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.TheList_Scrolls_ShowsTheProgress_AndOpensOnTheOpenStage(SE-375x667,English)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.TheList_Scrolls_ShowsTheProgress_AndOpensOnTheOpenStage(Mini-375x812,Spanish)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.TheList_Scrolls_ShowsTheProgress_AndOpensOnTheOpenStage(Mini-375x812,English)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.TheList_Scrolls_ShowsTheProgress_AndOpensOnTheOpenStage(Pro-402x874,Spanish)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.TheList_Scrolls_ShowsTheProgress_AndOpensOnTheOpenStage(Pro-402x874,English)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.TheList_Scrolls_ShowsTheProgress_AndOpensOnTheOpenStage(ProMax-430x932,Spanish)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.TheList_Scrolls_ShowsTheProgress_AndOpensOnTheOpenStage(ProMax-430x932,English)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.TheList_Scrolls_ShowsTheProgress_AndOpensOnTheOpenStage(ProMax-440x956,Spanish)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.TheList_Scrolls_ShowsTheProgress_AndOpensOnTheOpenStage(ProMax-440x956,English)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.TheList_Scrolls_ShowsTheProgress_AndOpensOnTheOpenStage(iPhone16-393x852,Spanish)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.TheList_Scrolls_ShowsTheProgress_AndOpensOnTheOpenStage(iPhone16-393x852,English)	Failed	assertion	sixteen stages   Expected: 16   But was:  11
+playmode	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.TheMeter_MarksWonOpenAndLockedStages	Failed	assertion	missing element career-meter   Expected: not null   But was:  null
+playmode-r1	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.ADragOnThePlateToPlay_NeverStartsTheStage(SE-375x667,0)	Failed	assertion	SE-375x667 0 won: a drag of 36 points (the list went from 0 to 0) does not start stage 1   Expected: Career   But was:  None
+playmode-r1	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.ADragOnThePlateToPlay_NeverStartsTheStage(SE-375x667,8)	Failed	assertion	SE-375x667 8 won: a drag of 36 points (the list went from 341.9296 to 341.9296) does not start stage 9   Expected: Career   But was:  None
+playmode-r1	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.ADragOnThePlateToPlay_NeverStartsTheStage(SE-375x667,15)	Failed	assertion	SE-375x667 15 won: a drag of 36 points (the list went from 359.0546 to 359.0546) does not start stage 16   Expected: Career   But was:  CareerPoster
+playmode-r1	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.ADragOnThePlateToPlay_NeverStartsTheStage(Pro-402x874,0)	Failed	assertion	Pro-402x874 0 won: a drag of 36 points (the list went from 0 to 0) does not start stage 1   Expected: Career   But was:  None
+playmode-r1	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.ADragOnThePlateToPlay_NeverStartsTheStage(Pro-402x874,8)	Failed	assertion	Pro-402x874 8 won: a drag of 36 points (the list went from 348.4465 to 348.4465) does not start stage 9   Expected: Career   But was:  None
+playmode-r1	SquashClash.Runtime.Tests.ZCareerExpansionLayoutTests.ADragOnThePlateToPlay_NeverStartsTheStage(Pro-402x874,15)	Failed	assertion	Pro-402x874 15 won: a drag of 36 points (the list went from 348.4465 to 348.4465) does not start stage 16   Expected: Career   But was:  CareerPoster

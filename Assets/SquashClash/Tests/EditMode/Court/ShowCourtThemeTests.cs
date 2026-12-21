@@ -62,21 +62,23 @@ namespace SquashClash.Core.Tests.Court
                 var expected = i == stages.Count - 1 ? CourtThemeId.Show : stage.Court;
                 Assert.That(stage.Venue, Is.EqualTo(expected), "stage " + stage.Number);
             }
-            Assert.That(stages[9].Venue, Is.EqualTo(CourtThemeId.Noche), "the semifinal stays at night");
+            Assert.That(stages[14].Venue, Is.EqualTo(CourtThemeId.Noche), "the semifinal stays at night");
         }
 
         [Test]
         public void TheFinalsVenue_ChangesNothingOfTheRoad()
         {
             // The mechanics read Court, ForStage, Chapter and the boss flags: all of them keep the values they had before the Show Court.
+            // RAL-209: chapters III and IV share the night court; the chapter is read from the stage number.
             var expectedCourts = new[] { CourtThemeId.Barrio, CourtThemeId.Barrio, CourtThemeId.Barrio, CourtThemeId.Barrio,
                 CourtThemeId.Cobre, CourtThemeId.Cobre, CourtThemeId.Cobre, CourtThemeId.Cobre,
-                CourtThemeId.Noche, CourtThemeId.Noche, CourtThemeId.Noche };
-            var expectedChapters = new[] { 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3 };
-            var expectedBoss = new[] { false, false, false, true, false, false, false, true, false, false, true };
-            var expectedMini = new[] { false, false, true, false, false, false, true, false, false, true, false };
+                CourtThemeId.Noche, CourtThemeId.Noche, CourtThemeId.Noche, CourtThemeId.Noche,
+                CourtThemeId.Noche, CourtThemeId.Noche, CourtThemeId.Noche, CourtThemeId.Noche };
+            var expectedChapters = new[] { 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4 };
+            var expectedBoss = new[] { false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true };
+            var expectedMini = new[] { false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false };
             var stages = CareerLadder.Stages;
-            Assert.That(stages.Count, Is.EqualTo(11));
+            Assert.That(stages.Count, Is.EqualTo(16));
             for (int i = 0; i < stages.Count; i++)
             {
                 Assert.That(CourtThemes.ForStage(i), Is.EqualTo(expectedCourts[i]), "ForStage " + i);
@@ -84,9 +86,9 @@ namespace SquashClash.Core.Tests.Court
                 Assert.That(stages[i].Chapter, Is.EqualTo(expectedChapters[i]), "Chapter of stage " + (i + 1));
                 Assert.That(stages[i].IsBoss, Is.EqualTo(expectedBoss[i]), "IsBoss of stage " + (i + 1));
                 Assert.That(stages[i].IsMiniBoss, Is.EqualTo(expectedMini[i]), "IsMiniBoss of stage " + (i + 1));
-                Assert.That(stages[i].BestOfThree, Is.EqualTo(i == 10), "BestOfThree of stage " + (i + 1));
+                Assert.That(stages[i].BestOfThree, Is.EqualTo(i == 15), "BestOfThree of stage " + (i + 1));
             }
-            Assert.That(CourtThemes.ForStage(11), Is.EqualTo(CourtThemeId.Noche), "past the end stays at night");
+            Assert.That(CourtThemes.ForStage(16), Is.EqualTo(CourtThemeId.Noche), "past the end stays at night");
         }
     }
 }

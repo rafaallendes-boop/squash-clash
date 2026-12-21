@@ -11,8 +11,9 @@ namespace SquashClash.Runtime.Menu
         private static readonly Color Chalk = new Color32(255, 243, 220, 255);
         private static readonly Color Gold = new Color32(255, 188, 74, 255);
         private static readonly Color Bronze = new Color32(162, 68, 41, 255);
+        // Jade, coral, Pacific magenta (California, RAL-209) and the citrus Lucho keeps for Los Ángeles.
         internal static Color Accent(int chapter) => chapter == 1 ? new Color32(83, 226, 189, 255)
-            : chapter == 2 ? new Color32(255, 128, 93, 255) : new Color32(234, 250, 82, 255);
+            : chapter == 2 ? new Color32(255, 128, 93, 255) : chapter == 3 ? new Color32(255, 95, 168, 255) : new Color32(234, 250, 82, 255);
 
         internal static void Draw(MeshGenerationContext ctx, int chapter, bool award, bool miniBoss)
         {
@@ -54,6 +55,20 @@ namespace SquashClash.Runtime.Menu
             }
             if (chapter == 3)
             {
+                // The Pacific at dusk: two rows of swell on the sea and a tall palm at each edge, clear of the shoulders.
+                Shape(shade, 0,176, 320,176, 320,239, 0,239);
+                Shape(Chalk, 92,190, 228,190, 214,194, 106,194);
+                Shape(Chalk, 120,206, 200,206, 190,209, 130,209);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float X(float offset) => 160 + side * offset;
+                    Shape(Ink, X(126),239, X(137),239, X(137),98, X(132),98);
+                    foreach (var (dx, dy) in new[] { (-32f, 14f), (-28f, -10f), (-6f, -24f), (18f, -16f), (26f, 8f) })
+                        Shape(Ink, X(134),93, X(134 + dx),96 + dy, X(134),101);
+                }
+            }
+            else if (chapter == 4)
+            {
                 for (int i = 0; i < 15; i++)
                 {
                     int x = 10 + 20*i, y = 102 + i*37 % 75;
@@ -89,8 +104,8 @@ namespace SquashClash.Runtime.Menu
                 return;
             }
 
-            Color skin = chapter == 1 ? new Color32(231, 151, 103, 255)
-                : chapter == 2 ? new Color32(180, 100, 73, 255) : new Color32(222, 135, 84, 255);
+            Color skin = chapter == 1 ? new Color32(231, 151, 103, 255) : chapter == 2 ? new Color32(180, 100, 73, 255)
+                : chapter == 3 ? new Color32(150, 92, 64, 255) : new Color32(222, 135, 84, 255);
             Color shadow = Color.Lerp(skin, Ink, .44f);
             Color light = Color.Lerp(skin, Chalk, .38f);
             // Jersey, sleeves, neck and collar.
@@ -120,7 +135,8 @@ namespace SquashClash.Runtime.Menu
                 Shape(Ink, 115,48, 175,44, 207,48, 223,59, 176,56, 115,63);
                 Shape(Chalk, 117,51, 174,47, 204,51, 212,55, 171,53, 117,59);
                 if (chapter == 2) Shape(Ink, 146,112, 172,112, 168,126, 153,126);
-                if (chapter == 3) Shape(Ink, 130,99, 148,114, 174,115, 195,96, 189,116, 174,130, 145,127);
+                if (chapter == 3) Shape(Ink, 143,100, 160,96, 177,100, 172,105, 160,102, 148,105);
+                if (chapter == 4) Shape(Ink, 130,99, 148,114, 174,115, 195,96, 189,116, 174,130, 145,127);
             }
             else if (chapter == 1)
             {
@@ -131,6 +147,13 @@ namespace SquashClash.Runtime.Menu
             {
                 for (int i = 0; i < 6; i++) Disc(Ink, 124+i*14, i==0||i==5 ? 43 : 34, 18);
                 Shape(Ink, 121,86, 148,112, 174,111, 198,85, 192,116, 170,134, 148,131, 127,113);
+            }
+            else if (chapter == 3)
+            {
+                // Cropped hair under a sweatband in the chapter's color.
+                Shape(Ink, 120,66, 116,40, 138,24, 182,24, 204,42, 202,62, 186,47, 138,51);
+                Shape(accent, 117,54, 203,47, 205,59, 119,66);
+                Shape(Chalk, 158,51, 166,50, 167,60, 159,61);
             }
             else
             {
@@ -185,6 +208,10 @@ namespace SquashClash.Runtime.Menu
             p.ClosePath();
             p.Fill();
         }
+
+        // The gold star beside the road's count in the stage list.
+        internal static void ProgressStar(MeshGenerationContext ctx) =>
+            Star(ctx.painter2D, ctx.visualElement.contentRect.center, ctx.visualElement.contentRect.height * .5f, Gold);
 
         private static void Star(Painter2D p, Vector2 center, float radius, Color color)
         {

@@ -77,7 +77,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(PlayerPrefs.GetString(CareerProgress.Key,""),Is.EqualTo("1:0"));
             Assert.That(Find<Button>("career-stage-2").enabledSelf,Is.False,"stage 2 is locked again");
             Assert.That(Find<Button>("career-stage-1").enabledSelf,Is.True);
-            Assert.That(Find<Label>("career-lead").text,Does.StartWith("Etapa 1 de 11"));
+            Assert.That(Find<Label>("career-lead").text,Does.StartWith("Etapa 1 de 16"));
             Assert.That(Visible("career-restart"),Is.False,"nothing left to restart");Assert.That(Visible("career-restart-yes"),Is.False);
             Assert.That(PlayerPrefs.GetInt(PersonalRecords.LongestRallyKey,0),Is.EqualTo(9),"records are not touched");
             Assert.That(PlayerPrefs.GetInt(PersonalRecords.WinsKeyPrefix+"easy",0),Is.EqualTo(4));

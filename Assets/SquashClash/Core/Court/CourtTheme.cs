@@ -12,7 +12,7 @@ namespace SquashClash.Core.Court
         // The order «Cancha» cycles in Settings.
         private static readonly CourtThemeId[] CycleOrder={CourtThemeId.Cobre,CourtThemeId.Barrio,CourtThemeId.Noche,CourtThemeId.Show};
         private const int NocheStage=8;
-        // Stages 1-4 the neighborhood club, 5-8 Cobre, 9-11 the night in Los Angeles. This is the stretch the road's rules read (chapter,
+        // Stages 1-4 the neighborhood club, 5-8 Cobre, 9-16 the night in Los Angeles (chapters III and IV). This is the stretch the road's rules read (chapter,
         // boss); where the grand final is drawn is CareerStage.Venue.
         public static CourtThemeId ForStage(int stageIndex)=>stageIndex<4?CourtThemeId.Barrio:stageIndex<NocheStage?CourtThemeId.Cobre:CourtThemeId.Noche;
         // All of them are open from the start (PO, 13 Dec 2026: «Abierta desde el inicio»). The road still plays each on its own stretch (ForStage).

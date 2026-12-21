@@ -4,7 +4,7 @@ using SquashClash.Core.Rally;
 
 namespace SquashClash.Core.Tests.Rally
 {
-    // «Camino a Los Ángeles» (spec docs/superpowers/specs/2026-12-11-camino-a-lima.md): the ladder of eleven matches, pure logic only.
+    // «Camino a Los Ángeles» (spec docs/superpowers/specs/2026-12-11-camino-a-lima.md, sixteen matches since 2026-12-21-camino-los-angeles-expansion): pure logic only.
     public sealed class CareerLadderTests
     {
         private static CareerLadder WonUpTo(int stages)
@@ -15,10 +15,10 @@ namespace SquashClash.Core.Tests.Rally
         }
 
         [Test]
-        public void Table_HasElevenStages_WithTheLevelOfEachTier()
+        public void Table_HasSixteenStages_WithTheLevelOfEachTier()
         {
-            Assert.That(CareerLadder.Stages.Count, Is.EqualTo(11));
-            for (int i = 0; i < 11; i++)
+            Assert.That(CareerLadder.Stages.Count, Is.EqualTo(16));
+            for (int i = 0; i < 16; i++)
             {
                 var expected = i < 4 ? AiLevel.Easy : i < 8 ? AiLevel.Medium : AiLevel.Hard;
                 Assert.That(CareerLadder.Stages[i].Level, Is.EqualTo(expected), "stage " + (i + 1));
@@ -32,7 +32,7 @@ namespace SquashClash.Core.Tests.Rally
             var stages = CareerLadder.Stages;
             for (int i = 1; i < stages.Count; i++)
                 Assert.That(stages[i].Style, Is.Not.EqualTo(stages[i - 1].Style), "stages " + i + " and " + (i + 1));
-            foreach (var tier in new[] { new[] { 0, 1, 2, 3 }, new[] { 4, 5, 6, 7 }, new[] { 8, 9, 10 } })
+            foreach (var tier in new[] { new[] { 0, 1, 2, 3 }, new[] { 4, 5, 6, 7 }, new[] { 8, 9, 10, 11 }, new[] { 12, 13, 14, 15 } })
             {
                 var styles = new HashSet<RivalStyleId>();
                 foreach (int i in tier) styles.Add(stages[i].Style);
@@ -51,7 +51,7 @@ namespace SquashClash.Core.Tests.Rally
                 Assert.That(string.IsNullOrWhiteSpace(stage.City), Is.False, "city of " + stage.Number);
                 Assert.That(rivals.Add(stage.Rival), Is.True, "rival repeated: " + stage.Rival);
             }
-            Assert.That(CareerLadder.Stages[10].City, Is.EqualTo("Los Ángeles"));
+            Assert.That(CareerLadder.Stages[15].City, Is.EqualTo("Los Ángeles"));
         }
 
         [Test]
@@ -59,7 +59,7 @@ namespace SquashClash.Core.Tests.Rally
         {
             var ladder = new CareerLadder();
             Assert.That(ladder.State(0), Is.EqualTo(CareerStageState.Open));
-            for (int i = 1; i < 11; i++) Assert.That(ladder.State(i), Is.EqualTo(CareerStageState.Locked), "stage " + (i + 1));
+            for (int i = 1; i < 16; i++) Assert.That(ladder.State(i), Is.EqualTo(CareerStageState.Locked), "stage " + (i + 1));
             Assert.That(ladder.NextStage, Is.EqualTo(0));
             Assert.That(ladder.Won, Is.EqualTo(0));
             Assert.That(ladder.Complete, Is.False);
@@ -104,6 +104,8 @@ namespace SquashClash.Core.Tests.Rally
         [TestCase(7)]
         [TestCase(8)]
         [TestCase(11)]
+        [TestCase(15)]
+        [TestCase(16)]
         [TestCase(-1)]
         public void ALockedOrUnknownStage_CountsForNothing(int index)
         {
@@ -118,13 +120,13 @@ namespace SquashClash.Core.Tests.Rally
         [Test]
         public void BeatingTheFinal_CompletesTheLadder()
         {
-            var ladder = WonUpTo(10);
+            var ladder = WonUpTo(15);
             Assert.That(ladder.Complete, Is.False);
-            Assert.That(ladder.Record(10, true), Is.EqualTo(CareerOutcome.Champion));
+            Assert.That(ladder.Record(15, true), Is.EqualTo(CareerOutcome.Champion));
             Assert.That(ladder.Complete, Is.True);
             Assert.That(ladder.NextStage, Is.EqualTo(-1));
-            for (int i = 0; i < 11; i++) Assert.That(ladder.State(i), Is.EqualTo(CareerStageState.Won));
-            Assert.That(ladder.Record(10, true), Is.EqualTo(CareerOutcome.WonAgain), "the final can be replayed");
+            for (int i = 0; i < 16; i++) Assert.That(ladder.State(i), Is.EqualTo(CareerStageState.Won));
+            Assert.That(ladder.Record(15, true), Is.EqualTo(CareerOutcome.WonAgain), "the final can be replayed");
             Assert.That(ladder.Complete, Is.True);
         }
 
@@ -132,6 +134,7 @@ namespace SquashClash.Core.Tests.Rally
         [TestCase(3)]
         [TestCase(8)]
         [TestCase(11)]
+        [TestCase(16)]
         public void Serialize_RoundTrips(int won)
         {
             var ladder = WonUpTo(won);
@@ -143,7 +146,7 @@ namespace SquashClash.Core.Tests.Rally
         [Test]
         public void Serialize_IsVersioned()
         {
-            Assert.That(WonUpTo(3).Serialize(), Is.EqualTo("3:11100000000"));
+            Assert.That(WonUpTo(3).Serialize(), Is.EqualTo("4:1110000000000000"));
             Assert.That(new CareerLadder().Serialize(), Is.EqualTo("1:0"));
         }
 
@@ -190,9 +193,9 @@ namespace SquashClash.Core.Tests.Rally
         [Test]
         public void Lead_SaysWhereThePlayerIs_AndCrownsTheChampion()
         {
-            Assert.That(new CareerLadder().Lead, Is.EqualTo("Etapa 1 de 11. Gana el partido para abrir la siguiente."));
-            Assert.That(WonUpTo(4).Lead, Is.EqualTo("Etapa 5 de 11. Gana el partido para abrir la siguiente."));
-            Assert.That(WonUpTo(11).Lead, Is.EqualTo("¡Campeón en Los Ángeles!"));
+            Assert.That(new CareerLadder().Lead, Is.EqualTo("Etapa 1 de 16. Gana el partido para abrir la siguiente."));
+            Assert.That(WonUpTo(4).Lead, Is.EqualTo("Etapa 5 de 16. Gana el partido para abrir la siguiente."));
+            Assert.That(WonUpTo(16).Lead, Is.EqualTo("¡Campeón en Los Ángeles!"));
         }
 
         [Test]
@@ -200,7 +203,7 @@ namespace SquashClash.Core.Tests.Rally
         {
             var second = CareerLadder.Stages[1];
             Assert.That(CareerLadder.ResultLine(0, CareerOutcome.StageWon), Is.EqualTo("¡Etapa 1 superada! Se abre la etapa 2: " + second.Event + "."));
-            Assert.That(CareerLadder.ResultLine(10, CareerOutcome.Champion), Is.EqualTo("¡Campeón en Los Ángeles!"));
+            Assert.That(CareerLadder.ResultLine(15, CareerOutcome.Champion), Is.EqualTo("¡Campeón en Los Ángeles!"));
             Assert.That(CareerLadder.ResultLine(2, CareerOutcome.Lost), Is.EqualTo("Camino a Los Ángeles · Etapa 3: vuelve a intentarlo."));
             Assert.That(CareerLadder.ResultLine(1, CareerOutcome.WonAgain), Is.EqualTo("Camino a Los Ángeles · Etapa 2 ganada otra vez."));
             Assert.That(CareerLadder.ResultLine(1, CareerOutcome.None), Is.EqualTo(""));
@@ -221,8 +224,8 @@ namespace SquashClash.Core.Tests.Rally
         [Test]
         public void Lead_OnTheFinal_DoesNotPromiseANextStage()
         {
-            Assert.That(WonUpTo(10).Lead, Is.EqualTo("Etapa 11 de 11. Gana la final para ser campeón en Los Ángeles."));
-            Assert.That(WonUpTo(9).Lead, Is.EqualTo("Etapa 10 de 11. Gana el partido para abrir la siguiente."));
+            Assert.That(WonUpTo(15).Lead, Is.EqualTo("Etapa 16 de 16. Gana la final para ser campeón en Los Ángeles."));
+            Assert.That(WonUpTo(14).Lead, Is.EqualTo("Etapa 15 de 16. Gana el partido para abrir la siguiente."));
         }
 
         // Review of #190 (item 8): the table, written out as the spec's §2 states it, so a wrong name or event fails.
@@ -239,9 +242,14 @@ namespace SquashClash.Core.Tests.Rally
                 (6, "Abierto de Cuyo", "Mendoza", "Facu Giménez", RivalStyleId.Fondista, AiLevel.Medium),
                 (7, "Copa del Plata", "Córdoba", "Tomi Peralta", RivalStyleId.Definidor, AiLevel.Medium),
                 (8, "Nacional", "Santiago", "Cote Errázuriz", RivalStyleId.Completo, AiLevel.Medium),
-                (9, "Cuartos de final", "Los Ángeles", "Juanca Villacís", RivalStyleId.Definidor, AiLevel.Hard),
-                (10, "Semifinal internacional", "Los Ángeles", "Leo Cruz", RivalStyleId.Fondista, AiLevel.Hard),
-                (11, "Gran final", "Los Ángeles", "Lucho Paredes", RivalStyleId.Completo, AiLevel.Hard),
+                (9, "Abierto del Puerto", "Long Beach", "Danny Herrera", RivalStyleId.Definidor, AiLevel.Hard),
+                (10, "Clásico de Pasadena", "Pasadena", "Kenji Sato", RivalStyleId.Fondista, AiLevel.Hard),
+                (11, "Copa del Muelle", "Santa Mónica", "Marcus Reed", RivalStyleId.Definidor, AiLevel.Hard),
+                (12, "Abierto de California", "Malibú", "Nate Holloway", RivalStyleId.Completo, AiLevel.Hard),
+                (13, "Octavos de final", "Los Ángeles", "Gonza Ibarra", RivalStyleId.Fondista, AiLevel.Hard),
+                (14, "Cuartos de final", "Los Ángeles", "Juanca Villacís", RivalStyleId.Definidor, AiLevel.Hard),
+                (15, "Semifinal internacional", "Los Ángeles", "Leo Cruz", RivalStyleId.Fondista, AiLevel.Hard),
+                (16, "Gran final", "Los Ángeles", "Lucho Paredes", RivalStyleId.Completo, AiLevel.Hard),
             };
             Assert.That(CareerLadder.Stages.Count, Is.EqualTo(expected.Length));
             for (int i = 0; i < expected.Length; i++)
@@ -266,10 +274,10 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(ladder.RowText(0), Is.EqualTo("1. Liga del barrio · Ñuñoa\nChecho Valdivia · Fondista · Fácil · Ganada"));
             Assert.That(ladder.RowText(1), Is.EqualTo("2. Abierto de verano · Viña del Mar\nNico Araneda · Definidor · Fácil · Por jugar"));
             Assert.That(ladder.RowText(4), Is.EqualTo("5. Regional Metropolitano · Santiago\nFeña Riquelme · Definidor · Media · Bloqueada"));
-            Assert.That(ladder.RowText(10), Is.EqualTo("11. Gran final · Los Ángeles\nLucho Paredes · Completo · Difícil · Bloqueada"));
+            Assert.That(ladder.RowText(15), Is.EqualTo("16. Gran final · Los Ángeles\nLucho Paredes · Completo · Difícil · Bloqueada"));
             Assert.That(CareerLadder.ResultLine(0, CareerOutcome.StageWon), Is.EqualTo("¡Etapa 1 superada! Se abre la etapa 2: Abierto de verano."));
             Assert.That(CareerLadder.ResultLine(3, CareerOutcome.StageWon), Is.EqualTo("¡Etapa 4 superada! Se abre la etapa 5: Regional Metropolitano."));
-            Assert.That(CareerLadder.ResultLine(9, CareerOutcome.StageWon), Is.EqualTo("¡Etapa 10 superada! Se abre la etapa 11: Gran final."));
+            Assert.That(CareerLadder.ResultLine(14, CareerOutcome.StageWon), Is.EqualTo("¡Etapa 15 superada! Se abre la etapa 16: Gran final."));
         }
         // 13 dic: «Siguiente etapa» and «Empezar de nuevo». Pure rules and literal texts.
         [Test]
@@ -279,9 +287,9 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(ladder.HasOpenStageAfter(0), Is.True, "stage 2 is open after winning stage 1");
             Assert.That(ladder.HasOpenStageAfter(1), Is.False, "stage 3 is still locked");
             Assert.That(new CareerLadder().HasOpenStageAfter(0), Is.False, "nothing won: stage 2 is locked");
-            Assert.That(WonUpTo(11).HasOpenStageAfter(9), Is.True, "stage 11 is open");
-            Assert.That(WonUpTo(11).HasOpenStageAfter(10), Is.False, "there is no stage after the final");
-            Assert.That(WonUpTo(11).HasOpenStageAfter(-1), Is.False);
+            Assert.That(WonUpTo(16).HasOpenStageAfter(14), Is.True, "stage 16 is open");
+            Assert.That(WonUpTo(16).HasOpenStageAfter(15), Is.False, "there is no stage after the final");
+            Assert.That(WonUpTo(16).HasOpenStageAfter(-1), Is.False);
         }
 
         [Test]
@@ -293,7 +301,7 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(ladder.NextStage, Is.EqualTo(0));
             Assert.That(ladder.Serialize(), Is.EqualTo("1:0"));
             Assert.That(ladder.IsUnlocked(1), Is.False);
-            var complete = WonUpTo(11);
+            var complete = WonUpTo(16);
             complete.Restart();
             Assert.That(complete.Complete, Is.False);
         }
@@ -314,7 +322,7 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(CareerLadder.RestartConfirmText, Is.EqualTo("¿Borrar tu avance del camino?"));
             Assert.That(CareerLadder.RestartYesText, Is.EqualTo("Sí, empezar de nuevo"));
             Assert.That(CareerLadder.RestartNoText, Is.EqualTo("Cancelar"));
-            Assert.That(WonUpTo(8).RowText(8), Is.EqualTo("9. Cuartos de final · Los Ángeles\nJuanca Villacís · Definidor · Difícil · Por jugar"));
+            Assert.That(WonUpTo(13).RowText(13), Is.EqualTo("14. Cuartos de final · Los Ángeles\nJuanca Villacís · Definidor · Difícil · Por jugar"));
         }
 
         // Trademarks: no year, no event brand and no games wording in any text of the game, in either language.

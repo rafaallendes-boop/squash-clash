@@ -135,19 +135,34 @@ namespace SquashClash.Runtime.Tests
                 return Rect.MinMaxRect(all.xMin,all.yMin+phone.Top*unit,all.xMax,all.yMax-phone.Bottom*unit);
             }
         }
+        // Inside a ScrollView only the part in its window is on screen (spec 2026-12-21-camino-los-angeles-expansion, §6 criterion 8): what the
+        // scroll leaves out is not checked, and what it cuts is checked by the part a player sees. No layer measured before has a ScrollView.
+        protected static Rect Visible(VisualElement element)
+        {
+            var r=element.worldBound;
+            for(var p=element.parent;p!=null;p=p.parent)
+            {
+                if(!(p is ScrollView scroll))continue;
+                var v=scroll.contentViewport.worldBound;
+                r=Rect.MinMaxRect(Mathf.Max(r.xMin,v.xMin),Mathf.Max(r.yMin,v.yMin),Mathf.Min(r.xMax,v.xMax),Mathf.Min(r.yMax,v.yMax));
+            }
+            return r;
+        }
         private static bool Inside(Rect inner,Rect outer)=>inner.xMin>=outer.xMin-.5f&&inner.xMax<=outer.xMax+.5f&&inner.yMin>=outer.yMin-.5f&&inner.yMax<=outer.yMax+.5f;
         // Everything a player reads or touches under a layer: inside the safe area, not squashed, not cut, not overlapping.
         protected void AssertFits(string layer,string context)
         {
-            var safe=Safe;var buttons=new List<Button>();int seen=0;
+            var safe=Safe;var buttons=new List<Button>();var rects=new List<Rect>();int seen=0;
             Assert.That(Shown(Find(layer)),Is.True,context+": "+layer+" is shown");
             foreach(var e in Find(layer).Query<VisualElement>().ToList().Where(Shown))
             {
                 bool label=e is Label,button=e is Button,card=!string.IsNullOrEmpty(e.name)&&(e.name.EndsWith("-card")||e.name.EndsWith("-art")||e.name=="boot-header");
                 if(!label&&!button&&!card)continue;
+                var visible=Visible(e);
+                if(visible.width<=0||visible.height<=0)continue;
                 seen++;string what=context+": "+layer+"/"+(string.IsNullOrEmpty(e.name)?(e as TextElement)?.text:e.name);
-                Assert.That(Inside(e.worldBound,safe),Is.True,what+" "+e.worldBound+" is outside the safe area "+safe);
-                if(button){Assert.That(e.worldBound.height,Is.GreaterThanOrEqualTo(43.5f),what+" is finger sized");buttons.Add((Button)e);}
+                Assert.That(Inside(visible,safe),Is.True,what+" "+visible+" is outside the safe area "+safe);
+                if(button){Assert.That(e.worldBound.height,Is.GreaterThanOrEqualTo(43.5f),what+" is finger sized");buttons.Add((Button)e);rects.Add(visible);}
                 if(e is TextElement text&&!string.IsNullOrEmpty(text.text))
                 {
                     Assert.That(e.worldBound.height,Is.GreaterThanOrEqualTo(e.resolvedStyle.fontSize),what+" is not squashed");
@@ -161,7 +176,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(seen,Is.GreaterThan(0),context+": "+layer+" shows something");
             for(int i=0;i<buttons.Count;i++)for(int j=i+1;j<buttons.Count;j++)
             {
-                var a=buttons[i].worldBound;var b=buttons[j].worldBound;
+                var a=rects[i];var b=rects[j];
                 bool apart=a.xMax<=b.xMin+.5f||b.xMax<=a.xMin+.5f||a.yMax<=b.yMin+.5f||b.yMax<=a.yMin+.5f;
                 Assert.That(apart,Is.True,context+": "+buttons[i].name+" overlaps "+buttons[j].name);
             }

@@ -21,8 +21,8 @@ using PlayerId = SquashClash.Core.Rally.PlayerId;
 #endif
 namespace SquashClash.Capture
 {
-    // «Camino a Los Ángeles» (13 dic): the stage list (with progress, and with the restart question open), the result card after winning a stage
-    // («Siguiente etapa») and the champion's card, at 375x667 (SE) and 402x874 (16 Pro), in Spanish and English.
+    // «Camino a Los Ángeles» (RAL-209): the sixteen-stage list where it opens (start, chapter III, final, champion), the restart question and the
+    // posters of chapter III, at 375x667 (SE) and 402x874 (16 Pro), in Spanish and English.
     // Run with SQUASH_CAPTURE_SET=<sha> scripts/capture.sh <sha> <dir> ZDeviceCapture.CareerShots.
     public sealed partial class ZDeviceCapture
     {
@@ -41,7 +41,7 @@ namespace SquashClash.Capture
             written.Clear();
             Assert.That((phone.Width / phone.Scale, phone.Height / phone.Scale), Is.EqualTo((1206, 2622)));
             yield return CaptureHighlights();
-            Assert.That(written.Count, Is.EqualTo(16));
+            Assert.That(written.Count, Is.EqualTo(20));
             foreach (var file in written) Assert.That(new FileInfo(file).Length, Is.GreaterThan(2000), file);
             Assert.That(new FileInfo(Path.Combine(directory, "career.mp4")).Length, Is.GreaterThan(2000));
         }
@@ -101,14 +101,14 @@ namespace SquashClash.Capture
                 GuidedRallyProgress.Complete(null);
                 PlayerPrefs.SetInt(FirstMatchHints.WindowKey, 8);
                 foreach (var locale in new[] { Language.English, Language.Spanish })
-                foreach (int n in new[] { 3, 4, 7, 8, 10, 11 })
+                foreach (int n in new[] { 3, 4, 7, 8, 11, 12, 15, 16 })
                 {
                     careerLanguage = locale;
                     string tag = locale == Language.Spanish ? "es" : "en";
                     var stage = CareerLadder.Stages[n - 1];
-                    // Open bosses from old saves and mini-bosses from a current run.
-                    string save = n == 4 ? "1:2" : n == 8 ? "2:11111000" : n == 11 ? "2:11111110"
-                        : "3:" + new string('1', n - 1).PadRight(11, '0');
+                    // Open bosses and the semifinal from old saves (spec 2026-12-21-camino-los-angeles-expansion, §4), the rest from a current run.
+                    string save = n == 4 ? "1:2" : n == 8 ? "2:11111000" : n == 15 ? "3:11111111100" : n == 16 ? "2:11111110"
+                        : "4:" + new string('1', n - 1).PadRight(16, '0');
                     PlayerPrefs.SetString(CareerProgress.Key, save);
                     yield return Boot();
                     Click("menu-career");
@@ -131,12 +131,12 @@ namespace SquashClash.Capture
                         Assert.That(flow.CareerStagePlaying, Is.EqualTo(n - 1));
                         Assert.That(rally.Match.BestOfThree, Is.False);
                     }
-                    if (n != 11 || locale == Language.English) yield return Shutdown();
+                    if (n != 16 || locale == Language.English) yield return Shutdown();
                 }
 
                 // Let the real poster expire. Stage a deciding game via the same score API as CareerShots.
                 for (int i = 0; i < 3 * fps && flow.Screen == FirstRunScreen.CareerPoster; i++) yield return null;
-                Assert.That(flow.CareerStagePlaying, Is.EqualTo(10));
+                Assert.That(flow.CareerStagePlaying, Is.EqualTo(15));
                 var score = rally.Match;
                 Assert.That(score.BestOfThree, Is.True);
                 foreach (var winner in new[] { PlayerId.Rival, PlayerId.Human })
@@ -151,8 +151,8 @@ namespace SquashClash.Capture
                 yield return null;
                 yield return Clip(75);
                 Assert.That((score.HumanGames, score.RivalGames), Is.EqualTo((2, 1)));
-                Assert.That(CareerProgress.Load().Won, Is.EqualTo(11));
-                Assert.That(PlayerPrefs.GetString(CareerProgress.Key), Is.EqualTo("3:11111111111"));
+                Assert.That(CareerProgress.Load().Won, Is.EqualTo(16));
+                Assert.That(PlayerPrefs.GetString(CareerProgress.Key), Is.EqualTo("4:1111111111111111"));
                 Assert.That(root.Q("career-trophy"), Is.Not.Null);
                 Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.CareerPoster));
                 yield return Shoot("copa");
@@ -178,7 +178,7 @@ namespace SquashClash.Capture
 #endif
         private Language careerLanguage;
         private void SelectCareerLanguage(Scene scene,LoadSceneMode mode){if(scene.name=="Main")Loc.Current=careerLanguage;}
-        private static string[] CareerKeys()=>new[]{CareerProgress.Key,FirstRunFlow.ReceivingPracticeSeenKey,FirstRunFlow.RivalMatchesKey,FirstRunFlow.LevelKey,FirstRunFlow.TutorialSeenKey,"sc.firstRun.sound","sc.music","sc.hand"}
+        private static string[] CareerKeys()=>new[]{CareerProgress.Key,"sc.firstRun.guidedRally",FirstRunFlow.ReceivingPracticeSeenKey,FirstRunFlow.RivalMatchesKey,FirstRunFlow.LevelKey,FirstRunFlow.TutorialSeenKey,"sc.firstRun.sound","sc.music","sc.hand"}
             .Concat(PersonalRecords.AllKeys()).Concat(FirstMatchHints.AllKeys()).Distinct().ToArray();
         private void FinishMatchForHuman()
         {
@@ -187,13 +187,6 @@ namespace SquashClash.Capture
             for(int i=0;i<limit&&rally.Phase!=RallyPhase.MatchOver;i++)Step(1);
             Assert.That(rally.Phase,Is.EqualTo(RallyPhase.MatchOver),"the match must end");
             hud.Tick(RallyHud.ResultInSeconds);
-        }
-        private IEnumerator WaitForCareerPoster()
-        {
-            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.CareerPoster));
-            float deadline = Time.unscaledTime + 5f;
-            while (flow.Screen == FirstRunScreen.CareerPoster && Time.unscaledTime < deadline) yield return null;
-            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None));
         }
         [UnityTest] public IEnumerator CareerShots()
         {
@@ -218,33 +211,35 @@ namespace SquashClash.Capture
                 foreach(var language in new[]{Language.Spanish,Language.English})
                 {
                     phone=each;careerLanguage=language;index=0;
-                    string tag=each.Name+"-"+(language==Language.English?"en":"es");
-                    // 1. The list with progress (4 stages won), then with the restart question open.
-                    foreach(var key in keys)PlayerPrefs.DeleteKey(key);
-                    PlayerPrefs.SetString(CareerProgress.Key,"1:3");PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);
-                    yield return Boot();
-                    Click("menu-career");yield return Frames(6);yield return Shoot(tag+"-list");
-                    Click("career-restart");yield return Frames(6);yield return Shoot(tag+"-list-restart-question");
-                    yield return Shutdown();
-                    // 2. A stage won, with the next one open: «Siguiente etapa» on the card.
-                    foreach(var key in keys)PlayerPrefs.DeleteKey(key);
-                    PlayerPrefs.SetString(CareerProgress.Key,"1:3");PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);
-                    yield return Boot();rally.SetNewServe(false);
-                    Click("menu-career");yield return Frames(4);Click("career-stage-5");yield return Frames(10);
-                    Assert.That(flow.CareerStagePlaying,Is.EqualTo(4));
-                    FinishMatchForHuman();yield return Frames(24);yield return Shoot(tag+"-card-next-stage");
-                    yield return Shutdown();
-                    // 3. The final won: the champion's card.
-                    foreach(var key in keys)PlayerPrefs.DeleteKey(key);
-                    PlayerPrefs.SetString(CareerProgress.Key,"1:7");PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);
-                    yield return Boot();rally.SetNewServe(false);
-                    Click("menu-career");yield return Frames(4);Click("career-stage-11");
-                    yield return WaitForCareerPoster();
-                    Assert.That(flow.CareerStagePlaying,Is.EqualTo(10));
-                    for(int i=0;i<rally.Match.Target;i++)rally.Match.PointWon(SquashClash.Core.Rally.PlayerId.Human);
-                    FinishMatchForHuman();yield return WaitForCareerPoster();
-                    yield return Frames(24);yield return Shoot(tag+"-card-champion");
-                    yield return Shutdown();
+                    string tag=language==Language.English?"en":"es";
+                    // RAL-209 (spec 2026-12-21-camino-los-angeles-expansion, §6 criterion 10). 1. The list where it opens: the start, chapter III
+                    // open, the final open and the champion; then the restart question.
+                    foreach(var (won,shot) in new[]{(0,"list-start"),(8,"list-california"),(15,"list-final"),(16,"list-champion")})
+                    {
+                        foreach(var key in keys)PlayerPrefs.DeleteKey(key);
+                        if(won>0)PlayerPrefs.SetString(CareerProgress.Key,"4:"+new string('1',won).PadRight(16,'0'));
+                        PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);
+                        yield return Boot();
+                        Click("menu-career");yield return Frames(6);
+                        Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Career));
+                        Assert.That(root.Q<Label>("career-progress").text,Is.EqualTo(won+"/16"));
+                        yield return Shoot(tag+"-"+shot);
+                        if(won==8){Click("career-restart");yield return Frames(6);yield return Shoot(tag+"-list-restart-question");}
+                        yield return Shutdown();
+                    }
+                    // 2. The posters of chapter III's mini-boss and boss.
+                    foreach(int n in new[]{11,12})
+                    {
+                        foreach(var key in keys)PlayerPrefs.DeleteKey(key);
+                        PlayerPrefs.SetString(CareerProgress.Key,"4:"+new string('1',n-1).PadRight(16,'0'));PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);
+                        GuidedRallyProgress.Complete(null);
+                        yield return Boot();rally.SetNewServe(false);
+                        Click("menu-career");yield return Frames(4);Click("career-stage-"+n);yield return Frames(24);
+                        Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.CareerPoster));
+                        Assert.That(root.Q<Label>("career-boss-name").text,Is.EqualTo(CareerLadder.Stages[n-1].Rival));
+                        yield return Shoot(tag+"-poster-"+n);
+                        yield return Shutdown();
+                    }
                 }
             }
             finally
@@ -262,7 +257,7 @@ namespace SquashClash.Capture
                 else PlayerPrefs.SetString(SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey,player);
                 PlayerPrefs.Save();
             }
-            Assert.That(written.Count,Is.EqualTo(CareerPhones.Length*2*4));
+            Assert.That(written.Count,Is.EqualTo(CareerPhones.Length*2*7));
             foreach(var path in written)Assert.That(new FileInfo(path).Length,Is.GreaterThan(2000),path);
             Debug.Log("[SquashClash] career capture set="+set+" files="+written.Count+" dir="+directory);
         }
