@@ -301,6 +301,22 @@ namespace SquashClash.Runtime.Tests
             handler.DynamicInvoke(args);
         }
 
+        // ---- the folder is emptied when the app starts (spec 6.4): a clip left by a closed or killed session does not stay ----
+        [UnityTest]
+        public IEnumerator AtBoot_TheClipFolderIsPurged()
+        {
+            yield return Boot();
+            var host = new GameObject("boot purge");
+            var fresh = host.AddComponent<ClipExporter>();
+            var platform = new FakeClipEncoder();
+            fresh.EncoderFactory = () => platform;
+            fresh.Initialize(app, rally, app.GetComponent<ReplayRecorder>(), player);
+            Assert.That(platform.Purges, Is.EqualTo(1), "purged when it starts");
+            Assert.That(platform.Disposes, Is.EqualTo(1));
+            Assert.That(platform.Begins, Is.Zero);
+            UnityEngine.Object.Destroy(host);
+        }
+
         // ---- B5: the app in the background ----
         private void Background(bool pause)
         {
