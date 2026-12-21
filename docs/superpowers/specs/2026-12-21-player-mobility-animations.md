@@ -60,6 +60,10 @@ Las curvas viven en una clase pura, `Runtime/Visual/MobilityPose.cs`, que solo r
 - **Efecto:** la estocada se suelta con su envolvente, sin cortes. En el rival, mientras vuelve y en el aterrizaje del split-step, la raqueta reposa en la posición de espera (alta, delante) en vez de la relajada: es la guardia en movimiento. La guardia cede ante la preparación temprana: guardia · (1 − e).
 - **Arreglo:** la apertura de espera (`ready`) pasaba de 0 a 1 de golpe al llegar a `Waiting`, un salto de 5 cm en los pies. Ahora se suaviza en 0,25 s.
 
+### 3.5 Fin del punto (arreglo 1)
+
+Un split-step o una estocada se reproducen solo si la figura llegó a dibujarlos al menos una vez con el punto en juego. Si el resto del punto corre sin dibujar ningún cuadro (una prueba que avanza la simulación de golpe o un tirón largo) y el punto termina (`PointOver` o `MatchOver`), el disparo pendiente se descarta: no se reproduce después. Lo que ya se estaba viendo termina su propia curva, sin cortes. Origen: el PlayMode completo sobre `4be1de4b` falló en `ZPointSummaryTests` (Mini-375x812, Fondista). La demo se juega sin cuadros, el split-step del último punto arrancaba con la partida ya terminada y el aterrizaje bajaba la cadera 0,5 px dentro de la tarjeta de resultado.
+
 ## 4. Entradas de solo lectura
 
 `PlayerBody.Phase`, `Velocity`, `Position` y `Target`; `RallyDirector.Phase`, `RivalPlan` y los eventos `RivalSwing` y `ShotApplied`; `ShotController.ShownPlan` y `PresentationDelivered`; y la posición del transform padre. Ninguna se escribe. `CharacterView` solo escribe transforms de sus propias piezas hijas: ni la raíz del jugador ni el transform `Figure`.
@@ -95,6 +99,11 @@ Pruebas PlayMode (`ZPlayerMobilityTests`, `CharacterView` real):
 9. **Recuperación sin saltos:** la secuencia estocada → carrera de vuelta → espera, a 60 fps, no tiene saltos por cuadro (en espacio de la figura): cadera ≤ 6 cm, zapatillas ≤ 12 cm y raqueta ≤ 12 cm una vez terminado el golpe. Una teletransportación movería 20 cm o más. Termina sin estocada y con la cadera a menos de 2 cm de la neutra. Como precondición, la estocada previa debe ser completa (peso ≥ 0,9 y cadera ≥ 15 cm más baja).
 10. **Preparación en un rally real** (autopiloto, semilla fija): el humano y el rival llegan a `EarlyPrep ≥ 0,8` mientras corren y están a más de 1,5 m del objetivo. La raqueta del rival queda detrás del cuerpo (z local ≥ 0,15) en el lado del plan.
 11. **Cero mutación:** la parte de no mutación pasa también en RED, por diseño. La prueba es RED porque exige además ver los cuatro estados. En un rally real, cada `Animate` deja idénticos la posición, la velocidad, la fase y el objetivo de los dos `PlayerBody`, la pelota (`RenderPosition`), la fase del rally y el transform raíz de cada jugador. En ese mismo rally aparecen los cuatro estados.
+
+Arreglo 1 (EditMode y PlayMode):
+
+12. Con el punto terminado, un split-step y una estocada que nunca se dibujaron no se reproducen (`SplitStepping` falso; apertura, cadera y estocada en 0). En un rally real cuyo punto termina sin dibujar, ningún jugador muestra split-step ni estocada en los cuadros siguientes.
+13. Si ya se estaban viendo, terminan su curva sin cortes: en el primer paso tras el fin del punto siguen por encima de 0,5, ningún paso cambia la cadera más de 1,2 cm ni la estocada más de 0,2, y a los 0,85 s están en 0.
 
 Las puertas son las de AGENTS §3: EditMode, PlayMode completo, `check-release.sh` y AutoQA `mvp`.
 

@@ -343,6 +343,7 @@ namespace SquashClash.Runtime.Visual
                 Recovering=body!=null&&bodyPhase==BodyPhase.Recovering,
                 Waiting=body!=null&&bodyPhase==BodyPhase.Waiting,
                 Serving=waitingToServe,
+                PointOver=rally!=null&&(rally.Phase==RallyPhase.PointOver||rally.Phase==RallyPhase.MatchOver),
                 FrontDistance=world.z
             });
             float early=mobility.EarlyPrep,lungeWeight=mobility.Lunge,open=mobility.SplitOpen;

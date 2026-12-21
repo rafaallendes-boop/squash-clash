@@ -30,6 +30,9 @@ namespace SquashClash.Runtime.Visual
 
         private float splitClock = -1, lungeClock = -1, lungeAmplitude;
         private bool lungeFresh;
+        // Whether the pending split step and lunge have been drawn at least once while the point was live. A trigger the
+        // figure never drew before the point ended (the rest of the point ran without a frame) is dropped, not replayed.
+        private bool splitDrawn, lungeDrawn;
 
         public float SplitHip { get; private set; }
         public float SplitLift { get; private set; }
@@ -46,14 +49,14 @@ namespace SquashClash.Runtime.Visual
         // How far forward the player is: 1 near the front wall, 0 from 3.6 m back (the T is at 5.49 m).
         public static float Frontness(float frontDistance) => Mathf.Clamp01((FrontNone - frontDistance) / (FrontNone - FrontFull));
 
-        public void TriggerSplit() => splitClock = 0;
-        public void TriggerStroke() { lungeClock = 0; lungeFresh = true; }
+        public void TriggerSplit() { splitClock = 0; splitDrawn = false; }
+        public void TriggerStroke() { lungeClock = 0; lungeFresh = true; lungeDrawn = false; }
 
         public void Reset()
         {
             splitClock = lungeClock = -1;
             lungeAmplitude = 0;
-            lungeFresh = false;
+            lungeFresh = splitDrawn = lungeDrawn = false;
             SplitHip = SplitLift = SplitOpen = SplitLand = EarlyPrep = Lunge = Recover = Ready = 0;
         }
 
@@ -68,6 +71,18 @@ namespace SquashClash.Runtime.Visual
                 return;
             }
             if (dt <= 0) return;
+
+            if (input.PointOver)
+            {
+                // The point is over: nothing new starts. What is already showing finishes its own curve, without a cut.
+                if (splitClock >= 0 && !splitDrawn) { splitClock = -1; SplitHip = SplitLift = SplitOpen = SplitLand = 0; }
+                if (lungeClock >= 0 && !lungeDrawn) { lungeClock = -1; lungeAmplitude = 0; lungeFresh = false; }
+            }
+            else
+            {
+                splitDrawn |= splitClock >= 0;
+                lungeDrawn |= lungeClock >= 0;
+            }
 
             if (splitClock >= 0)
             {
