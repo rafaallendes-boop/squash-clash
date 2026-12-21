@@ -58,8 +58,14 @@ namespace SquashClash.Runtime.Tests
             Click(language == Language.English ? "settings-language-english" : "settings-language-spanish");
             Click("settings-back");
             yield return Settle();
+            // The buttons fade their background in 0.08 s (Hud.uss); let the press on «Ajustes» finish fading.
+            yield return new WaitForSecondsRealtime(.3f);
+            yield return Settle();
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu));
         }
+
+        // Unity snaps edges to physical pixels: two equal plates can differ by one pixel (0.57 u on the SE).
+        private float Pixel => root.worldBound.height / phone.Height + .01f;
 
         private Rect Box(string name) => Find(name).worldBound;
 
@@ -157,7 +163,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(player.yMin, Is.EqualTo(daily.yMin).Within(.5f), where + ": Desafío diario and Tu jugador share the bottom row");
             Assert.That(daily.yMin, Is.GreaterThanOrEqualTo(career.yMax), where + ": two rows");
             foreach (var other in new[] { drill, daily, player })
-                Assert.That(other.width, Is.EqualTo(career.width).Within(.5f), where + ": the plates are the same width");
+                Assert.That(other.width, Is.EqualTo(career.width).Within(Pixel), where + ": the plates are the same width");
             Assert.That(drill.xMin, Is.GreaterThan(career.xMax), where + ": two columns apart");
 
             // C3: the tin, edge to edge, between the grid and the help row.
@@ -190,14 +196,14 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(link.worldBound.xMax, Is.LessThanOrEqualTo(play.xMax + .5f), where + ": " + name + " within Jugar's edges");
             }
 
-            // C5: the switches come last, 44 pt.
+            // C5: the switches come last, 46 pt.
             var audio = Find("menu-audio");
             Assert.That(audio.worldBound.yMin, Is.GreaterThanOrEqualTo(more.worldBound.yMax - .5f), where + ": the switches are under more");
             foreach (var name in Switches)
             {
                 var button = Find<Button>(name);
                 Assert.That(button.parent, Is.SameAs(audio), where + ": " + name + " in the switches row");
-                Assert.That(button.worldBound.height, Is.EqualTo(44).Within(.5f), where + ": " + name + " height");
+                Assert.That(button.worldBound.height, Is.EqualTo(46).Within(.5f), where + ": " + name + " height");
             }
             foreach (var button in Find("menu-layer").Query<Button>().ToList().Where(Shown))
                 Assert.That(button.worldBound.yMax, Is.LessThanOrEqualTo(audio.worldBound.yMax + .5f), where + ": " + button.name + " is not under the switches");

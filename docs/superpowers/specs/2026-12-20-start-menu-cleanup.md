@@ -56,8 +56,8 @@ La idea sale del propio deporte: la **chapa** (*tin*), la franja roja al pie del
 | 1 | «Jugar» | Sin cambios: amarillo pelota, Barlow 36 px, 76 pt. Sigue siendo lo más grande. |
 | 2 | «Camino a Los Ángeles», «Entrena tu golpe», «Desafío diario», «Tu jugador» | Rejilla 2×2 de placas iguales (48 pt, 15 px Rubik Bold, tiza sobre `#382d3a`, labio inferior de 3 pt). Símbolo coral a la izquierda y texto alineado a la izquierda, en hasta dos líneas. «Desafío diario» sube aquí con un símbolo de calendario nuevo. |
 | — | Chapa | Franja de 3 pt en `--line` (`#a53624`), de borde a borde. Separa el juego del resto. |
-| 3 | «¿Cómo se juega?», «Práctica guiada»/«Repetir tutorial», «Récords»; «Aceptar reto», «Ajustes», «Créditos» | Dos filas de tres, con celdas de 44 pt y sin fondo. Rubik Bold de 13 px en `--glass-soft` (`#e0c8bf`), más tenue que las placas. La ayuda va junta en la primera fila. En la segunda, «Aceptar reto» queda lejos de «Desafío diario». |
-| 4 | «Sonido», «Música», «Mano» | Interruptores con borde de 44 pt y 12 px. El estado apagado sigue marcado en cobre (`sc-toggle--off`). |
+| 3 | «¿Cómo se juega?», «Práctica guiada»/«Repetir tutorial», «Récords»; «Aceptar reto», «Ajustes», «Créditos» | Dos filas de tres, con celdas de 46 pt y sin fondo. Rubik Bold de 13 px en `--glass-soft` (`#e0c8bf`), más tenue que las placas. La ayuda va junta en la primera fila. En la segunda, «Aceptar reto» queda lejos de «Desafío diario». |
+| 4 | «Sonido», «Música», «Mano» | Interruptores con borde de 46 pt y 12 px. El estado apagado sigue marcado en cobre (`sc-toggle--off`). |
 
 Espacios: 6 pt dentro de un grupo y 12–14 pt entre grupos. La rejilla de modos y las filas de abajo comparten el mismo ancho y los mismos bordes.
 
@@ -84,10 +84,10 @@ Paleta (Cobre, sin colores nuevos): fondo `--ink` `#211c26`, placa `#382d3a`, te
 `ZStartMenuCleanupTests`, en SE y Pro, ES y EN:
 
 - C1: los 13 accesos públicos se ven, están habilitados y cada uno abre su pantalla.
-- C2: la rejilla `menu-modes` va bajo «Jugar». Tiene 2×2 placas del mismo tamaño, con «Camino» y «Entrena» arriba y «Desafío diario» y «Tu jugador» abajo, y su ancho es el de «Jugar».
+- C2: la rejilla `menu-modes` va bajo «Jugar» (los anchos iguales se cotejan con la tolerancia de un píxel físico, porque Unity ajusta los bordes a píxel). Tiene 2×2 placas del mismo tamaño, con «Camino» y «Entrena» arriba y «Desafío diario» y «Tu jugador» abajo, y su ancho es el de «Jugar».
 - C3: la chapa `menu-tin` se ve entre la rejilla y la ayuda, de borde a borde y en color `--line`.
 - C4: la ayuda (`menu-links`: «¿Cómo se juega?», guiada y «Récords») y los ajustes (`menu-more`: «Aceptar reto», «Ajustes» y «Créditos») van bajo la chapa, sin fondo y con letra más pequeña que las placas. Las placas sí tienen fondo.
-- C5: los interruptores van al final y miden 44 pt.
+- C5: los interruptores van al final y miden 46 pt.
 - C6: bajo el póster hay como mucho 6 filas de botones, y `menu-art` mide de alto al menos su ancho × 160/390, así que el dibujo se pinta a todo el ancho.
 - C7: ningún texto se corta en ES ni en EN.
 
@@ -95,6 +95,10 @@ Los tests anteriores que fijaban la geometría vieja se actualizan a esta spec, 
 
 - `ZShotDrillMenuLayoutTests.Menu_EntryFitsUnderJugar`: «Entrena» es una placa de la rejilla bajo «Jugar», alineada con su borde derecho, de 48 pt y 15 px.
 - `ZGuidedRallyLayoutTests`: el acceso guiado va en `menu-links`, justo después de «¿Cómo se juega?».
+
+### Ajuste tras la primera corrida GREEN
+
+El RED (`f5001aa4`) fijaba celdas e interruptores de 44 pt. En la primera corrida GREEN, Unity ajustó esos 44 pt a entre 43,80 y 43,96 u en los teléfonos, por debajo de la regla de 44 pt de los tests anteriores (`MenuAndCredits_EveryButtonIsAtLeast44PtBothWays` y `Menu_OffersTheHand_AndRemembersIt`). Se suben a 46 pt, la altura que ya tenían los interruptores, y C5 pasa a 46 pt. El cambio es más estricto con el tamaño del dedo, no más laxo. La igualdad de anchos de las placas se coteja con un píxel físico de tolerancia (0,57 u en el SE). La corrida midió 187,23 contra 186,66 u, porque Unity ajusta cada borde al píxel.
 
 ## 6. Fuera de alcance
 
