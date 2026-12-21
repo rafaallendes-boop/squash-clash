@@ -32,6 +32,9 @@ namespace SquashClash.Runtime.Visual
         public float Head {get;private set;}
         public float Duration {get;private set;}
         public ReplayStage Stage {get;private set;}
+        // RAL-210: the director that plans the camera of this replay (null when there was no main camera) and the angle on the air at the head.
+        public ReplayDirector Director=>lens?.Director;
+        public ReplayAngle Angle=>lens!=null?lens.Director.AngleAt(Head):ReplayAngle.BackGlass;
         // True: it was seen to the end. False: it was cut (Cut, a point that begins, the mode that changes).
         public event Action<bool> Ended;
         private AppBootstrap app;private RallyDirector rally;private ReplayRecorder recorder;private BallView ball;private PlaceholderPlayers players;
@@ -135,6 +138,7 @@ namespace SquashClash.Runtime.Visual
             // The recorder forgot the point under an open replay (Demo was switched on: spec 8.6): there is nothing left to show, so it is cut, not frozen.
             if(!buffer.Sample(Head,pose)){End(false);return;}
             Stage.Apply(pose);
+            lens?.Show(Head);
             // Each contact sounds once, at the first frame the head reaches it, whatever the speed.
             for(int i=0;i<buffer.EventCount;i++)
             {

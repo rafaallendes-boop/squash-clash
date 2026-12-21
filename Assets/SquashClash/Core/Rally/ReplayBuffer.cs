@@ -66,6 +66,13 @@ namespace SquashClash.Core.Rally
         private int Slot(int logical)=>(head+logical)%Capacity;
         private int Last=>Slot(Count-1);
 
+        // Seconds from the oldest frame held to this frame: the axis of Sample and of EventTime.
+        public float FrameTime(int frame)
+        {
+            if((uint)frame>=Count)throw new ArgumentOutOfRangeException(nameof(frame));
+            return time[Slot(frame)]-time[head];
+        }
+
         // Read only the three centres for composing a replay. Walking the stored frames keeps
         // even a single-frame side-wall contact, without sampling rotations or allocating a pose.
         public void ReadPositions(int frame, out Vector3? visibleBall, out Vector3 human, out Vector3 rival)

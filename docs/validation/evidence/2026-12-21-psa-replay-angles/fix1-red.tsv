@@ -1,0 +1,40 @@
+# RED at be5f712f (Codex r1 fixes; tests only, no production change). Passed in RED by design: the oracle of today's seat (characterization, 2 aspects), the mid-replay cut test (already held) and the two ZReplayAngles tests that were already green. Every failure is an assertion. EditMode filter "ReplayDirector": total=28 passed=26 failed=2. PlayMode filter "ZReplayAngles": total=10 passed=2 failed=8.
+suite	test	result	message
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.ABufferShorterThanTwoMinDwells_IsOneBackGlassShot_EvenWhenAFinaleWouldFit	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.AFinaleWithFLessThanMinDwell_OrWithLessThanFinaleMinLeft_IsNotCreated	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.BackGlassOverTheWholeBuffer_IsTheSamePoseAsReplayLensCompose(0.46f,-1)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.BackGlassOverTheWholeBuffer_IsTheSamePoseAsReplayLensCompose(0.46f,1)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.BackGlassOverTheWholeBuffer_IsTheSamePoseAsReplayLensCompose(0.5625f,-1)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.BackGlassOverTheWholeBuffer_IsTheSamePoseAsReplayLensCompose(0.5625f,1)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.CourtLevel_MovesSmoothly_WhateverTheRecordingRate(60)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.CourtLevel_MovesSmoothly_WhateverTheRecordingRate(120)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.CourtLevel_NearTheEndOfTheClip_FollowsTheTimeMeanOfTheClippedWindow	Failed	camera x at 0.1 s from the end   Expected: 4.0250001f +/- 0.00100000005f   But was:  3.98000026f
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.CourtLevel_WithAGapRecording_MovesSmoothly_EvenWithFramesEveryQuarterSecond	Failed	moves at most 5 cm per 1/60 s   Expected: less than or equal to 0.0500000007f   But was:  0.236297846f
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.EveryCut_IsAFrontWallContact_NoShotIsShorterThanMinDwell_AndTheShotsTileTheClip(14.0f,2.0f,12.0f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.EveryCut_IsAFrontWallContact_NoShotIsShorterThanMinDwell_AndTheShotsTileTheClip(20.0f,2.0f,0.0f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.EveryCut_IsAFrontWallContact_NoShotIsShorterThanMinDwell_AndTheShotsTileTheClip(12.0f,1.0f,11.0f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.EveryCut_IsAFrontWallContact_NoShotIsShorterThanMinDwell_AndTheShotsTileTheClip(9.3f,2.4f,8.5f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.FrameTime_IsTheTimeSinceTheOldestFrame_AlsoAfterTheRingDropsFrames	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.Legibility_TheBallAndBothPlayersStayInsideTheFrame_InEveryShotAtBothAspects(0.46f,2.0f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.Legibility_TheBallAndBothPlayersStayInsideTheFrame_InEveryShotAtBothAspects(0.46f,1.0f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.Legibility_TheBallAndBothPlayersStayInsideTheFrame_InEveryShotAtBothAspects(0.5625f,2.0f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.Legibility_TheBallAndBothPlayersStayInsideTheFrame_InEveryShotAtBothAspects(0.5625f,1.0f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.Positions_AreBehindTheBackGlass_TheCornerIsOffCentre_AndCourtLevelIsLowerThanBackGlass(0.46f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.Positions_AreBehindTheBackGlass_TheCornerIsOffCentre_AndCourtLevelIsLowerThanBackGlass(0.5625f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.TheFieldOfView_IsConstantInsideEachShot_AndThePoseDoesNotDependOnTheOrderOfTheQueries	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.ThePlan_IsDeterministic_AndDoesNotDependOnTheAspectOrTheFrameRate	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.TheSyntheticRally_CutsAtTheHandWorkedTimes_AndTheFinaleStartsWhereTheSlowMotionDoes	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.TodaysSeatOracle_AgreesWithComposeAndWithBackGlassOverTheWholeBuffer(0.46f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.TodaysSeatOracle_AgreesWithComposeAndWithBackGlassOverTheWholeBuffer(0.5625f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.WithOnlyRivalSwings_TheAnchorIsTheLastOneBeforeThePointEnd	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.WithoutAnAnchor_ThereIsNoFinale_AndTheCutsRunToTheEnd	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.CuttingInTheMiddle_GivesTheGameCameraBack_AndRemovesTheReplayCamera	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheCameraNames_AreInTheTable_InBothLanguages	Failed	TearDown : Unhandled log message: '[Error] Invalid index 7 7 0'. Use UnityEngine.TestTools.LogAssert.Expect
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.ThePlayer_OpensOnBackGlass_CutsToTheCornerAtTheFirstCut_AndTheLensFollowsThePose	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(SE-375x667)	Failed	SE-375x667 Spanish BackGlass: half way through its 0.18 s fade   Expected: 0.5f +/- 0.00999999978f   But was:  0.0f
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(Mini-375x812)	Failed	Mini-375x812 Spanish BackGlass: half way through its 0.18 s fade   Expected: 0.5f +/- 0.00999999978f   But was:  0.0f
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(Pro-402x874)	Failed	Pro-402x874 Spanish BackGlass: half way through its 0.18 s fade   Expected: 0.5f +/- 0.00999999978f   But was:  0.0f
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(ProMax-430x932)	Failed	ProMax-430x932 Spanish BackGlass: half way through its 0.18 s fade   Expected: 0.5f +/- 0.00999999978f   But was:  0.0f
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(ProMax-440x956)	Failed	ProMax-440x956 Spanish BackGlass: half way through its 0.18 s fade   Expected: 0.5f +/- 0.00999999978f   But was:  0.0f
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(iPhone16-393x852)	Failed	iPhone16-393x852 Spanish BackGlass: half way through its 0.18 s fade   Expected: 0.5f +/- 0.00999999978f   But was:  0.0f
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheWholeCameraRow_FadesIn_OverTheFirstEighteenHundredthsOfASecond	Failed	right after opening the row is not fully shown   Expected: less than 1.0f   But was:  1.0f

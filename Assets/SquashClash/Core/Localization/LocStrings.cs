@@ -411,6 +411,9 @@ namespace SquashClash.Core.Localization
             T("replay.slow","Cámara lenta","Slow motion");
             T("replay.skip","Saltar","Skip");
             T("replay.point","Punto {0} · {1}","Point {0} · {1}");
+            T("replay.camera.backGlass","Vidrio trasero","Back glass");
+            T("replay.camera.glassCorner","Esquina de vidrio","Glass corner");
+            T("replay.camera.courtLevel","A ras de cancha","Court level");
             T("shot.p1Unavailable","First Shot no disponible con P1","First Shot unavailable with P1");
             T("sling.cancel.card","✕ Cancelar {0}\nLímite {1} mm\ndesde donde fijaste\n{2}","✕ Cancel {0}\nLimit {1} mm\nfrom where you locked\n{2}");
             T("sling.cancel.inside","DENTRO: suelta","INSIDE: release");

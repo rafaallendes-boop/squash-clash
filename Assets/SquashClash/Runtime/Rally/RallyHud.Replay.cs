@@ -21,11 +21,13 @@ namespace SquashClash.Runtime.Rally
         public static string ReplayOpenText=>Loc.Get("replay.open");
         public static string ReplaySlowText=>Loc.Get("replay.slow");
         public static string ReplaySkipText=>Loc.Get("replay.skip");
+        // RAL-210: the name of the camera on the air, under the replay's title.
+        public static string ReplayCameraText(ReplayAngle angle)=>Loc.Get(angle==ReplayAngle.GlassCorner?"replay.camera.glassCorner":angle==ReplayAngle.CourtLevel?"replay.camera.courtLevel":"replay.camera.backGlass");
         private VisualElement replayRow,replayLayer,replayDot;
         private Button replayButton,replaySlowButton,replaySkipButton;
-        private Label replayKind,replayPoint,replayTitle;
+        private Label replayKind,replayPoint,replayTitle,replayCamera;private VisualElement replayCameraRow;
         private ReplayPlayer replayPlayer;private ReplayRecorder replayRecorder;private RacketGreetingPose replayGreeting;
-        private bool replayOpen,replaySlow;private int replayKey=-1;private string replayKindShown,replayPointShown;
+        private bool replayOpen,replaySlow;private int replayKey=-1;private ReplayAngle? replayAngleShown;private float replayFade=1f;private string replayKindShown,replayPointShown;
         // Read-out for the tests: the replay layer is up.
         public bool ReplayOpen=>replayOpen;
 
@@ -50,7 +52,12 @@ namespace SquashClash.Runtime.Rally
             app.GetComponent<SafeAreaLayout>()?.Fit(replayLayer,float.NaN,0);
             var tag=new VisualElement{name="match-replay-tag",pickingMode=PickingMode.Ignore};tag.AddToClassList("sc-replay-tag");replayLayer.Add(tag);
             replayDot=new VisualElement{name="match-replay-dot",pickingMode=PickingMode.Ignore};replayDot.AddToClassList("sc-replay-dot");tag.Add(replayDot);
-            replayTitle=Text("","sc-replay-title");replayTitle.name="match-replay-title";tag.Add(replayTitle);
+            // The title and, under it, the camera on the air: a red tally bar and its name (RAL-210), as a broadcast marks the live camera.
+            var column=new VisualElement{pickingMode=PickingMode.Ignore};column.AddToClassList("sc-replay-tag-text");tag.Add(column);
+            replayTitle=Text("","sc-replay-title");replayTitle.name="match-replay-title";column.Add(replayTitle);
+            var cameraRow=new VisualElement{name="match-replay-camera",pickingMode=PickingMode.Ignore};cameraRow.AddToClassList("sc-replay-camera");column.Add(cameraRow);replayCameraRow=cameraRow;
+            var tally=new VisualElement{name="match-replay-tally",pickingMode=PickingMode.Ignore};tally.AddToClassList("sc-replay-tally");cameraRow.Add(tally);
+            replayCamera=Text("","sc-replay-camera-name");replayCamera.name="match-replay-camera-name";cameraRow.Add(replayCamera);
             var bar=new VisualElement{name="match-replay-card",pickingMode=PickingMode.Ignore};bar.AddToClassList("sc-replay-card");replayLayer.Add(bar);
             replaySlowButton=PlainButton(bar,"match-replay-slow",ReplaySlowText,ToggleReplaySlow);
             replaySkipButton=PlainButton(bar,"match-replay-skip",ReplaySkipText,SkipReplay);replaySkipButton.AddToClassList("sc-button--primary");
@@ -97,7 +104,15 @@ namespace SquashClash.Runtime.Rally
                 if(kind!=replayKindShown){replayKindShown=kind;replayKind.text=kind;}
                 if(point!=replayPointShown){replayPointShown=point;replayPoint.text=point;}
             }
-            if(replayOpen)PlaceFloor(replayLayer);
+            if(replayOpen){PlaceFloor(replayLayer);RefreshReplayCamera();}
+        }
+        // The name of the camera on the air changes only at a cut; the new name fades in (TickReplay).
+        private void RefreshReplayCamera()
+        {
+            if(replayPlayer==null)return;
+            var angle=replayPlayer.Angle;
+            if(replayAngleShown==angle)return;
+            replayAngleShown=angle;replayCamera.text=ReplayCameraText(angle);replayFade=0f;replayCameraRow.style.opacity=0f;
         }
 
         private void OpenReplay()
@@ -111,6 +126,7 @@ namespace SquashClash.Runtime.Rally
             // The metrics keep the match this replay was opened on, whatever the match id becomes before it ends.
             app.UserEvents?.BeginReplay(kind,point,shots);
             replayTitle.text=Loc.Format("replay.title",point,StrokesText(shots));
+            replayAngleShown=null;RefreshReplayCamera();
             // Like the result layer: it starts under the header, whose buttons stay usable.
             var head=replayLayer.parent.Q("boot-header");
             if(head!=null&&!float.IsNaN(head.worldBound.yMax))replayLayer.style.top=head.worldBound.yMax-replayLayer.parent.worldBound.yMin+8;
@@ -139,7 +155,9 @@ namespace SquashClash.Runtime.Rally
         {
             if(!replayOpen)return;
             replayPulse+=dt;replayDot.style.opacity=.55f+.45f*(.5f+.5f*Mathf.Sin(replayPulse*Mathf.PI*1.6f));
+            if(replayFade<1f){replayFade=Mathf.Min(1f,replayFade+dt/ReplayCameraFadeSeconds);replayCameraRow.style.opacity=replayFade;}
         }
         private float replayPulse;
+        private const float ReplayCameraFadeSeconds=.18f;
     }
 }

@@ -1,0 +1,380 @@
+# GREEN on top of 5f044982 (the commit that adds this file). EditMode filter "ReplayDirector|ReplayBuffer|ArenaReaction|BestPoint|ReplaySlowWindow|Loc": total=201 passed=201 failed=0. PlayMode filter "ZReplay|ZPlayerLocalization" (original run): total=169 passed=161 failed=8: 6 are ZReplayAnglesTests.TheTag_* (stale layout in the test: no frame between the text change and AssertFits, fixed in the test) and 2 are Music_* tests (not vacuous: the match music is playing under the result) that fail before any replay opens, unexplained, NOT retried. After the test fix, PlayMode filter "ZReplayAngles" only: total=8 passed=8 failed=0.
+suite	test	result	message
+editmode	SquashClash.Core.Tests.Court.CourtThemeTests.Names_AreLocalizedInBothLanguages	Passed	
+editmode	SquashClash.Core.Tests.Localization.CoreEnglishTests.Career_FinalLead_PromisesNoNextStage	Passed	
+editmode	SquashClash.Core.Tests.Localization.CoreEnglishTests.Career_NewButtons_AndTheRenamedStages	Passed	
+editmode	SquashClash.Core.Tests.Localization.CoreEnglishTests.Career_TitleRowsLeadAndResults	Passed	
+editmode	SquashClash.Core.Tests.Localization.CoreEnglishTests.Drills_NamesRowsAndSplit	Passed	
+editmode	SquashClash.Core.Tests.Localization.CoreEnglishTests.RallyText_PlayersSidesAndCauses	Passed	
+editmode	SquashClash.Core.Tests.Localization.CoreEnglishTests.RallyText_VsPlateAndServeHint	Passed	
+editmode	SquashClash.Core.Tests.Localization.CoreEnglishTests.Referee_CallsTinAndMatchBall	Passed	
+editmode	SquashClash.Core.Tests.Localization.CoreEnglishTests.ResultCard_PointSummaryAndStrokeOfTheMatch	Passed	
+editmode	SquashClash.Core.Tests.Localization.CoreEnglishTests.RivalStyle_DisplayNameInSpanish_IsTheName	Passed	
+editmode	SquashClash.Core.Tests.Localization.CoreEnglishTests.RivalStyle_DisplayNameIsEnglish_ButTheNameKeptForMetricsIsNot	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.AtBoot_TheStoredChoiceRules_ExceptInTheEditorAndBatch(2,"Spanish",False,English)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.AtBoot_TheStoredChoiceRules_ExceptInTheEditorAndBatch(0,"English",False,English)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.AtBoot_TheStoredChoiceRules_ExceptInTheEditorAndBatch(1,"English",False,Spanish)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.AtBoot_TheStoredChoiceRules_ExceptInTheEditorAndBatch(7,"English",False,English)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.AtBoot_TheStoredChoiceRules_ExceptInTheEditorAndBatch(2,"English",True,Spanish)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.AtBoot_TheStoredChoiceRules_ExceptInTheEditorAndBatch(0,"English",True,Spanish)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Choices_AreAutomaticSpanishEnglish_InThatOrder	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Key_IsTheGamesOwn	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Labels_ReadInBothLanguages_AndNameEachLanguageInItsOwn	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.OnChoose_AppliesAtOnce(English,"Spanish",True,English)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.OnChoose_AppliesAtOnce(Spanish,"English",True,Spanish)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.OnChoose_AppliesAtOnce(Automatic,"English",True,Spanish)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.OnChoose_AppliesAtOnce(Automatic,"English",False,English)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.OnChoose_AppliesAtOnce(English,"Spanish",False,English)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Resolve_AnExplicitChoiceWins_AutomaticFollowsTheIphone(Spanish,"English",Spanish)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Resolve_AnExplicitChoiceWins_AutomaticFollowsTheIphone(English,"Spanish",English)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Resolve_AnExplicitChoiceWins_AutomaticFollowsTheIphone(English,"Portuguese",English)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Resolve_AnExplicitChoiceWins_AutomaticFollowsTheIphone(Automatic,"English",English)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Resolve_AnExplicitChoiceWins_AutomaticFollowsTheIphone(Automatic,"Spanish",Spanish)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Resolve_AnExplicitChoiceWins_AutomaticFollowsTheIphone(Automatic,"French",Spanish)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Resolve_AnExplicitChoiceWins_AutomaticFollowsTheIphone(Automatic,"",Spanish)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.SettingsTexts_ReadInBothLanguages	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Stored_ReadsBack_AndAnythingElseIsAutomatic(0,Automatic)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Stored_ReadsBack_AndAnythingElseIsAutomatic(1,Spanish)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Stored_ReadsBack_AndAnythingElseIsAutomatic(2,English)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Stored_ReadsBack_AndAnythingElseIsAutomatic(-1,Automatic)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Stored_ReadsBack_AndAnythingElseIsAutomatic(3,Automatic)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LanguageSettingsTests.Stored_ReadsBack_AndAnythingElseIsAutomatic(99,Automatic)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.ChallengeEntries_ReadInBothLanguages	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.DeviceLanguage_EnglishOnlyForEnglish("English",English)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.DeviceLanguage_EnglishOnlyForEnglish("Spanish",Spanish)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.DeviceLanguage_EnglishOnlyForEnglish("Portuguese",Spanish)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.DeviceLanguage_EnglishOnlyForEnglish("Unknown",Spanish)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.DeviceLanguage_EnglishOnlyForEnglish("",Spanish)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.English_IsUsedWhenCurrent	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.English_MenuTagline_SaysPullDown	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.English_TutorialPull_SaysDown	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.EveryKey_HasSpanishAndEnglish	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.FormerLiterals_HaveEnglish	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.NoValue_IsEmpty	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.Placeholders_MatchAcrossLanguages_AndFormat	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.Plurals_ComeInPairs	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.Spanish_IsTheDefault	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.Spanish_IsTheInitialLanguage_WithoutSettingIt	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.Spanish_IsTodaysText	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTests.UnknownKey_ShowsItself	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTranslateTests.AnythingElse_IsLeftAlone("Dificultad: Media")	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTranslateTests.AnythingElse_IsLeftAlone("Dificultad: {0}")	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTranslateTests.AnythingElse_IsLeftAlone("Práctica (dev)")	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTranslateTests.AnythingElse_IsLeftAlone("v0.1.0")	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTranslateTests.AnythingElse_IsLeftAlone("")	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTranslateTests.AnythingElse_IsLeftAlone(null)	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTranslateTests.ATableText_IsSwapped("Jugar",Spanish,English,"Play")	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTranslateTests.ATableText_IsSwapped("Play",English,Spanish,"Jugar")	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTranslateTests.ATableText_IsSwapped("Volver",Spanish,English,"Back")	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTranslateTests.ATableText_IsSwapped("Sonido: no",Spanish,English,"Sound: off")	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTranslateTests.ATableText_IsSwapped("Automatic (iPhone)",English,Spanish,"Automático (iPhone)")	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTranslateTests.EveryPlainEntry_GoesAcrossAndBack_OrIsLeftAloneWhenAmbiguous	Passed	
+editmode	SquashClash.Core.Tests.Localization.LocTranslateTests.SameLanguage_IsLeftAlone	Passed	
+editmode	SquashClash.Core.Tests.MatchRetentionTests.DailyRivalDependsOnlyOnTheLocalCalendarDate	Passed	
+editmode	SquashClash.Core.Tests.MatchRetentionTests.FeedbackOpensOnlyALocalizedMailDraft(Spanish,"Enviar comentarios","Comentarios sobre Squash Titans")	Passed	
+editmode	SquashClash.Core.Tests.MatchRetentionTests.FeedbackOpensOnlyALocalizedMailDraft(English,"Send feedback","Squash Titans feedback")	Passed	
+editmode	SquashClash.Core.Tests.Players.PlayerSideTraitsTests.TheStrokeAxisNamesAreLocalised	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.CareerGameResetAtSevenLoveIsNotAComeback	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.ExistingCourtShaderCarriesEachVenuesLight(Barrio)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.ExistingCourtShaderCarriesEachVenuesLight(Cobre)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.ExistingCourtShaderCarriesEachVenuesLight(Noche)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.LongPointNeedsTwelveAndAWinner_EvenOutsideAMatch(Human)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.LongPointNeedsTwelveAndAWinner_EvenOutsideAMatch(Rival)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.MatchBallAndSaveFollowTheActualTargetAndMargin	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.MatchSetupGameDoesNotCarrySevenLoveIntoOneAll	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.OnlyTheDrawSeesThePushAndDisablingRestoresTheLens	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.OnlyTheFirstTieAfterThreeDownGetsTheWave(Human)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.OnlyTheFirstTieAfterThreeDownGetsTheWave(Rival)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.RematchDoesNotInheritAnUnfinishedComeback	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.46f,-1)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.46f,1)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.562f,-1)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.ReplaySeatFollowsLastVisibleSideAndFitsBothBackCorners(0.562f,1)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.TheMoveIsConfinedToTheBreakAndNeverMovesTheServeGuide	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.ThreeDownThenLevelInEitherGameIsAComeback(True)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ArenaReactionTests.ThreeDownThenLevelInEitherGameIsAComeback(False)	Passed	
+editmode	SquashClash.Core.Tests.Rally.BestPointTests.BoastWinner_NeedsAWonPointWhoseLastAppliedStrokeWasABoast	Passed	
+editmode	SquashClash.Core.Tests.Rally.BestPointTests.Fallback_ExposesTheShotsOfTheLongestRally	Passed	
+editmode	SquashClash.Core.Tests.Rally.BestPointTests.LexicographicOrder_Table	Passed	
+editmode	SquashClash.Core.Tests.Rally.BestPointTests.NoPoints_HasNoSelection	Passed	
+editmode	SquashClash.Core.Tests.Rally.BestPointTests.OnPointEnded_ReturnsTrueOnlyWhenThePointBecomesTheSelection	Passed	
+editmode	SquashClash.Core.Tests.Rally.BestPointTests.PointCounters_StartFromZeroEachPoint	Passed	
+editmode	SquashClash.Core.Tests.Rally.BestPointTests.Reset_ClearsSelectionCountersAndPointNumbering	Passed	
+editmode	SquashClash.Core.Tests.Rally.BestPointTests.Selection_ExposesTheCountsOfThePoint	Passed	
+editmode	SquashClash.Core.Tests.Rally.BestPointTests.Selection_IsAlwaysTheLastPointOrThePreviousSelection_AndMatchesABruteForceOracle	Passed	
+editmode	SquashClash.Core.Tests.Rally.BestPointTests.Strokes_CountOnlyWhenApplied	Passed	
+editmode	SquashClash.Core.Tests.Rally.CareerLadderTests.ALockedOrUnknownStage_CountsForNothing(1)	Passed	
+editmode	SquashClash.Core.Tests.Rally.CareerLadderTests.ALockedOrUnknownStage_CountsForNothing(5)	Passed	
+editmode	SquashClash.Core.Tests.Rally.CareerLadderTests.ALockedOrUnknownStage_CountsForNothing(7)	Passed	
+editmode	SquashClash.Core.Tests.Rally.CareerLadderTests.ALockedOrUnknownStage_CountsForNothing(8)	Passed	
+editmode	SquashClash.Core.Tests.Rally.CareerLadderTests.ALockedOrUnknownStage_CountsForNothing(11)	Passed	
+editmode	SquashClash.Core.Tests.Rally.CareerLadderTests.ALockedOrUnknownStage_CountsForNothing(-1)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.AllocationCounter_SeesADeliberateAllocation_PositiveControl	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Append_AllocatesNothing_InSteadyState	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Clear_EmptiesFramesAndEventsAndRestartsTime	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Constructor_RejectsOutOfRangeArguments	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.DefaultSizing_FortySecondsAt60Fps_KeepsTheWholeSpan	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.DurationCap_DropsSeveralFramesAtOnceAfterALongStep	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.DurationCap_DropsTheOldestFrames	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.DurationCap_NeverEmptiesTheBuffer	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Events_AreStampedWithTheCurrentTimeAndReadBack	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Events_FollowTheTrimmingOfFrames	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Events_RingKeepsTheLastOnes	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.EventTime_OnAnEmptyBuffer_IsZero	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.NewBuffer_IsEmpty	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Ring_KeepsEveryFrameInOrderAfterManyWraps	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Ring_KeepsTheLastNFrames	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Sample_ClampsAtBothEnds	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Sample_FlagsTakeTheNearestFrame	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Sample_InterpolatesBetweenUnevenSteps	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Sample_InterpolatesPositionsScalesAndAlpha_AndSlerpsRotations	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Sample_NearTheNewestFrame_NeverReadsPastTheHeldFrames	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Sample_OfASingleFrameReturnsIt	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Setters_NeverTouchANeighbouringFrame_AtTheEdgeIndices	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayBufferTests.Setters_RejectIndicesOutOfRange	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.ABufferShorterThanTwoMinDwells_IsOneBackGlassShot_EvenWhenAFinaleWouldFit	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.AFinaleWithFLessThanMinDwell_OrWithLessThanFinaleMinLeft_IsNotCreated	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.BackGlassOverTheWholeBuffer_IsTheSamePoseAsReplayLensCompose(0.46f,-1)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.BackGlassOverTheWholeBuffer_IsTheSamePoseAsReplayLensCompose(0.46f,1)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.BackGlassOverTheWholeBuffer_IsTheSamePoseAsReplayLensCompose(0.5625f,-1)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.BackGlassOverTheWholeBuffer_IsTheSamePoseAsReplayLensCompose(0.5625f,1)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.CourtLevel_MovesSmoothly_WhateverTheRecordingRate(60)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.CourtLevel_MovesSmoothly_WhateverTheRecordingRate(120)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.EveryCut_IsAFrontWallContact_NoShotIsShorterThanMinDwell_AndTheShotsTileTheClip(14.0f,2.0f,12.0f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.EveryCut_IsAFrontWallContact_NoShotIsShorterThanMinDwell_AndTheShotsTileTheClip(20.0f,2.0f,0.0f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.EveryCut_IsAFrontWallContact_NoShotIsShorterThanMinDwell_AndTheShotsTileTheClip(12.0f,1.0f,11.0f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.EveryCut_IsAFrontWallContact_NoShotIsShorterThanMinDwell_AndTheShotsTileTheClip(9.3f,2.4f,8.5f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.FrameTime_IsTheTimeSinceTheOldestFrame_AlsoAfterTheRingDropsFrames	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.Legibility_TheBallAndBothPlayersStayInsideTheFrame_InEveryShotAtBothAspects(0.46f,2.0f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.Legibility_TheBallAndBothPlayersStayInsideTheFrame_InEveryShotAtBothAspects(0.46f,1.0f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.Legibility_TheBallAndBothPlayersStayInsideTheFrame_InEveryShotAtBothAspects(0.5625f,2.0f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.Legibility_TheBallAndBothPlayersStayInsideTheFrame_InEveryShotAtBothAspects(0.5625f,1.0f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.Positions_AreBehindTheBackGlass_TheCornerIsOffCentre_AndCourtLevelIsLowerThanBackGlass(0.46f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.Positions_AreBehindTheBackGlass_TheCornerIsOffCentre_AndCourtLevelIsLowerThanBackGlass(0.5625f)	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.TheFieldOfView_IsConstantInsideEachShot_AndThePoseDoesNotDependOnTheOrderOfTheQueries	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.ThePlan_IsDeterministic_AndDoesNotDependOnTheAspectOrTheFrameRate	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.TheSyntheticRally_CutsAtTheHandWorkedTimes_AndTheFinaleStartsWhereTheSlowMotionDoes	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.WithOnlyRivalSwings_TheAnchorIsTheLastOneBeforeThePointEnd	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplayDirectorTests.WithoutAnAnchor_ThereIsNoFinale_AndTheCutsRunToTheEnd	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.AllocationCounter_SeesADeliberateAllocation_PositiveControl	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.Anchor_IsTheLastHumanStrokeBeforeThePointEnd_EvenWithARivalSwingAfterIt	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.Find_AllocatesNothing	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.From_NeverBelowZero	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.NoWindow_Cases	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.Order_IsByIndex_WhenTheTimesAreEqual	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.To_IsDuration_WhenThePointEndIsOnTheLastFrameAndTheCapIsBeyond	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.To_IsTheCap_WhenThePointEndComesLater	Passed	
+editmode	SquashClash.Core.Tests.Rally.ReplaySlowWindowTests.To_IsThePointEnd_WhenItComesFirst	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.start","Práctica guiada","Guided practice")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.replay","Repetir tutorial","Replay tutorial")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.aim","Toca la pared del frente donde quieres mandar la pelota.","Touch the front wall where you want the ball to go.")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.pull","Sin levantar el dedo, deslízalo hacia abajo para cargar el golpe.","Keep your finger down and pull down to build power.")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.waitForRing","Mantén el dedo apoyado hasta que el anillo calce dentro del triángulo.","Keep your finger down until the ring fits inside the triangle.")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.releaseNow","¡Suelta ahora!","Release now!")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.tryAgain","Vuelve a tocar la pared del frente y mantén el dedo apoyado hasta que te avisemos.","Touch the front wall again and keep your finger down until you see the cue.")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.watchShot","Mira el golpe.","Watch the shot.")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.releaseLive","Suelta cuando el anillo calce dentro del triángulo.","Release when the ring fits inside the triangle.")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.held","Soltaste un poco antes. Te ayudamos.","You released a little early. We helped.")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.normalAttempt","Sin ayuda. Intento {0} de {1}.","No assist. Attempt {0} of {1}.")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.nextBall","Inténtalo con la siguiente pelota.","Try with the next ball.")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.done","Práctica guiada completa","Guided practice complete")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.summaryPerfect","Perfectos: {0} de {1}","Perfect shots: {0} of {1}")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.again","Otra vez","Play again")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.goToMatch","Ir al partido","Go to match")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.back","Volver","Back")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.unavailable","No pudimos preparar la pelota.","We couldn't set up the ball.")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("guidedRally.retry","Reintentar","Try again")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("hint.stamina","Esta es tu barra de energía. Si baja lo suficiente, corres más despacio.","This is your stamina bar. If it drops low enough, you run slower.")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("menu.play","Jugar","Play")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("menu.howTo","¿Cómo se juega?","How to play")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("menu.drills","Entrena tu golpe","Train your shot")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("tutorial.skip","Saltar","Skip")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("pause.continue","Continuar","Resume")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.ApprovedTextExistsInBothCatalogs("drills.toMenu","Volver al menú","Back to menu")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.FormatsAllFourAttemptsAndZeroPerfects(Spanish,"Sin ayuda. Intento "," de 4.","Perfectos: 0 de 4")	Passed	
+editmode	SquashClash.Core.Tests.Shot.GuidedRallyLocalizationTests.FormatsAllFourAttemptsAndZeroPerfects(English,"No assist. Attempt "," of 4.","Perfect shots: 0 of 4")	Passed	
+editmode	SquashClash.Core.Tests.Shot.SlingModelTests.LockOutsideUsefulAreaIsBlocked_EvenIfSpaceExistsAbove	Passed	
+editmode	SquashClash.Core.Tests.Shot.SlingModelTests.NeutralAboveLock_IsZeroWithoutCancel	Passed	
+editmode	SquashClash.Core.Tests.Shot.SlingModelTests.PowerIsZeroBeforeLock_IncludingDownwardAim	Passed	
+editmode	SquashClash.Core.Tests.Shot.SlingModelTests.ReleaseAloneDoesNotCreateLock_WithoutPriorTick	Passed	
+editmode	SquashClash.Core.Tests.Shot.SlingModelTests.TapAndLongHoldWithoutDrag_DoNotLock	Passed	
+editmode	SquashClash.Core.Tests.Shot.SlingModelTests.TopSpaceUsesLateralFallback_AndNoSpacePreventsLock	Passed	
+editmode	SquashClash.Core.Tests.StorePrepTests.StoreLinks_AcceptsOnlyTheCurrentLocalizedSupportDraft(Spanish)	Passed	
+editmode	SquashClash.Core.Tests.StorePrepTests.StoreLinks_AcceptsOnlyTheCurrentLocalizedSupportDraft(English)	Passed	
+playmode	SquashClash.Runtime.Tests.ZPlayerLocalizationTests.PlayerScreensUseTheSelectedLanguage(English)	Passed	
+playmode	SquashClash.Runtime.Tests.ZPlayerLocalizationTests.PlayerScreensUseTheSelectedLanguage(Spanish)	Passed	
+playmode	SquashClash.Runtime.Tests.ZPlayerLocalizationTests.SavedVibrationDoesNotMuteTheEditor(False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZPlayerLocalizationTests.SavedVibrationDoesNotMuteTheEditor(True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZPlayerLocalizationTests.SettingsKeepTheSavedLanguageAndStopVibration	Passed	
+playmode	SquashClash.Runtime.Tests.ZPlayerLocalizationTests.SettingsRelabelTheMatchAndTheLinkedDrill	Passed	
+playmode	SquashClash.Runtime.Tests.ZPlayerLocalizationTests.SettingsRelabelThePlayerPicker	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheCameraNames_AreInTheTable_InBothLanguages	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.ThePlayer_OpensOnBackGlass_CutsToTheCornerAtTheFirstCut_AndTheLensFollowsThePose	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(SE-375x667)	Failed	SE-375x667 Spanish GlassCorner: match-replay/match-replay-camera-name is cut   Expected: less than or equal to 70.0000916f   But was:  86.766777f
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(Mini-375x812)	Failed	Mini-375x812 Spanish GlassCorner: match-replay/match-replay-camera-name is cut   Expected: less than or equal to 71.5067596f   But was:  88.7214432f
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(Pro-402x874)	Failed	Pro-402x874 Spanish GlassCorner: match-replay/match-replay-camera-name is cut   Expected: less than or equal to 70.8666611f   But was:  87.756897f
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(ProMax-430x932)	Failed	ProMax-430x932 Spanish GlassCorner: match-replay/match-replay-camera-name is cut   Expected: less than or equal to 70.3770981f   But was:  87.0026474f
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(ProMax-440x956)	Failed	ProMax-440x956 Spanish GlassCorner: match-replay/match-replay-camera-name is cut   Expected: less than or equal to 70.4988708f   But was:  86.9857559f
+playmode	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(iPhone16-393x852)	Failed	iPhone16-393x852 Spanish GlassCorner: match-replay/match-replay-camera-name is cut   Expected: less than or equal to 70.5736465f   But was:  87.2509079f
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests.Metric_SlowIsOnlyTheButton_AndTheCloseAddsExactlyOneLine	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests.Music_StaysAtTheReplayDuck_AcrossTheWindow_AndComesBack	Failed	not vacuous: the match music is playing under the result   Expected: True   But was:  False
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests.RealMatch_LongestRally_HasNoWindow_AndLastsItsDuration	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowHudTests.Sequence_OfTheSlowButton_AgainstTheAutomaticOne	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.AFrame_ThatCrossesTheEdgeOfTheWindow_IsSplit	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.ANewReplay_StartsWithTheAutomaticOneActive	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.APausedClock_InsideTheWindow_HoldsTheHead	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.Button_BeforeTheWindow_KeepsHalfSpeedToTheEnd_AlsoAfterTo	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.Button_InsideTheWindow_ChangesNothingNow_AndKeepsHalfSpeedAfterTo	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.Contacts_InsideTheWindow_SoundOnce_AndTheSoftOneNever	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.EffectiveSpeed_FollowsTheHead	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.Play_WithoutAutoSlow_KeepsTheFixedSpeed_OnABufferWithAWindow	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.PlayBest_OnALongestRally_IgnoresAWindowThatPlayFindsInTheSameBuffer	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.PlayBest_WithoutAutoSlow_KeepsTheFixedSpeed_OnARealBestPointWithAWindow	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.PlayingWithTheWindowActive_ChangesNeitherThePhase_NorTheMatch_NorTheBall_NorTheMetrics	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.RealDuration_IsDurationPlusTheWindow_AndTheLastFrameAndEndComeAfter	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.RealMatch_BestPoint_HasAWindow_AnchoredOnTheHumansLastAppliedStroke	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.SecondTouch_GivesNormalSpeed_EvenInsideTheWindow	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.Speed_IsHalf_InsideTheWindow_AndNormalOutside	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayAutoSlowTests.Tick_AllocatesNothing_InsideAndOutsideTheWindow	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.AFingerOnThePill_NeverStartsAGesture_OnTheLabelTheBackgroundOrTheButton	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.AHeaderThatGrows_WithTheResultOrTheReplayOpen_DoesNotCoverThePillOrTheTag(SE-375x667)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.AHeaderThatGrows_WithTheResultOrTheReplayOpen_DoesNotCoverThePillOrTheTag(Mini-375x812)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.AHeaderThatGrows_WithTheResultOrTheReplayOpen_DoesNotCoverThePillOrTheTag(Pro-402x874)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.AHeaderThatGrows_WithTheResultOrTheReplayOpen_DoesNotCoverThePillOrTheTag(ProMax-430x932)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.AHeaderThatGrows_WithTheResultOrTheReplayOpen_DoesNotCoverThePillOrTheTag(ProMax-440x956)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.AHeaderThatGrows_WithTheResultOrTheReplayOpen_DoesNotCoverThePillOrTheTag(iPhone16-393x852)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.AnOrderlyClose_WithAnOpenReplay_WritesItsLine_BeforeTheSessionEnd	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.ARematchUnderTheReplay_CutsIt_AndTheCardDoesNotComeBack	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Button_IsDisabled_UntilTheRacketGreetingEnds	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Button_IsEnabled_WhenTheGreetingIsSwitchedOff	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Button_IsHidden_WhenTheDemoIsSwitchedOnOverTheResult	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Button_IsHidden_WithoutABestPoint	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Button_IsHidden_WithTheAutopilotAndTheDemo	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Button_IsShown_WithABestPoint_AndSaysRallyMasLargo_WhenTheHumanWonNothing	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Card_WithTheButton_Fits(SE-375x667,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Card_WithTheButton_Fits(SE-375x667,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Card_WithTheButton_Fits(Mini-375x812,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Card_WithTheButton_Fits(Mini-375x812,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Card_WithTheButton_Fits(Pro-402x874,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Card_WithTheButton_Fits(Pro-402x874,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Card_WithTheButton_Fits(ProMax-430x932,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Card_WithTheButton_Fits(ProMax-430x932,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Card_WithTheButton_Fits(ProMax-440x956,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Card_WithTheButton_Fits(ProMax-440x956,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Card_WithTheButton_Fits(iPhone16-393x852,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Card_WithTheButton_Fits(iPhone16-393x852,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.DemoSwitchedOnUnderAnOpenReplay_CutsIt_GivesTheCardBack_AndWritesOneLine	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.DevPanelOpen_ThePillTheCardAndTheLayer_FitAndAreClearOfTheDevControls(SE-375x667)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.DevPanelOpen_ThePillTheCardAndTheLayer_FitAndAreClearOfTheDevControls(Mini-375x812)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.DevPanelOpen_ThePillTheCardAndTheLayer_FitAndAreClearOfTheDevControls(Pro-402x874)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.DevPanelOpen_ThePillTheCardAndTheLayer_FitAndAreClearOfTheDevControls(ProMax-430x932)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.DevPanelOpen_ThePillTheCardAndTheLayer_FitAndAreClearOfTheDevControls(ProMax-440x956)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.DevPanelOpen_ThePillTheCardAndTheLayer_FitAndAreClearOfTheDevControls(iPhone16-393x852)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Layer_Fits(SE-375x667,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Layer_Fits(SE-375x667,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Layer_Fits(Mini-375x812,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Layer_Fits(Mini-375x812,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Layer_Fits(Pro-402x874,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Layer_Fits(Pro-402x874,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Layer_Fits(ProMax-430x932,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Layer_Fits(ProMax-430x932,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Layer_Fits(ProMax-440x956,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Layer_Fits(ProMax-440x956,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Layer_Fits(iPhone16-393x852,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Layer_Fits(iPhone16-393x852,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Music_GoesDownWhileTheReplayPlays_AndComesBack_WhenSkippedOrEnded	Failed	not vacuous: the match music is playing under the result   Expected: True   But was:  False
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.OneReplayLine_PerReplay_OpenedSkippedOrSeen_AndSlowMotion_AndNothingElseChanges	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.PauseAndResume_LeaveTheResultAsItWas	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.Skip_GivesTheCardBackIntact_AndSoDoesTheEnd	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.SlowMotion_Alternates_OneAndHalfSpeed_DuringTheReplay	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheCard_IsTheOneOfMain_WithOrWithoutThePill(SE-375x667,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheCard_IsTheOneOfMain_WithOrWithoutThePill(SE-375x667,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheCard_IsTheOneOfMain_WithOrWithoutThePill(Mini-375x812,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheCard_IsTheOneOfMain_WithOrWithoutThePill(Mini-375x812,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheCard_IsTheOneOfMain_WithOrWithoutThePill(Pro-402x874,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheCard_IsTheOneOfMain_WithOrWithoutThePill(Pro-402x874,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheCard_IsTheOneOfMain_WithOrWithoutThePill(ProMax-430x932,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheCard_IsTheOneOfMain_WithOrWithoutThePill(ProMax-430x932,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheCard_IsTheOneOfMain_WithOrWithoutThePill(ProMax-440x956,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheCard_IsTheOneOfMain_WithOrWithoutThePill(ProMax-440x956,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheCard_IsTheOneOfMain_WithOrWithoutThePill(iPhone16-393x852,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheCard_IsTheOneOfMain_WithOrWithoutThePill(iPhone16-393x852,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheEndJingle_DoesNotSoundAgain_ButTheContactsDo	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheLabel_IsMejorPunto_WhenTheBestPointIsOneTheHumanWon	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.TheLayer_SaysWhichPointItIs	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.ThePill_IsInAFreeStrip_InEveryStateOfTheCard(SE-375x667,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.ThePill_IsInAFreeStrip_InEveryStateOfTheCard(SE-375x667,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.ThePill_IsInAFreeStrip_InEveryStateOfTheCard(Mini-375x812,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.ThePill_IsInAFreeStrip_InEveryStateOfTheCard(Mini-375x812,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.ThePill_IsInAFreeStrip_InEveryStateOfTheCard(Pro-402x874,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.ThePill_IsInAFreeStrip_InEveryStateOfTheCard(Pro-402x874,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.ThePill_IsInAFreeStrip_InEveryStateOfTheCard(ProMax-430x932,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.ThePill_IsInAFreeStrip_InEveryStateOfTheCard(ProMax-430x932,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.ThePill_IsInAFreeStrip_InEveryStateOfTheCard(ProMax-440x956,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.ThePill_IsInAFreeStrip_InEveryStateOfTheCard(ProMax-440x956,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.ThePill_IsInAFreeStrip_InEveryStateOfTheCard(iPhone16-393x852,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayButtonTests.ThePill_IsInAFreeStrip_InEveryStateOfTheCard(iPhone16-393x852,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayDevTriggerTests.DevPanel_HasTheReplayControls_AndTheyDriveThePlayer	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayDevTriggerTests.FromTheDevButtons_TheOnlyMetricsAreTheTwoDevControlLinesOfEachClick	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayDevTriggerTests.TheDevTrigger_LivesOnlyInTheDevAssembly_WhichProductionDoesNotCompile	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayLensTests.ReplayFitsContactsAndRestoresTheOnlyGameView(0,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayLensTests.ReplayFitsContactsAndRestoresTheOnlyGameView(0,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayLensTests.ReplayFitsContactsAndRestoresTheOnlyGameView(2,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayLensTests.ReplayFitsContactsAndRestoresTheOnlyGameView(2,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.AHitch_DoesNotSkipTheReplay	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.AModeChange_AndARematch_CutAnOpenReplay	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.APausedClock_HoldsTheHead	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.BallView_HidingReasons_AreIndependent	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.Contacts_Sound_ThroughTheScape_OnceEach_AtAnySpeed	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.DemoSwitchedOn_OnTheLastFrame_CutsIt_NotAFinishedReplay	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.DemoSwitchedOn_UnderAPausedReplay_CutsIt	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.DemoSwitchedOnUnderAnOpenReplay_CutsIt	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.DestroyingThePlayer_WhileItPlays_GivesTheLiveViewsBack	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.HalfSpeed_LastsTwiceAsLong	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.LiveViews_AreHiddenWhilePlaying_AndRestoredWhenItEnds	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.LiveViews_AreRestoredWhenCut	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.Play_IsRefused_WhileAPointIsBeingRecorded_AndANewPointCutsIt	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.PlayBest_ShowsTheFramesTheRecorderKept	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.Players_SetHidden_HidesTheFigures_AndKeepsTheCapsuleOff	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.Playing_ChangesNeitherThePhase_NorTheMatch_NorTheLaunch_NorTheBall_NorTheMetrics	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.SetSpeed_ChangesTheSpeedInTheMiddle_WithoutJumpingTheHead	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.Stage_Frame_K_IsTheRecorded_Frame_K	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.Stage_HasNoColliders_NorGameComponents	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.Stage_LeavesNoLooseMeshesNorMaterials	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.TheLastFrame_IsDrawn_BeforeTheStageGoes	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.TheServeRitual_AndTheReplay_DoNotUndoEachOther	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayPlayerTests.WithTheServeRitualOn_TheReplayShowsNoSecondBall_AndTheRitualComesBack	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.AContact_InsideTheTail_IsRecorded_ButNotOnePastTheOneSecondDeadline_EvenBeforeLateUpdate	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.AfterAHumanMatchEnded_ARematchAndANewMatch_FollowTheNewStateOfDemo	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.ANewMatch_StartsTheTallyAndTheBuffersOver	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.BestPoint_IsTheLongestRally_WhenTheHumanWinsNothing_WithoutTheAutopilot	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.BestPoint_IsTheOneAnIndependentObserverPicks_WhenTheHumanWinsPoints	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.Capture_AllocatesNothing_PerFrame	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.Demo_SwitchedOff_InAMatchStartedWithIt_DoesNotEnableRecording	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.Demo_SwitchedOnAfterAPointWasKept_DropsTheSelection	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.Demo_SwitchedOnAfterTheMatchEnded_KeepsTheReplayOfAHumanMatch	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.Demo_SwitchedOnDuringAHumanPoint_DropsThatPoint_AndTheMatchLeavesNoSelection	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.EveryPoint_StartsFromACleanBuffer	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.Practice_AndARallyWithNoMatch_AreNeverRecorded	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.RecordedFrame_AfterTheRingWrapped_IsTheLivePose_WithNoStaleData	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.RecordedFrame_IsTheLivePose_DuringAMatch	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.RecordedTrailFlagAndAlpha_AfterTheRingWrapped_AreTheLiveOnes_NotTheSlotsPreviousOccupant	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.Rematch_StartsTheTallyAndTheBuffersOver	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.Simulation_Starts_Ends_AndMetrics_AreIdentical_WithTheRecorderOnAndOff	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.StopMode_StopsRecording_AndForgetsTheMatch	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.TheAutopilotAndDemo_AreNotRecorded_FromTheStartOfAMatch	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.TheSwitch_StopsRecording	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.TheTail_ClosesOnABigJumpRightAfterTheEnd	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.TheTail_ClosesWhenOneRealSecondPassesDuringAPause_AndNothingIsRecordedAfterwards	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.TheTail_IsNotChargedTheFrameDeltaThatPrecedesTheEvent	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayRecorderTests.TheTail_NeverRecordsPastOneRealSecond_EvenAfterAFrameJump	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayReticleTests.Reticle_IsNotShownWhilePlaying_AndIsShownAgainWhenItEnds_OrIsCut	Passed	
+playmode	SquashClash.Runtime.Tests.ZReplayReticleTests.Reticle_TheGameSwitchedOff_IsNotBroughtBack_ByTheEndOfTheReplay	Passed	
+playmode-rerun-ZReplayAngles	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheCameraNames_AreInTheTable_InBothLanguages	Passed	
+playmode-rerun-ZReplayAngles	SquashClash.Runtime.Tests.ZReplayAnglesTests.ThePlayer_OpensOnBackGlass_CutsToTheCornerAtTheFirstCut_AndTheLensFollowsThePose	Passed	
+playmode-rerun-ZReplayAngles	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(SE-375x667)	Passed	
+playmode-rerun-ZReplayAngles	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(Mini-375x812)	Passed	
+playmode-rerun-ZReplayAngles	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(Pro-402x874)	Passed	
+playmode-rerun-ZReplayAngles	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(ProMax-430x932)	Passed	
+playmode-rerun-ZReplayAngles	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(ProMax-440x956)	Passed	
+playmode-rerun-ZReplayAngles	SquashClash.Runtime.Tests.ZReplayAnglesTests.TheTag_NamesTheCameraInTheAir_InBothLanguages_FitsAndStaysClearOfTheButtons(iPhone16-393x852)	Passed	
