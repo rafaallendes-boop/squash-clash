@@ -232,6 +232,37 @@ namespace SquashClash.Runtime.Menu
             p.Fill();
         }
 
+        // «Desafío diario»: a calendar leaf whose day is the ball.
+        internal static void Calendar(MeshGenerationContext context)
+        {
+            var p = context.painter2D;
+            p.strokeColor = Coral;
+            p.lineWidth = 2;
+            p.BeginPath();
+            p.MoveTo(new Vector2(3,6));
+            p.LineTo(new Vector2(21,6));
+            p.LineTo(new Vector2(21,21));
+            p.LineTo(new Vector2(3,21));
+            p.ClosePath();
+            p.Stroke();
+            p.BeginPath();
+            p.MoveTo(new Vector2(3,10));
+            p.LineTo(new Vector2(21,10));
+            p.Stroke();
+            p.BeginPath();
+            p.MoveTo(new Vector2(8,3));
+            p.LineTo(new Vector2(8,8));
+            p.Stroke();
+            p.BeginPath();
+            p.MoveTo(new Vector2(16,3));
+            p.LineTo(new Vector2(16,8));
+            p.Stroke();
+            p.fillColor = Coral;
+            p.BeginPath();
+            p.Arc(new Vector2(12,15.5f), 2.6f, 0, 360);
+            p.Fill();
+        }
+
         internal static void Level(MeshGenerationContext context)
         {
             var p = context.painter2D;

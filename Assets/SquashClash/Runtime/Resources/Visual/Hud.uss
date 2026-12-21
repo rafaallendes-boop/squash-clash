@@ -456,43 +456,47 @@
     height: 76px; font-size: 36px;
     -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset");
     color: var(--ink); background-color: var(--dot);
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     border-width: 0; border-bottom-width: 4px; border-bottom-color: #a6b538;
 }
 .sc-menu-controls .unity-button.sc-menu-play:hover { background-color: #f4ff80; }
 .sc-menu-controls .unity-button.sc-menu-play:active { background-color: #d0df37; }
 .sc-menu-symbol { position: absolute; left: 12px; top: 11px; width: 24px; height: 24px; }
 .sc-menu-play .sc-menu-symbol { left: auto; right: 20px; top: 24px; }
-.sc-menu-pair { flex-direction: row; flex-shrink: 0; height: 48.4px; margin-bottom: 10px; }
-.sc-menu-pair .unity-button.sc-button { flex-basis: 0; flex-grow: 1; padding-left: 37px; padding-right: 4px; font-size: 14px; }
-/* «Camino a Los Ángeles» is longer than the old name: it may wrap to two lines inside the 48 px button (13 dic). */
-.sc-menu-pair .unity-button.sc-menu-career { margin-right: 8px; white-space: normal; padding-top: 2px; padding-bottom: 2px; }
-.sc-menu-pair .sc-menu-symbol { left: 9px; }
-.sc-menu-controls .unity-button.sc-menu-drill {
-    padding-left: 48px;
-    -unity-text-align: middle-left;
-    margin-bottom: 10px;
+/* Start menu cleanup (docs/superpowers/specs/2026-12-20-start-menu-cleanup.md). Above the tin, what is in play: Jugar and the
+   four ways to play as a 2x2 grid of equal plates, the symbol on the left and the name read from it (up to two lines).
+   Below the tin, help and more as quiet text without a plate, then the switches. 6 px inside a group, 12-14 px between groups.
+   Sizes are panel units (u), like the rest of the app: plates 48 u, links and switches 46 u. Cells and switches are 46 u,
+   not 44: Unity snaps 44 to 43.8-43.96 u on the phones, under the menu's 44 u rule. FirstRunFlow.FitModes gives the plates
+   a whole number of physical pixels so they snap to the same width; the row spreads the rest into the gap. */
+.sc-menu-modes { flex-shrink: 0; }
+.sc-menu-pair { flex-direction: row; flex-shrink: 0; justify-content: space-between; }
+#menu-modes-top { margin-bottom: 6px; }
+.sc-menu-controls .unity-button.sc-menu-mode {
+    flex-basis: 0; flex-grow: 1;
+    padding-left: 44px; padding-right: 8px; padding-top: 2px; padding-bottom: 2px;
+    font-size: 15px; white-space: normal; -unity-text-align: middle-left;
 }
+.sc-menu-controls .unity-button.sc-menu-mode--left { margin-right: 6px; }
+/* The tin: the clay band at the foot of the front wall, edge to edge. Above it is in play; below it is not. */
+.sc-menu-tinline { flex-shrink: 0; height: 3px; margin-left: -24px; margin-right: -24px; margin-top: 14px; margin-bottom: 4px; background-color: var(--line); }
 .sc-menu-links, .sc-menu-more, .sc-menu-switches { flex-direction: row; flex-shrink: 0; }
+/* Three columns shared by both rows, so the cells line up: the first two hold the longer names. */
 .sc-menu-controls .unity-button.sc-menu-link {
-    flex-grow: 1; flex-basis: 0;
-    border-width: 0; background-color: var(--ink);
-    margin-bottom: 10px; padding: 0; font-size: 14px; color: var(--glass-text);
+    flex-grow: 1.2; flex-basis: 0; height: 46px;
+    border-width: 0; background-color: rgba(0, 0, 0, 0);
+    margin: 0; padding: 0 2px; font-size: 13px; color: var(--glass-soft);
+    white-space: normal; -unity-text-align: middle-center;
 }
-.sc-menu-controls .unity-button.sc-menu-link--first { margin-right: 6px; }
-.sc-menu-controls .unity-button.sc-menu-link--wide { flex-grow: 2; }
-/* 48.3 and not 48: on the iPhone SE (dev) the fractional position left by the row made Unity snap the Entrena entry to 48.52 u; a fractional height moves the snap (same trick as .sc-menu-pair). */
-.sc-menu-controls .sc-menu-more .unity-button.sc-menu-link { height: 48.3px; }
-/* Give «Accept challenge» more of the row while keeping the daily challenge at its usual width. */
-.sc-menu-controls .sc-menu-more .unity-button#menu-challenge { flex-grow: 1.2; }
-.sc-menu-controls .sc-menu-more .unity-button#menu-settings { flex-grow: 0.8; }
-.sc-menu-controls .unity-button.sc-menu-link:hover { background-color: #382d3a; }
-.sc-menu-switches { margin-bottom: 8px; }
+.sc-menu-controls .unity-button#menu-records, .sc-menu-controls .unity-button#menu-credits { flex-grow: 0.8; }
+.sc-menu-controls .unity-button.sc-menu-link:hover { background-color: #2c2430; }
+.sc-menu-controls .unity-button.sc-menu-link:active { background-color: #382d3a; }
+#menu-audio { margin-top: 8px; margin-bottom: 0; }
 .sc-menu-controls .unity-button.sc-menu-switch {
-    flex-grow: 1; height: 46px; font-size: 13px;
-    margin-right: 6px; padding-left: 6px; padding-right: 6px;
+    flex-grow: 1; flex-basis: 0; height: 46px; font-size: 12px;
+    margin-right: 6px; padding-left: 4px; padding-right: 4px;
     border-width: 1px; border-color: var(--glass-edge);
-    color: var(--glass-soft); background-color: var(--ink);
+    color: var(--glass-soft); background-color: rgba(0, 0, 0, 0);
 }
 .sc-menu-controls .unity-button.sc-menu-switch--last { margin-right: 0; }
 .sc-menu-controls .unity-button.sc-toggle--off { color: var(--copper); border-color: var(--copper); }
@@ -689,10 +693,6 @@
 .sc-vs-versus { font-size: 20px; color: var(--ink); background-color: var(--dot); margin-right: 0; padding: 0 8px; -unity-text-align: middle-center; }
 .sc-vs-rival-label { font-size: 13px; color: var(--glass-soft); -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; white-space: nowrap; margin: 0; padding: 0; }
 
-.sc-menu-controls .unity-button.sc-menu-guided {
-    flex-grow: 0; flex-basis: auto; flex-shrink: 0;
-    white-space: normal; padding: 2px 8px; margin-bottom: 0;
-}
 .sc-guided-layer { position: absolute; }
 .sc-guided-instruction {
     align-self: center; max-width: 86%; margin: 0; padding: 6px 12px;
