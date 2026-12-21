@@ -7,6 +7,8 @@ namespace SquashClash.Runtime.Visual
     public struct MobilityInput
     {
         public bool OwnReception, Approaching, Recovering, Waiting, Serving;
+        // The point (or the match) is over: nothing new starts.
+        public bool PointOver;
         // Distance from the drawn player's root to the front wall (world z), metres.
         public float FrontDistance;
     }

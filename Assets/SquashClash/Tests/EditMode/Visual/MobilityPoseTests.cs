@@ -144,6 +144,50 @@ namespace SquashClash.Core.Tests.Visual
             Assert.That(pose.Ready, Is.EqualTo(1).Within(1e-5f));
         }
 
+        // ---- fix 1 (PlayMode 4be1de4b, ZPointSummaryTests): a trigger never drawn before the point ended does not play ----
+        [Test] public void AfterThePointIsOver_ASplitStepOrLungeNeverDrawn_IsDropped()
+        {
+            var pose = new MobilityPose();
+            pose.TriggerSplit();
+            pose.TriggerStroke();
+            var over = new MobilityInput { PointOver = true, Waiting = true, FrontDistance = 1.8f };
+            for (int i = 0; i < 60; i++)
+            {
+                pose.Step(Tick, over);
+                Assert.That(pose.SplitStepping, Is.False, "tick " + i + ": the point is over before the split step was ever drawn");
+                Assert.That(pose.SplitHip, Is.EqualTo(0), "tick " + i);
+                Assert.That(pose.SplitOpen, Is.EqualTo(0), "tick " + i);
+                Assert.That(pose.Lunge, Is.EqualTo(0), "tick " + i + ": nor the lunge");
+            }
+        }
+
+        [Test] public void AfterThePointIsOver_ASplitStepOrLungeAlreadyUnderway_FinishesItsCurveWithoutACut()
+        {
+            var pose = new MobilityPose();
+            pose.TriggerSplit();
+            pose.TriggerStroke();
+            for (int i = 0; i < 12; i++) pose.Step(Tick, Idle(1.8f)); // 0.1 s drawn while the point is live
+            float hip = pose.SplitHip, open = pose.SplitOpen, lunge = pose.Lunge, largestHip = 0, largestLunge = 0;
+            Assert.That(open, Is.GreaterThan(.5f), "precondition: the split step is underway");
+            Assert.That(lunge, Is.GreaterThan(.5f), "precondition: the lunge is underway");
+            var over = new MobilityInput { PointOver = true, Waiting = true, FrontDistance = 1.8f };
+            pose.Step(Tick, over);
+            Assert.That(pose.SplitOpen, Is.GreaterThan(.5f), "the point ending does not cut a split step that is showing");
+            Assert.That(pose.Lunge, Is.GreaterThan(.5f), "nor a lunge that is showing");
+            Assert.That(Mathf.Abs(pose.SplitHip - hip), Is.LessThanOrEqualTo(.012f));
+            hip = pose.SplitHip; lunge = pose.Lunge;
+            for (int i = 0; i < 90; i++)
+            {
+                pose.Step(Tick, over);
+                largestHip = Mathf.Max(largestHip, Mathf.Abs(pose.SplitHip - hip));
+                largestLunge = Mathf.Max(largestLunge, Mathf.Abs(pose.Lunge - lunge));
+                hip = pose.SplitHip; lunge = pose.Lunge;
+            }
+            Assert.That(largestHip, Is.LessThanOrEqualTo(.012f));
+            Assert.That(largestLunge, Is.LessThanOrEqualTo(.2f));
+            Assert.That(pose.SplitOpen + pose.Lunge, Is.EqualTo(0).Within(1e-5f), "both have finished by 0.85 s");
+        }
+
         [Test] public void Serving_ClearsEveryMobilityState()
         {
             var pose = new MobilityPose();

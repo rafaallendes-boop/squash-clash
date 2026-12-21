@@ -198,6 +198,31 @@ namespace SquashClash.Runtime.Tests
             Assert.That(armedRight,Is.GreaterThanOrEqualTo((int)(.8f*armed)),"the rival's racket is already back, on the side of the planned contact ("+armedRight+"/"+armed+")");
         }
 
+        // ---- fix 1 (PlayMode 4be1de4b, ZPointSummaryTests Mini-375x812 Fondista): the rest of a point played without
+        // drawing a frame (a fast-forwarded test, a long hitch) must not replay its split step or lunge after the point ----
+        [UnityTest] public IEnumerator WhenThePointEndsBetweenFrames_ASplitStepOrLungeNeverDrawn_DoesNotPlayAfterwards()
+        {
+            yield return StartRally(9);
+            var figures=new[]{Figure(app.Players.Human),Figure(app.Players.Rival)};
+            int triggers=0;
+            rally.RivalSwing+=(_,contact)=>{if(contact)triggers++;};
+            app.Host.ShotApplied+=result=>{if(result.Applied)triggers++;};
+            bool live=false,ended=false;
+            for(int i=0;i<(int)(900/StepReal)&&!ended;i++)
+            {
+                app.Host.Advance(StepReal);controller.ProcessPending();rally.Tick();
+                live|=rally.Phase==RallyPhase.HumanReception||rally.Phase==RallyPhase.RivalReception;
+                ended=live&&(rally.Phase==RallyPhase.PointOver||rally.Phase==RallyPhase.MatchOver);
+            }
+            Assert.That(ended,Is.True,"precondition: a point was played and ended");
+            Assert.That(triggers,Is.GreaterThan(0),"precondition: strokes were played in it, none of them drawn");
+            float split=0,lunge=0;
+            for(int i=0;i<24;i++)
+                foreach(var figure in figures){figure.Animate(Frame/2);split=Mathf.Max(split,figure.SplitOpen);lunge=Mathf.Max(lunge,figure.Lunge);}
+            Assert.That(split,Is.EqualTo(0),"no split step starts after the point is over");
+            Assert.That(lunge,Is.EqualTo(0),"no lunge starts after the point is over");
+        }
+
         // ---- criterion 11: zero mutation of game state, with all four states in the same rally ----
         private readonly struct GameState
         {
