@@ -466,9 +466,11 @@
 /* Start menu cleanup (docs/superpowers/specs/2026-12-20-start-menu-cleanup.md). Above the tin, what is in play: Jugar and the
    four ways to play as a 2x2 grid of equal plates, the symbol on the left and the name read from it (up to two lines).
    Below the tin, help and more as quiet text without a plate, then the switches. 6 px inside a group, 12-14 px between groups.
-   Cells and switches are 46 px, not 44: Unity snaps 44 to 43.8-43.96 u on the phones, under the menu's 44 pt rule. */
+   Sizes are panel units (u), like the rest of the app: plates 48 u, links and switches 46 u. Cells and switches are 46 u,
+   not 44: Unity snaps 44 to 43.8-43.96 u on the phones, under the menu's 44 u rule. FirstRunFlow.FitModes gives the plates
+   a whole number of physical pixels so they snap to the same width; the row spreads the rest into the gap. */
 .sc-menu-modes { flex-shrink: 0; }
-.sc-menu-pair { flex-direction: row; flex-shrink: 0; }
+.sc-menu-pair { flex-direction: row; flex-shrink: 0; justify-content: space-between; }
 #menu-modes-top { margin-bottom: 6px; }
 .sc-menu-controls .unity-button.sc-menu-mode {
     flex-basis: 0; flex-grow: 1;

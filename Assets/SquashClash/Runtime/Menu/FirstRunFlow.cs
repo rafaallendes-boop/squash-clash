@@ -185,6 +185,7 @@ namespace SquashClash.Runtime.Menu
             var player=Add(modesBottom,"menu-player",Loc.Get("menu.player"),OpenPlayer);
             player.AddToClassList("sc-menu-mode");
             playerSwatch=CobrePoster.AddSymbol(player,CobrePoster.Shirt);
+            modes.RegisterCallback<GeometryChangedEvent>(_=>FitModes(modes));
             controls.Add(Decor("menu-tin","sc-menu-tinline"));
             // Help: how to play, the guided practice and the records. The level is chosen in «Prepara el partido» (14 Dec);
             // Ajustes keeps an entry to its own screen for when that one is off.
@@ -207,6 +208,23 @@ namespace SquashClash.Runtime.Menu
             menuHand=Add(audio,"menu-hand","",ToggleHand);menuHand.AddToClassList("sc-menu-switch");menuHand.AddToClassList("sc-menu-switch--last");
             practice=Add(controls,"menu-practice","Práctica (dev)",ClosePractice);practice.AddToClassList("sc-menu-dev");
             if(ShowMenuVersion){build=Text("v"+app.Build.Label,"sc-menu-build");build.name="menu-build";menu.Add(build);}
+        }
+        // The four plates take a whole number of physical pixels, so Unity's snap to the pixel grid leaves them all the same
+        // width (spec C2, ±0.5 u: one pixel is 0.57 u on the SE). The gap between the columns keeps its 6 u (the left plate's
+        // margin in Hud.uss) and takes what is left, one to two pixels more, while the right plates end on Jugar's edge.
+        private const float ModesGap=6;
+        private static void FitModes(VisualElement modes)
+        {
+            float ppp=modes.scaledPixelsPerPoint,width=modes.contentRect.width;
+            if(!(ppp>0)||!(width>ModesGap))return;
+            // One pixel of slack: the grid's own width is already snapped and can be up to a pixel wider than the space it fills.
+            float plate=Mathf.Max(0,Mathf.Floor(((width-ModesGap)*ppp-1)/2))/ppp;
+            foreach(var row in modes.Children())
+                foreach(var mode in row.Children())
+                {
+                    if(mode.style.flexBasis.value.value==plate&&mode.style.flexGrow.value==0)continue;
+                    mode.style.flexGrow=0;mode.style.flexShrink=0;mode.style.flexBasis=new StyleLength(plate);
+                }
         }
         // Credits (19 nov), owed before publishing: the font and its licence, as the font's own name table states them, and
         // where the sound comes from (Resources/Audio/PROVENANCE.md).
