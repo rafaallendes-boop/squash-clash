@@ -310,6 +310,12 @@ namespace SquashClash.Core.Tests.Rally
         }
 
         // ---- (9) smoothness ----
+        // The angle between where two cameras look. Quaternion.Angle rounds anything under about 0.04 degrees to zero; this one does not.
+        private static float Turn(Quaternion a, Quaternion b)
+        {
+            var from = a * Vector3.forward; var to = b * Vector3.forward;
+            return Mathf.Atan2(Vector3.Cross(from, to).magnitude, Vector3.Dot(from, to)) * Mathf.Rad2Deg;
+        }
         [Test]
         public void CourtLevel_MovesSmoothly_WhateverTheRecordingRate([Values(60, 120)] int fps)
         {
@@ -326,12 +332,15 @@ namespace SquashClash.Core.Tests.Rally
                 {
                     var a = director.Pose(t);
                     var b = director.Pose(t + 1f / 60f);
-                    widest = Mathf.Max(widest, Quaternion.Angle(a.Rotation, b.Rotation));
+                    widest = Mathf.Max(widest, Turn(a.Rotation, b.Rotation));
                     farthest = Mathf.Max(farthest, Vector3.Distance(a.Position, b.Position));
                     steps++;
                 }
             Assert.That(steps, Is.GreaterThan(100), "not vacuous: many steps were measured");
-            Assert.That(widest, Is.GreaterThan(0f), "not vacuous: the lens follows the play");
+            // The lens slides along the back with the play (its x follows the centre of play, so it mostly translates and only tilts a little).
+            var first = director.Pose(shot.From);var last = director.Pose(shot.To - .01f);
+            Assert.That(Vector3.Distance(first.Position, last.Position) > .1f || Turn(first.Rotation, last.Rotation) > .1f, Is.True, "not vacuous: over the whole finale the lens follows the play");
+            Assert.That(widest, Is.GreaterThan(0f), "not vacuous: and it moves from one step to the next");
             Assert.That(widest, Is.LessThanOrEqualTo(2f), "turns at most 2 degrees per 1/60 s");
             Assert.That(farthest, Is.LessThanOrEqualTo(.05f), "moves at most 5 cm per 1/60 s");
         }

@@ -392,6 +392,11 @@
 .sc-replay-tag { flex-direction: row; align-items: center; max-width: 92%; padding: 6px 14px 5px 12px; background-color: var(--glass); border-radius: 4px; border-width: 1px; border-color: var(--glass-edge); border-bottom-width: 3px; border-bottom-color: var(--copper); }
 .sc-replay-dot { width: 10px; height: 10px; border-radius: 5px; background-color: var(--line-hover); margin-right: 8px; flex-shrink: 0; }
 .sc-replay-title { font-size: 14px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; letter-spacing: 1px; color: rgb(255, 255, 255); white-space: normal; -unity-text-align: middle-left; margin: 0; padding: 0; }
+/* RAL-210: the camera on the air, a line under the title: a red tally bar (the broadcast's live-camera light) and its name, in sentence case so it does not compete with the title. */
+.sc-replay-tag-text { flex-shrink: 1; align-items: flex-start; }
+.sc-replay-camera { flex-direction: row; align-items: center; margin-top: 2px; }
+.sc-replay-tally { width: 3px; height: 11px; margin-right: 6px; background-color: var(--line-hover); flex-shrink: 0; }
+.sc-replay-camera .unity-label.sc-replay-camera-name { font-size: 11px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Regular SDF.asset"); -unity-font-style: normal; letter-spacing: 0.3px; color: rgba(255, 255, 255, 0.74); white-space: nowrap; -unity-text-align: middle-left; margin: 0; padding: 0; }
 .sc-replay-card { flex-direction: row; width: 92%; max-width: 92%; padding: 6px 8px 6px 8px; background-color: var(--glass); border-radius: 4px; border-width: 1px; border-color: var(--glass-edge); border-top-width: 3px; border-top-color: var(--copper); }
 .sc-replay-card .unity-button.sc-button { flex-grow: 1; flex-basis: 0; height: 46px; font-size: 15px; margin-left: 3px; margin-right: 3px; }
 /* Slow motion on: the ball's yellow, the colour of the thing that slows down. */

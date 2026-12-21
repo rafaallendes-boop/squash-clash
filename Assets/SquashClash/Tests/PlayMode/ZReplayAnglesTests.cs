@@ -220,6 +220,7 @@ namespace SquashClash.Runtime.Tests
                             hud.Tick(.2f);
                             Assert.That(name.style.opacity.value, Is.EqualTo(1f), ctx + ": faded in");
                             Assert.That(Shown(name), Is.True, ctx + ": the name shows");
+                            yield return null;yield return null; // the layout reads the new text on the next frames
                             AssertFits("match-replay", ctx);
                             var row = Find("match-replay-camera").worldBound;
                             Assert.That(row.Overlaps(Find("match-replay-slow").worldBound), Is.False, ctx + ": clear of «Cámara lenta»");
