@@ -15,7 +15,7 @@ Sigue a [Canchas nuevas](2026-12-13-canchas-design.md): misma arquitectura (tema
 - **La final sigue siendo la misma final.** `CareerStage.Court` y `CourtThemes.ForStage` no cambian, así que el capítulo, el jefe, el factor de dificultad, el público por etapa y el mejor de tres quedan idénticos. Solo cambia **dónde se dibuja** el partido: `CareerStage.Venue`.
 - **Cobre queda idéntico.** Los hashes de la malla y del vidrio de Cobre y el SHA-256 de `Cobre.png` siguen fijados por sus tests.
 - **No usa marcas reales.** Ni PSA, ni sponsors, ni logos de ciudades. «SQUASH TITANS» es el nombre oficial de la app (registro del 15 dic).
-- **No usa arte comprado ni descargas.** El atlas sale del mismo generador procedural (`scripts/art/court-theme-atlas.mjs --theme show`), con una tipografía de palo propia dibujada en el generador.
+- **No usa arte comprado ni descargas.** El atlas sale del mismo generador procedural (`node scripts/art/make-cobre-atlas.mjs --theme show`, que delega en `scripts/art/court-theme-atlas.mjs`), con una tipografía de palo propia dibujada en el generador.
 
 **Sería un fracaso aunque funcione si** la pelota se lee peor que en Cobre en alguna superficie, la marca invade la zona de juego del frontis, o la cancha parece genérica o infantil.
 

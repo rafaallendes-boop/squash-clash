@@ -52,6 +52,15 @@ namespace SquashClash.Capture
             Assert.That(found,Is.True,"a long ball trail on screen");
         }
 
+        private static Action showCourtRestore;
+        // Runs after every ZDeviceCapture test and acts only when ShowCourtLooks left its PlayerPrefs to put back.
+        [TearDown]
+        public void RestoreShowCourtLooks()
+        {
+            var restore=showCourtRestore;showCourtRestore=null;
+            restore?.Invoke();
+        }
+
         [UnityTest]
         public IEnumerator ShowCourtLooks()
         {
@@ -67,6 +76,18 @@ namespace SquashClash.Capture
             var textKeys=new[]{PlayerSelection.PublicPreferenceKey,CareerProgress.Key,CourtChoice.Key};
             var previousText=Array.ConvertAll(textKeys,key=>PlayerPrefs.HasKey(key)?PlayerPrefs.GetString(key):null);
             var oldVs=VsPlate.Now;var oldLanguage=Loc.Current;bool records=PersonalRecords.Enabled;float oldDelta=Time.captureDeltaTime;
+            // The editor's PlayerPrefs are shared by every worktree of the project, so they must come back even when an assertion fails inside a
+            // nested iterator, where the finally below may never run (see ZCareerPrefs): RestoreShowCourtLooks puts them back in the TearDown.
+            showCourtRestore=()=>
+            {
+                setupOn=false;
+                Time.captureDeltaTime=oldDelta;
+                FirstRunFlow.ResetOpenAtBoot();SafeAreaLayout.StopSimulating();
+                Loc.Current=oldLanguage;VsPlate.Now=oldVs;PersonalRecords.Enabled=records;
+                for(int i=0;i<keys.Count;i++){if(previous[i].HasValue)PlayerPrefs.SetInt(keys[i],previous[i].Value);else PlayerPrefs.DeleteKey(keys[i]);}
+                for(int i=0;i<textKeys.Length;i++){if(previousText[i]==null)PlayerPrefs.DeleteKey(textKeys[i]);else PlayerPrefs.SetString(textKeys[i],previousText[i]);}
+                PlayerPrefs.Save();
+            };
             PersonalRecords.Enabled=false;
             void Fresh(int won,CourtThemeId court)
             {
@@ -158,16 +179,7 @@ namespace SquashClash.Capture
                 Assert.That(written.Count,Is.EqualTo(ShowPhones.Length*9));
                 foreach(string file in written)Assert.That(new FileInfo(file).Length,Is.GreaterThan(2000),file);
             }
-            finally
-            {
-                setupOn=false;
-                Time.captureDeltaTime=oldDelta;
-                FirstRunFlow.ResetOpenAtBoot();SafeAreaLayout.StopSimulating();
-                Loc.Current=oldLanguage;VsPlate.Now=oldVs;PersonalRecords.Enabled=records;
-                for(int i=0;i<keys.Count;i++){if(previous[i].HasValue)PlayerPrefs.SetInt(keys[i],previous[i].Value);else PlayerPrefs.DeleteKey(keys[i]);}
-                for(int i=0;i<textKeys.Length;i++){if(previousText[i]==null)PlayerPrefs.DeleteKey(textKeys[i]);else PlayerPrefs.SetString(textKeys[i],previousText[i]);}
-                PlayerPrefs.Save();
-            }
+            finally{RestoreShowCourtLooks();}
         }
     }
 }
