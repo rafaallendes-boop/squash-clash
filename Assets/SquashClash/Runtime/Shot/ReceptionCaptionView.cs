@@ -24,7 +24,7 @@ namespace SquashClash.Runtime.Shot
         private AppBootstrap app;private ShotController controller;private TimingRingView ring;private VisualElement root;private Label label;
         private RallyDirector rally;private GesturePreview preview;private AssistedCoach coach;
         private VisualElement guide;private readonly VisualElement[] dots=new VisualElement[3];private Label verb;private int painted=-1;
-        private readonly Trajectory authoritative=new Trajectory();private Trajectory authoritativeFrom;private long authoritativeStep=-1;private int authoritativeContacts=-1;
+        private System.Func<long,bool> historyHolds;private readonly Trajectory authoritative=new Trajectory();private Trajectory authoritativeFrom;private long authoritativeStep=-1;private int authoritativeContacts=-1;
         public string Text=>GuideShown?GuideText:BounceText;
         public bool IsShown {get;private set;}
         // The guide as last drawn: whether it shows, its step, how many dots are lit, the verb ("" when compact hides it), the side.
@@ -64,10 +64,12 @@ namespace SquashClash.Runtime.Shot
             var clock=app.Host.ClockMap;double now=app.Host.ObservedRealTime;
             // What a release now would get, read as the stroke reads it (ShotController.Process): the volley only as offered there (by
             // touch, once a touch chose it), the opportunity by the compensated instant against the split, then the contract's window on
-            // the authoritative trajectory. The ring's colour only tells which ring is drawn.
+            // the authoritative trajectory, and last the history the controller plays a past contact from (history-expired otherwise).
+            // The ring's colour only tells which ring is drawn.
             var offered=controller.VolleyChoiceByTouch&&!controller.VolleyCommitted?VolleyOpportunity.None("not-chosen"):controller.Volley;
+            if(historyHolds==null)historyHolds=step=>app.Host.TryGetHistoricalState(step,out _);
             bool open=RhythmGuide.ReleaseOpen(now,controller.Presented,offered.Exists?controller.VolleyPresented:null,offered,clock,Authoritative(),
-                controller.Snapshot.Timing,controller.ServeReceptionEarlyMs,out var used);
+                controller.Snapshot.Timing,controller.ServeReceptionEarlyMs,app.Host.Current.Step,historyHolds,out var used);
             var plan=used==Opportunity.Volley?controller.Volley.Plan:controller.Plan;
             bool waitBounce=!volley&&used==Opportunity.Bounce&&rally.AssistedBounceFirst&&BounceAhead(now);
             GuideStep=RhythmGuide.StepFor(waitBounce,preview!=null&&preview.Active,open);

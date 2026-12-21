@@ -38,7 +38,12 @@ namespace SquashClash.Core.Shot
         // RhythmGuideContractTests sweeps it against the contract itself.
         public static bool ReleaseOpen(double releaseReal,PresentedPlans bounce,PresentedPlans volleyPlans,in VolleyOpportunity volley,ClockMap clock,
             Trajectory authoritative,TimingSettings s,double earlyAllowanceMs,out Opportunity used)
+            =>ReleaseOpen(releaseReal,bounce,volleyPlans,volley,clock,authoritative,s,earlyAllowanceMs,out used,out _);
+        // The same reading, with the step the contract would contact (ContactDecision.ContactStep); -1 when it would not be applied.
+        public static bool ReleaseOpen(double releaseReal,PresentedPlans bounce,PresentedPlans volleyPlans,in VolleyOpportunity volley,ClockMap clock,
+            Trajectory authoritative,TimingSettings s,double earlyAllowanceMs,out Opportunity used,out long contactStep)
         {
+            contactStep=-1;
             used=volleyPlans==null?Opportunity.Bounce:OpportunityContract.Select(releaseReal,clock,s,volley);
             var plans=used==Opportunity.Volley?volleyPlans:bounce;
             if(double.IsNaN(earlyAllowanceMs)||double.IsInfinity(earlyAllowanceMs)||earlyAllowanceMs<0||earlyAllowanceMs>50)return false;
@@ -76,12 +81,24 @@ namespace SquashClash.Core.Shot
                     contact=other;
                 }
             }
-            return clock.TrySimToReal(contact,0,out _)&&clock.TrySimToReal(contact+1,0,out _);
+            if(!clock.TrySimToReal(contact,0,out _)||!clock.TrySimToReal(contact+1,0,out _))return false;
+            contactStep=contact;return true;
         }
-        // RED stub (r2): today's reading, which stops at the contract.
+        // «¡Suelta!» as the stroke ends, not only as the contract judges: after an applied decision ShotController.Process plays a contact
+        // at or before the present step from the host's history, so that state must still be held (BallSimulationHost.TryGetHistoricalState,
+        // NotEvaluable/history-expired otherwise), and the contact state must lie in the authoritative trajectory
+        // (contact-state-unavailable otherwise). historyHolds is the host's own published read; nothing here changes a window or a step.
+        // A release is read as processed at the instant it is drawn, the same convention the contract's edges already follow.
+        // RhythmGuideHistoryTests sweeps it against a live host, the contract and those two checks.
         public static bool ReleaseOpen(double releaseReal,PresentedPlans bounce,PresentedPlans volleyPlans,in VolleyOpportunity volley,ClockMap clock,
             Trajectory authoritative,TimingSettings s,double earlyAllowanceMs,long presentStep,System.Func<long,bool> historyHolds,out Opportunity used)
-            =>ReleaseOpen(releaseReal,bounce,volleyPlans,volley,clock,authoritative,s,earlyAllowanceMs,out used);
+        {
+            if(!ReleaseOpen(releaseReal,bounce,volleyPlans,volley,clock,authoritative,s,earlyAllowanceMs,out used,out long contact))return false;
+            if(contact<=presentStep&&(historyHolds==null||!historyHolds(contact)))return false;
+            if(authoritative.States.Count==0)return false;
+            long offset=contact-authoritative.States[0].Step;
+            return offset>=0&&offset<authoritative.States.Count;
+        }
         // Only a point the human lost by a double bounce on an assisted reception that was judged on timing.
         public static RhythmMiss Diagnose(bool assisted,bool humanLost,bool doubleBounce,ReceptionResult? reception)
         {
