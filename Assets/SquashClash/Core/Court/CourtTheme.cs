@@ -3,7 +3,7 @@ using SquashClash.Core.Rally;
 namespace SquashClash.Core.Court
 {
     // The three court looks (spec 2026-12-13-canchas). Looks only: every court measures the same, so nothing here touches the game.
-    public enum CourtThemeId { Barrio, Cobre, Noche }
+    public enum CourtThemeId { Barrio, Cobre, Noche, Show }
 
     // Rules only: which court a career stretch plays on, which ones the player has reached, and how a saved choice is read.
     public static class CourtThemes

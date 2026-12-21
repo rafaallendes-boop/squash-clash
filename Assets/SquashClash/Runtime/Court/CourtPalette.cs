@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SquashClash.Runtime.Court
 {
-    public enum LightRig { Towers, TallTowers, Tubes }
+    public enum LightRig { Towers, TallTowers, Tubes, Gantry }
 
     // Everything CobreClub paints with vertex colours, per court look (spec 2026-12-13-canchas). The Cobre values are the literals the
     // club always had; a mesh test pins them. Looks only: nothing here reaches the simulation.

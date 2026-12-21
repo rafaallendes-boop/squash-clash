@@ -11,6 +11,8 @@ namespace SquashClash.Core.Rally
     {
         public readonly int Number;public readonly string City,Rival;public readonly RivalStyleId Style;public readonly AiLevel Level;
         public CourtThemeId Court => CourtThemes.ForStage(Number - 1);
+        // RED stub (SP-93): where the match is drawn.
+        public CourtThemeId Venue => Court;
         public int Chapter => Court == CourtThemeId.Barrio ? 1 : Court == CourtThemeId.Cobre ? 2 : 3;
         public string ChapterName => Loc.Get("career.chapter." + Chapter);
         public bool BestOfThree => Number == CareerLadder.Stages.Count;

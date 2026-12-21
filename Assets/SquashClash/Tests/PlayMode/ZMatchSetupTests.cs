@@ -40,7 +40,7 @@ namespace SquashClash.Runtime.Tests
             finally{ZCareerPrefs.Restore();}
         }
         private IEnumerator Settle(){Refresh();yield return null;yield return null;Refresh();yield return null;}
-        private static readonly string[] CourtKeys={"barrio","cobre","noche"};
+        private static readonly string[] CourtKeys={"barrio","cobre","noche","show"}; // SP-93 adds the Show Court card
         private static readonly string[] LevelKeys={"easy","medium","hard"};
         private const string LevelPref="sc.firstRun.level";
         // The menu of a returning player (tutorial seen, a confirmed player), with «Mostrar antes de jugar» at its default (yes).

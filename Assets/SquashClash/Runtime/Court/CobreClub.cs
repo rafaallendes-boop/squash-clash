@@ -30,6 +30,8 @@ namespace SquashClash.Runtime.Court
         public CobreClub(CourtPalette palette) { this.palette = palette; }
         // Tests only: how many spectators a full build seats.
         internal int CountSpectators(CourtDimensions d) { spectators = 0; Build(d); return spectators; }
+        // RED stub (SP-93): the light gantry's fixtures.
+        internal List<Vector3> GantryLamps(CourtDimensions d) => new List<Vector3>();
         private readonly List<Vector3> vertices = new List<Vector3>();
         private readonly List<Color32> colors = new List<Color32>();
         private readonly List<Vector2> uv = new List<Vector2>();
