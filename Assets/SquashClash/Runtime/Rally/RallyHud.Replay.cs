@@ -21,6 +21,7 @@ namespace SquashClash.Runtime.Rally
         public static string ReplayOpenText=>Loc.Get("replay.open");
         public static string ReplaySlowText=>Loc.Get("replay.slow");
         public static string ReplaySkipText=>Loc.Get("replay.skip");
+        public static string ReplayCameraText(ReplayAngle angle)=>""; // RAL-210 stub (RED)
         private VisualElement replayRow,replayLayer,replayDot;
         private Button replayButton,replaySlowButton,replaySkipButton;
         private Label replayKind,replayPoint,replayTitle;

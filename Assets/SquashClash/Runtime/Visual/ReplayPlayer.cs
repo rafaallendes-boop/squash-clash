@@ -32,6 +32,9 @@ namespace SquashClash.Runtime.Visual
         public float Head {get;private set;}
         public float Duration {get;private set;}
         public ReplayStage Stage {get;private set;}
+        // RAL-210 stubs (RED): the camera angle in the air and the director that plans it.
+        public ReplayAngle Angle=>ReplayAngle.BackGlass;
+        public ReplayDirector Director=>null;
         // True: it was seen to the end. False: it was cut (Cut, a point that begins, the mode that changes).
         public event Action<bool> Ended;
         private AppBootstrap app;private RallyDirector rally;private ReplayRecorder recorder;private BallView ball;private PlaceholderPlayers players;
