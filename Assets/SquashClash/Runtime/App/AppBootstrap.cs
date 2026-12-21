@@ -17,6 +17,12 @@ using SquashClash.Runtime.Feedback;
 using UnityEngine;
 using UnityEngine.UIElements;
 
+// Captures (editor only) restore the boot state they change and keep their metrics out of the app's own folder. The seams they use
+// exist only in the editor, so a Player (even one built with its tests) never opens the runtime to the capture assembly.
+#if UNITY_EDITOR
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("SquashClash.Capture")]
+#endif
+
 namespace SquashClash.Runtime.App
 {
     [RequireComponent(typeof(UIDocument), typeof(BallSimulationHost), typeof(ResumeOverlay))]
@@ -202,7 +208,15 @@ namespace SquashClash.Runtime.App
 
 #if UNITY_EDITOR
         internal static bool? EditorOrBatchOverride { get; set; }
+        // Captures: the folder MetricsLog writes to, so a capture never prunes the app's metrics or touches its install-id.txt.
+        // Null (the default, and always outside the editor): Application.persistentDataPath/metrics.
+        internal static string MetricsDirectoryOverride { get; set; }
 #endif
+        private static string MetricsDirectory =>
+#if UNITY_EDITOR
+            MetricsDirectoryOverride ??
+#endif
+            Path.Combine(Application.persistentDataPath, "metrics");
         internal static bool EditorOrBatch =>
 #if UNITY_EDITOR
             EditorOrBatchOverride ??
@@ -237,7 +251,7 @@ namespace SquashClash.Runtime.App
             ActivePresetName=presetName;ActivePresetFileHash=presetHash??FileHash(defaults.text);
             Tuning=new TuningState(defaultSet,Params);Config=EffectiveConfig.From(Params);
             foreach(var warning in warnings)Debug.LogWarning("[SquashClash] "+warning);
-            Metrics=new MetricsLog(Path.Combine(Application.persistentDataPath,"metrics"),Build);FrameStats=new FrameTimeStats();
+            Metrics=new MetricsLog(MetricsDirectory,Build);FrameStats=new FrameTimeStats();
             UserEvents=new UserMetrics(WriteUserEvent,()=>Time.realtimeSinceStartupAsDouble);UserEvents.StartSession();
             thermal=gameObject.AddComponent<ThermalMonitor>();timing=gameObject.AddComponent<FrameTimingSampler>();
             var hasPanel = Type.GetType("SquashClash.DevPanel.DevPanelBootstrap, SquashClash.DevPanel") != null;

@@ -1,0 +1,14 @@
+# SP-97 fix 2 GREEN at the GREEN commit (AthleteModel closed shoe, editor-only capture seams). EditMode filter "CaptureSeamsStayInTheEditorTests": total=2 passed=2 failed=0, run ended 2026-12-21 13:49:04Z. PlayMode filter "ZStylizedPlayerTests": total=10 passed=10 failed=0, run ended 2026-12-21 13:47:56Z. Triangles per athlete with racket: all-round 4844, retriever 5296, finisher 4996, tactician 4872 (+24 per shoe; cap 5500). Capture sp97-fix2: Passed, capturas.txt identical to the one of f0202081 (same frames and angles), state restored and checked, the app metrics folder identical before and after (32 files, same SHA-1).
+suite	test	result	message
+editmode	SquashClash.Core.Tests.CaptureSeamsStayInTheEditorTests.CaptureSources_UseEditorOnlyMembers_OnlyInTheEditor	Passed	
+editmode	SquashClash.Core.Tests.CaptureSeamsStayInTheEditorTests.RuntimeInternals_OpenToTheCaptureAssembly_OnlyInTheEditor	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Figure_StaysWithinTheMobileBudget_AndKeepsItsFifteenParts	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Fist_IsClosedAtTheEndOfEveryForearm_ForEveryKit	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Head_IsAthleticallyScaled_AgainstCappedShoulders_ForEveryKit	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.HumanAndRival_ReadApart_InKitAndRacket_ForEveryPairing	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Limbs_AreSculpted_AndStayRoundSoTheBoneRollNeverShows	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Racket_IsALongTeardrop_WithASixBySixStringBed_AndAClearSweetSpot	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Shoe_IsAClosedShell_SoTheLungeNeverShowsItsInside_ForEveryKit	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Shoes_HaveAnOutsoleThatContrastsWithTheUpper_AndAToeBumper_ForEveryKit	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Torso_HasShoulderCapsOverTheArmJoint_AndAChestAheadOfTheBack_ForEveryKit	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Torso_KeepsEveryRingInOrder_SoTheSashNeverFolds_ForEveryKit	Passed	

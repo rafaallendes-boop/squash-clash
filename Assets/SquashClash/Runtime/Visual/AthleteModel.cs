@@ -7,6 +7,9 @@ namespace SquashClash.Runtime.Visual
 {
     // Cobre. The whole costume, hair and face are vertex-coloured surfaces on the existing
     // rigid pieces. Generate only at selection time. The live model and replay share meshes.
+    // SP-97 (spec 2026-12-21-stylized-3d-player): the same pieces, sculpted into an athlete. A smaller head, a torso with
+    // shoulder caps, a chest ahead of the back and a V to the waist, round limbs with muscle over each joint, and court shoes
+    // with a contrast outsole. Limbs stay surfaces of revolution: the IK sets each bone's roll arbitrarily.
     internal sealed class AthleteModel
     {
         internal const string AllRound = PlayerCatalog.ReferenceId, Retriever = PlayerCatalog.RetrieverId,
@@ -66,17 +69,72 @@ namespace SquashClash.Runtime.Visual
             }
         }
 
+        // `side`, when given, tints the ring toward its flanks (side panels that model the volume in a single material).
         private void Row(int sides, Color c, float y, float rx, float rz, float slope = 0,
-            float z = 0, float slant = 0, float chevron = 0, bool start = false)
+            float z = 0, float slant = 0, float chevron = 0, bool start = false, Color? side = null)
         {
             for (int i = 0; i < sides; i++)
             {
                 float angle = 2 * Mathf.PI * i / sides, x = Mathf.Cos(angle), depth = Mathf.Sin(angle);
+                var paint = side.HasValue ? Color.Lerp(c, side.Value, Mathf.Pow(Mathf.Abs(x), 3)) : c;
                 Vertex(new Vector3(rx * x, y + x * slant + Mathf.Abs(x) * chevron, z + rz * depth),
-                    new Vector3(x * rz / rx, slope, depth), c);
+                    new Vector3(x * rz / rx, slope, depth), paint);
             }
             if (!start) Join(sides);
         }
+
+        // A round limb along +Y: radii between (height, radius) keys, painted in bands that start at the given heights.
+        // A band edge repeats its ring in the next colour (a hard edge). Normals follow the slope of the profile.
+        private void Sculpt((float y, float r)[] keys, (float y, Color c)[] bands, int sides = 10)
+        {
+            var heights = new List<float>();
+            foreach (var key in keys) heights.Add(key.y);
+            foreach (var band in bands)
+                if (band.y > keys[0].y && band.y < keys[keys.Length - 1].y && !heights.Contains(band.y)) heights.Add(band.y);
+            heights.Sort();
+            float Radius(float y)
+            {
+                int j = 0;
+                while (j < keys.Length - 2 && keys[j + 1].y < y) j++;
+                return Mathf.Lerp(keys[j].r, keys[j + 1].r, Mathf.InverseLerp(keys[j].y, keys[j + 1].y, y));
+            }
+            Color Paint(float y)
+            {
+                var colour = bands[0].c;
+                foreach (var band in bands) if (band.y <= y) colour = band.c;
+                return colour;
+            }
+            for (int i = 0; i < heights.Count; i++)
+            {
+                float y = heights[i], r = Radius(y), slope;
+                if (i == 0) slope = -1.5f;
+                else if (i == heights.Count - 1) slope = 1.5f;
+                else slope = -(Radius(heights[i + 1]) - Radius(heights[i - 1])) / (heights[i + 1] - heights[i - 1]);
+                if (i == 0) { Row(sides, Paint(y), y, r, r, slope, start: true); continue; }
+                Color below = Paint(heights[i - 1]), here = Paint(y);
+                Row(sides, below, y, r, r, slope);
+                if (here != below) Row(sides, here, y, r, r, slope, start: true);
+            }
+        }
+
+        // Closes the last ring with a fan to a point on the axis, so the end of a limb has no hole.
+        private void Tip(int sides, float y, Color c) => Cap(vertices.Count - sides, sides, new Vector3(0, y, 0), c);
+
+        // Closes the ring that starts at vertex `ring` with a fan to `apex`: facing up (+Y), or down for the bottom of a shell.
+        private void Cap(int ring, int sides, Vector3 apex, Color c, bool down = false)
+        {
+            Vertex(apex, down ? Vector3.down : Vector3.up, c);
+            int centre = vertices.Count - 1;
+            for (int i = 0; i < sides; i++)
+            {
+                int a = ring + i, b = ring + (i + 1) % sides;
+                if (down) { triangles.Add(b); triangles.Add(centre); triangles.Add(a); }
+                else { triangles.Add(a); triangles.Add(centre); triangles.Add(b); }
+            }
+        }
+
+        private static float Luminance(Color c) => .2126f * c.r + .7152f * c.g + .0722f * c.b;
+        private static float Saturation(Color c) { Color.RGBToHSV(c, out _, out float s, out float v); return s * v; }
 
         private void Oval(Color color, float x, float y, float z, float rx, float ry, float rz,
             float roll = 0, int sides = 8, int rows = 4, float yaw = 0)
@@ -96,6 +154,9 @@ namespace SquashClash.Runtime.Visual
                 if (r > 0) Join(sides);
             }
         }
+
+        // SP-97: about 5.5 heads to the body instead of 4; the face, hair and band keep their design.
+        private const float HeadScale = .78f;
 
         private void Write(Mesh mesh)
         {
@@ -132,10 +193,10 @@ namespace SquashClash.Runtime.Visual
                     Oval(Brass, s * .183f, -.079f, -.01f, .011f, .014f, .011f, sides: 6);
 
                 float angle = -s * 19;
-                Oval(Cream, s * .067f, -.023f, -.146f, .037f, .029f, .012f, s * 5, yaw: angle);
-                Oval(Ink, s * .062f, -.022f, -.157f, .021f, .027f, .009f, yaw: angle);
+                Oval(Cream, s * .067f, -.023f, -.146f, .037f, .029f, .012f, s * 5, sides: 7, yaw: angle);
+                Oval(Ink, s * .062f, -.022f, -.157f, .021f, .027f, .009f, sides: 7, yaw: angle);
                 Oval(Color.white, s * .062f - .005f, -.014f, -.165f, .0065f, .0065f, .004f, sides: 5, rows: 3);
-                Oval(hair, s * .066f, .021f, -.153f, .047f, .011f, .01f, s * (beard ? 18 : 10), yaw: angle);
+                Oval(hair, s * .066f, .021f, -.153f, .047f, .011f, .01f, s * (beard ? 18 : 10), sides: 6, yaw: angle);
             }
             Oval(skin, 0, -.055f, -.16f, .021f, .023f, .024f, sides: 6);
             Oval(Dye(0x622733), 0, -.096f, -.153f, .045f, .0085f, .008f, id == Tactician ? 7 : 1);
@@ -150,7 +211,7 @@ namespace SquashClash.Runtime.Visual
                     {
                         float a = 2 * Mathf.PI * i / 9;
                         Oval(i % 3 == 0 ? highlight : hair, .134f * Mathf.Cos(a), .147f,
-                            .122f * Mathf.Sin(a), .069f, .066f, .064f);
+                            .122f * Mathf.Sin(a), .069f, .066f, .064f, sides: 6);
                     }
                     Oval(hair, 0, .226f, .153f, .139f, .103f, .118f, sides: 12, rows: 6);
                     Oval(kit.Shirt, .109f, .013f, .212f, .03f, .10f, .022f, 35);
@@ -178,6 +239,7 @@ namespace SquashClash.Runtime.Visual
                     Band(kit.Accent, .05f, .093f);
                     break;
             }
+            for (int i = 0; i < vertices.Count; i++) vertices[i] *= HeadScale;
             Write(mesh);
         }
 
@@ -192,76 +254,92 @@ namespace SquashClash.Runtime.Visual
         {
             Color baseDye = kit.Shirt, accent = kit.Accent;
             Color shade = Color.Lerp(baseDye, kit.Shorts, .19f);
-            float width = .213f * breadth;
+            Color Flank(Color colour) => Color.Lerp(colour, kit.Shorts, .24f);
+            // Chest and waist follow the build; features face local -Z, so the chest rings move forward.
+            float chest = .222f * (.6f + .4f * breadth), waist = .8f + .2f * breadth;
             float slant = id == Finisher ? .109f : id == Tactician ? -.082f : 0;
             float v = id == AllRound ? .097f : id == Retriever ? -.087f : 0;
-            // A different sash on both sides of each jersey, right down to the distant T.
-            Row(16, kit.Shorts, -.069f, .081f, .065f, -1, start: true);
-            Row(16, kit.Shorts, .018f, .173f, .126f);
-            Row(16, kit.Shorts, .116f, .158f, .116f);
-            Row(16, shade, .095f, .175f, .131f, start: true);
-            Row(16, baseDye, .184f, .161f, .119f);
-            Row(16, baseDye, .309f, width * .89f, .127f, slant: slant, chevron: v);
-            Row(16, accent, .309f, width * .89f, .127f, slant: slant, chevron: v, start: true);
-            Row(16, accent, .377f, width * .95f, .137f, slant: slant, chevron: v);
-            Row(16, baseDye, .377f, width * .95f, .137f, slant: slant, chevron: v, start: true);
-            Row(16, baseDye, .478f, width, .14f);
-            Row(16, shade, .519f, width, .128f, .26f);
-            Row(16, baseDye, .568f, .123f, .083f, .62f);
-            Row(16, accent, .562f, .125f, .088f, .6f, start: true);
-            Row(16, accent, .58f, .081f, .073f, 1);
-            Row(12, kit.Skin * .67f, .553f, .071f, .065f, start: true);
-            Row(12, kit.Skin, .668f, .07f, .071f);
+            Row(16, kit.Shorts, -.069f, .081f, .065f, -1.5f, start: true);
+            Row(16, kit.Shorts, .018f, .176f, .128f, -.3f, side: Flank(kit.Shorts));
+            Row(16, kit.Shorts, .116f, .162f, .118f, .4f, side: Flank(kit.Shorts));
+            Row(16, shade, .095f, .176f, .131f, -.5f, start: true, side: Flank(shade));
+            Row(16, baseDye, .17f, .158f * waist, .116f, 0, -.004f, side: Flank(baseDye));
+            // A different sash on both sides of each jersey, right down to the distant T. The rings next to it follow part of its
+            // diagonal (0.6 below, 0.65 and 0.3 above) so that no ring ever crosses its neighbour: a ring pushed under the one
+            // below turned that band inside out, a fold across the flank (Codex r1 on PR #266).
+            Row(16, baseDye, .25f, .176f * waist, .121f, -.25f, -.008f, .6f * slant, .6f * v, side: Flank(baseDye));
+            Row(16, baseDye, .309f, .19f * waist, .125f, -.2f, -.012f, slant, v, side: Flank(baseDye));
+            Row(16, accent, .309f, .19f * waist, .125f, -.2f, -.012f, slant, v, true, Flank(accent));
+            Row(16, accent, .377f, .207f * waist, .129f, -.2f, -.016f, slant, v, side: Flank(accent));
+            Row(16, baseDye, .377f, .207f * waist, .129f, -.2f, -.016f, slant, v, true, Flank(baseDye));
+            Row(16, baseDye, .43f, chest, .131f, -.15f, -.018f, .65f * slant, .65f * v, side: Flank(baseDye));
+            Row(16, baseDye, .475f, chest * 1.02f, .127f, .1f, -.016f, .3f * slant, .3f * v, side: Flank(baseDye));
+            Row(16, shade, .515f, chest * .97f, .114f, .5f, -.01f, side: Flank(shade));
+            Row(16, shade, .548f, .128f, .086f, 1.2f, -.002f);
+            // Collar, then a longer neck that runs up into the smaller head (nape behind the jaw).
+            Row(16, accent, .542f, .131f, .09f, .6f, -.002f, start: true);
+            Row(16, accent, .572f, .084f, .074f, 1, 0);
+            Row(12, kit.Skin * .67f, .548f, .068f, .064f, 0, .004f, start: true);
+            Row(12, kit.Skin, .70f, .064f, .066f, 0, .004f);
+            // Shoulder caps over the arm joint (±0.205 m, 0.50 m): sleeve or bare shoulder.
+            bool tank = id == Retriever || id == Finisher;
+            float cap = .9f + .1f * breadth;
+            for (int s = -1; s <= 1; s += 2)
+                Oval(tank ? kit.Skin : baseDye, s * .2f, .488f, -.008f, .066f * cap, .074f, .072f, sides: 8, rows: 4);
             Write(mesh);
         }
-
-        // Bones are unit length along Y. The IK scales only that axis. Keep the ends
-        // rounded through the joint so a deep lunge never opens a hole at the knee.
-        private void Limb(Color c, float y, float radius, bool start = false, float slope = 0)
-            => Row(10, c, y, radius, radius, slope, start: start);
 
         public void Thigh(Mesh mesh)
         {
             float hem = id == Retriever ? .31f : id == Tactician ? .38f : .52f;
-            Limb(kit.Shorts, -.16f, .053f, true, -1);
-            Limb(kit.Shorts, .02f, .104f);
-            Limb(kit.Shorts, hem - .06f, .105f);
-            Limb(kit.Accent, hem - .06f, .105f, true);
-            Limb(kit.Accent, hem, .104f);
-            Limb(kit.Shorts, hem + .01f, .078f, slope: 1);
-            Limb(kit.Skin * .74f, hem - .03f, .085f, true);
-            Limb(kit.Skin, .8f, .071f);
-            Limb(kit.Skin, 1, .063f);
-            Limb(kit.Skin, 1.13f, .02f, slope: 1);
+            // The shorts: a wide leg with a hem band and a lip that turns in.
+            Sculpt(new[] { (-.16f, .055f), (.02f, .108f), (hem - .06f, .11f), (hem, .108f), (hem + .012f, .08f) },
+                new[] { (-.16f, kit.Shorts), (hem - .05f, kit.Accent), (hem, kit.Shorts) });
+            // The leg: the quadriceps under the hem, a narrower line above the knee, then one smooth bulb round the joint
+            // (no separate kneecap ridge: two coarse surfaces crossing at a bent knee read as a jagged seam).
+            Sculpt(new[] { (hem - .03f, .088f), ((hem + .8f) / 2, .084f + .008f * (1 - hem)), (.82f, .068f), (.95f, .064f), (1.02f, .06f), (1.08f, .05f), (1.13f, .012f) },
+                new[] { (hem - .03f, kit.Skin) });
             Write(mesh);
         }
 
         public void Shin(Mesh mesh)
         {
             float cuff = id == Retriever ? .21f : .57f;
-            Limb(kit.Skin, -.09f, .043f, true, -1);
-            Limb(kit.Skin, .056f, .068f);
-            Limb(kit.Skin, cuff, .063f);
-            Limb(kit.Shorts, cuff, .065f, true);
-            Limb(kit.Shorts, cuff + .055f, .065f);
-            Limb(kit.Socks, cuff + .055f, .065f, true);
-            Limb(kit.Socks, .91f, .045f);
-            Limb(kit.Socks, 1.03f, .051f);
+            // Calf high on the bone, a fine ankle, the sock with a stripe at its cuff.
+            Sculpt(new[] { (-.09f, .038f), (0, .054f), (.10f, .066f), (.28f, .072f), (.48f, .06f), (.78f, .044f), (.89f, .041f), (1.03f, .05f) },
+                new[] { (-.09f, kit.Skin), (cuff, kit.Shorts), (cuff + .05f, kit.Socks) });
             Write(mesh);
         }
 
         public void Shoe(Mesh mesh)
         {
-            Row(12, kit.Shorts, -.049f, .065f, .138f, -1, start: true);
-            Row(12, kit.Shorts, -.033f, .076f, .151f);
-            Row(12, kit.Shoes, -.033f, .076f, .151f, start: true);
-            Row(12, kit.Shoes, -.004f, .076f, .151f);
-            Row(12, kit.Shoes, .022f, .069f, .125f, .5f, .013f);
-            Row(12, kit.Shoes, .063f, .062f, .082f, .5f, .047f);
-            Row(12, kit.Shorts, .065f, .044f, .054f, 2, .047f);
+            // Court shoe: a non-marking outsole that contrasts with the upper (dark under a pale shoe, gum under a dark one), a
+            // midsole stripe in the profile's colour, a toe bumper ahead of the upper, a heel tab and a lace panel.
+            // A closed shell (SP-97 fix 2): the sole is capped underneath, the upper starts on the stripe's own top ring (no crack
+            // between them) and the collar is closed by a shallow sock-coloured dish, so a lunge never shows the inside of the shoe.
+            bool pale = Luminance(kit.Shoes) > .5f;
+            Color sole = pale ? Dye(0x2a2433) : Dye(0xede6d8);
+            Color stripe = Saturation(kit.Shirt) >= Saturation(kit.Accent) ? kit.Shirt : kit.Accent;
+            int bottom = vertices.Count;
+            Row(12, sole, -.049f, .064f, .138f, -1.5f, -.008f, start: true);
+            Row(12, sole, -.038f, .077f, .157f, -.3f, -.01f);
+            Row(12, sole, -.027f, .078f, .158f, 0, -.01f);
+            Cap(bottom, 12, new Vector3(0, -.049f, -.008f), sole, down: true);
+            Row(12, stripe, -.027f, .078f, .158f, 0, -.01f, start: true);
+            Row(12, stripe, -.017f, .077f, .154f, .1f, -.008f);
+            Row(12, kit.Shoes, -.017f, .077f, .154f, .1f, -.008f, start: true);
+            Row(12, kit.Shoes, .004f, .074f, .145f, .3f, -.002f);
+            Row(12, kit.Shoes, .027f, .066f, .117f, .6f, .016f);
+            Row(12, kit.Shoes, .051f, .058f, .084f, .7f, .04f);
+            Row(12, kit.Shoes, .063f, .05f, .06f, 1, .047f);
+            Row(12, kit.Shorts, .066f, .04f, .046f, 2, .048f);
+            // The dish starts on its own copy of the collar ring (a hard edge): fanned from the dark collar, it shaded into a smudge.
+            Row(12, kit.Socks, .066f, .04f, .046f, 2, .048f, start: true);
+            Cap(vertices.Count - 12, 12, new Vector3(0, .061f, .048f), kit.Socks);
             for (int s = -1; s <= 1; s += 2)
-                Oval(kit.Shirt, s * .067f, .009f, .01f, .012f, .018f, .06f, -s * 24);
-            Oval(kit.Shorts, 0, .038f, -.054f, .041f, .009f, .017f);
+                Oval(stripe, s * .069f, .012f, .012f, .01f, .016f, .055f, -s * 24, sides: 6, rows: 3);
+            Oval(pale ? kit.Shorts : Cream, 0, .04f, -.05f, .03f, .008f, .05f, sides: 6, rows: 3);
+            Oval(stripe, 0, .03f, .112f, .036f, .028f, .012f, sides: 6, rows: 3);
             Write(mesh);
         }
 
@@ -270,37 +348,20 @@ namespace SquashClash.Runtime.Visual
             bool tank = id == Retriever || id == Finisher;
             Color shoulder = tank ? kit.Skin : kit.Shirt;
             float bicep = .068f * breadth;
-            Limb(shoulder, -.24f, .015f, true, -2);
-            Limb(shoulder, -.13f, .065f, slope: -.6f);
-            Limb(shoulder, .08f, bicep + .02f);
-            Limb(shoulder, .47f, bicep + .009f);
-            if (!tank)
-            {
-                Limb(kit.Accent, .47f, bicep + .009f, true);
-                Limb(kit.Accent, .55f, bicep + .009f);
-                Limb(kit.Shorts, .55f, bicep, slope: 1);
-                Limb(kit.Skin * .72f, .53f, bicep, true);
-            }
-            Limb(kit.Skin, .78f, .056f);
-            Limb(kit.Skin, .98f, .051f);
-            Limb(kit.Skin, 1.13f, .023f, slope: 1);
+            // Deltoid, biceps, a narrower line above the elbow. A sleeve ends in a band in the accent colour.
+            var keys = new[] { (-.24f, .015f), (-.13f, .06f), (.06f, bicep + .016f), (.3f, bicep + .012f), (.55f, bicep + .002f), (.72f, .058f), (.97f, .05f), (1.13f, .022f) };
+            if (tank) Sculpt(keys, new[] { (-.24f, kit.Skin) });
+            else Sculpt(keys, new[] { (-.24f, shoulder), (.47f, kit.Accent), (.55f, kit.Skin) });
             Write(mesh);
         }
 
         public void Forearm(Mesh mesh)
         {
-            Limb(kit.Skin, -.11f, .03f, true, -1);
-            Limb(kit.Skin, .16f, .062f);
-            Limb(kit.Skin, .55f, .048f);
-            Limb(kit.Shorts, .55f, .053f, true);
-            Limb(kit.Shorts, .64f, .053f);
-            Limb(kit.Shirt, .64f, .053f, true);
-            Limb(kit.Shirt, .79f, .054f);
-            Limb(kit.Skin, .79f, .042f, true);
-            Limb(kit.Skin, .91f, .053f);
-            Limb(kit.Skin, 1.04f, .061f);
-            Limb(kit.Skin, 1.18f, .046f, slope: .7f);
-            Limb(kit.Skin, 1.22f, .018f, slope: 2);
+            // The forearm swells below the elbow and narrows to the wrist; a wristband; a fist round the grip, closed at its end
+            // by a point on the axis (an open ring, even a narrow one, showed a hole through the hand in close-ups).
+            Sculpt(new[] { (-.11f, .03f), (.05f, .056f), (.2f, .065f), (.42f, .056f), (.62f, .045f), (.86f, .04f), (.94f, .052f), (1.04f, .058f), (1.14f, .05f), (1.2f, .03f), (1.235f, .004f) },
+                new[] { (-.11f, kit.Skin), (.66f, kit.Shirt), (.82f, kit.Skin) });
+            Tip(10, 1.24f, kit.Skin);
             Write(mesh);
         }
     }

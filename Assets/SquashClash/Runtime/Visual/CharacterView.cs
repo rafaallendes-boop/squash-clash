@@ -179,7 +179,8 @@ namespace SquashClash.Runtime.Visual
             }
             Dress(palette);
             Color frame = isHuman ? new Color(1f,.66f,.24f) : new Color(.13f,.92f,.78f);
-            racket=VisualKit.Part("Racket",transform,Own(VisualKit.Racket("Figure racket",frame,VisualKit.Ink,new Color(1,.95f,.82f),openFace:true)),toon).transform;
+            // SP-97: the figure's own teardrop racket. SwingView keeps VisualKit.Racket (hidden), and the head still follows its path (E1).
+            racket=VisualKit.Part("Racket",transform,Own(VisualKit.TeardropRacket("Figure racket",frame,VisualKit.Ink,new Color(1,.95f,.82f))),toon).transform;
             racket.localScale=RacketScale;
             var shadow=VisualKit.Part("Contact shadow",transform,Own(VisualKit.FloorQuad("Figure shadow")),VisualKit.ContactShadow).transform;
             shadow.localPosition=new Vector3(0,.004f,.03f);shadow.localScale=new Vector3(BlobShadowLook.Footprint.x,1,BlobShadowLook.Footprint.y);
