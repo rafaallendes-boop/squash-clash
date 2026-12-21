@@ -43,7 +43,8 @@ namespace SquashClash.Runtime.Shot
                 :RhythmMiss.None;
             var finished=rally.Match;
             if(finished==null||!finished.Finished)return;
-            bool assisted=matchAssisted&&AssistedShot.Enabled&&!rally.Autopilot,won=finished.Winner==PlayerId.Human;
+            // Demo at any moment of the match (not only at its end) keeps it out of the run, as the HUD keeps it out of the records.
+            bool assisted=matchAssisted&&AssistedShot.Enabled&&!rally.Autopilot&&!rally.AutopilotInMatch,won=finished.Winner==PlayerId.Human;
             int run=RhythmGuide.NextWinStreak(AssistedShot.WinStreak,assisted,won);
             AssistedShot.WinStreak=run;
             GraduationMatch=assisted&&won&&RhythmGuide.InviteToGraduate(run)?finished:null;

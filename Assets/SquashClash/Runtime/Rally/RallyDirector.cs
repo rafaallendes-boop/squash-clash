@@ -87,7 +87,11 @@ namespace SquashClash.Runtime.Rally
         public int StyleCounter {get;set;}
         public long Seed {get;set;}=1;
         // Lets a scripted bot play the human side through the normal order queue (demo and tests).
-        public bool Autopilot {get;set;}
+        private bool autopilot;
+        public bool Autopilot {get=>autopilot;set{autopilot=value;if(value)AutopilotInMatch=true;}}
+        // Demo at any moment of the current match (spec 2026-12-20-assisted-rhythm-guide.md §7): set as soon as it is switched on, and
+        // at the start of a match (or of the rally mode) that begins under it. The assisted graduation never counts such a match.
+        internal bool AutopilotInMatch {get;private set;}
         public double AutopilotTimingSigmaMs {get;set;}=25;
         // The autopilot's fixed intention (demo and tests); the default is the plain drive it always played.
         public ShotLine AutopilotLine {get;set;}=ShotLine.Straight;
@@ -161,7 +165,7 @@ namespace SquashClash.Runtime.Rally
         {
             if(Active)return true;
             if(!CanStart)return false;
-            Active=true;practice.enabled=false;Human=Rival=null;Match=null;ResetScore();MatchSeed=Seed;Style=StyleOverride??RivalStyleId.Fondista;ModeChanged?.Invoke(true);
+            Active=true;practice.enabled=false;Human=Rival=null;Match=null;AutopilotInMatch=autopilot;ResetScore();MatchSeed=Seed;Style=StyleOverride??RivalStyleId.Fondista;ModeChanged?.Invoke(true);
             BeginPoint();return true;
         }
         // First Match: every point starts with the automatic serve; the human serves first.
@@ -183,6 +187,7 @@ namespace SquashClash.Runtime.Rally
         private Vector2 RivalWait()=>rivalBrain is IRallyPositioning p?p.Wait:context.WaitPosition(PlayerId.Rival);
         private MatchScore NewMatch()
         {
+            AutopilotInMatch=autopilot;
 #if UNITY_EDITOR || SQUASH_DEV
             matchPlayerProfile = app.DevTools ? MatchPlayerMobility.ProfileForNewMatch() : MatchPlayerMobility.PublicProfile;
 #else

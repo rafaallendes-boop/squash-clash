@@ -1,5 +1,7 @@
+using SquashClash.Core.Court;
 using SquashClash.Core.Localization;
 using SquashClash.Core.Shot;
+using SquashClash.Core.Simulation;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Visual;
@@ -11,8 +13,9 @@ namespace SquashClash.Runtime.Shot
     // ring and the controller and never touches a clock, a timing window, a contact or the ball. Its look lives in Visual/Hud.uss
     // (.sc-ring-caption): a small glass pill above the ring's outer circle, kept inside the panel.
     // With «Golpe asistido» on, the rhythm guide (spec 2026-12-20-assisted-rhythm-guide.md) takes the pill's place: three phase dots,
-    // the verb of the step (Apunta / Espera el bote / Carga / ¡Suelta!) and a side accent. It is built the first time it is needed, so
-    // with the assist off the panel holds exactly what it held before.
+    // the verb of the step (Apunta / Espera el bote / Carga / ¡Suelta!) and a side accent. It is built the first time it is needed and
+    // sits in the panel only while it shows, so with the assist off (from the start, or switched off after use) the panel holds exactly
+    // what it held before.
     public sealed class ReceptionCaptionView : MonoBehaviour
     {
         public static string BounceText=>ReceptionRule.White;
@@ -21,6 +24,7 @@ namespace SquashClash.Runtime.Shot
         private AppBootstrap app;private ShotController controller;private TimingRingView ring;private VisualElement root;private Label label;
         private RallyDirector rally;private GesturePreview preview;private AssistedCoach coach;
         private VisualElement guide;private readonly VisualElement[] dots=new VisualElement[3];private Label verb;private int painted=-1;
+        private readonly Trajectory authoritative=new Trajectory();private Trajectory authoritativeFrom;private long authoritativeStep=-1;private int authoritativeContacts=-1;
         public string Text=>GuideShown?GuideText:BounceText;
         public bool IsShown {get;private set;}
         // The guide as last drawn: whether it shows, its step, how many dots are lit, the verb ("" when compact hides it), the side.
@@ -50,19 +54,22 @@ namespace SquashClash.Runtime.Shot
             label.style.display=showReminder?DisplayStyle.Flex:DisplayStyle.None;
             if(showReminder){label.text=BounceText;Place(label);}
             GuideShown=ring.Visible&&assisted;
-            if(guide!=null)guide.style.display=GuideShown?DisplayStyle.Flex:DisplayStyle.None;
-            if(GuideShown)TickGuide(volley);
+            // Hidden is out of the tree, not display: none (spec §1, C2).
+            if(GuideShown)TickGuide(volley);else guide?.RemoveFromHierarchy();
         }
         private void TickGuide(bool volley)
         {
             if(preview==null)preview=GetComponent<GesturePreview>();
             if(coach==null)coach=GetComponent<AssistedCoach>();
-            var plan=volley?controller.Volley.Plan:controller.Plan;
             var clock=app.Host.ClockMap;double now=app.Host.ObservedRealTime;
-            bool open=plan.Exists&&plan.TStarStep>=0&&clock.TrySimToReal(plan.KIn.Step,plan.KIn.Fraction,out double kin)&&
-                clock.TrySimToReal(plan.KOut.Step,plan.KOut.Fraction,out double kout)&&clock.TrySimToReal(plan.TStarStep,0,out double target)&&
-                RhythmGuide.ReleaseOpen(now,kin,kout,target,controller.ServeReceptionEarlyMs,controller.Snapshot.Timing);
-            bool waitBounce=!volley&&rally.AssistedBounceFirst&&rally.Rules.FloorBounces==0;
+            // What a release now would get, read as the stroke reads it (ShotController.Process): the volley only as offered there (by
+            // touch, once a touch chose it), the opportunity by the compensated instant against the split, then the contract's window on
+            // the authoritative trajectory. The ring's colour only tells which ring is drawn.
+            var offered=controller.VolleyChoiceByTouch&&!controller.VolleyCommitted?VolleyOpportunity.None("not-chosen"):controller.Volley;
+            bool open=RhythmGuide.ReleaseOpen(now,controller.Presented,offered.Exists?controller.VolleyPresented:null,offered,clock,Authoritative(),
+                controller.Snapshot.Timing,controller.ServeReceptionEarlyMs,out var used);
+            var plan=used==Opportunity.Volley?controller.Volley.Plan:controller.Plan;
+            bool waitBounce=!volley&&used==Opportunity.Bounce&&rally.AssistedBounceFirst&&BounceAhead(now);
             GuideStep=RhythmGuide.StepFor(waitBounce,preview!=null&&preview.Active,open);
             GuideCompact=coach!=null&&coach.Compact;
             // The side as #260 named it, drawn rather than written: drive on the right, backhand on the left, for the drawn hand.
@@ -70,6 +77,7 @@ namespace SquashClash.Runtime.Shot
             bool word=!GuideCompact||GuideStep==RhythmStep.Release;
             GuideText=word?Loc.Get(RhythmGuide.TextKey(GuideStep)):"";
             EnsureGuide();
+            if(guide.parent==null){root.Add(guide);painted=-1;}
             int key=(int)GuideStep|(GuideCompact?8:0)|(GuideSideRight?16:0)|((int)Loc.Current<<5);
             if(key!=painted)
             {
@@ -94,7 +102,33 @@ namespace SquashClash.Runtime.Shot
                 dots[i].AddToClassList("sc-rhythm-dot");dots[i].AddToClassList("sc-rhythm-dot--"+(i+1));row.Add(dots[i]);
             }
             verb=new Label{name="rhythm-guide-verb",pickingMode=PickingMode.Ignore};verb.AddToClassList("sc-rhythm-verb");guide.Add(verb);
-            root.Add(guide);
+        }
+        // The trajectory the stroke judges against, built as ShotController builds it at each release: the history where it exists and
+        // the prediction ahead, the canonical contacts and the predicted ones still to come. Rebuilt in place when the step, the
+        // prediction or the canonical contacts change, so drawing the guide allocates nothing per frame.
+        private Trajectory Authoritative()
+        {
+            var host=app.Host;var prediction=host.Prediction;long current=host.Current.Step;int canonical=host.CanonicalContacts.Count;
+            if(ReferenceEquals(prediction,authoritativeFrom)&&current==authoritativeStep&&canonical==authoritativeContacts)return authoritative;
+            authoritativeFrom=prediction;authoritativeStep=current;authoritativeContacts=canonical;
+            authoritative.States.Clear();authoritative.Contacts.Clear();
+            if(prediction==null)return authoritative;
+            foreach(var predicted in prediction.States)authoritative.States.Add(host.TryGetHistoricalState(predicted.Step,out var actual)?actual:predicted);
+            authoritative.Contacts.AddRange(host.CanonicalContacts);
+            foreach(var e in prediction.Contacts)if(e.Step>current)authoritative.Contacts.Add(e);
+            authoritative.Exit=prediction.Exit;return authoritative;
+        }
+        // The bounce still to come (spec §2): the first floor contact of the prediction, taken to the real clock with ClockMap at its
+        // fractional instant, as the launch metrics read it. A bounce the rules already counted is never ahead.
+        private bool BounceAhead(double now)
+        {
+            if(rally.Rules.FloorBounces>0)return false;
+            var host=app.Host;
+            if(host.Prediction!=null)
+                foreach(var e in host.Prediction.Contacts)
+                    if(e.Surface==SurfaceId.Floor&&!e.Persistent)
+                        return host.ClockMap.TrySimToReal(e.Step-1,e.TimeInStep*app.Clock.StepHz,out double bounce)&&now<bounce;
+            return true;
         }
         private void LateUpdate()=>Tick();
         private void Place(VisualElement element)
