@@ -449,8 +449,11 @@ namespace SquashClash.Runtime.Tests
             yield return Settle();
             Assert.That(PlayerPrefs.GetInt(Key), Is.Zero, "the assist is off");
             Assert.That(PlayerPrefs.HasKey(WinsKey), Is.False);
-            Assert.That(Find<Label>("match-result-assist-text").text, Is.EqualTo("Golpe asistido: no"));
+            // r2: the offer row leaves this card (C2) and the card confirms it on its own row (§7).
+            Assert.That(Optional("match-result-assist"), Is.Null, "the offer row goes once used");
+            Assert.That(Find<Label>("match-result-assist-done-text").text, Is.EqualTo("Golpe asistido: no"));
             Assert.That(Optional("match-result-assist-off"), Is.Null, "the button goes once used");
+            AssertFits("match-result", Phones[phoneIndex] + ", offer taken");
         }
 
         // With the assist off a won match never carries the offer, whatever run is stored.
