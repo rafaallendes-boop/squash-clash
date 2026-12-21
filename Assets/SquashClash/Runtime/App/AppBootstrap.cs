@@ -17,8 +17,11 @@ using SquashClash.Runtime.Feedback;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// Captures (editor only) restore the boot state they change and keep their metrics out of the app's own folder.
+// Captures (editor only) restore the boot state they change and keep their metrics out of the app's own folder. The seams they use
+// exist only in the editor, so a Player (even one built with its tests) never opens the runtime to the capture assembly.
+#if UNITY_EDITOR
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("SquashClash.Capture")]
+#endif
 
 namespace SquashClash.Runtime.App
 {

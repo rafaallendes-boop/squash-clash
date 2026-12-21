@@ -1,3 +1,5 @@
+// Editor only (SP-97 fix 2): the capture restores state through runtime seams that exist only in the editor.
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -261,3 +263,4 @@ namespace SquashClash.Capture
         }
     }
 }
+#endif

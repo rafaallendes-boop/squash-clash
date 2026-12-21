@@ -118,14 +118,18 @@ namespace SquashClash.Runtime.Visual
         }
 
         // Closes the last ring with a fan to a point on the axis, so the end of a limb has no hole.
-        private void Tip(int sides, float y, Color c)
+        private void Tip(int sides, float y, Color c) => Cap(vertices.Count - sides, sides, new Vector3(0, y, 0), c);
+
+        // Closes the ring that starts at vertex `ring` with a fan to `apex`: facing up (+Y), or down for the bottom of a shell.
+        private void Cap(int ring, int sides, Vector3 apex, Color c, bool down = false)
         {
-            int ring = vertices.Count - sides;
-            Vertex(new Vector3(0, y, 0), Vector3.up, c);
-            int apex = vertices.Count - 1;
+            Vertex(apex, down ? Vector3.down : Vector3.up, c);
+            int centre = vertices.Count - 1;
             for (int i = 0; i < sides; i++)
             {
-                triangles.Add(ring + i); triangles.Add(apex); triangles.Add(ring + (i + 1) % sides);
+                int a = ring + i, b = ring + (i + 1) % sides;
+                if (down) { triangles.Add(b); triangles.Add(centre); triangles.Add(a); }
+                else { triangles.Add(a); triangles.Add(centre); triangles.Add(b); }
             }
         }
 
@@ -311,20 +315,27 @@ namespace SquashClash.Runtime.Visual
         {
             // Court shoe: a non-marking outsole that contrasts with the upper (dark under a pale shoe, gum under a dark one), a
             // midsole stripe in the profile's colour, a toe bumper ahead of the upper, a heel tab and a lace panel.
+            // A closed shell (SP-97 fix 2): the sole is capped underneath, the upper starts on the stripe's own top ring (no crack
+            // between them) and the collar is closed by a shallow sock-coloured dish, so a lunge never shows the inside of the shoe.
             bool pale = Luminance(kit.Shoes) > .5f;
             Color sole = pale ? Dye(0x2a2433) : Dye(0xede6d8);
             Color stripe = Saturation(kit.Shirt) >= Saturation(kit.Accent) ? kit.Shirt : kit.Accent;
+            int bottom = vertices.Count;
             Row(12, sole, -.049f, .064f, .138f, -1.5f, -.008f, start: true);
             Row(12, sole, -.038f, .077f, .157f, -.3f, -.01f);
             Row(12, sole, -.027f, .078f, .158f, 0, -.01f);
+            Cap(bottom, 12, new Vector3(0, -.049f, -.008f), sole, down: true);
             Row(12, stripe, -.027f, .078f, .158f, 0, -.01f, start: true);
             Row(12, stripe, -.017f, .077f, .154f, .1f, -.008f);
-            Row(12, kit.Shoes, -.017f, .076f, .151f, .1f, -.006f, start: true);
+            Row(12, kit.Shoes, -.017f, .077f, .154f, .1f, -.008f, start: true);
             Row(12, kit.Shoes, .004f, .074f, .145f, .3f, -.002f);
             Row(12, kit.Shoes, .027f, .066f, .117f, .6f, .016f);
             Row(12, kit.Shoes, .051f, .058f, .084f, .7f, .04f);
             Row(12, kit.Shoes, .063f, .05f, .06f, 1, .047f);
             Row(12, kit.Shorts, .066f, .04f, .046f, 2, .048f);
+            // The dish starts on its own copy of the collar ring (a hard edge): fanned from the dark collar, it shaded into a smudge.
+            Row(12, kit.Socks, .066f, .04f, .046f, 2, .048f, start: true);
+            Cap(vertices.Count - 12, 12, new Vector3(0, .061f, .048f), kit.Socks);
             for (int s = -1; s <= 1; s += 2)
                 Oval(stripe, s * .069f, .012f, .012f, .01f, .016f, .055f, -s * 24, sides: 6, rows: 3);
             Oval(pale ? kit.Shorts : Cream, 0, .04f, -.05f, .03f, .008f, .05f, sides: 6, rows: 3);
