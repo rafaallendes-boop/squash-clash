@@ -38,8 +38,7 @@ namespace SquashClash.Runtime.Tests
                 var below = Find("menu-player").worldBound;
                 Assert.That(Find("menu-modes").Contains(entry), Is.True, context);
                 Assert.That(entry.worldBound.xMax, Is.EqualTo(play.xMax).Within(.5f), context);
-                // Unity snaps edges to physical pixels: the two plates of a row can differ by one pixel (0.57 u on the SE).
-                Assert.That(entry.worldBound.width, Is.EqualTo(career.width).Within(root.worldBound.height / phone.Height + .01f), context);
+                Assert.That(entry.worldBound.width, Is.EqualTo(career.width).Within(.5f), context);
                 Assert.That(entry.worldBound.yMin, Is.EqualTo(career.yMin).Within(.5f), context);
                 Assert.That(entry.worldBound.yMin, Is.GreaterThanOrEqualTo(play.yMax), context);
                 Assert.That(entry.worldBound.yMax, Is.LessThanOrEqualTo(links.yMin), context);

@@ -64,9 +64,6 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu));
         }
 
-        // Unity snaps edges to physical pixels: two equal plates can differ by one pixel (0.57 u on the SE).
-        private float Pixel => root.worldBound.height / phone.Height + .01f;
-
         private Rect Box(string name) => Find(name).worldBound;
 
         // C1: every public entry is still on the start menu, shown, enabled, labelled, and opens its screen.
@@ -163,7 +160,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(player.yMin, Is.EqualTo(daily.yMin).Within(.5f), where + ": Desafío diario and Tu jugador share the bottom row");
             Assert.That(daily.yMin, Is.GreaterThanOrEqualTo(career.yMax), where + ": two rows");
             foreach (var other in new[] { drill, daily, player })
-                Assert.That(other.width, Is.EqualTo(career.width).Within(Pixel), where + ": the plates are the same width");
+                Assert.That(other.width, Is.EqualTo(career.width).Within(.5f), where + ": the plates are the same width");
             Assert.That(drill.xMin, Is.GreaterThan(career.xMax), where + ": two columns apart");
 
             // C3: the tin, edge to edge, between the grid and the help row.
