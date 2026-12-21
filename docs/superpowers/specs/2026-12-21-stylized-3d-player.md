@@ -1,0 +1,116 @@
+# SP-97 · Jugador 3D estilizado pulido
+
+21 dic 2026 · base `48c60009` · rama `rafaallendes-boop/feat-jugador-3d-estilizado`. Objetivo aprobado por Rafael el 21 dic 2026 a las 07:58 hora de Chile, transmitido por SC-Lead (brief SP-97). Autoría: Claude (Opus 5.5), así que la revisión de Claude no es independiente. Las decisiones de diseño de este documento las tomó Claude dentro del brief, y Rafael puede cambiarlas.
+
+Cierra el salto visual de la Show Court (#264, [SP-93](2026-12-21-show-court-trails-shadows.md)) y de las animaciones de movilidad (#265, [SP-94](2026-12-21-player-mobility-animations.md)). Diseño hecho con `/frontend-design`, llevado a 3D.
+
+## 1. Problema
+
+Las figuras actuales («Cobre», `AthleteModel`) ya tienen ropa, cara y peinado por perfil, pero se leen como un muñeco de juguete junto a la Show Court:
+
+- **La cabeza es enorme.** Mide 0,42 m de ancho con orejas y banda, casi lo mismo que los hombros (0,43 m). El cuerpo mide unas 4 cabezas.
+- **El torso es un cilindro.** Pecho y espalda son simétricos, no hay hombros. En los perfiles delgados el brazo cuelga por fuera del torso (articulación en ±0,205 m, torso de 0,185 m), y se ve el corte.
+- **La raqueta es redonda y con puente.** Aro casi circular, una barra recta de garganta y cuatro cuerdas por lado. Desde la cámara de partido se lee como una paleta.
+- **Las zapatillas del rival son un bloque negro.** La suela y el empeine tienen casi la misma luminancia, así que el pie pierde el contacto con el piso oscuro de la Show Court.
+
+Capturas de la base en `docs/validation/evidence/2026-12-21-stylized-3d-player/antes/`.
+
+## 2. Objetivo visual
+
+**Idea: «atleta de transmisión».** Los jugadores deben leerse como en una final televisada: un cuerpo atlético con proporciones creíbles y una raqueta de squash reconocible, dibujados con la misma piel toon (`VisualKit.Toon`) y la luz de borde cálida que ya recortan sobre el azul de la Show Court.
+
+Toda la audacia va en la **silueta**: hombros con deltoides, pecho adelante, cintura en V, cabeza más chica y raqueta lágrima. El color se queda quieto: las paletas de los cuatro perfiles y la regla local/visita no cambian, porque el selector (`PlayerPicker.Shirt`) y los estilos del rival ya las usan.
+
+**Sería un fracaso aunque pase los tests si** el humano y el rival se confunden en algún tema de cancha, si la pelota queda tapada por las cuerdas en el contacto, o si la figura se ve más infantil o más genérica que hoy.
+
+### Tokens
+
+| Token | Valor | Uso |
+|---|---|---|
+| Proporción | cabeza ≈ 0,82 de la actual; hombros ≥ 1,5 cabezas | Cuerpo de unas 5,5 cabezas, atlético estilizado y no realista |
+| Paletas | Sin cambios (`AthleteModel.Kit`) | Local con el color del perfil; visita crema con el color del perfil de acento |
+| Tono de volumen | camiseta × 0,82 hacia los costados | Panel lateral que modela el torso sin un material nuevo |
+| Suela del humano | caucho oscuro `#2A2433`, franja del color del perfil | Contraste con zapatilla crema |
+| Suela del rival | goma clara `#EDE6D8`, franja del color del perfil | Contraste con zapatilla tinta; se lee sobre el piso oscuro |
+| Raqueta humano | marco ámbar `#FFA83D` | Igual que hoy (cálido) |
+| Raqueta rival | marco turquesa `#21EBC7` | Igual que hoy (frío) |
+| Protector y puño | tinta `#1A1E29` con vueltas crema | Cabeza y mango legibles a distancia |
+| Cuerdas | crema `#FFF2D1` | Rejilla 6 × 6 fina con el centro libre |
+
+## 3. Alcance
+
+1. **Cabeza** (`AthleteModel.Head`): misma cara, pelo y banda por perfil, a escala 0,82 alrededor de su centro. Así el cuello se ve y la figura gana estatura relativa.
+2. **Torso** (`AthleteModel.Jersey`): cuello más largo y trapecios, hombros con deltoides que cubren la articulación del brazo en todos los perfiles, pecho adelante y espalda más plana, cintura en V, paneles laterales en tono de volumen, pretina de los shorts. Se conserva la banda diagonal de cada perfil.
+3. **Extremidades** (`Thigh`, `Shin`, `Sleeve`, `Forearm`): perfiles de revolución con cuádriceps, rótula, gemelo, tobillo fino, bíceps, codo, antebrazo y una mano de puño. Siguen siendo **redondas**: `VisualKit.Bone` orienta cada hueso con `FromToRotation`, cuyo giro sobre su eje es arbitrario, así que cualquier asimetría giraría sola de un cuadro a otro.
+4. **Zapatillas** (`AthleteModel.Shoe`): suela de contraste con franja del color del perfil, puntera de goma que sobresale, talonera, empeine, lengüeta y cordones. La suela sigue tocando el piso donde lo hacía (−0,049 m).
+5. **Raqueta** (`VisualKit.TeardropRacket`, solo para la figura): marco lágrima que baja sin puente hasta la garganta, perfil biselado, protector oscuro arriba, encordado 6 × 6 que deja libre el centro, garganta en Y, mango, puño con vueltas y tapa. El centro de la cabeza sigue en el origen y el puño a 0,32 m (`GripBack`), dentro de la misma caja que escala el swing.
+
+### Fuera de alcance
+
+- **`SwingView` no cambia.** Ni su archivo ni su raqueta (`VisualKit.Racket`, oculta), ni su ruta, ni sus fases. La regla E1 sigue igual: en Idle e Intention la cabeza dibujada de la raqueta humana sigue a `SwingView`.
+- **`CharacterView` no cambia de pose ni de partes.** Mismos 15 hijos con los mismos nombres y orden (`ReplayBuffer.Parts`), mismo material compartido más «Contact shadow», mismos huesos, longitudes, IK y curvas de movilidad. Solo cambia qué malla de raqueta crea.
+- Física, colisiones, solver, timing, reloj, IA, reglas, `DefaultPreset.json`, SimulationKey y umbrales (AGENTS §3, §4, §7). Ningún hash de §5 cambia.
+- Paletas, nombres de perfiles, selector, textos (no hay textos nuevos), shaders, materiales, sombras reales, rig óseo o `Animator`.
+- La medición de cuadros y del peso en el iPhone (ventana de §8).
+
+## 4. Arquitectura
+
+- **Mismo rig procedimental.** `CharacterView` sigue posando piezas rígidas con IK de dos huesos (`VisualKit.Joint`, `VisualKit.Bone`) y `MobilityPose` sigue entregando sus pesos. Las mallas nuevas viven en el mismo espacio que las viejas: huesos de largo unitario en +Y escalados solo en Y, cabeza centrada en `hip + spine·(0; 0,745; 0)`, zapatilla puesta en el tobillo sin rotación y raqueta en la caja (0,22; 0,03; 0,30).
+- **Un solo material.** Todo sigue siendo color por vértice sobre `VisualKit.Toon`, así que el batcher SRP las dibuja juntas. El tono de volumen de los paneles laterales es color por vértice, no luz.
+- **Constructores.** `AthleteModel` gana dos ayudas: anillos con desplazamiento del centro (pecho adelante) y anillos con color por ángulo (paneles laterales). `VisualKit.TeardropRacket` es una función nueva; `VisualKit.Racket` no cambia, porque `SwingView` la usa.
+- **Presupuesto móvil.** Menos de 5500 triángulos por atleta con raqueta, el mismo tope de `ZAthleteModelTests` (hoy 4358 en el perfil más cargado). Mismo número de renderers, cero texturas, cero materiales nuevos, cero sombras reales.
+- **Las mallas se generan al elegir el perfil**, como hoy (`Dress`), y la repetición comparte la malla viva.
+
+## 5. Criterios de aceptación
+
+Estructurales, en PlayMode (`ZStylizedPlayerTests`), para el humano y el rival y en los cuatro perfiles con la equipación local y la de visita:
+
+1. **Raqueta lágrima:** el largo desde la punta de la cabeza hasta donde el contorno ya tiene el ancho del mango es al menos 1,45 veces el ancho máximo de la cabeza (hoy ≈ 1,2). Al menos 6 cuerdas verticales y 6 horizontales. Ningún triángulo a menos de 0,14 unidades del centro de la cabeza, para que la pelota se vea en el contacto. El extremo del puño entre −1,25 y −1,10 unidades.
+2. **Cabeza:** ancho ≤ 0,34 m y alto ≤ 0,40 m con pelo, banda y orejas. Hombros (ancho del torso) ≥ 1,5 veces el ancho de la cabeza.
+3. **Torso:** el hombro cubre la articulación del brazo (|x| ≥ 0,245 m entre 0,44 y 0,58 m de altura). El pecho está al menos 0,015 m más adelante de lo que la espalda está atrás. La media anchura en el pecho es al menos 1,2 veces la de la cintura.
+4. **Extremidades:** cada anillo es redondo (diferencia de radio < 1 mm). Músculo sobre la articulación: muslo ≥ 1,45 × rodilla, gemelo ≥ 1,45 × tobillo y antebrazo ≥ 1,25 × muñeca.
+5. **Zapatillas:** la luminancia de la suela difiere en al menos 0,25 de la del empeine. La puntera sobresale al menos 2 cm del empeine. La suela no baja de −0,05 m.
+6. **Humano y rival se distinguen:** en las 16 combinaciones de perfil, el color que más superficie cubre en el torso difiere en al menos 0,45 (distancia RGB) y el tono del color más vivo de cada raqueta en al menos 0,25 (cálido contra frío).
+7. **Presupuesto:** menos de 5500 triángulos por atleta y 15 hijos por figura.
+
+Con la base fallan los criterios 1, 2, 3, 4 (el antebrazo mide 1,17) y 5 (la suela del rival difiere solo 0,06 del empeine). Los criterios 6 y 7 son guardas que ya se cumplen y deben seguir cumpliéndose.
+
+Siguen verdes sin tocarlos: `ZCharacterViewTests`, `ZCharacterFeelTests`, `ZAthleteModelTests`, `ZPlayerMobilityTests`, `ZPointSummaryTests`, `ZRacketGreetingTests`, `ZRacketTrailLookTests`, `ZE1ContactWindowTests`, `ZBackhandPoseTests`, `ZPointReactionPoseTests`, `VisualKitJointTests`, `MobilityPoseTests`, `CourtPaletteTests` y el resto de la regresión.
+
+Visuales, en las capturas de SE (375×667) y Pro (402×874) sobre la Show Court:
+
+- Vista de partido: humano y rival se distinguen al primer vistazo; la raqueta se lee como de squash; los pies tocan el piso.
+- Primer plano de cada jugador: proporciones atléticas, hombros que cubren el brazo, sin huecos ni piezas atravesadas.
+- Estocada y carrera: rodilla, tobillo y zapatilla sin cortes; la raqueta sigue en la mano.
+- Raqueta: lágrima, garganta, protector, puño y cuerdas limpias.
+- Los cuatro perfiles del selector siguen distinguiéndose por pelo, color y pose.
+
+## 6. Pruebas (TDD)
+
+- **RED** en un commit aparte, solo con los tests y el arnés de captura. Evidencia en `docs/validation/evidence/2026-12-21-stylized-3d-player/red.tsv`.
+- **GREEN** con la implementación. Evidencia en `green.tsv`.
+
+| Qué | Dónde | Sin iPhone |
+|---|---|---|
+| Geometría, proporciones, contraste, presupuesto | `ZStylizedPlayerTests` (PlayMode) | Sí |
+| E1, contacto, movilidad, saludo, rastro, resumen | Tests existentes, sin cambios | Sí |
+| Lectura en partido, primer plano, estocada, selector | `ZStylizedPlayerCapture` (ensamblado de captura, fuera de la regresión) | Sí, en el editor |
+| Nitidez real, cuadros por segundo y calor | iPhone SE y Pro | No |
+
+## 7. Invariantes
+
+- Cero cambios en `SwingView`, física, timing, IA, reglas, `DefaultPreset.json`, SimulationKey, umbrales y zonas de §4 y §7.
+- Ningún test existente se cambia ni se debilita.
+- La captura no escribe PlayerPrefs propias: la cancha se fija con `AppBootstrap.SetCourtTheme`, y las dos claves que toca la carga de Main se guardan y se devuelven en el `TearDown`.
+
+## 8. Evidencia
+
+- `docs/validation/evidence/2026-12-21-stylized-3d-player/antes/` y `despues/`, con `scripts/capture.sh <conjunto> <dir> ZStylizedPlayerCapture`: vista de partido, carrera, estocada (completa, recorte y primer plano), primer plano del humano y del rival, raqueta del humano y los cuatro perfiles del selector, en SE y Pro.
+- Puertas completas sobre el head final: EditMode, PlayMode, check-release y AutoQA.
+
+## 9. Qué mirar en el iPhone
+
+- En la Show Court y en Cobre: ¿se distinguen el humano y el rival sin mirar el marcador?
+- ¿La raqueta se ve de squash (lágrima) en el saque y en el golpe? ¿La pelota se ve a través de las cuerdas en el contacto?
+- En una estocada larga: ¿la rodilla y la zapatilla se ven limpias?
+- ¿Los cuadros por segundo se sienten iguales que en la build anterior?

@@ -1,0 +1,22 @@
+se-375x667 1-partido: vista de partido, humano y rival separados en pantalla
+se-375x667 4-primer-plano-humano: humano (all-round, local), tres cuartos desde el frontis
+se-375x667 5-primer-plano-rival: rival (finisher, visita), tres cuartos desde el frontis
+se-375x667 6-raqueta-humano: raqueta del humano desde el lado de la cámara de partido
+se-375x667 2-carrera: humano corre a 4.2 m/s
+se-375x667 3-estocada: humano en estocada a 1.3 m del frontis
+se-375x667 3c-estocada-primer-plano: humano en estocada, de lado
+se-375x667 7-perfil-all-round: perfil all-round del selector, equipación local
+se-375x667 7-perfil-retriever: perfil retriever del selector, equipación local
+se-375x667 7-perfil-finisher: perfil finisher del selector, equipación local
+se-375x667 7-perfil-tactician: perfil tactician del selector, equipación local
+pro-402x874 1-partido: vista de partido, humano y rival separados en pantalla
+pro-402x874 4-primer-plano-humano: humano (all-round, local), tres cuartos desde el frontis
+pro-402x874 5-primer-plano-rival: rival (finisher, visita), tres cuartos desde el frontis
+pro-402x874 6-raqueta-humano: raqueta del humano desde el lado de la cámara de partido
+pro-402x874 2-carrera: rival corre a 2.8 m/s
+pro-402x874 3-estocada: humano en estocada a 1.3 m del frontis
+pro-402x874 3c-estocada-primer-plano: humano en estocada, de lado
+pro-402x874 7-perfil-all-round: perfil all-round del selector, equipación local
+pro-402x874 7-perfil-retriever: perfil retriever del selector, equipación local
+pro-402x874 7-perfil-finisher: perfil finisher del selector, equipación local
+pro-402x874 7-perfil-tactician: perfil tactician del selector, equipación local

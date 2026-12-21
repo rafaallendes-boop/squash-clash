@@ -1,0 +1,9 @@
+# RED at the RED commit (tests and capture harness only, runtime untouched from 48c60009). PlayMode filter "ZStylizedPlayerTests": total=7 passed=2 failed=5. Every failure is an assertion; no compile errors. The two passes are guards (budget and human/rival contrast).
+suite	test	result	message
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Figure_StaysWithinTheMobileBudget_AndKeepsItsFifteenParts	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Head_IsAthleticallyScaled_AgainstCappedShoulders_ForEveryKit	Failed	human all-round: head width (hair, band and ears included) Expected: less than or equal to 0.340000004f But was: 0.417999983f
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.HumanAndRival_ReadApart_InKitAndRacket_ForEveryPairing	Passed	
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Limbs_AreSculpted_AndStayRoundSoTheBoneRollNeverShows	Failed	human all-round ForearmL: muscle over the joint Expected: greater than or equal to 0.0662500039f But was: 0.0617692284f
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Racket_IsALongTeardrop_WithASixBySixStringBed_AndAClearSweetSpot	Failed	human: a teardrop head that flows into the throat (length 0.129 m, width 0.225 m) Expected: greater than or equal to 1.45000005f But was: 0.57372874f
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Shoes_HaveAnOutsoleThatContrastsWithTheUpper_AndAToeBumper_ForEveryKit	Failed	rival all-round: outsole against upper Expected: greater than or equal to 0.25f But was: 0.0551435277f
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Torso_HasShoulderCapsOverTheArmJoint_AndAChestAheadOfTheBack_ForEveryKit	Failed	human all-round: the shoulder cap covers the arm joint Expected: greater than or equal to 0.245000005f But was: 0.213f
