@@ -55,8 +55,8 @@ namespace SquashClash.Core.Tests.Rally
                     if (allowed) valid++;
                     else { invalid++; Assert.That(s.Error, Is.EqualTo(error), move.name + " from " + start + ": error untouched"); }
                 }
-            Assert.That(valid, Is.EqualTo(13), "not vacuous");
-            Assert.That(invalid, Is.EqualTo(Moves.Length * 8 - 13));
+            Assert.That(valid, Is.EqualTo(14), "not vacuous");
+            Assert.That(invalid, Is.EqualTo(Moves.Length * 8 - 14));
         }
 
         [Test]

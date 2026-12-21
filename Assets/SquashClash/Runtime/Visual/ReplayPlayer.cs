@@ -16,9 +16,9 @@ namespace SquashClash.Runtime.Visual
     // and the button of PR 5 will be the shipping one. Not here: the button, the layer and its texts, the music, the metrics line, effects.
     public sealed class ReplayPlayer : MonoBehaviour
     {
-        public const float NormalSpeed=1f,SlowSpeed=.5f;
+        public const float NormalSpeed=1f,SlowSpeed=ReplaySlowWindow.Speed;
         // The automatic slow motion starts this many recorded seconds before the human's final stroke and lasts at most this many after it (spec P3, P4b).
-        public const float AutoSlowBefore=.5f,AutoSlowMaxAfter=2f;
+        public const float AutoSlowBefore=ReplaySlowWindow.Before,AutoSlowMaxAfter=ReplaySlowWindow.MaxAfter;
         public bool Playing {get;private set;}
         // The speed the player chose (1x unless SetSpeed or Play said otherwise); the automatic slow motion does not change it, see EffectiveSpeed.
         public float Speed {get;private set;}=NormalSpeed;

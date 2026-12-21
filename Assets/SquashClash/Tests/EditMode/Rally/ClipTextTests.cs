@@ -25,7 +25,7 @@ namespace SquashClash.Core.Tests.Rally
                 "Not enough space on your iPhone to create the video. Free up space and try again."),
             ("clip.error.interrupted", "El video se interrumpió. Vuelve a intentarlo sin salir de la app.",
                 "The video was interrupted. Try again without leaving the app."),
-            ("clip.error.other", "No se pudo crear el video. Vuelve a intentarlo.", "The video could not be created. Try again.")
+            ("clip.error.general", "No se pudo crear el video. Vuelve a intentarlo.", "The video could not be created. Try again.")
         };
 
         [Test]

@@ -4,6 +4,6 @@ namespace SquashClash.Core.Localization
     {
         public const string Title = "Squash Titans";
         public static readonly string Wordmark = Title.ToUpperInvariant();
-        public const string Handle = "";
+        public const string Handle = "@squashtitans";
     }
 }
