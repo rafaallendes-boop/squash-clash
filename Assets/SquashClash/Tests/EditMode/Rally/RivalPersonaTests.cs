@@ -151,8 +151,9 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(reckless, Is.GreaterThan(coteBack), "two down he attacks from the back: " + reckless + " vs " + coteBack);
         }
 
-        // Criterion 7: Nate reads a deep opponent. From 0.75 he punishes it from the back corner with two-wall shots and drops.
-        [Test] public void Criterion07_Nate_ReadsADeepOpponent_AndAnswersShort()
+        // Criterion 7 (changed by the PO on 22 Dec): from 0.75 Nate reads a deep opponent. He no longer has to attack from the back corner with
+        // two-wall shots, which gave points back; reading, he attacks from there at most 5 pp more than in his base mode.
+        [Test] public void Criterion07_Nate_ReadsADeepOpponent_AndDoesNotForceTheCorner()
         {
             var c = Context();
             var persona = RivalPersona.Get(RivalPersonaId.Reader);
@@ -161,7 +162,7 @@ namespace SquashClash.Core.Tests.Rally
             var corner = OwnPlan(c, new Vector3(.9f, .8f, 8.6f)); var o = Observe(c, new Vector2(1.5f, 6.5f));
             double calm = Share(Sample(Ai(c, Styled(c, RivalPersonaId.Reader, At(read: .6))), o, corner), Attack);
             double reading = Share(Sample(Ai(c, Styled(c, RivalPersonaId.Reader, At(read: .9))), o, corner), Attack);
-            Assert.That(reading - calm, Is.GreaterThanOrEqualTo(.10), "reading: " + reading + " vs " + calm);
+            Assert.That(reading - calm, Is.LessThanOrEqualTo(.05), "reading: " + reading + " vs " + calm);
         }
 
         // Criterion 7 bis (review of 22 Dec): answering short from the T gave the point back to a deep player (0.45 -> 0.61 of the points in the
