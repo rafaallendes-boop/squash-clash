@@ -791,6 +791,14 @@
     font-size: 15px; white-space: normal;
 }
 
+/* Boss notice between points (spec 2026-12-22-jefes-personalidad, 4.3); placed by RallyHud.Persona.cs, which shares its padding. */
+.sc-persona-note {
+    position: absolute; margin: 0; padding: 8px 12px;
+    border-left-width: 3px; border-left-color: var(--rival); border-radius: 4px;
+    background-color: var(--ink); color: var(--glass-text);
+    font-size: 15px; white-space: normal; -unity-text-align: middle-center;
+}
+
 /* Career. The chapter bands use the space above the title and between plates on short screens. */
 /* RAL-209: sixteen plates scroll between the fixed guide, the road's meter and the foot. The list keeps the gutter for the star or crown
    without narrowing the two approved lines. */
