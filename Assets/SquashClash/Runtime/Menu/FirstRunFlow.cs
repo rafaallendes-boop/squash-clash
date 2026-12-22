@@ -13,7 +13,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
 {
-    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,Daily,CareerPoster}
+    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,Daily,CareerPoster,MatchIntro}
     // First run: what a player with no context sees between launching the app and playing a match. A start menu
     // (title, Jugar, difficulty, how to play, build label) laid over the court with the game paused. It adds no
     // mechanic: Jugar asks for a player once, then calls RallyDirector.StartMatch at the chosen AiLevel.
@@ -150,7 +150,7 @@ namespace SquashClash.Runtime.Menu
             root=app.GetComponent<UIDocument>().rootVisualElement;
             header=root.Q("boot-header");
             picker=new PlayerPicker(app,root,ClosePlayer);
-            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildDaily();BuildSettings();BuildMatchSetup();SelectLevel(Level);hud.MenuRequested+=OpenMenu;hud.NextStageRequested+=PlayNextStage;
+            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildDaily();BuildSettings();BuildMatchSetup();BuildMatchIntro();gameObject.AddComponent<SquashClash.Runtime.Visual.MatchCelebrationPose>().Initialize(app,rally,this,hud);SelectLevel(Level);hud.MenuRequested+=OpenMenu;hud.NextStageRequested+=PlayNextStage;
             rally.ModeChanged+=OnDrillRallyModeChanged;
             rally.RallyStarted+=OnFirstMatchRallyStarted;rally.PointEnded+=OnFirstMatchPointEnded;hud.PracticeRequested+=OpenOfferedPractice;
             // Device robustness: the layers cover the whole screen; what they show stays inside the safe area.
@@ -167,6 +167,7 @@ namespace SquashClash.Runtime.Menu
                 safeArea.Fit(dailyLayer,MenuTop,MenuBottom);
                 safeArea.Fit(settings,MenuTop,SettingsBottom);
                 safeArea.Fit(matchSetup,MenuTop,MenuBottom);
+                safeArea.Fit(intro.Content,IntroTop,IntroBottom);
                 safeArea.Changed+=PlaceBuild;PlaceBuild();
             }
             Refresh();
@@ -1170,6 +1171,7 @@ namespace SquashClash.Runtime.Menu
             practiceLinked=false;hud.ReceptionPracticeMatch=null;volleyPracticeMatch=null;
             if(Screen==FirstRunScreen.GuidedRally)CloseGuided();
             careerPoster.Cancel();
+            CancelMatchIntro();
             EndFixedLevelMatch();
             if(Screen==FirstRunScreen.Tutorial)SkipTutorialMetrics();
             if(Screen==FirstRunScreen.Player){afterSelection=null;picker.Hide();}
@@ -1238,19 +1240,23 @@ namespace SquashClash.Runtime.Menu
         }
         private void PresentMatch(bool fromPlay, int stage, ChallengeCode? challengeCode, DailyChallenge? daily)
         {
+            if (PresentMatchIntro(fromPlay, stage, challengeCode, daily)) return;
             if (stage < 0 || !CareerLadder.Stages[stage].IsBossMatch)
             {
                 LaunchMatch(fromPlay, stage, challengeCode, daily);
                 return;
             }
+            // P1: with the intro, a boss's poster gives part of its time to the «VS», and a tap on it skips both.
+            bool thenIntro = MatchIntroView.On && CareerLadder.Stages[stage].IsBoss;
             // No serve, seed reservation or active match clock while the player reads the card.
             Screen = FirstRunScreen.CareerPoster;
             app.Clock.Paused = true;
             careerPoster.Show(CareerLadder.Stages[stage], false, () =>
             {
                 if (!rally.CanStart || !CareerProgress.Load().IsUnlocked(stage)) { OpenMenu(); return; }
-                LaunchMatch(fromPlay, stage, challengeCode, daily);
-            });
+                if (thenIntro && !careerPoster.Tapped) ShowStageIntro(fromPlay, stage, challengeCode, daily);
+                else LaunchMatch(fromPlay, stage, challengeCode, daily);
+            }, thenIntro ? BossPosterSeconds : (float?)null);
             Refresh();
         }
         private void LaunchMatch(bool fromPlay,int stage,ChallengeCode? challengeCode,DailyChallenge? daily)
@@ -1291,7 +1297,8 @@ namespace SquashClash.Runtime.Menu
             hud.BeginStaminaMatch(fromPlay||stage>=0||challengeCode.HasValue||daily.HasValue?rally.Match:null);
             if(!seeded&&!daily.HasValue){PlayerPrefs.SetInt(RivalMatchesKey,nextCounter);PlayerPrefs.Save();}
             app.UserEvents?.Menu("game","open");
-            if (careerMatch?.IsBossMatch != true) hud.ShowVsPlate();
+            // The small «vs» plate stays for the starts that showed no intro.
+            if (careerMatch?.IsBossMatch != true && introTimeline.State != MatchIntroState.Opening) hud.ShowVsPlate();
             Refresh();hud.Refresh();
         }
         // Dev only: leave the menu for the practice court and the developer tools.
@@ -1563,6 +1570,8 @@ namespace SquashClash.Runtime.Menu
         {
             if(app==null||menu==null)return;
             WatchFirstMatch();
+            // A pause or lost focus while the halves part: they go at once and the pause card is what is left.
+            if(introTimeline.State==MatchIntroState.Opening&&(app.Clock.Paused||!app.DevHasInputFocus))CancelMatchIntro();
             bool dev=app.DevTools,can=rally.CanStart;
             bool paused=PauseVisible;
             bool showDrillBar=drillSession&&Screen==FirstRunScreen.None&&!rally.Active;
@@ -1571,9 +1580,9 @@ namespace SquashClash.Runtime.Menu
             var current=showDrillBar&&!cut&&drillMode!=null?drillMode.Current:null;
             int ball=current==null?0:System.Math.Min(current.Played+1,current.Drill.Launches.Count);
             bool linkedEnd=practiceLinked&&Screen==FirstRunScreen.DrillEnd;
-            // Screen takes the low four bits.
-            int key=(int)Screen|(dev?16:0)|(can?32:0)|(paused?64:0)|
-                (showDrillBar?128:0)|(cut?256:0)|(drillStartFailed?512:0)|(linkedEnd?1024:0)|(ball<<11);
+            // Screen takes the low five bits.
+            int key=(int)Screen|(dev?32:0)|(can?64:0)|(paused?128:0)|
+                (showDrillBar?256:0)|(cut?512:0)|(drillStartFailed?1024:0)|(linkedEnd?2048:0)|(ball<<12);
             if(key==shownKey)return;shownKey=key;
             if(Screen==FirstRunScreen.Menu)
             {
@@ -1612,11 +1621,16 @@ namespace SquashClash.Runtime.Menu
             menuChallenge.SetEnabled(can);
             menuDaily.SetEnabled(can);
         }
+        // One frame of the career poster. It waits without the input focus.
+        internal void TickCareerPoster(float dt)
+        {
+            if (Screen == FirstRunScreen.CareerPoster && app.DevHasInputFocus) careerPoster.Tick(dt);
+        }
         private void Update()
         {
-            if (Screen == FirstRunScreen.CareerPoster && app.DevHasInputFocus)
-                careerPoster.Tick(Time.unscaledDeltaTime);
+            TickCareerPoster(Time.unscaledDeltaTime);
             TickDrillEnd(Time.unscaledDeltaTime);
+            TickMatchIntro(Time.unscaledDeltaTime);
             if(Screen==FirstRunScreen.Daily)RefreshDaily(DailyLocalDate());
             Refresh();
         }
@@ -1627,6 +1641,8 @@ namespace SquashClash.Runtime.Menu
             if(safeArea!=null)safeArea.Changed-=PlaceBuild;
             careerPoster?.Cancel();
             careerPoster?.View.RemoveFromHierarchy();
+            HideMatchIntro();
+            intro?.View.RemoveFromHierarchy();
             picker?.Dispose();
             menu?.RemoveFromHierarchy();tutorial?.RemoveFromHierarchy();credits?.RemoveFromHierarchy();records?.RemoveFromHierarchy();pause?.RemoveFromHierarchy();
             drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();challenge?.RemoveFromHierarchy();settings?.RemoveFromHierarchy();matchSetup?.RemoveFromHierarchy();

@@ -1,0 +1,6 @@
+platform	test	result	kind	message
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationLayoutTests.TheRaisedRacketIsNotCovered(Pro-402x874,Human)	Failed	assertion	premise: the racket is up Expected: greater than or equal to 1.0d But was: 0.0d
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationLayoutTests.TheRaisedRacketIsNotCovered(Pro-402x874,Rival)	Failed	assertion	premise: the racket is up Expected: greater than or equal to 1.0d But was: 0.0d
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationLayoutTests.TheRaisedRacketIsNotCovered(SE-375x667,Human)	Failed	assertion	premise: the racket is up Expected: greater than or equal to 1.0d But was: 0.0d
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationLayoutTests.TheRaisedRacketIsNotCovered(SE-375x667,Rival)	Failed	assertion	premise: the racket is up Expected: greater than or equal to 1.0d But was: 0.0d
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItStopsWhileTheReplayIsOpen	Failed	assertion	it starts Expected: True But was: False
