@@ -1,6 +1,6 @@
 # Jefes con personalidad, incremento 3: subjefes y curva del Camino
 
-22 dic 2026 · rama `claude/rival-personas-i3-minibosses`, sobre el incremento 2 · código en `618279e9`; después solo hay documentos.
+22 dic 2026 · rama `claude/rival-personas-i3-minibosses`, sobre el incremento 2 · código en `749a031e`; después solo hay documentos.
 
 **Autoría.** Implementó Claude Sonnet 5.6 (subagente). Diseño y revisión: Claude Opus 5.6. Por AGENTS §2 la revisión **no es independiente**. Los valores son **DELEGADA a Claude**. Contrato: [spec §4.2](../superpowers/specs/2026-12-22-jefes-personalidad.md).
 
@@ -26,10 +26,10 @@ Cada subjefe suma una costumbre a su estilo, sin modos ni avisos.
 | RED PlayMode, subjefes | `cd418ca8` | 1 de 3 falla: esperaba `Mover`, había `None` |
 | RED PlayMode, subjefe sin avisos | `ac81ef1d` | 1 de 2 falla: salía «¡Ahí le duele! Al fondo» |
 | GREEN PlayMode, `Persona` | `44ae41ef` | **62 de 62** |
-| RED Nate (criterio 7 ter) | `83b68808` | Falla por aserción, **fuera de Unity** |
-| GREEN Nate, personalidades y avisos | `618279e9` | 22 de 22 y 52 de 52, **fuera de Unity** |
-| EditMode completo, los tres incrementos | `618279e9` | **Pendiente** |
-| PlayMode completo, los tres incrementos | `618279e9` | **Pendiente** |
+| RED Nate, criterios 7 ter, 7 y 7 quater | `83b68808`, `e6bff99d`, `57b52d23` | Uno falla en cada uno, por aserción, **fuera de Unity** |
+| GREEN Nate, personalidades y avisos | `749a031e` | 23 de 23 y 52 de 52, **fuera de Unity** |
+| EditMode completo, los tres incrementos | `749a031e` | **Pendiente** |
+| PlayMode completo, los tres incrementos | `749a031e` | **Pendiente** |
 
 **Primer intento de PlayMode, inválido.** Las corridas en `2ab7e93d`, `81f38116` y `bdcbb5d2` fallaron igual con y sin la función: el test no saltaba el cartel que también tienen los subjefes. Se corrigió el montaje y se rehízo el RED sobre el código sin la función (`refs/evidence/i3-red-*`, locales). Ese RED es posterior a la implementación.
 
@@ -37,16 +37,17 @@ Cada subjefe suma una costumbre a su estilo, sin modos ni avisos.
 
 ## Nate: seguir el consejo (criterio 13)
 
-Rafael pidió que variar rinda más. Ahora, cuando te lee, Nate espera más atrás, no se apura, juega más largo y no corre a la T después de una corta. Solo cambian sus pesos en ese modo; si varías sigue siendo un «Completo» exacto. El cambio lo escribió Claude Opus.
+Rafael pidió que variar rinda más. Cuando te lee, Nate espera más atrás, responde largo, no defiende apurado y no corre a la T después de una corta. Si varías, sigue siendo un «Completo» exacto. El cambio lo escribió Claude Opus.
 
-| 600 partidos por celda, fuera de Unity | Sin personalidad | Antes (400) | Ahora |
+| Puntos que gana el bot, fuera de Unity | Sin personalidad (600) | Incremento 1 (400) | Ahora (600) |
 |---|---|---|---|
-| Gana quien varía | 18,8 % | 17,4 % | 18,3 % |
-| Gana quien juega siempre largo | 43,9 % | 33,0 % | 18,8 % |
-| **Ventaja de seguir el consejo** | −25,1 pp | −15,5 pp | **−0,5 pp** |
-| Cambio para el novato | | | −1,4 pp |
+| El que varía | 18,8 % | 17,4 % | 16,7 % |
+| El que juega siempre largo | 43,9 % | 33,0 % | 11,7 % |
+| **Ventaja de seguir el consejo** | −25,1 pp | −15,5 pp | **+5,0 pp** |
 
-**El criterio 13 sigue sin cumplirse.** Es casi un empate; con otras semillas (400 partidos) dio −2,3 pp. Lo que frena es el criterio 7: exige que, leyéndote, ataque desde la esquina al menos 10 pp más, y esas dos paredes le cuestan puntos. Sin esa exigencia, una prueba de 100 partidos dio **+11,5 pp** a favor de variar. Cambiar el criterio 7 lo decide Rafael.
+**El criterio 13 se cumple.** Con otras semillas (250 partidos) da +7,3 pp. El novato se mueve −1,9 pp, dentro de la banda. La ventaja viene de castigar más el juego repetido: el que varía no gana más que antes.
+
+**Decisión de Rafael.** Con la exigencia anterior de atacar con dos paredes (criterio 7), lo mejor que se logró fue un empate (−0,5 pp). Rafael la quitó: «Sí, quítala» ([registro](2026-11-18-po-approvals.md#22-dic-2026--nate-sin-la-exigencia-de-dos-paredes)). La cifra de +11 pp con que se le planteó salió de 100 partidos y era optimista. Una versión más simple, sin «no se apura» ni «no corre a la T», volvía al empate y se descartó.
 
 ## Medición
 
@@ -78,3 +79,4 @@ La curva ya no subía parejo antes: la etapa 4 es la más fácil, y las 10, 12, 
 2. Etapa 7, Tomi: una pelota a media pista termina en ataque.
 3. Etapa 11, Marcus: corta casi todo de volea; los globos altos lo pasan.
 4. Etapa 15, Leo: espera atrás y alarga. Fíjate si se siente más dura que la final.
+5. Etapa 12, Nate: juega siempre largo y mira si te espera atrás y te devuelve largo; después varía con bajas y dejadas, y mira si se nota la diferencia.
