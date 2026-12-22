@@ -177,6 +177,16 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(varied, Is.EqualTo(plain), "nothing to read: the Completo's weights exactly");
         }
 
+        // Criterion 7 ter (asked by the PO on 22 Dec, criterion 13): waiting deeper was not enough, always playing long still paid more than varying.
+        // Reading, from the back half he answers the long ball with a long ball instead of leaving one short.
+        [Test] public void Criterion07c_Nate_ReadingAnswersLongWithLong()
+        {
+            var c = Context(); var own = OwnPlan(c, new Vector3(1.6f, .8f, 6.5f)); var o = Observe(c, new Vector2(2, 8.5f));
+            double calm = Share(Sample(Ai(c, Styled(c, RivalPersonaId.Reader, At(read: .6))), o, own), s => s.Option.Long);
+            double reading = Share(Sample(Ai(c, Styled(c, RivalPersonaId.Reader, At(read: .9))), o, own), s => s.Option.Long);
+            Assert.That(reading - calm, Is.GreaterThanOrEqualTo(.10), "long: " + reading + " vs " + calm);
+        }
+
         // Criterion 8: Lucho changes plan with each game of the final, his own game ball comes first, and game 2 attacks more than game 1.
         [Test] public void Criterion08_Lucho_ChangesPlanEachGame_AndPlaysSafeOnHisGameBall()
         {
