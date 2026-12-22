@@ -134,6 +134,8 @@ jobs:
         # v0.1.84 rejected the action's own --no-coverageEnabled flag and exited
         # with code 1 before starting Unity.
         uses: game-ci/unity-test-runner@v4.3.3
+        # Below the job timeout, so the log tail and artifacts still run.
+        timeout-minutes: 100
         # The verdict comes from scripts/ci/summarize-unity-results.py below,
         # which knows the Linux-only environment failures listed in AGENTS.md.
         continue-on-error: true
@@ -166,6 +168,16 @@ jobs:
         with:
           path: Library
           key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Show Unity log tail
+        if: always()
+        run: |
+          for log in artifacts/${{ matrix.id }}/*.log; do
+            [ -f "$log" ] || continue
+            echo "::group::Last 300 lines of $log"
+            tail -n 300 "$log"
+            echo "::endgroup::"
+          done
 
       - name: Upload results and log
         if: always()

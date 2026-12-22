@@ -9,7 +9,7 @@ El workflow `.github/workflows/unity-tests.yml` corre las pruebas de EditMode y 
   - `editmode`: ensamblado `SquashClash.Core.Tests`, con `-nographics`, igual que `scripts/test.sh editmode`.
   - `playmode-1`, `playmode-2` y `playmode-3`: ensamblado `SquashClash.Runtime.Tests`, partido por nombre de clase en tramos contiguos y exhaustivos (clases sin «Z» más `ZA–ZD`; `ZE–ZQ`; `ZR–ZZ`). Cada tramo conserva el orden alfabético que tienen esas clases en la corrida completa del Mac.
   - `Summary`: junta los tres grupos, suma el total y avisa si una prueba quedó en dos grupos. El total debe coincidir con el del Mac.
-- **A mano:** se elige `all`, `editmode` o `playmode`, y opcionalmente un filtro `-testFilter` sin espacios (por ejemplo `ZBoastPreviewTests`). Con filtro, PlayMode corre en un solo job.
+- **A mano:** solo funciona cuando el workflow ya está en `main`; mientras viva solo en la rama de la PR, GitHub no ofrece «Run workflow». Se elige `all`, `editmode` o `playmode`, y opcionalmente un filtro `-testFilter` sin espacios (por ejemplo `ZBoastPreviewTests`). Con filtro, PlayMode corre en un solo job.
 - **Caché:** la carpeta `Library` se guarda por versión de Unity, paquetes y ProjectSettings, y se renueva cuando cambian los `Assets`.
 - **Resultados:** cada job sube su XML y el log de Unity como artefacto `unity-<job>` y escribe un resumen en la página de la corrida.
 - **Versión fija de GameCI:** se usa `game-ci/unity-test-runner@v4.3.3`, la última que corre Unity en Docker sin intermediarios. Desde v4.4.0 la acción pasa por la CLI de GameCI, y el 22 dic 2026 esa CLI (v0.1.84) rechazó la opción `--no-coverageEnabled` que la misma acción le manda y terminó con código 1 antes de abrir Unity. Antes de subir de versión, probar con una corrida a mano.
@@ -47,7 +47,7 @@ Fuente: [GameCI, Activation](https://game.ci/docs/github/activation/) y [Test ru
 
 ## Cuánto tarda
 
-Estimación, sin medir todavía en este repositorio:
+Medido el 22 dic 2026: EditMode tardó ~20 min de punta a punta (2.236 pruebas; incluye bajar la imagen e importar el proyecto). Los tres grupos de PlayMode llegaron al tope de 120 min sin terminar, así que PlayMode en Linux todavía no está resuelto. La tabla de abajo era la estimación inicial:
 
 | | Mac (corrida del 14 dic) | Linux, primera vez | Linux, con caché |
 |---|---|---|---|
