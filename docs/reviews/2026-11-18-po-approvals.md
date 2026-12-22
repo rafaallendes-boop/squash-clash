@@ -631,3 +631,10 @@ Efecto: deja sin uso la excepción de las 12:20 y la tercera respuesta de las 10
 
 - **12:56, hora de Chile.** Claude preguntó a Rafael si quitaba la exigencia de atacar con dos paredes cuando Nate «lee» al jugador (criterio 7 de la [spec de rivales con personalidad](../superpowers/specs/2026-12-22-rivales-con-personalidad.md)), porque impedía que seguir el consejo rindiera más (criterio 13). Rafael respondió, literal: «Sí, quítala».
 - Efecto: se quita el mínimo de +10 pp de ataque desde la esquina. El tope de +5 pp que lo reemplaza y los pesos de Nate son **DELEGADA a Claude**. No cambian el umbral de lectura de 0,75, los demás criterios ni la banda de ±8 pp.
+
+## 22 dic 2026 — Build grande 1.0.1: Claude integra, fusiona y sube a TestFlight
+
+- **Cerca de las 17:10, hora de Chile.** Encargo de Rafael a Claude, en cita literal de lo que cambia una autorización: «Desde ahora eres el integrador». Sobre los jefes: «sube las ramas, saca #273, #274 y #279 de borrador y fusiónalas a main. Si algo falla, arréglalo sin tocar RallyParams, física, timing ni cansancio». Sobre #282: «Con puertas verdes en su head nuevo, fusiónala». Sobre Pase Pro: «Fusiónala con PR y puertas verdes. Si a las 20:30 (Chile) no está, no bloquees». Sobre la build: «compila iOS versión 1.0.1 con build mayor que 2131, súbela a TestFlight y déjala disponible al grupo interno «Equipo»».
+- Límites, literales: «no envíes nada a revisión de Apple, no toques la versión 1.0 en revisión, ni ficha, precios o privacidad».
+- Efecto: es el sí de Rafael para fusionar esas cinco PR con puertas en verde. Reemplaza, para Pase Pro, la espera del sí sobre el head exacto que dejó anotada el registro de su lote 5.
+- **DELEGADA a Claude:** validar las cinco piezas y la versión con una sola suite sobre una rama de integración, y fijar en `InTheFinal_ItWaitsForTheCupToClose` el jugador elegido, sin cambiar aserciones.
