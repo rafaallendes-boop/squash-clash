@@ -8,7 +8,9 @@ replace the official PlayMode gate on the PO's Mac.
 
 Usage:
   summarize-unity-results.py job <artifacts-dir> <job-id>
-  summarize-unity-results.py all <downloaded-artifacts-dir>
+  summarize-unity-results.py all <downloaded-artifacts-dir> <expected-job-ids>
+    (expected-job-ids: comma-separated ids from the plan job; artifact
+    folders are named unity-<id>)
 """
 import os
 import re
@@ -56,6 +58,8 @@ def read_job(folder):
                 stats['other'].append(f'{name} ({result or "sin resultado"})')
     if xmls and stats['total'] < 1:
         problems.append('No se ejecutaron tests (total=0).')
+    elif xmls and stats['passed'] < 1:
+        problems.append('Ningún test pasó (todos omitidos o sin aprobar).')
     for log in folder.rglob('*.log'):
         if COMPILE_ERROR.search(log.read_text(errors='replace')):
             problems.append(f'El log {log.name} contiene errores de compilación.')
@@ -101,9 +105,11 @@ def job_mode(folder, job_id):
     return 1 if problems else 0
 
 
-def all_mode(root):
+def all_mode(root, expected_ids):
     root = Path(root)
     folders = sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
+    present = {p.name for p in folders}
+    missing = [job for job in expected_ids if f'unity-{job}' not in present]
     lines = ['## Unity tests en Linux: resumen', '',
              '| Job | Total | Pasan | Fallan | Entorno Linux | Veredicto |', '|---|---|---|---|---|---|']
     seen, duplicates, failing, grand = {}, [], 0, 0
@@ -117,8 +123,11 @@ def all_mode(root):
             seen.setdefault(name, folder.name)
         lines.append(f'| {folder.name} | {stats["total"]} | {stats["passed"]} | {len(stats["failed"])} '
                      f'| {len(stats["known"])} | {"FAIL" if problems else "OK"} |')
-    if not folders:
-        lines.append('| (sin artefactos) | 0 | 0 | 0 | 0 | FAIL |')
+    for job in missing:
+        lines.append(f'| unity-{job} | 0 | 0 | 0 | 0 | FAIL (sin artefacto) |')
+        failing += 1
+    if not expected_ids:
+        lines.append('| (el plan no entregó jobs) | 0 | 0 | 0 | 0 | FAIL |')
         failing += 1
     lines += ['', f'Total de tests ejecutados: {grand}.', '']
     lines += listing('Tests repetidos entre grupos de PlayMode', duplicates)
@@ -130,6 +139,7 @@ def all_mode(root):
 if __name__ == '__main__':
     if len(sys.argv) == 4 and sys.argv[1] == 'job':
         sys.exit(job_mode(sys.argv[2], sys.argv[3]))
-    if len(sys.argv) == 3 and sys.argv[1] == 'all':
-        sys.exit(all_mode(sys.argv[2]))
+    if len(sys.argv) == 4 and sys.argv[1] == 'all':
+        ids = [job.strip() for job in sys.argv[3].split(',') if job.strip()]
+        sys.exit(all_mode(sys.argv[2], ids))
     sys.exit(__doc__)

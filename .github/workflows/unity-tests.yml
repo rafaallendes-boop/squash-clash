@@ -36,6 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
+      ids: ${{ steps.plan.outputs.ids }}
     steps:
       - id: plan
         env:
@@ -67,6 +68,7 @@ jobs:
                                'assembly': 'SquashClash.Runtime.Tests', 'filter': gflt})
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
               out.write('matrix=' + json.dumps({'include': jobs}) + '\n')
+              out.write('ids=' + ','.join(job['id'] for job in jobs) + '\n')
           print(json.dumps(jobs, indent=2))
           PY
 
@@ -168,8 +170,8 @@ jobs:
 
   summary:
     name: Summary
-    needs: test
-    if: always() && needs.test.result != 'skipped'
+    needs: [plan, test]
+    if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -180,4 +182,14 @@ jobs:
           pattern: unity-*
           path: artifacts
       - name: Combined result
-        run: python3 scripts/ci/summarize-unity-results.py all artifacts
+        env:
+          EXPECTED_IDS: ${{ needs.plan.outputs.ids }}
+          TEST_RESULT: ${{ needs.test.result }}
+        run: |
+          status=0
+          python3 scripts/ci/summarize-unity-results.py all artifacts "$EXPECTED_IDS" || status=1
+          if [ "$TEST_RESULT" != "success" ]; then
+            echo "::error::Al menos un job de pruebas terminó en '$TEST_RESULT'."
+            status=1
+          fi
+          exit $status
