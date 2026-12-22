@@ -162,6 +162,19 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(reading - calm, Is.GreaterThanOrEqualTo(.10), "reading: " + reading + " vs " + calm);
         }
 
+        // Criterion 7 bis (review of 22 Dec): answering short from the T gave the point back to a deep player (0.45 -> 0.61 of the points in the
+        // headless probe). Reading must show in where he waits, and he must not chase the drop; varied play leaves him the plain Completo.
+        [Test] public void Criterion07b_Nate_ReadingWaitsForTheDeepBall_AndVariedPlayFacesAPlainCompleto()
+        {
+            var c = Context(); var plain = Completo(c);
+            var reading = Styled(c, RivalPersonaId.Reader, At(read: .9));
+            Assert.That(reading.WaitBehindT - plain.WaitBehindT, Is.InRange(.3, .6), "waits deeper, still ahead of the back quarter");
+            Assert.That(reading.DropWeight, Is.EqualTo(plain.DropWeight), "no extra drops: they leave him in front of the next deep ball");
+            Assert.That(reading.AttackBase, Is.EqualTo(plain.AttackBase));
+            var varied = Styled(c, RivalPersonaId.Reader, At(read: .4));
+            Assert.That(varied, Is.EqualTo(plain), "nothing to read: the Completo's weights exactly");
+        }
+
         // Criterion 8: Lucho changes plan with each game of the final, his own game ball comes first, and game 2 attacks more than game 1.
         [Test] public void Criterion08_Lucho_ChangesPlanEachGame_AndPlaysSafeOnHisGameBall()
         {
