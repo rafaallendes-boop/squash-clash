@@ -48,7 +48,8 @@
 .sc-intro .sc-intro-side--away > .sc-intro-name, .sc-intro .sc-intro-side--away > .sc-intro-first { color: var(--rival, #ff8067); }
 .sc-intro .sc-intro-detail { font-size: 15px; height: 20px; }
 
-.sc-intro .sc-intro-quote { font-size: 18px; white-space: normal; margin-left: 16px; margin-right: 16px; max-height: 48px; -unity-font-definition: url("../../Visual/Fonts/Rubik-BoldItalic SDF.asset"); -unity-font-style: normal; }
+/* The middle line runs behind the line: it takes the bar names' ink backing. */
+.sc-intro .sc-intro-quote { font-size: 18px; white-space: normal; margin-left: 16px; margin-right: 16px; max-height: 48px; background-color: var(--ink, #211c26); border-radius: 4px; -unity-font-definition: url("../../Visual/Fonts/Rubik-BoldItalic SDF.asset"); -unity-font-style: normal; }
 
 .sc-intro-bar-row { height: 36px; flex-shrink: 0; }
 .sc-intro .sc-intro-bar-label { font-size: 14px; height: 20px; align-self: center; padding-left: 8px; padding-right: 8px; background-color: var(--ink, #211c26); border-radius: 4px; }
