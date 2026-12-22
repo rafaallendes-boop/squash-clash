@@ -30,8 +30,8 @@ namespace SquashClash.Runtime.Rally
         private void BuildChallengeRow(VisualElement card)
         {
             resultChallengeRow=new VisualElement{name="match-result-challenge-row",pickingMode=PickingMode.Ignore};resultChallengeRow.AddToClassList("sc-result-buttons");resultChallengeRow.AddToClassList("sc-challenge-row");
-            resultChallenge=Add(resultChallengeRow,"match-result-challenge",Loc.Get("result.challenge"),ShareChallenge);
-            resultReturn=Add(resultChallengeRow,"match-result-challenge-return",Loc.Get("result.challengeReturn"),ReturnChallenge);resultReturn.RemoveFromHierarchy();
+            resultChallenge=TouchTarget.Extend(Add(resultChallengeRow,"match-result-challenge",Loc.Get("result.challenge"),ShareChallenge),true);
+            resultReturn=Add(resultChallengeRow,"match-result-challenge-return",Loc.Get("result.challengeReturn"),ReturnChallenge);resultReturn.RemoveFromHierarchy();TouchTarget.Extend(resultReturn,true);
             resultCopied=Text(Loc.Get("challenge.copied"),"sc-challenge-toast");resultCopied.name="match-result-copied";resultCopied.style.display=DisplayStyle.None;
         }
         // Once per finished match, when the card fills in.

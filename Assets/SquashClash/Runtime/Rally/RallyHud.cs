@@ -168,7 +168,7 @@ namespace SquashClash.Runtime.Rally
             var row=new VisualElement{name="rally-buttons",pickingMode=PickingMode.Ignore};row.style.flexDirection=FlexDirection.Row;row.style.flexWrap=Wrap.Wrap;row.style.justifyContent=Justify.Center;row.style.maxWidth=Length.Percent(100);row.style.marginTop=4;box.Add(row);
             toggle=Add(row,"rally-toggle","Rally",ToggleMode);
             match=Add(row,"rally-match","Partido",StartMatch);
-            pause=Add(row,"rally-pause",Loc.Get("hud.pause"),TogglePause);
+            pause=TouchTarget.Extend(Add(row,"rally-pause",Loc.Get("hud.pause"),TogglePause),true);
             rematch=Add(row,"rally-rematch","Revancha",()=>rally.Rematch());
             demo=Add(row,"rally-demo","Demo: no",ToggleDemo);
             toggle.AddToClassList("sc-button--primary");match.AddToClassList("sc-button--primary");
@@ -195,17 +195,17 @@ namespace SquashClash.Runtime.Rally
             // any other card keeps main's tree.
             BuildChallengeLine(card); // «Reto entre compañeros» (RallyHud.Challenge.cs)
             var actions=new VisualElement{pickingMode=PickingMode.Ignore};actions.AddToClassList("sc-result-buttons");card.Add(actions);
-            resultRematch=Add(actions,"match-result-rematch",Loc.Get("result.rematch"),()=>{rally.Rematch();Refresh();});resultRematch.AddToClassList("sc-button--primary");
+            resultRematch=Add(actions,"match-result-rematch",Loc.Get("result.rematch"),()=>{rally.Rematch();Refresh();});resultRematch.AddToClassList("sc-button--primary");TouchTarget.Extend(resultRematch,true);
             // Built once, in the row only while a counted stage win leaves the next stage open (ShowNextStage): any other card keeps main's tree.
-            resultNext=Add(actions,"match-result-next-stage",CareerLadder.NextStageText,()=>{NextStageRequested?.Invoke();Refresh();});resultNext.AddToClassList("sc-button--primary");resultNext.RemoveFromHierarchy();
+            resultNext=Add(actions,"match-result-next-stage",CareerLadder.NextStageText,()=>{NextStageRequested?.Invoke();Refresh();});resultNext.AddToClassList("sc-button--primary");resultNext.RemoveFromHierarchy();TouchTarget.Extend(resultNext,true);
             // Built once, but only in the row while it is offered (ShowPracticeOffer): any other card keeps main's tree.
             resultPracticeReception = AddPracticeOffer(actions, FirstRunFlow.ReceptionDrillId, "match-result-practice-reception", Loc.Get("result.practiceReception"));
             resultPracticeVolley = AddPracticeOffer(actions, FirstRunFlow.VolleyDrillId, "match-result-practice-volley", Loc.Get("result.practiceVolley"));
             resultActions=actions;
-            resultMenu=Add(actions,"match-result-menu",Loc.Get("result.menu"),()=>{MenuRequested?.Invoke();Refresh();});
+            resultMenu=TouchTarget.Extend(Add(actions,"match-result-menu",Loc.Get("result.menu"),()=>{MenuRequested?.Invoke();Refresh();}),true);
             leave=Add(actions,"match-result-leave","Práctica",()=>{rally.StopMode();Refresh();});
             resultShare=new Button(ShareResult){name="match-result-share"};
-            resultShare.AddToClassList("sc-button");
+            resultShare.AddToClassList("sc-button");TouchTarget.Extend(resultShare,true);
             resultShareNotice=Text("","sc-result-note");resultShareNotice.name="match-result-share-notice";
             BuildChallengeRow(card);
             // Point banner: over the front wall, only during the pause between points (the ball is dead then).
@@ -448,7 +448,7 @@ namespace SquashClash.Runtime.Rally
         {
             var button = Add(row, name, text, () => { PracticeRequested?.Invoke(drill); Refresh(); });
             button.RemoveFromHierarchy();
-            return button;
+            return TouchTarget.Extend(button,true);
         }
         private Button Add(VisualElement row,string name,string text,System.Action action)
         {
