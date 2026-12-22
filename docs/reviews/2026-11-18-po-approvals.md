@@ -584,3 +584,10 @@ Efecto:
 - **07:23, hora de Chile.** En la tarjeta del chat de SC-Lead «¿Autorizas un encargo aparte para que el test protegido de Pase Pro controle el instante del saque, cambiando su arnés sin tocar la tolerancia?», Rafael eligió «Sí, autorizar ese encargo aparte».
 - Alcance: solo el arnés de `ZPointReactionPoseSimulationTests`. No cambia la tolerancia ni las aserciones de métricas, el reloj, el contrato de contacto, el juego ni otros tests protegidos. Las corridas fallidas anteriores siguen registradas como fallidas.
 - No aprueba fusionar Pase Pro ni este cambio: la fusión necesita el sí de Rafael sobre el head exacto. [Evidencia](../validation/evidence/2026-12-22-pase-pro-harness-serve-instant/README.md).
+
+## 22 dic 2026 — Lote 5 de Pase Pro
+
+- **10:01, hora de Chile.** En la tarjeta del chat de SC-PM «¿Pase Pro entra en la build grande?», Rafael eligió «Terminar el lote 5 de Pase Pro para intentar incluirlo en la build grande.»
+- **Entre las 14:55 y las 17:06, hora de Chile.** En la sesión de Claude del lote 5, Rafael eligió «Corregir el punto (Recommended)» para `ZFloorReflectionTests.TheShader_DrawsBothPlayers_AsTheArithmeticSays`, un test agregado ese día que comparaba el píxel con un punto del piso a 2 cm del que ese píxel muestra.
+- Alcance: solo el punto de comparación de ese test. No cambian su tolerancia (4/255), sus aserciones ni los puntos muestreados. La corrida anterior sigue registrada como fallida (45/46) en `lot5.tsv`.
+- No aprueba fusionar Pase Pro: la fusión necesita el sí de Rafael sobre el head exacto.

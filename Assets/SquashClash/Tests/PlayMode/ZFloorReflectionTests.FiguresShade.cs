@@ -25,12 +25,23 @@ namespace SquashClash.Runtime.Tests
                             Build(CourtThemeId.Show, false, true); Color bare = Look(eye, at);
                             var floor = Build(CourtThemeId.Show, true, true);
                             Put(floor, 0, first); Put(floor, 1, second);
-                            Color seen = Look(eye, at), said = FloorReflection.Shade(bare, at, eye, Dimensions, FlatFront, 0, first, second);
+                            Color seen = Look(eye, at);
+                            var shown = Covered();
+                            Color said = FloorReflection.Shade(bare, shown, eye, Dimensions, FlatFront, 0, first, second);
                             Assert.That(Worst(seen, said), Is.LessThanOrEqualTo(4f / 255), $"{at} from {eye}: drawn {seen}, said {said}, bare {bare}");
-                            if (Worst(said, FloorReflection.Shade(bare, at, eye, Dimensions, FlatFront, 0)) > 6f / 255) stained++;
+                            if (Worst(said, FloorReflection.Shade(bare, shown, eye, Dimensions, FlatFront, 0)) > 6f / 255) stained++;
                         }
                 }
             Assert.That(stained, Is.GreaterThan(20), "the players are seen");
+        }
+
+        // The point of the floor under the pixel Look reads: half a pixel off the axis of the lens, 2 cm further along from the low seat (Rafael, 22 dic 2026).
+        private Vector3 Covered()
+        {
+            float half = Mathf.Tan(lens.fieldOfView * .5f * Mathf.Deg2Rad) / Size;
+            var seat = lens.transform;
+            var ray = seat.forward + (seat.right + seat.up) * half;
+            return seat.position - ray * (seat.position.y / ray.y);
         }
 
         private static void Put(Material floor, int i, FloorFigure figure)
