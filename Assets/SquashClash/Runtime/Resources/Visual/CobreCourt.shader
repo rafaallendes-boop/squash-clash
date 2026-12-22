@@ -33,6 +33,7 @@ Shader "SquashClash/CobreCourt"
             CBUFFER_START(UnityPerMaterial)
                 float4 _CrowdMotion, _ArenaSize, _ArenaAccent, _ArenaLamp, _ArenaCue;
                 float4 _FloorGlow, _FloorWall, _FloorTin;
+                float4 _FloorFigure0, _FloorShirt0, _FloorShorts0, _FloorFigure1, _FloorShirt1, _FloorShorts1;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; float4 crowd : TEXCOORD1; };
             struct Varyings
@@ -121,6 +122,17 @@ Shader "SquashClash/CobreCourt"
                 return dot(lerp(high, low, step(c, .04045)), float3(.2126, .7152, .0722));
             }
 
+            // A player on the varnish: the share of FloorReflection.Stain, over the light that comes from behind.
+            float3 Body(float3 light, float3 p, float3 ray, float4 figure, float3 shirt, float3 shorts)
+            {
+                float run = max(1e-5, length(ray.xz));
+                float2 way = ray.xz / run, to = figure.xy - p.xz;
+                float along = dot(to, way), side = to.x * way.y - to.y * way.x;
+                float off = length(float2(side, 2 * min(0, along))), height = ray.y / run * max(0, along);
+                float share = figure.z * (1 - smoothstep(.08, .34, off)) * (1 - smoothstep(.45, 1.3, height));
+                return lerp(light, 1.3 * lerp(shorts, shirt, smoothstep(.5, .85, height)), share);
+            }
+
             // The varnish of the Show Court. FloorReflection.cs is the same arithmetic, constant by constant, and holds the reasons.
             float3 Varnish(float3 paint, float3 p)
             {
@@ -144,6 +156,8 @@ Shader "SquashClash/CobreCourt"
                 float band = saturate(1 - off * off) * saturate(1 - aside);
                 float boards = smoothstep(.05, .19, dot(paint, 1.0 / 3));
                 light += float3(.40, .45, .56) * (band * band * lerp(.35, 1, boards) * (.75 + .6 * _ArenaCue.x));
+                light = Body(light, p, ray, _FloorFigure0, _FloorShirt0.rgb, _FloorShorts0.rgb);
+                light = Body(light, p, ray, _FloorFigure1, _FloorShirt1.rgb, _FloorShorts1.rgb);
                 light *= gloss;
 
                 float bare = Luminous(paint);

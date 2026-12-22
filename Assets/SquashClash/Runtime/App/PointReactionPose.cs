@@ -6,7 +6,7 @@ using UnityEngine;
 namespace SquashClash.Runtime.App
 {
     // Point-end reaction (spec 2026-12-01-reaccion-punto): VIEW ONLY. A mute pose in the pause between points, after the point-end freeze:
-    // the winner lifts the racket a little, the loser lowers racket and head. It runs after CharacterView in the same frame and adds a deviation
+    // the winner opens the chest and lifts the racket, the loser sinks and lowers racket and head. Hips and legs stay as drawn, so no foot slides. It runs after CharacterView in the same frame and adds a deviation
     // proportional to Weight to the pose CharacterView just drew; with Weight 0 the figure is exactly what CharacterView drew. It reads only public,
     // read-only state of the rally and writes only child parts of its own Figure. The timeline is the pause clock (rally.PauseElapsed): it does not
     // advance with the clock paused, jumps to the end on «Seguir» and never adds time to the pause.
@@ -17,6 +17,10 @@ namespace SquashClash.Runtime.App
         // Visual constants, not game thresholds (SC-Lead, 1 Dec): 0.8 s is the visual cap.
         public const double MaxSeconds=.8,NeutralBeforeServe=.1,MinSeconds=.3,RiseSeconds=.2,FallSeconds=.25;
         public const float WinnerArmDegrees=25,LoserArmDegrees=-35,LoserHeadDegrees=20;
+        // The trunk (spec 2026-12-21-pase-pro-3d-show-court, D3), about the hips: the winner opens it and turns to the racket, the loser sinks it and drops the free shoulder.
+        public const float WinnerOpenDegrees=8,WinnerTurnDegrees=10,LoserSinkDegrees=10,LoserDropDegrees=6;
+        // A long rally, or the point that closes a game.
+        public const float GreatPoint=1.3f;
         // Lowest height the racket head may reach when the loser lowers the arm (world y, the floor is 0).
         private const float RacketFloor=.12f;
         public static bool Enabled {get;set;}=true;
@@ -49,7 +53,8 @@ namespace SquashClash.Runtime.App
         }
 
         private CharacterView figure;private AppBootstrap app;private RallyDirector rally;
-        private Transform head,racket;private readonly Transform[] upper=new Transform[2],lower=new Transform[2];
+        private Transform torso,head,racket;private readonly Transform[] upper=new Transform[2],lower=new Transform[2];
+        private MatchScore match;private int gamesClosed;
         private bool cancelled,swung;private double resumeAt=-1;private int lastFrame=-1;
 
         public void Initialize(CharacterView view,bool isHuman){figure=view;IsHuman=isHuman;Resolve();}
@@ -65,8 +70,18 @@ namespace SquashClash.Runtime.App
         public void OnPointEnded(PointResult result)
         {
             Resolve();Current=Role.None;cancelled=false;swung=false;resumeAt=-1;
+            Intensity=ClosedAGame()||LongRally.IsLong(result.Winner,result.Shots)?GreatPoint:1f;
             if(!Enabled||rally==null||!rally.Active||rally.Phase!=RallyPhase.PointOver)return;
             Current=RoleFor(result.Winner,IsHuman);
+        }
+
+        // The match has already counted the point when PointEnded is raised.
+        private bool ClosedAGame()
+        {
+            var score=rally!=null?rally.Match:null;
+            if(score!=match){match=score;gamesClosed=0;}
+            int games=score!=null?score.CompletedGames.Count:0;bool closed=games>gamesClosed;gamesClosed=games;
+            return closed;
         }
 
         // Called after CharacterView drew this frame's pose (or held it, during the freeze).
@@ -101,10 +116,10 @@ namespace SquashClash.Runtime.App
 
         private bool FindParts()
         {
-            if(head!=null&&racket!=null&&upper[0]!=null&&upper[1]!=null&&lower[0]!=null&&lower[1]!=null)return true;
-            var root=figure.transform;head=root.Find("Head");racket=root.Find("Racket");
+            if(torso!=null&&head!=null&&racket!=null&&upper[0]!=null&&upper[1]!=null&&lower[0]!=null&&lower[1]!=null)return true;
+            var root=figure.transform;torso=root.Find("Torso");head=root.Find("Head");racket=root.Find("Racket");
             upper[0]=root.Find("UpperArmL");upper[1]=root.Find("UpperArmR");lower[0]=root.Find("ForearmL");lower[1]=root.Find("ForearmR");
-            return head!=null&&racket!=null&&upper[0]!=null&&upper[1]!=null&&lower[0]!=null&&lower[1]!=null;
+            return torso!=null&&head!=null&&racket!=null&&upper[0]!=null&&upper[1]!=null&&lower[0]!=null&&lower[1]!=null;
         }
 
         private void Pose(float weight)
@@ -112,15 +127,20 @@ namespace SquashClash.Runtime.App
             if(!FindParts())return;
             // The parts named «R» belong to +x, which is the player's left hand (CharacterView.RacketHand: -1 left, +1 right).
             int arm=figure.RacketHand<0?1:0;
+            int free = 1 - arm;
+            float side = free == 0 ? -1 : 1;
+            bool won = Current == Role.Winner;
+            // The height the loser's racket had before the trunk took it down with it.
+            float floor=Mathf.Min(racket.position.y,RacketFloor),amount=weight*Intensity;
+            MoveTrunk(won,side,amount);
             var shoulder=upper[arm].position;var reach=racket.position-shoulder;
             var axis=Vector3.Cross(reach,Vector3.up);
             if(axis.sqrMagnitude>1e-8f)
             {
                 axis.Normalize();
-                float degrees=(Current==Role.Winner?WinnerArmDegrees:LoserArmDegrees)*weight;
-                // The racket head never goes below the floor: shrink the turn until it fits (it never pushes a racket that is already lower).
-                float floor=Mathf.Min(racket.position.y,RacketFloor);
-                for(int i=0;i<6&&Current==Role.Loser&&shoulder.y+(Quaternion.AngleAxis(degrees,axis)*reach).y<floor;i++)degrees*=.5f;
+                float degrees=(won?WinnerArmDegrees:LoserArmDegrees)*amount;
+                // The racket head never goes below the floor (nor lower, if it already was): the arm stops there, and gives back what the trunk took it past.
+                if(!won)degrees=Mathf.Max(degrees,Elevation(floor-shoulder.y,reach.magnitude)-Elevation(reach.y,reach.magnitude));
                 var turn=Quaternion.AngleAxis(degrees,axis);
                 // A rigid block around the shoulder: the hand keeps its grip on the racket, so no IK is redone.
                 void Rotate(Transform part)
@@ -131,15 +151,34 @@ namespace SquashClash.Runtime.App
             }
             // Pump the off-hand fist above the elbow after a winner. Open the arm and
             // look away after an error. Both gestures dissolve on the existing envelope.
-            int free = 1 - arm;
-            float side = free == 0 ? -1 : 1;
-            bool won = Current == Role.Winner;
             Vector3 direction = won ? new Vector3(side * .3f, 1, -.3f) : new Vector3(side, -.72f, .3f);
             var forearm = lower[free];
             Quaternion bend = Quaternion.FromToRotation(forearm.localRotation * Vector3.up, direction);
             forearm.localRotation = Quaternion.Slerp(Quaternion.identity, bend, weight) * forearm.localRotation;
             if (!won)
-                head.localRotation *= Quaternion.Euler(-LoserHeadDegrees * weight, side * 17 * weight, -side * 8 * weight);
+                head.localRotation *= Quaternion.Euler(-LoserHeadDegrees * amount, side * 17 * amount, -side * 8 * amount);
+        }
+
+        private static float Elevation(float rise,float length)=>Mathf.Asin(Mathf.Clamp(rise/length,-1,1))*Mathf.Rad2Deg;
+
+        // Head, arms and racket ride on the trunk, about the hips. The winner's eyes stay where they were: only the neck moves.
+        private void MoveTrunk(bool won, float freeSide, float amount)
+        {
+            var turn = won
+                ? Quaternion.AngleAxis(WinnerOpenDegrees * amount, Vector3.right) * Quaternion.AngleAxis(freeSide * WinnerTurnDegrees * amount, torso.localRotation * Vector3.up)
+                : Quaternion.AngleAxis(-LoserSinkDegrees * amount, Vector3.right) * Quaternion.AngleAxis(-freeSide * LoserDropDegrees * amount, Vector3.forward);
+            var hips = torso.localPosition;
+            torso.localRotation = turn * torso.localRotation;
+            void Ride(Transform part)
+            {
+                part.localPosition = hips + turn * (part.localPosition - hips);
+                part.localRotation = turn * part.localRotation;
+            }
+            for (int i = 0; i < 2; i++) { Ride(upper[i]); Ride(lower[i]); }
+            Ride(racket);
+            var look = head.localRotation;
+            Ride(head);
+            if (won) head.localRotation = look;
         }
     }
 }

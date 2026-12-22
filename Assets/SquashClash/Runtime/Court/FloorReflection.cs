@@ -27,9 +27,16 @@ namespace SquashClash.Runtime.Court
         private const float TinGain = 1.35f, Corner = .15f;
         // The whole tin gives the red of one row above its lettering, and melts at its upper edge: colour on the boards, never a mirrored name.
         private const float TinRow = .72f, TinEdge = .1f;
+        // A player on the boards: full up to Core from the axis, gone at Edge. The upright shape melts between the thighs and the chest: varnish, not a mirror.
+        private const float Core = .08f, Edge = .34f, FadeFrom = .45f, FadeTo = 1.3f, WaistFrom = .5f, WaistTo = .85f;
+        // The figures are lit from the front, unlike the walls behind them.
+        private const float BodyGain = 1.3f;
         private const float LampHalfHeight = 1.15f, LampHalfWidth = 4.6f;
         private static readonly Color SideWall = new Color(.075f, .125f, .26f), LampLight = new Color(.40f, .45f, .56f);
         private static readonly int FloorGlow = Shader.PropertyToID("_FloorGlow"), FloorWall = Shader.PropertyToID("_FloorWall"), FloorTin = Shader.PropertyToID("_FloorTin");
+        private static readonly int[] FigureAt = { Shader.PropertyToID("_FloorFigure0"), Shader.PropertyToID("_FloorFigure1") };
+        private static readonly int[] FigureShirt = { Shader.PropertyToID("_FloorShirt0"), Shader.PropertyToID("_FloorShirt1") };
+        private static readonly int[] FigureShorts = { Shader.PropertyToID("_FloorShorts0"), Shader.PropertyToID("_FloorShorts1") };
         // Emergency switch and before/after comparison, never a player's setting.
         public static bool Enabled { get; set; } = true;
 
@@ -56,6 +63,9 @@ namespace SquashClash.Runtime.Court
             float band = Mathf.Clamp01(1 - off * off) * Mathf.Clamp01(1 - aside);
             float boards = Step(.05f, .19f, (paint.r + paint.g + paint.b) / 3);
             light += LampLight * (band * band * Mathf.Lerp(.35f, 1, boards) * (.75f + .6f * cue));
+            // Whoever stands on the way of the ray hides the wall and the lamps behind.
+            light = Body(light, floor, eye, first);
+            light = Body(light, floor, eye, second);
             light *= gloss;
             light.a = 1;
             return light;
@@ -64,8 +74,30 @@ namespace SquashClash.Runtime.Court
         // How much of the figure the floor shows at a point (0..1), and in which colour.
         public static float Stain(Vector3 floor, Vector3 eye, FloorFigure figure, out Color colour)
         {
-            colour = Color.black;
-            return 0;
+            Vector3 look = (floor - eye).normalized;
+            var ray = new Vector3(look.x, Mathf.Max(1e-4f, -look.y), Mathf.Min(-1e-4f, look.z));
+            float run = Mathf.Max(1e-5f, new Vector2(ray.x, ray.z).magnitude);
+            var way = new Vector2(ray.x, ray.z) / run;
+            var to = new Vector2(figure.Feet.x - floor.x, figure.Feet.z - floor.z);
+            // How far along the ray it passes the player, how far beside, and how high. Behind the player only the edge of the feet is left.
+            float along = Vector2.Dot(to, way), side = to.x * way.y - to.y * way.x;
+            float off = new Vector2(side, 2 * Mathf.Min(0, along)).magnitude, height = ray.y / run * Mathf.Max(0, along);
+            colour = Color.Lerp(figure.Shorts, figure.Shirt, Step(WaistFrom, WaistTo, height));
+            return figure.Strength * (1 - Step(Core, Edge, off)) * (1 - Step(FadeFrom, FadeTo, height));
+        }
+
+        private static Color Body(Color light, Vector3 floor, Vector3 eye, FloorFigure figure)
+        {
+            float share = Stain(floor, eye, figure, out var colour);
+            return Color.Lerp(light, colour * BodyGain, share);
+        }
+
+        // One player, told to the floor. Colours go as they are: the project works in gamma space.
+        public static void Tell(Material material, int index, FloorFigure figure)
+        {
+            material.SetVector(FigureAt[index], new Vector4(figure.Feet.x, figure.Feet.z, figure.Strength, 0));
+            material.SetVector(FigureShirt[index], figure.Shirt);
+            material.SetVector(FigureShorts[index], figure.Shorts);
         }
 
         // `light` over `paint`, scaled back where it would pass the limit. A floor already brighter than that gets nothing.
