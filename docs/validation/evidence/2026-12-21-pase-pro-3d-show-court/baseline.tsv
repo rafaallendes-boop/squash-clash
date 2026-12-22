@@ -1,0 +1,18 @@
+# Baseline (lot 0) on the neutral stubs, commits 03581d32 (tests) and 5663c9c9 (captures, performance). Unity 6000.3.27f1, Mac editor, not an iPhone.
+# Protected PlayMode suites before any product change: total=75 passed=75 failed=0.
+measure	value
+triangles all-round 4844	
+triangles finisher 4996	
+triangles retriever 5296	
+triangles tactician 4872	
+frameMsP50	0.701
+frameMsP95	0.825
+frameMsP99	0.994
+gpuP95Ms	3.8
+drawCallsAvg	39.31
+batchesAvg	37.868
+setPassAvg	10.191
+trianglesAvg	13214.482
+renderers	53
+figurePoseMicrosPerFrame	7.427
+figurePoseBytesPerFrame	0
