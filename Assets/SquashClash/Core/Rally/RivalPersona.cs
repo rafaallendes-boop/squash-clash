@@ -180,8 +180,13 @@ namespace SquashClash.Core.Rally
             if (winner.Value == PlayerId.Rival) { Rival++; Human = 0; }
             else { Human++; Rival = 0; }
         }
-        // The situation from the rival's side, with the match as it stands before the point (after BeginNextGame).
+        // The situation from the rival's side for the point to come. In the pause of a finished game the score still shows that game
+        // (BeginNextGame clears it when the next point starts), so the point to come is read as the new game's 0-0; the match is not touched.
         public PersonaSituation Situation(MatchScore match, double opponentRead)
-            => new PersonaSituation(match.Rival, match.Human, match.RivalGames, match.HumanGames, Rival, Human, match.Target, match.Margin, match.BestOfThree, opponentRead);
+        {
+            bool newGame = match.BetweenGames;
+            return new PersonaSituation(newGame ? 0 : match.Rival, newGame ? 0 : match.Human, match.RivalGames, match.HumanGames, Rival, Human,
+                match.Target, match.Margin, match.BestOfThree, opponentRead);
+        }
     }
 }
