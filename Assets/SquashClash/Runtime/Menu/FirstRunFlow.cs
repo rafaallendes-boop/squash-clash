@@ -13,7 +13,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
 {
-    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,Daily,CareerPoster}
+    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,Daily,CareerPoster,Circuit}
     // First run: what a player with no context sees between launching the app and playing a match. A start menu
     // (title, Jugar, difficulty, how to play, build label) laid over the court with the game paused. It adds no
     // mechanic: Jugar asks for a player once, then calls RallyDirector.StartMatch at the chosen AiLevel.

@@ -46,10 +46,10 @@ Todo ocurre en el teléfono: sin red, sin cuentas, sin identificadores y sin dat
 ## 4. Plan por incrementos
 
 1. **Core puro (esta PR).** `Core/Circuit`: `CircuitPlayer`, `CircuitRoster`, `CircuitWeek`, `CircuitSeason` (ranking, cuadro, rival, registro, cierre, proyección, guardado). `Runtime/Menu/CircuitProgress.cs`, envoltorio de `PlayerPrefs` sin interfaz. Tests EditMode de los criterios 1–15.
-2. **Pantallas.** Botón «Circuito» en el menú, pantalla de ranking (puesto, puntos, flechas de subida y bajada, mejor puesto), pantalla del torneo de la semana (nombre, cuadro, próximo rival y «Jugar»), tarjeta de resultado con «Siguiente ronda» o el puesto proyectado, aviso del lunes con el cambio de puesto. Textos en español e inglés en `LocStrings` (`circuit.*`). Nombres de los 8 torneos semanales (rotan por semana), por ejemplo: Abierto del Pacífico, Copa Cordillera, Torneo de Invierno, Abierto Andino, Copa del Desierto, Abierto Austral, Copa del Puerto, Masters del Circuito. PlayMode de flujo y geometría en ambos idiomas, en SE y Pro, más el recorrido del revisor. Sumar `CircuitProgress.Key` a la lista de `ZCareerPrefs.cs` para que los PlayMode respalden y restauren el guardado del circuito.
+2. **Pantallas (en la misma PR #277).** Ver §6.
 3. **Personalidad.** Cuando se fusionen los jefes con personalidad (#273/#274), los rivales del Camino llevan su personalidad también en el circuito. Opcional: un torneo «Masters» cada 4 semanas para el top 8.
 
-## 5. Cómo correrlo en el Mac
+## 5. Cómo correr el incremento 1 en el Mac
 
 Con el lock de Unity (AGENTS §3):
 
@@ -66,3 +66,45 @@ rmdir /Users/rafaallendes/sc-unity.lock
 El incremento 1 no toca timing, gesto ni contrato, así que no pide AutoQA. No necesita PlayMode ni build. El RED se registra con el commit de tests y el esqueleto; algunos tests de rechazo (criterio 12) pueden pasar ya con el esqueleto, que devuelve `null`.
 
 **Evidencia fuera de Unity (no reemplaza la puerta).** Los archivos del circuito, `RallyRng.cs` y los tests de plantel y temporada se compilaron con .NET 8 y NUnit 3.14 en un arnés fuera del repo, con un doble de `CareerLadder` que copia sus 16 filas. Con el esqueleto de `2e41a84` fallan 31 de 31 por aserción. Con la implementación pasan todos. Después de la revisión de compilación se agregaron dos casos (el orden fijo del plantel y una semana fuera del calendario) que no estaban en el RED. `CircuitPrivacyTests` usa `Application.dataPath` y no corrió en el arnés. En el arnés, ganar el torneo cada semana lleva al jugador del puesto 22 al 1 en 4 semanas; llegar a semifinal cada semana lo deja cerca del 12.
+
+## 6. Incremento 2: pantallas
+
+**Dónde está la entrada (DELEGADA a Claude).** El menú de inicio tiene criterios fijos en `ZStartMenuCleanupTests` (spec `2026-12-20-start-menu-cleanup`): 14 entradas, filas de ayuda y «más» con hijos exactos y como máximo 6 filas de botones. Agregar un botón ahí obliga a cambiar esos criterios, y eso le toca a Rafael (AGENTS §3). Por eso el circuito se abre desde la pantalla del «Desafío diario», con un botón «Circuito semanal» entre «Jugar el desafío» y «Volver»: el reto del día y el torneo de la semana quedan juntos. Llevarlo al menú de inicio queda como propuesta para Rafael.
+
+**Pantalla «Circuito semanal»** (`circuit-layer`): el torneo de la semana con sus fechas, el aviso del lunes (solo la primera vez que se abre tras cerrar semanas), el puesto, los puntos y el mejor puesto, el próximo rival (ronda, nombre, estilo y nivel) o cómo terminó la semana, el puesto proyectado (después del primer partido), el ranking completo en una lista con scroll (la fila del jugador resaltada), «Jugar …» (desactivado cuando ya no queda partido) y «Volver», que lleva al Desafío diario.
+
+**Partido.** «Jugar» usa el mismo `StartMatch` que el resto: nivel y estilo del rival, la semilla de la semana para esa ronda, un game estándar como en el Camino, la cancha elegida en Ajustes y el elegir jugador y la práctica guiada si corresponden. Si la semana cambió con la pantalla abierta, o mientras se elegía jugador, no se juega: se muestra la semana nueva o se vuelve al menú.
+
+**Tarjeta de resultado.** La línea del Camino (`match-result-career`) muestra la línea del circuito, y «Siguiente etapa» pasa a «Siguiente ronda» y arranca la ronda siguiente. Una revancha desde la tarjeta es amistosa: no cambia el guardado. El reto entre amigos no se ofrece en partidos del circuito.
+
+**Textos.** Todos en `LocStrings` con claves `circuit.*` en español e inglés, mediante `Core/Circuit/CircuitText.cs`. Los ocho torneos semanales son inventados: Abierto del Pacífico, Copa Cordillera, Torneo de Invierno, Abierto Andino, Copa del Desierto, Abierto Austral, Copa del Puerto y Masters del Circuito.
+
+### Criterios del incremento 2
+
+17. (EditMode) Cada línea del circuito se lee en español y en inglés: no está vacía, no muestra una clave ni un hueco, y en inglés no tiene letras del español fuera de los nombres. Hay 8 torneos distintos.
+18. (EditMode) Cada fila del ranking dice puesto, nombre (el jugador es «Tú») y puntos; la línea del puesto dice puesto, total, puntos y mejor puesto.
+19. (EditMode) La línea del próximo partido nombra ronda, rival, estilo y nivel, o cómo terminó la semana; el botón dice qué ronda se juega o «Vuelve el lunes».
+20. (EditMode) La línea de la tarjeta dice si pasó de ronda (y contra quién sigue), si fue campeón o en qué ronda quedó, con el puesto proyectado; el aviso del lunes dice de qué puesto a qué puesto y con cuántos puntos.
+21. (PlayMode) El Desafío diario ofrece «Circuito semanal» y abre la pantalla del circuito; «Volver» regresa al Desafío diario.
+22. (PlayMode, ES y EN) La pantalla muestra la semana, el puesto, el rival y las 24 filas tal como las arma `CircuitText`, con la fila del jugador resaltada, y todo queda dentro de la pantalla, con la lista sobre los botones.
+23. (PlayMode) Jugar la ronda pone el nivel, el estilo y la semilla de esa ronda.
+24. (PlayMode) Ganar guarda la ronda, muestra la línea del circuito y «Siguiente ronda», que arranca la semifinal con su semilla.
+25. (PlayMode) Perder deja la semana terminada: sin «Siguiente ronda», «Jugar» desactivado y el puesto proyectado a la vista.
+26. (PlayMode) El lunes siguiente la pantalla muestra el aviso con el cambio de puesto y un torneo nuevo. Una revancha no cuenta como ronda, y el Camino sigue ofreciendo «Siguiente etapa».
+
+### Cómo correr el incremento 2 en el Mac
+
+Lista exacta, en orden, con el lock de Unity tomado una vez al principio y soltado al final. `<RED2>` es el commit de tests del incremento 2 y `<GREEN2>` la punta de la rama, ambos anotados en la PR.
+
+1. `git checkout 2e41a84 && scripts/test.sh editmode SquashClash.Core.Tests.Circuit`: RED del incremento 1 (fallan por aserción; `CircuitPrivacyTests` pasa).
+2. `git checkout <RED2> && scripts/test.sh editmode SquashClash.Core.Tests.Circuit`: los tests del incremento 1 pasan y `CircuitTextTests` falla por aserción.
+3. `scripts/test.sh playmode ZCircuitFlowTests` en `<RED2>`: falla por aserción (falta el botón del circuito y la clave en `ZCareerPrefs`). `TheCamino_StillOffersSiguienteEtapa` pasa.
+4. `git checkout claude/project-thread-5562jo && scripts/test.sh editmode SquashClash.Core.Tests.Circuit`: GREEN.
+5. `scripts/test.sh editmode SquashClash.Core.Tests.Localization`: las tablas de textos con las claves nuevas.
+6. `scripts/test.sh playmode ZCircuitFlowTests`: GREEN, en español y en inglés.
+7. `scripts/test.sh playmode "ZStartMenuCleanupTests|ZMatchRetentionTests|ZCareerNextStageTests|ZPlayerLocalizationTests"`: el menú de inicio, el Desafío diario, «Siguiente etapa» y el recorrido bilingüe siguen igual.
+8. `scripts/test.sh editmode`: regresión completa (hashes intactos).
+9. `scripts/test.sh playmode`: regresión completa. Las fallas de entorno de AGENTS §3 solo valen en Linux, no en el Mac.
+10. `scripts/check-release.sh`.
+
+AutoQA no aplica: no se toca timing, gesto ni contrato. Ver en el iPhone la pantalla del circuito y el botón en el Desafío diario queda para la próxima build de prueba.

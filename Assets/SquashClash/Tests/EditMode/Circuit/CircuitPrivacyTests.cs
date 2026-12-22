@@ -20,7 +20,8 @@ namespace SquashClash.Core.Tests.Circuit
         {
             var sources = new List<string>(Directory.GetFiles(Path.Combine(Application.dataPath, "SquashClash/Core/Circuit"), "*.cs"));
             sources.Add(Path.Combine(Application.dataPath, "SquashClash/Runtime/Menu/CircuitProgress.cs"));
-            Assert.That(sources.Count, Is.GreaterThanOrEqualTo(4));
+            sources.Add(Path.Combine(Application.dataPath, "SquashClash/Runtime/Menu/FirstRunFlow.Circuit.cs"));
+            Assert.That(sources.Count, Is.GreaterThanOrEqualTo(6));
             var found = new List<string>();
             foreach (string path in sources)
             {
