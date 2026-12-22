@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
+using SquashClash.Core.Titan;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Ball;
 using SquashClash.Runtime.Rally;
@@ -134,6 +135,11 @@ namespace SquashClash.Runtime.Visual
             ProfileId = AthleteModel.KnownId(profileId);
             Initialize(!away, AthleteModel.Kit(ProfileId, away));
         }
+
+        internal void SetTitan(TitanLook look) { }
+        internal AthleteLook Look { get; private set; }
+        internal int LookVersion { get; private set; }
+        internal void InitializePortrait(string profileId, TitanLook look) => InitializePortrait(profileId);
 
         public void SetProfile(string profileId)
         {

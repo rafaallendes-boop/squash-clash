@@ -4,7 +4,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using NUnit.Framework;
+using System.Linq;
 using SquashClash.Core.Players;
+using SquashClash.Core.Titan;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -135,6 +137,145 @@ namespace SquashClash.Runtime.Tests
             foreach (var entry in drawn) TestContext.WriteLine("{ \"" + entry.Key + "\", \"" + entry.Value + "\" },");
 
             Assert.That(drawn, Is.EquivalentTo(Golden));
+        }
+
+        private CharacterView Portrait(string id)
+        {
+            var figure = new GameObject(id).AddComponent<CharacterView>();
+            figure.transform.SetParent(root.transform, false);
+            figure.InitializePortrait(id);
+            return figure;
+        }
+
+        private static string[] Meshes(CharacterView figure) => Parts.Select(part => Hash(MeshOf(figure, part))).ToArray();
+
+        private static IReadOnlyList<string> Options(TitanSlot slot) => TitanLookCatalog.Options(slot);
+
+        // Every piece different from the default one.
+        private static TitanLook Dressed() => TitanLook.Default
+            .With(TitanSlot.Skin, "deep").With(TitanSlot.Build, "strong").With(TitanSlot.Hair, "curls")
+            .With(TitanSlot.HairColor, "blond").With(TitanSlot.Beard, "yes").With(TitanSlot.Cut, "runner")
+            .With(TitanSlot.Shirt, "pink").With(TitanSlot.Shorts, "plum");
+
+        [Test]
+        public void ATitan_ChangesTheFigureNotThePose()
+        {
+            root = new GameObject("Titan figure");
+            var figure = Portrait(PlayerCatalog.FinisherId);
+            var pose = figure.RacketLocalPosition;
+            var head = MeshOf(figure, "Head");
+            string before = Hash(head);
+            int version = figure.LookVersion;
+
+            figure.SetTitan(Dressed());
+
+            Assert.That(Hash(MeshOf(figure, "Head")), Is.Not.EqualTo(before));
+            Assert.That(figure.ProfileId, Is.EqualTo(PlayerCatalog.FinisherId));
+            Assert.That(figure.RacketLocalPosition, Is.EqualTo(pose));
+            Assert.That(MeshOf(figure, "Head"), Is.SameAs(head), "refilled in place for the replay copies");
+            Assert.That(figure.LookVersion, Is.GreaterThan(version), "the floor reflection reads this");
+
+            var fresh = new GameObject("Portrait of a Titan").AddComponent<CharacterView>();
+            fresh.transform.SetParent(root.transform, false);
+            fresh.InitializePortrait(PlayerCatalog.FinisherId, Dressed());
+            Assert.That(Meshes(fresh), Is.EqualTo(Meshes(figure)));
+            Assert.That(fresh.RacketLocalPosition, Is.EqualTo(pose));
+        }
+
+        // WCAG contrast between two opaque colours.
+        private static float Contrast(Color a, Color b)
+        {
+            float Linear(float c) => c <= .04045f ? c / 12.92f : Mathf.Pow((c + .055f) / 1.055f, 2.4f);
+            float Luminance(Color c) => .2126f * Linear(c.r) + .7152f * Linear(c.g) + .0722f * Linear(c.b);
+            float la = Luminance(a), lb = Luminance(b);
+            return (Mathf.Max(la, lb) + .05f) / (Mathf.Min(la, lb) + .05f);
+        }
+
+        private static Color32 Hex(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
+
+        [Test]
+        public void TitanShirts_AreFarFromTheRivalCream()
+        {
+            var expected = new[] { 0x009885, 0xf59f25, 0xfb462d, 0x8b54d9, 0x2f6fdb, 0xd93a7c, 0x3f9b3a, 0x35488a };
+            var ids = Options(TitanSlot.Shirt);
+            Assert.That(ids.Count, Is.EqualTo(expected.Length));
+            for (int i = 0; i < ids.Count; i++)
+            {
+                Color32 shirt = AthleteLook.Of(TitanLook.Default.With(TitanSlot.Shirt, ids[i])).Kit.Shirt;
+                Assert.That(shirt, Is.EqualTo(Hex(expected[i])), ids[i]);
+                Assert.That(Contrast(shirt, Hex(0xfff3d8)), Is.GreaterThanOrEqualTo(1.7f), ids[i]);
+            }
+        }
+
+        [Test]
+        public void EveryOption_ChangesAMesh()
+        {
+            root = new GameObject("Titan options");
+            var figure = Portrait(PlayerCatalog.ReferenceId);
+            foreach (TitanSlot slot in Enum.GetValues(typeof(TitanSlot)))
+            {
+                var seen = new Dictionary<string, string>();
+                foreach (string id in Options(slot))
+                {
+                    figure.SetTitan(TitanLook.Default.With(slot, id));
+                    string drawn = string.Join("|", Meshes(figure));
+                    Assert.That(seen.ContainsKey(drawn), Is.False,
+                        slot + " " + id + " draws the same as " + (seen.TryGetValue(drawn, out var other) ? other : ""));
+                    seen[drawn] = id;
+                }
+            }
+        }
+
+        [Test]
+        public void AnyTitan_StaysUnderTheTriangleBudget()
+        {
+            root = new GameObject("Titan budget");
+            var figure = Portrait(PlayerCatalog.ReferenceId);
+            int most = 0;
+            foreach (string hair in Options(TitanSlot.Hair))
+                foreach (string beard in Options(TitanSlot.Beard))
+                    foreach (string cut in Options(TitanSlot.Cut))
+                        foreach (string build in Options(TitanSlot.Build))
+                        {
+                            figure.SetTitan(TitanLook.Default.With(TitanSlot.Hair, hair).With(TitanSlot.Beard, beard)
+                                .With(TitanSlot.Cut, cut).With(TitanSlot.Build, build));
+                            string label = hair + " " + beard + " " + cut + " " + build;
+                            var look = figure.Look;
+                            Assert.That(new[] { look.Hair.ToString(), look.Cut.ToString(), look.Build.ToString() },
+                                Is.EqualTo(new[] { hair, cut, build }).IgnoreCase, label);
+                            Assert.That(look.Beard, Is.EqualTo(beard == "yes"), label);
+                            int triangles = figure.GetComponentsInChildren<MeshFilter>().Sum(f => f.sharedMesh.triangles.Length / 3);
+                            Assert.That(triangles, Is.LessThan(5500), label);
+                            most = Math.Max(most, triangles);
+                        }
+            TestContext.WriteLine("largest Titan: " + most + " triangles");
+        }
+
+        [Test]
+        public void SetTitanNull_RestoresTheProfile()
+        {
+            root = new GameObject("Titan off");
+            var live = new GameObject("Live").AddComponent<CharacterView>();
+            live.transform.SetParent(root.transform, false);
+            live.Initialize(true, CharacterView.HumanPalette);
+            var profile = Meshes(live);
+
+            live.SetTitan(Dressed());
+            var titan = Meshes(live);
+            Assert.That(titan, Is.Not.EqualTo(profile));
+            live.SetTitan(null);
+            Assert.That(Meshes(live), Is.EqualTo(profile));
+
+            // A change of style underneath moves the pose, not the Titan; taking it off shows the new profile.
+            live.SetTitan(Dressed());
+            live.SetProfile(PlayerCatalog.TacticianId);
+            Assert.That(live.ProfileId, Is.EqualTo(PlayerCatalog.TacticianId));
+            Assert.That(Meshes(live), Is.EqualTo(titan));
+            live.SetTitan(null);
+            var tactician = new GameObject("Tactician").AddComponent<CharacterView>();
+            tactician.transform.SetParent(root.transform, false);
+            tactician.InitializePortrait(PlayerCatalog.TacticianId);
+            Assert.That(Meshes(live), Is.EqualTo(Meshes(tactician)));
         }
     }
 }
