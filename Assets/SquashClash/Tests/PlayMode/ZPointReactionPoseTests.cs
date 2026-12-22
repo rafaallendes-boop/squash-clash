@@ -434,6 +434,31 @@ namespace SquashClash.Runtime.Tests
             res.MatchEnds.AddRange(res.Metrics.Where(m=>m.StartsWith("match-end|")));
             return res;
         }
+        // One launch as the game sees it once every Launched handler has run: the instant, the observed time, the ideal contact planned from it and whether the launch frame is still in the shot history.
+        private static string ExactTime(double t)=>t.ToString("R")+"#"+BitConverter.DoubleToInt64Bits(t).ToString("x");
+        private string LaunchLine()
+        {
+            var host=app.Host;bool shown=controller.Presented.TryVisibleAt(double.MaxValue,out _,out double target)&&target>host.LaunchRealTime;
+            return host.LaunchId+"|"+ExactTime(host.LaunchRealTime)+"|"+ExactTime(host.ObservedRealTime)+"|"+(shown?"target "+ExactTime(target):"no target")+"|"+host.TryGetHistoricalState(host.Current.Step,out _);
+        }
+        // The comparison below is exact, and the last bit of the launch instant decides the last bit of DeltaMs (evidence 2026-12-21-pase-pro-3d-show-court/root-cause): two runs must launch at the same instants, bit for bit.
+        [UnityTest] public IEnumerator EveryLaunchInstant_AndTheContactPlannedFromIt_AreBitIdentical_InTwoBoots()
+        {
+            List<string> Launches()
+            {
+                var lines=new List<string>{LaunchLine()};app.Host.Launched+=_=>lines.Add(LaunchLine());
+                rally.Autopilot=true;rally.AutopilotTimingSigmaMs=25;rally.Level=AiLevel.Easy;rally.Seed=3;rally.AutoRestart=true;rally.RandomStyles=false;rally.StyleOverride=RivalStyleId.Fondista;
+                Assert.That(rally.StartMatch(),Is.True);prevPhase=rally.Phase;var res=new Result();
+                for(int i=1;i<60000&&lines.Count<12;i++)StepOnce(res,i,null);
+                return lines;
+            }
+            yield return Boot();var first=Launches();
+            yield return Boot();var second=Launches();
+            Assert.That(first.Count,Is.GreaterThanOrEqualTo(12),"not vacuous: the boot launch and the first launches of the match");
+            Assert.That(first.Count(l=>l.Contains("|target ")),Is.GreaterThanOrEqualTo(3),"not vacuous: launches with a planned contact");
+            Assert.That(first.All(l=>l.EndsWith("|True")),Is.True,"the launch frame stays in the shot history");
+            Assert.That(second,Is.EqualTo(first),"launch instants and planned contacts, bit for bit");
+        }
         [UnityTest] public IEnumerator Simulation_Metrics_Roles_AndNeutralOutsideTheWindow_AreCorrect_WithTheReactionOnAndOff()
         {
             yield return WaitForBinHeadroom();
