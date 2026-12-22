@@ -119,6 +119,12 @@ namespace SquashClash.Runtime.Rally
         public MatchScore Match {get;private set;}
         private MatchFormat? matchFormat;
         internal CareerStage Stage { get; private set; }
+        // Rival personalities (spec 2026-12-22-rivales-con-personalidad): the chapter boss's persona and its mode for the point being played.
+        // None and Base outside a chapter boss. The persona re-weights the rival's choices only.
+        internal RivalPersonaId PersonaId { get; private set; }
+        internal RivalPersonaMode PersonaMode { get; private set; }
+        internal RivalStyle RivalPlayStyle => rivalBrain is RivalAi ai ? ai.Style : default;
+        private readonly PersonaRuns personaRuns = new PersonaRuns();
         public double WaitBetweenPoints => HumanServePause ? Params.ServeKindHumanPauseSeconds :
             Match != null ? Params.MatchPauseSeconds : Params.RestartSeconds;
         public bool HumanServePause => Active && Phase == RallyPhase.PointOver && Match != null &&
@@ -280,7 +286,7 @@ namespace SquashClash.Runtime.Rally
         public bool StrongFatigue {get;private set;}
         public void SetStrongFatigue(bool on){pendingStrongFatigue=on;}
         public bool StrongFatigueNextPoint=>pendingStrongFatigue??StrongFatigue;
-        public void ResetScore(){HumanPoints=RivalPoints=PointsPlayed=0;LastPoint=null;resetEnergy=true;SidePoints.Reset();}
+        public void ResetScore(){HumanPoints=RivalPoints=PointsPlayed=0;LastPoint=null;resetEnergy=true;SidePoints.Reset();personaRuns.Reset();}
         public void Rematch(){if(!Active)return;ResetScore();if(Match!=null)Match=NewMatch();BeginPoint();}
         private void BeginPoint()
         {
@@ -307,9 +313,24 @@ namespace SquashClash.Runtime.Rally
             double? rivalRead=!resetEnergy&&rivalBrain is RivalAi previousRival?previousRival.OpponentRead:(double?)null;
             resetEnergy=false;testEnergy=null;HumanEnergy.BeginPoint();RivalEnergy.BeginPoint();
             long pointSeed = MatchSeed + PointsPlayed * 7919L;
-            var rivalAi = Stage?.IsBossMatch == true && Stage.Level == Level && Stage.Style == Style
-                ? new RivalAi(context, Stage.Difficulty(context.Params), Style, pointSeed, Level)
-                : RivalAi.For(context, Level, Style, pointSeed);
+            bool bossMatch = Stage?.IsBossMatch == true && Stage.Level == Level && Stage.Style == Style;
+            var persona = bossMatch && Match != null ? RivalPersona.For(Stage) : null;
+            RivalAi rivalAi;
+            if (persona != null)
+            {
+                // The read the rival carries from the previous point (the prior at a new match) and the score before this point.
+                var situation = personaRuns.Situation(Match, rivalRead ?? context.Params.RivalFollowPrior);
+                PersonaMode = persona.Mode(situation);
+                rivalAi = new RivalAi(context, Stage.Difficulty(context.Params), persona.Apply(RivalStyle.For(context.Params, Style), situation), pointSeed, Level);
+            }
+            else
+            {
+                PersonaMode = RivalPersonaMode.Base;
+                rivalAi = bossMatch
+                    ? new RivalAi(context, Stage.Difficulty(context.Params), Style, pointSeed, Level)
+                    : RivalAi.For(context, Level, Style, pointSeed);
+            }
+            PersonaId = persona?.Id ?? RivalPersonaId.None;
             if(rivalRead.HasValue)rivalAi.OpponentRead=rivalRead.Value;
             rivalBrain=rivalAi;
             var humanMovement = context.Move;
@@ -665,7 +686,7 @@ namespace SquashClash.Runtime.Rally
             var rules=Rules;Phase=RallyPhase.PointOver;waited=0;hasPending=needDecision=false;
             humanInServeBox = false;rivalDrawnInBox = false;
             if(rules.Winner==PlayerId.Human)HumanPoints++;else if(rules.Winner==PlayerId.Rival)RivalPoints++;
-            PointsPlayed++;SidePoints.EndPoint(rules.Winner);
+            PointsPlayed++;SidePoints.EndPoint(rules.Winner);personaRuns.OnPoint(rules.Winner);
             // A point with no winner is replayed from the same box; the game ends once and stays ended.
             if(Match!=null&&rules.Winner.HasValue)Match.PointWon(rules.Winner.Value);
             if(Match!=null&&Match.Finished)Phase=RallyPhase.MatchOver;

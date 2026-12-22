@@ -88,7 +88,10 @@ namespace SquashClash.Core.Rally
         // level: the rival's level when known (the game and the calibration pass it); it only gates the deep defensive lob at Hard. Unknown
         // (null) is treated as Hard, so a caller that does not pass it keeps main's defence unless DefenseDeepLobHard is on.
         public RivalAi(RallyContext context,AiDifficulty difficulty,RivalStyleId style,long seed,AiLevel? level=null)
-        {this.context=context??throw new ArgumentNullException(nameof(context));this.difficulty=difficulty;this.level=level;Style=RivalStyle.For(context.Params,style);random=new RallyRng(seed);serveRandom=new RallyRng(unchecked(seed*7919L+20261120L));}
+            :this(context,difficulty,RivalStyle.For((context??throw new ArgumentNullException(nameof(context))).Params,style),seed,level){}
+        // A style already built, such as a persona's (spec 2026-12-22-rivales-con-personalidad). RivalStyle.For gives today's rival exactly.
+        public RivalAi(RallyContext context,AiDifficulty difficulty,RivalStyle style,long seed,AiLevel? level=null)
+        {this.context=context??throw new ArgumentNullException(nameof(context));this.difficulty=difficulty;this.level=level;Style=style;random=new RallyRng(seed);serveRandom=new RallyRng(unchecked(seed*7919L+20261120L));}
         private readonly AiLevel? level;
         public int PerceptionSteps=>context.Steps(difficulty.PerceptionS);
         public Vector2 StanceNoise()=>new Vector2((float)random.NextGaussian(difficulty.StanceSigma),(float)random.NextGaussian(difficulty.StanceSigma));
