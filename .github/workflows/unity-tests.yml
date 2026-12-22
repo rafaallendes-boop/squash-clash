@@ -1,0 +1,177 @@
+# Unity EditMode and PlayMode tests on GitHub-hosted Linux runners (GameCI).
+# This is an extra, parallel check. The official PlayMode gate is still the
+# PO's Mac (AGENTS.md §3). Setup and secrets: docs/ci/github-actions-unity.md.
+name: Unity tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'Marketing/**'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Which tests to run'
+        type: choice
+        options: [all, editmode, playmode]
+        default: all
+      filter:
+        description: 'Optional -testFilter (no spaces). With a filter, PlayMode runs as one job.'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unity-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Plan test jobs
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        env:
+          MODE: ${{ github.event.inputs.mode || 'all' }}
+          FILTER: ${{ github.event.inputs.filter || '' }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          mode = os.environ['MODE']
+          flt = os.environ['FILTER'].strip()
+          if ' ' in flt:
+              raise SystemExit('El filtro no puede tener espacios.')
+          prefix = r'^SquashClash\.Runtime\.Tests\.'
+          # Contiguous, exhaustive class-name ranges, balanced on the Mac
+          # durations of the 14 Dec full run (~10, ~7 and ~12 min there).
+          playmode_groups = {
+              'playmode-1': prefix + r'([^Z]|Z[A-D])',
+              'playmode-2': prefix + r'Z[E-Q]',
+              'playmode-3': prefix + r'Z([R-Z]|[^A-Z])',
+          }
+          jobs = []
+          if mode in ('all', 'editmode'):
+              jobs.append({'id': 'editmode', 'mode': 'editmode',
+                           'assembly': 'SquashClash.Core.Tests', 'filter': flt})
+          if mode in ('all', 'playmode'):
+              groups = {'playmode': flt} if flt else playmode_groups
+              for gid, gflt in groups.items():
+                  jobs.append({'id': gid, 'mode': 'playmode',
+                               'assembly': 'SquashClash.Runtime.Tests', 'filter': gflt})
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write('matrix=' + json.dumps({'include': jobs}) + '\n')
+          print(json.dumps(jobs, indent=2))
+          PY
+
+  test:
+    name: ${{ matrix.id }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Check Unity secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          for name in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Faltan secretos del repositorio:$missing. Ver docs/ci/github-actions-unity.md"
+            exit 1
+          fi
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - name: Restore Library cache
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: Library
+          key: Library-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/**') }}-${{ hashFiles('Assets/**') }}
+          restore-keys: |
+            Library-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/**') }}-
+
+      - name: Remove stale Unity PID files
+        run: rm -f Library/*.pid
+
+      - name: Run Unity tests
+        id: tests
+        uses: game-ci/unity-test-runner@v4
+        # The verdict comes from scripts/ci/summarize-unity-results.py below,
+        # which knows the Linux-only environment failures listed in AGENTS.md.
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          testMode: ${{ matrix.mode }}
+          artifactsPath: artifacts/${{ matrix.id }}
+          # Coverage instrumentation can crash PlayMode on Unity 6 (GameCI docs),
+          # and scripts/test.sh does not use it either.
+          coverageEnabled: false
+          customParameters: >-
+            -assemblyNames ${{ matrix.assembly }}
+            ${{ matrix.filter != '' && format('-testFilter {0}', matrix.filter) || '' }}
+            ${{ matrix.mode == 'editmode' && '-nographics' || '' }}
+
+      - name: Take ownership of container output
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" Library artifacts 2>/dev/null || true
+
+      - name: Save Library cache
+        # Parallel jobs share one key; only the first save wins, the rest warn.
+        if: always() && steps.cache.outputs.cache-hit != 'true' && hashFiles('Library/ArtifactDB') != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Upload results and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-${{ matrix.id }}
+          path: artifacts/${{ matrix.id }}
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: python3 scripts/ci/summarize-unity-results.py job "artifacts/${{ matrix.id }}" "${{ matrix.id }}"
+
+  summary:
+    name: Summary
+    needs: test
+    if: always() && needs.test.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: unity-*
+          path: artifacts
+      - name: Combined result
+        run: python3 scripts/ci/summarize-unity-results.py all artifacts
