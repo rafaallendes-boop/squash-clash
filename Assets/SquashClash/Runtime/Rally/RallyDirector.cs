@@ -124,6 +124,8 @@ namespace SquashClash.Runtime.Rally
         internal RivalPersonaId PersonaId { get; private set; }
         internal RivalPersonaMode PersonaMode { get; private set; }
         internal RivalStyle RivalPlayStyle => rivalBrain is RivalAi ai ? ai.Style : default;
+        internal int PersonaGame { get; private set; }
+        internal bool TryNextPersona(out RivalPersonaMode mode, out int game) { mode = RivalPersonaMode.Base; game = 0; return false; }
         private readonly PersonaRuns personaRuns = new PersonaRuns();
         public double WaitBetweenPoints => HumanServePause ? Params.ServeKindHumanPauseSeconds :
             Match != null ? Params.MatchPauseSeconds : Params.RestartSeconds;
