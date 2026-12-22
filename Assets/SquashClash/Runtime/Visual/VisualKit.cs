@@ -27,6 +27,8 @@ namespace SquashClash.Runtime.Visual
                 return toon;
             }
         }
+        // The selector's portrait: it must look the same whatever court was played last.
+        public static Material ToonStudio => Toon;
         public static Texture2D SoftDisc
         {
             get
