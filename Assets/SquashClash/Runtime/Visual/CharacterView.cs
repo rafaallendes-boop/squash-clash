@@ -115,6 +115,8 @@ namespace SquashClash.Runtime.Visual
         public void TriggerSplitStep(){mobility.TriggerSplit();}
         public bool TrailVisible=>trail!=null&&trail.enabled;
         public float StrokePower=>strokePower;
+        // The end of the stroke as drawn in this frame (FollowThroughPose). Yaw stays the turn the figure always had: the trunk may show up to 12 degrees more.
+        public FollowThrough Follow {get;private set;}
         // Fatigue feel, section 3: how tired the figure looks (0..1, smoothed); view only.
         public float Tired=>tired;
         private float tired;
