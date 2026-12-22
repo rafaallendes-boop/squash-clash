@@ -1,0 +1,21 @@
+# Lote 2: corrida GREEN con dos fallos (22 dic 2026)
+
+Implementa y registra: Claude (Sonnet 5.6). Sin revisión cruzada todavía.
+
+Corrida sobre `2678e3d9`: PlayMode filtrado a `ZMatchIntroPoseTests`, `ZMatchIntroStudioTests`, `ZPlayerPickerTests` y `ZStylizedPlayerTests`. **41 de 43 pasan y 2 fallan** (`green-2.tsv`). Lock de Unity 00:07:15–00:09:12. No se corrigió nada ni se repitió la corrida.
+
+Los dos fallos son de `ZMatchIntroStudioTests`, escrito para este lote y guardado en el RED `a8462129`. La causa de cada uno se dedujo leyendo el código, sin volver a correr.
+
+| Test | Fallo | Causa probable |
+|---|---|---|
+| `TheRivalWearsAwayKitAndTheHandsAreTheirs` | Camiseta: esperaba `(245,159,37)` y leyó `(243,157,37)` | `AthleteModel.Row` mezcla cada anillo de la camiseta hacia el color del short en los costados (`Color.Lerp`, peso `|x|³`). El test toma el color con más superficie, que es uno de esos tonos casi iguales, y lo exige exacto |
+| `TheStudioIsIsolatedAndItsLensFramesTheScene` | Profundidad: esperaba 24 y leyó 32 | El código pide 24 bits (spec §4.4). En este Mac, Unity informa 32 para esa textura |
+
+**Quedó sin evaluar**, porque cada test se detiene en su primera aserción fallida:
+
+- Camiseta de visita del rival y raqueta en la mano correcta (zurdo y diestro) dentro del estudio. La mano sí está probada en la figura sola (`ZMatchIntroPoseTests.TheHandStaysOnTheGrip_AndItIsTheChosenHand`).
+- MSAA y formato de la textura, tope de 1440 px y `StopRendering`.
+
+**Sí pasaron:** los límites de §7 (criterio 13), el encuadre de las 12 combinaciones en las cuatro escenas (criterio 11), las 20 repeticiones sin objetos de más (criterio 14) y las suites del selector y de las figuras.
+
+**Pendiente:** capturas de las tres poses miradas a ojo (salida del lote 2).
