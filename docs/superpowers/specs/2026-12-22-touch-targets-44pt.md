@@ -38,7 +38,7 @@ El issue pide: «Auditoría global de las zonas táctiles para confirmar ≥ 44 
 | «Mostrar antes de jugar» (46) · «Saltar» y «Volver» (48) | 3 / 3 · 3 / 1 |
 | Pie de Camino (46) | 0 / 6 |
 | «Pausa» y «Salir» de la tanda (46) | 3 / 3 |
-| Tarjeta de resultado (46) | 3 / 2 por fila; el margen superior de los botones pasa de 2 a 3 |
+| Tarjeta de resultado (46) | 3 / 2 por fila; el margen superior de los botones pasa de 2 a 3 y el del contenedor de la tarjeta compacta, de 2 a 1: con una sola fila la tarjeta mide lo mismo que en `main` |
 | Oferta de jugar sin ayuda (46) | 4 / 2 |
 | Píldora y controles de la repetición, clip (46) | 3 / 3 |
 | Tutorial guiado (48, separación de 4) | 2 / 2 |
