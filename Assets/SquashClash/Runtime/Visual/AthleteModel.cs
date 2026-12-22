@@ -35,7 +35,7 @@ namespace SquashClash.Runtime.Visual
             };
         }
 
-        private readonly string id;
+        private readonly AthleteLook look;
         private readonly Palette kit;
         private readonly List<Vector3> vertices = new List<Vector3>(1400);
         private readonly List<Vector3> normals = new List<Vector3>(1400);
@@ -43,12 +43,16 @@ namespace SquashClash.Runtime.Visual
         private readonly List<int> triangles = new List<int>(5400);
         private readonly float breadth;
 
-        public AthleteModel(string profile, Palette palette)
+        public AthleteModel(AthleteLook look)
         {
-            id = profile;
-            kit = palette;
-            breadth = id == Finisher ? 1.16f : id == Retriever ? .87f : id == Tactician ? .92f : 1;
+            this.look = look;
+            kit = look.Kit;
+            breadth = look.Build == AthleteBuild.Strong ? 1.16f : look.Build == AthleteBuild.Slim ? .87f :
+                look.Build == AthleteBuild.Lean ? .92f : 1;
         }
+
+        // The runner's and the attacker's shirts have no sleeves.
+        private bool Tank => look.Cut == AthleteCut.Runner || look.Cut == AthleteCut.Attack;
 
         // Closed rings, joined from bottom to top. Restart at a shared edge for a sharp colour change.
         private void Vertex(Vector3 p, Vector3 n, Color c)
@@ -174,8 +178,8 @@ namespace SquashClash.Runtime.Visual
             Color under = Color.Lerp(skin, Dye(0x761932), .35f);
             Color highlight = Color.Lerp(hair, Dye(0xc5896f), .22f);
             // Rounded temples taper into a forward jaw. All facial features face local -Z.
-            float jaw = id == Finisher ? .139f : .109f;
-            bool beard = id == Finisher;
+            float jaw = look.StrongJaw ? .139f : .109f;
+            bool beard = look.Beard;
             Row(16, beard ? hair : under, -.172f, .041f, .047f, -2, -.046f, start: true);
             Row(16, beard ? hair : skin, -.145f, jaw, .104f, -.6f, -.032f);
             Row(16, beard ? highlight : skin, -.102f, .152f, .139f, -.5f, -.012f, chevron: beard ? .044f : 0);
@@ -189,7 +193,7 @@ namespace SquashClash.Runtime.Visual
             {
                 Oval(skin, s * .174f, -.036f, .006f, .035f, .047f, .026f);
                 Oval(under, s * .182f, -.037f, -.009f, .017f, .026f, .009f, sides: 6);
-                if (id == Retriever || id == Tactician)
+                if (look.Earrings)
                     Oval(Brass, s * .183f, -.079f, -.01f, .011f, .014f, .011f, sides: 6);
 
                 float angle = -s * 19;
@@ -199,13 +203,13 @@ namespace SquashClash.Runtime.Visual
                 Oval(hair, s * .066f, .021f, -.153f, .047f, .011f, .01f, s * (beard ? 18 : 10), sides: 6, yaw: angle);
             }
             Oval(skin, 0, -.055f, -.16f, .021f, .023f, .024f, sides: 6);
-            Oval(Dye(0x622733), 0, -.096f, -.153f, .045f, .0085f, .008f, id == Tactician ? 7 : 1);
+            Oval(Dye(0x622733), 0, -.096f, -.153f, .045f, .0085f, .008f, look.TiltedMouth ? 7 : 1);
             Oval(hair, 0, .045f, .062f, .186f, .149f, .142f, sides: 14, rows: 7);
             Oval(hair, 0, .117f, 0, .184f, .095f, .18f, sides: 14, rows: 6);
 
-            switch (id)
+            switch (look.Hair)
             {
-                case Retriever:
+                case AthleteHair.Curls:
                     // Tied curls, two fluttering ribbon ends and a wide brow band.
                     for (int i = 0; i < 9; i++)
                     {
@@ -218,14 +222,14 @@ namespace SquashClash.Runtime.Visual
                     Oval(kit.Shirt, -.025f, .015f, .228f, .026f, .09f, .022f, -18);
                     Band(kit.Shirt, .044f, .104f);
                     break;
-                case Finisher:
+                case AthleteHair.Crop:
                     // High cropped ridge, shaved sides and a contrasting temple line.
                     for (int i = -2; i <= 2; i++)
-                        Oval(i % 2 == 0 ? Brass : Dye(0xffce83), i * .047f, .19f, .01f,
+                        Oval(i % 2 == 0 ? look.CropDark : look.CropLight, i * .047f, .19f, .01f,
                             .047f, .081f - Mathf.Abs(i) * .013f, .192f, -12, 10, 5);
                     Band(hair, .052f, .102f);
                     break;
-                case Tactician:
+                case AthleteHair.Bun:
                     Oval(hair, 0, -.015f, .212f, .076f, .086f, .068f);
                     Oval(highlight, .04f, -.134f, .245f, .083f, .142f, .081f, 14);
                     Band(kit.Accent, .049f, .112f);
@@ -257,8 +261,8 @@ namespace SquashClash.Runtime.Visual
             Color Flank(Color colour) => Color.Lerp(colour, kit.Shorts, .24f);
             // Chest and waist follow the build; features face local -Z, so the chest rings move forward.
             float chest = .222f * (.6f + .4f * breadth), waist = .8f + .2f * breadth;
-            float slant = id == Finisher ? .109f : id == Tactician ? -.082f : 0;
-            float v = id == AllRound ? .097f : id == Retriever ? -.087f : 0;
+            float slant = look.Cut == AthleteCut.Attack ? .109f : look.Cut == AthleteCut.Tactic ? -.082f : 0;
+            float v = look.Cut == AthleteCut.Classic ? .097f : look.Cut == AthleteCut.Runner ? -.087f : 0;
             Row(16, kit.Shorts, -.069f, .081f, .065f, -1.5f, start: true);
             Row(16, kit.Shorts, .018f, .176f, .128f, -.3f, side: Flank(kit.Shorts));
             Row(16, kit.Shorts, .116f, .162f, .118f, .4f, side: Flank(kit.Shorts));
@@ -282,16 +286,15 @@ namespace SquashClash.Runtime.Visual
             Row(12, kit.Skin * .67f, .548f, .068f, .064f, 0, .004f, start: true);
             Row(12, kit.Skin, .70f, .064f, .066f, 0, .004f);
             // Shoulder caps over the arm joint (±0.205 m, 0.50 m): sleeve or bare shoulder.
-            bool tank = id == Retriever || id == Finisher;
             float cap = .9f + .1f * breadth;
             for (int s = -1; s <= 1; s += 2)
-                Oval(tank ? kit.Skin : baseDye, s * .2f, .488f, -.008f, .066f * cap, .074f, .072f, sides: 8, rows: 4);
+                Oval(Tank ? kit.Skin : baseDye, s * .2f, .488f, -.008f, .066f * cap, .074f, .072f, sides: 8, rows: 4);
             Write(mesh);
         }
 
         public void Thigh(Mesh mesh)
         {
-            float hem = id == Retriever ? .31f : id == Tactician ? .38f : .52f;
+            float hem = look.Cut == AthleteCut.Runner ? .31f : look.Cut == AthleteCut.Tactic ? .38f : .52f;
             // The shorts: a wide leg with a hem band and a lip that turns in.
             Sculpt(new[] { (-.16f, .055f), (.02f, .108f), (hem - .06f, .11f), (hem, .108f), (hem + .012f, .08f) },
                 new[] { (-.16f, kit.Shorts), (hem - .05f, kit.Accent), (hem, kit.Shorts) });
@@ -304,7 +307,7 @@ namespace SquashClash.Runtime.Visual
 
         public void Shin(Mesh mesh)
         {
-            float cuff = id == Retriever ? .21f : .57f;
+            float cuff = look.Cut == AthleteCut.Runner ? .21f : .57f;
             // Calf high on the bone, a fine ankle, the sock with a stripe at its cuff.
             Sculpt(new[] { (-.09f, .038f), (0, .054f), (.10f, .066f), (.28f, .072f), (.48f, .06f), (.78f, .044f), (.89f, .041f), (1.03f, .05f) },
                 new[] { (-.09f, kit.Skin), (cuff, kit.Shorts), (cuff + .05f, kit.Socks) });
@@ -345,12 +348,11 @@ namespace SquashClash.Runtime.Visual
 
         public void Sleeve(Mesh mesh)
         {
-            bool tank = id == Retriever || id == Finisher;
-            Color shoulder = tank ? kit.Skin : kit.Shirt;
+            Color shoulder = Tank ? kit.Skin : kit.Shirt;
             float bicep = .068f * breadth;
             // Deltoid, biceps, a narrower line above the elbow. A sleeve ends in a band in the accent colour.
             var keys = new[] { (-.24f, .015f), (-.13f, .06f), (.06f, bicep + .016f), (.3f, bicep + .012f), (.55f, bicep + .002f), (.72f, .058f), (.97f, .05f), (1.13f, .022f) };
-            if (tank) Sculpt(keys, new[] { (-.24f, kit.Skin) });
+            if (Tank) Sculpt(keys, new[] { (-.24f, kit.Skin) });
             else Sculpt(keys, new[] { (-.24f, shoulder), (.47f, kit.Accent), (.55f, kit.Skin) });
             Write(mesh);
         }

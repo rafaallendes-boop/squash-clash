@@ -32,7 +32,7 @@ namespace SquashClash.Runtime.Court
         private readonly FloorFigure[] drawn = new FloorFigure[2];
         private readonly CharacterView[] views = new CharacterView[2];
         private readonly MeshRenderer[] skins = new MeshRenderer[2];
-        private readonly string[] dressed = new string[2];
+        private readonly int[] dressed = new int[2];
 
         internal void BindCrowd(AppBootstrap app, RallyDirector rally, ReplayPlayer replay)
         {
@@ -73,12 +73,13 @@ namespace SquashClash.Runtime.Court
                 {
                     views[i] = player.GetComponentInChildren<CharacterView>(true);
                     skins[i] = views[i] != null ? views[i].GetComponentInChildren<MeshRenderer>(true) : null;
+                    dressed[i] = 0;
                 }
                 var figure = drawn[i];
-                if (views[i] != null && dressed[i] != views[i].ProfileId)
+                if (views[i] != null && dressed[i] != views[i].LookVersion)
                 {
-                    dressed[i] = views[i].ProfileId;
-                    var kit = AthleteModel.Kit(dressed[i], away: i == 1);
+                    dressed[i] = views[i].LookVersion;
+                    var kit = views[i].Look.Kit;
                     figure.Shirt = kit.Shirt;
                     figure.Shorts = kit.Shorts;
                 }
