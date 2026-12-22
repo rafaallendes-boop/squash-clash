@@ -188,6 +188,18 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(reading - calm, Is.GreaterThanOrEqualTo(.10), "long: " + reading + " vs " + calm);
         }
 
+        // Criterion 7 quater: both are needed for varying to pay (without them the edge fell from 7 pp to a tie, 22 Dec). Reading, a short-of-time
+        // reply is chosen, not forced; and after his own short ball he goes back to his wait instead of running up to the T.
+        [Test] public void Criterion07d_Nate_ReadingIsNotRushed_AndDoesNotRunUpToTheT()
+        {
+            var c = Context(); var plain = Completo(c); var reading = Styled(c, RivalPersonaId.Reader, At(read: .9));
+            Assert.That(plain.DefenseSlackS, Is.GreaterThan(0)); Assert.That(plain.CoverDepth, Is.LessThan(0), "the Completo runs up to the T");
+            var tight = OwnPlan(c, new Vector3(1.6f, .8f, 6.5f), plain.DefenseSlackS / 2); var o = Observe(c, new Vector2(2, 8.5f));
+            Assert.That(Sample(Ai(c, plain), o, tight, 200).All(s => s.Defensive), Is.True, "short of time the Completo only defends");
+            Assert.That(Sample(Ai(c, reading), o, tight, 200).Any(s => s.Defensive), Is.False, "Nate knew where it was going");
+            Assert.That(reading.CoverDepth, Is.EqualTo(0));
+        }
+
         // Criterion 8: Lucho changes plan with each game of the final, his own game ball comes first, and game 2 attacks more than game 1.
         [Test] public void Criterion08_Lucho_ChangesPlanEachGame_AndPlaysSafeOnHisGameBall()
         {
