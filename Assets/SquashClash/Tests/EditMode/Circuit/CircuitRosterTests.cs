@@ -42,6 +42,20 @@ namespace SquashClash.Core.Tests.Circuit
             }
         }
 
+        // The roster's order is the save's order: a change to the road's rivals or to this list has to be dealt with on purpose
+        // (a new save version), never silently.
+        [Test]
+        public void Roster_KeepsItsOrder_BecauseTheSaveDependsOnIt()
+        {
+            var expected = new[]
+            {
+                "", "Checho Valdivia", "Nico Araneda", "Pancho Sanhueza", "Santi Tongoy", "Feña Riquelme", "Facu Giménez", "Tomi Peralta",
+                "Cote Errázuriz", "Danny Herrera", "Kenji Sato", "Marcus Reed", "Nate Holloway", "Gonza Ibarra", "Juanca Villacís", "Leo Cruz",
+                "Lucho Paredes", "Rodri Fuentes", "Beto Carrasco", "Mati Ojeda", "Joaco Lagos", "Andrés Molina", "Sam Whitaker", "Diego Paz"
+            };
+            Assert.That(CircuitRoster.Players.Select(p => p.Name).ToArray(), Is.EqualTo(expected));
+        }
+
         [Test]
         public void Roster_StrengthGrowsWithTheLevel()
         {

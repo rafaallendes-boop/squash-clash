@@ -124,16 +124,17 @@ namespace SquashClash.Core.Tests.Circuit
         }
 
         // Criterion 7
-        [TestCase(new bool[0], 0)]
-        [TestCase(new[] { false }, 10)]
-        [TestCase(new[] { true, false }, 25)]
-        [TestCase(new[] { true, true, false }, 50)]
-        [TestCase(new[] { true, true, true }, 100)]
-        [TestCase(new[] { true }, 25)]
-        [TestCase(new[] { true, true }, 50)]
-        public void Closing_GivesThePointsOfTheRoundReached(bool[] results, int points)
+        // W won, L lost, in order; "" did not play.
+        [TestCase("", 0)]
+        [TestCase("L", 10)]
+        [TestCase("WL", 25)]
+        [TestCase("WWL", 50)]
+        [TestCase("WWW", 100)]
+        [TestCase("W", 25)]
+        [TestCase("WW", 50)]
+        public void Closing_GivesThePointsOfTheRoundReached(string results, int points)
         {
-            var season = Played(W, results);
+            var season = Played(W, results.Select(c => c == 'W').ToArray());
             var report = season.Advance(W + 1);
             Assert.That(report.HumanPoints, Is.EqualTo(points));
             Assert.That(season.History(Human)[CircuitSeason.WindowWeeks - 1], Is.EqualTo(points));
@@ -282,7 +283,7 @@ namespace SquashClash.Core.Tests.Circuit
             foreach (string bad in new[]
             {
                 null, "", "garbage", good + ":0", good + "\0", "2" + good.Substring(1),
-                With(1, "-5"), With(1, " 7"), With(1, "99999999999"),
+                With(1, "-5"), With(1, " 7"), With(1, "99999999999"), With(1, "999999999"),
                 With(2, "4"), With(3, "3"), With(2, "3"), With(3, "2"),
                 string.Join(":", parts[0], parts[1], "3", "1", parts[4], parts[5]),
                 With(4, "0"), With(4, "25"),

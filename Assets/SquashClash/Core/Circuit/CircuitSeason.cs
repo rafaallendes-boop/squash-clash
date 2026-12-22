@@ -33,6 +33,8 @@ namespace SquashClash.Core.Circuit
         public static readonly IReadOnlyList<int> RoundPoints = new[] { 0, 10, 25, 50, 100 };
 
         private const long Seed = 20261222;
+        // The last week a calendar can hold: a later one is corrupt (and CircuitWeek.Monday could not draw it).
+        private static readonly int LastWeek = CircuitWeek.FromDate(DateTime.MaxValue);
         private const double OutsideSigma = 15, MatchScale = 12;
         private static readonly int[] OutsideThresholds = { 40, 55, 70, 85 };
 
@@ -167,7 +169,7 @@ namespace SquashClash.Core.Circuit
             if (parts.Length != 6 || parts[0] != Version.ToString()) return null;
             for (int p = 1; p < 5; p++) if (!AllDigits(parts[p]) || parts[p].Length > 9) return null;
             int week = int.Parse(parts[1]), wins = int.Parse(parts[2]), state = int.Parse(parts[3]), best = int.Parse(parts[4]);
-            if (wins > Rounds || state > 2 || best < 1 || best > CircuitRoster.Count) return null;
+            if (week > LastWeek || wins > Rounds || state > 2 || best < 1 || best > CircuitRoster.Count) return null;
             if ((state == 2) != (wins == Rounds)) return null;
             string marks = parts[5];
             if (marks.Length != CircuitRoster.Count * WindowWeeks) return null;

@@ -22,7 +22,7 @@ Todo ocurre en el teléfono: sin red, sin cuentas, sin identificadores y sin dat
 - **Inicio.** La primera vez, los rivales arrancan con 4 semanas simuladas fuera del cuadro y el jugador con 0, así que empieza abajo.
 - **Semanas sin abrir.** Cuentan como no jugadas. Saltar semanas da el mismo ranking y el mismo mejor puesto que abrir la app cada semana sin jugar (se repasa como máximo el último año). Si el reloj vuelve atrás, no cambia nada.
 - **Mejor puesto.** Se guarda el mejor puesto alcanzado.
-- **Guardado.** Clave `sc.circuit.temporada`, formato `1:<semana>:<victorias>:<estado>:<mejor>:<96 marcas>` (4 marcas `0`–`4` por jugador en orden del plantel, de la más antigua a la más nueva). Un texto inválido se descarta y se empieza de nuevo.
+- **Guardado.** Clave `sc.circuit.temporada`, formato `1:<semana>:<victorias>:<estado>:<mejor>:<96 marcas>` (4 marcas `0`–`4` por jugador en orden del plantel, de la más antigua a la más nueva). Un texto inválido (incluida una semana posterior al último día del calendario) se descarta y se empieza de nuevo. El orden del plantel es parte del formato: si cambian los rivales del Camino, hay que subir la versión del guardado.
 
 ## 3. Criterios verificables (EditMode, `SquashClash.Core.Tests.Circuit`)
 
@@ -46,7 +46,7 @@ Todo ocurre en el teléfono: sin red, sin cuentas, sin identificadores y sin dat
 ## 4. Plan por incrementos
 
 1. **Core puro (esta PR).** `Core/Circuit`: `CircuitPlayer`, `CircuitRoster`, `CircuitWeek`, `CircuitSeason` (ranking, cuadro, rival, registro, cierre, proyección, guardado). `Runtime/Menu/CircuitProgress.cs`, envoltorio de `PlayerPrefs` sin interfaz. Tests EditMode de los criterios 1–15.
-2. **Pantallas.** Botón «Circuito» en el menú, pantalla de ranking (puesto, puntos, flechas de subida y bajada, mejor puesto), pantalla del torneo de la semana (nombre, cuadro, próximo rival y «Jugar»), tarjeta de resultado con «Siguiente ronda» o el puesto proyectado, aviso del lunes con el cambio de puesto. Textos en español e inglés en `LocStrings` (`circuit.*`). Nombres de los 8 torneos semanales (rotan por semana), por ejemplo: Abierto del Pacífico, Copa Cordillera, Torneo de Invierno, Abierto Andino, Copa del Desierto, Abierto Austral, Copa del Puerto, Masters del Circuito. PlayMode de flujo y geometría en ambos idiomas, en SE y Pro, más el recorrido del revisor.
+2. **Pantallas.** Botón «Circuito» en el menú, pantalla de ranking (puesto, puntos, flechas de subida y bajada, mejor puesto), pantalla del torneo de la semana (nombre, cuadro, próximo rival y «Jugar»), tarjeta de resultado con «Siguiente ronda» o el puesto proyectado, aviso del lunes con el cambio de puesto. Textos en español e inglés en `LocStrings` (`circuit.*`). Nombres de los 8 torneos semanales (rotan por semana), por ejemplo: Abierto del Pacífico, Copa Cordillera, Torneo de Invierno, Abierto Andino, Copa del Desierto, Abierto Austral, Copa del Puerto, Masters del Circuito. PlayMode de flujo y geometría en ambos idiomas, en SE y Pro, más el recorrido del revisor. Sumar `CircuitProgress.Key` a la lista de `ZCareerPrefs.cs` para que los PlayMode respalden y restauren el guardado del circuito.
 3. **Personalidad.** Cuando se fusionen los jefes con personalidad (#273/#274), los rivales del Camino llevan su personalidad también en el circuito. Opcional: un torneo «Masters» cada 4 semanas para el top 8.
 
 ## 5. Cómo correrlo en el Mac
@@ -55,7 +55,7 @@ Con el lock de Unity (AGENTS §3):
 
 ```bash
 until mkdir /Users/rafaallendes/sc-unity.lock 2>/dev/null; do sleep 20; done
-git checkout <sha del commit de tests>      # RED: el esqueleto compila y los tests fallan por aserción
+git checkout 2e41a84                        # RED: el esqueleto compila y los tests fallan por aserción
 scripts/test.sh editmode SquashClash.Core.Tests.Circuit
 git checkout claude/project-thread-5562jo   # GREEN
 scripts/test.sh editmode SquashClash.Core.Tests.Circuit
@@ -64,3 +64,5 @@ rmdir /Users/rafaallendes/sc-unity.lock
 ```
 
 El incremento 1 no toca timing, gesto ni contrato, así que no pide AutoQA. No necesita PlayMode ni build. El RED se registra con el commit de tests y el esqueleto; algunos tests de rechazo (criterio 12) pueden pasar ya con el esqueleto, que devuelve `null`.
+
+**Evidencia fuera de Unity (no reemplaza la puerta).** Los archivos del circuito, `RallyRng.cs` y los tests de plantel y temporada se compilaron con .NET 8 y NUnit 3.14 en un arnés fuera del repo, con un doble de `CareerLadder` que copia sus 16 filas. Con el esqueleto de `2e41a84` fallan 31 de 31 por aserción. Con la implementación pasan todos. Después de la revisión de compilación se agregaron dos casos (el orden fijo del plantel y una semana fuera del calendario) que no estaban en el RED. `CircuitPrivacyTests` usa `Application.dataPath` y no corrió en el arnés. En el arnés, ganar el torneo cada semana lleva al jugador del puesto 22 al 1 en 4 semanas; llegar a semifinal cada semana lo deja cerca del 12.
