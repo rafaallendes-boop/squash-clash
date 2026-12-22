@@ -302,6 +302,14 @@ namespace SquashClash.Capture
 
         private IEnumerator PersonaNoteShot(string name, string key, string rival)
         {
+            // In the player's serve pause the guide fades in: wait for it, so the still shows the note beside the whole guide.
+            if (rally.HumanServePause)
+            {
+                var guide = root.Q("serve-guide");
+                for (int frame = 0; frame < 60 && guide.resolvedStyle.opacity < 1; frame++) yield return Frames(1);
+                Assert.That(rally.HumanServePause, Is.True, name + ": still in the serve pause");
+                Assert.That(guide.resolvedStyle.opacity, Is.GreaterThanOrEqualTo(1f), name + ": the serve guide faded in");
+            }
             yield return Shoot(name);
             Assert.That(PersonaNoteText(), Is.EqualTo(PersonaNotice.Text(key, rival)), name);
         }

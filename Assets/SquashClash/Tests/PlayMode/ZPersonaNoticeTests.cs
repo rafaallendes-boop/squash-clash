@@ -232,7 +232,9 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator TheStaminaNote_Wins()
         {
             PlayerPrefs.DeleteKey(StaminaKey);
-            PlayerPrefs.SetInt(FirstMatchHints.ServeKey, 1);
+            // Past the first-match hint window: the crafted point ends a reception that offered a volley with none played, which
+            // would arm the one-time volley hint, and a hint on the banner keeps the stamina note out of the pause.
+            PlayerPrefs.SetInt(FirstMatchHints.WindowKey, 1);
             yield return BootGame(Phones[2], Language.Spanish, fatigue: true);
             rally.SetNewServe(false);
             yield return StartStage(Santi);
@@ -243,6 +245,14 @@ namespace SquashClash.Runtime.Tests
             human.Volley(human.Energy - rally.FatigueSettings.Onset + 1);
             EndPointAs(PlayerId.Rival);
             yield return Settle();
+            Assert.That(rally.Phase, Is.EqualTo(RallyPhase.PointOver), "the pause after the tiring point");
+            Assert.That(rally.HumanEnergy.Point.Start, Is.GreaterThanOrEqualTo(rally.FatigueSettings.Onset), "the point started fresh");
+            Assert.That(rally.HumanEnergy.Point.Minimum, Is.LessThan(rally.FatigueSettings.Onset), "the point crossed the tiredness onset");
+            Assert.That(app.DevHasInputFocus, Is.True, "the app has the focus");
+            Assert.That(hud.Hints.Shown, Is.Null, "no first-match hint takes the pause");
+            Assert.That(hud.VsPlateVisible, Is.False, "no VS plate over the pause");
+            Assert.That(rally.TryNextPersona(out var mode, out _), Is.True, "the boss is read for the next point");
+            Assert.That(mode, Is.EqualTo(RivalPersonaMode.Hot), "there is a boss notice to hold back");
             Assert.That(Shown(Find("rally-stamina-hint")), Is.True, "the stamina note is up");
             Assert.That(NoteText(), Is.Empty, "one note at a time");
         }
@@ -295,8 +305,8 @@ namespace SquashClash.Runtime.Tests
             for (int point = 0; point < 5; point++) { EndPointAs(PlayerId.Rival); Resume(); }
             EndPointAs(PlayerId.Rival);
             yield return Settle();
-            Assert.That(rally.RivalServePause, Is.True);
-            Assert.That(Shown(Find("rally-banner-card")), Is.True);
+            Assert.That(rally.RivalServePause, Is.True, "the rival serves next");
+            Assert.That(Shown(Find("rally-banner-card")), Is.True, "the point banner is on screen");
             AssertNoteClear(screen + " " + language);
         }
 
@@ -306,9 +316,11 @@ namespace SquashClash.Runtime.Tests
             yield return BootGame(screen, language);
             yield return StartStage(Nate);
             EndPointAs(PlayerId.Human);
+            // The guide fades in with the time spent in the pause: step the game, still well inside the pause.
+            Assert.That(Drive(() => Find("serve-guide").style.opacity.value >= 1, .5), Is.True, "the serve guide faded in");
             yield return Settle();
-            Assert.That(rally.HumanServePause, Is.True);
-            Assert.That(Shown(Find("serve-guide-drive")), Is.True);
+            Assert.That(rally.HumanServePause, Is.True, "still in the player's serve pause");
+            Assert.That(Shown(Find("serve-guide-drive")), Is.True, "the serve guide is on screen");
             AssertNoteClear(screen + " " + language);
         }
 
