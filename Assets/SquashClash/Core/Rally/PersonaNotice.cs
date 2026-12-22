@@ -9,12 +9,17 @@ namespace SquashClash.Core.Rally
         public const int WeakCap = 2;
         private const string WeakDeep = "persona.weak.deep", WeakReader = "persona.weak.reader";
 
+        // Only the four chapter bosses have notices; a mini-boss has a habit and says nothing.
+        public static bool HasNotices(RivalPersonaId id)
+            => id == RivalPersonaId.OwnsTheT || id == RivalPersonaId.FrontAttacker || id == RivalPersonaId.Reader || id == RivalPersonaId.Champion;
+
         // Played: the point that just ended. Next: the one to come. A change of plan beats the weak spot; "" is no notice.
         public static string Key(RivalPersonaId id, RivalPersonaMode played, int playedGame, RivalPersonaMode next, int nextGame, bool weakSpot, int weakShown)
         {
+            if (!HasNotices(id)) return "";
             string change = ModeKey(id, played, playedGame, next, nextGame);
             if (change.Length > 0 || !weakSpot || weakShown >= WeakCap) return change;
-            return id == RivalPersonaId.Reader ? WeakReader : id == RivalPersonaId.None ? "" : WeakDeep;
+            return id == RivalPersonaId.Reader ? WeakReader : WeakDeep;
         }
 
         private static string ModeKey(RivalPersonaId id, RivalPersonaMode played, int playedGame, RivalPersonaMode next, int nextGame)
@@ -42,7 +47,7 @@ namespace SquashClash.Core.Rally
         // same class the result card counts. Nate's weak spot is a winner he was not reading.
         public static bool IsWeakSpot(RivalPersonaId id, RivalPersonaMode played, PlayerId? winner, string cause, string bounce)
         {
-            if (id == RivalPersonaId.None || winner != PlayerId.Human || (cause != "winner" && cause != "unreachable")) return false;
+            if (!HasNotices(id) || winner != PlayerId.Human || (cause != "winner" && cause != "unreachable")) return false;
             return id == RivalPersonaId.Reader ? played == RivalPersonaMode.Base : bounce == "long";
         }
 
@@ -65,7 +70,7 @@ namespace SquashClash.Core.Rally
         // The result card's line, "" for none. The count formats the win lines; the loss line takes the stage's advice.
         public string ResultKey(RivalPersonaId id, bool humanWon)
         {
-            if (id == RivalPersonaId.None) return "";
+            if (!PersonaNotice.HasNotices(id)) return "";
             if (!humanWon) return "persona.result.rematch";
             if (WeakPoints < SummaryFrom) return "";
             return id == RivalPersonaId.Reader ? "persona.result.unread" : "persona.result.deep";
