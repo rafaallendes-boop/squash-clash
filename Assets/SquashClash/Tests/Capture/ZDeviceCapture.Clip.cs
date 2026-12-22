@@ -58,7 +58,7 @@ namespace SquashClash.Capture
             restore?.Invoke();
         }
 
-        [UnityTest, Timeout(2400000)]
+        [UnityTest, Timeout(5400000)]
         public IEnumerator ClipLooks()
         {
             string baseDir = Environment.GetEnvironmentVariable("SQUASH_CAPTURE_DIR") ?? Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "art");
@@ -90,22 +90,19 @@ namespace SquashClash.Capture
             try
             {
                 Time.captureDeltaTime = 1f / 60f;
-                // The screens, on two phones.
+                // The screens, on two phones. One match per language: the language is chosen before the match, so the whole card is built in it.
                 foreach (var each in new[] { new Phone("se-375x667", 750, 1334, 0, 0, 1, false), new Phone("16pro-402x874", 1206, 2622, 186, 102, 1, true) })
                 {
                     phone = each; index = 0;
-                    ClipPrefs(keys, CourtThemeId.Show);
-                    yield return PlayToResult();
-                    var exporter = app.GetComponent<ClipExporter>();
-                    var encoder = new CaptureEncoder();
-                    exporter.EncoderFactory = () => encoder; exporter.Now = () => 0; exporter.Sharer = null;
-                    Assert.That(root.Q<Button>("match-result-share")?.parent, Is.Not.Null, "the card offers «Compartir»");
                     foreach (var language in new[] { Language.Spanish, Language.English })
                     {
                         string tag = language == Language.Spanish ? "es" : "en";
-                        Loc.Current = language;
-                        Relabel(language);
-                        exporter.Discard(); encoder.FailAt = -1; encoder.StopAt = int.MaxValue;
+                        ClipPrefs(keys, CourtThemeId.Show);
+                        yield return PlayToResult(language);
+                        var exporter = app.GetComponent<ClipExporter>();
+                        var encoder = new CaptureEncoder();
+                        exporter.EncoderFactory = () => encoder; exporter.Now = () => 0; exporter.Sharer = null;
+                        Assert.That(root.Q<Button>("match-result-share")?.parent, Is.Not.Null, "the card offers «Compartir»");
                         yield return Frames(4);
                         yield return Shoot("pill-" + tag);
                         // «Puntos por lado» under the pill and the disk-full notice.
@@ -133,16 +130,16 @@ namespace SquashClash.Capture
                         yield return Shoot("ready-" + tag);
                         Click("match-clip-back");
                         yield return Frames(2);
+                        exporter.Discard();
+                        yield return Shutdown();
                     }
-                    exporter.Discard();
-                    yield return Shutdown();
                 }
                 // The clip itself, 1080x1920, in the four courts: a frame of each camera angle and the closing.
                 foreach (var theme in new[] { CourtThemeId.Barrio, CourtThemeId.Cobre, CourtThemeId.Noche, CourtThemeId.Show })
                 {
                     phone = new Phone("se-375x667", 750, 1334, 0, 0, 1, false); index = 0;
                     ClipPrefs(keys, theme);
-                    yield return PlayToResult();
+                    yield return PlayToResult(Language.Spanish);
                     var exporter = app.GetComponent<ClipExporter>();
                     var encoder = new CaptureEncoder();
                     exporter.EncoderFactory = () => encoder; exporter.Now = () => 0;
@@ -200,20 +197,14 @@ namespace SquashClash.Capture
             Assert.That(done(), Is.True, "timed out");
         }
 
-        // What «Ajustes» does when the language changes: the texts already on screen that are entries of the table are relabeled.
-        private void Relabel(Language to)
-        {
-            var from = to == Language.English ? Language.Spanish : Language.English;
-            foreach (var text in root.Query<TextElement>().ToList())
-                if (Loc.TryTranslate(text.text, from, to, out var translated)) text.text = translated;
-        }
-
-        private IEnumerator PlayToResult()
+        private IEnumerator PlayToResult(Language language)
         {
             double vs = 0; VsPlate.Now = () => vs;
             RacketGreetingPose.Enabled = false; ReplayRecorder.Enabled = true; ReplayRecorder.IncludeAutopilot = true;
             setupOn = false; yield return Boot();
-            Loc.Current = Language.Spanish;
+            // The editor always starts in Spanish: English is chosen as «Ajustes» does it, before the match.
+            if (language == Language.English) app.FirstRun.ChooseLanguage(LanguageChoice.English);
+            Assert.That(Loc.Current, Is.EqualTo(language));
             var recorder = app.GetComponent<ReplayRecorder>();
             rally.Autopilot = true; rally.AutopilotTimingSigmaMs = 30; rally.Seed = 9;
             Click("menu-play"); vs += RallyText.VsInSeconds + .01; hud.CloseVsPlateByTouch(root.worldBound.center);
