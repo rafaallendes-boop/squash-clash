@@ -79,6 +79,10 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
+      # Checkout first so the Verdict step can always report, even when an
+      # earlier step stops the job.
+      - uses: actions/checkout@v4
+
       - name: Check Unity secrets
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -98,8 +102,6 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
-
-      - uses: actions/checkout@v4
 
       - name: Restore Library cache
         id: cache
