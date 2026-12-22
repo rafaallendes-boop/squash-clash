@@ -1,8 +1,8 @@
 # RAL-211 — Zonas táctiles de 44 pt en el iPhone SE
 
-22 dic 2026 · base `bea9ff95`, con `main` integrado hasta `1332184a` (#275) · head probado `b0a1422f` · [spec](../superpowers/specs/2026-12-22-touch-targets-44pt.md) · [evidencia](../validation/evidence/2026-12-22-touch-targets-44pt/)
+22 dic 2026 · base `bea9ff95`, con `main` integrado hasta `d7ce7694` (#276 y #281) · [spec](../superpowers/specs/2026-12-22-touch-targets-44pt.md) · [evidencia](../validation/evidence/2026-12-22-touch-targets-44pt/)
 
-**Estado: puertas en verde sobre `b0a1422f`.** Faltan la revisión de una sesión nueva de Claude, integrar el `main` actual con sus puertas y el sí de Rafael sobre el head exacto.
+**Estado:** las puertas pasaron sobre `b0a1422f`, con `main` hasta #275. Después se integró `main` con #276 y #281; el resultado de las puertas sobre ese head se registra en la [PR #282](https://github.com/rafaallendes-boop/squash-clash/pull/282), para que el head probado sea el mismo que se sube. Faltan la revisión y el sí de Rafael sobre el head exacto.
 
 **Autoría y revisión.** Auditoría, spec y diseño: Claude (`claude-opus-5-6`) con `/frontend-design`. Tests e implementación: subagente `claude-sonnet-5-6`. La captura y el ajuste del margen (`dd5952aa`) los escribió Opus. No hay revisión independiente todavía. Sin Codex.
 
@@ -44,6 +44,6 @@ Etapas de Camino de 48 a 51 u; botones de «Entrena», reto, desafío diario, fi
 
 ## Límites
 
-- `main` avanzó durante las puertas (#281 y #276, `d7ce7694`). Se integra sin conflictos de texto y solo coincide `FirstRunFlow.cs`, pero esa integración **no se probó**. La pantalla «VS» nueva se salta tocando en cualquier parte y no agrega botones.
+- #276 y #281 se integraron sin conflictos; solo coincidía `FirstRunFlow.cs`. La pantalla «VS» de #276 se salta tocando en cualquier parte y no agrega botones, así que no necesita zonas nuevas.
 - Las capturas «después» son de `6280d9e6`, anteriores al ajuste de 1 u de la tarjeta de resultado.
 - Las medidas son del tamaño del SE en el editor. No se probó en un iPhone SE físico.
