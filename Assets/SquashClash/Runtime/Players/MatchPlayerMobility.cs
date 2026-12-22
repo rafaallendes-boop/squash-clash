@@ -20,6 +20,8 @@ namespace SquashClash.Runtime.Players
 
         public static PlayerProfile PublicProfile => Catalog.Resolve(PlayerPrefs.GetString(PlayerSelection.PublicPreferenceKey, ""));
 
+        public static PlayerProfile NextMatchProfile(bool devTools) => null;
+
 #if UNITY_EDITOR || SQUASH_DEV
         public static PlayerProfile Selected => Catalog.Resolve(PlayerPrefs.GetString(PlayerSelection.PreferenceKey, ""));
 

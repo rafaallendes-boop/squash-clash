@@ -183,6 +183,7 @@ namespace SquashClash.Runtime.Rally
             Active=true;practice.enabled=false;Human=Rival=null;ResetScore();Match=NewMatch();PickStyle(fixedSeed);ModeChanged?.Invoke(true);
             BeginPoint();return true;
         }
+        internal static long SeedFor(long seed,int counter)=>0;
         private void PickStyle(long? fixedSeed)
         {
             MatchSeed=fixedSeed??(RandomStyles?(long)(new RallyRng(Seed*1000003L+StyleCounter++).NextBits()>>2):Seed);
