@@ -1,0 +1,28 @@
+fileFormatVersion: 2
+guid: ee0d0afd79c5444bb9b748ffa419d5e1
+PluginImporter:
+  externalObjects: {}
+  serializedVersion: 3
+  iconMap: {}
+  executionOrder: {}
+  defineConstraints: []
+  isPreloaded: 0
+  isOverridable: 0
+  isExplicitlyReferenced: 0
+  validateReferences: 1
+  platformData:
+  - first:
+      Any:
+    second:
+      enabled: 0
+      settings: {}
+  - first:
+      iPhone: iOS
+    second:
+      enabled: 1
+      settings:
+        CompileFlags: -fobjc-arc
+        FrameworkDependencies: AVFoundation;CoreMedia;CoreVideo;
+  userData:
+  assetBundleName:
+  assetBundleVariant:

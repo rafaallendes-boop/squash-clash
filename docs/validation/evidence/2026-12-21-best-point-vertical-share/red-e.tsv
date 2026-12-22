@@ -1,0 +1,6 @@
+test	result	label	message
+SquashClash.Core.Tests.ClipPluginTests.CSharpImports_AndNativeExports_AgreeInNameAndParameterCount	Passed		
+SquashClash.Core.Tests.ClipPluginTests.NativeSources_UseNoForbiddenApi	Passed		
+SquashClash.Core.Tests.ClipPluginTests.TheRealEncoder_WritesTheClip_OnThisMac	Passed		
+SquashClash.Core.Tests.ClipPluginTests.TheWriter_CompilesBesideUnitysGlobalNames	Failed		  compile: | Assets/Plugins/iOS/SquashClipWriter.mm:252:59: error: reference to 'Done' is ambiguous |   252 |                 gState.compare_exchange_strong(finishing, Done); |       |                                                           ^ | /Users/rafaallendes/orca/workspaces/squash-clash/feat-best-point-vertical
+SquashClash.Core.Tests.ClipPluginTests.TheWriter_IsAnIosOnlyPlugin_WithArcAndItsThreeFrameworks	Passed		

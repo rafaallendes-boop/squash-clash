@@ -9,6 +9,8 @@ namespace SquashClash.Core.Rally
     // No window (false, from and to NaN) without a PointEnd, without an anchor, or when to - from is not positive.
     public static class ReplaySlowWindow
     {
+        // The automatic window of the replay (spec P3, P4b) and the speed inside it; the clip of RAL-212 uses the same ones.
+        public const float Before=.5f,MaxAfter=2f,Speed=.5f;
         public static bool Find(ReplayBuffer buffer,float before,float maxAfter,out float from,out float to)
         {
             from=float.NaN;to=float.NaN;

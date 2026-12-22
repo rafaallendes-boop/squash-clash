@@ -332,6 +332,7 @@ namespace SquashClash.Runtime.App
             var replayRecorder=gameObject.AddComponent<SquashClash.Runtime.Visual.ReplayRecorder>();replayRecorder.Initialize(this,rally,shot,ballView,placeholderPlayers);
             var replayPlayer=gameObject.AddComponent<SquashClash.Runtime.Visual.ReplayPlayer>();
             replayPlayer.Initialize(this,rally,replayRecorder,ballView,placeholderPlayers,aids);
+            gameObject.AddComponent<SquashClash.Runtime.Visual.ClipExporter>().Initialize(this,rally,replayRecorder,replayPlayer);
             courtView.BindCrowd(this,rally,replayPlayer);
             cameraRig.Venue = courtView;
             if(Config.Source.GetBool("practice.enabled"))LaunchCurrent();

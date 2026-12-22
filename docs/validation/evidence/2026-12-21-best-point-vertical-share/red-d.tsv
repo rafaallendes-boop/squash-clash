@@ -1,0 +1,5 @@
+test	result	label	message
+SquashClash.Core.Tests.ClipPluginTests.CSharpImports_AndNativeExports_AgreeInNameAndParameterCount	Failed		  the native exports |   Expected: equivalent to < "SquashClipBegin", "SquashClipFree", "SquashClipAppend", "SquashClipFinish", "SquashClipCancel", "SquashClipState", "SquashClipError", "SquashClipPath", "SquashClipPurge", "SquashClipShare", "SquashClipShareState" > |   But was:  <empty> | 
+SquashClash.Core.Tests.ClipPluginTests.NativeSources_UseNoForbiddenApi	Failed		  not vacuous: the writer is scanned |   Expected: collection containing "Assets/Plugins/iOS/SquashClipWriter.mm" |   But was:  < "Assets/Plugins/iOS/SquashChallengeShare.mm", "Assets/Plugins/iOS/SquashHaptics.mm", "Assets/Plugins/iOS/SquashThermal.mm" > | 
+SquashClash.Core.Tests.ClipPluginTests.TheRealEncoder_WritesTheClip_OnThisMac	Failed		  missing Assets/Plugins/iOS/SquashClipWriter.mm |   Expected: True |   But was:  False | 
+SquashClash.Core.Tests.ClipPluginTests.TheWriter_IsAnIosOnlyPlugin_WithArcAndItsThreeFrameworks	Failed		  missing Assets/Plugins/iOS/SquashClipWriter.mm.meta |   Expected: True |   But was:  False | 

@@ -43,7 +43,9 @@ namespace SquashClash.Runtime.Rally
             replayKind=Text("","sc-replay-kind");replayKind.name="match-result-replay-kind";text.Add(replayKind);
             replayPoint=Text("","sc-replay-point");replayPoint.name="match-result-replay-point";text.Add(replayPoint);
             // Like the buttons of the card, but with no «menu» line: the metric of the replay is its own line, written when it ends.
-            replayButton=PlainButton(replayRow,"match-result-replay",ReplayOpenText,OpenReplay);replayButton.AddToClassList("sc-replay-open");
+            var buttons=new VisualElement{name="match-result-replay-buttons",pickingMode=PickingMode.Ignore};buttons.AddToClassList("sc-replay-buttons");replayRow.Add(buttons);
+            replayButton=PlainButton(buttons,"match-result-replay",ReplayOpenText,OpenReplay);replayButton.AddToClassList("sc-replay-open");
+            BuildClipButton(replayRow,buttons); // «Compartir video», beside it (RallyHud.Clip.cs)
         }
         // The layer shown while it plays: a tag under the header and the two controls at the bottom (the thumb zone), over the court.
         private void BuildReplayLayer(VisualElement top)
@@ -86,7 +88,7 @@ namespace SquashClash.Runtime.Rally
             ResolveReplay();
             eligible=resultShown>0&&replayPlayer!=null&&replayRecorder!=null&&!autopilotSeen&&!rally.Autopilot
                 &&replayRecorder.Tally.HasSelection&&!replayRecorder.Recording&&replayRecorder.Best!=null&&replayRecorder.Best.Count>=2;
-            ready=eligible&&!replayOpen&&GreetingOver();
+            ready=eligible&&!replayOpen&&!clipOpen&&GreetingOver();
         }
         // Called every frame from Refresh: touches the UI only when what it shows changed.
         private void RefreshReplay()
@@ -105,6 +107,7 @@ namespace SquashClash.Runtime.Rally
                 if(point!=replayPointShown){replayPointShown=point;replayPoint.text=point;}
             }
             if(replayOpen){PlaceFloor(replayLayer);RefreshReplayCamera();}
+            RefreshClip(eligible,ready);
         }
         // The name of the camera on the air changes only at a cut; the new name fades in (TickReplay).
         private void RefreshReplayCamera()
