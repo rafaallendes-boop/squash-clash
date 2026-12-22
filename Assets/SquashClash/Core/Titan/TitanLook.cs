@@ -5,16 +5,57 @@ namespace SquashClash.Core.Titan
 {
     public enum TitanSlot { Skin, Build, Hair, HairColor, Beard, Cut, Shirt, Shorts }
 
+    // The pieces a Titan is put together from. Ids only: nothing here can carry a game effect. The drawing owns the colours and shapes.
     public static class TitanLookCatalog
     {
-        public static IReadOnlyList<string> Options(TitanSlot slot) => Array.Empty<string>();
-        public static string Resolve(TitanSlot slot, string id) => "";
+        // In TitanSlot order; the first id of each slot is the default.
+        private static readonly IReadOnlyList<string>[] All =
+        {
+            Array.AsReadOnly(new[] { "tan", "umber", "olive", "peach", "deep", "fair" }),
+            Array.AsReadOnly(new[] { "medium", "slim", "strong" }),
+            Array.AsReadOnly(new[] { "quiff", "curls", "crop", "bun" }),
+            Array.AsReadOnly(new[] { "black", "brown", "auburn", "copper", "blond", "silver" }),
+            Array.AsReadOnly(new[] { "no", "yes" }),
+            Array.AsReadOnly(new[] { "classic", "runner", "attack", "tactic" }),
+            Array.AsReadOnly(new[] { "teal", "amber", "red", "violet", "blue", "pink", "green", "navy" }),
+            Array.AsReadOnly(new[] { "ink", "wine", "night", "plum" })
+        };
+
+        public static IReadOnlyList<string> Options(TitanSlot slot) => All[(int)slot];
+
+        // A save from another build may name a piece this one does not have: draw the default instead.
+        public static string Resolve(TitanSlot slot, string id)
+        {
+            var options = Options(slot);
+            foreach (string option in options)
+                if (option == id) return option;
+            return options[0];
+        }
     }
 
     public sealed class TitanLook
     {
-        public static TitanLook Default { get; } = new TitanLook();
-        public string this[TitanSlot slot] => "";
-        public TitanLook With(TitanSlot slot, string id) => this;
+        private readonly string[] ids;
+
+        public static TitanLook Default { get; } = new TitanLook(Defaults());
+
+        private TitanLook(string[] ids) => this.ids = ids;
+
+        public string this[TitanSlot slot] => ids[(int)slot];
+
+        public TitanLook With(TitanSlot slot, string id)
+        {
+            var copy = (string[])ids.Clone();
+            copy[(int)slot] = TitanLookCatalog.Resolve(slot, id);
+            return new TitanLook(copy);
+        }
+
+        private static string[] Defaults()
+        {
+            var slots = (TitanSlot[])Enum.GetValues(typeof(TitanSlot));
+            var defaults = new string[slots.Length];
+            foreach (var slot in slots) defaults[(int)slot] = TitanLookCatalog.Options(slot)[0];
+            return defaults;
+        }
     }
 }
