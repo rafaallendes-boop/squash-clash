@@ -155,6 +155,7 @@ namespace SquashClash.Runtime.Court
             courtMaterial = Keep(new Material(Resources.Load<Shader>("Visual/CobreCourt")) { name = "Cobre" });
             courtMaterial.SetTexture("_BaseMap", Resources.Load<Texture2D>(CourtPalette.AtlasPath(theme)));
             ArenaReaction.Light(courtMaterial, d, palette);
+            FloorReflection.Apply(courtMaterial, d, theme);
             courtMaterial.SetVector(ArenaCue, cue);
             courtMaterial.SetVector(CrowdMotion, crowdState);
             Draw(club.Build(d), courtMaterial);
