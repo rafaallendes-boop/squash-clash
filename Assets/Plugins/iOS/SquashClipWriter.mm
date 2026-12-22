@@ -19,11 +19,11 @@
 
 namespace {
 
-enum State { Idle = 0, Writing = 1, Finishing = 2, Done = 3, Failed = 4, Cancelled = 5 };
+enum State { kIdle = 0, kWriting = 1, kFinishing = 2, kDone = 3, kFailed = 4, kCancelled = 5 };
 enum Reason { NoError = 0, DiskFull = 1, Interrupted = 2, Other = 3 };
 const int Slots = 4; // frames copied and waiting for the writer, at most
 
-std::atomic<int> gState{Idle}, gReason{NoError}, gPending{0};
+std::atomic<int> gState{kIdle}, gReason{NoError}, gPending{0};
 // Raised by Begin and Cancel: work queued for an earlier clip sees it and does nothing.
 std::atomic<int> gClip{0};
 
@@ -73,9 +73,9 @@ void Drop() {
 void Fail(int clip, int reason) {
     if (clip != gClip) return;
     int state = gState.load();
-    if (state != Writing && state != Finishing) return;
+    if (state != kWriting && state != kFinishing) return;
     gReason = reason;
-    if (gState.compare_exchange_strong(state, Failed)) Drop();
+    if (gState.compare_exchange_strong(state, kFailed)) Drop();
 }
 
 // Queue only. Appending without the writer's signal would raise, so it is waited for (2 ms at a time, 5 s at most).
@@ -154,7 +154,7 @@ extern "C" int SquashClipBegin(int width, int height, int fps, int bitrate) {
     @autoreleasepool {
         int clip = ++gClip;
         ReleasePool();
-        gState = Idle;
+        gState = kIdle;
         gReason = NoError;
         gWidth = width;
         gHeight = height;
@@ -181,24 +181,24 @@ extern "C" int SquashClipBegin(int width, int height, int fps, int bitrate) {
         });
         if (reason != NoError || clip != gClip) {
             gReason = reason != NoError ? reason : (int)Other;
-            gState = Failed;
+            gState = kFailed;
             return 0;
         }
         gPool = pool;
-        gState = Writing;
+        gState = kWriting;
         return 1;
     }
 }
 
 extern "C" int SquashClipFree(void) {
-    if (gState != Writing) return 0;
+    if (gState != kWriting) return 0;
     int free = Slots - gPending.load();
     return free > 0 ? free : 0;
 }
 
 // Copies the frame before returning. Rows go from the top down; frames are taken only in order 0, 1, 2...
 extern "C" int SquashClipAppend(const uint8_t* bgra, int bytesPerRow, int frame) {
-    if (gState != Writing || bgra == nullptr || gPool == NULL || frame != gNext || gPending >= Slots || bytesPerRow < gWidth * 4) return 0;
+    if (gState != kWriting || bgra == nullptr || gPool == NULL || frame != gNext || gPending >= Slots || bytesPerRow < gWidth * 4) return 0;
     CVPixelBufferRef buffer = NULL;
     if (CVPixelBufferPoolCreatePixelBuffer(kCFAllocatorDefault, gPool, &buffer) != kCVReturnSuccess || buffer == NULL) return 0;
     CVPixelBufferLockBaseAddress(buffer, 0);
@@ -225,8 +225,8 @@ extern "C" int SquashClipAppend(const uint8_t* bgra, int bytesPerRow, int frame)
 }
 
 extern "C" void SquashClipFinish(void) {
-    int expected = Writing;
-    if (!gState.compare_exchange_strong(expected, Finishing)) return;
+    int expected = kWriting;
+    if (!gState.compare_exchange_strong(expected, kFinishing)) return;
     int clip = gClip;
     int fps = gFps;
     dispatch_async(Queue(), ^{
@@ -248,8 +248,8 @@ extern "C" void SquashClipFinish(void) {
                 gInput = nil;
                 gAdaptor = nil;
                 gWriter = nil;
-                int finishing = Finishing;
-                gState.compare_exchange_strong(finishing, Done);
+                int finishing = kFinishing;
+                gState.compare_exchange_strong(finishing, kDone);
             });
         }];
     });
@@ -258,7 +258,7 @@ extern "C" void SquashClipFinish(void) {
 // Stops and deletes the file (also a finished one).
 extern "C" void SquashClipCancel(void) {
     ++gClip;
-    if (gState != Idle) gState = Cancelled;
+    if (gState != kIdle) gState = kCancelled;
     ReleasePool();
     dispatch_async(Queue(), ^{ Drop(); });
 }
@@ -273,7 +273,7 @@ extern "C" int SquashClipError(void) {
 
 // Writes the finished file's path (no terminating zero) and returns its length; 0 while there is no finished file or if it does not fit.
 extern "C" int SquashClipPath(char* buffer, int length) {
-    if (gState != Done || buffer == nullptr) return 0;
+    if (gState != kDone || buffer == nullptr) return 0;
     @autoreleasepool {
         const char* path = File().fileSystemRepresentation;
         size_t count = strlen(path);
