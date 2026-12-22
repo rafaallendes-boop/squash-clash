@@ -18,6 +18,7 @@
 .sc-intro .sc-intro-band-label { font-size: 15px; height: 36px; }
 
 .sc-intro-scene { flex-grow: 1; flex-shrink: 1; min-height: 360px; }
+.sc-intro-scene--quoted { min-height: 300px; }
 .sc-intro-window { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
 .sc-intro-window--home { left: 0; }
 .sc-intro-window--away { right: 0; }
@@ -36,6 +37,9 @@
 
 .sc-intro-names { height: 78px; flex-shrink: 0; flex-direction: row; padding-left: 16px; padding-right: 16px; padding-top: 6px; }
 .sc-intro-side { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+/* With a given name over the surname, «TÚ» stands on the surname's line. */
+.sc-intro-names--own { height: 100px; }
+.sc-intro-names--own > .sc-intro-side { justify-content: flex-end; }
 .sc-intro-side--home { align-items: flex-start; margin-right: 10px; }
 .sc-intro-side--away { align-items: flex-end; margin-left: 10px; }
 .sc-intro .sc-intro-first { font-size: 20px; height: 24px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal; }

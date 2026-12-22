@@ -1246,14 +1246,17 @@ namespace SquashClash.Runtime.Menu
                 LaunchMatch(fromPlay, stage, challengeCode, daily);
                 return;
             }
+            // P1: with the intro, a boss's poster gives part of its time to the «VS», and a tap on it skips both.
+            bool thenIntro = MatchIntroView.On && CareerLadder.Stages[stage].IsBoss;
             // No serve, seed reservation or active match clock while the player reads the card.
             Screen = FirstRunScreen.CareerPoster;
             app.Clock.Paused = true;
             careerPoster.Show(CareerLadder.Stages[stage], false, () =>
             {
                 if (!rally.CanStart || !CareerProgress.Load().IsUnlocked(stage)) { OpenMenu(); return; }
-                LaunchMatch(fromPlay, stage, challengeCode, daily);
-            });
+                if (thenIntro && !careerPoster.Tapped) ShowStageIntro(fromPlay, stage, challengeCode, daily);
+                else LaunchMatch(fromPlay, stage, challengeCode, daily);
+            }, thenIntro ? BossPosterSeconds : (float?)null);
             Refresh();
         }
         private void LaunchMatch(bool fromPlay,int stage,ChallengeCode? challengeCode,DailyChallenge? daily)

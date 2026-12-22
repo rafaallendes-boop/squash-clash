@@ -14,6 +14,8 @@ namespace SquashClash.Runtime.Menu
     {
         private static readonly PlayerAttribute[] IntroBars = { PlayerAttribute.Endurance, PlayerAttribute.Power, PlayerAttribute.Control };
         private const float IntroTop = 10, IntroBottom = 23;
+        // P1: what is left of a boss's four seconds once the «VS» has its own.
+        private const float BossPosterSeconds = 1.8f;
         private readonly MatchIntroTimeline introTimeline = new MatchIntroTimeline();
         private MatchIntroView intro;
         private MatchIntroCard introCard;
@@ -36,7 +38,14 @@ namespace SquashClash.Runtime.Menu
             if (!MatchIntroView.On) return false;
             var source = daily.HasValue ? MatchIntroSource.Daily : challengeCode.HasValue ? MatchIntroSource.Challenge :
                 stage >= 0 ? MatchIntroSource.Career : MatchIntroSource.Classic;
-            if (MatchIntroPlan.For(source, stage >= 0 ? CareerLadder.Stages[stage] : null) != MatchIntroKind.Classic) return false;
+            var kind = MatchIntroPlan.For(source, stage >= 0 ? CareerLadder.Stages[stage] : null);
+            // A boss shows its poster first and the «VS» follows it (PresentMatch).
+            if (kind == MatchIntroKind.None || kind == MatchIntroKind.Boss) return false;
+            if (kind == MatchIntroKind.MiniBoss)
+            {
+                ShowStageIntro(fromPlay, stage, challengeCode, daily);
+                return true;
+            }
             // §4.5: the rival LaunchMatch is about to draw, read without touching the counter.
             var style = rally.StyleOverride ?? RivalStyle.FromSeed(RallyDirector.SeedFor(rally.Seed, PlayerPrefs.GetInt(RivalMatchesKey, 0)));
             introCard = MatchIntroCard.Classic(MatchPlayerMobility.Catalog, MatchPlayerMobility.NextMatchProfile(app.DevTools), style,
@@ -45,7 +54,15 @@ namespace SquashClash.Runtime.Menu
             return true;
         }
 
-        private void ShowMatchIntro(Action launch)
+        // The «VS» of a sub-boss or a boss: the stage's venue, event and rival, and its chapter's accent on the T.
+        private void ShowStageIntro(bool fromPlay, int stage, ChallengeCode? challengeCode, DailyChallenge? daily)
+        {
+            var reached = CareerLadder.Stages[stage];
+            introCard = MatchIntroCard.Career(MatchPlayerMobility.Catalog, MatchPlayerMobility.NextMatchProfile(app.DevTools), reached, IntroBars);
+            ShowMatchIntro(() => LaunchMatch(fromPlay, stage, challengeCode, daily), stage, CareerArt.Accent(reached.Chapter));
+        }
+
+        private void ShowMatchIntro(Action launch, int stage = -1, Color? accent = null)
         {
             DisposeIntroStudio();
             introStudioFailed = false;
@@ -53,20 +70,20 @@ namespace SquashClash.Runtime.Menu
             app.Clock.Paused = true;
             // The court is built under the opaque screen.
             app.SetCourtTheme(introCard.Court);
-            introTimeline.Show(() => LaunchFromIntro(launch));
-            intro.Show(introCard);
+            introTimeline.Show(() => LaunchFromIntro(launch, stage));
+            intro.Show(introCard, accent);
             intro.Paint(introTimeline);
             app.UserEvents?.Menu("intro", "shown");
             Refresh();
         }
 
-        private void LaunchFromIntro(Action launch)
+        private void LaunchFromIntro(Action launch, int stage)
         {
             // The picture holds as it is and only the court is drawn from here on.
             ShowIntroFigures();
             introStudio?.StopRendering();
             // §5.4: what was possible when the screen appeared may not be any more.
-            if (!rally.CanStart)
+            if (!rally.CanStart || stage >= 0 && !CareerProgress.Load().IsUnlocked(stage))
             {
                 app.UserEvents?.Menu("intro", "cancelled");
                 OpenMenu();

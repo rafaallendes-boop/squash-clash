@@ -29,6 +29,7 @@ namespace SquashClash.Runtime.Menu
         private readonly VisualElement[] service = new VisualElement[2], middle = new VisualElement[2], sides = new VisualElement[2];
         private readonly Label[] barLabels = new Label[3];
         private readonly VisualElement[,] bars = new VisualElement[3, 2];
+        private readonly VisualElement names;
         private MatchIntroCard card;
 
         internal MatchIntroView(Action tapped)
@@ -69,7 +70,7 @@ namespace SquashClash.Runtime.Menu
                 middle[i] = Box(lower, "match-intro-middle-" + half, "sc-intro-middle", "sc-intro-middle--" + half);
                 (i == 0 ? home : away).Add(middle[i]);
             }
-            var names = Box(lower, "match-intro-names", "sc-intro-names");
+            names = Box(lower, "match-intro-names", "sc-intro-names");
             sides[0] = Box(names, "match-intro-player", "sc-intro-side", "sc-intro-side--home");
             playerName = Text(sides[0], "match-intro-player-name", "sc-intro-name");
             playerDetail = Text(sides[0], "match-intro-player-detail", "sc-intro-detail");
@@ -117,7 +118,8 @@ namespace SquashClash.Runtime.Menu
             return label;
         }
 
-        internal void Show(MatchIntroCard shown)
+        // accent: the colour of the T's lines, a career chapter's; the classic copper without it.
+        internal void Show(MatchIntroCard shown, Color? accent = null)
         {
             card = shown;
             place.text = card.Place;
@@ -131,6 +133,11 @@ namespace SquashClash.Runtime.Menu
             versus.text = card.Versus;
             skip.text = card.Skip;
             for (int i = 0; i < barLabels.Length; i++) barLabels[i].text = card.Bars[i].Label;
+            // A career rival has a given name over the surname, and a sub-boss a line under both (§3.3).
+            names.EnableInClassList("sc-intro-names--own", !string.IsNullOrEmpty(card.Rival.FirstName));
+            Scene.EnableInClassList("sc-intro-scene--quoted", !string.IsNullOrEmpty(card.Quote));
+            var line = accent.HasValue ? new StyleColor(accent.Value) : new StyleColor(StyleKeyword.Null);
+            for (int i = 0; i < 2; i++) service[i].style.backgroundColor = middle[i].style.backgroundColor = line;
             SetScene(null);
             Move(0);
             View.pickingMode = PickingMode.Position;
