@@ -607,3 +607,9 @@ Alcance, solo esas tres comprobaciones:
 - **12:20, hora de Chile.** Instrucción recibida por Claude, literal: «Decisión de Rafa (12:20): repón en Rematch_CutsItAtOnce_AndItHappensAgain la comprobación AssertUntouched completa, excepto la rotación del zapato izquierdo en el primer cuadro (lo único autorizado a quitar): que el saludo quede en cero y que las otras piezas de cada figura sigan como las dibuja CharacterView. Sin aflojar otras aserciones.»
 
 Precisa la tercera respuesta de las 10:00: se quita solo la comparación de la rotación de `ShoeL` (en las dos figuras). Vuelven los pesos del saludo, las demás comparaciones de todas las piezas y la transformación de la figura.
+
+## 22 dic 2026 — Intro «VS»: la revancha se resuelve en la implementación
+
+- **DELEGADA al lead** (Rafael le delegó decidir). Recibida por Claude el 22 dic poco antes de las 12:52, hora de Chile, literal: «Decisión del lead (Rafa me delegó decidir): opción 2. Cambia la implementación para que al tocar Revancha la celebración deje zapatos y sombra en reposo, con TDD, y deja AssertUntouched completo, zapato izquierdo incluido. Si eso rompe otra cosa, vuelve a la opción 1 solo para lo mínimo y anótalo.»
+
+Efecto: deja sin uso la excepción de las 12:20 y la tercera respuesta de las 10:00. `Rematch_CutsItAtOnce_AndItHappensAgain` vuelve a llamar a `AssertUntouched` entera.
