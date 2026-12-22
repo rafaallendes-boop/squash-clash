@@ -8,6 +8,15 @@ Shader "SquashClash/CobreCourt"
         [HideInInspector] _ArenaAccent ("Venue trim", Vector) = (0,0,0,0)
         [HideInInspector] _ArenaLamp ("Lamp tint", Vector) = (0,0,0,0)
         [HideInInspector] _ArenaCue ("Light, sweep, wave, participation", Vector) = (0,0,0,0)
+        [HideInInspector] _FloorGlow ("Varnish: strength, tin height", Vector) = (0,0.48,0,0)
+        [HideInInspector] _FloorWall ("Front wall patch", Vector) = (0,0,1,1)
+        [HideInInspector] _FloorTin ("Tin patch", Vector) = (0,0,1,1)
+        [HideInInspector] _FloorFigure0 ("Player 0 on the floor: x, z, strength", Vector) = (0,0,0,0)
+        [HideInInspector] _FloorShirt0 ("Player 0 shirt", Vector) = (0,0,0,0)
+        [HideInInspector] _FloorShorts0 ("Player 0 shorts", Vector) = (0,0,0,0)
+        [HideInInspector] _FloorFigure1 ("Player 1 on the floor: x, z, strength", Vector) = (0,0,0,0)
+        [HideInInspector] _FloorShirt1 ("Player 1 shirt", Vector) = (0,0,0,0)
+        [HideInInspector] _FloorShorts1 ("Player 1 shorts", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -23,6 +32,8 @@ Shader "SquashClash/CobreCourt"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             CBUFFER_START(UnityPerMaterial)
                 float4 _CrowdMotion, _ArenaSize, _ArenaAccent, _ArenaLamp, _ArenaCue;
+                float4 _FloorGlow, _FloorWall, _FloorTin;
+                float4 _FloorFigure0, _FloorShirt0, _FloorShorts0, _FloorFigure1, _FloorShirt1, _FloorShorts1;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; float4 crowd : TEXCOORD1; };
             struct Varyings
@@ -105,6 +116,57 @@ Shader "SquashClash/CobreCourt"
                 return _ArenaLamp.rgb * (halo * halo * .23 + streak * .26) * (.68 + _ArenaCue.x);
             }
 
+            float Luminous(float3 c)
+            {
+                float3 low = c / 12.92, high = pow(max(0, (c + .055) / 1.055), 2.4);
+                return dot(lerp(high, low, step(c, .04045)), float3(.2126, .7152, .0722));
+            }
+
+            // A player on the varnish: the share of FloorReflection.Stain, over the light that comes from behind.
+            float3 Body(float3 light, float3 p, float3 ray, float4 figure, float3 shirt, float3 shorts)
+            {
+                float run = max(1e-5, length(ray.xz));
+                float2 way = ray.xz / run, to = figure.xy - p.xz;
+                float along = dot(to, way), side = to.x * way.y - to.y * way.x;
+                float off = length(float2(side, 2 * min(0, along))), height = ray.y / run * max(0, along);
+                float share = figure.z * (1 - smoothstep(.08, .34, off)) * (1 - smoothstep(.05, 1.15, height));
+                float3 kit = lerp(shorts, shirt, smoothstep(.6, .95, height));
+                return lerp(light, kit * (.85 / (.15 + max(kit.r, max(kit.g, kit.b)))), share);
+            }
+
+            // The varnish of the Show Court. FloorReflection.cs is the same arithmetic, constant by constant, and holds the reasons.
+            float3 Varnish(float3 paint, float3 p)
+            {
+                float3 eye = TransformWorldToObject(_WorldSpaceCameraPos);
+                float3 look = normalize(p - eye);
+                float3 ray = float3(look.x, max(1e-4, -look.y), min(-1e-4, look.z));
+                float gloss = lerp(.24, .62, pow(max(0, 1 - ray.y), 3));
+                float toFront = p.z / -ray.z, across = p.x + ray.x * toFront, height = ray.y * toFront;
+                // Without mip selection: the coordinates jump at the tin and at the corners.
+                bool tin = height < _FloorGlow.y;
+                float2 at = saturate(float2(across / _ArenaSize.x, tin ? .02 : height / _ArenaSize.y));
+                float4 patch = tin ? _FloorTin : _FloorWall;
+                float3 wall = SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, patch.xy + at * patch.zw, 0).rgb;
+                wall *= (1 - smoothstep(.3, 2.5, height)) * smoothstep(0, .1, abs(height - _FloorGlow.y)) * (tin ? 2.7 : 1);
+                float ahead = smoothstep(-.15, .15, across) * smoothstep(-.15, .15, _ArenaSize.x - across);
+                float toSide = (ray.x > 0 ? _ArenaSize.x - p.x : p.x) / max(1e-4, abs(ray.x));
+                float3 light = lerp(float3(.075, .125, .26) * (1 - smoothstep(.3, 2.5, ray.y * toSide)), wall, ahead);
+                float toLamps = (p.z + 3.8) / -ray.z;
+                float off = abs(ray.y * toLamps - _ArenaSize.y - 4.43) / 1.15;
+                float aside = max(0, abs(p.x + ray.x * toLamps - _ArenaSize.x * .5) - 4.6);
+                float band = saturate(1 - off * off) * saturate(1 - aside);
+                float boards = smoothstep(.05, .19, dot(paint, 1.0 / 3));
+                light += float3(.40, .45, .56) * (band * band * lerp(.35, 1, boards) * (.75 + .6 * _ArenaCue.x));
+                light = Body(light, p, ray, _FloorFigure0, _FloorShirt0.rgb, _FloorShorts0.rgb);
+                light = Body(light, p, ray, _FloorFigure1, _FloorShirt1.rgb, _FloorShorts1.rgb);
+                light *= gloss;
+
+                float bare = Luminous(paint);
+                if (bare >= .12) return paint;
+                float full = Luminous(paint + light);
+                return paint + light * (full <= .12 ? 1 : (.12 - bare) / (full - bare));
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 half4 color = input.color * SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
@@ -133,6 +195,9 @@ Shader "SquashClash/CobreCourt"
                     float glow = .13 + .25 * _ArenaCue.x + .48 * Wave(p.x);
                     color.rgb += _ArenaAccent.rgb * falloff * falloff * glow * (.35 + inset * (.6 + chevron * 3));
                 }
+                // Only the boards: the lines lie a millimetre above them, the aisle and the walls are outside.
+                else if (_FloorGlow.x > .5 && abs(p.y + _ArenaSize.y) < .0005 && p.z > .001 && rear < 0 && abs(p.x) < 1)
+                    color.rgb = Varnish(color.rgb, float3((p.x + 1) * _ArenaSize.x * .5, 0, p.z));
                 return color;
             }
             ENDHLSL

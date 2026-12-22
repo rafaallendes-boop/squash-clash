@@ -1,0 +1,8 @@
+# RED, before touching the harness. Test file with the new test only, on base 90b82c6a. PlayMode, 22 dic 2026 08:03 (Chile).
+# scripts/test.sh playmode EveryLaunchInstant_AndTheContactPlannedFromIt_AreBitIdentical_InTwoBoots
+RESULT: total=1 passed=0 failed=1 skipped=0
+Failed by assertion:
+  launch instants and planned contacts, bit for bit
+  Values differ at index [0]
+  Expected: "3|2.1099902939342456#4000e142975a99a0|2.1099902939342456#4000..."
+  But was:  "3|2.8542420439342493#4006d57cda4c86c0|2.8542420439342493#4006..."

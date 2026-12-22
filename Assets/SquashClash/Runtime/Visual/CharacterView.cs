@@ -59,8 +59,8 @@ namespace SquashClash.Runtime.Visual
         private const float ContactWindowEnd=SwingView.ReachSeconds+ContactHalfWindow;
         // A longer ease lowers the geometric speed peak; this is a duration, not a velocity clamp.
         private const float HumanFollowSeconds=.28f;
-        // Return during SwingView's existing hold, ending 60 ms before its 540 ms Impact ends.
-        private const float HumanReturnStart=.28f,HumanReturnSeconds=.20f;
+        // Return during SwingView's existing hold, ending with its 540 ms Impact: the finish is held long enough to be seen.
+        private const float HumanReturnStart=.34f,HumanReturnSeconds=.20f;
         public const float SplitStepSeconds=.24f,TrailFadeSeconds=.14f,MaxFootSwing=.26f,MaxStride=1.5f;
         private const float Thigh=.40f,Shin=.40f,UpperArm=.27f,Forearm=.26f,HipHeight=.80f,GripBack=.32f,CentreHeight=.9f;
         private static readonly Vector3 RacketScale=new Vector3(.22f,.03f,.30f),ToCamera=new Vector3(0,.55f,.83f);
@@ -115,6 +115,8 @@ namespace SquashClash.Runtime.Visual
         public void TriggerSplitStep(){mobility.TriggerSplit();}
         public bool TrailVisible=>trail!=null&&trail.enabled;
         public float StrokePower=>strokePower;
+        // The end of the stroke as drawn in this frame (FollowThroughPose). Yaw stays the turn the figure always had: the trunk may show up to 12 degrees more.
+        public FollowThrough Follow {get;private set;}
         // Fatigue feel, section 3: how tired the figure looks (0..1, smoothed); view only.
         public float Tired=>tired;
         private float tired;
@@ -161,7 +163,7 @@ namespace SquashClash.Runtime.Visual
             if(built)return;built=true;human=isHuman;
             ProfileId ??= isHuman ? AthleteModel.AllRound : AthleteModel.Finisher;
             transform.localPosition=new Vector3(0,-CentreHeight,0);
-            var toon=VisualKit.Toon;
+            var toon=portrait?VisualKit.ToonStudio:VisualKit.Toon;
             Mesh Piece(string label) => Own(new Mesh { name = "Athlete " + label });
             torso = VisualKit.Part("Torso", transform, Piece("jersey"), toon).transform;
             head = VisualKit.Part("Head", transform, Piece("face"), toon).transform;
@@ -422,6 +424,8 @@ namespace SquashClash.Runtime.Visual
                 float theta=Mathf.Atan2(-velocity.x,-velocity.y)*Mathf.Rad2Deg,a=Mathf.Abs(theta);
                 travelYaw=Mathf.Sign(theta)*(a<=90?Mathf.Min(a*.85f,62):(180-a)*.69f)*move*(bodyPhase==BodyPhase.Set?.35f:1);
             }
+            // The body goes on with the racket after the contact window, for both players. It turns the trunk only: yaw keeps its meaning.
+            Follow=FollowThroughPose.Enabled&&!waitingToServe?FollowThroughPose.At(human?contactAge:strokeClock,power,Shape,missed||!human&&strokeKind==StrokeKind.Failed,speed):default;
             // Winding, the shoulders go side-on while the legs keep running.
             float keep=striking?.3f:Mathf.Lerp(1,.3f,windWeight*(fullWind?1:.86f));
             yaw=waitingToServe?0:Mathf.Lerp(yaw,travelYaw*keep+twist,blend);
@@ -447,6 +451,7 @@ namespace SquashClash.Runtime.Visual
             var hip=new Vector3(0,HipHeight-crouch+bob+mobility.SplitHip,0)+carry;
             // The lunge: the hip goes down and forward over the lead knee.
             hip+=new Vector3(0,-.20f,-.12f)*lungeWeight;
+            hip+=new Vector3(0,-Follow.Dip,-Follow.Forward);
             var turn=Quaternion.Euler(0,yaw,0);
             var lean=Quaternion.AngleAxis(Mathf.Min(speed*2.8f,13)*move*(1-backpedal),Vector3.Cross(Vector3.up,along));
             // A backhand leans the trunk toward the contact side.
@@ -458,7 +463,7 @@ namespace SquashClash.Runtime.Visual
             pitch -= 5 * stretch + 42 * dip;
             pitch -= 6 * mobility.SplitLand + 16 * lungeWeight;
             if (striking && !missed) pitch += (soft ? -6 : liftShot ? 13 : punch ? 4 : 0) * lunge;
-            var spine = lean * Quaternion.Euler(pitch, yaw, 0);
+            var spine = lean * Quaternion.Euler(pitch + Follow.Rise, yaw + (across ? -sign : sign) * Follow.Twist, 0);
             // Hand-specific preparation and finish are visual only. The contact interval bypasses smoothing
             // and offsets completely; its target is transformed from the untouched SwingView rig.
             int racketArm=holds>0?1:0;RacketHand=racketArm==1?-1:1;
@@ -537,7 +542,7 @@ namespace SquashClash.Runtime.Visual
                 var foot=new Vector3(s*stance,.05f+Mathf.Max(0,Mathf.Cos(phase))*lift*move+mobility.SplitLift,.02f)+along*(Mathf.Sin(phase)*footSwing*move);
                 // Lunge: the racket-side foot reaches toward the front wall, the back leg extends with the heel up.
                 if(s==sign)foot+=new Vector3(sign*.10f,0,-.42f)*lungeWeight;
-                else foot+=new Vector3(0,.04f,.22f)*lungeWeight;
+                else foot+=new Vector3(0,.04f,.22f)*lungeWeight+new Vector3(0,.045f*Follow.Heel,0);
                 // The foot on the racket side steps into the stroke.
                 if (s == sign && !missed)
                 {
