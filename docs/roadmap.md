@@ -129,6 +129,8 @@ Corte del 22 dic 2026, 07:31 hora de Chile, con `main` en `bea9ff95` (merge de #
 
 ## Build grande
 
+**Actualización del 22 dic, 20:20.** La build grande sale como **1.0.1** e incluye la intro «VS» y la celebración, RAL-211, los jefes con personalidad y Pase Pro (lotes 1, 2, 4 y 5). Detalle, pruebas y límites en el [informe](reviews/2026-12-22-build-1.0.1.md). Lo que sigue en esta sección y en «En curso» es el corte de las 07:31.
+
 Rafael, 22 dic a las 07:28, literal: «Finalmente todas estas mejoras que vayan en una build grande. Y esa si hoy aprueba Apple sería la build principal».
 
 La build grande lleva lo que quede **fusionado y con las puertas en verde** de:
