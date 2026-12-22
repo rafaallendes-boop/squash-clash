@@ -219,6 +219,7 @@ namespace SquashClash.Runtime.Rally
             bannerHintIcon=new VisualElement{name="rally-banner-hint-icon",pickingMode=PickingMode.Ignore};bannerHintIcon.AddToClassList("sc-hint-icon");bannerHint.Add(bannerHintIcon);
             bannerHintText=Text("","sc-hint-text");bannerHintText.name="rally-banner-hint-text";bannerHint.Add(bannerHintText);bannerCard.Add(bannerHint);
             BuildStaminaNote(top);
+            BuildPersonaNote(top);
             referee=new VisualElement{name="rally-referee",pickingMode=PickingMode.Ignore};referee.AddToClassList("sc-referee-layer");referee.style.display=DisplayStyle.None;top.Add(referee);
             var refereeCard=new VisualElement{name="rally-referee-card",pickingMode=PickingMode.Ignore};refereeCard.AddToClassList("sc-referee");referee.Add(refereeCard);
             refereeTin=Text(RefereeCall.Tin,"sc-referee-tin");refereeTin.name="rally-referee-tin";refereeCard.Add(refereeTin);
@@ -410,6 +411,7 @@ namespace SquashClash.Runtime.Rally
             Strokes.Reset();
             pointSummary.Reset();
             missedStrokes.Reset();
+            ResetPersona();
             volleyPracticeEligible = current != null;
         }
         private void OnStrokePointStarted()
@@ -436,8 +438,10 @@ namespace SquashClash.Runtime.Rally
             SyncStrokes();if(rally.Match==null)return;
             Strokes.OnPointEnded(result.Winner==PlayerId.Human);
             // The same classification as the «point-end» line, from the same state (AppBootstrap.OnUserPointEnded).
-            pointSummary.OnPoint(result.Winner,PointEndFields.Cause(result.Cause,result.TinTouched,result.Reception),
-                PointEndFields.Bounce(rally.Rules?.ShotBounce,(app.Host.ActiveConfig??app.Config).Court));
+            string cause=PointEndFields.Cause(result.Cause,result.TinTouched,result.Reception);
+            string bounce=PointEndFields.Bounce(rally.Rules?.ShotBounce,(app.Host.ActiveConfig??app.Config).Court);
+            pointSummary.OnPoint(result.Winner,cause,bounce);
+            OnPersonaPointEnded(result.Winner,cause,bounce);
             if (strokesMatch != null)
             {
                 volleyPracticeEligible &= !rally.Autopilot;
@@ -828,7 +832,7 @@ namespace SquashClash.Runtime.Rally
                     }
                     reviewPrompt?.ObserveResult(rally.Match,counted);
                     var broken=counted?PersonalRecords.Apply(summary,rally.Match.IsStandardGame):null;
-                    string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";ShowCareerLine(careerLine);ShowNextStage(over==1&&app.FirstRun?.CareerNextStageReady==true);
+                    string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";ShowCareerLine(careerLine);ShowPersonaLine(over==1);ShowNextStage(over==1&&app.FirstRun?.CareerNextStageReady==true);
                     ShowChallenge(counted,rally.Match.Human,rally.Match.Rival);
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     string recordLine=PersonalRecords.CardLine(broken);resultRecord.text=recordLine;resultRecord.style.display=recordLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
@@ -882,6 +886,7 @@ namespace SquashClash.Runtime.Rally
             RefreshEnergy(active);
             RefreshReplay();
             RefreshStaminaNote(showServeGuide,paused);
+            RefreshPersonaNote(paused);
             PlaceSides();
             TickChallenge();
             if(!active)

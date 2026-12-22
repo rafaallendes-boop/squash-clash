@@ -124,8 +124,8 @@ namespace SquashClash.Runtime.Rally
         internal RivalPersonaId PersonaId { get; private set; }
         internal RivalPersonaMode PersonaMode { get; private set; }
         internal RivalStyle RivalPlayStyle => rivalBrain is RivalAi ai ? ai.Style : default;
+        // The number of the game the persona's mode was read for.
         internal int PersonaGame { get; private set; }
-        internal bool TryNextPersona(out RivalPersonaMode mode, out int game) { mode = RivalPersonaMode.Base; game = 0; return false; }
         private readonly PersonaRuns personaRuns = new PersonaRuns();
         public double WaitBetweenPoints => HumanServePause ? Params.ServeKindHumanPauseSeconds :
             Match != null ? Params.MatchPauseSeconds : Params.RestartSeconds;
@@ -218,6 +218,7 @@ namespace SquashClash.Runtime.Rally
             if(!Active)return;
             Stage = null;
             matchFormat = null;
+            PersonaId = RivalPersonaId.None; PersonaMode = RivalPersonaMode.Base; PersonaGame = 0;
             Active=false;SidePoints.Reset();Phase=RallyPhase.Off;hasPending=needDecision=false;practice.enabled=true;pendingHumanServe=null;RefreshServeAim();ModeChanged?.Invoke(false);
             if(relaunchPractice)app.LaunchCurrent();
         }
@@ -292,6 +293,26 @@ namespace SquashClash.Runtime.Rally
         public bool StrongFatigueNextPoint=>pendingStrongFatigue??StrongFatigue;
         public void ResetScore(){HumanPoints=RivalPoints=PointsPlayed=0;LastPoint=null;resetEnergy=true;SidePoints.Reset();personaRuns.Reset();}
         public void Rematch(){if(!Active)return;ResetScore();if(Match!=null)Match=NewMatch();BeginPoint();}
+        // The one reading of the boss for a point, used when it starts and, during the pause before, to announce it: the stage's persona
+        // (null outside a chapter boss), the read the rival carries from the previous point (the prior at a new match) and the score.
+        private bool BossMatch => Stage?.IsBossMatch == true && Stage.Level == Level && Stage.Style == Style;
+        private double? CarriedRead => !resetEnergy && rivalBrain is RivalAi previous ? previous.OpponentRead : (double?)null;
+        private RivalPersona ReadPersona(out PersonaSituation situation)
+        {
+            var persona = BossMatch && Match != null ? RivalPersona.For(Stage) : null;
+            situation = persona == null ? default : personaRuns.Situation(Match, CarriedRead ?? context.Params.RivalFollowPrior);
+            return persona;
+        }
+        // In the pause between points: the mode and game the next point will be played with. False with no boss or no next point.
+        internal bool TryNextPersona(out RivalPersonaMode mode, out int game)
+        {
+            mode = RivalPersonaMode.Base; game = 0;
+            if (!Active || Phase != RallyPhase.PointOver || Match == null || Match.Finished) return false;
+            var persona = ReadPersona(out var situation);
+            if (persona == null) return false;
+            mode = persona.Mode(situation); game = situation.Game;
+            return true;
+        }
         private void BeginPoint()
         {
             Match?.BeginNextGame();
@@ -314,22 +335,21 @@ namespace SquashClash.Runtime.Rally
             RivalEnergy=new FatigueState(context.Fatigue,rivalStart);
             // Follow a deep opponent (review 2026-12-11-rival-alcanza): the rival's read of the opponent lasts the match. It carries from the
             // previous point's rival and starts again from the prior whenever the score resets (ResetScore sets resetEnergy), as energy does.
-            double? rivalRead=!resetEnergy&&rivalBrain is RivalAi previousRival?previousRival.OpponentRead:(double?)null;
+            double? rivalRead=CarriedRead;
+            var persona=ReadPersona(out var situation);
             resetEnergy=false;testEnergy=null;HumanEnergy.BeginPoint();RivalEnergy.BeginPoint();
             long pointSeed = MatchSeed + PointsPlayed * 7919L;
-            bool bossMatch = Stage?.IsBossMatch == true && Stage.Level == Level && Stage.Style == Style;
-            var persona = bossMatch && Match != null ? RivalPersona.For(Stage) : null;
+            bool bossMatch = BossMatch;
             RivalAi rivalAi;
             if (persona != null)
             {
-                // The read the rival carries from the previous point (the prior at a new match) and the score before this point.
-                var situation = personaRuns.Situation(Match, rivalRead ?? context.Params.RivalFollowPrior);
+                PersonaGame = situation.Game;
                 PersonaMode = persona.Mode(situation);
                 rivalAi = new RivalAi(context, Stage.Difficulty(context.Params), persona.Apply(RivalStyle.For(context.Params, Style), situation), pointSeed, Level);
             }
             else
             {
-                PersonaMode = RivalPersonaMode.Base;
+                PersonaMode = RivalPersonaMode.Base; PersonaGame = 0;
                 rivalAi = bossMatch
                     ? new RivalAi(context, Stage.Difficulty(context.Params), Style, pointSeed, Level)
                     : RivalAi.For(context, Level, Style, pointSeed);

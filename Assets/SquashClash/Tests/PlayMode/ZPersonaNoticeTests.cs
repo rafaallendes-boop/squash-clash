@@ -97,6 +97,7 @@ namespace SquashClash.Runtime.Tests
             typeof(RallyDirector).GetProperty("Rules").SetValue(rally, rules);
             typeof(RallyDirector).GetMethod("EndPoint", BindingFlags.NonPublic | BindingFlags.Instance)
                 .Invoke(rally, new object[] { ReceptionResult.NoSwing });
+            Refresh();
             hud.Tick(RallyHud.BannerInSeconds);
             Refresh();
         }
