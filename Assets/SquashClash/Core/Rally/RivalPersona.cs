@@ -6,7 +6,8 @@ namespace SquashClash.Core.Rally
     // exactly like a style (spec 2026-11-19, 11.2). Its values live here, outside RallyParams, so the RallyParams hash does not move.
     public enum RivalPersonaId { None, OwnsTheT, FrontAttacker, Reader, Champion }
     // Base: the persona's own weights. Hot: Santi on a run. Reckless: Cote two points down. Reading: Nate has read a deep opponent.
-    // Patient, Attacking, Decider: Lucho's plan for games 1, 2 and 3. Clutch: Lucho on his own game ball.
+    // Patient, Attacking, Decider: Lucho's plan for games 1, 2 and 3 (Decider is his base weights on purpose: the champion as he is).
+    // Clutch: Lucho on his own game ball.
     public enum RivalPersonaMode { Base, Hot, Reckless, Reading, Patient, Attacking, Decider, Clutch }
 
     // What a persona reads before a point: the current game from the rival's side, the games, the runs of consecutive points, the game's
@@ -103,9 +104,9 @@ namespace SquashClash.Core.Rally
                     if (mode == RivalPersonaMode.Reckless) { k.Risk = .5; k.AttackBase = .6; }
                     break;
                 case RivalPersonaId.Reader:
-                    // Varied play keeps him neutral; a predictable deep game is answered short, with the two-wall shot and the drop.
-                    k.Boast = .2;
-                    if (mode == RivalPersonaMode.Reading) { k.Boast = 1.4; k.Drop = 1.6; k.AttackBase = .3; }
+                    // Varied play leaves him a plain Completo. A predictable deep game is read: he waits for it behind the T and answers from the
+                    // corner with the two-wall shot. Drops stay as they are: from up the court the next deep ball passed him (review of 22 Dec).
+                    if (mode == RivalPersonaMode.Reading) { k.Wait = .7; k.Boast = 1.2; }
                     break;
                 case RivalPersonaId.Champion:
                     // Every corner (away weight) and more attack the further up he strikes; one plan per game, safe on his game ball.
