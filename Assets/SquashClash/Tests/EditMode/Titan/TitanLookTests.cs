@@ -51,6 +51,15 @@ namespace SquashClash.Core.Tests.Titan
             Assert.That(TitanName.MaxLength, Is.EqualTo(12));
         }
 
+        // The shipped SDF fonts have static atlases that stop at U+00FF: anything above would show as a missing glyph.
+        [Test]
+        public void Filter_DropsLettersAboveLatin1()
+        {
+            Assert.That(TitanName.Filter("\u0141ukasz \u0160\u0107"), Is.EqualTo("ukasz "));
+            Assert.That(TitanName.Filter("A\u0100\u017Fz"), Is.EqualTo("Az"));
+            Assert.That(TitanName.Filter("\u00D1and\u00FA Zo\u00EB \u00C0\u00FF"), Is.EqualTo("\u00D1and\u00FA Zo\u00EB \u00C0\u00FF"));
+        }
+
         [Test]
         public void Clean_TrimsAndNeverLeavesTheNameEmpty()
         {
