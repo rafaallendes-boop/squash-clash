@@ -20,7 +20,7 @@ namespace SquashClash.Runtime.Tests
     public sealed class ZPersonaNoticeTests : ZDeviceFixture
     {
         private const string Note = "rally-persona-note", Line = "match-result-persona", StaminaKey = "sc.hints.stamina";
-        private const int Santi = 3, Cote = 7, Nate = 11, Lucho = 15;
+        private const int Pancho = 2, Santi = 3, Cote = 7, Nate = 11, Lucho = 15;
         private Language previousLanguage, testLanguage;
         private bool languagePending;
         private int? staminaHint;
@@ -259,6 +259,20 @@ namespace SquashClash.Runtime.Tests
             EndPointAs(PlayerId.Human, true);
             yield return Settle();
             Assert.That(NoteText(), Is.Empty);
+        }
+
+        // A mini-boss plays with his habit and says nothing (§4.3): no weak-spot note for long winners, no card line on a win or a loss.
+        [UnityTest] public IEnumerator AMiniBoss_ShowsNoNote_AndNoResultLine()
+        {
+            yield return Stage(Pancho);
+            Assert.That(rally.PersonaId, Is.EqualTo(RivalPersonaId.Mover));
+            yield return Play(PlayerId.Human, true, "", RivalPersonaMode.Base);
+            yield return Play(PlayerId.Human, true, "", RivalPersonaMode.Base);
+            yield return Finish(PlayerId.Human, 7);
+            Assert.That(ResultLine(), Is.Empty, "win");
+            Click("match-result-rematch"); yield return Settle();
+            yield return Finish(PlayerId.Rival, 0);
+            Assert.That(ResultLine(), Is.Empty, "loss");
         }
 
         [UnityTest] public IEnumerator Leaving_ClearsThePersona()

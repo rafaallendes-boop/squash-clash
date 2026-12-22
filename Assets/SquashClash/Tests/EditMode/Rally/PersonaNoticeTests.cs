@@ -57,6 +57,19 @@ namespace SquashClash.Core.Tests.Rally
         public void TheWeakSpot_IsReadFromThePointThatEnded(RivalPersonaId id, RivalPersonaMode played, PlayerId winner, string cause, string bounce, bool expected)
             => Assert.That(PersonaNotice.IsWeakSpot(id, played, winner, cause, bounce), Is.EqualTo(expected));
 
+        // Notices belong to the four chapter bosses (§4.3). A mini-boss has a persona but no notice: «deep» would contradict Pancho's and
+        // Leo's advice («play short»).
+        [TestCase(RivalPersonaId.Mover)][TestCase(RivalPersonaId.MidcourtAttacker)][TestCase(RivalPersonaId.Volleyer)][TestCase(RivalPersonaId.Marathoner)]
+        public void AMiniBoss_HasNoNotice_NoWeakSpot_AndNoResultLine(RivalPersonaId id)
+        {
+            Assert.That(PersonaNotice.Key(id, RivalPersonaMode.Base, 1, RivalPersonaMode.Base, 1, true, 0), Is.Empty, "no key");
+            Assert.That(PersonaNotice.IsWeakSpot(id, RivalPersonaMode.Base, PlayerId.Human, "winner", "long"), Is.False, "no weak spot");
+            var tally = new PersonaTally();
+            for (int i = 0; i < PersonaTally.SummaryFrom; i++) tally.OnPoint(true);
+            Assert.That(tally.ResultKey(id, true), Is.Empty, "no line on a win");
+            Assert.That(tally.ResultKey(id, false), Is.Empty, "no line on a loss");
+        }
+
         [Test]
         public void TheResultLine_NeedsThreePointsToSayHowYouWon_AndALossGivesTheRematchAdvice()
         {
