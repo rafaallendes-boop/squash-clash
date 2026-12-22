@@ -1,0 +1,6 @@
+# RED at 410b986e plus the neutral _Floor* shader properties (stubs only, lot 5). PlayMode filter "ZFloorFigureTests|ZFloorReflectionTests": total=9 passed=1 failed=8. Every failure is an assertion; no compile errors.
+suite	test	result	message
+playmode	SquashClash.Runtime.Tests.ZFloorFigureTests.HiddenPlayers_LeaveTheFloor	Failed	before: figure 0 is on the floor Expected: greater than 0.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZFloorFigureTests.InAReplay_TheStainsFollowTheReplaysFigures	Failed	replay: figure 0 is on the floor Expected: greater than 0.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZFloorFigureTests.TellingTheFloor_AllocatesNothing	Failed	live: figure 0 is on the floor Expected: greater than 0.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZFloorFigureTests.TheLivePlayers_AreFollowed_InTheirOwnColours	Failed	live: figure 0 is on the floor Expected: greater than 0.5f But was: 0.0f

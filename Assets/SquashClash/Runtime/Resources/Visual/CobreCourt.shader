@@ -8,6 +8,12 @@ Shader "SquashClash/CobreCourt"
         [HideInInspector] _ArenaAccent ("Venue trim", Vector) = (0,0,0,0)
         [HideInInspector] _ArenaLamp ("Lamp tint", Vector) = (0,0,0,0)
         [HideInInspector] _ArenaCue ("Light, sweep, wave, participation", Vector) = (0,0,0,0)
+        [HideInInspector] _FloorFigure0 ("Player 0 on the floor: x, z, strength", Vector) = (0,0,0,0)
+        [HideInInspector] _FloorShirt0 ("Player 0 shirt", Vector) = (0,0,0,0)
+        [HideInInspector] _FloorShorts0 ("Player 0 shorts", Vector) = (0,0,0,0)
+        [HideInInspector] _FloorFigure1 ("Player 1 on the floor: x, z, strength", Vector) = (0,0,0,0)
+        [HideInInspector] _FloorShirt1 ("Player 1 shirt", Vector) = (0,0,0,0)
+        [HideInInspector] _FloorShorts1 ("Player 1 shorts", Vector) = (0,0,0,0)
     }
     SubShader
     {
