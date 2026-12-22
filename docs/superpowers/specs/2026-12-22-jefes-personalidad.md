@@ -75,7 +75,7 @@ Un estilo es un conjunto de pesos que decide qué golpe elige el rival. Una pers
 |---|---|---|---|
 | Santi Tongoy | Espera sobre la T y busca la volea | **En racha**, con 2 puntos seguidos | Alto y largo, para sacarlo de la T |
 | Cote Errázuriz | Ataca desde delante de la T; desde el fondo juega como «Completo» | **Al todo o nada**, 2 o más abajo | Tenerlo al fondo |
-| Nate Holloway | «Completo» normal si varías | **Leyéndote**: te espera más atrás y responde con dos paredes | Variar alto, bajo y largo |
+| Nate Holloway | «Completo» normal si varías | **Leyéndote**: te espera más atrás, no se apura y responde largo o con dos paredes | Variar alto, bajo y largo |
 | Lucho Paredes | Busca los rincones y ataca más cuanto más adelante pega | Un plan por juego: **Paciente**, **Al ataque**, **Decisivo**; **Seguro** en su bola de game | Alto y largo |
 
 ### 4.2 Subjefes (incremento 3)

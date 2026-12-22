@@ -1,6 +1,6 @@
 # Jefes con personalidad, incremento 3: subjefes y curva del Camino
 
-22 dic 2026 · rama `claude/rival-personas-i3-minibosses`, sobre el incremento 2 · código en `2dcf65f6`; después solo hay documentos.
+22 dic 2026 · rama `claude/rival-personas-i3-minibosses`, sobre el incremento 2 · código en `618279e9`; después solo hay documentos.
 
 **Autoría.** Implementó Claude Sonnet 5.6 (subagente). Diseño y revisión: Claude Opus 5.6. Por AGENTS §2 la revisión **no es independiente**. Los valores son **DELEGADA a Claude**. Contrato: [spec §4.2](../superpowers/specs/2026-12-22-jefes-personalidad.md).
 
@@ -21,14 +21,32 @@ Cada subjefe suma una costumbre a su estilo, sin modos ni avisos.
 
 | Corrida (Unity) | SHA | Resultado |
 |---|---|---|
-| RED EditMode, subjefes | `2ab7e93d` | R1 |
-| RED PlayMode, subjefes | `2ab7e93d` | R2 |
-| RED PlayMode, subjefe sin avisos | `81f38116` | R3 |
-| GREEN EditMode, `Persona` | `bdcbb5d2` | R4 |
-| GREEN PlayMode, subjefes | `bdcbb5d2` | R5 |
-| GREEN PlayMode, subjefe sin avisos | `bdcbb5d2` | R6 |
-| EditMode completo, los tres incrementos | `2dcf65f6` | R7 |
-| PlayMode completo, los tres incrementos | `2dcf65f6` | R8 |
+| RED EditMode, subjefes | `2ab7e93d` | 5 de 21 fallan, por aserción |
+| GREEN EditMode, `Persona` | `bdcbb5d2` | 73 de 73 |
+| RED PlayMode, subjefes | `cd418ca8` | 1 de 3 falla: esperaba `Mover`, había `None` |
+| RED PlayMode, subjefe sin avisos | `ac81ef1d` | 1 de 2 falla: salía «¡Ahí le duele! Al fondo» |
+| GREEN PlayMode, `Persona` | `44ae41ef` | **62 de 62** |
+| RED Nate (criterio 7 ter) | `83b68808` | Falla por aserción, **fuera de Unity** |
+| GREEN Nate, personalidades y avisos | `618279e9` | 22 de 22 y 52 de 52, **fuera de Unity** |
+| EditMode completo, los tres incrementos | `618279e9` | **Pendiente** |
+| PlayMode completo, los tres incrementos | `618279e9` | **Pendiente** |
+
+**Primer intento de PlayMode, inválido.** Las corridas en `2ab7e93d`, `81f38116` y `bdcbb5d2` fallaron igual con y sin la función: el test no saltaba el cartel que también tienen los subjefes. Se corrigió el montaje y se rehízo el RED sobre el código sin la función (`refs/evidence/i3-red-*`, locales). Ese RED es posterior a la implementación.
+
+**Carril aparte.** Desde las 12:13, con autorización de Rafael, estas corridas usan un segundo Unity con worktree, Library y candado propios. Llevan un cambio local sin versionar, `companyName`, para no compartir `PlayerPrefs` ni datos con la otra sesión.
+
+## Nate: seguir el consejo (criterio 13)
+
+Rafael pidió que variar rinda más. Ahora, cuando te lee, Nate espera más atrás, no se apura, juega más largo y no corre a la T después de una corta. Solo cambian sus pesos en ese modo; si varías sigue siendo un «Completo» exacto. El cambio lo escribió Claude Opus.
+
+| 600 partidos por celda, fuera de Unity | Sin personalidad | Antes (400) | Ahora |
+|---|---|---|---|
+| Gana quien varía | 18,8 % | 17,4 % | 18,3 % |
+| Gana quien juega siempre largo | 43,9 % | 33,0 % | 18,8 % |
+| **Ventaja de seguir el consejo** | −25,1 pp | −15,5 pp | **−0,5 pp** |
+| Cambio para el novato | | | −1,4 pp |
+
+**El criterio 13 sigue sin cumplirse.** Es casi un empate; con otras semillas (400 partidos) dio −2,3 pp. Lo que frena es el criterio 7: exige que, leyéndote, ataque desde la esquina al menos 10 pp más, y esas dos paredes le cuestan puntos. Sin esa exigencia, una prueba de 100 partidos dio **+11,5 pp** a favor de variar. Cambiar el criterio 7 lo decide Rafael.
 
 ## Medición
 
@@ -50,7 +68,7 @@ Cada subjefe suma una costumbre a su estilo, sin modos ni avisos.
 | Etapa | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Antes | 56 % | 56 % | 55 % | 58 % | 35 % | 35 % | 35 % | 36 % | 31 % | 18 % | 32 % | 19 % | 18 % | 31 % | 19 % | 23 % |
-| Ahora | 56 % | 56 % | 57 % | 61 % | 35 % | 35 % | 36 % | 38 % | 31 % | 18 % | 32 % | 18 % | 18 % | 31 % | **13 %** | 24 % |
+| Ahora | 56 % | 56 % | 57 % | 61 % | 35 % | 35 % | 36 % | 38 % | 31 % | 18 % | 32 % | 17 % | 18 % | 31 % | **13 %** | 24 % |
 
 La curva ya no subía parejo antes: la etapa 4 es la más fácil, y las 10, 12, 13 y 15 son más duras que la final. Con esto **la 15 queda como la más dura**. Emparejarla exige tocar niveles o factores de jefe, que Rafael dejó para más adelante (21 dic). Aquí no se tocó.
 
