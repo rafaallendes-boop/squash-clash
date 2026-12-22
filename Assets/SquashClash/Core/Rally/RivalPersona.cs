@@ -145,8 +145,9 @@ namespace SquashClash.Core.Rally
                     k.VolleyBias = 1.6; k.VolleySteal = 1; k.VolleyMinK = 0;
                     break;
                 case RivalPersonaId.Marathoner:
-                    // Waits deeper and keeps the point long; the drop is what takes him out of the back.
-                    k.Wait = .9; k.Long = 2;
+                    // Waits deeper and keeps the point long; the drop is what takes him out of the back. Wait .7 is exactly the lower bound of
+                    // criterion 17 (0.2 m over the Fondista): at .9 the semifinal came out far harder than the final (spec §4.4 calibration).
+                    k.Wait = .7; k.Long = 1.7;
                     break;
             }
             return k.Build(style.Id);
