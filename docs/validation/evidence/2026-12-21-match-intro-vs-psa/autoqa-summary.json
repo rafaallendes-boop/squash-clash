@@ -1,0 +1,136 @@
+{
+  "schema": "autoqa-summary/1",
+  "runId": "20261222T174418Z-7f07b076-v-21969",
+  "gitHash": "7f07b0769dc659b5ab41afe0b8ed444e6254ceda",
+  "dirty": false,
+  "command": "scripts/autoqa.sh mvp --suite v",
+  "startedAt": "2026-12-22T17:44:30.4793750Z",
+  "finishedAt": "2026-12-22T17:44:36.1417660Z",
+  "gate": "PASS",
+  "counts": {
+    "PASS": 18,
+    "FAIL": 0,
+    "INCONCLUSIVE": 0,
+    "NOT_EVALUATED": 0
+  },
+  "canary": {
+    "expectedFail": true,
+    "observed": "FAIL"
+  },
+  "determinism": {
+    "M24-FAILED-LATE-SL1": {
+      "identical": true
+    },
+    "M24-NOPULL-SL1": {
+      "identical": true
+    },
+    "M24-PERFECT-EARLY10-SL5": {
+      "identical": true
+    },
+    "M24-PERFECT-LATE10-SL5": {
+      "identical": true
+    },
+    "M24-REJECTED-SL1": {
+      "identical": true
+    },
+    "M24-VALID-EARLY-SL1": {
+      "identical": true
+    }
+  },
+  "integrity": {
+    "hashesVerified": true,
+    "presetsUnchanged": true,
+    "guardPassed": true,
+    "evidenceSha256Ok": true
+  },
+  "executionError": null,
+  "artifacts": {
+    "attemptsSha256": "5051999bb58c4dc56ffa4e5ac7b316fc8effac1188298a87eaccd2092d96759e",
+    "reportSha256": "fdc79df942193fc1720536f80f4b0662982b9d97d026efa024a3886910c5a35a",
+    "gameMetrics": [
+      {
+        "path": "game-metrics/M24-PERFECT-EARLY10-SL5-1.jsonl",
+        "sha256": "8a563822dc221867d4447aa99fdfe7a3f02cc6c68f53d9a89eaa177bb20fb6c9"
+      },
+      {
+        "path": "game-metrics/M24-PERFECT-EARLY10-SL5-2.jsonl",
+        "sha256": "a5f16791c42d1354e9d694a4d1f2d89ebc8900b2af0b78cbb3b571db88356aa1"
+      },
+      {
+        "path": "game-metrics/M24-PERFECT-EARLY10-SL5-3.jsonl",
+        "sha256": "c2d332133295d2d1d41c858a95d23e3e130660113ebc20c47a8a3d4184889369"
+      },
+      {
+        "path": "game-metrics/M24-PERFECT-LATE10-SL5-1.jsonl",
+        "sha256": "e47141d056ba3affa4b5d7e824cfae3b4cbc0a9381d3b1968c1cd26405fd4b00"
+      },
+      {
+        "path": "game-metrics/M24-PERFECT-LATE10-SL5-2.jsonl",
+        "sha256": "701fd1a4e69fb194521be96cb34f191a11f28519339a5ccefa1e43ecf38969b1"
+      },
+      {
+        "path": "game-metrics/M24-PERFECT-LATE10-SL5-3.jsonl",
+        "sha256": "9b4b0cf0ebdf24856306ecc779795a9b3bd99b22578cbb74ae0824318b9298ee"
+      },
+      {
+        "path": "game-metrics/M24-VALID-EARLY-SL1-1.jsonl",
+        "sha256": "2ee5bd83c5b562ed2e6f2d0d06f2b22d398d7b5b21a8cb7fe9bf0077fc56204e"
+      },
+      {
+        "path": "game-metrics/M24-VALID-EARLY-SL1-2.jsonl",
+        "sha256": "f909f218545cd950f82b6714c141f6d02adc901ba9c93e7ec681e4ec1ecfd695"
+      },
+      {
+        "path": "game-metrics/M24-VALID-EARLY-SL1-3.jsonl",
+        "sha256": "918bfab26f16b7680f96a8a1a5680eabc06dc5a19793bf66c4722219fbf0767e"
+      },
+      {
+        "path": "game-metrics/M24-FAILED-LATE-SL1-1.jsonl",
+        "sha256": "edef63ae839ba82c85da3f2211ceab292f5fdf3b403662c5fd168c1b5daec1c5"
+      },
+      {
+        "path": "game-metrics/M24-FAILED-LATE-SL1-2.jsonl",
+        "sha256": "867d34128f8899dfbb3f34c62ff16c42d0b3a406d678f744fb2cef3911f584bb"
+      },
+      {
+        "path": "game-metrics/M24-FAILED-LATE-SL1-3.jsonl",
+        "sha256": "0c0cb904c138cb797c6fa8a771df3b74e7b2bd0e2ed04ed8663e8e5b660bfe75"
+      },
+      {
+        "path": "game-metrics/M24-NOPULL-SL1-1.jsonl",
+        "sha256": "ab71282ba5a9c3cb3e99864e29893b008fba30fe9a105b1889777b156a2f5c00"
+      },
+      {
+        "path": "game-metrics/M24-NOPULL-SL1-2.jsonl",
+        "sha256": "627c90db48486f9831616b951d72c41076d92883022d3d71fbd9b577b183b1a7"
+      },
+      {
+        "path": "game-metrics/M24-NOPULL-SL1-3.jsonl",
+        "sha256": "fd741459e9cc3dd6728110cd4b22410ffaf4327c008bcf04d27bec342dd0a8ca"
+      },
+      {
+        "path": "game-metrics/M24-REJECTED-SL1-1.jsonl",
+        "sha256": "c3dde58dbef25653bb77a5f58e05fa08f61dc44d4dbd4883b3a65d246d270ec9"
+      },
+      {
+        "path": "game-metrics/M24-REJECTED-SL1-2.jsonl",
+        "sha256": "792d747c3b2aa2049e0f72e4c294da21307df403c2c0d6ac9e5885dc95dcbd11"
+      },
+      {
+        "path": "game-metrics/M24-REJECTED-SL1-3.jsonl",
+        "sha256": "049c076f96efc59fc35225b82a6cd3301e23f1991e6574695b34299cf0b9315e"
+      },
+      {
+        "path": "game-metrics/CANARY-WRONG-EXPECTATION-1.jsonl",
+        "sha256": "31f7db2ffece1cdbf8110fbf997141f0cbc98dce9987f38378eb0957715d7ccd"
+      }
+    ],
+    "restoration": {
+      "path": "restoration.json",
+      "sha256": "64f41d574ba2d7036d0465681d56a25a79c518c74cbdeec0c73b9210acafe199"
+    }
+  },
+  "escalationLevel": 1,
+  "escalationReasons": [],
+  "exitCode": 0
+}

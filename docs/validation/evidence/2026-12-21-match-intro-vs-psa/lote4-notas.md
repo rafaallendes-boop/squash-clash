@@ -33,3 +33,5 @@ Antes de `green-4a.tsv` hubo un intento que no compiló (`MatchIntroTimeline.Ram
 ## Capturas
 
 `Logs/art/match-celebration/` (no versionadas): 402×874 y 375×667, ES y EN, a 0,45 s, 1,20 s y después de 2 s, con victoria y derrota (`ZDeviceCapture.MatchCelebrationScreens`). Miradas en ES: el ganador mira a la cámara con raqueta y puño en alto sin quedar tapado, el perdedor palmea y los dos quedan en reposo.
+
+**Resuelto el 22 dic** en la implementación (decisión DELEGADA al lead): la revancha deja zapatos y sombra en reposo y `AssertUntouched` se mantiene entera. Ver la cuarta corrida en [suite-completa.md](suite-completa.md).

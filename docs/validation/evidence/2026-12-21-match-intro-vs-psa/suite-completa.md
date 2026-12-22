@@ -90,3 +90,33 @@ Resultado: 5 pasan y fallan solo esas dos.
 ## Antes de fusionar
 
 No se corrieron `check-release.sh` ni AutoQA (puertas de la spec, §12) ni hay revisión. La fusión necesita el sí de Rafael sobre el head exacto.
+
+# Cuarta corrida completa (22 dic, sobre `7f07b076`)
+
+La revancha se resuelve en la implementación, por decisión **DELEGADA al lead** ([registro](../../../reviews/2026-11-18-po-approvals.md)): `AssertUntouched` vuelve entera, zapato izquierdo incluido. La excepción de las 12:20 (`63e69cf7`) queda sin uso; ese estado no se llegó a correr. `7f07b076` integra `origin/main` en `1332184a` (#275, pulido de clips), sin conflictos. Implementa y registra: Claude (Sonnet 5.6). Sin Codex. Sin revisión todavía.
+
+## RED y cambio
+
+- RED, commit `cd911c80` (`red-8.tsv`, solo `ZMatchCelebrationTests`): 12 pasan y falla `Rematch_CutsItAtOnce_AndItHappensAgain` con «first frame of the rematch: figure 0 ShoeL rotation».
+- Cambio, commit `7f07b076`, solo `MatchCelebrationPose.cs`: al empezar un punto (`RallyDirector.RallyStarted`, que también avisa en la revancha) pide al saludo que se aplique sin avanzar. Con el partido ya no terminado, eso solo devuelve a reposo los zapatos y la sombra que el saludo había girado. `RacketGreetingPose.cs` y `RallyDirector.cs` no cambian por esto.
+- Según el código, no cambia lo que se ve: el saludo ya los restauraba en el mismo cuadro, antes de dibujar. El cambio deja el estado correcto desde el toque.
+- No hizo falta volver a la opción 1: ningún otro test falló.
+
+## Puertas
+
+Lock compartido de 13:56:18 a 14:47:30. Sin `error CS`. Una sola corrida de cada paso.
+
+| Paso | Archivo | Resultado |
+|---|---|---|
+| `ZMatchCelebrationTests` | `green-8.tsv` | 13 de 13 |
+| `ZMatchIntroStudioTests` | `studio-4.tsv` | 7 de 7 |
+| PlayMode completo | `full-playmode-4.tsv` | 2548 de 2548 |
+| `check-release.sh` | `check-release.txt` | `RELEASE-CHECK: OK`, dev y prod, build 2312 |
+| `autoqa.sh mvp` | `autoqa-summary.json`, `autoqa-report.md` | PASS, salida 0, nivel 1, 18 PASS, `dirty: false` |
+| EditMode completo | `full-editmode-4.tsv` | 2236 de 2236 |
+
+## El comprobador de AutoQA no coincide con el script
+
+El comprobador del operador (`autoqa-check v7`, en `.claude/agents/autoqa-operator.md`), pasado en modo `read` sobre esta corrida, da **nivel 3 (integridad)** y salida esperada 3: sus 41 SHA-256 cuadran, pero exige los hashes `06fed4bd4ac9` (SL1) y `8e22575422f2` (SL5), anteriores a U1. La corrida midió `28e63d17dfbf` y `8ec4deffc6c1`, que son los vigentes (AGENTS §5) y los que espera `Scenario.cs` en `origin/main`.
+
+Las anclas del comprobador no se tocan desde el 14 nov y esta rama no cambia ni el comprobador ni los escenarios. No se corrigió ni se repitió. Queda para el lead o Rafael.
