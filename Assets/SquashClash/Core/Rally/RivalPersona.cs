@@ -31,14 +31,109 @@ namespace SquashClash.Core.Rally
     {
         public RivalPersonaId Id { get; }
         private RivalPersona(RivalPersonaId id) { Id = id; }
-        // RED skeleton (TDD): the surface the tests need, without behaviour.
-        public static RivalPersona Get(RivalPersonaId id) => id == RivalPersonaId.None ? null : new RivalPersona(id);
-        public static RivalPersona For(CareerStage stage) => null;
+
+        private static readonly RivalPersona OwnsTheTPersona = new RivalPersona(RivalPersonaId.OwnsTheT);
+        private static readonly RivalPersona FrontAttackerPersona = new RivalPersona(RivalPersonaId.FrontAttacker);
+        private static readonly RivalPersona ReaderPersona = new RivalPersona(RivalPersonaId.Reader);
+        private static readonly RivalPersona ChampionPersona = new RivalPersona(RivalPersonaId.Champion);
+
+        public static RivalPersona Get(RivalPersonaId id)
+        {
+            switch (id)
+            {
+                case RivalPersonaId.OwnsTheT: return OwnsTheTPersona;
+                case RivalPersonaId.FrontAttacker: return FrontAttackerPersona;
+                case RivalPersonaId.Reader: return ReaderPersona;
+                case RivalPersonaId.Champion: return ChampionPersona;
+                default: return null;
+            }
+        }
+
+        // Increment 1: the four chapter bosses. Every other stage, mini-bosses included, has none and decides as before.
+        public static RivalPersona For(CareerStage stage)
+        {
+            if (stage == null) return null;
+            switch (stage.Number)
+            {
+                case 4: return OwnsTheTPersona;      // Santi Tongoy: «Déjame la T, chico»
+                case 8: return FrontAttackerPersona; // Cote Errázuriz
+                case 12: return ReaderPersona;       // Nate Holloway
+                case 16: return ChampionPersona;     // Lucho Paredes, the best-of-three final
+                default: return null;
+            }
+        }
+
+        // Thresholds (DELEGADA a Claude, 22 dic; spec §2).
         public const int HotRun = 2;
         public const int RecklessDeficit = 2;
         public const double ReadingFrom = .75;
-        public RivalPersonaMode Mode(in PersonaSituation s) => RivalPersonaMode.Base;
-        public RivalStyle Apply(in RivalStyle style, in PersonaSituation s) => style;
+
+        public RivalPersonaMode Mode(in PersonaSituation s)
+        {
+            switch (Id)
+            {
+                case RivalPersonaId.OwnsTheT: return s.OwnRun >= HotRun ? RivalPersonaMode.Hot : RivalPersonaMode.Base;
+                case RivalPersonaId.FrontAttacker: return s.Opponent - s.Own >= RecklessDeficit ? RivalPersonaMode.Reckless : RivalPersonaMode.Base;
+                case RivalPersonaId.Reader: return s.OpponentRead >= ReadingFrom ? RivalPersonaMode.Reading : RivalPersonaMode.Base;
+                case RivalPersonaId.Champion:
+                    if (s.OwnGameBall) return RivalPersonaMode.Clutch;
+                    return GamePlan(s);
+                default: return RivalPersonaMode.Base;
+            }
+        }
+
+        private static RivalPersonaMode GamePlan(in PersonaSituation s)
+            => s.Game <= 1 ? RivalPersonaMode.Patient : s.Game == 2 ? RivalPersonaMode.Attacking : RivalPersonaMode.Decider;
+
+        // The style this rival plays the point with. Absolute values, set over the stage's style (Completo for the four chapter bosses).
+        public RivalStyle Apply(in RivalStyle style, in PersonaSituation s)
+        {
+            var k = new Knobs(style);
+            var mode = Mode(s);
+            switch (Id)
+            {
+                case RivalPersonaId.OwnsTheT:
+                    // On the T and after the volley. Pushed behind the T he is a plain Completo: his weakness is the deep, high ball.
+                    k.Wait = 0; k.VolleyBias = .4; k.VolleyMinK = .05; k.VolleySteal = 1;
+                    if (mode == RivalPersonaMode.Hot) { k.VolleyBias = .9; k.AttackAhead = 1.5; }
+                    break;
+                case RivalPersonaId.FrontAttacker:
+                    // In front of the T he attacks (drop and low shots); from the back he plays like the Completo. Two down, he goes for broke.
+                    k.AttackAhead = 2.2; k.DropZone = .5; k.Drop = 1.4;
+                    if (mode == RivalPersonaMode.Reckless) { k.Risk = .5; k.AttackBase = .6; }
+                    break;
+                case RivalPersonaId.Reader:
+                    // Varied play keeps him neutral; a predictable deep game is answered short, with the two-wall shot and the drop.
+                    k.Boast = .2;
+                    if (mode == RivalPersonaMode.Reading) { k.Boast = 1.4; k.Drop = 1.6; k.AttackBase = .3; }
+                    break;
+                case RivalPersonaId.Champion:
+                    // Every corner (away weight) and more attack the further up he strikes; one plan per game, safe on his game ball.
+                    k.Away = 1.2; k.AttackAhead = 1.8;
+                    switch (GamePlan(s))
+                    {
+                        case RivalPersonaMode.Patient: k.Long = 1.3; k.Risk = 1.4; k.Drop = .9; break;
+                        case RivalPersonaMode.Attacking: k.AttackBase = .5; k.Drop = 1.5; k.VolleyBias = 0; break;
+                    }
+                    if (mode == RivalPersonaMode.Clutch) k.Risk += .5;
+                    break;
+            }
+            return k.Build(style.Id);
+        }
+
+        // A mutable copy of a RivalStyle's weights, in the constructor's order.
+        private sealed class Knobs
+        {
+            public double Long, Away, Time, Drop, Risk, Defense, DropSlack, DropZone, AttackBase, AttackAhead, VolleyBias, VolleyMinK, VolleySteal, Wait, Cover, Boast;
+            public Knobs(in RivalStyle s)
+            {
+                Long = s.LongWeight; Away = s.AwayWeight; Time = s.TimeWeight; Drop = s.DropWeight; Risk = s.RiskAversion; Defense = s.DefenseSlackS;
+                DropSlack = s.DropMinSlackS; DropZone = s.DropZoneAhead; AttackBase = s.AttackBase; AttackAhead = s.AttackAhead; VolleyBias = s.VolleyBias;
+                VolleyMinK = s.VolleyMinKS; VolleySteal = s.VolleySteal; Wait = s.WaitBehindT; Cover = s.CoverDepth; Boast = s.BoastWeight;
+            }
+            public RivalStyle Build(RivalStyleId id)
+                => new RivalStyle(id, Long, Away, Time, Drop, Risk, Defense, DropSlack, DropZone, AttackBase, AttackAhead, VolleyBias, VolleyMinK, VolleySteal, Wait, Cover, Boast);
+        }
     }
 
     // Runs of consecutive points for the personas (Santi's run). A point with no winner is replayed and changes nothing.
@@ -49,7 +144,9 @@ namespace SquashClash.Core.Rally
         public void Reset() { Rival = Human = 0; }
         public void OnPoint(PlayerId? winner)
         {
-            // RED skeleton (TDD): not counted yet.
+            if (!winner.HasValue) return;
+            if (winner.Value == PlayerId.Rival) { Rival++; Human = 0; }
+            else { Human++; Rival = 0; }
         }
         // The situation from the rival's side, with the match as it stands before the point (after BeginNextGame).
         public PersonaSituation Situation(MatchScore match, double opponentRead)
