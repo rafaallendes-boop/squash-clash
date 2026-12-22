@@ -118,6 +118,7 @@ namespace SquashClash.Runtime.Court
         {
             Theme = theme;
             var palette = CourtPalette.For(theme);
+            AthleteLight.Apply(VisualKit.Toon, theme);
             Clear();
             geometry = new GameObject("Geometry");
             geometry.transform.SetParent(transform, false);

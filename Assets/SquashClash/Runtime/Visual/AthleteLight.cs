@@ -27,21 +27,72 @@ namespace SquashClash.Runtime.Visual
         // The highlight of the glossy parts. A vertex shines by 1 - alpha, so meshes with opaque colours have none.
         public Color Gloss = Color.clear;
 
-        public static AthleteLight For(CourtThemeId court) => new AthleteLight
-        {
-            Key = new Vector3(-.45f, .85f, .30f), Shade = new Color(.68f, .62f, .71f), Rim = new Color(1f, .88f, .72f, .34f)
-        };
+        private static readonly int ShadeColor = Shader.PropertyToID("_ShadeColor"), HalfColor = Shader.PropertyToID("_HalfColor"),
+            HalfRange = Shader.PropertyToID("_HalfRange"), RimColor = Shader.PropertyToID("_RimColor"), RimDir = Shader.PropertyToID("_RimDir"),
+            LightDir = Shader.PropertyToID("_LightDir"), BounceColor = Shader.PropertyToID("_BounceColor"),
+            GroundShade = Shader.PropertyToID("_GroundShade"), GlossColor = Shader.PropertyToID("_GlossColor");
 
-        public static void Apply(Material material, CourtThemeId court) { }
+        private static Color Tint(uint rgb, float strength = 1) =>
+            new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, strength);
+
+        // On the Show Court the gantry hangs over the front wall, ahead of the players, and what the camera sees is their backs. The main light stands
+        // for the second bank of a broadcast, above and a little from the camera; the gantry itself is the back light that cuts out head and shoulders.
+        public static AthleteLight For(CourtThemeId court)
+        {
+            switch (court)
+            {
+                case CourtThemeId.Barrio: // fluorescent tubes straight above a pale wooden floor
+                    return new AthleteLight
+                    {
+                        Key = new Vector3(-.10f, .93f, .36f), Shade = Tint(0xb3a79f), Half = new Color(.93f, .91f, .88f), HalfEdge = new Vector2(.08f, .30f),
+                        Rim = Tint(0xfff2dc, .24f), RimFrom = new Vector3(0, .80f, -.60f), RimFocus = 1,
+                        Bounce = Tint(0xc98f55, .22f), Ground = new Vector2(.22f, .28f), Gloss = Tint(0xfff2dc, .55f)
+                    };
+                case CourtThemeId.Noche: // two cold towers: a high side light, the other one behind
+                    return new AthleteLight
+                    {
+                        Key = new Vector3(.52f, .74f, .42f), Shade = Tint(0x8c8fb0), Half = new Color(.88f, .90f, .96f), HalfEdge = new Vector2(.08f, .34f),
+                        Rim = Tint(0xdce8ff, .36f), RimFrom = new Vector3(-.45f, .70f, -.55f), RimFocus = 1,
+                        Bounce = Tint(0x4a5a80, .16f), Ground = new Vector2(.26f, .28f), Gloss = Tint(0xdce8ff, .65f)
+                    };
+                case CourtThemeId.Show:
+                    return new AthleteLight
+                    {
+                        Key = new Vector3(-.25f, .92f, .30f), Shade = Tint(0x7f86ae), Half = new Color(.85f, .87f, .95f), HalfEdge = new Vector2(.06f, .28f),
+                        Rim = Tint(0xeef4ff, .46f), RimFrom = new Vector3(0, .75f, -.66f), RimFocus = 1,
+                        Bounce = Tint(0x1c2e5b, .42f), Ground = new Vector2(.34f, .30f), Gloss = Tint(0xeef4ff, .85f)
+                    };
+                default: // Cobre, as it always was
+                    return new AthleteLight { Key = new Vector3(-.45f, .85f, .30f), Shade = new Color(.68f, .62f, .71f), Rim = new Color(1f, .88f, .72f, .34f) };
+            }
+        }
+
+        public static void Apply(Material material, CourtThemeId court)
+        {
+            var light = For(Enabled ? court : CourtThemeId.Cobre);
+            material.SetVector(LightDir, light.Key);
+            material.SetColor(ShadeColor, light.Shade);
+            material.SetColor(HalfColor, light.Half);
+            material.SetVector(HalfRange, light.HalfEdge);
+            material.SetColor(RimColor, light.Rim);
+            material.SetVector(RimDir, new Vector4(light.RimFrom.x, light.RimFrom.y, light.RimFrom.z, light.RimFocus));
+            material.SetColor(BounceColor, light.Bounce);
+            material.SetVector(GroundShade, light.Ground);
+            material.SetColor(GlossColor, light.Gloss);
+        }
 
         // The colour the shader gives a point of a player: `view` goes toward the camera, `height` is metres above the floor, `alpha` the vertex alpha.
         public Color Lit(Color paint, Vector3 normal, Vector3 view, float height = 1f, float alpha = 1f)
         {
-            Vector3 n = normal.normalized;
-            float lit = Step(-.06f, .10f, Vector3.Dot(n, Key.normalized));
-            Color c = paint * Color.Lerp(Shade, Color.white, lit);
-            float rim = 1 - Mathf.Clamp01(Vector3.Dot(n, view.normalized));
-            c = Color.Lerp(c, Rim, rim * rim * rim * Rim.a);
+            Vector3 n = normal.normalized, toKey = Key.normalized, toEye = view.normalized;
+            float facing = Vector3.Dot(n, toKey);
+            Color open = Color.Lerp(Half, Color.white, Step(HalfEdge.x, HalfEdge.y, facing));
+            Color tone = Color.Lerp(Shade, open, Step(-.06f, .10f, facing)) + Bounce * (Bounce.a * Mathf.Clamp01(-n.y));
+            Color c = paint * tone * (1 - Ground.x * (1 - Step(0, Ground.y, height)));
+            float rim = 1 - Mathf.Clamp01(Vector3.Dot(n, toEye));
+            float back = Mathf.Lerp(1, Step(0, .6f, Vector3.Dot(n, RimFrom.normalized)), RimFocus);
+            c = Color.Lerp(c, Rim, rim * rim * rim * Rim.a * back);
+            c += Gloss * (Gloss.a * (1 - alpha) * Mathf.Pow(Mathf.Clamp01(Vector3.Dot(n, (toKey + toEye).normalized)), 28));
             c.a = 1;
             return c;
         }

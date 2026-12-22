@@ -163,7 +163,7 @@ namespace SquashClash.Runtime.Visual
             if(built)return;built=true;human=isHuman;
             ProfileId ??= isHuman ? AthleteModel.AllRound : AthleteModel.Finisher;
             transform.localPosition=new Vector3(0,-CentreHeight,0);
-            var toon=VisualKit.Toon;
+            var toon=portrait?VisualKit.ToonStudio:VisualKit.Toon;
             Mesh Piece(string label) => Own(new Mesh { name = "Athlete " + label });
             torso = VisualKit.Part("Torso", transform, Piece("jersey"), toon).transform;
             head = VisualKit.Part("Head", transform, Piece("face"), toon).transform;
