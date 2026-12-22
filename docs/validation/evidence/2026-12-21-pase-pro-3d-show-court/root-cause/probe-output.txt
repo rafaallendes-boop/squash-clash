@@ -1,0 +1,10 @@
+1 ULP of a time in [64,128) s, in ms: 1.4210854715202004E-11
+observed -37.175340912668275 ms = -2615982054401 ULP
+observed -37.175340912682486 ms = -2615982054402 ULP
+observed 28.370426846365149 ms = 1996391308963 ULP
+observed 28.37042684637936 ms = 1996391308964 ULP
+T* steps 40-260 predicted to tie: 160 191 199 230 238
+predicted to tie: 25 of 25 strokes change with the launch instant
+not predicted:    4 of 1080 strokes change with the launch instant
+changes decided only by the last bit of the launch instant: 29 of 29; larger than 1 ULP: 0
+same launch instant twice, different DeltaMs: 0
