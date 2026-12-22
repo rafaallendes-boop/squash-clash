@@ -125,7 +125,7 @@ namespace SquashClash.Runtime.Visual
         public float GripGap {get;private set;}
         // The portrait has no scene dependencies, listeners or paused-game clock. The selector
         // can keep its camera, layers and render target while the athlete changes underneath.
-        public void InitializePortrait(string profileId)
+        public void InitializePortrait(string profileId, bool away = false)
         {
             if (built) return;
             portrait = true;
