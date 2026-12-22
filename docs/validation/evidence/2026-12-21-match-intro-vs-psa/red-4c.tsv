@@ -1,0 +1,2 @@
+platform	test	result	kind	message
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.Rematch_LeavesTheFiguresAsCharacterViewDrawsThem_AndItHappensAgain	Failed	assertion	the celebration starts after the greeting Expected: True But was: False

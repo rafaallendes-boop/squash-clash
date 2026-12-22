@@ -1,0 +1,17 @@
+platform	test	result	kind	message
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationLayoutTests.TheRaisedRacketIsNotCovered(Pro-402x874,Human)	Failed	assertion	premise: the racket is up Expected: greater than or equal to 1.0d But was: 0.0d
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationLayoutTests.TheRaisedRacketIsNotCovered(Pro-402x874,Rival)	Failed	assertion	premise: the racket is up Expected: greater than or equal to 1.0d But was: 0.0d
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationLayoutTests.TheRaisedRacketIsNotCovered(SE-375x667,Human)	Failed	assertion	premise: the racket is up Expected: greater than or equal to 1.0d But was: 0.0d
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationLayoutTests.TheRaisedRacketIsNotCovered(SE-375x667,Rival)	Failed	assertion	premise: the racket is up Expected: greater than or equal to 1.0d But was: 0.0d
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.InTheFinal_ItWaitsForTheCupToClose	Failed	assertion	it starts when the cup closes Expected: True But was: False
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.IsOnUnlessASuiteSwitchesItOff	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItStopsWhileTheReplayIsOpen	Failed	assertion	it starts Expected: True But was: False
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItStopsWithThePausedClock_AndGoesOnFromThere	Failed	assertion	the celebration starts after the greeting Expected: True But was: False
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItWaitsForTheGreeting_ThenTheWinnerRaisesAndTheLoserPats(Human,False)	Failed	assertion	the celebration starts after the greeting Expected: True But was: False
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItWaitsForTheGreeting_ThenTheWinnerRaisesAndTheLoserPats(Human,True)	Failed	assertion	the celebration starts after the greeting Expected: True But was: False
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItWaitsForTheGreeting_ThenTheWinnerRaisesAndTheLoserPats(Rival,False)	Failed	assertion	the celebration starts after the greeting Expected: True But was: False
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItWaitsForTheGreeting_ThenTheWinnerRaisesAndTheLoserPats(Rival,True)	Failed	assertion	the celebration starts after the greeting Expected: True But was: False
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.LeavingToTheMenu_CutsItAtOnce	Failed	assertion	the celebration starts after the greeting Expected: True But was: False
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.Nothing_InPointOver_OrOutsideAMatch	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.Rematch_CutsItAtOnce_AndItHappensAgain	Failed	assertion	the celebration starts after the greeting Expected: True But was: False
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.TheRecorderNeverSeesIt	Failed	assertion	it starts Expected: greater than 0 But was: 0

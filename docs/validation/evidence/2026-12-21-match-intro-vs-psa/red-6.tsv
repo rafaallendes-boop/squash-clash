@@ -1,0 +1,8 @@
+platform	test	result	kind	message
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TheRivalWearsAwayKitAndTheHandsAreTheirs	Failed	assertion	home shirt Expected: True But was: False
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TheStudioIsIsolatedAndItsLensFramesTheScene	Failed	assertion	Expected: greater than or equal to 24 But was: 16
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.BothFiguresStayWholeAndApart_ForTwelvePairings	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.DisposeIsSafeTwice	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TheFiguresEnterFromTheSides	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TheFiguresFaceEachOtherAndTheLens	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TwentyIntrosLeaveNothingBehind	Passed		

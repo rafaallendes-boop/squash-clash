@@ -53,6 +53,7 @@ namespace SquashClash.Runtime.Visual
         private ClipTimeline timeline;
         private ClipOverlay overlay;
         private ClipBallTrail trail;
+        private ClipBackdrop backdrop;
         private RenderTexture frame;
         private byte[] bytes;
         private uint[] row;
@@ -159,6 +160,8 @@ namespace SquashClash.Runtime.Visual
             overlay.Attach(player.LensCamera);
             var ball = UnityEngine.Object.FindFirstObjectByType<SquashClash.Runtime.Ball.BallView>();
             trail = new ClipBallTrail(ball != null ? ball.transform.lossyScale.x : .04f);
+            var court = UnityEngine.Object.FindFirstObjectByType<SquashClash.Runtime.Court.CourtView>();
+            if (court != null) backdrop = new ClipBackdrop(court, app.Config.Court);
             session.Render(timeline.FrameCount);
             advanced = Now();
             Show(0);
@@ -300,6 +303,7 @@ namespace SquashClash.Runtime.Visual
                 releasing = false;
             }
             trail?.Dispose(); trail = null;
+            backdrop?.Dispose(); backdrop = null;
             overlay?.Dispose(); overlay = null;
             bytes = null;
             row = null;

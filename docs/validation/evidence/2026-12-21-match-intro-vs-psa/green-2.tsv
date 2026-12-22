@@ -1,0 +1,44 @@
+platform	test	result	kind	message
+playmode	SquashClash.Runtime.Tests.ZMatchIntroPoseTests.CrossedArms_EachWristCrossesTheMidline_AndTheRacketKeepsClearOfTheHead	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroPoseTests.NothingGoesUnderTheFloor	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroPoseTests.RacketSpin_TurnsTwiceOnItsHandleAndStops	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroPoseTests.TheHandStaysOnTheGrip_AndItIsTheChosenHand	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroPoseTests.TheHipStaysInPlaceAndTheTrunkStaysUpright	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroPoseTests.TheOtherPoses_KeepTheFeetPlanted	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroPoseTests.ThePoseDependsOnlyOnItsTime_AndOverridesThePortrait	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroPoseTests.WarmUpHops_RiseTogetherOnceEveryFourTenths	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.BothFiguresStayWholeAndApart_ForTwelvePairings	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.DisposeIsSafeTwice	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TheFiguresEnterFromTheSides	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TheFiguresFaceEachOtherAndTheLens	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TheRivalWearsAwayKitAndTheHandsAreTheirs	Failed	assertion	home shirt Expected: RGBA(245, 159, 37, 255) But was: RGBA(243, 157, 37, 255)
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TheStudioIsIsolatedAndItsLensFramesTheScene	Failed	assertion	Expected: 24 But was: 32
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TwentyIntrosLeaveNothingBehind	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.EveryCardFitsAndCancelDoesNotSelect(Mini-375x812,English)	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.EveryCardFitsAndCancelDoesNotSelect(Mini-375x812,Spanish)	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.EveryCardFitsAndCancelDoesNotSelect(Pro-402x874,English)	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.EveryCardFitsAndCancelDoesNotSelect(Pro-402x874,Spanish)	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.EveryCardFitsAndCancelDoesNotSelect(ProMax-430x932,English)	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.EveryCardFitsAndCancelDoesNotSelect(ProMax-430x932,Spanish)	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.EveryCardFitsAndCancelDoesNotSelect(ProMax-440x956,English)	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.EveryCardFitsAndCancelDoesNotSelect(ProMax-440x956,Spanish)	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.EveryCardFitsAndCancelDoesNotSelect(SE-375x667,English)	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.EveryCardFitsAndCancelDoesNotSelect(SE-375x667,Spanish)	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.EveryCardFitsAndCancelDoesNotSelect(iPhone16-393x852,English)	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.EveryCardFitsAndCancelDoesNotSelect(iPhone16-393x852,Spanish)	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.FirstMatchUsesExactlyTheSelectedMovement("all-round")	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.FirstMatchUsesExactlyTheSelectedMovement("finisher")	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.FirstMatchUsesExactlyTheSelectedMovement("retriever")	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.FirstMatchUsesExactlyTheSelectedMovement("tactician")	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.LabPreferenceDoesNotPickAPlayerInProduction	Passed		
+playmode	SquashClash.Runtime.Tests.ZPlayerPickerTests.OpeningTheLabReflectsTheLastMenuSelection	Passed		
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Figure_StaysWithinTheMobileBudget_AndKeepsItsFifteenParts	Passed		
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Fist_IsClosedAtTheEndOfEveryForearm_ForEveryKit	Passed		
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Head_IsAthleticallyScaled_AgainstCappedShoulders_ForEveryKit	Passed		
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.HumanAndRival_ReadApart_InKitAndRacket_ForEveryPairing	Passed		
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Limbs_AreSculpted_AndStayRoundSoTheBoneRollNeverShows	Passed		
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Racket_IsALongTeardrop_WithASixBySixStringBed_AndAClearSweetSpot	Passed		
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Shoe_IsAClosedShell_SoTheLungeNeverShowsItsInside_ForEveryKit	Passed		
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Shoes_HaveAnOutsoleThatContrastsWithTheUpper_AndAToeBumper_ForEveryKit	Passed		
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Torso_HasShoulderCapsOverTheArmJoint_AndAChestAheadOfTheBack_ForEveryKit	Passed		
+playmode	SquashClash.Runtime.Tests.ZStylizedPlayerTests.Torso_KeepsEveryRingInOrder_SoTheSashNeverFolds_ForEveryKit	Passed		

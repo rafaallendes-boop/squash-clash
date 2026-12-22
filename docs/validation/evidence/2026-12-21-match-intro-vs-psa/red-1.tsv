@@ -1,0 +1,95 @@
+platform	test	result	kind	message
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.ItCutsWhenTheFinishedMatchIsLeftAndPlaysOncePerMatch	Failed	assertion	precondition Expected: True But was: False
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.ItDoesNotStartWithout("a screen on top")	Failed	assertion	with it, it starts Expected: True But was: False
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.ItDoesNotStartWithout("clock stopped")	Failed	assertion	with it, it starts Expected: True But was: False
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.ItDoesNotStartWithout("greeting running")	Failed	assertion	with it, it starts Expected: True But was: False
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.ItDoesNotStartWithout("in the background")	Failed	assertion	with it, it starts Expected: True But was: False
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.ItDoesNotStartWithout("no match")	Failed	assertion	with it, it starts Expected: True But was: False
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.ItDoesNotStartWithout("not match over")	Failed	assertion	with it, it starts Expected: True But was: False
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.ItDoesNotStartWithout("unfinished match")	Failed	assertion	with it, it starts Expected: True But was: False
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.ItDoesNotStartWithout("watching the replay")	Failed	assertion	with it, it starts Expected: True But was: False
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.ItHoldsAndThenGoesOn("a screen on top")	Failed	assertion	precondition Expected: greater than 0.40000000000000002d But was: 0.0d
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.ItHoldsAndThenGoesOn("clock stopped")	Failed	assertion	precondition Expected: greater than 0.40000000000000002d But was: 0.0d
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.ItHoldsAndThenGoesOn("in the background")	Failed	assertion	precondition Expected: greater than 0.40000000000000002d But was: 0.0d
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.ItHoldsAndThenGoesOn("watching the replay")	Failed	assertion	precondition Expected: greater than 0.40000000000000002d But was: 0.0d
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.ItStartsAtZeroAfterTheGreetingAndStopsAtTwoSeconds	Failed	assertion	Expected: True But was: False
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.TheLoserPatsTheStringsThreeTimesAndLowersTheRacket	Failed	assertion	Expected: 1.0f But was: 0.0f
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.TheWinnerTurnsRaisesHoldsAndLowers	Failed	assertion	Expected: in range (0.01,0.99) But was: 0.0f
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.WhenOnlyTheHumanCelebratesADefeatHasNoRoles	Failed	assertion	Expected: Winner But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.WhenTheWinnerCelebratesEachFigureHasItsRole(Human,False,Loser)	Failed	assertion	Expected: Loser But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.WhenTheWinnerCelebratesEachFigureHasItsRole(Human,True,Winner)	Failed	assertion	Expected: Winner But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.WhenTheWinnerCelebratesEachFigureHasItsRole(Rival,False,Winner)	Failed	assertion	Expected: Winner But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchCelebrationTests.WhenTheWinnerCelebratesEachFigureHasItsRole(Rival,True,Loser)	Failed	assertion	Expected: Loser But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.AClassicCardInEnglish	Failed	assertion	Expected string length 17 but was 0. Strings differ at index 0. Expected: "Neighborhood club" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.AClassicCardInSpanish	Failed	assertion	Expected string length 5 but was 0. Strings differ at index 0. Expected: "Cobre" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.EachProfileAndStyleHasItsPose("all-round",Definidor,CrossedArms,RacketSpin)	Failed	assertion	rival Expected: RacketSpin But was: CrossedArms
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.EachProfileAndStyleHasItsPose("finisher",Completo,RacketSpin,CrossedArms)	Failed	assertion	player Expected: RacketSpin But was: CrossedArms
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.EachProfileAndStyleHasItsPose("retriever",Definidor,WarmUpHops,RacketSpin)	Failed	assertion	player Expected: WarmUpHops But was: CrossedArms
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.EachProfileAndStyleHasItsPose("tactician",Fondista,CrossedArms,WarmUpHops)	Failed	assertion	rival Expected: WarmUpHops But was: CrossedArms
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.MatchingPosesMoveThePlayerToTheNextOne("all-round",Completo,RacketSpin,CrossedArms)	Failed	assertion	player Expected: RacketSpin But was: CrossedArms
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.MatchingPosesMoveThePlayerToTheNextOne("finisher",Definidor,WarmUpHops,RacketSpin)	Failed	assertion	player Expected: WarmUpHops But was: CrossedArms
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.MatchingPosesMoveThePlayerToTheNextOne("retriever",Fondista,CrossedArms,WarmUpHops)	Failed	assertion	rival Expected: WarmUpHops But was: CrossedArms
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.MatchingPosesMoveThePlayerToTheNextOne("tactician",Completo,RacketSpin,CrossedArms)	Failed	assertion	player Expected: RacketSpin But was: CrossedArms
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.TheBandSaysTheFormat(BestOfThree,"Mejor de 3")	Failed	assertion	Expected string length 10 but was 0. Strings differ at index 0. Expected: "Mejor de 3" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.TheBandSaysTheFormat(Eleven,"A 11")	Failed	assertion	Expected string length 4 but was 0. Strings differ at index 0. Expected: "A 11" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.TheBandSaysTheFormat(Seven,"A 7")	Failed	assertion	Expected string length 3 but was 0. Strings differ at index 0. Expected: "A 7" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.TheBarsComparePlayerAndRival("all-round",50,50,50)	Failed	assertion	Expected: 3 But was: 0
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.TheBarsComparePlayerAndRival("finisher",25,80,60)	Failed	assertion	Expected: 3 But was: 0
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.TheBarsComparePlayerAndRival("retriever",80,30,50)	Failed	assertion	Expected: 3 But was: 0
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.TheBarsComparePlayerAndRival("tactician",45,35,75)	Failed	assertion	Expected: 3 But was: 0
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.TheBarsFollowTheAttributesTheyAreGiven	Failed	assertion	Expected: 2 But was: 0
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.ThePlayerKeepsItsProfile("all-round")	Failed	assertion	Expected string length 9 but was 0. Strings differ at index 0. Expected: "all-round" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.ThePlayerKeepsItsProfile("finisher")	Failed	assertion	Expected string length 8 but was 0. Strings differ at index 0. Expected: "finisher" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.ThePlayerKeepsItsProfile("retriever")	Failed	assertion	Expected string length 9 but was 0. Strings differ at index 0. Expected: "retriever" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.ThePlayerKeepsItsProfile("tactician")	Failed	assertion	Expected string length 9 but was 0. Strings differ at index 0. Expected: "tactician" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.TheRivalWearsItsStylesProfile(Completo,"all-round")	Failed	assertion	Expected string length 9 but was 0. Strings differ at index 0. Expected: "all-round" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.TheRivalWearsItsStylesProfile(Definidor,"finisher")	Failed	assertion	Expected string length 8 but was 0. Strings differ at index 0. Expected: "finisher" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.TheRivalWearsItsStylesProfile(Fondista,"retriever")	Failed	assertion	Expected string length 9 but was 0. Strings differ at index 0. Expected: "retriever" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.TheSemifinalReadsAsTheSpecsExample	Failed	assertion	Expected string length 23 but was 0. Strings differ at index 0. Expected: "Semifinal internacional" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.TheSixteenStagesInSpanishAndEnglish	Failed	assertion	Spanish stage 1 Expected string length 15 but was 0. Strings differ at index 0. Expected: "Liga del barrio" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroCardTests.WithoutAProfileThePlayerIsTheReference	Failed	assertion	Expected string length 9 but was 0. Strings differ at index 0. Expected: "all-round" But was: <string.Empty> -----------^
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.AClassicMatchHasTheClassicIntro	Failed	assertion	Expected: Classic But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.CareerBossesHaveTheIntro(12)	Failed	assertion	Expected: Boss But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.CareerBossesHaveTheIntro(16)	Failed	assertion	Expected: Boss But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.CareerBossesHaveTheIntro(4)	Failed	assertion	Expected: Boss But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.CareerBossesHaveTheIntro(8)	Failed	assertion	Expected: Boss But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.CareerSubBossesHaveTheIntro(11)	Failed	assertion	Expected: MiniBoss But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.CareerSubBossesHaveTheIntro(15)	Failed	assertion	Expected: MiniBoss But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.CareerSubBossesHaveTheIntro(3)	Failed	assertion	Expected: MiniBoss But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.CareerSubBossesHaveTheIntro(7)	Failed	assertion	Expected: MiniBoss But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.ChallengesAndTheDailyHaveNoIntro(Challenge)	Failed	assertion	the plan answers Expected: not equal to None But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.ChallengesAndTheDailyHaveNoIntro(Daily)	Failed	assertion	the plan answers Expected: not equal to None But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.TheOtherCareerStagesHaveNoIntro(1)	Passed		
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.TheOtherCareerStagesHaveNoIntro(10)	Passed		
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.TheOtherCareerStagesHaveNoIntro(13)	Passed		
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.TheOtherCareerStagesHaveNoIntro(14)	Passed		
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.TheOtherCareerStagesHaveNoIntro(2)	Passed		
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.TheOtherCareerStagesHaveNoIntro(5)	Passed		
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.TheOtherCareerStagesHaveNoIntro(6)	Passed		
+editmode	SquashClash.Core.Tests.Rally.MatchIntroPlanTests.TheOtherCareerStagesHaveNoIntro(9)	Passed		
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.ALaunchThatCancelsLeavesItIdle	Failed	assertion	Expected: 1 But was: 0
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.ANegativeFrameAddsNothing	Failed	assertion	precondition Expected: greater than 0.40000000000000002d But was: 0.0d
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.ANewTimelineIsIdle	Failed	assertion	Show starts it Expected: Presenting But was: Idle
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.ASecondShowWhilePresentingKeepsTheFirstLaunch	Failed	assertion	Expected: 1 But was: 0
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.ATapAndTheTimeoutInTheSameFrameLaunchOnce	Failed	assertion	Expected: 1 But was: 0
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.ATapLaunchesAtOnceAndOpensInASixthOfASecond	Failed	assertion	in the tap's own call Expected: 1 But was: 0
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.ATenSecondJumpAddsFiftyMillisecondsAndLaunchesOnce	Failed	assertion	Expected: 0.050000000000000003d +/- 9.9999999999999995E-07d But was: 0.0d
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.CancelWhileOpeningClosesAndKeepsTheReason	Failed	assertion	precondition Expected: Opening But was: Idle
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.CancelWhilePresentingNeverLaunches	Failed	assertion	Expected: Cancelled But was: None
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.InTheBackgroundItFreezesAndThenGoesOn	Failed	assertion	Expected: Presenting But was: Idle
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.ItCanPlayAgain	Failed	assertion	Expected: Presenting But was: Idle
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.LosingFocusWhileOpeningClosesAtOnce	Failed	assertion	it launches Expected: 1 But was: 0
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.TheCameraAdvancesSixCentimetresAndTheDoorsOpenAfterTheLaunch	Failed	assertion	reached Expected: 0.78000000000000003d +/- 0.001d But was: 0.0d
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.TheNamesAppearAndTheBarsGrowOneAfterTheOther	Failed	assertion	reached Expected: 0.35999999999999999d +/- 0.001d But was: 0.0d
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.TheServiceLineTheEntryAndTheVsFollowTheChoreography	Failed	assertion	Expected: 1.60000002f +/- 9.99999975E-05f But was: 0.0f
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.TwoTapsLaunchOnce	Failed	assertion	Expected: 1 But was: 0
+editmode	SquashClash.Core.Tests.Rally.MatchIntroTimelineTests.UntouchedItLaunchesAtTwoSecondsAndOpensForAQuarterSecond	Failed	assertion	Expected: in range (1.9999,2.05) But was: 5.0000002607703209d
+editmode	SquashClash.Core.Tests.Rally.RivalPeekTests.NextMatchProfileIsTheMatchRule(False,False)	Failed	assertion	Expected: "retriever" But was: null
+editmode	SquashClash.Core.Tests.Rally.RivalPeekTests.NextMatchProfileIsTheMatchRule(False,True)	Failed	assertion	Expected: "retriever" But was: null
+editmode	SquashClash.Core.Tests.Rally.RivalPeekTests.NextMatchProfileIsTheMatchRule(True,False)	Passed		
+editmode	SquashClash.Core.Tests.Rally.RivalPeekTests.NextMatchProfileIsTheMatchRule(True,True)	Failed	assertion	Expected: "finisher" But was: null
+editmode	SquashClash.Core.Tests.Rally.RivalPeekTests.SeedForReadsWithoutConsumingAnything	Failed	assertion	Expected: 3654533006119270408 But was: 0
+editmode	SquashClash.Core.Tests.Rally.RivalPeekTests.TwoHundredCountersPeekTheStyleTheMatchPlays(-5L)	Failed	assertion	seed of counter 0 Expected: 2373282899242674264 But was: 0
+editmode	SquashClash.Core.Tests.Rally.RivalPeekTests.TwoHundredCountersPeekTheStyleTheMatchPlays(1L)	Failed	assertion	seed of counter 0 Expected: 3736073793483357049 But was: 0
+editmode	SquashClash.Core.Tests.Rally.RivalPeekTests.TwoHundredCountersPeekTheStyleTheMatchPlays(77L)	Failed	assertion	seed of counter 0 Expected: 55237336331819141 But was: 0
+editmode	SquashClash.Core.Tests.Rally.RivalPeekTests.WithoutRandomStylesOrWithAnOverrideTheMatchIsAsBefore	Failed	assertion	Expected: 0 But was: 71027979044718866
