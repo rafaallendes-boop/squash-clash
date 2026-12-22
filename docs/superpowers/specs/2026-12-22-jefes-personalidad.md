@@ -89,6 +89,10 @@ Una sola costumbre cada uno y **sin modos**: el subjefe enseña a leer a un riva
 | 11 | Marcus Reed (Definidor) | Volea casi todo lo que alcanza | Globos altos que lo pasen |
 | 15 | Leo Cruz (Fondista) | Espera más atrás y alarga el punto | Una dejada que lo saque del fondo |
 
+Los subjefes no llevan avisos ni línea en la tarjeta: el texto de los jefes («Al fondo») contradiría sus consejos.
+
+**Criterios**, fijados antes de elegir los valores: Pancho elige el lado contrario al menos 10 puntos porcentuales (pp) más que su estilo. Tomi ataca desde media pista al menos 10 pp más, y desde la esquina del fondo como mucho 5 pp más. Marcus volea lo que alcanza al menos 15 pp más. Leo espera entre 0,2 y 0,6 m más atrás y juega largo al menos 5 pp más.
+
 ### 4.3 Avisos y tarjeta final (incremento 2)
 
 Solo en los cuatro jefes. Una línea breve, sin botones, en la pausa entre puntos. Desaparece al empezar el punto.
