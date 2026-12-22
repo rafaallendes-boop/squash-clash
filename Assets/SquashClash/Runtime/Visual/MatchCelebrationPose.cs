@@ -49,6 +49,17 @@ namespace SquashClash.Runtime.Visual
         public void Initialize(AppBootstrap owner, RallyDirector director, FirstRunFlow screens, RallyHud rallyHud)
         {
             app = owner; rally = director; flow = screens; hud = rallyHud;
+            rally.RallyStarted += Rest;
+        }
+
+        private void OnDestroy() { if (rally != null) rally.RallyStarted -= Rest; }
+
+        // Revancha (criterion 18): nothing redraws the shoes and the contact shadow, so they go to rest as the next match starts and not
+        // at the greeting's next frame. The greeting owns what rest is: with the match no longer over, it only puts those pieces back.
+        private void Rest()
+        {
+            if (!On || !Resolve()) return;
+            foreach (var figure in figures) figure.Greeting.Apply(0);
         }
 
         private void LateUpdate()
