@@ -1,0 +1,71 @@
+# RED at 03581d32 (stubs only, lots 1, 2, 4 and 5). EditMode filter "AthleteLightTests|FollowThroughPoseTests|FloorReflectionTests|FloorFigureTests": total=32 passed=2 failed=30. PlayMode filter "ZAthleteLightTests|FollowThroughTests|ZFloorReflectionTests|ZFloorFigureTests|ZPointCelebrationTests|ZProPassSimulationTests": total=39 passed=11 failed=28. No compile errors. Every failure listed is an assertion.
+# The 4 failures of ZFloorFigureTests in that run are left out: they failed on an error log (the shader had no _FloorFigure0 property), not on an assertion. They are run again after the neutral properties were added; see red-floor-figures.tsv.
+# The tests that pass here are guards of what must not change, not evidence of RED. Six of the eight cases of TheRacket_ReachesItsFinish already pass (drawn racket at 0.859 to 0.929 of the finish); only the forehand lob is short (0.815).
+suite	test	result	message
+editmode	SquashClash.Core.Tests.Court.FloorFigureTests.AFigureThatIsNotDrawn_LeavesNoStain	Failed	Expected: greater than 0.300000012f But was: 0.0f
+editmode	SquashClash.Core.Tests.Court.FloorFigureTests.ItFadesBeforeTheChest_AndHasSoftSides	Failed	Expected: greater than 0.0f But was: 0.0f
+editmode	SquashClash.Core.Tests.Court.FloorFigureTests.LowItIsTheShorts_AndHigherTheShirt	Failed	further along Expected: less than 0.32771939f But was: 0.79397732f
+editmode	SquashClash.Core.Tests.Court.FloorFigureTests.TheStain_StartsAtTheFeet_AndStretchesTowardTheCamera	Failed	less than 5 cm from the feet, from (3.20, 8.00, 14.75) Expected: greater than 0.5f But was: 0.0f
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.ARayThatLeavesThroughASideWall_DoesNotReadTheFrontWall	Failed	Expected: False But was: True
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.FromTheMatchCamera_TheRedTin_LiesOnTheFirstMetreOfFloor	Failed	x 0.8 z 0.15 Expected: greater than 0.0599999987f But was: 0.0f
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.OnTheRealAtlas_TheBallKeepsItsContrast_OverTheWholeFloor	Failed	the floor does reflect Expected: greater than 400 But was: 0
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.SwitchedOff_TheFloorIsTheAtlas	Failed	Expected: False But was: True
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.TheBoards_BreakTheBandOfLight	Failed	Expected: greater than 0.0299999993f But was: 0.0f
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.TheFrontWall_IsReflectedOnlyBelowTwoAndAHalfMetres	Failed	and below it is reflected, from (3.20, 8.00, 14.75) Expected: greater than 0.0500000007f But was: 0.0f
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.TheGantry_LandsBehindTheShortLine_AndRisesWithTheArena	Failed	Expected: greater than 0.0299999993f But was: 0.0f
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.TheReflection_StopsAtItsLuminance_AndAddsNothingToABrighterFloor	Failed	RGBA(0.000, 0.000, 0.000, 1.000) + RGBA(0.050, 0.060, 0.080, 1.000) Expected: greater than 0.0d But was: 0.0d
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.Varnish_ReflectsMoreAtAGrazingAngle	Failed	Expected: greater than 0.0299999993f But was: 0.0f
+editmode	SquashClash.Core.Tests.Visual.AthleteLightTests.Cobre_ShadesEveryNormalAndViewAsToday	Passed	
+editmode	SquashClash.Core.Tests.Visual.AthleteLightTests.EveryCourt_HasItsOwnLight	Failed	Barrio vs Cobre Expected: greater than 0.100000001f But was: 0.0f
+editmode	SquashClash.Core.Tests.Visual.AthleteLightTests.Floor_SendsWarmLightBackInBarrio_AndColdOnTheShowCourt	Failed	pale wood: what comes back is warm Expected: greater than 0.0f But was: 0.0f
+editmode	SquashClash.Core.Tests.Visual.AthleteLightTests.Gloss_NeedsAMarkedVertex_AndNeverShinesInCobre	Failed	a marked part catches the light Expected: greater than 0.25689481941681636d But was: 0.21407901618068031d
+editmode	SquashClash.Core.Tests.Visual.AthleteLightTests.Jerseys_KeepTheirBrightnessFromBehind_AndTheirDistance_OnEveryCourt	Passed	
+editmode	SquashClash.Core.Tests.Visual.AthleteLightTests.ShowCourt_BackLightDrawsOnlyTheEdgesThatLookAtTheGantry	Failed	the opposite edge is not Expected: less than 0.157530576f But was: 0.410905719f
+editmode	SquashClash.Core.Tests.Visual.AthleteLightTests.ShowCourt_BackLightIsColderThanCobres	Failed	white-blue LEDs: more blue than red Expected: greater than 1.0f But was: 0.720000029f
+editmode	SquashClash.Core.Tests.Visual.AthleteLightTests.ShowCourt_DarkensTheFeet_AndNothingAboveTheAnkles	Failed	the shoe sinks into its shadow Expected: less than 0.17196123507820904d But was: 0.21495154384776127d
+editmode	SquashClash.Core.Tests.Visual.AthleteLightTests.ShowCourt_HasAHalfToneBetweenLightAndShade	Failed	the half tone is darker than the light Expected: less than 0.19691784924365396d But was: 0.21404114048223255d
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.ADropKeepsAQuarter_AndAVolleyFortyPercent	Failed	Expected: greater than 5 But was: 0.0f
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.AFullDrive_TurnsTheTrunkTwelveDegrees_StepsInFourCentimetres_AndLiftsTheHeel	Failed	Expected: 12 +/- 0.0500000007f But was: 0.0f
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.AHarderStroke_FollowsThroughMore	Failed	Expected: greater than 1.5f But was: 0.0f
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.AMiss_KeepsItsOwnGesture	Failed	the same stroke, had it met the ball Expected: False But was: True
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.NothingJumps_FromOneFrameToTheNext	Failed	twelve degrees out and twelve back Expected: 24 +/- 0.5f But was: 0.0f
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.OnlyALob_OpensTheChestUpward	Failed	Expected: greater than 3 But was: 0.0f
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.RunningToTheNextBall_ReleasesTheBody	Failed	Expected: less than 0.0f But was: 0.0f
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.TheContactWindow_IsExactlyUntouched_AndTheBodyMovesRightAfterIt	Failed	80 ms later the trunk is following the racket Expected: False But was: True
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.ThenItSettles_TwoCentimetresDown_OnlyAfterThePeak	Failed	Expected: 0.0199999996f +/- 0.00100000005f But was: 0.0f
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.TheStrokeEndsNeutral_At540Ms	Failed	still settling at 450 ms Expected: False But was: True
+playmode	SquashClash.Runtime.Tests.ZAthleteLightTests.BuildingTheShowCourt_LightsThePlayersCold	Failed	the back light of the Show Court is bluer than red Expected: greater than 1.0f But was: 0.720000029f
+playmode	SquashClash.Runtime.Tests.ZAthleteLightTests.ChangingCourts_MakesNoNewMaterial	Passed	
+playmode	SquashClash.Runtime.Tests.ZAthleteLightTests.SwitchedOff_EveryCourtKeepsTodaysLight	Passed	
+playmode	SquashClash.Runtime.Tests.ZAthleteLightTests.TheBallsSkin_IsUntouchedByTheNewTerms	Passed	
+playmode	SquashClash.Runtime.Tests.ZAthleteLightTests.ThePortrait_HasItsOwnMaterial_WithTodaysLight_WhateverTheCourt	Failed	Torso is not lit by the last court played Expected: not same as <Cobre · athletes (UnityEngine.Material)> But was: <Cobre · athletes (UnityEngine.Material)>
+playmode	SquashClash.Runtime.Tests.ZAthleteLightTests.TheShader_DrawsWhatTheProfileSays_OnEveryCourt	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheOtherCourts_AreDrawnExactlyAsToday	Failed	the Show Court's floor reflects Expected: greater than 0.0235294122f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheShader_ReflectsWhatTheArithmeticSays	Failed	the varnish is seen Expected: greater than 20 But was: 0
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheShader_StainsTheFloorUnderAPlayer_AsTheArithmeticSays	Failed	Expected: greater than 3 But was: 0
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheVarnish_CostsNoDrawTextureOrPass	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.WallsTinLinesAndAisle_ReceiveNoReflection	Failed	the floor next to them does Expected: greater than 0.0235294122f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZFollowThroughTests.APausedStroke_StaysStill	Failed	stopped in the middle of the follow-through Expected: greater than 6 But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZFollowThroughTests.TheHand_KeepsTheGrip_ThroughTheWholeStroke	Failed	the trunk is turning Expected: greater than 6 But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZFollowThroughTests.TheRacket_ReachesItsFinish_BeforeItComesBack(False,False,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZFollowThroughTests.TheRacket_ReachesItsFinish_BeforeItComesBack(False,True,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZFollowThroughTests.TheRacket_ReachesItsFinish_BeforeItComesBack(True,False,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZFollowThroughTests.TheRacket_ReachesItsFinish_BeforeItComesBack(True,True,False)	Passed	
+playmode	SquashClash.Runtime.Tests.ZFollowThroughTests.TheRacket_ReachesItsFinish_BeforeItComesBack(False,False,True)	Failed	the stroke is finished, not cut short Expected: greater than or equal to 0.850000024f But was: 0.814646244f
+playmode	SquashClash.Runtime.Tests.ZFollowThroughTests.TheRacket_ReachesItsFinish_BeforeItComesBack(False,True,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZFollowThroughTests.TheRacket_ReachesItsFinish_BeforeItComesBack(True,False,True)	Failed	the stroke is finished, not cut short Expected: greater than or equal to 0.850000024f But was: 0.814646244f
+playmode	SquashClash.Runtime.Tests.ZFollowThroughTests.TheRacket_ReachesItsFinish_BeforeItComesBack(True,True,True)	Passed	
+playmode	SquashClash.Runtime.Tests.ZFollowThroughTests.TheTrunk_GoesOnTurningWithTheStroke_AndYawKeepsItsMeaning(False,False)	Failed	the shoulders pass the turn they had, the same way Expected: in range (6,13) But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZFollowThroughTests.TheTrunk_GoesOnTurningWithTheStroke_AndYawKeepsItsMeaning(False,True)	Failed	the shoulders pass the turn they had, the same way Expected: in range (6,13) But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZFollowThroughTests.TheTrunk_GoesOnTurningWithTheStroke_AndYawKeepsItsMeaning(True,False)	Failed	the shoulders pass the turn they had, the same way Expected: in range (6,13) But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZFollowThroughTests.TheTrunk_GoesOnTurningWithTheStroke_AndYawKeepsItsMeaning(True,True)	Failed	the shoulders pass the turn they had, the same way Expected: in range (6,13) But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.ALongRally_IsCelebratedMore_ThanAnOrdinaryPoint	Failed	Expected: 1.29999995f +/- 9.99999975E-06f But was: 1.0f
+playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.EveryPart_IsNeutral_OutsideTheReaction	Failed	and the trunk did move in between Expected: greater than 7 But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.TheArms_StayInTheirShoulders	Failed	Expected: greater than 7 But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.ThePointThatClosesAGame_IsCelebratedMore_AndTheNextOneIsNot	Failed	point 1: game True, long False Expected: 1.29999995f +/- 9.99999975E-06f But was: 1.0f
+playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.TheRivalsLevel_DoesNotChangeTheGesture	Failed	Expected: greater than 9 But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.TheTrunkTakesPart_AndTheLegsStayPlanted	Failed	winner 0 Expected: in range (9,16) But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.TheWinnersHead_KeepsItsOrientation_OnTheMovingTrunk	Failed	Expected: greater than 9 But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZProPassSimulationTests.AWholeMatch_IsTheSame_WithAndWithoutTheAnimations	Failed	the bodies did follow through and celebrate Expected: greater than 9 But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZRivalFollowThroughTests.ARivalMiss_KeepsItsOwnGesture	Failed	a stroke that met the ball Expected: greater than 4 But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZRivalFollowThroughTests.TheRival_FollowsThroughToo_OnBothSides	Failed	Drive Expected: in range (4,13) But was: 0.0f
