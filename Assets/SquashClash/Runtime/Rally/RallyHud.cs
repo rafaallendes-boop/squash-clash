@@ -517,7 +517,7 @@ namespace SquashClash.Runtime.Rally
             resultNext.RemoveFromHierarchy();
             resultRematch.EnableInClassList("sc-button--primary",!on);
             if(!on)return;
-            resultNext.text=CareerLadder.NextStageText;
+            resultNext.text=app.FirstRun?.NextStageText??CareerLadder.NextStageText;
             resultActions.Insert(resultActions.IndexOf(resultRematch),resultNext);
         }
         private void ShowCareerLine(string line)
