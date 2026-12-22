@@ -415,7 +415,9 @@ namespace SquashClash.Runtime.App
         private void OnUserRallyStarted()
         {
             var match=userRally.Match;if(match==null||ReferenceEquals(match,userMatch))return;
-            placeholderPlayers.DressForMatch(userRally.MatchProfileId, userRally.Style);
+            // Under the developer tools the lab's profile is what shows.
+            placeholderPlayers.DressForMatch(userRally.MatchProfileId, userRally.Style,
+                DevTools ? null : SquashClash.Runtime.Titan.TitanProfile.InUse?.Look);
             userMatch=match;UserEvents.BeginMatch(userRally.Level.ToString(),SquashClash.Runtime.Visual.Handedness.Left?"left":"right");
         }
         private void OnUserPointEnded(SquashClash.Runtime.Rally.PointResult point)

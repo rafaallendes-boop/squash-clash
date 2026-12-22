@@ -418,7 +418,8 @@ namespace SquashClash.Runtime.Rally
         {
             // The director has already frozen this match's kit. A DEV choice mid-point waits for
             // the rematch, and a standalone rally always wears the reference shirt.
-            humanChip.style.backgroundColor = PlayerPicker.Shirt(rally.Match == null ? PlayerCatalog.ReferenceId : rally.MatchProfileId);
+            humanChip.style.backgroundColor = rally.Match == null ? PlayerPicker.Shirt(PlayerCatalog.ReferenceId) :
+                app.DevTools ? PlayerPicker.Shirt(rally.MatchProfileId) : SquashClash.Runtime.Titan.TitanProfile.Shirt(rally.MatchProfileId);
             SyncStrokes();
             if (strokesMatch == null) return;
             missedStrokes.BeginPoint(strokesMatch.Server, rally.SystemFaults);

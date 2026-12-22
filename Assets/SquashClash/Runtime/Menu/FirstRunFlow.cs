@@ -1587,7 +1587,7 @@ namespace SquashClash.Runtime.Menu
             if(Screen==FirstRunScreen.Menu)
             {
                 RelabelGuidedEntry();
-                playerSwatch.style.color=PlayerPicker.Shirt(PlayerPicker.SavedId);
+                playerSwatch.style.color=dev?PlayerPicker.Shirt(PlayerPicker.SavedId):SquashClash.Runtime.Titan.TitanProfile.Shirt(PlayerPicker.SavedId);
                 playerSwatch.MarkDirtyRepaint();
             }
             menu.style.display=Screen==FirstRunScreen.Menu?DisplayStyle.Flex:DisplayStyle.None;

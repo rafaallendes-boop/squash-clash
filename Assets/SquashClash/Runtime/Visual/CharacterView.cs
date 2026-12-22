@@ -144,6 +144,8 @@ namespace SquashClash.Runtime.Visual
 
         internal void SetTitan(TitanLook look)
         {
+            // Nothing worn and nothing to wear: the figure is left as it was drawn.
+            if (titan == null && look == null) return;
             titan = look;
             if (!built) return;
             Dress(AthleteLook.Of(ProfileId, away: !human));

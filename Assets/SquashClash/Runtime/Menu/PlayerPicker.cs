@@ -3,6 +3,7 @@ using SquashClash.Core.Localization;
 using SquashClash.Core.Players;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Players;
+using SquashClash.Runtime.Titan;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -163,6 +164,8 @@ namespace SquashClash.Runtime.Menu
         private void Confirm()
         {
             Commit(app, selection);
+            // Choosing a classic player here stops playing as the Titan; nothing of it is deleted.
+            TitanProfile.SetActive(false);
             closed(true);
         }
 
