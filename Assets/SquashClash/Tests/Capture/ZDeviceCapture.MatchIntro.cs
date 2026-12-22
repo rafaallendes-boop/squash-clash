@@ -34,6 +34,70 @@ namespace SquashClash.Capture
             return 0;
         }
 
+        // The celebration (§9) at 0.45, 1.20 and 2.40 s, for a win and a loss.
+        // scripts/capture.sh match-celebration-<sha> Logs/art SquashClash.Capture.ZDeviceCapture.MatchCelebrationScreens
+        [UnityTest]
+        public IEnumerator MatchCelebrationScreens()
+        {
+            string baseDir = Environment.GetEnvironmentVariable("SQUASH_CAPTURE_DIR") ?? Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "art");
+            directory = Path.Combine(baseDir, Environment.GetEnvironmentVariable("SQUASH_CAPTURE_SET") ?? "match-celebration");
+            Directory.CreateDirectory(directory);
+            string[] intKeys = { FirstRunFlow.TutorialSeenKey, LanguageSettings.Key, FirstRunFlow.RivalMatchesKey, "sc.firstRun.guidedRally" };
+            var previous = Array.ConvertAll(intKeys, key => PlayerPrefs.HasKey(key) ? (int?)PlayerPrefs.GetInt(key) : null);
+            var oldLanguage = Loc.Current;
+            bool was = MatchCelebrationPose.On;
+            MatchCelebrationPose.On = true;
+            try
+            {
+                foreach (var each in new[] { new Phone("402x874", 1206, 2622, 186, 102, 1, true), new Phone("375x667", 1125, 2001, 0, 0, 1, false) })
+                    foreach (var language in new[] { Language.Spanish, Language.English })
+                    {
+                        phone = each;
+                        phone.Name = each.Name + (language == Language.English ? "-en" : "-es");
+                        index = 0;
+                        PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey, 1);
+                        PlayerPrefs.SetInt("sc.firstRun.guidedRally", 2);
+                        yield return Boot();
+                        Click("menu-settings");
+                        Click(language == Language.English ? "settings-language-english" : "settings-language-spanish");
+                        Click("settings-back");
+                        var celebration = app.GetComponent<MatchCelebrationPose>();
+                        foreach (var winner in new[] { PlayerId.Human, PlayerId.Rival })
+                        {
+                            string tag = winner == PlayerId.Human ? "gana" : "pierde";
+                            Click("menu-play"); flow.Refresh();
+                            yield return Frames(30);
+                            for (int i = 0; i < rally.Match.Target; i++) rally.Match.PointWon(winner);
+                            for (int i = 0; i < 2000 && !celebration.Active; i++) yield return Frames(1);
+                            Assert.That(celebration.Active, Is.True, "celebrating");
+                            foreach (float at in new[] { .45f, 1.2f, 2f })
+                            {
+                                for (int i = 0; i < 2000 && celebration.Elapsed < at; i++) yield return Frames(1);
+                                if (at >= 2f) yield return Frames(60);
+                                yield return Shoot(tag + "-" + Mathf.RoundToInt(at * 100).ToString("000"));
+                            }
+                            flow.OpenMenu(); flow.Refresh();
+                            yield return Frames(10);
+                        }
+                        yield return Shutdown();
+                    }
+                foreach (string file in written) Assert.That(new FileInfo(file).Length, Is.GreaterThan(2000), file);
+            }
+            finally
+            {
+                MatchCelebrationPose.On = was;
+                FirstRunFlow.ResetOpenAtBoot();
+                SafeAreaLayout.StopSimulating();
+                Loc.Current = oldLanguage;
+                for (int i = 0; i < intKeys.Length; i++)
+                {
+                    if (previous[i].HasValue) PlayerPrefs.SetInt(intKeys[i], previous[i].Value);
+                    else PlayerPrefs.DeleteKey(intKeys[i]);
+                }
+                PlayerPrefs.Save();
+            }
+        }
+
         [UnityTest]
         public IEnumerator MatchIntroScreens()
         {
