@@ -42,7 +42,12 @@ Condensado el 16 dic 2026. Solo lo vigente. El original byte a byte está en [do
 - Gate oficial de PlayMode: el Mac del PO. En Linux, fallas de `GesturePreviewTests`, `ReticleVisibilityTests` o `ShotRollbackTests` son de entorno si el Mac da el recuento completo. (10 nov)
 - AutoQA (`scripts/autoqa.sh mvp`, PASS/0/nivel 1) obligatorio si el cambio toca timing, gesto o contrato. (10 nov)
 - En el Mac del PO se pueden correr `scripts/test.sh`, `scripts/check-release.sh` y AutoQA sin pedir permiso; copiar `scripts/device.env` sin cambios a un worktree nuevo no exige otro «sí». (10 y 22 nov)
-- Un solo Unity a la vez. El lock compartido con los agentes de Orca es el directorio `/Users/rafaallendes/sc-unity.lock`: se toma con `until mkdir … 2>/dev/null; do sleep 20; done` y se suelta con `rmdir`. En esperas con `pgrep` usar `[U]nity.app/...`. Tomar el lock antes de abrir Unity en cualquiera de los worktrees `~/orca/workspaces/squash-clash/*`.
+- **Dos carriles de Unity como máximo** (Rafael, 22 dic 2026, 13:53 hora de Chile, literal: «Perfecto, armalo y fusionalo. Para que empiece ya con las siguientes mejroas», en respuesta a la propuesta de estos cinco puntos). Reemplaza la regla anterior de un solo Unity a la vez.
+  - El carril 1 es el lock compartido con los agentes de Orca, el directorio `/Users/rafaallendes/sc-unity.lock`: se toma con `until mkdir … 2>/dev/null; do sleep 20; done` y se suelta con `rmdir`. El carril 2 es un segundo lock propio de una iniciativa, con el mismo mecanismo. Una sesión nunca toma los dos. En esperas con `pgrep` usar `[U]nity.app/...`. Tomar un lock antes de abrir Unity en cualquiera de los worktrees `~/orca/workspaces/squash-clash/*`.
+  - Mientras se trabaja, solo se corren las pruebas filtradas de lo tocado.
+  - Las suites completas de EditMode y PlayMode se corren una vez por PR, sobre el head final, antes de pedir la fusión.
+  - Varias PR pueden validarse juntas con una sola suite completa en una rama de integración.
+  - Al crear un worktree, se copia la carpeta `Library/` de uno ya importado.
 - Perfiles: dev con `SQUASH_DEV`, prod sin define, ambos Release no Development; defines con `extraScriptingDefines` sin mutar los persistentes.
 - Código, identificadores y commits en inglés; documentación en español; fuentes oficiales para decisiones técnicas externas; sin frameworks ni abstracciones fuera de la necesidad inmediata.
 - No versionar `scripts/device.env`, credenciales, identificadores del iPhone, logs, cachés ni builds; no exportar claves privadas.
