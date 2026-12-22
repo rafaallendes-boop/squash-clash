@@ -18,7 +18,7 @@ namespace SquashClash.Runtime.Menu
         private Button circuitPlay, dailyCircuit;
         private CircuitSeason circuitSeason;
         private CircuitWeekReport circuitReportPending;
-        private int circuitPlaying = -1, circuitWeekPlaying;
+        private int circuitPlaying = -1, circuitWeekPlaying, launchCircuitPlayer = -1;
 
         // The circuit rival of the match on court (a roster index), or -1.
         internal int CircuitPlaying => circuitPlaying;
@@ -55,7 +55,7 @@ namespace SquashClash.Runtime.Menu
             circuitProjected = Text("", "sc-credits-fine");
             circuitProjected.name = "circuit-projected";
             body.Add(circuitProjected);
-            var ranking = new ScrollView(ScrollViewMode.Vertical) { name = "circuit-ranking" };
+            var ranking = new ScrollView(ScrollViewMode.Vertical) { name = "circuit-ranking", verticalScrollerVisibility = ScrollerVisibility.Hidden, horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             ranking.AddToClassList("sc-circuit-ranking");
             body.Add(ranking);
             circuitRows = new Label[CircuitRoster.Count];
@@ -129,7 +129,7 @@ namespace SquashClash.Runtime.Menu
         {
             if (app == null || Screen != FirstRunScreen.Circuit || !rally.CanStart || circuitSeason == null) return;
             // The week changed while the screen was open: show the new week before playing anything.
-            if (circuitSeason.Week != CircuitToday) { LoadCircuit(); Refresh(); return; }
+            if (circuitSeason.Week != CircuitToday) { LoadCircuit(); shownKey = -1; Refresh(); return; }
             int rival = circuitSeason.NextOpponent;
             if (rival < 0) return;
             circuitReportPending = null;

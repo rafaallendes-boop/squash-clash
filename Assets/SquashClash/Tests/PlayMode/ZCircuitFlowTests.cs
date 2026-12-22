@@ -59,6 +59,8 @@ namespace SquashClash.Runtime.Tests
             Refresh();
             yield return null;
             Click("menu-daily");
+            Refresh();
+            yield return null;
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Daily));
             Assert.That(Shown(Find<Button>("daily-circuit")), Is.True, "the daily screen offers the circuit");
             Click("daily-circuit");
@@ -187,6 +189,8 @@ namespace SquashClash.Runtime.Tests
             Refresh();
             yield return null;
             Click("menu-daily");
+            Refresh();
+            yield return null;
             Click("daily-circuit");
             Refresh();
             yield return null;
@@ -198,6 +202,8 @@ namespace SquashClash.Runtime.Tests
 
             date = date.AddDays(7);
             Click("circuit-back");
+            Refresh();
+            yield return null;
             Click("daily-circuit");
             Refresh();
             yield return null;

@@ -94,11 +94,11 @@ El incremento 1 no toca timing, gesto ni contrato, así que no pide AutoQA. No n
 
 ### Cómo correr el incremento 2 en el Mac
 
-Lista exacta, en orden, con el lock de Unity tomado una vez al principio y soltado al final. `<RED2>` es el commit de tests del incremento 2 y `<GREEN2>` la punta de la rama, ambos anotados en la PR.
+Lista exacta, en orden, con el lock de Unity tomado una vez al principio y soltado al final. El commit de tests del incremento 2 es `5e1be88`; el GREEN es la punta de la rama.
 
 1. `git checkout 2e41a84 && scripts/test.sh editmode SquashClash.Core.Tests.Circuit`: RED del incremento 1 (fallan por aserción; `CircuitPrivacyTests` pasa).
-2. `git checkout <RED2> && scripts/test.sh editmode SquashClash.Core.Tests.Circuit`: los tests del incremento 1 pasan y `CircuitTextTests` falla por aserción.
-3. `scripts/test.sh playmode ZCircuitFlowTests` en `<RED2>`: falla por aserción (falta el botón del circuito y la clave en `ZCareerPrefs`). `TheCamino_StillOffersSiguienteEtapa` pasa.
+2. `git checkout 5e1be88 && scripts/test.sh editmode SquashClash.Core.Tests.Circuit`: los tests del incremento 1 pasan y `CircuitTextTests` falla por aserción.
+3. `scripts/test.sh playmode ZCircuitFlowTests` en `5e1be88`: falla por aserción (falta el botón del circuito y la clave en `ZCareerPrefs`). `TheCamino_StillOffersSiguienteEtapa` pasa.
 4. `git checkout claude/project-thread-5562jo && scripts/test.sh editmode SquashClash.Core.Tests.Circuit`: GREEN.
 5. `scripts/test.sh editmode SquashClash.Core.Tests.Localization`: las tablas de textos con las claves nuevas.
 6. `scripts/test.sh playmode ZCircuitFlowTests`: GREEN, en español y en inglés.
@@ -108,3 +108,5 @@ Lista exacta, en orden, con el lock de Unity tomado una vez al principio y solta
 10. `scripts/check-release.sh`.
 
 AutoQA no aplica: no se toca timing, gesto ni contrato. Ver en el iPhone la pantalla del circuito y el botón en el Desafío diario queda para la próxima build de prueba.
+
+**Evidencia fuera de Unity del incremento 2.** En el mismo arnés .NET 8, `CircuitTextTests` falla 6 de 6 por aserción con el esqueleto de `5e1be88` y pasa con la implementación; `LocTests` y `LanguageSettingsTests` del repo pasan con las claves nuevas. Las pantallas y los PlayMode no se pudieron compilar ni correr: un subagente los revisó a ojo y encontró tres bloqueos, ya corregidos (la firma de `LaunchMatch` que `MatchRetentionTests` llama por reflexión, la clave de caché de `Refresh` que no tenía bit para la pantalla 16, y un `Shown` antes del primer layout en el test).

@@ -745,7 +745,7 @@ namespace SquashClash.Runtime.Menu
         private void EndFixedLevelMatch()
         {
             if((careerStage>=0||challengePlaying.HasValue||DailyPlaying.HasValue||circuitPlaying>=0)&&rally!=null)rally.Level=Level;
-            careerStage=-1;challengePlaying=null;DailyPlaying=null;circuitPlaying=-1;
+            careerStage=-1;challengePlaying=null;DailyPlaying=null;circuitPlaying=-1;launchCircuitPlayer=-1;
         }
         // Personal records (20 nov): "Tus récords", a plain list of the player's own bests (PersonalRecords), one tap from the menu.
         private Label recordRally,recordStreak,recordWins,recordMargin,recordFastest;
@@ -1233,19 +1233,21 @@ namespace SquashClash.Runtime.Menu
         // circuitPlayer: a «Circuito semanal» rival (a roster index, -1: none). Its level and style, like a stage's, and the week's seed for that round.
         private void StartMatch(bool fromPlay,int stage=-1,ChallengeCode? challengeCode=null,DailyChallenge? daily=null,int circuitPlayer=-1)
         {
+            // Every start passes here, so the circuit rival it carries (or none) replaces whatever an earlier, abandoned start left.
+            launchCircuitPlayer=circuitPlayer;
             if(!picker.Confirmed)
             {
                 if(daily.HasValue&&ReturnToCurrentDaily(daily.Value))return;
-                ShowPlayer(()=>PresentMatch(fromPlay,stage,challengeCode,daily,circuitPlayer));
+                ShowPlayer(()=>PresentMatch(fromPlay,stage,challengeCode,daily));
                 return;
             }
-            PresentMatch(fromPlay,stage,challengeCode,daily,circuitPlayer);
+            PresentMatch(fromPlay,stage,challengeCode,daily);
         }
-        private void PresentMatch(bool fromPlay, int stage, ChallengeCode? challengeCode, DailyChallenge? daily, int circuitPlayer = -1)
+        private void PresentMatch(bool fromPlay, int stage, ChallengeCode? challengeCode, DailyChallenge? daily)
         {
             if (stage < 0 || !CareerLadder.Stages[stage].IsBossMatch)
             {
-                LaunchMatch(fromPlay, stage, challengeCode, daily, circuitPlayer);
+                LaunchMatch(fromPlay, stage, challengeCode, daily);
                 return;
             }
             // No serve, seed reservation or active match clock while the player reads the card.
@@ -1258,9 +1260,11 @@ namespace SquashClash.Runtime.Menu
             });
             Refresh();
         }
-        private void LaunchMatch(bool fromPlay,int stage,ChallengeCode? challengeCode,DailyChallenge? daily,int circuitPlayer=-1)
+        // The circuit rival comes from StartMatch (launchCircuitPlayer), so this signature, which tests reach by reflection, stays as it was.
+        private void LaunchMatch(bool fromPlay,int stage,ChallengeCode? challengeCode,DailyChallenge? daily)
         {
             if(daily.HasValue&&ReturnToCurrentDaily(daily.Value))return;
+            int circuitPlayer=launchCircuitPlayer;launchCircuitPlayer=-1;
             // A circuit round that is no longer the one to play (the week moved on behind the picker or the guided practice) goes back to the menu.
             var circuitRound=circuitPlayer>=0?CircuitRoundToLaunch(circuitPlayer):null;
             if(circuitPlayer>=0&&circuitRound==null){OpenMenu();return;}
@@ -1584,9 +1588,9 @@ namespace SquashClash.Runtime.Menu
             var current=showDrillBar&&!cut&&drillMode!=null?drillMode.Current:null;
             int ball=current==null?0:System.Math.Min(current.Played+1,current.Drill.Launches.Count);
             bool linkedEnd=practiceLinked&&Screen==FirstRunScreen.DrillEnd;
-            // Screen takes the low four bits.
-            int key=(int)Screen|(dev?16:0)|(can?32:0)|(paused?64:0)|
-                (showDrillBar?128:0)|(cut?256:0)|(drillStartFailed?512:0)|(linkedEnd?1024:0)|(ball<<11);
+            // Screen takes the low five bits (Circuit is 16).
+            int key=(int)Screen|(dev?32:0)|(can?64:0)|(paused?128:0)|
+                (showDrillBar?256:0)|(cut?512:0)|(drillStartFailed?1024:0)|(linkedEnd?2048:0)|(ball<<12);
             if(key==shownKey)return;shownKey=key;
             if(Screen==FirstRunScreen.Menu)
             {
