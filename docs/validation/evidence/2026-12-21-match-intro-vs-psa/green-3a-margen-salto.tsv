@@ -1,0 +1,54 @@
+platform	test	result	kind	message
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ACareerStageWithoutAVsStartsAtOnce(0)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ACareerStageWithoutAVsStartsAtOnce(1)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ACareerStageWithoutAVsStartsAtOnce(5)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.AChallengeStartsAtOnce	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ARematchStartsAtOnce	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ATapLaunchesInThatFrame_AndTheLayerGoesQuickly	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.AfterTheFirstPlayerPick_PresentsFirst	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.AfterTheGuidedRally_PresentsFirst	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ExactlyOneLaunch("a ten second jump")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ExactlyOneLaunch("tap and timeout in one frame")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ExactlyOneLaunch("two taps")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.IfNoMatchCanStartAtTheLaunch_ItGoesBackToTheMenu	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.InTheBackgroundItWaits_AndNeverLaunchesByItself("OnApplicationFocus")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.InTheBackgroundItWaits_AndNeverLaunchesByItself("OnApplicationPause")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.LeavingBeforeTheLaunch_StartsNothing	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.OneShownLineAndOneClosingLine("cancelled")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.OneShownLineAndOneClosingLine("tapped")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.OneShownLineAndOneClosingLine("timeout")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.PausingWhileTheDoorsOpen_RemovesThemAndLeavesThePauseCard	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.PlayAgainFromALinkedDrill_PresentsFirst	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.PreparaElPartido_PlayOrSkip_PresentsFirst("match-setup-play")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.PreparaElPartido_PlayOrSkip_PresentsFirst("match-setup-skip")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheDailyChallengeStartsAtOnce	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheIntroComesSwitchedOn	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheLayerTakesTheTouchOnlyWhileItPresents	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheMatchIsTheSameWithTheIntroAndWithoutIt	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheScreenShowsTheMatchThatStarts_ForTwoHundredCounters	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheSmallPlate_StaysOnlyWhenThereWasNoIntro(False)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheSmallPlate_StaysOnlyWhenThereWasNoIntro(True)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheStudioLivesOnlyAsLongAsTheScreen	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.Untouched_ItLaunchesAtTwoSeconds_AndThenGoes	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.WhileItPresents_NothingOfTheMatchExists	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.WithoutAStudio_TheScreenStillShowsAndLaunches	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(0,English)	Failed	assertion	SE-375x667 English side margin: Tap to skip Expected: greater than or equal to 15.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(0,Spanish)	Failed	assertion	SE-375x667 Spanish side margin: Toca para saltar Expected: greater than or equal to 15.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(1,English)	Failed	assertion	Mini-375x812 English side margin: Tap to skip Expected: greater than or equal to 15.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(1,Spanish)	Failed	assertion	Mini-375x812 Spanish side margin: Toca para saltar Expected: greater than or equal to 15.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(2,English)	Failed	assertion	Pro-402x874 English side margin: Tap to skip Expected: greater than or equal to 15.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(2,Spanish)	Failed	assertion	Pro-402x874 Spanish side margin: Toca para saltar Expected: greater than or equal to 15.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(3,English)	Failed	assertion	ProMax-430x932 English side margin: Tap to skip Expected: greater than or equal to 15.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(3,Spanish)	Failed	assertion	ProMax-430x932 Spanish side margin: Toca para saltar Expected: greater than or equal to 15.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(4,English)	Failed	assertion	ProMax-440x956 English side margin: Tap to skip Expected: greater than or equal to 15.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(4,Spanish)	Failed	assertion	ProMax-440x956 Spanish side margin: Toca para saltar Expected: greater than or equal to 15.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(5,English)	Failed	assertion	iPhone16-393x852 English side margin: Tap to skip Expected: greater than or equal to 15.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(5,Spanish)	Failed	assertion	iPhone16-393x852 Spanish side margin: Toca para saltar Expected: greater than or equal to 15.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(0,"all-round")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(0,"finisher")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(0,"retriever")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(0,"tactician")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(2,"all-round")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(2,"finisher")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(2,"retriever")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(2,"tactician")	Passed		
