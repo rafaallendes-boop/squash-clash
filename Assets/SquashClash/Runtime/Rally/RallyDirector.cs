@@ -119,6 +119,12 @@ namespace SquashClash.Runtime.Rally
         public MatchScore Match {get;private set;}
         private MatchFormat? matchFormat;
         internal CareerStage Stage { get; private set; }
+        // Rival personalities (spec 2026-12-22-rivales-con-personalidad): the chapter boss's persona and its mode for the point being played.
+        // None and Base outside a chapter boss. The persona re-weights the rival's choices only.
+        internal RivalPersonaId PersonaId { get; private set; }
+        internal RivalPersonaMode PersonaMode { get; private set; }
+        internal RivalStyle RivalPlayStyle => rivalBrain is RivalAi ai ? ai.Style : default;
+        private readonly PersonaRuns personaRuns = new PersonaRuns();
         public double WaitBetweenPoints => HumanServePause ? Params.ServeKindHumanPauseSeconds :
             Match != null ? Params.MatchPauseSeconds : Params.RestartSeconds;
         public bool HumanServePause => Active && Phase == RallyPhase.PointOver && Match != null &&
