@@ -28,8 +28,8 @@ Cada subjefe suma una costumbre a su estilo, sin modos ni avisos.
 | GREEN PlayMode, `Persona` | `44ae41ef` | **62 de 62** |
 | RED Nate, criterios 7 ter, 7 y 7 quater | `83b68808`, `e6bff99d`, `57b52d23` | Uno falla en cada uno, por aserción, **fuera de Unity** |
 | GREEN Nate, personalidades y avisos | `749a031e` | 23 de 23 y 52 de 52, **fuera de Unity** |
-| EditMode completo, los tres incrementos | `749a031e` | **Pendiente** |
-| PlayMode completo, los tres incrementos | `749a031e` | **Pendiente** |
+| EditMode completo, los tres incrementos | `749a031e` | **2217 de 2217** |
+| PlayMode completo, los tres incrementos | `749a031e` | **2488 de 2488** |
 
 **Primer intento de PlayMode, inválido.** Las corridas en `2ab7e93d`, `81f38116` y `bdcbb5d2` fallaron igual con y sin la función: el test no saltaba el cartel que también tienen los subjefes. Se corrigió el montaje y se rehízo el RED sobre el código sin la función (`refs/evidence/i3-red-*`, locales). Ese RED es posterior a la implementación.
 
