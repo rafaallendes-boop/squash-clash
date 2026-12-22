@@ -19,3 +19,14 @@ Los dos fallos son de `ZMatchIntroStudioTests`, escrito para este lote y guardad
 **Sí pasaron:** los límites de §7 (criterio 13), el encuadre de las 12 combinaciones en las cuatro escenas (criterio 11), las 20 repeticiones sin objetos de más (criterio 14) y las suites del selector y de las figuras.
 
 **Pendiente:** capturas de las tres poses miradas a ojo (salida del lote 2).
+
+## Decisión y análisis posterior (22 dic 2026)
+
+Respuesta de coordinación, después de `266b6f9b`: no se autoriza cambiar las aserciones de color ni de profundidad, ni ningún otro oráculo, umbral o criterio; eso queda para Rafael. SC-Lead está de acuerdo en mantener los tests y permite intentar cumplirlos cambiando solo la implementación. Los lotes que no dependen de estos dos fallos pueden seguir.
+
+Conclusión: **ninguna de las dos se cumple cambiando solo la implementación.** No se cambió código para intentarlo ni se repitió la corrida.
+
+- **Color.** El color exacto solo aparecería como dominante si se repintara la malla de la figura, se pasara al estudio un equipamiento retocado para compensar la mezcla o se cambiara `AthleteModel.cs`. Lo primero contradice §7 (las mallas siguen siendo de `CharacterView` y `AthleteModel`), lo segundo falsea el color que se ve y lo tercero es un archivo del Pase Pro 3D que cambia todas las figuras.
+- **Profundidad.** Según la referencia de Unity, `GraphicsFormatUtility.GetDepthStencilFormat` devuelve un formato soportado con los bits pedidos **o más**. Pedir 24 y leer 32 indica que este Mac no ofrece 24. Forzar un formato no soportado para que `depth` informe 24 cambiaría el número y no el búfer, y podría fallar en el iPhone. No se probó.
+
+**El lote 2 queda pendiente de Rafael.** Para decidir: aceptar que el test compruebe la presencia del color del equipamiento y una profundidad de 24 o más, o indicar otra cosa. La spec §4.4 dice 24 bits y estima 14 MB; el tamaño real en el iPhone no se ha medido.
