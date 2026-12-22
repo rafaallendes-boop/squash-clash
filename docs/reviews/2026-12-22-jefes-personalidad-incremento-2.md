@@ -19,7 +19,9 @@ El modo que se anuncia y el que se juega salen de la misma función, también en
 | RED PlayMode, avisos | `a081b0e2` | 48 de 49 fallan, por aserción; la otra es guarda |
 | GREEN PlayMode, avisos, 1.ª | `97ed2507` | 36 de 49 |
 | GREEN PlayMode, avisos, 2.ª | `89fd64c2` | **49 de 49** |
-| Suites completas | — | Se corren sobre la rama del incremento 3, que contiene este |
+| EditMode completo | `ab426eaf` | **2203 de 2203** |
+| PlayMode completo | `ab426eaf` | **FALLA: 2485 de 2486**, solo `ZBoastPreviewTests`, intermitencia conocida |
+| EditMode y PlayMode completos, los tres incrementos | `749a031e` | **2217 de 2217** y **2488 de 2488** |
 
 La primera corrida GREEN **falló** y queda registrada. Los 13 fallos eran del montaje del test: no esperaba el fundido de la guía de saque y una ayuda de primer partido ocupaba el lugar de la nota de energía. No cambió código de producto ni se aflojó ninguna aserción.
 
