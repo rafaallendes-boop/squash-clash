@@ -1,7 +1,7 @@
 # Lot 2 corrected (speeds 1.4 and 4.4 m/s), with lot 4 in the tree. NOT GREEN and not repeated.
 # EditMode filter "FollowThroughPoseTests|FloorReflectionTests|ShowCourtAtlasTests|CobreCourt": total=25 passed=25 failed=0. PlayMode, same filter as run 1: total=88 passed=87 failed=1.
 # Failed again: ZPointReactionPoseSimulationTests.Simulation_Metrics_Roles_AndNeutralOutsideTheWindow_AreCorrect_WithTheReactionOnAndOff.
-# Observed: the same line (149 of 700) and the same two values as in run 1: DeltaMs -37.175340912668278 (reaction on) against -37.175340912682489 (off). The assertions on clock bins, step trace, points and serves, which come first, passed.
+# Observed: the same line (149 of 700) and the same two values as in run 1: DeltaMs -37.175340912668278 (reaction off) against -37.175340912682489 (on). The assertions on clock bins, step trace, points and serves, which come first, passed.
 # The four runs of this test in this branch: baseline before lot 2 passed, run 1 failed, repeat on the same commit passed, this run failed. All began 65.8 to 66.0 s of test time into the run. Intermittent; the cause is not proven. Pending for Rafael.
 suite	test	result	message
 editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.ARayThatLeavesThroughASideWall_DoesNotReadTheFrontWall	Passed	
