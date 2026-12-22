@@ -427,6 +427,20 @@ namespace SquashClash.Core.Localization
             T("replay.camera.backGlass","Vidrio trasero","Back glass");
             T("replay.camera.glassCorner","Esquina de vidrio","Glass corner");
             T("replay.camera.courtLevel","A ras de cancha","Court level");
+            // RAL-212 (spec 2026-12-21-best-point-vertical-share, 4.4 and 5.3): the vertical clip of the best point.
+            T("clip.share","Compartir video","Share video");
+            T("clip.creating","Creando video","Creating video");
+            T("clip.cancel","Cancelar","Cancel");
+            T("clip.copy","Copiar texto","Copy text");
+            T("clip.copied","Copiado","Copied");
+            T("clip.back","Volver","Back");
+            T("clip.best","MEJOR PUNTO","BEST POINT");
+            T("clip.longest","RALLY MÁS LARGO","LONGEST RALLY");
+            T("clip.caption.best","Mi mejor punto en " + GameBrand.Title + ": {0}. " + GameBrand.Handle,"My best point in " + GameBrand.Title + ": {0}. " + GameBrand.Handle);
+            T("clip.caption.longest","Mi rally más largo en " + GameBrand.Title + ": {0}. " + GameBrand.Handle,"My longest rally in " + GameBrand.Title + ": {0}. " + GameBrand.Handle);
+            T("clip.error.disk","No hay espacio en el iPhone para crear el video. Libera espacio y vuelve a intentarlo.","Not enough space on your iPhone to create the video. Free up space and try again.");
+            T("clip.error.interrupted","El video se interrumpió. Vuelve a intentarlo sin salir de la app.","The video was interrupted. Try again without leaving the app.");
+            T("clip.error.general","No se pudo crear el video. Vuelve a intentarlo.","The video could not be created. Try again.");
             T("shot.p1Unavailable","First Shot no disponible con P1","First Shot unavailable with P1");
             T("sling.cancel.card","✕ Cancelar {0}\nLímite {1} mm\ndesde donde fijaste\n{2}","✕ Cancel {0}\nLimit {1} mm\nfrom where you locked\n{2}");
             T("sling.cancel.inside","DENTRO: suelta","INSIDE: release");

@@ -1,0 +1,6 @@
+test	result	label	message
+SquashClash.Core.Tests.ClipPluginTests.CSharpImports_AndNativeExports_AgreeInNameAndParameterCount	Passed		
+SquashClash.Core.Tests.ClipPluginTests.NativeSources_UseNoForbiddenApi	Passed		
+SquashClash.Core.Tests.ClipPluginTests.TheRealEncoder_WritesTheClip_OnThisMac	Passed		
+SquashClash.Core.Tests.ClipPluginTests.TheWriter_CompilesBesideUnitysGlobalNames	Passed		
+SquashClash.Core.Tests.ClipPluginTests.TheWriter_IsAnIosOnlyPlugin_WithArcAndItsThreeFrameworks	Passed		

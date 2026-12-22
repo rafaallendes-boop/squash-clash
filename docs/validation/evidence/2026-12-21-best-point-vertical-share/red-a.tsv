@@ -1,0 +1,30 @@
+test	result	label	message
+SquashClash.Core.Tests.Rally.ClipSessionTests.Accepted_CountsOnlyWhileRendering	Failed		  fixture: the session reaches Preparing |   Expected: Preparing |   But was:  Idle | 
+SquashClash.Core.Tests.Rally.ClipSessionTests.CancellingTwice_IsHarmless	Failed		  fixture: the session reaches Rendering |   Expected: Rendering |   But was:  Idle | 
+SquashClash.Core.Tests.Rally.ClipSessionTests.EveryListedMove_Works_AndEveryOtherIsIgnored	Failed		  Prepare from Idle |   Expected: True |   But was:  False | 
+SquashClash.Core.Tests.Rally.ClipSessionTests.Fail_KeepsItsReason_AndResetForgetsIt	Failed		  fixture: the session reaches Rendering |   Expected: Rendering |   But was:  Idle | 
+SquashClash.Core.Tests.Rally.ClipSessionTests.Progress_NeverGoesDown_AndReaches1OnlyWhenReady	Failed		  fixture: the session reaches Preparing |   Expected: Preparing |   But was:  Idle | 
+SquashClash.Core.Tests.Rally.ClipTextTests.EveryText_IsTheOneOfTheSpec_InBothLanguages	Failed		  clip.share es |   Expected string length 15 but was 10. Strings differ at index 0. |   Expected: "Compartir video" |   But was:  "clip.share" |   -----------^ | 
+SquashClash.Core.Tests.Rally.ClipTextTests.NoText_CarriesAYear_OrAnotherBrand	Failed		  not vacuous: every clip text is here |   Expected: 13 |   But was:  0 | 
+SquashClash.Core.Tests.Rally.ClipTextTests.TheBrand_HasItsAccount	Failed		  Expected string length 13 but was 0. Strings differ at index 0. |   Expected: "@squashtitans" |   But was:  <string.Empty> |   -----------^ | 
+SquashClash.Core.Tests.Rally.ClipTextTests.TheTagAndTheCaption_FollowTheLanguageAndTheKind(Spanish,"MEJOR PUNTO","RALLY MÁS LARGO","Punto 10 · 17 golpes","Mi mejor punto en Squash Titans: 17 golpes. @squashtitans","Mi rally más largo en Squash Titans: 1 golpe. @squashtitans")	Failed		  Expected string length 11 but was 0. Strings differ at index 0. |   Expected: "MEJOR PUNTO" |   But was:  <string.Empty> |   -----------^ | 
+SquashClash.Core.Tests.Rally.ClipTextTests.TheTagAndTheCaption_FollowTheLanguageAndTheKind(English,"BEST POINT","LONGEST RALLY","Point 10 · 17 shots","My best point in Squash Titans: 17 shots. @squashtitans","My longest rally in Squash Titans: 1 shot. @squashtitans")	Failed		  Expected string length 10 but was 0. Strings differ at index 0. |   Expected: "BEST POINT" |   But was:  <string.Empty> |   -----------^ | 
+SquashClash.Core.Tests.Rally.ClipTimelineTests.ALongPointWithNoCutInTheWindow_OpensExactly20SecondsFromTheEnd	Failed		  Expected: 19.9995613f +/- 0.0199999996f |   But was:  0.0f | 
+SquashClash.Core.Tests.Rally.ClipTimelineTests.APointOf20SecondsOrLess_IsNotTrimmed(20.0f)	Failed		  not vacuous: it runs to the end |   Expected: 19.9998665f +/- 9.99999975E-05f |   But was:  0.0f | 
+SquashClash.Core.Tests.Rally.ClipTimelineTests.APointOf20SecondsOrLess_IsNotTrimmed(8.0f)	Failed		  not vacuous: it runs to the end |   Expected: 8.00004959f +/- 9.99999975E-05f |   But was:  0.0f | 
+SquashClash.Core.Tests.Rally.ClipTimelineTests.APointOf40Seconds_OpensAtTheFirstCutOfTheLast20Seconds	Failed		  the cut at 21 s is the first one in [Duration-20, Duration-15] |   Expected: 21.0f +/- 0.0199999996f |   But was:  0.0f | 
+SquashClash.Core.Tests.Rally.ClipTimelineTests.NoClip_IsLongerThan723Frames	Failed		  not vacuous: it has a window at 19.99 |   Expected: not NaN |   But was:  NaN | 
+SquashClash.Core.Tests.Rally.ClipTimelineTests.SourceAt_NeverGoesBack_WithAndWithoutSlowMotion	Failed		  slow: not vacuous |   Expected: greater than 0 |   But was:  0 | 
+SquashClash.Core.Tests.Rally.ClipTimelineTests.TheClosingFades_InAQuarterSecond_AfterThePlay	Failed		  mid fade |   Expected: in range (0.3,0.8) |   But was:  0.0f | 
+SquashClash.Core.Tests.Rally.ClipTimelineTests.TheExampleOfTheSpec_Gives510Frames_AndTheSecondsOfTheSlowMotion	Failed		  Expected: 14.0f +/- 0.00999999978f |   But was:  0.0f | 
+SquashClash.Core.Tests.Rally.ClipTimelineTests.TheFormat_IsTheOneOfTheSpec	Failed		  Expected: 1080 |   But was:  0 | 
+SquashClash.Core.Tests.Rally.ClipTimelineTests.WithoutSlow_OrWithoutAnAnchor_ThereIsNoWindow	Failed		  Expected: 14.0f +/- 0.0199999996f |   But was:  0.0f | 
+SquashClash.Core.Tests.Rally.ClipTrailTests.AllocationCounter_SeesADeliberateAllocation_PositiveControl	Passed		
+SquashClash.Core.Tests.Rally.ClipTrailTests.ASmallArray_KeepsTheNewestPoints	Failed		  Expected: 4 |   But was:  0 | 
+SquashClash.Core.Tests.Rally.ClipTrailTests.BetweenTwoFrames_TheHeadIsInterpolated	Failed		  Expected: greater than 2 |   But was:  0 | 
+SquashClash.Core.Tests.Rally.ClipTrailTests.Points_AllocatesNothing	Failed		  not vacuous: the measured calls return trails |   Expected: greater than 100000 |   But was:  0 | 
+SquashClash.Core.Tests.Rally.ClipTrailTests.Points_AreInOrder_WithinTheLast150Milliseconds_AndEndAtTheBall	Failed		  0.15 s at 60 fps |   Expected: in range (9,10) |   But was:  0 | 
+SquashClash.Core.Tests.Rally.ClipTrailTests.TheConstants_AreThoseOfTheLiveTrail	Failed		  Expected: 0.150000006f |   But was:  0.0f | 
+SquashClash.Core.Tests.Rally.ClipTrailTests.TheTrailIsCut_WhereTheBallJumpsFasterThan80MetresASecond	Failed		  frames 36 to 40 |   Expected: 5 |   But was:  0 | 
+SquashClash.Core.Tests.Rally.ClipTrailTests.TheTrailIsCut_WhereTheBallWasHidden	Failed		  frames 37 to 40 |   Expected: 4 |   But was:  0 | 
+SquashClash.Runtime.Tests.ZClipTimelineTests.SourceAt_IsTheHeadOfTheReplayWithAutomaticSlowMotion	Failed		  not vacuous |   Expected: greater than 200 |   But was:  0 | 

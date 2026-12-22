@@ -1,0 +1,54 @@
+test	result	label	message
+SquashClash.Runtime.Tests.ZClipShareHudTests.AFailure_LeavesItsNoticeInThePill(Disk,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.AFailure_LeavesItsNoticeInThePill(Disk,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.AFailure_LeavesItsNoticeInThePill(Interrupted,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.AFailure_LeavesItsNoticeInThePill(Interrupted,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.AFailure_LeavesItsNoticeInThePill(Other,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.AFailure_LeavesItsNoticeInThePill(Other,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.AnOrderlyClose_WritesTheOpenClipLine	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.AShareSheetThatDoesNotOpen_SaysSoInReady	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.Cancel_GivesTheCardBack_WithNoNotice	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.CopyText_CopiesTheSuggestedText_AndOnlyWhenAsked(Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.CopyText_CopiesTheSuggestedText_AndOnlyWhenAsked(English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.DemoSwitchedOnUnderTheLayer_ClosesIt	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.EachExport_WritesOneClipLine(Ready)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.EachExport_WritesOneClipLine(Shared)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.EachExport_WritesOneClipLine(Cancelled)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.EachExport_WritesOneClipLine(Disk)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.EachExport_WritesOneClipLine(Interrupted)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.EachExport_WritesOneClipLine(Other)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.LeavingTheResult_ClosesTheLayer_AndDiscards(True)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.LeavingTheResult_ClosesTheLayer_AndDiscards(False)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.ShareAndChallenge_AreTheSame_BeforeAndAfter	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.Tap_Progress_Ready_Share_Back_AndReopenWithoutExportingAgain	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheButton_IsNotThere(Encoder)	Failed		  the button exists and is hidden |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheButton_IsNotThere(BestPoint)	Failed		  the button exists and is hidden |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheButton_IsNotThere(Autopilot)	Failed		  the button exists and is hidden |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheButton_IsNotThere(DemoOverTheResult)	Failed		  not vacuous: it shows before |   Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheButton_ShowsAndEnables_LikeTheReplayButton	Failed		  best point and encoder |   Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheLayer_Fits(SE-375x667,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheLayer_Fits(SE-375x667,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheLayer_Fits(Mini-375x812,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheLayer_Fits(Mini-375x812,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheLayer_Fits(Pro-402x874,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheLayer_Fits(Pro-402x874,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheLayer_Fits(ProMax-430x932,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheLayer_Fits(ProMax-430x932,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheLayer_Fits(ProMax-440x956,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheLayer_Fits(ProMax-440x956,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheLayer_Fits(iPhone16-393x852,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.TheLayer_Fits(iPhone16-393x852,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.ThePill_Fits(SE-375x667,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.ThePill_Fits(SE-375x667,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.ThePill_Fits(Mini-375x812,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.ThePill_Fits(Mini-375x812,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.ThePill_Fits(Pro-402x874,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.ThePill_Fits(Pro-402x874,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.ThePill_Fits(ProMax-430x932,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.ThePill_Fits(ProMax-430x932,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.ThePill_Fits(ProMax-440x956,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.ThePill_Fits(ProMax-440x956,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.ThePill_Fits(iPhone16-393x852,Spanish)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.ThePill_Fits(iPhone16-393x852,English)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.WithTheLayerOpen_NoReviewIsRequested(True)	Failed		  missing element match-result-clip |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipShareHudTests.WithTheLayerOpen_NoReviewIsRequested(False)	Passed		

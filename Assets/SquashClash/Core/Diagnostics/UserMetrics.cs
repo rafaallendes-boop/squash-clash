@@ -15,6 +15,8 @@ namespace SquashClash.Core.Diagnostics
         [Serializable] private sealed class DrillRunLine {public string drill,reason;public int total,played,perfect,validEarly,validLate,early,late,noSwing,afterBounce,other;public double durationSeconds;}
         [Serializable] private sealed class PointEndLine {public string matchId;public int point;public string winner,cause,striker,bounce,reception;}
         [Serializable] private sealed class ReplayLine {public string matchId,kind;public int point,shots;public bool opened,skipped,slow;}
+        [Serializable] private sealed class ClipLine {public string matchId,kind,result;public int point,shots;public bool shared;public double exportMs;}
+        private ClipLine clip;
         private readonly Action<string,string> write;private readonly Func<double> readTime;
         private bool sessionOpen,background,paused,focused=true,matchOpen,drillOpen,replayOpen,replaySlow;
         private string replayMatchId,replayKind;private int replayPoint,replayShots;
@@ -40,7 +42,7 @@ namespace SquashClash.Core.Diagnostics
         }
         public void EndSession()
         {
-            EndTutorialStep(false,true);EndReplay(true);EndMatch(true);{var c=drillCounts;EndDrill("quit",c[0],c[1],c[2],c[3],c[4],c[5],c[6],c[7],c[8]);}if(!sessionOpen)return;
+            EndTutorialStep(false,true);EndReplay(true);EndClip();EndMatch(true);{var c=drillCounts;EndDrill("quit",c[0],c[1],c[2],c[3],c[4],c[5],c[6],c[7],c[8]);}if(!sessionOpen)return;
             double at=readTime();Session("end",at,Math.Max(0,at-phaseAt));sessionOpen=false;
         }
         public void Menu(string screen,string action)=>Emit("menu",new MenuLine{screen=screen,action=action});
@@ -98,6 +100,21 @@ namespace SquashClash.Core.Diagnostics
         }
         // The whole replay in one call (a replay that was opened and has already ended).
         public void Replay(string kind,int point,int shots,bool skipped,bool slow){BeginReplay(kind,point,shots);if(slow)ReplaySlowUsed();EndReplay(skipped);}
+        // One additive line per export of the best point's vertical video (spec 2026-12-21-best-point-vertical-share, 6.2). It is written when it can no
+        // longer change: at once for a cancelled or failed export, and when the result screen is left (or the session closes) for a finished one, so that
+        // «shared» says whether the share sheet ever completed. Which app it was shared to is not recorded. Observation only: the game never reads it.
+        public void BeginClip(string kind,int point,int shots)
+        {
+            EndClip();
+            clip=new ClipLine{matchId=matchId,kind=kind,point=point,shots=shots,result="cancelled"};
+        }
+        public void ClipResult(string result,double exportMs){if(clip==null)return;clip.result=result;clip.exportMs=exportMs;}
+        public void ClipShared(){if(clip!=null)clip.shared=true;}
+        public void EndClip()
+        {
+            if(clip==null)return;var line=clip;clip=null;
+            Emit("clip",line);
+        }
         // One line per closed point inside an open match; nothing without a match. Observation only: the game never reads it.
         public void PointEnd(string winner,string cause,string striker,string bounce,string reception)
         {
