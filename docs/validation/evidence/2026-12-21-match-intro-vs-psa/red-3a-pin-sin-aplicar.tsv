@@ -1,0 +1,54 @@
+platform	test	result	kind	message
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ACareerStageWithoutAVsStartsAtOnce(0)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ACareerStageWithoutAVsStartsAtOnce(1)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ACareerStageWithoutAVsStartsAtOnce(5)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.AChallengeStartsAtOnce	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ARematchStartsAtOnce	Failed	assertion	intro on: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ATapLaunchesInThatFrame_AndTheLayerGoesQuickly	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.AfterTheFirstPlayerPick_PresentsFirst	Failed	assertion	first pick: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.AfterTheGuidedRally_PresentsFirst	Failed	assertion	after the guided rally: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ExactlyOneLaunch("a ten second jump")	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ExactlyOneLaunch("tap and timeout in one frame")	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.ExactlyOneLaunch("two taps")	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.IfNoMatchCanStartAtTheLaunch_ItGoesBackToTheMenu	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.InTheBackgroundItWaits_AndNeverLaunchesByItself("OnApplicationFocus")	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.InTheBackgroundItWaits_AndNeverLaunchesByItself("OnApplicationPause")	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.LeavingBeforeTheLaunch_StartsNothing	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.OneShownLineAndOneClosingLine("cancelled")	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.OneShownLineAndOneClosingLine("tapped")	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.OneShownLineAndOneClosingLine("timeout")	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.PausingWhileTheDoorsOpen_RemovesThemAndLeavesThePauseCard	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.PlayAgainFromALinkedDrill_PresentsFirst	Failed	assertion	Volver a jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.PreparaElPartido_PlayOrSkip_PresentsFirst("match-setup-play")	Failed	assertion	match-setup-play: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.PreparaElPartido_PlayOrSkip_PresentsFirst("match-setup-skip")	Failed	assertion	match-setup-skip: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheDailyChallengeStartsAtOnce	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheIntroComesSwitchedOn	Failed	assertion	Expected: True But was: False TearDown : Unhandled log message: '[Error] Invalid index 7 7 0'. Use UnityEngine.TestTools.LogAssert.Expect
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheLayerTakesTheTouchOnlyWhileItPresents	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheMatchIsTheSameWithTheIntroAndWithoutIt	Failed	assertion	intro on: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheScreenShowsTheMatchThatStarts_ForTwoHundredCounters	Failed	assertion	counter 0: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheSmallPlate_StaysOnlyWhenThereWasNoIntro(False)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheSmallPlate_StaysOnlyWhenThereWasNoIntro(True)	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.TheStudioLivesOnlyAsLongAsTheScreen	Failed	assertion	round 0: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.Untouched_ItLaunchesAtTwoSeconds_AndThenGoes	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.WhileItPresents_NothingOfTheMatchExists	Failed	assertion	Jugar: the intro is on screen Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroFlowTests.WithoutAStudio_TheScreenStillShowsAndLaunches	Failed	assertion	Expected: not null But was: null
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(0,English)	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(0,Spanish)	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(1,English)	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(1,Spanish)	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(2,English)	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(2,Spanish)	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(3,English)	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(3,Spanish)	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(4,English)	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(4,Spanish)	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(5,English)	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(5,Spanish)	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(0,"all-round")	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(0,"finisher")	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(0,"retriever")	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(0,"tactician")	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(2,"all-round")	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(2,"finisher")	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(2,"retriever")	Failed	assertion	Expected: MatchIntro But was: None
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(2,"tactician")	Failed	assertion	Expected: MatchIntro But was: None

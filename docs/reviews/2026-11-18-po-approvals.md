@@ -578,3 +578,38 @@ Efecto:
 ## 20 dic 2026 — Borrador de soporte de #258
 
 - **00:55, hora de Chile.** Rafael autorizó ampliar la excepción de `Application.OpenURL` exclusivamente en `StoreLinks.cs` al `mailto:` fijo de soporte formado por `FeedbackMail.DraftUrl`. `TryOpen` admite ese borrador y las tres URLs propias de privacidad y soporte por coincidencia exacta. El borrador lleva destinatario fijo y texto editable localizado. La persona decide si lo envía desde su app de correo. Se mantiene «Data Not Collected». [PR #258](https://github.com/rafaallendes-boop/squash-clash/pull/258)
+
+## 22 dic 2026 — Intro «VS»: dos aserciones de los tests del lote 2
+
+- **07:12, hora de Chile.** Rafael respondió la tarjeta «Decisiones para la build grande» en el chat de SC-Lead, en cita literal «Intro VS: autorizo cambiar las aserciones de los dos tests nuevos del lote 2 para comprobar que el color del equipamiento está presente y aceptar una profundidad de 24 bits o más.» La coordinación la transmitió a Claude.
+
+Alcance:
+- `ZMatchIntroStudioTests.TheRivalWearsAwayKitAndTheHandsAreTheirs`: la camiseta local pasa de exigir que (245,159,37) sea el color con más superficie a exigir que esté presente. Se busca bajo la franja, porque el equipamiento de visita también usa ese color como detalle.
+- `ZMatchIntroStudioTests.TheStudioIsIsolatedAndItsLensFramesTheScene`: la profundidad pasa de 24 exactos a 24 o más.
+- No cambia ninguna otra aserción de esos dos tests, ni la spec, ni sus criterios.
+- No cubre los otros dos fallos de la suite (`TwentyIntrosLeaveNothingBehind` y `Rematch_CutsItAtOnce_AndItHappensAgain`), que siguen pendientes de Rafael.
+
+## 22 dic 2026 — Intro «VS»: las tres comprobaciones restantes
+
+- **10:00, hora de Chile.** Rafael respondió la tarjeta «Decisiones para cerrar la build grande» en el chat de SC-PM. La coordinación la transmitió a Claude. Las tres respuestas, literales:
+  1. «VS camiseta de visita: autorizo comprobar que el color del equipamiento está presente, igual que la local.»
+  2. «VS veinte intros: autorizo que el test cuente solo las figuras creadas después de la primera intro.»
+  3. «VS revancha: autorizo quitar la comprobación AssertUntouched del zapato.»
+
+Alcance, solo esas tres comprobaciones:
+- `ZMatchIntroStudioTests.TheRivalWearsAwayKitAndTheHandsAreTheirs`: solo `away shirt`, con la misma comprobación de presencia que la local.
+- `ZMatchIntroStudioTests.TwentyIntrosLeaveNothingBehind`: la comprobación final de figuras cuenta solo las creadas después de la primera intro.
+- `ZMatchCelebrationTests.Rematch_CutsItAtOnce_AndItHappensAgain`: se quita la llamada a `AssertUntouched`. Las comprobaciones de zapato y sombra que la siguen se conservan.
+- No cambia ninguna otra aserción, umbral, tolerancia ni test, ni la spec.
+
+## 22 dic 2026 — Intro «VS»: se repone la comprobación de la revancha
+
+- **12:20, hora de Chile.** Instrucción recibida por Claude, literal: «Decisión de Rafa (12:20): repón en Rematch_CutsItAtOnce_AndItHappensAgain la comprobación AssertUntouched completa, excepto la rotación del zapato izquierdo en el primer cuadro (lo único autorizado a quitar): que el saludo quede en cero y que las otras piezas de cada figura sigan como las dibuja CharacterView. Sin aflojar otras aserciones.»
+
+Precisa la tercera respuesta de las 10:00: se quita solo la comparación de la rotación de `ShoeL` (en las dos figuras). Vuelven los pesos del saludo, las demás comparaciones de todas las piezas y la transformación de la figura.
+
+## 22 dic 2026 — Intro «VS»: la revancha se resuelve en la implementación
+
+- **DELEGADA al lead** (Rafael le delegó decidir). Recibida por Claude el 22 dic poco antes de las 12:52, hora de Chile, literal: «Decisión del lead (Rafa me delegó decidir): opción 2. Cambia la implementación para que al tocar Revancha la celebración deje zapatos y sombra en reposo, con TDD, y deja AssertUntouched completo, zapato izquierdo incluido. Si eso rompe otra cosa, vuelve a la opción 1 solo para lo mínimo y anótalo.»
+
+Efecto: deja sin uso la excepción de las 12:20 y la tercera respuesta de las 10:00. `Rematch_CutsItAtOnce_AndItHappensAgain` vuelve a llamar a `AssertUntouched` entera.
