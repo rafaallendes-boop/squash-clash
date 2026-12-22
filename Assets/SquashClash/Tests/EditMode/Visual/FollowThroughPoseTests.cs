@@ -101,6 +101,13 @@ namespace SquashClash.Core.Tests.Visual
         }
 
         [Test]
+        public void LeavingForTheT_StillShowsTheFinish()
+        {
+            // After a normal stroke the player is already on the way back at about 2 m/s when the finish peaks: it must still be seen.
+            Assert.That(Drive(Peak, 1, 2).Twist, Is.GreaterThan(FollowThroughPose.MaxTwist * .6f));
+        }
+
+        [Test]
         public void NothingJumps_FromOneFrameToTheNext()
         {
             var before = Drive(0);

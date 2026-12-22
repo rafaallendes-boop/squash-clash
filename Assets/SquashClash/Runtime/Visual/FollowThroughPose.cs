@@ -20,8 +20,8 @@ namespace SquashClash.Runtime.Visual
         public const float StartSeconds = .12f, PeakSeconds = .34f, EndSeconds = .54f;
         public const float MaxTwist = 12f, MaxForward = .04f, MaxDip = .02f;
         private const float MaxRise = 9f;
-        // Under a walk the body gives the stroke all it has; from a run on, nothing holds the player back.
-        private const float WalkSpeed = .5f, RunSpeed = 3f;
+        // The first steps back to the T still show the finish; near top speed (4.8 m/s) nothing of it is left to hold the player back.
+        private const float WalkSpeed = 1.4f, RunSpeed = 4.4f;
         // Emergency switch and before/after comparison, never a player's setting.
         public static bool Enabled { get; set; } = true;
 

@@ -134,6 +134,7 @@ namespace SquashClash.Capture
                             bool own=human.RacketSign<0;since=-1;
                             if(own?forehand:backhand)continue;
                             if(own)forehand=true;else backhand=true;
+                            Debug.Log($"PRO-PASS {(own?"forehand":"backhand")} twist {human.Follow.Twist:F2} power {human.StrokePower:F2} shape {human.Shape}");
                             yield return Shoot(own?"remate-derecha":"remate-reves");
                         }
                         if(i%8==0)yield return null;
