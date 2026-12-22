@@ -1,0 +1,71 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using SquashClash.Core.Circuit;
+using SquashClash.Core.Rally;
+
+namespace SquashClash.Core.Tests.Circuit
+{
+    // Season circuit, criteria 1 and 2 (spec docs/superpowers/specs/2026-12-22-circuito-temporada.md).
+    public sealed class CircuitRosterTests
+    {
+        [Test]
+        public void Roster_HasTheHumanFirst_AndTwentyThreeRivalsWithTheirOwnNames()
+        {
+            Assert.That(CircuitRoster.Count, Is.EqualTo(24));
+            Assert.That(CircuitRoster.Players[CircuitRoster.HumanIndex].IsHuman, Is.True);
+            var names = new HashSet<string>();
+            for (int i = 0; i < CircuitRoster.Count; i++)
+            {
+                var player = CircuitRoster.Players[i];
+                Assert.That(player.Index, Is.EqualTo(i));
+                if (i == CircuitRoster.HumanIndex) continue;
+                Assert.That(player.IsHuman, Is.False, "player " + i);
+                Assert.That(string.IsNullOrWhiteSpace(player.Name), Is.False, "name of " + i);
+                Assert.That(string.IsNullOrWhiteSpace(player.City), Is.False, "city of " + i);
+                Assert.That(names.Add(player.Name), Is.True, "name repeated: " + player.Name);
+                Assert.That(player.Strength, Is.InRange(1, 99), "strength of " + player.Name);
+            }
+        }
+
+        [Test]
+        public void Roster_HoldsEveryRivalOfTheRoad_WithTheirStyleAndLevel()
+        {
+            foreach (var stage in CareerLadder.Stages)
+            {
+                var player = CircuitRoster.Players.SingleOrDefault(p => p.Name == stage.Rival);
+                Assert.That(player, Is.Not.Null, "missing " + stage.Rival);
+                Assert.That(player.Style, Is.EqualTo(stage.Style), stage.Rival);
+                Assert.That(player.Level, Is.EqualTo(stage.Level), stage.Rival);
+                Assert.That(player.City, Is.EqualTo(stage.City), stage.Rival);
+            }
+        }
+
+        [Test]
+        public void Roster_StrengthGrowsWithTheLevel()
+        {
+            var rivals = CircuitRoster.Players.Where(p => !p.IsHuman).ToList();
+            foreach (AiLevel level in Enum.GetValues(typeof(AiLevel)))
+                Assert.That(rivals.Count(p => p.Level == level), Is.GreaterThanOrEqualTo(3), "rivals at " + level);
+            double Mean(AiLevel level) => rivals.Where(p => p.Level == level).Average(p => p.Strength);
+            Assert.That(Mean(AiLevel.Easy), Is.LessThan(Mean(AiLevel.Medium)));
+            Assert.That(Mean(AiLevel.Medium), Is.LessThan(Mean(AiLevel.Hard)));
+            int strongestEasy = rivals.Where(p => p.Level == AiLevel.Easy).Max(p => p.Strength);
+            int weakestHard = rivals.Where(p => p.Level == AiLevel.Hard).Min(p => p.Strength);
+            Assert.That(strongestEasy, Is.LessThan(weakestHard));
+        }
+
+        [Test]
+        public void Week_RunsFromMondayToSunday_AndIgnoresTheTimeOfDay()
+        {
+            int monday = CircuitWeek.FromDate(new DateTime(2026, 12, 21, 0, 0, 1));
+            Assert.That(CircuitWeek.FromDate(new DateTime(2026, 12, 27, 23, 59, 59)), Is.EqualTo(monday));
+            Assert.That(CircuitWeek.FromDate(new DateTime(2026, 12, 24, 13, 30, 0)), Is.EqualTo(monday));
+            Assert.That(CircuitWeek.FromDate(new DateTime(2026, 12, 28)), Is.EqualTo(monday + 1));
+            Assert.That(CircuitWeek.FromDate(new DateTime(2026, 12, 20)), Is.EqualTo(monday - 1));
+            Assert.That(CircuitWeek.Monday(monday), Is.EqualTo(new DateTime(2026, 12, 21)));
+            Assert.That(CircuitWeek.Monday(monday).DayOfWeek, Is.EqualTo(DayOfWeek.Monday));
+        }
+    }
+}
