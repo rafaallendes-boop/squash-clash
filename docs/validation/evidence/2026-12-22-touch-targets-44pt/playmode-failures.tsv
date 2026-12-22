@@ -1,0 +1,3 @@
+test	result	message
+CA10a_TheRowFitsAboveTheLongestCard(Mini-375x812,Fondista)	Failed	Mini-375x812 Fondista (c) Spanish: Rival Torso (x:159.89, y:484.37, width:29.48, height:42.20) crosses card (x:15.60, y:525.74, width:358.70, height:274.48) | Expected: False | But was:  True
+LongestSummaryFitsWithTheStrokeAndRecords(Mini-375x812,Fondista)	Failed	Mini-375x812 Fondista (c) Rival Torso: figure (x:154.59, y:484.46, width:31.32, height:42.32) crosses card (x:15.60, y:525.74, width:358.70, height:274.48) | Expected: False | But was:  True

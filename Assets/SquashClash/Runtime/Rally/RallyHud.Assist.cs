@@ -1,3 +1,4 @@
+using SquashClash.Runtime.App;
 using SquashClash.Core.Localization;
 using SquashClash.Core.Shot;
 using SquashClash.Runtime.Shot;
@@ -47,7 +48,7 @@ namespace SquashClash.Runtime.Rally
                 resultAssist=new VisualElement{name="match-result-assist",pickingMode=PickingMode.Ignore};resultAssist.AddToClassList("sc-result-assist");
                 resultAssistText=Text("","sc-result-assist-text");resultAssistText.name="match-result-assist-text";resultAssist.Add(resultAssistText);
                 resultAssistOff=Add(resultAssist,"match-result-assist-off","",TakeGraduation);
-                resultAssistOff.AddToClassList("sc-result-assist-off");
+                resultAssistOff.AddToClassList("sc-result-assist-off");TouchTarget.Extend(resultAssistOff,true);
             }
             resultAssistText.text=Loc.Get("result.assistInvite");resultAssistOff.text=Loc.Get("result.assistOff");
             if(resultAssist.parent!=resultCard)resultCard.Insert(resultCard.IndexOf(resultActions),resultAssist);
