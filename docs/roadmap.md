@@ -1,6 +1,6 @@
 # Roadmap de trabajo — Squash Titans
 
-Corte del 22 dic 2026, 07:31 hora de Chile, con `main` en `bea9ff95` (merge de #271, RAL-212, a las 07:14). El nombre oficial del juego es «Squash Titans» desde el 15 dic. Fusiones comprobadas con `git log --first-parent` y `gh`. Lo que depende de registros locales del Mac, que no están versionados, se indica como tal. El estado en App Store Connect no se consultó para este corte ([detalle](#testflight-y-app-store)). Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
+Corte del 22 dic 2026, 07:31 hora de Chile, con `main` en `bea9ff95` (merge de #271, RAL-212, a las 07:14). El nombre oficial del juego es «Squash Titans» desde el 15 dic. Fusiones comprobadas con `git log --first-parent` y `gh`. Lo que depende de registros locales del Mac, que no están versionados, se indica como tal. Después de ese corte solo se agregó la confirmación de la cuenta `@squashtitans`, de las 07:36 ([Build grande](#build-grande)). El estado en App Store Connect no se consultó para este corte ([detalle](#testflight-y-app-store)). Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
 
 ## Hecho desde el 25 nov
 
@@ -141,7 +141,9 @@ La build grande lleva lo que quede **fusionado y con las puertas en verde** de:
 | RAL-211: zonas táctiles de 44 pt en el iPhone SE | Sin fusionar |
 | Esta actualización del roadmap ([#272](https://github.com/rafaallendes-boop/squash-clash/pull/272)) | Sin fusionar |
 
-Cada fusión necesita el sí de Rafael sobre el head exacto. Lo que ya está en `main`, hasta #271, forma parte de la base. Como `main` ya trae el video 9:16, antes de publicarla falta que Rafael confirme la cuenta `@squashtitans` ([pendiente](#pendiente)).
+Cada fusión necesita el sí de Rafael sobre el head exacto. Lo que ya está en `main`, hasta #271, forma parte de la base.
+
+**D2 de RAL-212, confirmada.** `main` ya trae el video 9:16, que muestra la cuenta `@squashtitans`, y la spec pedía que Rafael confirmara que existe y es suya antes de publicar una build con el clip. El 22 dic a las 07:36 hora de Chile, en el chat de SC-PM, Rafael dijo, literal: «La cuenta de squashtitans es mía» ([spec §10](superpowers/specs/2026-12-21-best-point-vertical-share.md)).
 
 ## En curso
 
@@ -200,7 +202,6 @@ Lo que consta en el repo o en registros locales del Mac. Una subida correcta no 
 
 - **Intro «VS».** Los 2 tests nuevos sin autorización de cambio: `TwentyIntrosLeaveNothingBehind` y `Rematch_CutsItAtOnce_AndItHappensAgain`. Se pueden corregir en la implementación sin cambiar sus aserciones.
 - **Pase Pro.** Con el resultado del encargo del arnés y su revisión, decidir si se aprueba el cambio del test y la fusión.
-- **Cuenta `@squashtitans` (D2 de RAL-212).** Antes de publicar una build con el clip, Rafael confirma que la cuenta existe y es suya. `main` ya trae el clip. [Spec §10](superpowers/specs/2026-12-21-best-point-vertical-share.md), [informe](reviews/2026-12-21-best-point-vertical-share.md).
 - **RAL-212.** Las observaciones de la revisión: franjas planas en «A ras de cancha» (en pulido), pantalla que puede quedar sin apagarse tras «Demo» en builds de desarrollo (en pulido) y el letrero de la Show Court cortado en dos ángulos, con la decisión D3 de la spec sin registrar. El informe de la entrega ubica las franjas en «esquina de vidrio»; la revisión midió que salen en «A ras de cancha» (registro local: `sc-work-reviews/2026-12-22-review-pr271-ral212.md`).
 - **App Store 1.0.** La ficha y la publicación son de Rafael ([AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes)). Con la 2131 en revisión, falta publicar la privacidad y el soporte de [#248](https://github.com/rafaallendes-boop/squash-clash/pull/248): el registro del 16 dic pedía hacerlo antes del envío y `origin/gh-pages` no ha cambiado.
 - **Prueba presencial con 3–5 personas.** No hay resultados en el repo. [RAL-132](https://linear.app/rallyiq/issue/RAL-132/ola0-prueba-presencial-con-3-a-5-personas), [guion](release/2026-12-15-guion-prueba-presencial.md).
