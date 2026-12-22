@@ -578,3 +578,9 @@ Efecto:
 ## 20 dic 2026 — Borrador de soporte de #258
 
 - **00:55, hora de Chile.** Rafael autorizó ampliar la excepción de `Application.OpenURL` exclusivamente en `StoreLinks.cs` al `mailto:` fijo de soporte formado por `FeedbackMail.DraftUrl`. `TryOpen` admite ese borrador y las tres URLs propias de privacidad y soporte por coincidencia exacta. El borrador lleva destinatario fijo y texto editable localizado. La persona decide si lo envía desde su app de correo. Se mantiene «Data Not Collected». [PR #258](https://github.com/rafaallendes-boop/squash-clash/pull/258)
+
+## 22 dic 2026 — El arnés del test protegido de Pase Pro controla el instante del saque
+
+- **07:23, hora de Chile.** En la tarjeta del chat de SC-Lead «¿Autorizas un encargo aparte para que el test protegido de Pase Pro controle el instante del saque, cambiando su arnés sin tocar la tolerancia?», Rafael eligió «Sí, autorizar ese encargo aparte».
+- Alcance: solo el arnés de `ZPointReactionPoseSimulationTests`. No cambia la tolerancia ni las aserciones de métricas, el reloj, el contrato de contacto, el juego ni otros tests protegidos. Las corridas fallidas anteriores siguen registradas como fallidas.
+- No aprueba fusionar Pase Pro ni este cambio: la fusión necesita el sí de Rafael sobre el head exacto. [Evidencia](../validation/evidence/2026-12-22-pase-pro-harness-serve-instant/README.md).
