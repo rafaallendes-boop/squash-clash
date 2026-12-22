@@ -118,9 +118,10 @@ namespace SquashClash.Core.Rally
                     if (mode == RivalPersonaMode.Reckless) { k.Risk = .5; k.AttackBase = .6; }
                     break;
                 case RivalPersonaId.Reader:
-                    // Varied play leaves him a plain Completo. A predictable deep game is read: he waits for it behind the T and answers from the
-                    // corner with the two-wall shot. Drops stay as they are: from up the court the next deep ball passed him (review of 22 Dec).
-                    if (mode == RivalPersonaMode.Reading) { k.Wait = .7; k.Boast = 1.2; }
+                    // Varied play leaves him a plain Completo. A predictable deep game is read: he waits for it behind the T, answers long with long and
+                    // from the corner with the two-wall shot. He knows where the ball is coming, so he is never rushed into a forced reply (Defense)
+                    // and after a short one he goes back to his wait, not up to the T (Cover), where the next deep ball passed him.
+                    if (mode == RivalPersonaMode.Reading) { k.Wait = .75; k.Long = 1.4; k.Risk = 1.5; k.Boast = 2; k.Defense = 0; k.Cover = 0; }
                     break;
                 case RivalPersonaId.Champion:
                     // Every corner (away weight) and more attack the further up he strikes; one plan per game, safe on his game ball.
