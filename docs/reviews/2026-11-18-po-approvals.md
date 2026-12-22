@@ -613,3 +613,8 @@ Precisa la tercera respuesta de las 10:00: se quita solo la comparación de la r
 - **DELEGADA al lead** (Rafael le delegó decidir). Recibida por Claude el 22 dic poco antes de las 12:52, hora de Chile, literal: «Decisión del lead (Rafa me delegó decidir): opción 2. Cambia la implementación para que al tocar Revancha la celebración deje zapatos y sombra en reposo, con TDD, y deja AssertUntouched completo, zapato izquierdo incluido. Si eso rompe otra cosa, vuelve a la opción 1 solo para lo mínimo y anótalo.»
 
 Efecto: deja sin uso la excepción de las 12:20 y la tercera respuesta de las 10:00. `Rematch_CutsItAtOnce_AndItHappensAgain` vuelve a llamar a `AssertUntouched` entera.
+
+## 22 dic 2026 — Nate sin la exigencia de dos paredes
+
+- **12:56, hora de Chile.** Claude preguntó a Rafael si quitaba la exigencia de atacar con dos paredes cuando Nate «lee» al jugador (criterio 7 de la [spec de rivales con personalidad](../superpowers/specs/2026-12-22-rivales-con-personalidad.md)), porque impedía que seguir el consejo rindiera más (criterio 13). Rafael respondió, literal: «Sí, quítala».
+- Efecto: se quita el mínimo de +10 pp de ataque desde la esquina. El tope de +5 pp que lo reemplaza y los pesos de Nate son **DELEGADA a Claude**. No cambian el umbral de lectura de 0,75, los demás criterios ni la banda de ±8 pp.

@@ -75,7 +75,7 @@ Un estilo es un conjunto de pesos que decide qué golpe elige el rival. Una pers
 |---|---|---|---|
 | Santi Tongoy | Espera sobre la T y busca la volea | **En racha**, con 2 puntos seguidos | Alto y largo, para sacarlo de la T |
 | Cote Errázuriz | Ataca desde delante de la T; desde el fondo juega como «Completo» | **Al todo o nada**, 2 o más abajo | Tenerlo al fondo |
-| Nate Holloway | «Completo» normal si varías | **Leyéndote**: te espera más atrás y responde con dos paredes | Variar alto, bajo y largo |
+| Nate Holloway | «Completo» normal si varías | **Leyéndote**: te espera más atrás, no se apura y responde largo | Variar alto, bajo y largo |
 | Lucho Paredes | Busca los rincones y ataca más cuanto más adelante pega | Un plan por juego: **Paciente**, **Al ataque**, **Decisivo**; **Seguro** en su bola de game | Alto y largo |
 
 ### 4.2 Subjefes (incremento 3)
@@ -88,6 +88,10 @@ Una sola costumbre cada uno y **sin modos**: el subjefe enseña a leer a un riva
 | 7 | Tomi Peralta (Definidor) | Ataca también desde media pista | No dejarle la pelota a media pista |
 | 11 | Marcus Reed (Definidor) | Volea casi todo lo que alcanza | Globos altos que lo pasen |
 | 15 | Leo Cruz (Fondista) | Espera más atrás y alarga el punto | Una dejada que lo saque del fondo |
+
+Los subjefes no llevan avisos ni línea en la tarjeta: el texto de los jefes («Al fondo») contradiría sus consejos.
+
+**Criterios**, fijados antes de elegir los valores: Pancho elige el lado contrario al menos 10 puntos porcentuales (pp) más que su estilo. Tomi ataca desde media pista al menos 10 pp más, y desde la esquina del fondo como mucho 5 pp más. Marcus volea lo que alcanza al menos 15 pp más. Leo espera entre 0,2 y 0,6 m más atrás y juega largo al menos 5 pp más.
 
 ### 4.3 Avisos y tarjeta final (incremento 2)
 

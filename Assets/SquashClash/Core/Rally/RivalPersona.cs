@@ -4,7 +4,7 @@ namespace SquashClash.Core.Rally
     // Rival personalities (spec docs/superpowers/specs/2026-12-22-rivales-con-personalidad.md). A persona is a layer over a stage's style:
     // it changes only how the rival chooses (the RivalStyle weights), never noise, reach, physics, rules, timing or what the rival knows,
     // exactly like a style (spec 2026-11-19, 11.2). Its values live here, outside RallyParams, so the RallyParams hash does not move.
-    public enum RivalPersonaId { None, OwnsTheT, FrontAttacker, Reader, Champion }
+    public enum RivalPersonaId { None, OwnsTheT, FrontAttacker, Reader, Champion, Mover, MidcourtAttacker, Volleyer, Marathoner }
     // Base: the persona's own weights. Hot: Santi on a run. Reckless: Cote two points down. Reading: Nate has read a deep opponent.
     // Patient, Attacking, Decider: Lucho's plan for games 1, 2 and 3 (Decider is his base weights on purpose: the champion as he is).
     // Clutch: Lucho on his own game ball.
@@ -37,6 +37,10 @@ namespace SquashClash.Core.Rally
         private static readonly RivalPersona FrontAttackerPersona = new RivalPersona(RivalPersonaId.FrontAttacker);
         private static readonly RivalPersona ReaderPersona = new RivalPersona(RivalPersonaId.Reader);
         private static readonly RivalPersona ChampionPersona = new RivalPersona(RivalPersonaId.Champion);
+        private static readonly RivalPersona MoverPersona = new RivalPersona(RivalPersonaId.Mover);
+        private static readonly RivalPersona MidcourtAttackerPersona = new RivalPersona(RivalPersonaId.MidcourtAttacker);
+        private static readonly RivalPersona VolleyerPersona = new RivalPersona(RivalPersonaId.Volleyer);
+        private static readonly RivalPersona MarathonerPersona = new RivalPersona(RivalPersonaId.Marathoner);
 
         public static RivalPersona Get(RivalPersonaId id)
         {
@@ -46,19 +50,28 @@ namespace SquashClash.Core.Rally
                 case RivalPersonaId.FrontAttacker: return FrontAttackerPersona;
                 case RivalPersonaId.Reader: return ReaderPersona;
                 case RivalPersonaId.Champion: return ChampionPersona;
+                case RivalPersonaId.Mover: return MoverPersona;
+                case RivalPersonaId.MidcourtAttacker: return MidcourtAttackerPersona;
+                case RivalPersonaId.Volleyer: return VolleyerPersona;
+                case RivalPersonaId.Marathoner: return MarathonerPersona;
                 default: return null;
             }
         }
 
-        // Increment 1: the four chapter bosses. Every other stage, mini-bosses included, has none and decides as before.
+        // The four chapter bosses and, one habit each and no modes, the four mini-bosses (spec 2026-12-22-jefes-personalidad, §4.2). Every
+        // ordinary stage has none and decides as before.
         public static RivalPersona For(CareerStage stage)
         {
             if (stage == null) return null;
             switch (stage.Number)
             {
+                case 3: return MoverPersona;         // Pancho Sanhueza: «Si me das la T, te hago correr.»
                 case 4: return OwnsTheTPersona;      // Santi Tongoy: «Déjame la T, chico»
+                case 7: return MidcourtAttackerPersona; // Tomi Peralta: «A la primera, ataco.»
                 case 8: return FrontAttackerPersona; // Cote Errázuriz
+                case 11: return VolleyerPersona;     // Marcus Reed: «En el muelle mando yo.»
                 case 12: return ReaderPersona;       // Nate Holloway
+                case 15: return MarathonerPersona;   // Leo Cruz: «Llego a todas.»
                 case 16: return ChampionPersona;     // Lucho Paredes, the best-of-three final
                 default: return null;
             }
@@ -86,7 +99,8 @@ namespace SquashClash.Core.Rally
         private static RivalPersonaMode GamePlan(in PersonaSituation s)
             => s.Game <= 1 ? RivalPersonaMode.Patient : s.Game == 2 ? RivalPersonaMode.Attacking : RivalPersonaMode.Decider;
 
-        // The style this rival plays the point with. Absolute values, set over the stage's style (Completo for the four chapter bosses).
+        // The style this rival plays the point with. Absolute values, set over the stage's style (Completo for the four chapter bosses; a
+        // mini-boss's own Fondista or Definidor, of which he changes only his habit).
         public RivalStyle Apply(in RivalStyle style, in PersonaSituation s)
         {
             var k = new Knobs(style);
@@ -104,9 +118,10 @@ namespace SquashClash.Core.Rally
                     if (mode == RivalPersonaMode.Reckless) { k.Risk = .5; k.AttackBase = .6; }
                     break;
                 case RivalPersonaId.Reader:
-                    // Varied play leaves him a plain Completo. A predictable deep game is read: he waits for it behind the T and answers from the
-                    // corner with the two-wall shot. Drops stay as they are: from up the court the next deep ball passed him (review of 22 Dec).
-                    if (mode == RivalPersonaMode.Reading) { k.Wait = .7; k.Boast = 1.2; }
+                    // Varied play leaves him a plain Completo. A predictable deep game is read: he waits for it behind the T, answers long with long
+                    // and is never rushed into a forced reply (Defense); after a short ball he goes back to his wait, not up to the T (Cover), where
+                    // the next deep ball passed him. Two-wall shots only now and then: from the corner they gave points back (PO, 22 Dec).
+                    if (mode == RivalPersonaMode.Reading) { k.Wait = .75; k.Long = 1.4; k.Boast = .5; k.Defense = 0; k.Cover = 0; }
                     break;
                 case RivalPersonaId.Champion:
                     // Every corner (away weight) and more attack the further up he strikes; one plan per game, safe on his game ball.
@@ -117,6 +132,23 @@ namespace SquashClash.Core.Rally
                         case RivalPersonaMode.Attacking: k.AttackBase = .5; k.Drop = 1.5; k.VolleyBias = 0; break;
                     }
                     if (mode == RivalPersonaMode.Clutch) k.Risk += .5;
+                    break;
+                case RivalPersonaId.Mover:
+                    // Looks for the side you are not on. He keeps the Fondista's wait, so short balls still hurt him.
+                    k.Away = 2.5;
+                    break;
+                case RivalPersonaId.MidcourtAttacker:
+                    // The drop stays open two metres behind the T instead of one; from the back corner he is the plain Definidor.
+                    k.DropZone = 2;
+                    break;
+                case RivalPersonaId.Volleyer:
+                    // Takes early almost everything offered. A ball over him is never offered, so high lobs still pass him.
+                    k.VolleyBias = 1.6; k.VolleySteal = 1; k.VolleyMinK = 0;
+                    break;
+                case RivalPersonaId.Marathoner:
+                    // Waits deeper and keeps the point long; the drop is what takes him out of the back. Wait .7 is exactly the lower bound of
+                    // criterion 17 (0.2 m over the Fondista): at .9 the semifinal came out far harder than the final (spec §4.4 calibration).
+                    k.Wait = .7; k.Long = 1.7;
                     break;
             }
             return k.Build(style.Id);

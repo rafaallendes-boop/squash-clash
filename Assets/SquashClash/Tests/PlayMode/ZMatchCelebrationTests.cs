@@ -2,9 +2,11 @@ using System;
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using SquashClash.Core.Players;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Menu;
+using SquashClash.Runtime.Players;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
@@ -319,6 +321,8 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator InTheFinal_ItWaitsForTheCupToClose()
         {
             ZCareerPrefs.Seed(15);
+            // A returning player: with no saved pick the stage opens «Tu jugador» first. MobilityPreferenceIsolation puts the editor's value back.
+            PlayerPrefs.SetString(PlayerSelection.PublicPreferenceKey, PlayerCatalog.ReferenceId);
             flow.OpenMenu(); Refresh(); yield return null;
             Click("menu-career"); Refresh(); yield return null;
             Click("career-stage-16"); Refresh(); yield return null;

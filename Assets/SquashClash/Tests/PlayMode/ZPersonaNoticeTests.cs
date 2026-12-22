@@ -8,6 +8,7 @@ using SquashClash.Core.Rally;
 using SquashClash.Core.Simulation;
 using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
+using SquashClash.Runtime.Visual;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -20,14 +21,16 @@ namespace SquashClash.Runtime.Tests
     public sealed class ZPersonaNoticeTests : ZDeviceFixture
     {
         private const string Note = "rally-persona-note", Line = "match-result-persona", StaminaKey = "sc.hints.stamina";
-        private const int Santi = 3, Cote = 7, Nate = 11, Lucho = 15;
+        private const int Pancho = 2, Santi = 3, Cote = 7, Nate = 11, Lucho = 15;
         private Language previousLanguage, testLanguage;
         private bool languagePending;
         private int? staminaHint;
+        private bool introWasOn, celebrationWasOn;
         public static Language[] Languages = { Language.Spanish, Language.English };
 
         [SetUp] public void SavePrefs()
         {
+            introWasOn = MatchIntroView.On; celebrationWasOn = MatchCelebrationPose.On;
             ZCareerPrefs.SaveAndClear();
             staminaHint = PlayerPrefs.HasKey(StaminaKey) ? PlayerPrefs.GetInt(StaminaKey) : (int?)null;
         }
@@ -37,6 +40,7 @@ namespace SquashClash.Runtime.Tests
             try { yield return Shutdown(); }
             finally
             {
+                MatchIntroView.On = introWasOn; MatchCelebrationPose.On = celebrationWasOn;
                 RestoreLanguage(); ZCareerPrefs.Restore();
                 if (staminaHint.HasValue) PlayerPrefs.SetInt(StaminaKey, staminaHint.Value); else PlayerPrefs.DeleteKey(StaminaKey);
             }
@@ -68,7 +72,7 @@ namespace SquashClash.Runtime.Tests
             if (index > 0) ZCareerPrefs.Seed(index);
             Click("menu-career"); yield return Settle();
             Click("career-stage-" + (index + 1)); yield return Settle();
-            if (CareerLadder.Stages[index].IsBoss) { ZCareerPrefs.SkipPoster(root); yield return Settle(); }
+            if (CareerLadder.Stages[index].IsBossMatch) { ZCareerPrefs.SkipPoster(root); yield return Settle(); }
             Assert.That(flow.CareerStagePlaying, Is.EqualTo(index), "the stage match started");
         }
 
@@ -271,6 +275,20 @@ namespace SquashClash.Runtime.Tests
             Assert.That(NoteText(), Is.Empty);
         }
 
+        // A mini-boss plays with his habit and says nothing (§4.3): no weak-spot note for long winners, no card line on a win or a loss.
+        [UnityTest] public IEnumerator AMiniBoss_ShowsNoNote_AndNoResultLine()
+        {
+            yield return Stage(Pancho);
+            Assert.That(rally.PersonaId, Is.EqualTo(RivalPersonaId.Mover));
+            yield return Play(PlayerId.Human, true, "", RivalPersonaMode.Base);
+            yield return Play(PlayerId.Human, true, "", RivalPersonaMode.Base);
+            yield return Finish(PlayerId.Human, 7);
+            Assert.That(ResultLine(), Is.Empty, "win");
+            Click("match-result-rematch"); yield return Settle();
+            yield return Finish(PlayerId.Rival, 0);
+            Assert.That(ResultLine(), Is.Empty, "loss");
+        }
+
         [UnityTest] public IEnumerator Leaving_ClearsThePersona()
         {
             yield return Stage(Santi);
@@ -378,6 +396,45 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Shown(Find("match-result-rematch")), Is.True);
             Assert.That(Shown(Find("match-result-menu")), Is.True);
             AssertFits("match-result", screen + " " + language);
+        }
+
+        // As the app ships: the suite pins the match intro and the celebration off (MatchIntroSuitePin), so these two turn both on.
+        private IEnumerator StartThroughTheVs(int index)
+        {
+            yield return BootGame(Phones[2]);
+            MatchIntroView.On = true; MatchCelebrationPose.On = true;
+            ZCareerPrefs.Seed(index);
+            Click("menu-career"); Refresh(); yield return null;
+            Click("career-stage-" + (index + 1)); Refresh(); yield return null;
+            if (CareerLadder.Stages[index].IsBoss)
+            {
+                Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.CareerPoster), "the poster first");
+                for (int i = 0; i < 240 && flow.Screen == FirstRunScreen.CareerPoster; i++) flow.TickCareerPoster(1f / 60);
+            }
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.MatchIntro), "the «VS»");
+            Refresh(); yield return null;
+            for (int i = 0; i < 240 && flow.CareerStagePlaying != index; i++) flow.TickMatchIntro(1f / 60);
+            Assert.That(flow.CareerStagePlaying, Is.EqualTo(index), "the stage match started");
+            yield return Settle();
+        }
+
+        [UnityTest] public IEnumerator AsShipped_ABossAfterTheVs_AnnouncesHisRun_AndTheResultHasHisLine()
+        {
+            yield return StartThroughTheVs(Santi);
+            Assert.That(rally.PersonaId, Is.EqualTo(RivalPersonaId.OwnsTheT));
+            yield return Play(PlayerId.Rival, false, "", RivalPersonaMode.Base);
+            yield return Play(PlayerId.Rival, false, "Santi va en racha y se adueña de la T", RivalPersonaMode.Hot);
+            yield return Finish(PlayerId.Human, 3);
+            Assert.That(ResultLine(), Is.EqualTo("Le ganaste al fondo: 3 puntos"));
+            AssertFits("match-result", "as shipped");
+        }
+
+        [UnityTest] public IEnumerator AsShipped_AMiniBossAfterTheVs_HasItsHabit_AndNoNote()
+        {
+            yield return StartThroughTheVs(Pancho);
+            Assert.That(rally.PersonaId, Is.EqualTo(RivalPersonaId.Mover));
+            EndPointAs(PlayerId.Rival); yield return Settle();
+            Assert.That(NoteText(), Is.Empty);
         }
     }
 }
