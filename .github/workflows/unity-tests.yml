@@ -1,6 +1,8 @@
-# Unity EditMode and PlayMode tests on GitHub-hosted Linux runners (GameCI).
-# This is an extra, parallel check. The official PlayMode gate is still the
-# PO's Mac (AGENTS.md §3). Setup and secrets: docs/ci/github-actions-unity.md.
+# Unity EditMode tests on GitHub-hosted Linux runners (GameCI).
+# PlayMode stays on the PO's Mac, the official gate (AGENTS.md §3): on these
+# runners there is no GPU, URP renders in software at under 1 fps and the
+# suite cannot finish in 2 hours (measured 22 Dec 2026). Setup, secrets and
+# that measurement: docs/ci/github-actions-unity.md.
 name: Unity tests
 
 on:
@@ -12,13 +14,8 @@ on:
       - 'Marketing/**'
   workflow_dispatch:
     inputs:
-      mode:
-        description: 'Which tests to run'
-        type: choice
-        options: [all, editmode, playmode]
-        default: all
       filter:
-        description: 'Optional -testFilter (no spaces). With a filter, PlayMode runs as one job.'
+        description: 'Optional EditMode -testFilter (no spaces).'
         type: string
         required: false
         default: ''
@@ -44,32 +41,15 @@ jobs:
           sparse-checkout: ProjectSettings
       - id: plan
         env:
-          MODE: ${{ github.event.inputs.mode || 'all' }}
           FILTER: ${{ github.event.inputs.filter || '' }}
         run: |
           python3 - <<'PY'
           import json, os
-          mode = os.environ['MODE']
           flt = os.environ['FILTER'].strip()
           if ' ' in flt:
               raise SystemExit('El filtro no puede tener espacios.')
-          prefix = r'^SquashClash\.Runtime\.Tests\.'
-          # Contiguous, exhaustive class-name ranges, balanced on the Mac
-          # durations of the 14 Dec full run (~10, ~7 and ~12 min there).
-          playmode_groups = {
-              'playmode-1': prefix + r'([^Z]|Z[A-D])',
-              'playmode-2': prefix + r'Z[E-Q]',
-              'playmode-3': prefix + r'Z([R-Z]|[^A-Z])',
-          }
-          jobs = []
-          if mode in ('all', 'editmode'):
-              jobs.append({'id': 'editmode', 'mode': 'editmode',
-                           'assembly': 'SquashClash.Core.Tests', 'filter': flt})
-          if mode in ('all', 'playmode'):
-              groups = {'playmode': flt} if flt else playmode_groups
-              for gid, gflt in groups.items():
-                  jobs.append({'id': gid, 'mode': 'playmode',
-                               'assembly': 'SquashClash.Runtime.Tests', 'filter': gflt})
+          jobs = [{'id': 'editmode', 'mode': 'editmode',
+                   'assembly': 'SquashClash.Core.Tests', 'filter': flt}]
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
               out.write('matrix=' + json.dumps({'include': jobs}) + '\n')
               out.write('ids=' + ','.join(job['id'] for job in jobs) + '\n')
@@ -86,7 +66,7 @@ jobs:
     name: ${{ matrix.id }}
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -135,7 +115,7 @@ jobs:
         # with code 1 before starting Unity.
         uses: game-ci/unity-test-runner@v4.3.3
         # Below the job timeout, so the log tail and artifacts still run.
-        timeout-minutes: 100
+        timeout-minutes: 50
         # The verdict comes from scripts/ci/summarize-unity-results.py below,
         # which knows the Linux-only environment failures listed in AGENTS.md.
         continue-on-error: true

@@ -2,9 +2,10 @@
 """Verdict for the Unity test jobs in .github/workflows/unity-tests.yml.
 
 Mirrors the checks of scripts/test.sh (XML present, total > 0, no failures,
-no compiler errors) and adds the Linux-only environment failures that
-AGENTS.md §3 already lists. Those are reported, never hidden, and do not
-replace the official PlayMode gate on the PO's Mac.
+no compiler errors) and lists known CI environment failures separately:
+the Linux PlayMode classes from AGENTS.md §3 and the root-in-container
+EditMode test below. Those are reported, never hidden, and do not replace
+the official gate on the PO's Mac.
 
 Usage:
   summarize-unity-results.py job <artifacts-dir> <job-id>
@@ -21,6 +22,12 @@ from xml.etree import ElementTree
 # AGENTS.md §3: on Linux these PlayMode classes fail for environment reasons
 # when the Mac gives the full count.
 KNOWN_LINUX_ENV = {'GesturePreviewTests', 'ReticleVisibilityTests', 'ShotRollbackTests'}
+# GameCI runs Unity as root inside its container, so chmod 555 does not stop
+# writes and this test cannot fail the save it expects to fail. CI-only
+# environment failure (decision of 22 Dec 2026; see docs/ci/github-actions-unity.md).
+KNOWN_CI_ENV_TESTS = {
+    'SquashClash.Core.Tests.Config.PresetStoreTests.ReadOnlyDirectory_ReturnsErrorsAndKeepsSavedFiles',
+}
 COMPILE_ERROR = re.compile(r'error CS\d+|Scripts have compiler errors')
 
 
@@ -52,7 +59,8 @@ def read_job(folder):
             elif result == 'Skipped':
                 stats['skipped'] += 1
             elif result == 'Failed':
-                (stats['known'] if class_name(case) in KNOWN_LINUX_ENV else stats['failed']).append(name)
+                known = class_name(case) in KNOWN_LINUX_ENV or name in KNOWN_CI_ENV_TESTS
+                (stats['known'] if known else stats['failed']).append(name)
             else:
                 # Inconclusive / NotEvaluated / anything else is never a pass.
                 stats['other'].append(f'{name} ({result or "sin resultado"})')
@@ -94,12 +102,12 @@ def job_mode(folder, job_id):
     verdict = 'FAIL' if problems else 'OK'
     lines = [f'### {job_id}: {verdict}', '',
              f'RESULT: total={stats["total"]} passed={stats["passed"]} '
-             f'failed={len(stats["failed"])} known_linux_env={len(stats["known"])} '
+             f'failed={len(stats["failed"])} known_ci_env={len(stats["known"])} '
              f'skipped={stats["skipped"]} not_evaluated={len(stats["other"])}', '']
     lines += [f'- {p}' for p in problems] + ([''] if problems else [])
     lines += listing('Fallidos', stats['failed'])
     lines += listing('Sin aprobar', stats['other'])
-    lines += listing('Fallas de entorno Linux conocidas (AGENTS §3; el Mac debe dar el recuento completo)',
+    lines += listing('Fallas de entorno conocidas de CI (no cuentan aquí; el Mac debe dar el recuento completo)',
                      stats['known'])
     write_summary(lines)
     return 1 if problems else 0
@@ -111,7 +119,7 @@ def all_mode(root, expected_ids):
     present = {p.name for p in folders}
     missing = [job for job in expected_ids if f'unity-{job}' not in present]
     lines = ['## Unity tests en Linux: resumen', '',
-             '| Job | Total | Pasan | Fallan | Entorno Linux | Veredicto |', '|---|---|---|---|---|---|']
+             '| Job | Total | Pasan | Fallan | Entorno CI | Veredicto |', '|---|---|---|---|---|---|']
     seen, duplicates, failing, grand = {}, [], 0, 0
     for folder in folders:
         stats, problems = read_job(folder)
