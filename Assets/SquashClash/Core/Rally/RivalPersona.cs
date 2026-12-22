@@ -4,7 +4,7 @@ namespace SquashClash.Core.Rally
     // Rival personalities (spec docs/superpowers/specs/2026-12-22-rivales-con-personalidad.md). A persona is a layer over a stage's style:
     // it changes only how the rival chooses (the RivalStyle weights), never noise, reach, physics, rules, timing or what the rival knows,
     // exactly like a style (spec 2026-11-19, 11.2). Its values live here, outside RallyParams, so the RallyParams hash does not move.
-    public enum RivalPersonaId { None, OwnsTheT, FrontAttacker, Reader, Champion }
+    public enum RivalPersonaId { None, OwnsTheT, FrontAttacker, Reader, Champion, Mover, MidcourtAttacker, Volleyer, Marathoner }
     // Base: the persona's own weights. Hot: Santi on a run. Reckless: Cote two points down. Reading: Nate has read a deep opponent.
     // Patient, Attacking, Decider: Lucho's plan for games 1, 2 and 3 (Decider is his base weights on purpose: the champion as he is).
     // Clutch: Lucho on his own game ball.
@@ -37,6 +37,10 @@ namespace SquashClash.Core.Rally
         private static readonly RivalPersona FrontAttackerPersona = new RivalPersona(RivalPersonaId.FrontAttacker);
         private static readonly RivalPersona ReaderPersona = new RivalPersona(RivalPersonaId.Reader);
         private static readonly RivalPersona ChampionPersona = new RivalPersona(RivalPersonaId.Champion);
+        private static readonly RivalPersona MoverPersona = new RivalPersona(RivalPersonaId.Mover);
+        private static readonly RivalPersona MidcourtAttackerPersona = new RivalPersona(RivalPersonaId.MidcourtAttacker);
+        private static readonly RivalPersona VolleyerPersona = new RivalPersona(RivalPersonaId.Volleyer);
+        private static readonly RivalPersona MarathonerPersona = new RivalPersona(RivalPersonaId.Marathoner);
 
         public static RivalPersona Get(RivalPersonaId id)
         {
@@ -46,6 +50,10 @@ namespace SquashClash.Core.Rally
                 case RivalPersonaId.FrontAttacker: return FrontAttackerPersona;
                 case RivalPersonaId.Reader: return ReaderPersona;
                 case RivalPersonaId.Champion: return ChampionPersona;
+                case RivalPersonaId.Mover: return MoverPersona;
+                case RivalPersonaId.MidcourtAttacker: return MidcourtAttackerPersona;
+                case RivalPersonaId.Volleyer: return VolleyerPersona;
+                case RivalPersonaId.Marathoner: return MarathonerPersona;
                 default: return null;
             }
         }

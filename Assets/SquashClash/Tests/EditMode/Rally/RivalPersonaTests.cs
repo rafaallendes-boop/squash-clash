@@ -43,11 +43,13 @@ namespace SquashClash.Core.Tests.Rally
         [Test] public void Criterion01_RallyParamsHash_IsUnchanged()
             => Assert.That(new RallyParams().Hash, Is.EqualTo("188e3c238238"));
 
-        // Criterion 2: only the chapter bosses have a persona in this increment; every other stage, mini-bosses included, decides as today.
-        [Test] public void Criterion02_OnlyTheChapterBossesHaveAPersona()
+        // Criterion 2: only the eight boss-match stages have a persona (spec 2026-12-22-jefes-personalidad, §4.2, increment 3 added the mini-bosses);
+        // every ordinary stage decides as today.
+        [Test] public void Criterion02_OnlyTheBossMatchStagesHaveAPersona()
         {
             var expected = new Dictionary<int, RivalPersonaId>
-            { { 4, RivalPersonaId.OwnsTheT }, { 8, RivalPersonaId.FrontAttacker }, { 12, RivalPersonaId.Reader }, { 16, RivalPersonaId.Champion } };
+            { { 4, RivalPersonaId.OwnsTheT }, { 8, RivalPersonaId.FrontAttacker }, { 12, RivalPersonaId.Reader }, { 16, RivalPersonaId.Champion },
+              { 3, RivalPersonaId.Mover }, { 7, RivalPersonaId.MidcourtAttacker }, { 11, RivalPersonaId.Volleyer }, { 15, RivalPersonaId.Marathoner } };
             foreach (var stage in CareerLadder.Stages)
             {
                 var persona = RivalPersona.For(stage);
@@ -55,7 +57,7 @@ namespace SquashClash.Core.Tests.Rally
                 {
                     Assert.That(persona, Is.Not.Null, "stage " + stage.Number);
                     Assert.That(persona.Id, Is.EqualTo(id), "stage " + stage.Number);
-                    Assert.That(stage.IsBoss, Is.True, "stage " + stage.Number + " is a chapter boss");
+                    Assert.That(stage.IsBossMatch, Is.True, "stage " + stage.Number + " is a boss match");
                 }
                 else Assert.That(persona, Is.Null, "stage " + stage.Number);
             }
@@ -214,6 +216,83 @@ namespace SquashClash.Core.Tests.Rally
             // Personas that do not read a field ignore it: Santi does not care about the read, Nate does not care about runs.
             Assert.That(RivalPersona.Get(RivalPersonaId.OwnsTheT).Mode(At(read: 1)), Is.EqualTo(RivalPersonaMode.Base));
             Assert.That(RivalPersona.Get(RivalPersonaId.Reader).Mode(At(ownRun: 5)), Is.EqualTo(RivalPersonaMode.Base));
+        }
+
+        // Mini-bosses (spec 2026-12-22-jefes-personalidad, §4.2): one habit each over the stage's own style, no modes. Choices are read at the
+        // stage's own level and boss noise, as the game plays them. Margins fixed before the weights.
+        private static CareerStage Stage(int number) => CareerLadder.Stages[number - 1];
+        private static RivalStyle Plain(RallyContext c, int number) => RivalStyle.For(c.Params, Stage(number).Style);
+        private static RivalStyle Mini(RallyContext c, int number, RivalPersonaId id) => RivalPersona.Get(id).Apply(Plain(c, number), At());
+        private static RivalAi StageAi(RallyContext c, int number, RivalStyle style)
+            => new RivalAi(c, Stage(number).Difficulty(c.Params), style, 7, Stage(number).Level);
+
+        [Test] public void Criterion14_Pancho_MovesYou_ToTheSideAwayFromYou()
+        {
+            var c = Context(); var own = OwnPlan(c, new Vector3(1.6f, .8f, 6.5f));
+            // Mirrored opponents beside the T, so neither straight nor cross is favoured by the geometry.
+            double AwaySide(RivalStyle style)
+            {
+                double total = 0;
+                foreach (var x in new[] { 1.5f, 4.9f })
+                    total += Share(Sample(StageAi(c, 3, style), Observe(c, new Vector2(x, 5.9f)), own), s => (s.Option.Zone.x - 3.2f) * (x - 3.2f) < 0);
+                return total / 2;
+            }
+            double plain = AwaySide(Plain(c, 3)), pancho = AwaySide(Mini(c, 3, RivalPersonaId.Mover));
+            Assert.That(pancho - plain, Is.GreaterThanOrEqualTo(.10), "away side: " + pancho + " vs " + plain);
+            Assert.That(Mini(c, 3, RivalPersonaId.Mover).WaitBehindT, Is.EqualTo(Plain(c, 3).WaitBehindT), "he still hangs back: short balls are his weakness");
+        }
+
+        [Test] public void Criterion15_Tomi_AttacksFromMidcourt_NotFromTheBackCorner()
+        {
+            var c = Context(); var onT = Observe(c, new Vector2(3.2f, 5.5f));
+            var mid = OwnPlan(c, new Vector3(1.6f, .8f, 6.8f)); var corner = OwnPlan(c, new Vector3(.9f, .8f, 8.6f));
+            var plain = Plain(c, 7); var tomi = Mini(c, 7, RivalPersonaId.MidcourtAttacker);
+            double plainMid = Share(Sample(StageAi(c, 7, plain), onT, mid), Attack), tomiMid = Share(Sample(StageAi(c, 7, tomi), onT, mid), Attack);
+            Assert.That(tomiMid - plainMid, Is.GreaterThanOrEqualTo(.10), "midcourt: " + tomiMid + " vs " + plainMid);
+            double plainBack = Share(Sample(StageAi(c, 7, plain), onT, corner), Attack), tomiBack = Share(Sample(StageAi(c, 7, tomi), onT, corner), Attack);
+            Assert.That(tomiBack - plainBack, Is.LessThanOrEqualTo(.05), "back corner: " + tomiBack + " vs " + plainBack);
+        }
+
+        [Test] public void Criterion16_Marcus_VolleysWhatHeIsOffered()
+        {
+            var c = Context();
+            // A volley from behind the T against a bounce he could attack in front of it: the plain Definidor already volleys most offers in the
+            // usual geometries (.83-.90), which leaves no room for the margin; here he volleys about half.
+            var own = WithVolley(c, OwnPlan(c, new Vector3(1.6f, .8f, 3.5f), .4), new Vector3(1.7f, 1.2f, 6.8f));
+            var o = Observe(c, new Vector2(3.2f, 7.5f));
+            double plain = Share(Sample(StageAi(c, 11, Plain(c, 11)), o, own), s => s.Volley);
+            double marcus = Share(Sample(StageAi(c, 11, Mini(c, 11, RivalPersonaId.Volleyer)), o, own), s => s.Volley);
+            Assert.That(marcus - plain, Is.GreaterThanOrEqualTo(.15), "volleys: " + marcus + " vs " + plain);
+        }
+
+        [Test] public void Criterion17_Leo_WaitsDeeper_AndPlaysLonger()
+        {
+            var c = Context(); var plain = Plain(c, 15); var leo = Mini(c, 15, RivalPersonaId.Marathoner);
+            Assert.That(StageAi(c, 15, leo).Wait.y - StageAi(c, 15, plain).Wait.y, Is.InRange(.2f - 1e-4f, .6f + 1e-4f), "waits deeper");
+            var own = OwnPlan(c, new Vector3(1.6f, .8f, 6.5f)); var o = Observe(c, new Vector2(2, 8.5f));
+            double basic = Share(Sample(StageAi(c, 15, plain), o, own), s => s.Option.Long), longer = Share(Sample(StageAi(c, 15, leo), o, own), s => s.Option.Long);
+            Assert.That(longer - basic, Is.GreaterThanOrEqualTo(.05), "long: " + longer + " vs " + basic);
+        }
+
+        // One habit, no plan changes: Base in every situation, the stage's style family, finite weights (Fondista's closed drop zone, -inf,
+        // is the style's own and is inherited).
+        [TestCase(3, RivalPersonaId.Mover)][TestCase(7, RivalPersonaId.MidcourtAttacker)][TestCase(11, RivalPersonaId.Volleyer)][TestCase(15, RivalPersonaId.Marathoner)]
+        public void Criterion18_MiniBosses_HaveNoModes(int number, RivalPersonaId id)
+        {
+            var c = Context(); var persona = RivalPersona.Get(id); var plain = Plain(c, number);
+            var first = persona.Apply(plain, At());
+            foreach (var s in new[] { At(), At(ownRun: 5), At(opponent: 5, opponentRun: 5), At(own: 6, opponent: 2), At(read: 1), At(read: 0),
+                At(ownGames: 1, opponentGames: 1, bestOfThree: true) })
+            {
+                Assert.That(persona.Mode(s), Is.EqualTo(RivalPersonaMode.Base));
+                var style = persona.Apply(plain, s);
+                Assert.That(style, Is.EqualTo(first), "the same weights in every situation");
+                Assert.That(style.Id, Is.EqualTo(Stage(number).Style));
+                foreach (var w in new[] { style.LongWeight, style.AwayWeight, style.TimeWeight, style.DropWeight, style.RiskAversion, style.DefenseSlackS, style.DropMinSlackS,
+                    style.AttackBase, style.AttackAhead, style.VolleyBias, style.VolleyMinKS, style.VolleySteal, style.WaitBehindT, style.CoverDepth, style.BoastWeight })
+                    Assert.That(double.IsNaN(w) || double.IsInfinity(w), Is.False, id + " has a finite weight");
+                Assert.That(style.DropZoneAhead == plain.DropZoneAhead || !double.IsNaN(style.DropZoneAhead) && !double.IsInfinity(style.DropZoneAhead), Is.True);
+            }
         }
 
         // Criterion 11: the runs follow the points (a replayed point changes nothing) and the situation is read from the rival's side.

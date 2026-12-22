@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 namespace SquashClash.Runtime.Tests
 {
-    // Rival personalities (spec docs/superpowers/specs/2026-12-22-rivales-con-personalidad.md, §5, criterion 10): the chapter boss's match
+    // Rival personalities (spec docs/superpowers/specs/2026-12-22-rivales-con-personalidad.md, §5, criterion 10): the boss's or mini-boss's match
     // plays with its persona from the first point; an ordinary stage has none. The stage is started as ZCareerNextStageTests does.
     public sealed class ZRivalPersonaTests : ZFirstRunFixture
     {
@@ -39,6 +39,14 @@ namespace SquashClash.Runtime.Tests
             Assert.That(rally.PersonaMode,Is.EqualTo(RivalPersonaMode.Base),"no run at 0-0");
             Assert.That(rally.RivalPlayStyle.Id,Is.EqualTo(RivalStyleId.Completo));
             Assert.That(rally.RivalPlayStyle.WaitBehindT,Is.EqualTo(0).Within(1e-12),"Santi waits on the T");
+        }
+        [UnityTest] public IEnumerator Criterion10_AMiniBoss_HasItsHabit_FromTheFirstPoint()
+        {
+            yield return StartStage(2);
+            Assert.That(rally.PersonaId,Is.EqualTo(RivalPersonaId.Mover));
+            Assert.That(rally.PersonaMode,Is.EqualTo(RivalPersonaMode.Base));
+            Assert.That(rally.RivalPlayStyle.Id,Is.EqualTo(RivalStyleId.Fondista));
+            Assert.That(rally.RivalPlayStyle.AwayWeight,Is.GreaterThan(RivalStyle.For(rally.Params,RivalStyleId.Fondista).AwayWeight),"Pancho moves you");
         }
         [UnityTest] public IEnumerator Criterion10_AnOrdinaryStage_HasNoPersona()
         {
