@@ -37,7 +37,11 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       ids: ${{ steps.plan.outputs.ids }}
+      image: ${{ steps.plan.outputs.image }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ProjectSettings
       - id: plan
         env:
           MODE: ${{ github.event.inputs.mode || 'all' }}
@@ -69,6 +73,12 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
               out.write('matrix=' + json.dumps({'include': jobs}) + '\n')
               out.write('ids=' + ','.join(job['id'] for job in jobs) + '\n')
+              # The Editor assembly uses UnityEditor.iOS.Xcode, which only the
+              # iOS image ships; the default base image fails with CS0234.
+              version = next(line.split()[1] for line in open('ProjectSettings/ProjectVersion.txt')
+                             if line.startswith('m_EditorVersion:'))
+              out.write(f'image=unityci/editor:ubuntu-{version}-ios-3\n')
+              print('image', version)
           print(json.dumps(jobs, indent=2))
           PY
 
@@ -133,6 +143,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           unityVersion: auto
+          customImage: ${{ needs.plan.outputs.image }}
           testMode: ${{ matrix.mode }}
           artifactsPath: artifacts/${{ matrix.id }}
           # v4.3.3 always passes -enableCodeCoverage, but the project does not

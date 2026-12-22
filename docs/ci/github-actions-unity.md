@@ -13,6 +13,7 @@ El workflow `.github/workflows/unity-tests.yml` corre las pruebas de EditMode y 
 - **Caché:** la carpeta `Library` se guarda por versión de Unity, paquetes y ProjectSettings, y se renueva cuando cambian los `Assets`.
 - **Resultados:** cada job sube su XML y el log de Unity como artefacto `unity-<job>` y escribe un resumen en la página de la corrida.
 - **Versión fija de GameCI:** se usa `game-ci/unity-test-runner@v4.3.3`, la última que corre Unity en Docker sin intermediarios. Desde v4.4.0 la acción pasa por la CLI de GameCI, y el 22 dic 2026 esa CLI (v0.1.84) rechazó la opción `--no-coverageEnabled` que la misma acción le manda y terminó con código 1 antes de abrir Unity. Antes de subir de versión, probar con una corrida a mano.
+- **Imagen de Unity con iOS:** se usa `unityci/editor:ubuntu-<versión>-ios-3`, con la versión leída de `ProjectSettings/ProjectVersion.txt`. El código de editor usa `UnityEditor.iOS.Xcode`, que la imagen base no trae, y sin el módulo de iOS la compilación falla con CS0234.
 - **Sin cobertura de código:** v4.3.3 siempre pasa `-enableCodeCoverage`, pero el proyecto no incluye el paquete `com.unity.testtools.codecoverage`, así que no se instrumenta nada. GameCI advierte que la instrumentación puede botar PlayMode en Unity 6, y `scripts/test.sh` tampoco la usa.
 
 ## Cómo se decide el veredicto
