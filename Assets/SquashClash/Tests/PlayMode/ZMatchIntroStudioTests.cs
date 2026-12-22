@@ -166,7 +166,8 @@ namespace SquashClash.Runtime.Tests
             Assert.That(camera.targetTexture, Is.SameAs(texture));
             Assert.That(texture.width, Is.EqualTo(1206));
             Assert.That(texture.height, Is.EqualTo(1438));
-            Assert.That(texture.depth, Is.EqualTo(24));
+            // Authorised by the PO (22 Dec 2026, docs/reviews/2026-11-18-po-approvals.md): 24 bits or more. This Mac reports 32 for 24.
+            Assert.That(texture.depth, Is.GreaterThanOrEqualTo(24));
             Assert.That(texture.antiAliasing, Is.EqualTo(1));
             Assert.That(texture.format, Is.EqualTo(RenderTextureFormat.ARGB32));
 
@@ -201,7 +202,15 @@ namespace SquashClash.Runtime.Tests
                 }
                 return area.OrderByDescending(e => e.Value).First().Key;
             }
-            Assert.That(Shirt(studio.Player), Is.EqualTo((Color32)AthleteModel.Kit(PlayerCatalog.RetrieverId).Shirt), "home shirt");
+            // Authorised by the PO (22 Dec 2026, docs/reviews/2026-11-18-po-approvals.md): the kit colour is present, not the one that
+            // covers the most, which the flanks tint. Looked for under the sash: an away kit also wears the home colour, as its accent.
+            bool Wears(CharacterView figure, Color32 colour)
+            {
+                var mesh = figure.transform.Find("Torso").GetComponent<MeshFilter>().sharedMesh;
+                var v = mesh.vertices; var c = mesh.colors32;
+                return Enumerable.Range(0, v.Length).Any(i => v[i].y > .2f && v[i].y < .3f && c[i].Equals(colour));
+            }
+            Assert.That(Wears(studio.Player, (Color32)AthleteModel.Kit(PlayerCatalog.RetrieverId).Shirt), Is.True, "home shirt");
             Assert.That(Shirt(studio.Rival), Is.EqualTo((Color32)AthleteModel.Kit(PlayerCatalog.FinisherId, away: true).Shirt), "away shirt");
             // Left-handed player: the racket is held by the arm on +x. The rival is right-handed whatever the setting.
             float Hand(CharacterView figure, string side)

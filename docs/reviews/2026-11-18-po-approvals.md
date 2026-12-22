@@ -578,3 +578,13 @@ Efecto:
 ## 20 dic 2026 — Borrador de soporte de #258
 
 - **00:55, hora de Chile.** Rafael autorizó ampliar la excepción de `Application.OpenURL` exclusivamente en `StoreLinks.cs` al `mailto:` fijo de soporte formado por `FeedbackMail.DraftUrl`. `TryOpen` admite ese borrador y las tres URLs propias de privacidad y soporte por coincidencia exacta. El borrador lleva destinatario fijo y texto editable localizado. La persona decide si lo envía desde su app de correo. Se mantiene «Data Not Collected». [PR #258](https://github.com/rafaallendes-boop/squash-clash/pull/258)
+
+## 22 dic 2026 — Intro «VS»: dos aserciones de los tests del lote 2
+
+- **07:12, hora de Chile.** Rafael respondió la tarjeta «Decisiones para la build grande» en el chat de SC-Lead, en cita literal «Intro VS: autorizo cambiar las aserciones de los dos tests nuevos del lote 2 para comprobar que el color del equipamiento está presente y aceptar una profundidad de 24 bits o más.» La coordinación la transmitió a Claude.
+
+Alcance:
+- `ZMatchIntroStudioTests.TheRivalWearsAwayKitAndTheHandsAreTheirs`: la camiseta local pasa de exigir que (245,159,37) sea el color con más superficie a exigir que esté presente. Se busca bajo la franja, porque el equipamiento de visita también usa ese color como detalle.
+- `ZMatchIntroStudioTests.TheStudioIsIsolatedAndItsLensFramesTheScene`: la profundidad pasa de 24 exactos a 24 o más.
+- No cambia ninguna otra aserción de esos dos tests, ni la spec, ni sus criterios.
+- No cubre los otros dos fallos de la suite (`TwentyIntrosLeaveNothingBehind` y `Rematch_CutsItAtOnce_AndItHappensAgain`), que siguen pendientes de Rafael.
