@@ -20,7 +20,14 @@ namespace SquashClash.Runtime.Players
 
         public static PlayerProfile PublicProfile => Catalog.Resolve(PlayerPrefs.GetString(PlayerSelection.PublicPreferenceKey, ""));
 
-        public static PlayerProfile NextMatchProfile(bool devTools) => null;
+        // The profile the next match will play with: the lab's pick (or none, with the lab off) under the developer tools, else the public one.
+        public static PlayerProfile NextMatchProfile(bool devTools)
+        {
+#if UNITY_EDITOR || SQUASH_DEV
+            if (devTools) return ProfileForNewMatch();
+#endif
+            return PublicProfile;
+        }
 
 #if UNITY_EDITOR || SQUASH_DEV
         public static PlayerProfile Selected => Catalog.Resolve(PlayerPrefs.GetString(PlayerSelection.PreferenceKey, ""));
