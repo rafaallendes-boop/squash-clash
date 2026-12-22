@@ -183,20 +183,18 @@ namespace SquashClash.Runtime.Rally
             Active=true;practice.enabled=false;Human=Rival=null;ResetScore();Match=NewMatch();PickStyle(fixedSeed);ModeChanged?.Invoke(true);
             BeginPoint();return true;
         }
+        // The seed of the match that takes this value of the style counter. The intro reads it before launching (spec 2026-12-21-match-intro-vs-psa).
+        internal static long SeedFor(long seed,int counter)=>(long)(new RallyRng(seed*1000003L+counter).NextBits()>>2);
         private void PickStyle(long? fixedSeed)
         {
-            MatchSeed=fixedSeed??(RandomStyles?(long)(new RallyRng(Seed*1000003L+StyleCounter++).NextBits()>>2):Seed);
+            MatchSeed=fixedSeed??(RandomStyles?SeedFor(Seed,StyleCounter++):Seed);
             Style=StyleOverride??(RandomStyles?RivalStyle.FromSeed(MatchSeed):RivalStyleId.Fondista);RivalVolleys=0;
         }
         private Vector2 RivalWait()=>rivalBrain is IRallyPositioning p?p.Wait:context.WaitPosition(PlayerId.Rival);
         private MatchScore NewMatch()
         {
             AutopilotInMatch=autopilot;
-#if UNITY_EDITOR || SQUASH_DEV
-            matchPlayerProfile = app.DevTools ? MatchPlayerMobility.ProfileForNewMatch() : MatchPlayerMobility.PublicProfile;
-#else
-            matchPlayerProfile = MatchPlayerMobility.PublicProfile;
-#endif
+            matchPlayerProfile = MatchPlayerMobility.NextMatchProfile(app.DevTools);
             if(Stage?.BestOfThree==true)
                 return new MatchScore((int)Params.MatchTarget, (int)Params.MatchMargin, PlayerId.Human, bestOfThree: true);
             return matchFormat.HasValue ? MatchScore.ForFormat(matchFormat.Value, PlayerId.Human)

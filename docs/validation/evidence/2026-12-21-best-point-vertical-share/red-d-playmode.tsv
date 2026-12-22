@@ -1,0 +1,2 @@
+test	result	label	message
+SquashClash.Runtime.Tests.ZClipExportTests.AtBoot_TheClipFolderIsPurged	Failed		  purged when it starts |   Expected: 1 |   But was:  0 | 

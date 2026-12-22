@@ -1,0 +1,8 @@
+platform	test	result	kind	message
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.BothFiguresStayWholeAndApart_ForTwelvePairings	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.DisposeIsSafeTwice	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TheFiguresEnterFromTheSides	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TheFiguresFaceEachOtherAndTheLens	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TheRivalWearsAwayKitAndTheHandsAreTheirs	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TheStudioIsIsolatedAndItsLensFramesTheScene	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroStudioTests.TwentyIntrosLeaveNothingBehind	Passed		

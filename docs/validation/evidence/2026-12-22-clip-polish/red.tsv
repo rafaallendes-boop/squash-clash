@@ -1,0 +1,13 @@
+SquashClash.Runtime.Tests.ZClipExportTests.NoFrameShowsTheVoidBehindTheScenery(Barrio)	Failed	Barrio | BackGlass: frame 0, 0 void pixels (0.00 %) | GlassCorner: frame 96, 0 void pixels (0.00 %) | CourtLevel: frame 312, 259709 void pixels (12.52 %), x 0..1079, y 0..982 |   Expected: 0 |   But was:  259709 |
+SquashClash.Runtime.Tests.ZClipExportTests.NoFrameShowsTheVoidBehindTheScenery(Cobre)	Failed	Cobre | BackGlass: frame 0, 0 void pixels (0.00 %) | GlassCorner: frame 96, 0 void pixels (0.00 %) | CourtLevel: frame 312, 259709 void pixels (12.52 %), x 0..1079, y 0..982 |   Expected: 0 |   But was:  259709 |
+SquashClash.Runtime.Tests.ZClipExportTests.NoFrameShowsTheVoidBehindTheScenery(Noche)	Failed	Noche | BackGlass: frame 0, 0 void pixels (0.00 %) | GlassCorner: frame 96, 0 void pixels (0.00 %) | CourtLevel: frame 312, 259709 void pixels (12.52 %), x 0..1079, y 0..982 |   Expected: 0 |   But was:  259709 |
+SquashClash.Runtime.Tests.ZClipExportTests.NoFrameShowsTheVoidBehindTheScenery(Show)	Failed	Show | BackGlass: frame 0, 0 void pixels (0.00 %) | GlassCorner: frame 96, 0 void pixels (0.00 %) | CourtLevel: frame 312, 259709 void pixels (12.52 %), x 0..1079, y 0..982 |   Expected: 0 |   But was:  259709 |
+SquashClash.Runtime.Tests.ZClipExportTests.TheBackdrop_IsOnlyThereWhileDrawing	Failed	while rendering: objects |   Expected: 1 |   But was:  0 |
+SquashClash.Runtime.Tests.ZClipShareHudTests.DemoSwitchedOnUnderTheLayer_ClosesIt	Passed	
+SquashClash.Runtime.Tests.ZClipShareHudTests.DemoSwitchedOnWhileCreating_LetsTheScreenSleepAgain(Finishing)	Passed	
+SquashClash.Runtime.Tests.ZClipShareHudTests.DemoSwitchedOnWhileCreating_LetsTheScreenSleepAgain(Preparing)	Failed	the screen can sleep again after the Demo closes the layer at Preparing |   Expected: -2 |   But was:  -1 |
+SquashClash.Runtime.Tests.ZClipShareHudTests.DemoSwitchedOnWhileCreating_LetsTheScreenSleepAgain(Rendering)	Failed	the screen can sleep again after the Demo closes the layer at Rendering |   Expected: -2 |   But was:  -1 |
+SquashClash.Runtime.Tests.ZReplayButtonTests.DemoSwitchedOnUnderAnOpenReplay_CutsIt_GivesTheCardBack_AndWritesOneLine	Passed	
+SquashClash.Runtime.Tests.ZReplayPlayerTests.DemoSwitchedOnUnderAnOpenReplay_CutsIt	Passed	
+SquashClash.Runtime.Tests.ZReplayPlayerTests.DemoSwitchedOn_OnTheLastFrame_CutsIt_NotAFinishedReplay	Passed	
+SquashClash.Runtime.Tests.ZReplayPlayerTests.DemoSwitchedOn_UnderAPausedReplay_CutsIt	Passed	

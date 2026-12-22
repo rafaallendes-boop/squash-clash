@@ -1,0 +1,29 @@
+test	result	label	message
+SquashClash.Runtime.Tests.ZClipExportTests.ASlowEncoder_LosesNoFrame_AndNeverMoreThanThreeReadsAreInFlight	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.AStuckEncoder_FailsAfterTenSecondsWithoutAdvancing(True)	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.AStuckEncoder_FailsAfterTenSecondsWithoutAdvancing(False)	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.DrivenMode_DoesNotAdvanceAlone_DoesNotSound_AndFollowsTheDirectorAtNineSixteenths	Failed		  opens |   Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.Export_DeliversEveryFrameInOrder_EachAFullFrame	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.HoweverItEnds_TheCourtComesBack(Finished)	Failed		  Finished: starts |   Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.HoweverItEnds_TheCourtComesBack(CancelPreparing)	Failed		  CancelPreparing: starts |   Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.HoweverItEnds_TheCourtComesBack(CancelRendering)	Failed		  CancelRendering: starts |   Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.HoweverItEnds_TheCourtComesBack(CancelFinishing)	Failed		  CancelFinishing: starts |   Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.HoweverItEnds_TheCourtComesBack(DiskFull)	Failed		  DiskFull: starts |   Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.HoweverItEnds_TheCourtComesBack(BeginFails)	Failed		  BeginFails: starts |   Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.HoweverItEnds_TheCourtComesBack(NewPoint)	Failed		  NewPoint: starts |   Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.HoweverItEnds_TheCourtComesBack(ModeChange)	Failed		  ModeChange: starts |   Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.InReadyAndSharing_TheBackgroundChangesNothing	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.InTheBackground_AnExportIsInterrupted(Preparing,True)	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.InTheBackground_AnExportIsInterrupted(Preparing,False)	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.InTheBackground_AnExportIsInterrupted(Rendering,True)	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.InTheBackground_AnExportIsInterrupted(Rendering,False)	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.InTheBackground_AnExportIsInterrupted(Finishing,True)	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.InTheBackground_AnExportIsInterrupted(Finishing,False)	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.TheBall_IsDrawnOverTheLabel	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.TheBall_Measures10PixelsOrMore_InEveryAngle_AndTheTrailIsOnlyInTheClip	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.TheClosingPlate_CoversTheBall	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.TheFirstFrame_HasTheTinPlateOfTheLabel_AndTheLastOne_OfTheClosing	Failed		  Expected: True |   But was:  False | 
+SquashClash.Runtime.Tests.ZClipExportTests.TheLabelAndTheClosing_KeepTheSafeZones(Spanish,HumanWon)	Failed		  there is a label panel |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipExportTests.TheLabelAndTheClosing_KeepTheSafeZones(Spanish,LongestRally)	Failed		  there is a label panel |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipExportTests.TheLabelAndTheClosing_KeepTheSafeZones(English,HumanWon)	Failed		  there is a label panel |   Expected: not null |   But was:  null | 
+SquashClash.Runtime.Tests.ZClipExportTests.TheLabelAndTheClosing_KeepTheSafeZones(English,LongestRally)	Failed		  there is a label panel |   Expected: not null |   But was:  null | 

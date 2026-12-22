@@ -1,0 +1,48 @@
+ok: begin
+ok: 0 to 4 free slots
+ok: no path before the file is closed
+ok: 90 frames taken
+ok: finishes
+ok: done without error
+ok: has a path
+ok: SquashClip/squash-titans.mp4 in the temporary folder
+ok: the file exists
+ok: the file has a video track
+ok: no audio track
+ok: 1080x1920
+   duration 3.0000 s, 30.000 fps
+ok: 3.00 s
+ok: 30 fps
+ok: H.264
+ok: tagged BT.709
+ok: the file can be read
+   top bgr 2 0 218, bottom bgr 218 1 0
+ok: 90 frames
+ok: row 0 is the top of the picture
+ok: a short buffer gives nothing
+ok: begin again
+ok: 10 frames
+ok: cancelled at once
+ok: cancel deletes the file
+ok: nothing is taken after cancel
+ok: begin for order
+ok: frame 1 first is rejected
+ok: frame 0 is taken
+ok: a repeated frame is rejected
+ok: a rejected frame does not fail the clip
+ok: begin for empty
+ok: ends
+ok: no frames: failed, other
+ok: and no file
+ok: begin for cancel while finishing
+ok: 30 frames
+ok: cancelled while finishing
+ok: no file comes back
+ok: a late completion changes nothing
+ok: begin after it
+ok: 90 frames
+ok: finishes after a cancelled one
+ok: and its file is there
+ok: begin fails cleanly
+ok: purge deletes the folder
+PASS (0 failed)

@@ -16,9 +16,9 @@ namespace SquashClash.Runtime.Visual
     // and the button of PR 5 will be the shipping one. Not here: the button, the layer and its texts, the music, the metrics line, effects.
     public sealed class ReplayPlayer : MonoBehaviour
     {
-        public const float NormalSpeed=1f,SlowSpeed=.5f;
+        public const float NormalSpeed=1f,SlowSpeed=ReplaySlowWindow.Speed;
         // The automatic slow motion starts this many recorded seconds before the human's final stroke and lasts at most this many after it (spec P3, P4b).
-        public const float AutoSlowBefore=.5f,AutoSlowMaxAfter=2f;
+        public const float AutoSlowBefore=ReplaySlowWindow.Before,AutoSlowMaxAfter=ReplaySlowWindow.MaxAfter;
         public bool Playing {get;private set;}
         // The speed the player chose (1x unless SetSpeed or Play said otherwise); the automatic slow motion does not change it, see EffectiveSpeed.
         public float Speed {get;private set;}=NormalSpeed;
@@ -31,6 +31,9 @@ namespace SquashClash.Runtime.Visual
         // Seconds from the oldest frame of the buffer, the axis of ReplayBuffer.Sample, and the length of what is playing.
         public float Head {get;private set;}
         public float Duration {get;private set;}
+        // RAL-212: the clip export is the one that moves the head (OpenDriven and ShowAt); Update leaves it alone and the contacts do not sound.
+        public bool Driven {get;private set;}
+        internal UnityEngine.Camera LensCamera=>lens?.Camera;
         public ReplayStage Stage {get;private set;}
         // RAL-210: the director that plans the camera of this replay (null when there was no main camera) and the angle on the air at the head.
         public ReplayDirector Director=>lens?.Director;
@@ -67,7 +70,8 @@ namespace SquashClash.Runtime.Visual
         // (ReplaySlowWindow), unless the speed is chosen with SetSpeed. With the default (false) it plays exactly as before: the DEV buttons and the old tests do not change.
         // False, and nothing touched, when there is nothing to play, the speed is not 1x or 0.5x, a point is being recorded, or the stage cannot be made.
         // A replay already playing is cut first.
-        public bool Play(ReplayBuffer buffer,float speed=NormalSpeed,bool autoSlow=false)
+        public bool Play(ReplayBuffer buffer,float speed=NormalSpeed,bool autoSlow=false)=>Open(buffer,speed,autoSlow,null);
+        private bool Open(ReplayBuffer buffer,float speed,bool autoSlow,RenderTexture target)
         {
             if(app==null||buffer==null||buffer.Count<2||!ValidSpeed(speed))return false;
             if(recorder!=null&&recorder.Recording)return false;
@@ -75,7 +79,9 @@ namespace SquashClash.Runtime.Visual
             var stage=ReplayStage.TryCreate(ball,players);
             if(stage==null)return false;
             var camera = UnityEngine.Camera.main;
-            if (camera != null) lens = new ReplayLens(camera, app.Config.Court, buffer);
+            if (camera == null && target != null) { stage.Dispose(); return false; }
+            if (camera != null) lens = new ReplayLens(camera, app.Config.Court, buffer, target);
+            Driven=target!=null;
             Stage=stage;this.buffer=buffer;Speed=speed;Duration=buffer.Duration;Head=0f;eventsDone=-1f;atEnd=false;Playing=true;
             AutoSlowActive=autoSlow&&ReplaySlowWindow.Find(buffer,AutoSlowBefore,AutoSlowMaxAfter,out slowFrom,out slowTo);
             if(!AutoSlowActive){slowFrom=float.NaN;slowTo=float.NaN;}
@@ -86,6 +92,15 @@ namespace SquashClash.Runtime.Visual
             ritual=app.GetComponent<RivalServeRitualView>();if(ritual!=null)ritual.Suppressed=true;
             Show();
             return true;
+        }
+        // RAL-212, driven mode: the same scene and camera as Play, drawn into target; the head moves only with ShowAt. Cut, a point that begins, the mode
+        // that changes and a recorder that forgot the point end it like any replay (Ended(false)).
+        public bool OpenDriven(ReplayBuffer buffer,RenderTexture target)=>target!=null&&Open(buffer,NormalSpeed,false,target);
+        public void ShowAt(float source)
+        {
+            if(!Playing||!Driven)return;
+            Head=Mathf.Clamp(source,0f,Duration);
+            Show();
         }
         // The best point the recorder kept. The automatic slow motion only applies to a point the human won (a confirmed stroke to anchor on): never to the longest rally.
         public bool PlayBest(float speed=NormalSpeed,bool autoSlow=false)=>recorder!=null&&Play(recorder.Best,speed,autoSlow&&recorder.Tally.Kind==BestPointKind.HumanWon);
@@ -106,7 +121,7 @@ namespace SquashClash.Runtime.Visual
             // The point must still exist, before any other exit (paused, last frame): the recorder forgets it when Demo is switched on (spec 8.6),
             // and a replay of a point that is gone is cut, never frozen on a stale pose nor reported as seen to the end.
             if(buffer==null||buffer.Count<2){End(false);return;}
-            if(app.Clock.Paused)return;
+            if(Driven||app.Clock.Paused)return;
             // The last frame was drawn on the previous Update and has been rendered: now the stage can go.
             if(atEnd){End(true);return;}
             // The recorder keeps at most MaxFrameSeconds of a frame, so a hitch (the app was in the background) skips no more than that.
@@ -139,8 +154,8 @@ namespace SquashClash.Runtime.Visual
             if(!buffer.Sample(Head,pose)){End(false);return;}
             Stage.Apply(pose);
             lens?.Show(Head);
-            // Each contact sounds once, at the first frame the head reaches it, whatever the speed.
-            for(int i=0;i<buffer.EventCount;i++)
+            // Each contact sounds once, at the first frame the head reaches it, whatever the speed. A driven replay is silent.
+            if(!Driven)for(int i=0;i<buffer.EventCount;i++)
             {
                 if(buffer.EventKind(i)!=ReplayEventKind.Contact)continue;
                 float at=buffer.EventTime(i);
@@ -156,7 +171,7 @@ namespace SquashClash.Runtime.Visual
         // Gives back everything Play took: the live views, the ritual's drawing and the stage.
         private void Restore()
         {
-            Playing=false;atEnd=false;AutoSlowActive=false;slowFrom=float.NaN;slowTo=float.NaN;
+            Playing=false;Driven=false;atEnd=false;AutoSlowActive=false;slowFrom=float.NaN;slowTo=float.NaN;
             if(ball!=null)ball.SetHidden(BallHideReason.Replay,false);
             if(players!=null)players.SetHidden(false);
             if(reticle!=null){reticle.SetHidden(false);reticle=null;}

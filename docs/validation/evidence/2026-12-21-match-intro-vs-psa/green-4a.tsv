@@ -1,0 +1,32 @@
+platform	test	result	kind	message
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationLayoutTests.TheRaisedRacketIsNotCovered(Pro-402x874,Human)	Failed	assertion	premise: the racket is up Expected: greater than or equal to 1.0d But was: 0.0d
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationLayoutTests.TheRaisedRacketIsNotCovered(Pro-402x874,Rival)	Failed	assertion	premise: the racket is up Expected: greater than or equal to 1.0d But was: 0.0d
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationLayoutTests.TheRaisedRacketIsNotCovered(SE-375x667,Human)	Failed	assertion	premise: the racket is up Expected: greater than or equal to 1.0d But was: 0.0d
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationLayoutTests.TheRaisedRacketIsNotCovered(SE-375x667,Rival)	Failed	assertion	premise: the racket is up Expected: greater than or equal to 1.0d But was: 0.0d
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.InTheFinal_ItWaitsForTheCupToClose	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.IsOnUnlessASuiteSwitchesItOff	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItStopsWhileTheReplayIsOpen	Failed	assertion	premise: there is a replay to open Expected: True But was: False
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItStopsWithThePausedClock_AndGoesOnFromThere	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItWaitsForTheGreeting_ThenTheWinnerRaisesAndTheLoserPats(Human,False)	Failed	assertion	the racket came down Expected: less than 0.0f But was: 0.0180555135f
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItWaitsForTheGreeting_ThenTheWinnerRaisesAndTheLoserPats(Human,True)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItWaitsForTheGreeting_ThenTheWinnerRaisesAndTheLoserPats(Rival,False)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItWaitsForTheGreeting_ThenTheWinnerRaisesAndTheLoserPats(Rival,True)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.LeavingToTheMenu_CutsItAtOnce	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.Nothing_InPointOver_OrOutsideAMatch	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.Rematch_CutsItAtOnce_AndItHappensAgain	Failed	assertion	first frame of the rematch: figure 0 ShoeL rotation Expected: True But was: False
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.TheRecorderNeverSeesIt	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.AddsNoTimeOrTaps(0.0d,"match-result-menu")	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.AddsNoTimeOrTaps(0.0d,"match-result-rematch")	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.AddsNoTimeOrTaps(0.6d,"match-result-menu")	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.AddsNoTimeOrTaps(0.6d,"match-result-rematch")	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.Greets_FacesAndLifts_WithinTheCap	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.LeavingCutsItAtOnce(0.0d,"match-result-menu")	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.LeavingCutsItAtOnce(0.0d,"match-result-rematch")	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.LeavingCutsItAtOnce(0.6d,"match-result-menu")	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.LeavingCutsItAtOnce(0.6d,"match-result-rematch")	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.LeavingCutsItAtOnce(1.5d,"match-result-menu")	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.LeavingCutsItAtOnce(1.5d,"match-result-rematch")	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.NeverOutsideMatchOver	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.RaisedRacket_KeepsTheGrip_AndTheHeadLooksAhead(False)	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.RaisedRacket_KeepsTheGrip_AndTheHeadLooksAhead(True)	Passed		
+playmode	SquashClash.Runtime.Tests.ZRacketGreetingTests.SettledPose_IsTheSamePoseTurned	Passed		

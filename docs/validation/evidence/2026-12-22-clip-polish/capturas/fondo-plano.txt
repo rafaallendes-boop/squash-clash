@@ -1,0 +1,40 @@
+clip-barrio-backglass-after.png 1080x1920 0 0.00% -
+clip-barrio-backglass-before.png 1080x1920 0 0.00% -
+clip-barrio-closing-after.png 1080x1920 0 0.00% -
+clip-barrio-closing-before.png 1080x1920 0 0.00% -
+clip-barrio-courtlevel-after.png 1080x1920 0 0.00% -
+clip-barrio-courtlevel-before.png 1080x1920 58200 2.81% x 0-1079 y 0-989
+clip-barrio-glasscorner-after.png 1080x1920 0 0.00% -
+clip-barrio-glasscorner-before.png 1080x1920 0 0.00% -
+clip-cobre-backglass-after.png 1080x1920 0 0.00% -
+clip-cobre-backglass-before.png 1080x1920 0 0.00% -
+clip-cobre-closing-after.png 1080x1920 0 0.00% -
+clip-cobre-closing-before.png 1080x1920 0 0.00% -
+clip-cobre-courtlevel-after.png 1080x1920 0 0.00% -
+clip-cobre-courtlevel-before.png 1080x1920 58200 2.81% x 0-1079 y 0-989
+clip-cobre-glasscorner-after.png 1080x1920 0 0.00% -
+clip-cobre-glasscorner-before.png 1080x1920 0 0.00% -
+clip-noche-backglass-after.png 1080x1920 0 0.00% -
+clip-noche-backglass-before.png 1080x1920 0 0.00% -
+clip-noche-closing-after.png 1080x1920 0 0.00% -
+clip-noche-closing-before.png 1080x1920 0 0.00% -
+clip-noche-courtlevel-after.png 1080x1920 1 0.00% x 969-969 y 510-510
+clip-noche-courtlevel-before.png 1080x1920 58201 2.81% x 0-1079 y 0-989
+clip-noche-glasscorner-after.png 1080x1920 0 0.00% -
+clip-noche-glasscorner-before.png 1080x1920 0 0.00% -
+clip-show-backglass-after.png 1080x1920 0 0.00% -
+clip-show-backglass-before.png 1080x1920 0 0.00% -
+clip-show-closing-after.png 1080x1920 0 0.00% -
+clip-show-closing-before.png 1080x1920 0 0.00% -
+clip-show-courtlevel-after.png 1080x1920 0 0.00% -
+clip-show-courtlevel-before.png 1080x1920 58200 2.81% x 0-1079 y 0-989
+clip-show-glasscorner-after.png 1080x1920 0 0.00% -
+clip-show-glasscorner-before.png 1080x1920 0 0.00% -
+wide-barrio-courtlevel-after.png 1080x1920 0 0.00% -
+wide-barrio-courtlevel-before.png 1080x1920 257754 12.43% x 0-1079 y 0-982
+wide-cobre-courtlevel-after.png 1080x1920 0 0.00% -
+wide-cobre-courtlevel-before.png 1080x1920 257754 12.43% x 0-1079 y 0-982
+wide-noche-courtlevel-after.png 1080x1920 0 0.00% -
+wide-noche-courtlevel-before.png 1080x1920 257783 12.43% x 0-1079 y 0-982
+wide-show-courtlevel-after.png 1080x1920 0 0.00% -
+wide-show-courtlevel-before.png 1080x1920 257783 12.43% x 0-1079 y 0-982

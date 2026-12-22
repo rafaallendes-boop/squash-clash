@@ -149,6 +149,8 @@ namespace SquashClash.Runtime.Court
 
         // The court look this view was built with (set at the top of every Build).
         public CourtThemeId Theme { get; private set; } = CourtThemeId.Cobre;
+        // The court's shared material, for the scenery only the clip draws (ClipBackdrop).
+        internal Material SceneryMaterial => courtMaterial;
         public void Build(CourtDimensions d) => Build(d, CourtThemeId.Cobre);
         public void Build(CourtDimensions d, CourtThemeId theme)
         {
