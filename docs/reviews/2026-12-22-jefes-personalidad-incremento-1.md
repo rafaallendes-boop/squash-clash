@@ -22,7 +22,12 @@ Santi, Cote, Nate y Lucho eligen golpes con su propia personalidad y cambian de 
 | RED EditMode, Nate | `d5c501a0` | 1 de 13 falla, por aserción |
 | GREEN EditMode, Nate | `b899c47e` | 13 de 13 |
 | EditMode completo | `5dd8a387` | **2155 de 2155** |
-| PlayMode completo | `5dd8a387` | PENDIENTE_PM |
+| PlayMode completo | `5dd8a387` | **FALLA: 2435 de 2437** |
+
+**PlayMode completo no está en verde.** Fallan `ZVsPlateTests.C4` y `C4b`: el panel no entrega el toque a la placa «VS» y la capa invisible sigue ahí. No se repitió la suite: AGENTS §2 manda parar y preguntar a Rafael.
+
+- *Hecho:* la misma pareja falló con los mismos mensajes el 20 dic en #259, y también el 11 dic (#190) y el 17 dic (SP-81), en trabajos ajenos a los jefes. Este incremento no toca la placa ni la entrada táctil.
+- *Hipótesis, sin probar:* es una intermitencia del montaje en el Mac, ligada a cuándo el panel recibe el toque. El arreglo de foco de #261 no la eliminó del todo.
 
 El primer RED de Nate se confirmó en Unity después de escribir el arreglo; antes solo se había visto fuera de Unity. `RallyParams` sigue en `188e3c238238` y los defaults en `207da8f2c636`.
 
