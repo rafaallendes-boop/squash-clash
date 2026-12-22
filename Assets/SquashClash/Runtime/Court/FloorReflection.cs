@@ -34,7 +34,8 @@ namespace SquashClash.Runtime.Court
         public static bool Enabled { get; set; } = true;
 
         // `paint` is the floor's own colour. `front` gives the colour of the front wall, tin included, at (x, height). `cue` is the light level of ArenaReaction.
-        public static Color Light(Color paint, Vector3 floor, Vector3 eye, CourtDimensions court, Func<Vector2, Color> front, float cue)
+        public static Color Light(Color paint, Vector3 floor, Vector3 eye, CourtDimensions court, Func<Vector2, Color> front, float cue,
+            FloorFigure first = default, FloorFigure second = default)
         {
             Vector3 look = (floor - eye).normalized;
             // The mirrored ray: same way along the floor, up instead of down. It leaves through the front wall or, before it, through a side one.
@@ -99,7 +100,8 @@ namespace SquashClash.Runtime.Court
             material.SetVector(FloorTin, new Vector4(tin.x, tin.y, tin.width, tin.height));
         }
 
-        public static Color Shade(Color paint, Vector3 floor, Vector3 eye, CourtDimensions court, Func<Vector2, Color> front, float cue) =>
-            Enabled ? Capped(paint, Light(paint, floor, eye, court, front, cue)) : paint;
+        public static Color Shade(Color paint, Vector3 floor, Vector3 eye, CourtDimensions court, Func<Vector2, Color> front, float cue,
+            FloorFigure first = default, FloorFigure second = default) =>
+            Enabled ? Capped(paint, Light(paint, floor, eye, court, front, cue, first, second)) : paint;
     }
 }
