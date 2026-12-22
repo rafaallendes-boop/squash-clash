@@ -24,13 +24,13 @@ namespace SquashClash.Runtime.Court
         // How much the varnish gives back looking down on it, and along it.
         private const float Steep = .24f, Grazing = .62f;
         // The tin is lit from the front and is the first thing the floor meets: its red is the signature of this court.
-        private const float TinGain = 1.35f, Corner = .15f;
-        // The whole tin gives the red of one row above its lettering, and melts at its upper edge: colour on the boards, never a mirrored name.
-        private const float TinRow = .72f, TinEdge = .1f;
+        private const float TinGain = 2.7f, Corner = .15f;
+        // The whole tin gives the red of its shaded foot, the only rows far enough from the lettering for the compressed atlas of the iPhone, and melts at its upper edge: colour on the boards, never a mirrored name.
+        private const float TinRow = .02f, TinEdge = .1f;
         // A player on the boards: full up to Core from the axis, gone at Edge. The upright shape melts between the thighs and the chest: varnish, not a mirror.
-        private const float Core = .08f, Edge = .34f, FadeFrom = .45f, FadeTo = 1.3f, WaistFrom = .5f, WaistTo = .85f;
-        // The figures are lit from the front, unlike the walls behind them.
-        private const float BodyGain = 1.3f;
+        private const float Core = .08f, Edge = .34f, FadeFrom = .05f, FadeTo = 1.15f, WaistFrom = .6f, WaistTo = .95f;
+        // The varnish evens out the kits: dark shorts still show next to the feet, and a white shirt is no bright patch away from them.
+        private const float BodyGain = .85f, BodyKnee = .15f;
         private const float LampHalfHeight = 1.15f, LampHalfWidth = 4.6f;
         private static readonly Color SideWall = new Color(.075f, .125f, .26f), LampLight = new Color(.40f, .45f, .56f);
         private static readonly int FloorGlow = Shader.PropertyToID("_FloorGlow"), FloorWall = Shader.PropertyToID("_FloorWall"), FloorTin = Shader.PropertyToID("_FloorTin");
@@ -89,7 +89,7 @@ namespace SquashClash.Runtime.Court
         private static Color Body(Color light, Vector3 floor, Vector3 eye, FloorFigure figure)
         {
             float share = Stain(floor, eye, figure, out var colour);
-            return Color.Lerp(light, colour * BodyGain, share);
+            return Color.Lerp(light, colour * (BodyGain / (BodyKnee + Mathf.Max(colour.r, Mathf.Max(colour.g, colour.b)))), share);
         }
 
         // One player, told to the floor. Colours go as they are: the project works in gamma space.

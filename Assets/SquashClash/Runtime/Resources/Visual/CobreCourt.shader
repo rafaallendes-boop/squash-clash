@@ -129,8 +129,9 @@ Shader "SquashClash/CobreCourt"
                 float2 way = ray.xz / run, to = figure.xy - p.xz;
                 float along = dot(to, way), side = to.x * way.y - to.y * way.x;
                 float off = length(float2(side, 2 * min(0, along))), height = ray.y / run * max(0, along);
-                float share = figure.z * (1 - smoothstep(.08, .34, off)) * (1 - smoothstep(.45, 1.3, height));
-                return lerp(light, 1.3 * lerp(shorts, shirt, smoothstep(.5, .85, height)), share);
+                float share = figure.z * (1 - smoothstep(.08, .34, off)) * (1 - smoothstep(.05, 1.15, height));
+                float3 kit = lerp(shorts, shirt, smoothstep(.6, .95, height));
+                return lerp(light, kit * (.85 / (.15 + max(kit.r, max(kit.g, kit.b)))), share);
             }
 
             // The varnish of the Show Court. FloorReflection.cs is the same arithmetic, constant by constant, and holds the reasons.
@@ -143,10 +144,10 @@ Shader "SquashClash/CobreCourt"
                 float toFront = p.z / -ray.z, across = p.x + ray.x * toFront, height = ray.y * toFront;
                 // Without mip selection: the coordinates jump at the tin and at the corners.
                 bool tin = height < _FloorGlow.y;
-                float2 at = saturate(float2(across / _ArenaSize.x, tin ? .72 : height / _ArenaSize.y));
+                float2 at = saturate(float2(across / _ArenaSize.x, tin ? .02 : height / _ArenaSize.y));
                 float4 patch = tin ? _FloorTin : _FloorWall;
                 float3 wall = SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, patch.xy + at * patch.zw, 0).rgb;
-                wall *= (1 - smoothstep(.3, 2.5, height)) * smoothstep(0, .1, abs(height - _FloorGlow.y)) * (tin ? 1.35 : 1);
+                wall *= (1 - smoothstep(.3, 2.5, height)) * smoothstep(0, .1, abs(height - _FloorGlow.y)) * (tin ? 2.7 : 1);
                 float ahead = smoothstep(-.15, .15, across) * smoothstep(-.15, .15, _ArenaSize.x - across);
                 float toSide = (ray.x > 0 ? _ArenaSize.x - p.x : p.x) / max(1e-4, abs(ray.x));
                 float3 light = lerp(float3(.075, .125, .26) * (1 - smoothstep(.3, 2.5, ray.y * toSide)), wall, ahead);
