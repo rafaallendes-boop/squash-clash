@@ -1618,10 +1618,14 @@ namespace SquashClash.Runtime.Menu
             menuChallenge.SetEnabled(can);
             menuDaily.SetEnabled(can);
         }
+        // One frame of the career poster. It waits without the input focus.
+        internal void TickCareerPoster(float dt)
+        {
+            if (Screen == FirstRunScreen.CareerPoster && app.DevHasInputFocus) careerPoster.Tick(dt);
+        }
         private void Update()
         {
-            if (Screen == FirstRunScreen.CareerPoster && app.DevHasInputFocus)
-                careerPoster.Tick(Time.unscaledDeltaTime);
+            TickCareerPoster(Time.unscaledDeltaTime);
             TickDrillEnd(Time.unscaledDeltaTime);
             TickMatchIntro(Time.unscaledDeltaTime);
             if(Screen==FirstRunScreen.Daily)RefreshDaily(DailyLocalDate());

@@ -1,0 +1,21 @@
+platform	test	result	kind	message
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.ABoss_ShowsItsPosterFor1Point8_ThenTheVs	Failed	assertion	the «VS» after 1.8 s Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.AStageThatClosedMeanwhile_GoesBackToTheMenu	Failed	assertion	Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.ASubBoss_ShowsOnlyTheVs_WithItsLine	Failed	assertion	stage 3: no poster Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.ATapOnTheBossPoster_GoesStraightToTheCourt	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.ATapOnTheVs_LaunchesAtOnce	Failed	assertion	Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(0,English)	Failed	assertion	SE-375x667 English stage 3 Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(0,Spanish)	Failed	assertion	SE-375x667 Spanish stage 3 Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(1,English)	Failed	assertion	Mini-375x812 English stage 3 Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(1,Spanish)	Failed	assertion	Mini-375x812 Spanish stage 3 Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(2,English)	Failed	assertion	Pro-402x874 English stage 3 Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(2,Spanish)	Failed	assertion	Pro-402x874 Spanish stage 3 Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(3,English)	Failed	assertion	ProMax-430x932 English stage 3 Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(3,Spanish)	Failed	assertion	ProMax-430x932 Spanish stage 3 Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(4,English)	Failed	assertion	ProMax-440x956 English stage 3 Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(4,Spanish)	Failed	assertion	ProMax-440x956 Spanish stage 3 Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(5,English)	Failed	assertion	iPhone16-393x852 English stage 3 Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(5,Spanish)	Failed	assertion	iPhone16-393x852 Spanish stage 3 Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.NextStage_PresentsAsItsStageDoes_AndARematchDoesNot	Failed	assertion	stage 3: the «VS» Expected: MatchIntro But was: CareerPoster
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.TheOtherStages_HaveNoVs	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.WithTheIntroOff_ThePostersKeepTheirTimes	Passed		
