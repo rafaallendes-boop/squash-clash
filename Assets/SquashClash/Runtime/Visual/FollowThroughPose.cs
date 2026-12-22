@@ -19,9 +19,34 @@ namespace SquashClash.Runtime.Visual
     {
         public const float StartSeconds = .12f, PeakSeconds = .34f, EndSeconds = .54f;
         public const float MaxTwist = 12f, MaxForward = .04f, MaxDip = .02f;
+        private const float MaxRise = 9f;
+        // Under a walk the body gives the stroke all it has; from a run on, nothing holds the player back.
+        private const float WalkSpeed = .5f, RunSpeed = 3f;
         // Emergency switch and before/after comparison, never a player's setting.
         public static bool Enabled { get; set; } = true;
 
-        public static FollowThrough At(float age, float power, CharacterView.StrokeShape shape, bool missed, float speed) => default;
+        private static float Smooth(float t) { t = Mathf.Clamp01(t); return t * t * (3 - 2 * t); }
+
+        // A soft stroke keeps a third of it. A drop is all hand, a volley short and firm, and a lob sends the body up more than around.
+        private static float Amount(float power, CharacterView.StrokeShape shape)
+        {
+            float amount = Mathf.Lerp(.35f, 1, Mathf.Clamp01(power));
+            return shape == CharacterView.StrokeShape.Drop ? amount * .25f : shape == CharacterView.StrokeShape.Volley ? amount * .4f : amount;
+        }
+
+        public static FollowThrough At(float age, float power, CharacterView.StrokeShape shape, bool missed, float speed)
+        {
+            if (missed || age <= StartSeconds || age >= EndSeconds) return default;
+            float amount = Amount(power, shape) * (1 - Smooth((speed - WalkSpeed) / (RunSpeed - WalkSpeed)));
+            bool lob = shape == CharacterView.StrokeShape.Lob;
+            // Out with the racket, then back; the hip only drops on the way back, once the weight has arrived.
+            float body = amount * (age <= PeakSeconds ? Smooth((age - StartSeconds) / (PeakSeconds - StartSeconds)) : 1 - Smooth((age - PeakSeconds) / (EndSeconds - PeakSeconds)));
+            float settle = Mathf.Sin(Mathf.PI * Mathf.Clamp01((age - PeakSeconds) / (EndSeconds - PeakSeconds)));
+            return new FollowThrough
+            {
+                Twist = MaxTwist * body * (lob ? .6f : 1), Rise = lob ? MaxRise * body : 0,
+                Forward = MaxForward * body, Dip = MaxDip * amount * settle * settle, Heel = body
+            };
+        }
     }
 }
