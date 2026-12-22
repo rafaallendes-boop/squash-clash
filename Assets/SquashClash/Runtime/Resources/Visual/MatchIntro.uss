@@ -1,0 +1,64 @@
+/* Match intro (spec 2026-12-21-match-intro-vs-psa §3): own the T. The player's half, the rival's half, the service and half-court
+   lines, and one bright chip where they cross. Tokens are Hud.uss's (with their values as fallback); only --intro-home is new. */
+.sc-intro {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    --intro-home: #16302f;
+    color: var(--glass-text, #fff3dc);
+    -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset");
+    -unity-font-style: normal;
+}
+.sc-intro .unity-label { margin: 0; padding: 0; white-space: nowrap; -unity-text-align: middle-center; flex-shrink: 0; }
+
+.sc-intro-half { position: absolute; top: 0; bottom: 0; width: 50%; }
+.sc-intro-half--home { left: 0; background-color: var(--intro-home); }
+.sc-intro-half--away { right: 0; background-color: #41242f; }
+
+.sc-intro-content { position: absolute; top: 0; left: 0; right: 0; bottom: 0; flex-direction: column; }
+.sc-intro-band { height: 36px; flex-shrink: 0; flex-direction: row; justify-content: space-between; align-items: center; padding-left: 16px; padding-right: 16px; }
+.sc-intro .sc-intro-band-label { font-size: 15px; height: 36px; }
+
+.sc-intro-scene { flex-grow: 1; flex-shrink: 1; min-height: 360px; }
+.sc-intro-window { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+.sc-intro-window--home { left: 0; }
+.sc-intro-window--away { right: 0; }
+.sc-intro-picture { position: absolute; top: 0; bottom: 0; width: 200%; }
+.sc-intro-window--home > .sc-intro-picture { left: 0; }
+.sc-intro-window--away > .sc-intro-picture { left: -100%; }
+
+/* The T: the service line at the foot of the scene, the half-court line below it. */
+.sc-intro-service { position: absolute; bottom: -2px; height: 4px; width: 0; background-color: var(--copper, #ff7b56); }
+.sc-intro-service--home { right: 50%; }
+.sc-intro-service--away { left: 50%; }
+.sc-intro-lower { flex-shrink: 0; }
+.sc-intro-middle { position: absolute; top: 0; height: 0; width: 2px; background-color: var(--copper, #ff7b56); }
+.sc-intro-middle--home { right: 50%; }
+.sc-intro-middle--away { left: 50%; }
+
+.sc-intro-names { height: 78px; flex-shrink: 0; flex-direction: row; padding-left: 16px; padding-right: 16px; padding-top: 6px; }
+.sc-intro-side { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.sc-intro-side--home { align-items: flex-start; margin-right: 10px; }
+.sc-intro-side--away { align-items: flex-end; margin-left: 10px; }
+.sc-intro .sc-intro-first { font-size: 20px; height: 24px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal; }
+.sc-intro .sc-intro-name { font-size: 44px; height: 48px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal; }
+.sc-intro .sc-intro-side--home > .sc-intro-name { color: var(--human, #53e2bd); }
+.sc-intro .sc-intro-side--away > .sc-intro-name, .sc-intro .sc-intro-side--away > .sc-intro-first { color: var(--rival, #ff8067); }
+.sc-intro .sc-intro-detail { font-size: 15px; height: 20px; }
+
+.sc-intro .sc-intro-quote { font-size: 18px; white-space: normal; margin-left: 16px; margin-right: 16px; max-height: 48px; -unity-font-definition: url("../../Visual/Fonts/Rubik-BoldItalic SDF.asset"); -unity-font-style: normal; }
+
+.sc-intro-bar-row { height: 36px; flex-shrink: 0; }
+.sc-intro .sc-intro-bar-label { font-size: 14px; height: 20px; align-self: center; padding-left: 8px; padding-right: 8px; background-color: var(--ink, #211c26); border-radius: 4px; }
+.sc-intro-bar { position: absolute; top: 24px; height: 8px; width: 0; }
+.sc-intro-bar--home { right: 50%; margin-right: 2px; background-color: var(--human, #53e2bd); }
+.sc-intro-bar--away { left: 50%; margin-left: 2px; background-color: var(--rival, #ff8067); }
+
+.sc-intro .sc-intro-skip { height: 34px; font-size: 14px; margin-left: 16px; margin-right: 16px; }
+
+/* The chip hangs from the T: centred on the middle line and on the service line. */
+.sc-intro-cross { position: absolute; top: -18px; left: 0; right: 0; height: 36px; align-items: center; }
+.sc-intro .sc-intro-vs {
+    width: 44px; height: 36px; font-size: 34px; border-radius: 6px;
+    background-color: var(--dot, #eafa52); color: var(--ink, #211c26);
+    -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset");
+    -unity-font-style: normal;
+}
