@@ -10,7 +10,7 @@ namespace SquashClash.Runtime.Tests
     public sealed class ZPrefsBackup
     {
         public const string ReviewProgressKey="sc.review.progress";
-        private static readonly string[] TextKeys={CareerProgress.Key,CourtChoice.Key,ReviewProgressKey};
+        private static readonly string[] TextKeys={CareerProgress.Key,CircuitProgress.Key,CourtChoice.Key,ReviewProgressKey};
         private readonly Dictionary<string,(bool exists,string text,int whole,float number)> saved=new Dictionary<string,(bool,string,int,float)>();
         public static string[] Keys=>ZCareerPrefs.AllKeys.Concat(new[]{ReviewProgressKey}).Distinct().ToArray();
         public static ZPrefsBackup Capture()

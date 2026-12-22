@@ -371,6 +371,42 @@ namespace SquashClash.Core.Localization
             T("daily.rules","Un game a 7, con dos puntos de diferencia.","One game to 7, win by two.");
             T("daily.play","Jugar el desafío","Play daily challenge");
             T("daily.result","Desafío diario · {0}","Daily challenge · {0}");
+            // Circuito semanal (spec 2026-12-22-circuito-temporada.md, increment 2). The weekly events are fictional.
+            T("circuit.title","Circuito semanal","Weekly circuit");
+            T("circuit.nextRound","Siguiente ronda","Next round");
+            T("circuit.you","Tú","You");
+            T("circuit.week","{0} · {1} al {2}","{0} · {1} to {2}");
+            T("circuit.row","{0}. {1} · {2} pts","{0}. {1} · {2} pts");
+            T("circuit.standing","Puesto {0} de {1} · {2} pts · Mejor: {3}","Rank {0} of {1} · {2} pts · Best: {3}");
+            T("circuit.next","{0} · {1} · {2} · {3}","{0} · {1} · {2} · {3}");
+            T("circuit.champion","¡Campeón! {0}. El ranking se actualiza el lunes.","Champion! {0}. The ranking updates on Monday.");
+            T("circuit.out","Quedaste {0}. El lunes hay torneo nuevo.","You went out {0}. A new event starts on Monday.");
+            T("circuit.projected","Si la semana cerrara hoy: puesto {0}","If the week closed today: rank {0}");
+            T("circuit.play.0","Jugar cuartos de final","Play the quarter-final");
+            T("circuit.play.1","Jugar la semifinal","Play the semi-final");
+            T("circuit.play.2","Jugar la final","Play the final");
+            T("circuit.play.done","Vuelve el lunes","Back on Monday");
+            T("circuit.round.0","Cuartos de final","Quarter-final");
+            T("circuit.round.1","Semifinal","Semi-final");
+            T("circuit.round.2","Final","Final");
+            T("circuit.roundIn.0","en cuartos de final","in the quarter-finals");
+            T("circuit.roundIn.1","en semifinal","in the semi-finals");
+            T("circuit.roundIn.2","en la final","in the final");
+            T("circuit.report.up","Ranking del lunes: subiste del puesto {0} al {1} con {2} pts la semana pasada.","Monday's ranking: you climbed from rank {0} to {1} with {2} pts last week.");
+            T("circuit.report.down","Ranking del lunes: bajaste del puesto {0} al {1} con {2} pts la semana pasada.","Monday's ranking: you dropped from rank {0} to {1} with {2} pts last week.");
+            T("circuit.report.same","Ranking del lunes: sigues en el puesto {1} (antes {0}) con {2} pts la semana pasada.","Monday's ranking: you stay at rank {1} (was {0}) with {2} pts last week.");
+            T("circuit.result.advanced.1","{0}: ¡pasas a la semifinal! Rival: {1}.","{0}: through to the semi-final! Next: {1}.");
+            T("circuit.result.advanced.2","{0}: ¡pasas a la final! Rival: {1}.","{0}: through to the final! Next: {1}.");
+            T("circuit.result.champion","{0}: ¡campeón! Puesto proyectado: {1}.","{0}: champion! Projected rank: {1}.");
+            T("circuit.result.lost","{0}: quedaste {1}. Puesto proyectado: {2}.","{0}: you went out {1}. Projected rank: {2}.");
+            T("circuit.event.0","Abierto del Pacífico","Pacific Open");
+            T("circuit.event.1","Copa Cordillera","Cordillera Cup");
+            T("circuit.event.2","Torneo de Invierno","Winter Classic");
+            T("circuit.event.3","Abierto Andino","Andean Open");
+            T("circuit.event.4","Copa del Desierto","Desert Cup");
+            T("circuit.event.5","Abierto Austral","Southern Open");
+            T("circuit.event.6","Copa del Puerto","Harbour Cup");
+            T("circuit.event.7","Masters del Circuito","Circuit Masters");
             // Runtime: «Ajustes» (docs/reviews/2026-12-11-ajustes.md). The menu entry, the vibration switch and the language. Español and English
             // name each language in its own words, in both tables.
             T("menu.settings","Ajustes","Settings");

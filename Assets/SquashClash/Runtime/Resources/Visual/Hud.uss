@@ -863,3 +863,10 @@
 #career-format { color: var(--dot); }
 #career-skip { margin: 34px 0 12px 0; color: var(--glass-soft); }
 #career-time { height: 4px; flex-shrink: 0; align-self: flex-start; }
+/* «Circuito semanal» (spec 2026-12-22-circuito-temporada, increment 2): the week, the human's place and the ranking, which scrolls. */
+#circuit-layer .sc-credits-title { flex-shrink: 0; margin-top: 6px; margin-bottom: 6px; }
+#circuit-body .sc-credits-section, #circuit-body .sc-credits-lead, #circuit-body .sc-credits-fine { flex-shrink: 0; margin-bottom: 4px; }
+#circuit-body .sc-circuit-next { flex-shrink: 0; margin-bottom: 8px; }
+.sc-circuit-ranking { flex-grow: 1; flex-shrink: 1; min-height: 60px; margin-bottom: 8px; }
+.sc-circuit-row { font-size: 15px; color: var(--ink); margin-bottom: 3px; }
+.sc-circuit-row--you { -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: var(--line-press); }
