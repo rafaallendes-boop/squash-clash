@@ -578,3 +578,8 @@ Efecto:
 ## 20 dic 2026 — Borrador de soporte de #258
 
 - **00:55, hora de Chile.** Rafael autorizó ampliar la excepción de `Application.OpenURL` exclusivamente en `StoreLinks.cs` al `mailto:` fijo de soporte formado por `FeedbackMail.DraftUrl`. `TryOpen` admite ese borrador y las tres URLs propias de privacidad y soporte por coincidencia exacta. El borrador lleva destinatario fijo y texto editable localizado. La persona decide si lo envía desde su app de correo. Se mantiene «Data Not Collected». [PR #258](https://github.com/rafaallendes-boop/squash-clash/pull/258)
+
+## 22 dic 2026 — Nate sin la exigencia de dos paredes
+
+- **12:56, hora de Chile.** Claude preguntó a Rafael si quitaba la exigencia de atacar con dos paredes cuando Nate «lee» al jugador (criterio 7 de la [spec de rivales con personalidad](../superpowers/specs/2026-12-22-rivales-con-personalidad.md)), porque impedía que seguir el consejo rindiera más (criterio 13). Rafael respondió, literal: «Sí, quítala».
+- Efecto: se quita el mínimo de +10 pp de ataque desde la esquina. El tope de +5 pp que lo reemplaza y los pesos de Nate son **DELEGADA a Claude**. No cambian el umbral de lectura de 0,75, los demás criterios ni la banda de ±8 pp.
