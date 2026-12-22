@@ -34,10 +34,10 @@ namespace SquashClash.Core.Titan
             return kept.ToString();
         }
 
-        // ASCII letters and digits, the accented Latin letters, space, hyphen and apostrophe.
+        // ASCII letters and digits, the accented letters up to U+00FF (where the font atlases end), space, hyphen and apostrophe.
         private static bool Allowed(char c) =>
             c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == ' ' || c == '-' || c == '\'' ||
-            c >= '\u00C0' && c <= '\u017F' && char.IsLetter(c);
+            c >= '\u00C0' && c <= '\u00FF' && char.IsLetter(c);
     }
 
     public static class TitanLevel
