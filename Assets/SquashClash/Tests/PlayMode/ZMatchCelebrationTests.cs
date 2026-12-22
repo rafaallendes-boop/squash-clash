@@ -216,8 +216,8 @@ namespace SquashClash.Runtime.Tests
 
         [UnityTest] public IEnumerator ItStopsWhileTheReplayIsOpen()
         {
-            ReplayRecorder.IncludeAutopilot = true;
-            flow.ClosePractice(); rally.Autopilot = true; rally.AutopilotTimingSigmaMs = 30; rally.Level = AiLevel.Easy; rally.Seed = 9;
+            // The game never offers a replay for an autopilot match: this one is played with nobody touching the screen.
+            flow.ClosePractice(); rally.Autopilot = false; rally.Level = AiLevel.Easy; rally.Seed = 9;
             rally.SetParams(new RallyParams { MatchTarget = 2, MatchMargin = 1 });
             Assert.That(rally.StartMatch(), Is.True);
             Assert.That(Until(() => { recorder.Capture((float)StepReal); return rally.Phase == RallyPhase.MatchOver; }, 600), Is.True, "the match ends");
@@ -321,6 +321,7 @@ namespace SquashClash.Runtime.Tests
 
         [UnityTearDown] public IEnumerator Cleanup()
         {
+            PointEndFreeze.Reset();
             MatchCelebrationPose.On = was;
             yield return Shutdown();
         }
@@ -333,7 +334,8 @@ namespace SquashClash.Runtime.Tests
             was = MatchCelebrationPose.On; MatchCelebrationPose.On = true;
             yield return Boot(screen, false);
             app.Clock.Paused = false; app.DevTools = false;
-            PointEndFreeze.Reset();
+            double now = 1000;
+            PointEndFreeze.Reset(); PointEndFreeze.Now = () => now;
             var figures = new GreetingFigures(app);
             var celebration = app.GetComponent<MatchCelebrationPose>(); celebration.enabled = false;
             flow.ClosePractice(); rally.Level = AiLevel.Easy; rally.Seed = 3;
@@ -342,7 +344,7 @@ namespace SquashClash.Runtime.Tests
             rally.Match.PointWon(winner);
             void Step()
             {
-                app.Host.Advance(StepReal); controller.ProcessPending(); rally.Tick();
+                app.Host.Advance(StepReal); controller.ProcessPending(); rally.Tick(); now += StepReal;
                 figures.Draw((float)StepReal); celebration.Apply((float)StepReal); Refresh();
             }
             for (int i = 0; i < (int)(600 / StepReal) && celebration.Elapsed < 1.0; i++) Step();
