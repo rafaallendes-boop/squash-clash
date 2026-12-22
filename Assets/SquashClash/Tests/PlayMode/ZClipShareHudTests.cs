@@ -334,6 +334,31 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Visible("match-result"), Is.True);
             Assert.That(exporter.State, Is.EqualTo(ClipState.Idle));
         }
+        [UnityTest]
+        public IEnumerator DemoSwitchedOnWhileCreating_LetsTheScreenSleepAgain([Values(ClipState.Preparing, ClipState.Rendering, ClipState.Finishing)] ClipState at)
+        {
+            yield return Ready(Phones[2]);
+            Screen.sleepTimeout = SleepTimeout.SystemSetting;
+            Assert.That(Screen.sleepTimeout, Is.EqualTo(SleepTimeout.SystemSetting));
+            if (at == ClipState.Rendering) encoder.FreeSlots = () => 0;
+            if (at == ClipState.Finishing) encoder.Stuck = true;
+            Click("match-result-clip");
+            // Preparing lasts three frames: no yield before the Demo.
+            if (at != ClipState.Preparing) yield return Run(() => exporter.State == at, at.ToString());
+            Assert.That(exporter.State, Is.EqualTo(at), "not vacuous");
+            // The inline style: there is no layout yet in the frame of the tap.
+            Assert.That(Find("match-clip").style.display.value, Is.EqualTo(DisplayStyle.Flex), "not vacuous: the layer is open");
+            Assert.That(Screen.sleepTimeout, Is.EqualTo(SleepTimeout.NeverSleep), "not vacuous: the screen is held awake");
+            rally.Autopilot = true; yield return Settle();
+            Assert.That(Screen.sleepTimeout, Is.EqualTo(SleepTimeout.SystemSetting), "the screen can sleep again after the Demo closes the layer at " + at);
+            Assert.That(Visible("match-clip"), Is.False);
+            Assert.That(Visible("match-result"), Is.True);
+            Assert.That(exporter.State, Is.EqualTo(ClipState.Idle));
+            Assert.That(player.Playing, Is.False);
+            var lines = ClipLines();
+            Assert.That(lines.Length, Is.EqualTo(1));
+            Assert.That(lines[0].result, Is.EqualTo("cancelled"));
+        }
 
         // ---- C5: notices ----
         public enum Failure { Disk, Interrupted, Other }

@@ -15,12 +15,14 @@ namespace SquashClash.Runtime.Menu
         private readonly VisualElement art, time;
         private Action finish;
         private float elapsed;
+        // The last poster was left by a tap, not by its time running out.
+        internal bool Tapped { get; private set; }
 
         internal CareerPresentation()
         {
             View.AddToClassList("sc-menu-layer");
             View.style.display = DisplayStyle.None;
-            View.RegisterCallback<ClickEvent>(evt => { evt.StopPropagation(); Skip(); });
+            View.RegisterCallback<ClickEvent>(evt => { evt.StopPropagation(); Tapped = finish != null; Skip(); });
             kicker = Caption("career-kicker");
             art = new VisualElement { pickingMode = PickingMode.Ignore };
             art.AddToClassList("sc-career-art");
@@ -42,10 +44,12 @@ namespace SquashClash.Runtime.Menu
             return label;
         }
 
-        internal void Show(CareerStage stage, bool award, Action done)
+        // seconds: how long it stays, when the caller shares that time with the match intro.
+        internal void Show(CareerStage stage, bool award, Action done, float? seconds = null)
         {
-            duration = !award && stage.IsMiniBoss ? 2f : 4f;
+            duration = seconds ?? (!award && stage.IsMiniBoss ? 2f : 4f);
             elapsed = 0;
+            Tapped = false;
             finish = done;
             kicker.text = award ? Loc.Get("career.cup") : stage.ChapterName + "   /   " + Loc.Get(stage.IsMiniBoss ? "career.miniBoss" : "career.boss");
             kicker.style.color = time.style.backgroundColor = CareerArt.Accent(stage.Chapter);

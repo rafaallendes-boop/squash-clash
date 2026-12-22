@@ -1,0 +1,14 @@
+platform	test	result	kind	message
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.Rematch_CutsItAtOnce_AndItHappensAgain	Failed	assertion	first frame of the rematch: figure 0 ShoeL rotation Expected: True But was: False
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.InTheFinal_ItWaitsForTheCupToClose	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.IsOnUnlessASuiteSwitchesItOff	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItStopsWhileTheReplayIsOpen	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItStopsWithThePausedClock_AndGoesOnFromThere	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItWaitsForTheGreeting_ThenTheWinnerRaisesAndTheLoserPats(Human,False)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItWaitsForTheGreeting_ThenTheWinnerRaisesAndTheLoserPats(Human,True)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItWaitsForTheGreeting_ThenTheWinnerRaisesAndTheLoserPats(Rival,False)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.ItWaitsForTheGreeting_ThenTheWinnerRaisesAndTheLoserPats(Rival,True)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.LeavingToTheMenu_CutsItAtOnce	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.Nothing_InPointOver_OrOutsideAMatch	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.Rematch_LeavesTheFiguresAsCharacterViewDrawsThem_AndItHappensAgain	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchCelebrationTests.TheRecorderNeverSeesIt	Passed		
