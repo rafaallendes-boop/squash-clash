@@ -1,5 +1,7 @@
 # Traspaso: Rivales con personalidad, de la sesión en la nube a Claude Code en el Mac
 
+> **Historia.** La spec vigente es [jefes con personalidad](2026-12-22-jefes-personalidad.md). Los valores de Nate en §3 y los pendientes de §6 cambiaron en la revisión del 22 dic.
+
 22 dic 2026, 07:55 Chile. Rama `claude/project-thread-u1ve65`, base `main` `bea9ff95`. Lo escribió Claude (Opus 5.5) en una sesión en la nube sin Unity. Rafael decidió a las 07:51 que el diseño mejorado y la implementación siguen en Claude Code en su Mac (Opus 5.6), donde hay Unity; esta sesión queda como revisora.
 
 ## 1. Recomendación (DELEGADA a Claude)

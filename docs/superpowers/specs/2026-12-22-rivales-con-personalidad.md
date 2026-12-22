@@ -2,7 +2,7 @@
 
 22 dic 2026. Base `main` `bea9ff95`, rama `claude/project-thread-u1ve65`.
 
-**Autoría y estado.** Pedido de Rafael del 22 dic a las 07:38 (Chile): «Evalúa como candidata principal Rivales con personalidad + jefes especiales: estilos tácticos diferenciados, debilidades explotables, comportamientos propios y encuentros memorables». La elección de la iniciativa, el diseño y los valores de esta spec son **DELEGADA a Claude** (Opus), como product lead. Escribió e implementa Claude (Opus; esta sesión no tiene Sonnet). Sin revisión independiente todavía: la revisión de Claude sobre su propio trabajo no es independiente (AGENTS §2).
+**Autoría y estado.** Pedido de Rafael del 22 dic a las 07:38 (Chile): «Evalúa como candidata principal Rivales con personalidad + jefes especiales: estilos tácticos diferenciados, debilidades explotables, comportamientos propios y encuentros memorables». La elección de la iniciativa, el diseño y los valores de esta spec son **DELEGADA a Claude** (Opus), como product lead. Escribió e implementó Claude (Opus; esa sesión no tenía Sonnet). La spec general, con avisos, subjefes y gestos, es [jefes con personalidad](2026-12-22-jefes-personalidad.md). Sin revisión independiente todavía: la revisión de Claude sobre su propio trabajo no es independiente (AGENTS §2).
 
 ## 1. Problema
 
@@ -16,7 +16,7 @@ Cada jefe de capítulo (etapas 4, 8, 12 y 16) recibe una **personalidad**: una c
 |---|---|---|---|---|---|
 | 4 | Santi Tongoy | «Déjame la T, chico» | «De todo un poco: mantenlo detrás de la T.» | **Dueño de la T**: espera sobre la T y busca la volea. Sacado de la T es un «Completo» normal. | **En racha** tras ganar 2 puntos seguidos: más volea y más ataque desde adelante. |
 | 8 | Cote Errázuriz | «Ese globo se queda corto.» | «Delante de la T suele atacar: tenlo al fondo.» | **Atacante de adelante**: desde delante de la T ataca mucho (dejada y golpe bajo); desde el fondo juega largo. | **Al todo o nada** cuando va 2 o más abajo: arriesga más, también desde atrás. |
-| 12 | Nate Holloway | «Antes de Los Ángeles, estoy yo.» | «Sin punto débil: varía alto, bajo y largo.» | **El lector**: si le juegas siempre al fondo, lo lee y responde con dos paredes y dejadas. Si varías, es un «Completo» normal. | **Leyéndote** cuando su lectura de tu profundidad llega a 0,75. |
+| 12 | Nate Holloway | «Antes de Los Ángeles, estoy yo.» | «Sin punto débil: varía alto, bajo y largo.» | **El lector**: si le juegas siempre al fondo, lo lee: te espera más atrás y responde con dos paredes. Si varías, es un «Completo» normal. | **Leyéndote** cuando su lectura de tu profundidad llega a 0,75. |
 | 16 | Lucho Paredes | «Esta noche, cada rincón es mío.» | «Más adelantado, más ataca: juega alto y largo.» | **El campeón**: busca los rincones y ataca más cuanto más adelante pega. Cambia de plan en cada game de la final. | Game 1 **Paciente**, game 2 **Al ataque**, game 3 **Decisivo**; en su bola de game, **Seguro** (menos riesgo). |
 
 Santi Tongoy es una persona real que dio su permiso para el nombre (registro del canal, 19 dic). Su personalidad es solo táctica; nada en ella habla de su carácter. Los otros nombres son inventados.
@@ -44,8 +44,9 @@ EditMode (`RivalPersonaTests`):
 4. Ninguna personalidad cambia el estilo base (`Style.Id`) ni produce pesos no finitos.
 5. Santi: espera más cerca de la T que el «Completo» y, con una volea disponible, la elige más (al menos +15 pp). En racha, aún más que en su modo base.
 6. Cote: con el contacto delante de la T, ataca más que el «Completo» (al menos +10 pp); con el contacto al fondo, no más de 5 pp sobre el «Completo». Al todo o nada, ataca más desde el fondo que en su modo base.
-7. Nate: con lectura 0,75 o más pasa a «Leyéndote» y desde la esquina del fondo elige más dos paredes y dejadas que en su modo base (al menos +10 pp).
-8. Lucho: el modo sigue al game (1 Paciente, 2 Al ataque, 3 Decisivo) y su bola de game manda («Seguro»); en el game 2 ataca más que en el 1.
+7. Nate: con lectura 0,75 o más pasa a «Leyéndote» y desde la esquina del fondo ataca más que en su modo base, con dos paredes (al menos +10 pp).
+   - **7 bis** (agregado el 22 dic). Leyéndote, espera entre 0,3 y 0,6 m más atrás que el «Completo», sin más dejadas. Si varías, sus pesos son exactamente los del «Completo».
+8. Lucho: el modo sigue al game (1 Paciente, 2 Al ataque, 3 Decisivo) y su bola de game manda («Seguro»); en el game 2 ataca más que en el 1. «Decisivo» son sus pesos base, a propósito: el campeón tal como es.
 9. Los modos dependen solo de la situación (misma situación, mismo modo) y respetan las prioridades de §2.
 
 10. (PlayMode, `ZRivalPersonaTests`) Al empezar la etapa 4, el rival del partido tiene la personalidad de Santi y su estilo espera a 0 m detrás de la T. En una etapa normal (la 1), no hay personalidad.
@@ -76,7 +77,7 @@ Para jugar las etapas 8, 12 y 16 sin ganar las anteriores, usar el panel DEV o u
 
 En el Mac, con el lock de Unity (AGENTS §3):
 
-1. RED: `git checkout <commit de los tests>` y `scripts/test.sh editmode RivalPersona` (debe fallar por compilación o aserción, no por cero tests).
+1. RED: `git checkout <commit de los tests>` y `scripts/test.sh editmode RivalPersona` (debe fallar por aserción: el commit trae el esqueleto sin conducta).
 2. GREEN: `git checkout <head>`, `scripts/test.sh editmode` y `scripts/test.sh playmode` completos.
 3. Experimento: `scripts/test.sh editmode RivalPersonaExperiment` con la categoría `Experiments` (como el resto de experimentos).
 4. No toca timing, gesto ni contrato: AutoQA no es obligatorio (AGENTS §3).
