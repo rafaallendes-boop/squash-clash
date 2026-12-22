@@ -1,6 +1,6 @@
 # Roadmap de trabajo — Squash Titans
 
-Corte del 15 dic 2026 (tarde), con `main` en `84fb868e` (merge de #229, solo documentación; el último cambio de juego es #226, `28b8f80f`). El iPhone tiene la build 1954 (`28b8f80f`) por TestFlight; antes tenía la 1924 por cable. El nombre oficial del juego es «Squash Titans» desde el 15 dic. Fusiones comprobadas con `git log --first-parent` y `gh`. Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
+Corte del 22 dic 2026, 07:20 hora de Chile, con `main` en `bea9ff95` (merge de #271, RAL-212, a las 07:14). El nombre oficial del juego es «Squash Titans» desde el 15 dic. Fusiones comprobadas con `git log --first-parent` y `gh`. Lo que depende de registros locales del Mac, que no están versionados, se indica como tal. El estado en App Store Connect no se consultó para este corte ([detalle](#testflight-y-app-store)). Los hitos de etapa están en la [spec v0.3, §15](superpowers/specs/2026-10-20-squash-clash-design-v0.3.md#15-roadmap-incremental-aprobadod13).
 
 ## Hecho desde el 25 nov
 
@@ -75,28 +75,98 @@ Corte del 15 dic 2026 (tarde), con `main` en `84fb868e` (merge de #229, solo doc
 - Documentación de estado del 15 dic. [#224](https://github.com/rafaallendes-boop/squash-clash/pull/224)
 - TestFlight funciona: app «Squash Titans» en App Store Connect, builds 1946 y 1954 subidas, grupo interno «Equipo» con distribución automática. Procedimiento en [AGENTS §8](../AGENTS.md#8-firma-e-instalación).
 
+## Hecho desde el corte del 15 dic
+
+**Reto, rival y resumen del partido (15 y 16 dic)**
+
+- «Devolver el reto»: respuesta a un reto con semilla nueva. [#237](https://github.com/rafaallendes-boop/squash-clash/pull/237) · [spec](superpowers/specs/2026-12-15-devolver-reto.md) ([#235](https://github.com/rafaallendes-boop/squash-clash/pull/235))
+- Línea con el informe del rival en la placa de la próxima etapa del Camino. [#239](https://github.com/rafaallendes-boop/squash-clash/pull/239) · [spec](superpowers/specs/2026-12-15-linea-rival-etapa.md) ([#234](https://github.com/rafaallendes-boop/squash-clash/pull/234), [#238](https://github.com/rafaallendes-boop/squash-clash/pull/238))
+- Puntos por lado, en porcentaje, al final del partido. [#245](https://github.com/rafaallendes-boop/squash-clash/pull/245) · [spec](superpowers/specs/2026-12-15-puntos-por-lado.md) ([#233](https://github.com/rafaallendes-boop/squash-clash/pull/233))
+- El apuntado del humano se acota al borde legal del solver en la franja junto a las paredes laterales, por el «Fallo del sistema» del primer punto. [#244](https://github.com/rafaallendes-boop/squash-clash/pull/244)
+
+**Versión 1.0 y tienda (16 y 17 dic)**
+
+- La build de TestFlight vuelve a compartir la carpeta Documents, para poder exportar las métricas. [#242](https://github.com/rafaallendes-boop/squash-clash/pull/242)
+- Privacidad y Soporte dentro de la app, licencia OFL verificada y `bundleVersion` 1.0. [#247](https://github.com/rafaallendes-boop/squash-clash/pull/247)
+- Privacidad y Soporte abren Safari, y el archivo de App Store no comparte Documents. [#249](https://github.com/rafaallendes-boop/squash-clash/pull/249)
+- Ficha de la 1.0 corregida. [#250](https://github.com/rafaallendes-boop/squash-clash/pull/250)
+- El archivo de App Store no crea archivos de métricas, y la tarjeta de resultado no acepta toques mientras entra. [#255](https://github.com/rafaallendes-boop/squash-clash/pull/255)
+- Números de build 2130 y 2131, en commits directos a `main` (`982116aa` y `65102706`).
+
+**Tutorial y práctica (16 a 20 dic)**
+
+- Tutorial del primer rally guiado, con timing asistido dentro del tutorial y aviso de estamina. [#251](https://github.com/rafaallendes-boop/squash-clash/pull/251) · [spec](superpowers/specs/2026-12-16-tutorial-primer-rally-y-estamina.md) ([#246](https://github.com/rafaallendes-boop/squash-clash/pull/246))
+- Primer golpe guiado corregido y Ajustes simplificado. [#253](https://github.com/rafaallendes-boop/squash-clash/pull/253)
+- Vuelven las ofertas de «Practicar recepción» y «Practicar volea», que #255 había suspendido. [#256](https://github.com/rafaallendes-boop/squash-clash/pull/256)
+
+**Carrera, partido y ambiente (20 dic)**
+
+- Camino a Los Ángeles en tres capítulos y once etapas, con jefes y final al mejor de tres. [#257](https://github.com/rafaallendes-boop/squash-clash/pull/257)
+- Partido a 7 (valor inicial), a 11 o al mejor de tres games a 7; desafío diario, tarjeta para compartir y «Enviar comentarios». [#258](https://github.com/rafaallendes-boop/squash-clash/pull/258)
+- Público e inmersión: gradas, luces y cámara fuera del rally. [#259](https://github.com/rafaallendes-boop/squash-clash/pull/259)
+- Las pruebas PlayMode abren la Game View sin robar el foco en macOS (solo arnés). [#261](https://github.com/rafaallendes-boop/squash-clash/pull/261)
+
+**Golpe asistido (20 y 21 dic)**
+
+- Golpe asistido opcional y diagnóstico de revés y drive. [#260](https://github.com/rafaallendes-boop/squash-clash/pull/260)
+- Guía de ritmo en tres pasos: apunta, carga y suelta. [#262](https://github.com/rafaallendes-boop/squash-clash/pull/262)
+- El golpe asistido queda activado por defecto, con interruptor en Pausa y puntos en el tutorial. [#267](https://github.com/rafaallendes-boop/squash-clash/pull/267)
+
+**Imagen, movimiento, repetición y Camino (21 y 22 dic)**
+
+- Menú inicial reordenado, con los modos en una rejilla sobre la chapa. [#263](https://github.com/rafaallendes-boop/squash-clash/pull/263)
+- Show Court (cuarta cancha, para la Gran final), estela blanca de la pelota, rastro de raqueta y sombra bajo los jugadores. [#264](https://github.com/rafaallendes-boop/squash-clash/pull/264)
+- Animaciones de movilidad: split-step, preparación temprana, estocada y recuperación. [#265](https://github.com/rafaallendes-boop/squash-clash/pull/265)
+- Jugador y rival 3D estilizados. [#266](https://github.com/rafaallendes-boop/squash-clash/pull/266)
+- Ángulos de transmisión en la repetición del «Mejor punto» (RAL-210). [#268](https://github.com/rafaallendes-boop/squash-clash/pull/268) · [spec](superpowers/specs/2026-12-21-psa-replay-angles.md)
+- Camino a Los Ángeles en 16 etapas y cuatro capítulos (RAL-209). [#269](https://github.com/rafaallendes-boop/squash-clash/pull/269) · [spec](superpowers/specs/2026-12-21-camino-los-angeles-expansion.md)
+- Compartir el «Mejor punto» como video vertical 9:16 (RAL-212). [#271](https://github.com/rafaallendes-boop/squash-clash/pull/271) · [spec](superpowers/specs/2026-12-21-best-point-vertical-share.md) · [informe](reviews/2026-12-21-best-point-vertical-share.md). La revisión de Claude no es independiente y no hubo revisión cruzada de Codex.
+
+**Reglas de trabajo y estado (15 y 16 dic)**
+
+- AGENTS.md y CLAUDE.md quedan solo con lo vigente y con el tope de Codex sobre la ventana semanal. [#240](https://github.com/rafaallendes-boop/squash-clash/pull/240), [#241](https://github.com/rafaallendes-boop/squash-clash/pull/241) y [#243](https://github.com/rafaallendes-boop/squash-clash/pull/243)
+- Actualizaciones de este roadmap y de TestFlight del 15 dic. [#225](https://github.com/rafaallendes-boop/squash-clash/pull/225), [#230](https://github.com/rafaallendes-boop/squash-clash/pull/230), [#232](https://github.com/rafaallendes-boop/squash-clash/pull/232) y [#236](https://github.com/rafaallendes-boop/squash-clash/pull/236)
+
 ## En curso
 
-- #193 (Game Center) sigue abierta, fuera de las builds. Rafael la dejó fuera por ahora.
+Estado a las 07:20 del 22 dic. Las ramas de la primera tabla viven solo en el Mac: no están publicadas ni tienen PR.
 
-PRs abiertas al 15 dic: [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193) (Game Center).
+| Trabajo | Estado | Falta |
+|---|---|---|
+| Intro «VS» y celebración | Rama `rafaallendes-boop/feat-intro-vs-psa`, head `f21987f9`, con `main` `bea9ff95` integrado. Sobre `5db5bc7f` las suites completas dieron EditMode 2203/2203 y PlayMode 2453/2457, con los 4 fallos en tests nuevos. | A las 07:12 Rafael autorizó cambiar las aserciones de 2 de esos tests; los otros 2 siguen pendientes. No hay registro de puertas sobre el head nuevo, ni de revisión cruzada. |
+| Pase Pro 3D y Show Court | Rama `rafaallendes-boop/feat-pase-pro-3d-show-court`, head `90b82c6a`. Queda **fuera de la build grande**. | La causa del fallo de la prueba protegida está en el reloj del saque, no en el código del lote (ver abajo). |
+| Pulido de RAL-212: franjas planas y «Demo» | Rama `rafaallendes-boop/polish-ral212-clips`, todavía sin commits sobre `bea9ff95`. | Todo. |
+| [RAL-211](https://linear.app/rallyiq/issue/RAL-211): zonas táctiles de 44 pt en el iPhone SE | Rama `rafaallendes-boop/ral211-touch-targets-44pt`, todavía sin commits sobre `bea9ff95`. | Todo. |
 
-## Después de TestFlight
+**PR abiertas**, además de la que trae este corte:
 
-En cola para después de la ronda de TestFlight; sin desarrollo por ahora (SC-Lead, 15 dic).
+| PR | Qué es | Estado |
+|---|---|---|
+| [#270](https://github.com/rafaallendes-boop/squash-clash/pull/270) | Completa los comandos de Orca en CLAUDE.md | Abierta |
+| [#248](https://github.com/rafaallendes-boop/squash-clash/pull/248) | Privacidad y soporte para App Store 1.0, sobre `gh-pages` | Abierta. `origin/gh-pages` sigue en `ee128d66`, del 16 dic |
+| [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193) | Game Center: logros y rankings | Borrador, fuera de las builds por decisión de Rafael |
 
-- Devolver el reto.
-- Puntos por lado en porcentaje.
-- Línea con el informe del rival en la placa de la etapa.
+**Sobre Pase Pro.** A las 07:12 Rafael dijo, literal: «Pase Pro: buscar la causa en el código del lote sin cambiar el test protegido ni su tolerancia y sin otra repetición. Si no aparece la causa, queda fuera de la build grande.» A las 07:17 la investigación concluyó que `ZPointReactionPoseSimulationTests` difiere en un ULP (1,42e-11 ms en `DeltaMs`) según el instante real del saque, y que el lote no llega a ese cálculo. Los mismos dos valores ya habían salido el 6 dic en la prueba (a) de `ZReplayRecorderTests` ([AGENTS §3](../AGENTS.md#3-reglas-inamovibles)). Corregirlo exige tocar el arnés protegido o el reloj y el contrato, con decisión de Rafael. Es un análisis de Claude sin revisión independiente; el informe está en la rama local, en `docs/validation/evidence/2026-12-21-pase-pro-3d-show-court/root-cause/`.
 
-## Pendiente
+## TestFlight y App Store
 
-- **Ver en el iPhone lo que falta.** El 13 dic Rafael probó la 1875, la 1884 y la 1886 y dijo, literal: «Si, lo veo bien hasta el minuto.» Siguen sin comprobar en el teléfono el Reto (copiar, pegar y jugar un código), el idioma en caliente, el aviso de reseña (solo en prod) y «Too early!», «Too late!» y «Your record: 0 Perfects» en el SE en inglés. [#201](https://github.com/rafaallendes-boop/squash-clash/pull/201)
-- **Versión para la tienda.** `bundleVersion` ya está en `1.0` desde #247. Sigue pendiente generar y verificar el archivo para App Store. [#247](https://github.com/rafaallendes-boop/squash-clash/pull/247), [ficha §9.3](release/2026-12-11-ficha-lista.md#93-documents-y-archivo-de-app-store-10)
-- **Ver en el iPhone lo nuevo.** El rombo de 8 ejes y el Control nuevo (#226); el par Derecha/Revés (#223) y la versión en Ajustes (#221). Faltan también «Practicar volea» y «Practicar recepción». El perfil gratuito `133c6cfb` vence el 16 dic a las 12:34 Chile; desde entonces se instala por TestFlight.
-- **Medir el búfer de 60 s en iPhone.** Medir eventos, CPU y pico de memoria con una ventana §8 y la aprobación de la pregunta 2. Rafael aprobó el tope para la propuesta. La implementación requiere su propia aprobación. [#174](https://github.com/rafaallendes-boop/squash-clash/pull/174), [registro del 9 dic](reviews/2026-11-18-po-approvals.md).
-- **Prueba presencial con 3–5 personas.** Estado «Esperando a Rafael». La sesión y sus resultados siguen pendientes. [RAL-132](https://linear.app/rallyiq/issue/RAL-132/ola0-prueba-presencial-con-3-a-5-personas), [guion de la prueba](release/2026-12-15-guion-prueba-presencial.md), [prueba de producto de #178](https://github.com/rafaallendes-boop/squash-clash/pull/178).
-- **«Dos paredes».** Rafael probó la 1924 y dijo, literal: «Ahora si, se siente mucho mejor el dos paredes.» [#219](https://github.com/rafaallendes-boop/squash-clash/pull/219)
+Lo que consta en el repo o en registros locales del Mac. Una subida correcta no acredita que Apple haya procesado o aprobado la build, ni a qué grupo llegó.
+
+| Fecha | Build | Lo que consta | Registro |
+|---|---|---|---|
+| 16 dic | `50f3c2e0` | Subida correcta a las 18:45 | Local: `sc-briefs/testflight-50f3c2e0-20261216/upload.log` |
+| 17 dic | 1.0 (2125) | Rafael reportó con ella un fallo del golpe guiado en el iPhone | [Informe](reviews/2026-12-17-guided-release-and-settings.md) |
+| 17 dic | 1.0 (2128) | Con ella apareció la cancha de práctica sin HUD, corregida en #255 | [Informe](reviews/2026-12-17-result-card-and-store-metrics.md) |
+| 17 dic | 1.0 (2130) | Subida correcta a las 19:30 | Local: worktree `fix-result-card-store-metrics`, `Logs/result-fix-evidence/upload-confirmed.txt` |
+| 17 dic | 1.0 (2131), perfil de App Store | Subida correcta a las 20:24, sobre `65102706`, sin Documents compartida y sin métricas locales | Local: worktree `app-store-2131`, `Logs/store-2131/` |
+| 21 dic | 1.0 (2245) | La descripción de [#269](https://github.com/rafaallendes-boop/squash-clash/pull/269) la cita como corte de Rafael de las 09:03; 2245 es el conteo de commits de `88a404d7` (#267) | No encontré registro de su subida |
+
+- **Posteriores al 21 dic.** No encontré registro de ninguna build con `bea9ff95` ni con RAL-210, RAL-209 o RAL-212.
+- **App Store 1.0.** No hay en el repo un registro de que se haya enviado a revisión, aprobado o publicado. La build 2131 no incluye lo fusionado desde #256.
+- **Probadores externos.** El último dato versionado es el del 15 dic, que sigue abajo.
+
+**Registro del 15 dic**
+
 - **TestFlight (15 dic, datos de App Store Connect de la tarde).** App «Squash Titans», versión 0.1.0. La ronda recién empieza: todavía no hay probadores externos, fallos ni comentarios.
   - **Build 1954** (`28b8f80f`, merge de #226): aprobada en la revisión beta de Apple («Approved»). Está en los grupos «Equipo» (interno) y «Probadores externos». 1 invitación, sin instalaciones de probadores. Es la build instalada en el iPhone de Rafael, por TestFlight (Rafael, 15:36: «ya mandé a review la build 1954. También es la que está instalada en mi telefono»).
   - **Build 2018** (`5f0d2474`, merge de #231, rival nuevo): subida el 15 dic a las 17:01 Chile, con su «Qué probar» propio que pregunta por el rival. Tras aprobarse la 1954, Claude la agregó al grupo «Probadores externos» a pedido de Rafael («Puedes agregar tu la 2018 al grupo externo?») y Apple la aprobó al instante. Está en «Equipo» y «Probadores externos»: quien entre por el link instala la 2018.
@@ -104,3 +174,27 @@ En cola para después de la ronda de TestFlight; sin desarrollo por ahora (SC-Le
   - **Pruebas externas:** listas para empezar; las builds 1954 y 2018 están aprobadas. Rafael buscará probadores con un video en Instagram (15:36: «cuando se apruebe, crearé un video en instagram para bsucar gente que quiera probarla»). El grupo externo con link público y los textos de la beta ya están en App Store Connect.
   - **Política de privacidad y página de soporte:** listas y publicadas con las correcciones y el nombre «Squash Titans» (Rafael, 15 dic, 15:37: «si, ya está lista la pagina de privacidad y soporte»). Ya no están pendientes antes de la tienda.
   - Correspondencia de builds y commits según [AGENTS §6](../AGENTS.md#6-estado-actual-15-dic-2026-tarde). Qué probar: [ficha §9](release/2026-12-11-ficha-lista.md#9-testflight-textos-de-la-primera-build). [AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes)
+
+## Pendiente
+
+**Decisiones y acciones de Rafael**
+
+- **Intro «VS».** Los 2 tests nuevos sin autorización de cambio: `TwentyIntrosLeaveNothingBehind` y `Rematch_CutsItAtOnce_AndItHappensAgain`.
+- **Pase Pro.** Qué hacer con la intermitencia del reloj, descrita arriba.
+- **RAL-212.** Las observaciones de la revisión: franjas planas en «A ras de cancha» (en pulido), pantalla que puede quedar sin apagarse tras «Demo» en builds de desarrollo (en pulido) y el letrero de la Show Court cortado en dos ángulos, con la decisión D3 de la spec sin registrar.
+- **App Store 1.0.** La ficha es exclusiva del PO ([AGENTS §7](../AGENTS.md#7-autorizaciones-vigentes)). Antes de enviar hay que decidir con qué build, y publicar la privacidad y el soporte de [#248](https://github.com/rafaallendes-boop/squash-clash/pull/248).
+- **Prueba presencial con 3–5 personas.** No hay resultados en el repo. [RAL-132](https://linear.app/rallyiq/issue/RAL-132/ola0-prueba-presencial-con-3-a-5-personas), [guion](release/2026-12-15-guion-prueba-presencial.md).
+
+**Comprobar en el iPhone** (sin registro en el repo de que se haya hecho)
+
+- De hasta el 15 dic: el Reto (copiar, pegar y jugar un código), el idioma en caliente, el aviso de reseña (solo en prod), «Too early!», «Too late!» y «Your record: 0 Perfects» en el SE en inglés, el rombo de 8 ejes y el Control nuevo (#226), el par Derecha/Revés (#223), la versión en Ajustes (#221), «Practicar volea» y «Practicar recepción».
+- Del tutorial guiado: CA-14 a CA-17 ([#251](https://github.com/rafaallendes-boop/squash-clash/pull/251)) y el recorrido completo tras [#253](https://github.com/rafaallendes-boop/squash-clash/pull/253).
+- De #258: ambos idiomas en pantallas compactas, la transición entre games, el cambio de fecha local, el borrador de correo y la hoja que recibe la tarjeta.
+- Del video 9:16: la hoja real, Instagram y WhatsApp, el tiempo de exportación, la memoria, las interrupciones, el disco lleno y los colores tras la compresión ([spec §9](superpowers/specs/2026-12-21-best-point-vertical-share.md)).
+- «Dos paredes» sí está comprobado: Rafael probó la 1924 y dijo, literal: «Ahora si, se siente mucho mejor el dos paredes.» [#219](https://github.com/rafaallendes-boop/squash-clash/pull/219)
+
+**Trabajo técnico abierto**
+
+- Intermitencias: [#252](https://github.com/rafaallendes-boop/squash-clash/issues/252) (`ZVsPlateTests.C2`), [#254](https://github.com/rafaallendes-boop/squash-clash/issues/254) (`PlayerWalkthrough` y CA-10(e)) y [#122](https://github.com/rafaallendes-boop/squash-clash/issues/122) (`Benchmark_DiscardsWarmup`).
+- **Búfer de 60 s.** La medición en iPhone necesita una ventana §8 y la aprobación de la pregunta 2; la implementación, su propia aprobación. [#174](https://github.com/rafaallendes-boop/squash-clash/pull/174), [registro del 9 dic](reviews/2026-11-18-po-approvals.md).
+- El resto de las observaciones abiertas está en [AGENTS §6](../AGENTS.md#6-estado-actual-15-dic-2026-tarde), que tiene corte del 16 dic.
