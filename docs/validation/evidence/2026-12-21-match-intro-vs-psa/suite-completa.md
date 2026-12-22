@@ -53,3 +53,40 @@ No se cambió código ni aserciones.
 
 - **`TwentyIntrosLeaveNothingBehind`.** Las figuras son del juego, no del estudio. Borrarlas pediría cambiar `PlaceholderPlayers.cs` (§10.1: solo se lee) o el cierre de la app solo para aislar un test.
 - **`Rematch_CutsItAtOnce…`.** Podría intentarse que la celebración deje zapatos y sombra en reposo en el momento de tocar Revancha; no se probó. No cambia nada en pantalla, porque el saludo ya los restaura en ese mismo cuadro antes de dibujar, así que sería código escrito solo para la aserción. El criterio 18 lo cubre `Rematch_LeavesTheFiguresAsCharacterViewDrawsThem_AndItHappensAgain`, que pasa.
+
+# Tercera corrida completa (22 dic, sobre `d5a74e65`)
+
+`d5a74e65` es la integración de `origin/main` en `2e31b1d8` (#272, solo `docs/roadmap.md`) más las tres decisiones de Rafael de las 10:00 ([registro](../../../reviews/2026-11-18-po-approvals.md)). Implementa y registra: Claude (Sonnet 5.6). Sin Codex, por instrucción de Rafael. Falta la revisión de otra sesión de Claude, que se declarará no independiente (AGENTS §2).
+
+| Archivo | Resultado |
+|---|---|
+| `full-editmode-3.tsv` | 2236 de 2236 |
+| `full-playmode-3.tsv` | 2540 de 2540 |
+
+Lock de Unity de 11:01:34 a 11:48:26. Sin `error CS`. Una sola corrida de cada suite.
+
+## Los tres cambios
+
+| Test | Cambio |
+|---|---|
+| `ZMatchIntroStudioTests.TheRivalWearsAwayKitAndTheHandsAreTheirs` | `away shirt` comprueba presencia bajo la franja, como la local. Se retira el helper del color con más superficie, que ya no usa nadie |
+| `ZMatchIntroStudioTests.TwentyIntrosLeaveNothingBehind` | La comprobación de figuras excluye las que ya existían al terminar la primera intro |
+| `ZMatchCelebrationTests.Rematch_CutsItAtOnce_AndItHappensAgain` | Se quita la llamada a `AssertUntouched`. Se actualiza el comentario del test siguiente, que decía que este fallaba |
+
+Las raquetas en la mano dentro del estudio, que nunca se habían evaluado, pasan.
+
+La llamada quitada de la revancha comprobaba más que el zapato: también que los pesos del saludo fueran 0, todas las piezas contra la pose sin saludo y la transformación de la figura. En este test siguen la comparación con la pose saludada, zapato y sombra. `Rematch_LeavesTheFiguresAsCharacterViewDrawsThem_AndItHappensAgain` comprueba que el saludo terminó, pero no los pesos ni la transformación de la figura.
+
+## Mutación (`red-7.tsv`, solo `ZMatchIntroStudioTests`)
+
+Temporal y revertida antes de las suites; el árbol quedó limpio.
+
+- Defecto 1: el estudio viste al rival de local. Falla `away shirt`.
+- Defecto 2: la figura del jugador sobrevive a `Dispose`. Falla `figures left by the twenty intros`.
+- Para el defecto 2 se quitó además, solo en esa corrida, el bucle que compara los conteos de objetos: va antes y detendría el test sin llegar a la comprobación nueva.
+
+Resultado: 5 pasan y fallan solo esas dos.
+
+## Antes de fusionar
+
+No se corrieron `check-release.sh` ni AutoQA (puertas de la spec, §12) ni hay revisión. La fusión necesita el sí de Rafael sobre el head exacto.
