@@ -54,6 +54,9 @@ namespace SquashClash.Runtime.Court
 
         private void LateUpdate() => TickCrowd(Mathf.Min(Time.unscaledDeltaTime, .05f));
 
+        // Tells the floor where the drawn players are (the varnish of the Show Court). Public so a test can call it by hand.
+        public void TrackFigures() { }
+
         public void TickCrowd(float dt)
         {
             if (courtMaterial == null || app == null) return;

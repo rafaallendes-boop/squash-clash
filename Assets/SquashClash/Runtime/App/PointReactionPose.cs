@@ -23,6 +23,8 @@ namespace SquashClash.Runtime.App
         public bool IsHuman {get;private set;}
         public float Weight {get;private set;}
         public Role Current {get;private set;}
+        // How big this point is celebrated: 1 for an ordinary one. It depends on the point, never on the rival's style or level.
+        public float Intensity {get;private set;}=1f;
 
         public static Role RoleFor(PlayerId? winner,bool isHuman)
         {
