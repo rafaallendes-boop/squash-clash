@@ -2,7 +2,9 @@
 
 Spec `docs/superpowers/specs/2026-12-21-match-intro-vs-psa.md` (`ec364d33`). Autoría: Claude (`claude-sonnet-5-6`). Sin revisión todavía; una revisión de Claude no sería independiente.
 
-## Preguntas abiertas de §13: nada decidido
+## Preguntas abiertas de §13: nada decidido en el Lote 1
+
+Se decidieron después; ver [decisiones.md](decisiones.md). Core no cambia por ellas: los parámetros de P2 y P3 se fijan donde se usan (lotes 3 y 4).
 
 | Pregunta | Cómo queda en Core | Qué falta |
 |---|---|---|
