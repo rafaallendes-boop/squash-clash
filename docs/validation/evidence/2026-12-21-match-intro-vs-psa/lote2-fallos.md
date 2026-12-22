@@ -30,3 +30,11 @@ Conclusión: **ninguna de las dos se cumple cambiando solo la implementación.**
 - **Profundidad.** Según la referencia de Unity, `GraphicsFormatUtility.GetDepthStencilFormat` devuelve un formato soportado con los bits pedidos **o más**. Pedir 24 y leer 32 indica que este Mac no ofrece 24. Forzar un formato no soportado para que `depth` informe 24 cambiaría el número y no el búfer, y podría fallar en el iPhone. No se probó.
 
 **El lote 2 queda pendiente de Rafael.** Para decidir: aceptar que el test compruebe la presencia del color del equipamiento y una profundidad de 24 o más, o indicar otra cosa. La spec §4.4 dice 24 bits y estima 14 MB; el tamaño real en el iPhone no se ha medido.
+
+## Tercer fallo, visto en el PlayMode completo (22 dic)
+
+`ZMatchIntroStudioTests.TwentyIntrosLeaveNothingBehind` pasó en `green-2.tsv` y falla en `full-playmode.tsv`: su última aserción pide que no exista ninguna `CharacterView` y encuentra dos.
+
+Son las figuras vivas del juego. Viven en el objeto de escena `Reference Players`, no en el de la app, así que siguen cargadas después de cualquier test anterior que haya arrancado la app. Las aserciones previas del mismo test (no crecen objetos, mallas, materiales, texturas ni cámaras, y la raíz queda sin hijos) pasaron en esa corrida.
+
+Es un defecto de aislamiento del test, no del estudio. No se cambió la aserción ni se repitió la corrida. Queda pendiente de Rafael. Una corrección posible: contar solo las `CharacterView` creadas después de la primera intro.

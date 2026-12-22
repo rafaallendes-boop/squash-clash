@@ -26,6 +26,7 @@ Antes de `green-4a.tsv` hubo un intento que no compiló (`MatchIntroTimeline.Ram
 ## Decisiones de implementación
 
 - P3 A (delegada a SC-Lead): celebra quien gana.
+- §4.2 dice que `AthletePoser` lo comparten la intro y la celebración. La celebración solo usa su convención de lados: mueve los brazos desde los hombros que ya dibujó `CharacterView`, y `AthletePoser` parte de hombros propios.
 - Bajo una pantalla (la copa, el menú) las figuras quedan como las deja el saludo.
 - El criterio 16 (tarjeta y botones como hoy) se cubre con que Revancha y «Volver al inicio» estén activos en `MatchOver` y con los tests existentes de la tarjeta; la opacidad en 0,28 s no tiene un test nuevo.
 

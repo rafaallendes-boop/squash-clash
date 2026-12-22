@@ -22,6 +22,6 @@ Miradas: la composición de §3.2, la T, las barras, las tres poses y la apertur
 - Sobre las figuras queda bastante espacio vacío, porque el encuadre es siempre de 2,3 m de ancho (§4.4).
 - En el jugador zurdo con brazos cruzados, la cabeza de la raqueta tapa parte de la mejilla vista desde la cámara. El límite de §7 (0,20 m al centro de la cabeza, en 3D) se cumple.
 
-## Pendiente para cerrar el lote
+## Cierre
 
-- PlayMode completo (los tests existentes, sin editarlos).
+PlayMode completo: ver `suite-completa.md`. Los tests existentes pasan sin editarse.
