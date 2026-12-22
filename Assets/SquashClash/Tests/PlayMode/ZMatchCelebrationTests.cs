@@ -262,6 +262,28 @@ namespace SquashClash.Runtime.Tests
             Assert.That(celebration.Winner, Is.EqualTo(PlayerId.Rival), "it happens again, for the new match");
         }
 
+        // Criterion 18 again, without comparing the shoes with what was there before the greeting put them back: on the first frame of the
+        // rematch nobody has posed them yet, so the test above fails there with or without a celebration (lote4-notas.md).
+        [UnityTest] public IEnumerator Rematch_LeavesTheFiguresAsCharacterViewDrawsThem_AndItHappensAgain()
+        {
+            StartMatch(1); Finish(PlayerId.Human);
+            UntilCelebrating(); UntilElapsed(.8);
+            hud.Tick(RallyHud.ResultInSeconds); Refresh(); yield return null; Refresh();
+            Click("match-result-rematch"); Refresh();
+            Step();
+            Assert.That(celebration.Active, Is.False);
+            AssertAsGreeted("first frame of the rematch");
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.That(figures.Greets[i].Greeting, Is.False, "greeting over");
+                foreach (var shoe in new[] { "ShoeL", "ShoeR" }) Assert.That(Part(i, shoe).localRotation, Is.EqualTo(Quaternion.identity), shoe);
+                Assert.That(Part(i, "Contact shadow").localPosition, Is.EqualTo(figures.ShadowRest[i]), "shadow position");
+                Assert.That(Part(i, "Contact shadow").localRotation, Is.EqualTo(Quaternion.identity), "shadow rotation");
+            }
+            Finish(PlayerId.Rival); UntilCelebrating();
+            Assert.That(celebration.Winner, Is.EqualTo(PlayerId.Rival), "it happens again, for the new match");
+        }
+
         [UnityTest] public IEnumerator LeavingToTheMenu_CutsItAtOnce()
         {
             StartMatch(1); Finish(PlayerId.Human); UntilCelebrating(); UntilElapsed(.8);
