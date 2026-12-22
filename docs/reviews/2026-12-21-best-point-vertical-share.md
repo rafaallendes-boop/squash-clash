@@ -19,8 +19,21 @@ Fecha: 21 dic 2026. Spec: [2026-12-21-best-point-vertical-share](../superpowers/
 | B, dibujo y exportación | `52784347` | `c66a9b93` | 28/28; con las suites de repetición, 168/168 |
 | C, interfaz | `6158a618` | `1ffc19ab` | 53/53; PlayMode 554/554 y EditMode 219/219 |
 | D, nativo | `fa281d1a` | `40f22b6a` | EditMode 148/148, PlayMode 83/83, prueba nativa en macOS PASS |
+| E, choque con Unity | `13b11c51` | `b2de5fd0` | RED 4/5 (falla la nueva), GREEN 5/5 |
 
 Los TSV están en [la carpeta de evidencia](../validation/evidence/2026-12-21-best-point-vertical-share/). Los controles positivos que ya pasaban en RED constan en ellos.
+
+### Defecto hallado por las puertas (lote E)
+
+- En la primera ronda, sobre `4337ce38`, pasaron EditMode (2141/2141), PlayMode (2435/2435, sin repeticiones) y `check-release`. Falló la compilación sin firma del prod (§8.4 de la spec): `reference to 'Done' is ambiguous` en `SquashClipWriter.mm`.
+- Causa: el `Prefix.pch` que exporta Unity declara `KeyboardStatus::Done` para todos los fuentes. Las compilaciones sueltas del lote D no usaban ese encabezado. Habría roto la build de TestFlight.
+- Me detuve sin tocar el repositorio. La coordinación autorizó la corrección (opción A; no es un sí literal de Rafael).
+- Arreglo: los seis enumeradores de `State` llevan prefijo `k`, con los mismos valores. La prueba nueva compila el plugin con ese `enum`.
+
+### Sobre `scripts/device.env`
+
+- No existía en este worktree antes de esta tarea. Se copió desde el clon principal sin leerlo, como permiten el brief y AGENTS, porque los scripts de las puertas lo exigen.
+- Se borró antes de cada espera y al terminar, porque el brief lo ordenaba. `scripts/release.env` no se tocó.
 
 ## Capturas
 
