@@ -130,7 +130,7 @@ namespace SquashClash.Runtime.Visual
             if (built) return;
             portrait = true;
             ProfileId = AthleteModel.KnownId(profileId);
-            Initialize(true, AthleteModel.Kit(ProfileId));
+            Initialize(!away, AthleteModel.Kit(ProfileId, away));
         }
 
         public void SetProfile(string profileId)
