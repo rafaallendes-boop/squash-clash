@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using SquashClash.Runtime.Menu;
+using SquashClash.Runtime.Titan;
 using UnityEngine;
 namespace SquashClash.Runtime.Tests
 {
@@ -10,7 +11,7 @@ namespace SquashClash.Runtime.Tests
     public sealed class ZPrefsBackup
     {
         public const string ReviewProgressKey="sc.review.progress";
-        private static readonly string[] TextKeys={CareerProgress.Key,CourtChoice.Key,ReviewProgressKey};
+        private static readonly string[] TextKeys={CareerProgress.Key,CourtChoice.Key,ReviewProgressKey,TitanProfile.Key,TitanProfile.BrokenKey};
         private readonly Dictionary<string,(bool exists,string text,int whole,float number)> saved=new Dictionary<string,(bool,string,int,float)>();
         public static string[] Keys=>ZCareerPrefs.AllKeys.Concat(new[]{ReviewProgressKey}).Distinct().ToArray();
         public static ZPrefsBackup Capture()
