@@ -14,7 +14,7 @@ using UnityEngine;
 namespace SquashClash.Experiments.EditMode
 {
     // Rival personalities (spec docs/superpowers/specs/2026-12-22-rivales-con-personalidad.md, §5, criteria 12 and 13). Not a regression test.
-    // For each chapter boss, at its stage's level and boss noise (CareerStage.Difficulty), the human's point share with and without the persona,
+    // For each boss and mini-boss (spec 2026-12-22-jefes-personalidad, §4.4), at its stage's level and boss noise (CareerStage.Difficulty), the human's point share with and without the persona,
     // for three references, all at sigma 90 ms: the newcomer (RivalStylesBaselineExperiment.NewcomerBot), a bot that follows the stage's advice
     // and one that ignores it. Band fixed BEFORE measuring (DELEGADA a Claude, 22 dic): the persona moves the newcomer's share by at most 8 pp.
     // Criterion 13 is reported, not gated: following the advice instead of ignoring it should pay more against the persona than against the plain
@@ -39,11 +39,22 @@ namespace SquashClash.Experiments.EditMode
             public ServeType ChooseServe(ServiceBox box) => Inner.ChooseServe(box);
         }
 
-        private enum Plan { Deep, Vary, AlwaysMid }
+        private enum Plan { Deep, Vary, AlwaysMid, Short }
         // Deep: high and strong, straight or cross (what Santi, Cote and Lucho leave open). Vary: a mix of low, mid, high and drop (Nate's advice).
-        // AlwaysMid: strong, long and predictable (what Nate reads).
-        private static Plan Follow(CareerStage stage) => RivalPersona.For(stage).Id == RivalPersonaId.Reader ? Plan.Vary : Plan.Deep;
-        private static bool IgnoreIsNewcomer(CareerStage stage) => RivalPersona.For(stage).Id != RivalPersonaId.Reader;
+        // AlwaysMid: strong, long and predictable (what Nate reads). Short: a drop from up the court (contact no more than 1 m behind the T),
+        // deep otherwise (Pancho's and Leo's advice, «play short»); dropping from the back half the time lost even against the plain boss.
+        // Mini-bosses: Pancho short, Tomi deep, Marcus high and deep, Leo a drop. Ignoring «short» is the same bot never dropping (Deep).
+        private static Plan Follow(CareerStage stage)
+        {
+            switch (RivalPersona.For(stage).Id)
+            {
+                case RivalPersonaId.Reader: return Plan.Vary;
+                case RivalPersonaId.Mover: case RivalPersonaId.Marathoner: return Plan.Short;
+                default: return Plan.Deep;
+            }
+        }
+        private static Plan Ignore(CareerStage stage) => Follow(stage) == Plan.Short ? Plan.Deep : Plan.AlwaysMid;
+        private static bool IgnoreIsNewcomer(CareerStage stage) => Follow(stage) == Plan.Deep;
         private sealed class PlanBot : IRallyBrain
         {
             private readonly RallyContext context; private readonly RallyRng random; private readonly double sigma; private readonly Plan plan;
@@ -55,8 +66,9 @@ namespace SquashClash.Experiments.EditMode
                 if (!own.Reachable || !own.Contact.Exists || own.Contact.TStarStep < 0) return default;
                 double delta = random.NextGaussian(sigma);
                 var line = random.NextDouble() < .5 ? ShotLine.Straight : ShotLine.Cross; int pick = (int)(random.NextBits() % 7);
-                var height = plan == Plan.Deep ? ShotHeight.High : plan == Plan.AlwaysMid ? ShotHeight.Mid : (ShotHeight)(pick % 3);
-                bool drop = plan == Plan.Vary && pick == 6;
+                bool shortShot = plan == Plan.Short && own.Contact.PStar.z <= context.T.y + 1;
+                var height = plan == Plan.Deep || plan == Plan.Short ? ShotHeight.High : plan == Plan.AlwaysMid ? ShotHeight.Mid : (ShotHeight)(pick % 3);
+                bool drop = shortShot || plan == Plan.Vary && pick == 6;
                 var options = ShotOptions.Build(context, own.Contact.PStar);
                 int Distance(ShotOption o) => drop ? (o.Line == ShotLine.Drop ? 0 : 8) + Math.Abs((int)o.Height - (int)ShotHeight.Mid) + (o.Power == ShotPower.Medium ? 0 : 1)
                     : (o.Line == line ? 0 : o.Line == ShotLine.Drop ? 8 : 1) + 2 * Math.Abs((int)o.Height - (int)height) + (o.Power == ShotPower.Strong ? 0 : 4);
@@ -85,7 +97,7 @@ namespace SquashClash.Experiments.EditMode
             for (int i = 0; i < matches; i++)
             {
                 IRallyBrain human = reference == "follow" ? new PlanBot(ctx, 90, seeds + 2 * i, Follow(stage))
-                    : reference == "ignore" ? new PlanBot(ctx, 90, seeds + 2 * i, Plan.AlwaysMid)
+                    : reference == "ignore" ? new PlanBot(ctx, 90, seeds + 2 * i, Ignore(stage))
                     : (IRallyBrain)new RivalStylesBaselineExperiment.NewcomerBot(ctx, 90, seeds + 2 * i);
                 var rival = new PersonaRival(); var runs = new PersonaRuns();
                 var score = stage.BestOfThree ? MatchScore.ForFormat(MatchFormat.BestOfThree, i % 2 == 0 ? PlayerId.Human : PlayerId.Rival) : new MatchScore(7, 2, i % 2 == 0 ? PlayerId.Human : PlayerId.Rival);
@@ -129,7 +141,7 @@ namespace SquashClash.Experiments.EditMode
             return cell;
         }
 
-        // Ignoring «play deep» is the newcomer's own mix; ignoring «vary» is playing long every time.
+        // Ignoring «play deep» is the newcomer's own mix; ignoring «vary» is playing long every time; ignoring «play short» is never dropping.
         private static string[] References(CareerStage stage) => IgnoreIsNewcomer(stage) ? new[] { "newcomer", "follow" } : new[] { "newcomer", "follow", "ignore" };
 
         [Test, Explicit, Category("Experiments"), Timeout(14400000)]
@@ -142,7 +154,7 @@ namespace SquashClash.Experiments.EditMode
             // Pure Core: each cell owns its context, so the cells run side by side and hold the Unity lock for less time. The threshold is read here,
             // on the main thread.
             float bounce = UnityEngine.Physics.bounceThreshold;
-            string dir = Path.Combine(root, "Logs/experiments/rival-personas/" + (Environment.GetEnvironmentVariable("SC_RP_RUN") ?? "i1"));
+            string dir = Path.Combine(root, "Logs/experiments/rival-personas/" + (Environment.GetEnvironmentVariable("SC_RP_RUN") ?? "i3"));
             Assert.That(Directory.Exists(dir), Is.False, "Never overwrite evidence."); Directory.CreateDirectory(dir);
             int matches = int.TryParse(Environment.GetEnvironmentVariable("SC_RP_MATCHES"), out var m) ? m : 200;
             const long seeds = 20261222;
@@ -176,6 +188,41 @@ namespace SquashClash.Experiments.EditMode
                 }
             }
             TestContext.WriteLine("RIVAL_PERSONA_EVIDENCE=" + dir);
+        }
+
+        // The Camino curve (spec 2026-12-22-jefes-personalidad, increment 3): the newcomer's share in all sixteen stages, with and without the
+        // persona. Report only, the 8 pp band stays; an ordinary stage has no persona, so its two columns are one measurement.
+        [Test, Explicit, Category("Experiments"), Timeout(14400000)]
+        public void MeasureCurve()
+        {
+            string root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            var preset = PresetCodec.LoadDefault(File.ReadAllText(Path.Combine(Application.dataPath, "SquashClash/Runtime/Resources/DefaultPreset.json")));
+            Assert.That(preset.Hash, Is.EqualTo("207da8f2c636"));
+            var p = new RallyParams(); Assert.That(p.Hash, Is.EqualTo("188e3c238238"));
+            float bounce = UnityEngine.Physics.bounceThreshold;
+            string dir = Path.Combine(root, "Logs/experiments/rival-personas/" + (Environment.GetEnvironmentVariable("SC_RP_RUN") ?? "i3") + "-curve");
+            Assert.That(Directory.Exists(dir), Is.False, "Never overwrite evidence."); Directory.CreateDirectory(dir);
+            int matches = int.TryParse(Environment.GetEnvironmentVariable("SC_RP_MATCHES"), out var m) ? m : 400;
+            const long seeds = 20261222;
+            var jobs = (from stage in CareerLadder.Stages from with in new[] { false, true } where !with || RivalPersona.For(stage) != null select (stage, with)).ToArray();
+            var done = new Cell[jobs.Length];
+            System.Threading.Tasks.Parallel.For(0, jobs.Length, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = 4 }, n =>
+            {
+                var ctx = new RallyContext(EffectiveConfig.From(preset), p.Clone(), new AnalyticBallSimulationFactory(bounce));
+                done[n] = Play(ctx, jobs[n].stage, jobs[n].with, "newcomer", matches, seeds);
+            });
+            using (var curve = new StreamWriter(Path.Combine(dir, "curve.tsv"), false, Utf8))
+            {
+                curve.WriteLine("stage\trival\tpersona\tmatches\tnewcomerOff\tnewcomerOn\tdelta");
+                foreach (var stage in CareerLadder.Stages)
+                {
+                    var persona = RivalPersona.For(stage);
+                    double off = done[Array.FindIndex(jobs, x => x.stage == stage && !x.with)].Share;
+                    double on = persona == null ? off : done[Array.FindIndex(jobs, x => x.stage == stage && x.with)].Share;
+                    curve.WriteLine(string.Join("\t", stage.Number.ToString(C), stage.Rival, persona == null ? "-" : persona.Id.ToString(), matches.ToString(C), F(off), F(on), F(on - off)));
+                }
+            }
+            TestContext.WriteLine("RIVAL_PERSONA_CURVE=" + dir);
         }
     }
 }
