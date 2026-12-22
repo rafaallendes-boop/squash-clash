@@ -163,7 +163,8 @@ Estado a las 07:31 del 22 dic. Las ramas de la primera tabla viven solo en el Ma
 |---|---|---|
 | [#270](https://github.com/rafaallendes-boop/squash-clash/pull/270) | Completa los comandos de Orca en CLAUDE.md | Abierta |
 | [#248](https://github.com/rafaallendes-boop/squash-clash/pull/248) | Privacidad y soporte para App Store 1.0, sobre `gh-pages` | Abierta. `origin/gh-pages` sigue en `ee128d66`, del 16 dic |
-| [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193) | Game Center: logros y rankings | Borrador, fuera de las builds por decisión de Rafael |
+| [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193) | Game Center: logros y rankings | Borrador. Superada el 22 dic por la rama `claude/project-thread-2gjkwy` ([IDs para App Store Connect](release/2026-12-22-game-center.md)); se puede cerrar sin fusionar |
+| Game Center sobre `main` (22 dic) | 14 logros y 3 tablas para el Camino de 16 etapas, el desafío diario y «Entrena tu golpe». Rama `claude/project-thread-2gjkwy` | Borrador sin compilar en Unity. Faltan los logros en App Store Connect, las puertas en el Mac y una `release-ios.sh --export` de prueba |
 
 **Sobre Pase Pro.** A las 07:12 Rafael dijo, literal: «Pase Pro: buscar la causa en el código del lote sin cambiar el test protegido ni su tolerancia y sin otra repetición. Si no aparece la causa, queda fuera de la build grande.» A las 07:17 la investigación concluyó que `ZPointReactionPoseSimulationTests` difiere en un ULP (1,42e-11 ms en `DeltaMs`) según el instante real del saque, y que el lote no llega a ese cálculo. Los mismos dos valores ya habían salido el 6 dic en la prueba (a) de `ZReplayRecorderTests` ([AGENTS §3](../AGENTS.md#3-reglas-inamovibles)). Es un análisis de Claude sin revisión independiente; el informe está en la rama local, en `docs/validation/evidence/2026-12-21-pase-pro-3d-show-court/root-cause/`.
 
