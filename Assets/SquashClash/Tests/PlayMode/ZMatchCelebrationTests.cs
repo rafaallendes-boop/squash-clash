@@ -252,7 +252,6 @@ namespace SquashClash.Runtime.Tests
             Assert.That(rally.Match, Is.Not.SameAs(first), "premise: a new match");
             Assert.That(celebration.Active, Is.False);
             AssertAsGreeted("first frame of the rematch");
-            figures.AssertUntouched("first frame of the rematch");
             for (int i = 0; i < 2; i++)
             {
                 Assert.That(Part(i, "ShoeL").localRotation, Is.EqualTo(Quaternion.identity), "shoe");
@@ -262,8 +261,8 @@ namespace SquashClash.Runtime.Tests
             Assert.That(celebration.Winner, Is.EqualTo(PlayerId.Rival), "it happens again, for the new match");
         }
 
-        // Criterion 18 again, without comparing the shoes with what was there before the greeting put them back: on the first frame of the
-        // rematch nobody has posed them yet, so the test above fails there with or without a celebration (lote4-notas.md).
+        // Criterion 18 again, with the greeting over and every shoe and shadow at rest. Nothing here is compared with the figure before
+        // the greeting put the shoes back, which CharacterView never writes (lote4-notas.md).
         [UnityTest] public IEnumerator Rematch_LeavesTheFiguresAsCharacterViewDrawsThem_AndItHappensAgain()
         {
             StartMatch(1); Finish(PlayerId.Human);

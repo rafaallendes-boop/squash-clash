@@ -188,22 +188,8 @@ namespace SquashClash.Runtime.Tests
             studio.Show(1, 1, 0);
             Assert.That(studio.Player.ProfileId, Is.EqualTo(PlayerCatalog.RetrieverId));
             Assert.That(studio.Rival.ProfileId, Is.EqualTo(PlayerCatalog.FinisherId));
-            // The colour that covers the most jersey above the waist: the one the eye reads.
-            Color32 Shirt(CharacterView figure)
-            {
-                var mesh = figure.transform.Find("Torso").GetComponent<MeshFilter>().sharedMesh;
-                var v = mesh.vertices; var c = mesh.colors32; var t = mesh.triangles; var area = new Dictionary<Color32, float>();
-                for (int i = 0; i < t.Length; i += 3)
-                {
-                    Vector3 a = v[t[i]], b = v[t[i + 1]], d = v[t[i + 2]];
-                    float y = (a.y + b.y + d.y) / 3;
-                    if (y < .2f || y > .5f) continue;
-                    area.TryGetValue(c[t[i]], out float sum); area[c[t[i]]] = sum + Vector3.Cross(b - a, d - a).magnitude / 2;
-                }
-                return area.OrderByDescending(e => e.Value).First().Key;
-            }
             // Authorised by the PO (22 Dec 2026, docs/reviews/2026-11-18-po-approvals.md): the kit colour is present, not the one that
-            // covers the most, which the flanks tint. Looked for under the sash: an away kit also wears the home colour, as its accent.
+            // covers the most, which the flanks tint. Looked for under the sash: each kit also wears the other's colour, as its accent.
             bool Wears(CharacterView figure, Color32 colour)
             {
                 var mesh = figure.transform.Find("Torso").GetComponent<MeshFilter>().sharedMesh;
@@ -211,7 +197,7 @@ namespace SquashClash.Runtime.Tests
                 return Enumerable.Range(0, v.Length).Any(i => v[i].y > .2f && v[i].y < .3f && c[i].Equals(colour));
             }
             Assert.That(Wears(studio.Player, (Color32)AthleteModel.Kit(PlayerCatalog.RetrieverId).Shirt), Is.True, "home shirt");
-            Assert.That(Shirt(studio.Rival), Is.EqualTo((Color32)AthleteModel.Kit(PlayerCatalog.FinisherId, away: true).Shirt), "away shirt");
+            Assert.That(Wears(studio.Rival, (Color32)AthleteModel.Kit(PlayerCatalog.FinisherId, away: true).Shirt), Is.True, "away shirt");
             // Left-handed player: the racket is held by the arm on +x. The rival is right-handed whatever the setting.
             float Hand(CharacterView figure, string side)
             {
@@ -236,6 +222,10 @@ namespace SquashClash.Runtime.Tests
                 yield return null;
             }
             yield return Once();
+            CharacterView[] Figures() => Object.FindObjectsByType<CharacterView>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            // Authorised by the PO (22 Dec 2026, docs/reviews/2026-11-18-po-approvals.md): only the figures created after the first
+            // intro count. The game's own, left alive by an earlier test, are not the studio's.
+            var earlier = Figures();
             int[] Count() => new[]
             {
                 Resources.FindObjectsOfTypeAll<GameObject>().Length, Resources.FindObjectsOfTypeAll<Mesh>().Length,
@@ -248,7 +238,7 @@ namespace SquashClash.Runtime.Tests
             var names = new[] { "game objects", "meshes", "materials", "render textures", "cameras" };
             for (int i = 0; i < names.Length; i++) Assert.That(after[i], Is.LessThanOrEqualTo(before[i]), names[i]);
             Assert.That(root.transform.childCount, Is.Zero);
-            Assert.That(Object.FindObjectsByType<CharacterView>(FindObjectsInactive.Include, FindObjectsSortMode.None), Is.Empty);
+            Assert.That(Figures().Except(earlier), Is.Empty, "figures left by the twenty intros");
         }
 
         [UnityTest]

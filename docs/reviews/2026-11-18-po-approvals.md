@@ -588,3 +588,16 @@ Alcance:
 - `ZMatchIntroStudioTests.TheStudioIsIsolatedAndItsLensFramesTheScene`: la profundidad pasa de 24 exactos a 24 o más.
 - No cambia ninguna otra aserción de esos dos tests, ni la spec, ni sus criterios.
 - No cubre los otros dos fallos de la suite (`TwentyIntrosLeaveNothingBehind` y `Rematch_CutsItAtOnce_AndItHappensAgain`), que siguen pendientes de Rafael.
+
+## 22 dic 2026 — Intro «VS»: las tres comprobaciones restantes
+
+- **10:00, hora de Chile.** Rafael respondió la tarjeta «Decisiones para cerrar la build grande» en el chat de SC-PM. La coordinación la transmitió a Claude. Las tres respuestas, literales:
+  1. «VS camiseta de visita: autorizo comprobar que el color del equipamiento está presente, igual que la local.»
+  2. «VS veinte intros: autorizo que el test cuente solo las figuras creadas después de la primera intro.»
+  3. «VS revancha: autorizo quitar la comprobación AssertUntouched del zapato.»
+
+Alcance, solo esas tres comprobaciones:
+- `ZMatchIntroStudioTests.TheRivalWearsAwayKitAndTheHandsAreTheirs`: solo `away shirt`, con la misma comprobación de presencia que la local.
+- `ZMatchIntroStudioTests.TwentyIntrosLeaveNothingBehind`: la comprobación final de figuras cuenta solo las creadas después de la primera intro.
+- `ZMatchCelebrationTests.Rematch_CutsItAtOnce_AndItHappensAgain`: se quita la llamada a `AssertUntouched`. Las comprobaciones de zapato y sombra que la siguen se conservan.
+- No cambia ninguna otra aserción, umbral, tolerancia ni test, ni la spec.
