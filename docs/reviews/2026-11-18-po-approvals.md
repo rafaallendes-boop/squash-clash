@@ -601,3 +601,9 @@ Alcance, solo esas tres comprobaciones:
 - `ZMatchIntroStudioTests.TwentyIntrosLeaveNothingBehind`: la comprobación final de figuras cuenta solo las creadas después de la primera intro.
 - `ZMatchCelebrationTests.Rematch_CutsItAtOnce_AndItHappensAgain`: se quita la llamada a `AssertUntouched`. Las comprobaciones de zapato y sombra que la siguen se conservan.
 - No cambia ninguna otra aserción, umbral, tolerancia ni test, ni la spec.
+
+## 22 dic 2026 — Intro «VS»: se repone la comprobación de la revancha
+
+- **12:20, hora de Chile.** Instrucción recibida por Claude, literal: «Decisión de Rafa (12:20): repón en Rematch_CutsItAtOnce_AndItHappensAgain la comprobación AssertUntouched completa, excepto la rotación del zapato izquierdo en el primer cuadro (lo único autorizado a quitar): que el saludo quede en cero y que las otras piezas de cada figura sigan como las dibuja CharacterView. Sin aflojar otras aserciones.»
+
+Precisa la tercera respuesta de las 10:00: se quita solo la comparación de la rotación de `ShoeL` (en las dos figuras). Vuelven los pesos del saludo, las demás comparaciones de todas las piezas y la transformación de la figura.

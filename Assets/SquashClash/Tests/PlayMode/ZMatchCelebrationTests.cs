@@ -238,6 +238,25 @@ namespace SquashClash.Runtime.Tests
             Assert.That(celebration.Elapsed, Is.GreaterThan(held + .3), "it goes on");
         }
 
+        // GreetingFigures.AssertUntouched, whole but for one thing (PO, 22 Dec 2026 12:20, docs/reviews/2026-11-18-po-approvals.md):
+        // the left shoe's rotation, on the first frame of the rematch.
+        private void AssertUntouchedButTheLeftShoeRotation(string why)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.That(figures.Greets[i].Greeting, Is.False, why + ": figure " + i + " greets");
+                Assert.That(figures.Greets[i].TurnWeight, Is.EqualTo(0f), why + ": figure " + i + " turn weight");
+                Assert.That(figures.Greets[i].RacketWeight, Is.EqualTo(0f), why + ": figure " + i + " racket weight");
+                foreach (var part in GreetingFigures.Parts)
+                {
+                    Assert.That(figures.Drawn[i][part].P.Equals(figures.Neutral[i][part].P), Is.True, why + ": figure " + i + " " + part + " position");
+                    if (part == "ShoeL") continue;
+                    Assert.That(figures.Drawn[i][part].Q.Equals(figures.Neutral[i][part].Q), Is.True, why + ": figure " + i + " " + part + " rotation");
+                }
+                figures.AssertFigureTransform(i, why);
+            }
+        }
+
         // ---- criteria 16 and 18 ----
         [UnityTest] public IEnumerator Rematch_CutsItAtOnce_AndItHappensAgain()
         {
@@ -252,6 +271,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(rally.Match, Is.Not.SameAs(first), "premise: a new match");
             Assert.That(celebration.Active, Is.False);
             AssertAsGreeted("first frame of the rematch");
+            AssertUntouchedButTheLeftShoeRotation("first frame of the rematch");
             for (int i = 0; i < 2; i++)
             {
                 Assert.That(Part(i, "ShoeL").localRotation, Is.EqualTo(Quaternion.identity), "shoe");
