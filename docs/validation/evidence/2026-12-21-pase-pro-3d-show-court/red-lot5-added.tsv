@@ -1,0 +1,15 @@
+# RED of the two tests added for lot 5, at a30a6a57 (neutral signatures, nobody on the floor). 22 dic 2026, 14:47, one run each.
+# EditMode filter "FloorFigureTests|FloorFigureLightTests": total=5 passed=0 failed=5. PlayMode filter "ZFloorReflectionTests": total=6 passed=4 failed=2.
+# NOT A VALID RED: TheShader_DrawsBothPlayers_AsTheArithmeticSays failed at its first assertion (drawn against said), not at the count of stained points that was expected. See lot5.tsv.
+suite	test	result	message
+editmode	SquashClash.Core.Tests.Court.FloorFigureLightTests.OnTheRealAtlas_ThePlayersStains_KeepTheBallsContrast	Failed	the players are on the floor, from (3.20, 8.00, 14.75) Expected: greater than 60 But was: 0
+editmode	SquashClash.Core.Tests.Court.FloorFigureTests.AFigureThatIsNotDrawn_LeavesNoStain	Failed	Expected: greater than 0.300000012f But was: 0.0f
+editmode	SquashClash.Core.Tests.Court.FloorFigureTests.ItFadesBeforeTheChest_AndHasSoftSides	Failed	Expected: greater than 0.0f But was: 0.0f
+editmode	SquashClash.Core.Tests.Court.FloorFigureTests.LowItIsTheShorts_AndHigherTheShirt	Failed	further along Expected: less than 0.32771939f But was: 0.79397732f
+editmode	SquashClash.Core.Tests.Court.FloorFigureTests.TheStain_StartsAtTheFeet_AndStretchesTowardTheCamera	Failed	less than 5 cm from the feet, from (3.20, 8.00, 14.75) Expected: greater than 0.5f But was: 0.0f
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheOtherCourts_AreDrawnExactlyAsToday	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheShader_DrawsBothPlayers_AsTheArithmeticSays	Failed	(1.61, 0.00, 3.45) from (3.20, 1.45, 14.95): drawn RGBA(0.463, 0.227, 0.290, 1.000), said RGBA(0.435, 0.223, 0.284, 1.000), bare RGBA(0.196, 0.184, 0.235, 1.000) Expected: less than or equal to 0.0156862754f But was: 0.0276701748f
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheShader_ReflectsWhatTheArithmeticSays	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheShader_StainsTheFloorUnderAPlayer_AsTheArithmeticSays	Failed	Expected: greater than 3 But was: 0
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheVarnish_CostsNoDrawTextureOrPass	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.WallsTinLinesAndAisle_ReceiveNoReflection	Passed	

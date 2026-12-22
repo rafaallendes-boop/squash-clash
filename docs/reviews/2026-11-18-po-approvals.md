@@ -579,6 +579,19 @@ Efecto:
 
 - **00:55, hora de Chile.** Rafael autorizó ampliar la excepción de `Application.OpenURL` exclusivamente en `StoreLinks.cs` al `mailto:` fijo de soporte formado por `FeedbackMail.DraftUrl`. `TryOpen` admite ese borrador y las tres URLs propias de privacidad y soporte por coincidencia exacta. El borrador lleva destinatario fijo y texto editable localizado. La persona decide si lo envía desde su app de correo. Se mantiene «Data Not Collected». [PR #258](https://github.com/rafaallendes-boop/squash-clash/pull/258)
 
+## 22 dic 2026 — El arnés del test protegido de Pase Pro controla el instante del saque
+
+- **07:23, hora de Chile.** En la tarjeta del chat de SC-Lead «¿Autorizas un encargo aparte para que el test protegido de Pase Pro controle el instante del saque, cambiando su arnés sin tocar la tolerancia?», Rafael eligió «Sí, autorizar ese encargo aparte».
+- Alcance: solo el arnés de `ZPointReactionPoseSimulationTests`. No cambia la tolerancia ni las aserciones de métricas, el reloj, el contrato de contacto, el juego ni otros tests protegidos. Las corridas fallidas anteriores siguen registradas como fallidas.
+- No aprueba fusionar Pase Pro ni este cambio: la fusión necesita el sí de Rafael sobre el head exacto. [Evidencia](../validation/evidence/2026-12-22-pase-pro-harness-serve-instant/README.md).
+
+## 22 dic 2026 — Lote 5 de Pase Pro
+
+- **10:01, hora de Chile.** En la tarjeta del chat de SC-PM «¿Pase Pro entra en la build grande?», Rafael eligió «Terminar el lote 5 de Pase Pro para intentar incluirlo en la build grande.»
+- **Entre las 14:55 y las 17:06, hora de Chile.** En la sesión de Claude del lote 5, Rafael eligió «Corregir el punto (Recommended)» para `ZFloorReflectionTests.TheShader_DrawsBothPlayers_AsTheArithmeticSays`, un test agregado ese día que comparaba el píxel con un punto del piso a 2 cm del que ese píxel muestra.
+- Alcance: solo el punto de comparación de ese test. No cambian su tolerancia (4/255), sus aserciones ni los puntos muestreados. La corrida anterior sigue registrada como fallida (45/46) en `lot5.tsv`.
+- No aprueba fusionar Pase Pro: la fusión necesita el sí de Rafael sobre el head exacto.
+
 ## 22 dic 2026 — Intro «VS»: dos aserciones de los tests del lote 2
 
 - **07:12, hora de Chile.** Rafael respondió la tarjeta «Decisiones para la build grande» en el chat de SC-Lead, en cita literal «Intro VS: autorizo cambiar las aserciones de los dos tests nuevos del lote 2 para comprobar que el color del equipamiento está presente y aceptar una profundidad de 24 bits o más.» La coordinación la transmitió a Claude.
@@ -613,3 +626,8 @@ Precisa la tercera respuesta de las 10:00: se quita solo la comparación de la r
 - **DELEGADA al lead** (Rafael le delegó decidir). Recibida por Claude el 22 dic poco antes de las 12:52, hora de Chile, literal: «Decisión del lead (Rafa me delegó decidir): opción 2. Cambia la implementación para que al tocar Revancha la celebración deje zapatos y sombra en reposo, con TDD, y deja AssertUntouched completo, zapato izquierdo incluido. Si eso rompe otra cosa, vuelve a la opción 1 solo para lo mínimo y anótalo.»
 
 Efecto: deja sin uso la excepción de las 12:20 y la tercera respuesta de las 10:00. `Rematch_CutsItAtOnce_AndItHappensAgain` vuelve a llamar a `AssertUntouched` entera.
+
+## 22 dic 2026 — Nate sin la exigencia de dos paredes
+
+- **12:56, hora de Chile.** Claude preguntó a Rafael si quitaba la exigencia de atacar con dos paredes cuando Nate «lee» al jugador (criterio 7 de la [spec de rivales con personalidad](../superpowers/specs/2026-12-22-rivales-con-personalidad.md)), porque impedía que seguir el consejo rindiera más (criterio 13). Rafael respondió, literal: «Sí, quítala».
+- Efecto: se quita el mínimo de +10 pp de ataque desde la esquina. El tope de +5 pp que lo reemplaza y los pesos de Nate son **DELEGADA a Claude**. No cambian el umbral de lectura de 0,75, los demás criterios ni la banda de ±8 pp.

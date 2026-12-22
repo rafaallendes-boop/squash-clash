@@ -1,0 +1,28 @@
+# Lot 4. EditMode filter "FloorReflectionTests|ShowCourtAtlasTests|CobreCourt": total=14 passed=14 failed=0. PlayMode filter "ZFloorReflectionTests|CobreCourtTests|ShowCourtMeshTests": total=9 passed=8 failed=1.
+# The failure is TheShader_StainsTheFloorUnderAPlayer_AsTheArithmeticSays, which belongs to lot 5 (players on the varnish), not implemented yet: still RED as expected.
+# History: the first run also failed TheShader_ReflectsWhatTheArithmeticSays at the corner of the front and side walls (hard edge in the reflection). The code was softened there; the test was not touched.
+# The last change (row of the tin without lettering) has these tests but no captures. Performance not measured yet.
+suite	test	result	message
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.ARayThatLeavesThroughASideWall_DoesNotReadTheFrontWall	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.FromTheMatchCamera_TheRedTin_LiesOnTheFirstMetreOfFloor	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.OnTheRealAtlas_TheBallKeepsItsContrast_OverTheWholeFloor	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.SwitchedOff_TheFloorIsTheAtlas	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.TheBoards_BreakTheBandOfLight	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.TheFrontWall_IsReflectedOnlyBelowTwoAndAHalfMetres	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.TheGantry_LandsBehindTheShortLine_AndRisesWithTheArena	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.TheReflection_StopsAtItsLuminance_AndAddsNothingToABrighterFloor	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.Varnish_ReflectsMoreAtAGrazingAngle	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.Atlas_IsTheShowCourtsOwn1024Texture	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.BallReadsAtLeastAsWellAsOnCobre_OnEverySurface	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.Brand_IsWhiteOnTheFrieze_AndOnTheRedTin_AndNeverInTheLiveArea	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.Floor_IsDark_WithLongBrightReflections	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.FrontWall_IsDarkNavy_AndTheSideWallsDarkerStill	Passed	
+playmode	SquashClash.Runtime.Tests.CobreCourtTests.ClubAndGlass_UseTwoSinglePassMeshesAndOneBakedAtlas	Passed	
+playmode	SquashClash.Runtime.Tests.ShowCourtMeshTests.CourtView_BuildsTheShowCourt_WithItsAtlas	Passed	
+playmode	SquashClash.Runtime.Tests.ShowCourtMeshTests.ShowCourt_HasAFullHouse_AndALightGantryOverTheFrontWall	Passed	
+playmode	SquashClash.Runtime.Tests.ShowCourtMeshTests.ShowCourt_PaintsItsOwnArchitecture_AndItsOwnHalos	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheOtherCourts_AreDrawnExactlyAsToday	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheShader_ReflectsWhatTheArithmeticSays	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheShader_StainsTheFloorUnderAPlayer_AsTheArithmeticSays	Failed	Expected: greater than 3 But was: 0
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheVarnish_CostsNoDrawTextureOrPass	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.WallsTinLinesAndAisle_ReceiveNoReflection	Passed	

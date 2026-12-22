@@ -1,0 +1,79 @@
+# Lot 5 (players on the varnish and point celebration), implementation on top of c413a3d2. 22 dic 2026, 14:48, one run each, none repeated.
+# EditMode filter "FloorFigure|FloorReflectionTests|ShowCourtAtlasTests|CobreCourt|ShowCourtThemeTests": total=25 passed=25 failed=0.
+# PlayMode filter "ZFloorReflectionTests|ZFloorFigureTests|ZPointCelebrationTests|ZPointReactionPose|CobreCourtTests|ShowCourtMeshTests": total=46 passed=45 failed=1. NOT GREEN.
+# The 16 tests that were RED for lot 5 pass. The failure is TheShader_DrawsBothPlayers_AsTheArithmeticSays, a test added today, never green.
+# Cause, by arithmetic: the test compares the centre pixel with the point the lens is aimed at. That pixel is half a pixel off the axis: 2 cm further along the floor from the low seat,
+# where the upper edge of the tin (10 cm of height) changes fastest. At the point the pixel really covers, drawn and said differ by 0.0005 (RED run) and 0.0008 (this run); the limit is 0.0157.
+# The test was not changed. Stopped here: no captures, no performance, no integration with main, no full suites.
+suite	test	result	message
+editmode	SquashClash.Core.Tests.Court.FloorFigureLightTests.OnTheRealAtlas_ThePlayersStains_KeepTheBallsContrast	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorFigureTests.AFigureThatIsNotDrawn_LeavesNoStain	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorFigureTests.ItFadesBeforeTheChest_AndHasSoftSides	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorFigureTests.LowItIsTheShorts_AndHigherTheShirt	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorFigureTests.TheStain_StartsAtTheFeet_AndStretchesTowardTheCamera	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.ARayThatLeavesThroughASideWall_DoesNotReadTheFrontWall	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.FromTheMatchCamera_TheRedTin_LiesOnTheFirstMetreOfFloor	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.OnTheRealAtlas_TheBallKeepsItsContrast_OverTheWholeFloor	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.SwitchedOff_TheFloorIsTheAtlas	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.TheBoards_BreakTheBandOfLight	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.TheFrontWall_IsReflectedOnlyBelowTwoAndAHalfMetres	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.TheGantry_LandsBehindTheShortLine_AndRisesWithTheArena	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.TheReflection_StopsAtItsLuminance_AndAddsNothingToABrighterFloor	Passed	
+editmode	SquashClash.Core.Tests.Court.FloorReflectionTests.Varnish_ReflectsMoreAtAGrazingAngle	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.Atlas_IsTheShowCourtsOwn1024Texture	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.BallReadsAtLeastAsWellAsOnCobre_OnEverySurface	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.Brand_IsWhiteOnTheFrieze_AndOnTheRedTin_AndNeverInTheLiveArea	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.Floor_IsDark_WithLongBrightReflections	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtAtlasTests.FrontWall_IsDarkNavy_AndTheSideWallsDarkerStill	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtThemeTests.Key_IsShow_AndRoundTrips	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtThemeTests.Name_IsShowCourt_InBothLanguages	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtThemeTests.Next_CyclesTheFourCourts_EndingOnShowBeforeCobre	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtThemeTests.ShowCourt_IsOpenFromTheStart_AndAfterTheRoad	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtThemeTests.TheFinalsVenue_ChangesNothingOfTheRoad	Passed	
+editmode	SquashClash.Core.Tests.Court.ShowCourtThemeTests.TheGrandFinal_IsDrawnOnTheShowCourt_AndEveryOtherStageOnItsStretch	Passed	
+playmode	SquashClash.Runtime.Tests.CobreCourtTests.ClubAndGlass_UseTwoSinglePassMeshesAndOneBakedAtlas	Passed	
+playmode	SquashClash.Runtime.Tests.ShowCourtMeshTests.CourtView_BuildsTheShowCourt_WithItsAtlas	Passed	
+playmode	SquashClash.Runtime.Tests.ShowCourtMeshTests.ShowCourt_HasAFullHouse_AndALightGantryOverTheFrontWall	Passed	
+playmode	SquashClash.Runtime.Tests.ShowCourtMeshTests.ShowCourt_PaintsItsOwnArchitecture_AndItsOwnHalos	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorFigureTests.HiddenPlayers_LeaveTheFloor	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorFigureTests.InAReplay_TheStainsFollowTheReplaysFigures	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorFigureTests.TellingTheFloor_AllocatesNothing	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorFigureTests.TheLivePlayers_AreFollowed_InTheirOwnColours	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheOtherCourts_AreDrawnExactlyAsToday	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheShader_DrawsBothPlayers_AsTheArithmeticSays	Failed	(1.58, 0.00, 3.28) from (3.20, 1.45, 14.95): drawn RGBA(0.576, 0.271, 0.345, 1.000), said RGBA(0.520, 0.298, 0.385, 1.000), bare RGBA(0.196, 0.184, 0.235, 1.000) Expected: less than or equal to 0.0156862754f But was: 0.0562882423f
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheShader_ReflectsWhatTheArithmeticSays	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheShader_StainsTheFloorUnderAPlayer_AsTheArithmeticSays	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheVarnish_CostsNoDrawTextureOrPass	Passed	
+playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.WallsTinLinesAndAisle_ReceiveNoReflection	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.ALongRally_IsCelebratedMore_ThanAnOrdinaryPoint	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.EveryPart_IsNeutral_OutsideTheReaction	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.TheArms_StayInTheirShoulders	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.ThePointThatClosesAGame_IsCelebratedMore_AndTheNextOneIsNot	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.TheRivalsLevel_DoesNotChangeTheGesture	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.TheTrunkTakesPart_AndTheLegsStayPlanted	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.TheWinnersHead_KeepsItsOrientation_OnTheMovingTrunk	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests.EveryLaunchInstant_AndTheContactPlannedFromIt_AreBitIdentical_InTwoBoots	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests.Rally_NoMatch_SimulationIsIdentical_WithTheReactionOnAndOff	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests.Simulation_Metrics_Roles_AndNeutralOutsideTheWindow_AreCorrect_WithTheReactionOnAndOff	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.ASwingingFigure_IsNeutral_AndReactsOnlyAfterTheSwing	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.AtFullWeight_PlaceAndTheFigureOffsetAreUntouched	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.Case_HumanWins_ByTin	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.Case_HumanWins_ByWinner	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.Case_RivalWins_ByTin	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.Case_RivalWins_ByWinner	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.ClockPause_CancelsThisPointsReaction_AndTheNextPointReactsAgain	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.EveryFigure_HasItsReaction_WithItsOwnSide	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.Freeze_StillLasts100ms_AndEndsExactlyThere	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.LastFrameBeforeTheServe_IsNeutral	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.MatchOver_NeverReacts	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.Match_BothFiguresReact_InTheFirstPointOver	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.Menu_StopsTheReaction_AtOnce	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.NaturalEnd_MatchPause_HumanServes	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.NaturalEnd_MatchPause_RivalServes	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.NaturalEnd_RallyWithoutMatch	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.NoWinner_NobodyReacts	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.Practice_NeverReacts	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.Rally_BothFiguresReact_InTheFirstPointOver	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.ServeTouch_CutsTheReactionAtOnce_AndStaysNeutral	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.Skip_CutsTheReactionAtOnce_AndStaysNeutral	Passed	
+playmode	SquashClash.Runtime.Tests.ZPointReactionPoseTests.WhileFrozen_NothingMoves_AndTheFirstWeightComesAfterTheFreeze	Passed	

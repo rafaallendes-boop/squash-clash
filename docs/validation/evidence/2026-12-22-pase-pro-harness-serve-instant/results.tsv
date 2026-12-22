@@ -1,0 +1,27 @@
+# Head af56e124 (harness changed, clean tree). Unity 6000.3.27f1, Mac editor, 22 dic 2026 (Chile). Each run was made once; none was repeated.
+# green: PlayMode filter ZPointReactionPoseSimulationTests, 08:05: total=3 passed=3 failed=0.
+# full-editmode, 08:12: total=2142 passed=2138 failed=4. full-playmode, 08:16-09:02: total=2392 passed=2380 failed=12.
+# Rows: the three tests of the harness in both PlayMode runs, and every test that did not pass. NOT GREEN as a suite: the 16 failures are lot 5 of Pase Pro, not implemented; the same 16 tests are recorded as failed in ../2026-12-21-pase-pro-3d-show-court/red.tsv and red-floor-figures.tsv.
+run	test	result	seconds	message
+green-playmode	SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests.EveryLaunchInstant_AndTheContactPlannedFromIt_AreBitIdentical_InTwoBoots	Passed	1.7	
+green-playmode	SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests.Rally_NoMatch_SimulationIsIdentical_WithTheReactionOnAndOff	Passed	64.8	
+green-playmode	SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests.Simulation_Metrics_Roles_AndNeutralOutsideTheWindow_AreCorrect_WithTheReactionOnAndOff	Passed	6.8	
+full-editmode	SquashClash.Core.Tests.Court.FloorFigureTests.AFigureThatIsNotDrawn_LeavesNoStain	Failed	0.0	Expected: greater than 0.300000012f But was: 0.0f
+full-editmode	SquashClash.Core.Tests.Court.FloorFigureTests.ItFadesBeforeTheChest_AndHasSoftSides	Failed	0.0	Expected: greater than 0.0f But was: 0.0f
+full-editmode	SquashClash.Core.Tests.Court.FloorFigureTests.LowItIsTheShorts_AndHigherTheShirt	Failed	0.0	further along Expected: less than 0.32771939f But was: 0.79397732f
+full-editmode	SquashClash.Core.Tests.Court.FloorFigureTests.TheStain_StartsAtTheFeet_AndStretchesTowardTheCamera	Failed	0.0	less than 5 cm from the feet, from (3.20, 8.00, 14.75) Expected: greater than 0.5f But was: 0.0f
+full-playmode	SquashClash.Runtime.Tests.ZFloorFigureTests.HiddenPlayers_LeaveTheFloor	Failed	0.5	before: figure 0 is on the floor Expected: greater than 0.5f But was: 0.0f
+full-playmode	SquashClash.Runtime.Tests.ZFloorFigureTests.InAReplay_TheStainsFollowTheReplaysFigures	Failed	0.6	replay: figure 0 is on the floor Expected: greater than 0.5f But was: 0.0f
+full-playmode	SquashClash.Runtime.Tests.ZFloorFigureTests.TellingTheFloor_AllocatesNothing	Failed	0.5	live: figure 0 is on the floor Expected: greater than 0.5f But was: 0.0f
+full-playmode	SquashClash.Runtime.Tests.ZFloorFigureTests.TheLivePlayers_AreFollowed_InTheirOwnColours	Failed	0.5	live: figure 0 is on the floor Expected: greater than 0.5f But was: 0.0f
+full-playmode	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheShader_StainsTheFloorUnderAPlayer_AsTheArithmeticSays	Failed	0.1	Expected: greater than 3 But was: 0
+full-playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.ALongRally_IsCelebratedMore_ThanAnOrdinaryPoint	Failed	1.0	Expected: 1.29999995f +/- 9.99999975E-06f But was: 1.0f
+full-playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.EveryPart_IsNeutral_OutsideTheReaction	Failed	0.8	and the trunk did move in between Expected: greater than 7 But was: 0.0f
+full-playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.TheArms_StayInTheirShoulders	Failed	0.7	Expected: greater than 7 But was: 0.0f
+full-playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.ThePointThatClosesAGame_IsCelebratedMore_AndTheNextOneIsNot	Failed	0.9	point 1: game True, long False Expected: 1.29999995f +/- 9.99999975E-06f But was: 1.0f
+full-playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.TheRivalsLevel_DoesNotChangeTheGesture	Failed	3.1	Expected: greater than 9 But was: 0.0f
+full-playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.TheTrunkTakesPart_AndTheLegsStayPlanted	Failed	0.7	winner 0 Expected: in range (9,16) But was: 0.0f
+full-playmode	SquashClash.Runtime.Tests.ZPointCelebrationTests.TheWinnersHead_KeepsItsOrientation_OnTheMovingTrunk	Failed	0.7	Expected: greater than 9 But was: 0.0f
+full-playmode	SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests.EveryLaunchInstant_AndTheContactPlannedFromIt_AreBitIdentical_InTwoBoots	Passed	2.5	
+full-playmode	SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests.Rally_NoMatch_SimulationIsIdentical_WithTheReactionOnAndOff	Passed	5.4	
+full-playmode	SquashClash.Runtime.Tests.ZPointReactionPoseSimulationTests.Simulation_Metrics_Roles_AndNeutralOutsideTheWindow_AreCorrect_WithTheReactionOnAndOff	Passed	10.9	
