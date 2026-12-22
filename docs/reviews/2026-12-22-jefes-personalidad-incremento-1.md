@@ -22,12 +22,15 @@ Santi, Cote, Nate y Lucho eligen golpes con su propia personalidad y cambian de 
 | RED EditMode, Nate | `d5c501a0` | 1 de 13 falla, por aserción |
 | GREEN EditMode, Nate | `b899c47e` | 13 de 13 |
 | EditMode completo | `5dd8a387` | **2155 de 2155** |
-| PlayMode completo | `5dd8a387` | **FALLA: 2435 de 2437** |
+| PlayMode completo, 1.ª | `5dd8a387` | **FALLA: 2435 de 2437** |
+| PlayMode completo, 2.ª | `be1a8fcc` | **FALLA: 2436 de 2437** |
 
-**PlayMode completo no está en verde.** Fallan `ZVsPlateTests.C4` y `C4b`: el panel no entrega el toque a la placa «VS» y la capa invisible sigue ahí. No se repitió la suite: AGENTS §2 manda parar y preguntar a Rafael.
+**Ninguna de las dos corridas propias de PlayMode quedó en verde.** Rafael autorizó la repetición.
 
-- *Hecho:* la misma pareja falló con los mismos mensajes el 20 dic en #259, y también el 11 dic (#190) y el 17 dic (SP-81), en trabajos ajenos a los jefes. Este incremento no toca la placa ni la entrada táctil.
-- *Hipótesis, sin probar:* es una intermitencia del montaje en el Mac, ligada a cuándo el panel recibe el toque. El arreglo de foco de #261 no la eliminó del todo.
+- 1.ª: `ZVsPlateTests.C4` y `C4b` (el panel no entrega el toque a la placa «VS»). En la 2.ª **pasaron**: son intermitentes, sin causa demostrada. Ya habían fallado juntos en #190, SP-81 y #259.
+- 2.ª: solo `ZBoastPreviewTests`, la intermitencia ya registrada en AGENTS §6. Causa probable: el test usa un margen de 1 ULP que el Input System puede perder al redondear.
+
+**Validación conjunta.** La suite completa de la rama del incremento 3, que contiene este, pasa entera en `749a031e`: EditMode 2217 de 2217 y PlayMode **2488 de 2488**. AGENTS §3 permite validar así varias PR (22 dic). Ahí Nate ya lleva el ajuste del incremento 3.
 
 El primer RED de Nate se confirmó en Unity después de escribir el arreglo; antes solo se había visto fuera de Unity. `RallyParams` sigue en `188e3c238238` y los defaults en `207da8f2c636`.
 
@@ -52,4 +55,4 @@ El primer RED de Nate se confirmó en Unity después de escribir el arreglo; ant
 1. Etapa 4, Santi: espera sobre la T y corta de volea lo de media altura.
 2. Pelotas altas y largas: lo sacan de la T.
 3. Si te gana 2 puntos seguidos, volea y ataca más.
-4. Etapa 12, Nate: si juegas siempre al fondo, te espera más atrás y usa dos paredes.
+4. Etapa 12, Nate: si juegas siempre al fondo, te espera más atrás y responde largo (con el ajuste del incremento 3).
