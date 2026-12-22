@@ -117,7 +117,11 @@ jobs:
 
       - name: Run Unity tests
         id: tests
-        uses: game-ci/unity-test-runner@v4
+        # Pinned to v4.3.3, the last release that runs Unity in Docker directly.
+        # From v4.4.0 the action wraps the game-ci CLI; on 22 Dec 2026 CLI
+        # v0.1.84 rejected the action's own --no-coverageEnabled flag and exited
+        # with code 1 before starting Unity.
+        uses: game-ci/unity-test-runner@v4.3.3
         # The verdict comes from scripts/ci/summarize-unity-results.py below,
         # which knows the Linux-only environment failures listed in AGENTS.md.
         continue-on-error: true
@@ -129,9 +133,9 @@ jobs:
           unityVersion: auto
           testMode: ${{ matrix.mode }}
           artifactsPath: artifacts/${{ matrix.id }}
-          # Coverage instrumentation can crash PlayMode on Unity 6 (GameCI docs),
-          # and scripts/test.sh does not use it either.
-          coverageEnabled: false
+          # v4.3.3 always passes -enableCodeCoverage, but the project does not
+          # include com.unity.testtools.codecoverage, so nothing is instrumented
+          # (GameCI warns that instrumentation can crash PlayMode on Unity 6).
           customParameters: >-
             -assemblyNames ${{ matrix.assembly }}
             ${{ matrix.filter != '' && format('-testFilter {0}', matrix.filter) || '' }}

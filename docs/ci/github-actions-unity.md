@@ -12,7 +12,8 @@ El workflow `.github/workflows/unity-tests.yml` corre las pruebas de EditMode y 
 - **A mano:** se elige `all`, `editmode` o `playmode`, y opcionalmente un filtro `-testFilter` sin espacios (por ejemplo `ZBoastPreviewTests`). Con filtro, PlayMode corre en un solo job.
 - **Caché:** la carpeta `Library` se guarda por versión de Unity, paquetes y ProjectSettings, y se renueva cuando cambian los `Assets`.
 - **Resultados:** cada job sube su XML y el log de Unity como artefacto `unity-<job>` y escribe un resumen en la página de la corrida.
-- **Sin cobertura de código:** GameCI advierte que la instrumentación puede botar PlayMode en Unity 6, y `scripts/test.sh` tampoco la usa.
+- **Versión fija de GameCI:** se usa `game-ci/unity-test-runner@v4.3.3`, la última que corre Unity en Docker sin intermediarios. Desde v4.4.0 la acción pasa por la CLI de GameCI, y el 22 dic 2026 esa CLI (v0.1.84) rechazó la opción `--no-coverageEnabled` que la misma acción le manda y terminó con código 1 antes de abrir Unity. Antes de subir de versión, probar con una corrida a mano.
+- **Sin cobertura de código:** v4.3.3 siempre pasa `-enableCodeCoverage`, pero el proyecto no incluye el paquete `com.unity.testtools.codecoverage`, así que no se instrumenta nada. GameCI advierte que la instrumentación puede botar PlayMode en Unity 6, y `scripts/test.sh` tampoco la usa.
 
 ## Cómo se decide el veredicto
 
