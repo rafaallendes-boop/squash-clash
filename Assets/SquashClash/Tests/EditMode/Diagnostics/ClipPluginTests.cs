@@ -82,6 +82,22 @@ namespace SquashClash.Core.Tests
             return (process.ExitCode, output + error.Result);
         }
 
+        // The Xcode project Unity exports puts Classes/Prefix.pch before every source, and that header reaches UnityForwardDecls.h, which declares
+        // unscoped global enums such as KeyboardStatus. A name of the writer that repeats one of them is ambiguous there, and only there. The header below is that enum.
+        [Test]
+        public void TheWriter_CompilesBesideUnitysGlobalNames()
+        {
+            Assert.That(File.Exists(Writer), Is.True, "missing " + Writer);
+            if (Application.platform != RuntimePlatform.OSXEditor) Assert.Ignore("omitted: the writer is only built on macOS");
+            if (!File.Exists("/usr/bin/xcrun") || Run("/usr/bin/xcrun", "--sdk macosx --find clang++").code != 0) Assert.Ignore("omitted: no Xcode");
+            string prefix = Path.GetFullPath("Temp/clip_writer_unity_prefix.h");
+            Directory.CreateDirectory(Path.GetDirectoryName(prefix));
+            File.WriteAllText(prefix, "typedef enum KeyboardStatus\n{\n    Visible = 0,\n    Done = 1,\n    Canceled = 2,\n    LostFocus = 3,\n}\nKeyboardStatus;\n");
+            var build = Run("/usr/bin/xcrun", "--sdk macosx clang++ -std=c++17 -fobjc-arc -Wall -Werror -fsyntax-only -include \"" + prefix + "\" \"" +
+                Path.GetFullPath(Writer) + "\"");
+            Assert.That(build.code, Is.Zero, "compile:\n" + build.output);
+        }
+
         [Test]
         public void TheRealEncoder_WritesTheClip_OnThisMac()
         {
