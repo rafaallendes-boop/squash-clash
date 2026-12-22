@@ -243,8 +243,9 @@ namespace SquashClash.Runtime.Rally
         private void LeaveClip()
         {
             clipNoticeKey = null;
-            CloseClipLayer();
+            // Discard first: the exporter puts back the sleep value it found (the HUD's NeverSleep), then the layer puts back the original one.
             clipExporter?.Discard();
+            CloseClipLayer();
         }
     }
 }

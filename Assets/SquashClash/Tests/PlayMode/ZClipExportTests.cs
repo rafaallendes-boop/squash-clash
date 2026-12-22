@@ -10,6 +10,7 @@ using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Ball;
+using SquashClash.Runtime.Court;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
@@ -528,6 +529,117 @@ namespace SquashClash.Runtime.Tests
                 float diameter = 2f * Mathf.Sqrt(count / Mathf.PI);
                 Assert.That(diameter, Is.GreaterThanOrEqualTo(10f), pair.Value + ": " + count + " yellow pixels at " + p);
             }
+        }
+
+        // ---- the scenery behind the clip's cameras ----
+        // Rally with the ball sweeping nearly the whole width and the figures in opposite corners: the widest fields of view.
+        private static ReplayBuffer Wide(float seconds)
+        {
+            int frames = Mathf.RoundToInt(seconds * 60f) + 1;
+            var clip = new ReplayBuffer(frames + 8, 60f, 128);
+            for (int k = 0; k < frames; k++)
+            {
+                float t = k / 60f;
+                clip.Append(k == 0 ? 0f : 1f / 60f, new Vector3(3.2f + 3f * Mathf.Sin(1.3f * t), 1.2f + .5f * Mathf.Sin(3f * t), 4.1f - 3.6f * Mathf.Cos(Mathf.PI * (t - 1f))), false);
+                Pose(clip);
+                float sway = .3f * Mathf.Sin(2f * t);
+                clip.SetRoot(0, new Vector3(1f + sway, 0f, 8.6f), Quaternion.identity);
+                clip.SetRoot(1, new Vector3(5.4f - sway, 0f, 2.5f), Quaternion.identity);
+                if (k % 120 == 60) clip.AddContact((int)SurfaceId.FrontWall, 12f);
+                if (k == Mathf.RoundToInt((seconds - 2f) * 60f)) clip.AddHumanStroke(true, false, false);
+                if (k == Mathf.RoundToInt((seconds - 1f) * 60f)) clip.AddPointEnd();
+            }
+            return clip;
+        }
+
+        // Magenta pixels of a whole frame (the void, when the game camera clears to magenta) and their bounding box, rows from the top.
+        private static int VoidPixels(byte[] bgra, out RectInt box)
+        {
+            int count = 0, x0 = W, y0 = H, x1 = -1, y1 = -1;
+            for (int y = 0, i = 0; y < H; y++)
+                for (int x = 0; x < W; x++, i += 4)
+                {
+                    if (bgra[i] < 200 || bgra[i + 1] > 60 || bgra[i + 2] < 200) continue;
+                    count++;
+                    if (x < x0) x0 = x;
+                    if (x > x1) x1 = x;
+                    if (y < y0) y0 = y;
+                    y1 = y;
+                }
+            box = count == 0 ? default : new RectInt(x0, y0, x1 - x0, y1 - y0);
+            return count;
+        }
+
+        [UnityTest]
+        public IEnumerator NoFrameShowsTheVoidBehindTheScenery([Values] CourtThemeId theme)
+        {
+            yield return Boot();
+            UnityEngine.Object.FindFirstObjectByType<CourtView>().Build(app.Config.Court, theme);
+            yield return null;
+            var game = UnityEngine.Camera.main;
+            Assert.That(game.clearFlags, Is.EqualTo(CameraClearFlags.SolidColor), "not vacuous: the void is the clear colour");
+            game.backgroundColor = Color.magenta;
+            var clip = Wide(9f);
+            var timeline = ClipTimeline.For(clip, true);
+            var director = new ReplayDirector(clip, app.Config.Court, .5625f);
+            var frames = new SortedDictionary<int, ReplayAngle>();
+            void Watch(int k) { if (timeline.ClosingAt(k) == 0f) frames[k] = director.AngleAt(timeline.SourceAt(k)); }
+            for (int k = 0; k < timeline.FrameCount; k += 24) Watch(k);
+            for (int i = 0; i < director.Plan.Count; i++)
+            {
+                var shot = director.Plan.Shot(i);
+                float mid = (shot.From + shot.To) * .5f;
+                for (int k = 0; k < timeline.FrameCount; k++)
+                    if (timeline.SourceAt(k) >= mid) { Watch(k); break; }
+            }
+            Assert.That(frames.Values.Distinct().Count(), Is.EqualTo(3), "not vacuous: all three angles");
+            encoder.Keep = k => frames.ContainsKey(k);
+            Assert.That(exporter.Export(clip, BestPointKind.HumanWon, 4, 9), Is.True);
+            yield return Until(() => exporter.State == ClipState.Ready, what: "ready");
+
+            var worst = new SortedDictionary<ReplayAngle, (int count, int frame, RectInt box)>();
+            foreach (var pair in frames)
+            {
+                int count = VoidPixels(encoder.Kept[pair.Key], out var box);
+                if (!worst.TryGetValue(pair.Value, out var found) || count > found.count) worst[pair.Value] = (count, pair.Key, box);
+            }
+            var report = worst.Select(w => w.Key + ": frame " + w.Value.frame + ", " + w.Value.count + " void pixels (" + (100f * w.Value.count / (W * H)).ToString("0.00") + " %)" +
+                (w.Value.count == 0 ? "" : ", x " + w.Value.box.xMin + ".." + w.Value.box.xMax + ", y " + w.Value.box.yMin + ".." + w.Value.box.yMax));
+            Assert.That(worst.Values.Sum(w => w.count), Is.Zero, theme + "\n" + string.Join("\n", report));
+        }
+
+        private const string Backdrop = "Clip backdrop";
+        private static void AssertBackdrop(int expected, string why)
+        {
+            int objects = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Count(t => t.name == Backdrop);
+            Assert.That(objects, Is.EqualTo(expected), why + ": objects");
+            Assert.That(Resources.FindObjectsOfTypeAll<Mesh>().Count(m => m.name == Backdrop), Is.EqualTo(expected), why + ": meshes");
+        }
+
+        [UnityTest]
+        public IEnumerator TheBackdrop_IsOnlyThereWhileDrawing()
+        {
+            yield return Boot();
+            var court = UnityEngine.Object.FindFirstObjectByType<CourtView>();
+            AssertBackdrop(0, "before the export");
+            encoder.FreeSlots = () => 0;
+            Assert.That(exporter.Export(Still(1f, new Vector3(3f, 1f, 4f)), BestPointKind.LongestRally, 3, 7), Is.True);
+            yield return Until(() => exporter.State == ClipState.Rendering, what: "rendering");
+            yield return null;
+            AssertBackdrop(1, "while rendering");
+            Assert.That(court.GetComponentsInChildren<MeshRenderer>(true).Length, Is.EqualTo(2), "the court keeps its two renderers");
+            encoder.FreeSlots = () => 4;
+            yield return Until(() => exporter.State == ClipState.Ready, what: "ready");
+            for (int i = 0; i < 4; i++) yield return null;
+            AssertBackdrop(0, "ready");
+
+            Assert.That(exporter.Export(Still(1f, new Vector3(3f, 1f, 4f)), BestPointKind.LongestRally, 3, 7), Is.True);
+            // The double keeps the first export's frames until Begin.
+            yield return Until(() => exporter.State == ClipState.Rendering && encoder.Frames.Count > 2, what: "frames");
+            AssertBackdrop(1, "while rendering again");
+            exporter.Cancel();
+            for (int i = 0; i < 4; i++) yield return null;
+            AssertBackdrop(0, "cancelled");
         }
     }
 }

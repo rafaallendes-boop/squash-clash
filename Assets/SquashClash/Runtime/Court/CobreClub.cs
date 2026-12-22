@@ -155,6 +155,54 @@ namespace SquashClash.Runtime.Court
             return Finish("Cobre club", hasCrowd: true);
         }
 
+        // The panorama's size as Build places it (kept beside it: Build's output is pinned bit by bit), and what Backdrop adds around it.
+        private const float HorizonHalf = 21, HorizonBase = 2, HorizonHeight = 18, HorizonZ = 9;
+        private const float Wing = 6, SkyShare = .3f, SkyBand = HorizonHeight * SkyShare, ZenithShade = .55f;
+        private const int SkyBands = 4;
+
+        // What the clip's low 9:16 camera sees above, beside and below the panorama (ClipBackdrop): more sky, wings and a terrace wall down to
+        // the deck. All of it stays behind z -8, where the shader lights the venue's sky.
+        public Mesh Backdrop(CourtDimensions d)
+        {
+            var right = Vector3.right; var forward = Vector3.forward; var up = Vector3.up;
+            var center = right * (d.Width * .5f);
+            var horizon = center - forward * HorizonZ;
+            float top = HorizonBase + HorizonHeight, skyHeight = SkyBand * SkyBands;
+            float wingU = Andes.width * (Wing / (2 * HorizonHalf));
+
+            // One strip of the panorama's width plus its wings, between heights y0 and y1, showing v0 to v1 of the tile.
+            void Strip(float y0, float y1, float v0, float v1, Color32 bottom, Color32 tint, bool middle)
+            {
+                void Piece(float x0, float x1, float u0, float u1) =>
+                    Face(horizon + right * x0 + up * y0, horizon + right * x1 + up * y0, horizon + right * x1 + up * y1,
+                        horizon + right * x0 + up * y1, bottom, tint, new Rect(u0, v0, u1 - u0, v1 - v0));
+                if (middle) Piece(-HorizonHalf, HorizonHalf, Andes.xMin, Andes.xMax);
+                // The wings mirror the tile from its edge, so the seam is continuous.
+                Piece(-HorizonHalf - Wing, -HorizonHalf, Andes.xMin + wingU, Andes.xMin);
+                Piece(HorizonHalf, HorizonHalf + Wing, Andes.xMax, Andes.xMax - wingU);
+            }
+
+            Strip(HorizonBase, top, Andes.yMin, Andes.yMax, Color.white, Color.white, false);
+            // The top of the tile, flipped on every other band, darkening to a deeper zenith.
+            float low = Andes.yMax - Andes.height * SkyShare;
+            Color32 Shade(int band) => Color.Lerp(Color.white, new Color(ZenithShade, ZenithShade, ZenithShade, 1), band * SkyBand / skyHeight);
+            for (int i = 0; i < SkyBands; i++)
+                Strip(top + i * SkyBand, top + (i + 1) * SkyBand, i % 2 == 0 ? Andes.yMax : low, i % 2 == 0 ? low : Andes.yMax,
+                    Shade(i), Shade(i + 1), true);
+
+            // The terrace wall between the deck and the panorama's base, in the gallery rail's language.
+            const float foot = -.08f, head = HorizonBase + .02f, post = .08f, spacing = 1.5f;
+            float half = HorizonHalf + Wing;
+            var wall = horizon + forward * .02f - right * half + up * foot;
+            var span = right * (2 * half);
+            Panel(wall, span, up * (head - foot), Charcoal, palette.RailTop);
+            for (int i = 0; i * spacing <= 2 * half; i++)
+                Panel(wall + right * (i * spacing - post * .5f) + forward * .005f, right * post, up * (head - foot), Charcoal, palette.PostTop);
+            Panel(wall + up * (head - foot - .09f) + forward * .01f, span, up * .09f, Brass, Lamp);
+            Panel(wall + forward * .01f, span, up * .05f, palette.FlankSkirt, palette.FlankSkirt);
+            return Finish("Clip backdrop", hasCrowd: true);
+        }
+
         private void Lights(CourtDimensions d, Vector3 edge, Vector3 center)
         {
             var right = Vector3.right; var forward = Vector3.forward; var up = Vector3.up;
