@@ -25,7 +25,7 @@ namespace SquashClash.Runtime.Tests
             Refresh();yield return null;
             Click("menu-career");Refresh();yield return null;
             Click("career-stage-"+(index+1));Refresh();yield return null;
-            if(CareerLadder.Stages[index].IsBoss)
+            if(CareerLadder.Stages[index].IsBossMatch)
             {
                 Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.CareerPoster));
                 ZCareerPrefs.SkipPoster(root);Refresh();yield return null;

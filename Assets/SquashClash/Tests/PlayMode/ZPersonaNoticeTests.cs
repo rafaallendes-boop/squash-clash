@@ -68,7 +68,7 @@ namespace SquashClash.Runtime.Tests
             if (index > 0) ZCareerPrefs.Seed(index);
             Click("menu-career"); yield return Settle();
             Click("career-stage-" + (index + 1)); yield return Settle();
-            if (CareerLadder.Stages[index].IsBoss) { ZCareerPrefs.SkipPoster(root); yield return Settle(); }
+            if (CareerLadder.Stages[index].IsBossMatch) { ZCareerPrefs.SkipPoster(root); yield return Settle(); }
             Assert.That(flow.CareerStagePlaying, Is.EqualTo(index), "the stage match started");
         }
 
