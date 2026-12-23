@@ -116,8 +116,12 @@ Con un carril de Unity (§3 de AGENTS):
 | 2. PlayMode completo | `be3f4902` | 2692 de 2692 |
 | 2. `check-release` | `be3f4902` | OK |
 | 1. Filtradas, tras el arreglo | `8dd7cd74` | 94 de 94 |
-| 2. EditMode, PlayMode y `check-release`, tras el arreglo | `8dd7cd74` | En curso |
+| 2. EditMode completo, tras el arreglo | `898d8d95` | 2410 de 2410 |
+| 2. PlayMode completo, tras el arreglo | `898d8d95` | 2692 de 2692 |
+| 2. `check-release`, tras el arreglo | `898d8d95` | OK |
 | 3. Exportación de prueba | `8dd7cd74` | **Falló al firmar**; el proyecto compila sin firma |
+
+`898d8d95` tiene el mismo código que `8dd7cd74`; solo agrega este documento.
 
 **Las cuatro comprobaciones del archivo**, sobre `8dd7cd74`, en el proyecto exportado y en la app compilada sin firma:
 
