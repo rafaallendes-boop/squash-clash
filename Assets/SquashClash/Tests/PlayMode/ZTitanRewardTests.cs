@@ -549,6 +549,42 @@ namespace SquashClash.Runtime.Tests
             AssertFits("drill-end-layer", where);
         }
 
+        // Both features on one card: the stars, the counts and the advice of «Academia de golpes» with the Titan's line. Without strokes in
+        // time the advice is the longest; a stored best keeps the record line on the card too.
+        [UnityTest]
+        public IEnumerator TheAcademyEndCard_FitsOnTheSE_WithTheTitan([Values(Language.Spanish, Language.English)] Language language, [Values(0, 5)] int perfects)
+        {
+            string key = PersonalRecords.AcademyKey("academy-straight");
+            int? before = PlayerPrefs.HasKey(key) ? PlayerPrefs.GetInt(key) : (int?)null;
+            try
+            {
+                PlayerPrefs.SetInt(key, perfects == 0 ? 2 : 0);
+                Store(230, Wide);
+                yield return Begin(0, language);
+                Click("menu-drill");
+                Click("drills-academy");
+                Click("academy-item-academy-straight");
+                Assert.That(Mode.Active, Is.True);
+                PlayRun(perfects);
+                ShowEndCard();
+                yield return Settle();
+
+                string where = phone + " " + language + " " + perfects;
+                Assert.That(Shown(Find("drill-end-stars")), Is.True, where);
+                Assert.That(Shown(Find<Label>("drill-end-record")), Is.True, where);
+                Assert.That(Shown(Find<Label>("drill-end-tip")), Is.True, where);
+                var line = Find<Label>(DrillLine);
+                Assert.That(Shown(line), Is.True, where);
+                AssertReadInFull(line, where);
+                AssertFits("drill-end-layer", where);
+                Assert.That(Save.Drills, Is.EqualTo(1), "an Academy run is a drill for the Titan");
+            }
+            finally
+            {
+                if (before.HasValue) PlayerPrefs.SetInt(key, before.Value); else PlayerPrefs.DeleteKey(key);
+            }
+        }
+
         // ---- The replay, driven by hand as in ZSidePointLayoutTests ----
 
         private void PrepareRecording()
