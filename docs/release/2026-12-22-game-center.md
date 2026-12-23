@@ -76,7 +76,7 @@ Se reportan tras cada partido que cuenta, solo con valor mayor que 0.
 
 - **Proyecto de Xcode: no hay que tocar nada a mano.** El postproceso (`IosReleaseSettings.AddGameCenterCapability`) agrega la capacidad *Game Center* al target principal con `ProjectCapabilityManager.AddGameCenter()`, escribe `SquashTitans.entitlements`, enlaza `GameKit.framework` de forma débil y quita `gamekit` de `UIRequiredDeviceCapabilities` (lo agrega Unity y haría a Game Center obligatorio para instalar).
 - **App ID `cl.rafaallendes.squashclash`:** Game Center viene habilitado por defecto en los App ID explícitos, y `release-ios.sh` firma con `-allowProvisioningUpdates`, que regenera el perfil con el derecho nuevo. Conviene mirarlo una vez en developer.apple.com › Certificates, IDs & Profiles › Identifiers › el App ID › Capabilities: *Game Center* marcado.
-- **Verificado el 23 dic (§8):** la rama iOS de `GameCenterService` compila en Unity y en Xcode. **Falta** que el archivo firme con la capacidad. Contexto: Ninguna puerta compila esa rama (EditMode, PlayMode, AutoQA y `check-release.sh` no usan `SC_RELEASE_ARCHIVE=1`). Unity 6000.3 marca `Social` como obsoleta con aviso (CS0618, silenciado en ese archivo); si alguna versión la marcara como error (CS0619), fallaría solo el archivo de distribución. Por eso hace falta una `release-ios.sh --export` de prueba, sin subir, antes de usar esta rama en una build.
+- **Verificado el 23 dic (§8):** la rama iOS de `GameCenterService` compila en Unity y en Xcode, y el archivo firma con la capacidad. Contexto: Ninguna puerta compila esa rama (EditMode, PlayMode, AutoQA y `check-release.sh` no usan `SC_RELEASE_ARCHIVE=1`). Unity 6000.3 marca `Social` como obsoleta con aviso (CS0618, silenciado en ese archivo); si alguna versión la marcara como error (CS0619), fallaría solo el archivo de distribución. Por eso hace falta una `release-ios.sh --export` de prueba, sin subir, antes de usar esta rama en una build.
 
 ## 6. Lo que hace Rafael (exclusivo, §7)
 
@@ -119,18 +119,19 @@ Con un carril de Unity (§3 de AGENTS):
 | 2. EditMode completo, tras el arreglo | `898d8d95` | 2410 de 2410 |
 | 2. PlayMode completo, tras el arreglo | `898d8d95` | 2692 de 2692 |
 | 2. `check-release`, tras el arreglo | `898d8d95` | OK |
-| 3. Exportación de prueba | `8dd7cd74` | **Falló al firmar**; el proyecto compila sin firma |
+| 3. Exportación de prueba, Mac bloqueado | `8dd7cd74` | **Falló al firmar**; el proyecto compila sin firma |
+| 3. Exportación de prueba, Mac desbloqueado | `847e561f` | OK: archivo y `.ipa` firmados, 1.0.1 (2439), sin subir |
 
-`898d8d95` tiene el mismo código que `8dd7cd74`; solo agrega este documento.
+`898d8d95` y `847e561f` tienen el mismo código que `8dd7cd74`; solo cambian este documento.
 
-**Las cuatro comprobaciones del archivo**, sobre `8dd7cd74`, en el proyecto exportado y en la app compilada sin firma:
+**Las cuatro comprobaciones del archivo**, sobre `847e561f`, en el proyecto exportado y en el archivo firmado (antes, sobre `8dd7cd74`, en la app compilada sin firma, con el mismo resultado):
 
 1. Compila sin errores en Unity y en Xcode, sin ningún CS0619.
-2. `SquashTitans.entitlements` lleva `com.apple.developer.game-center`.
+2. `SquashTitans.entitlements` lleva `com.apple.developer.game-center`, y también la firma del archivo y la del `.ipa` de distribución.
 3. `Info.plist` no lista `gamekit` (`arm64` y `metal`).
 4. `GameKit.framework` queda opcional en UnityFramework. **La primera vez falló, sobre `be3f4902`:** quedaba obligatorio, porque Unity ya lo enlaza así cuando el juego usa `Social`, y agregarlo de nuevo como opcional no tiene efecto. El arreglo (`8dd7cd74`) lo quita antes de agregarlo. El test `GameCenterExport_LinksGameKitAsOptional` falló antes del arreglo (`0e0b0451`, 21 de 22) y ahora pasa.
 
-**La firma.** Xcode respondió «No Accounts» y que el perfil guardado no incluye Game Center. Es lo que ocurre con la pantalla del Mac bloqueada (AGENTS §8): sin la cuenta no puede renovar el perfil. Falta repetir la exportación con la pantalla desbloqueada. No se subió nada a TestFlight ni se tocó App Store Connect.
+**La firma.** El primer intento falló con «No Accounts» y un perfil sin Game Center, con la pantalla del Mac bloqueada (AGENTS §8). A las 14:59, con el Mac desbloqueado, Xcode renovó el perfil y firmó. El `.ipa` quedó con certificado de distribución y pasa `codesign --verify`. No se subió nada a TestFlight ni se tocó App Store Connect.
 
 Probar en el iPhone viene después, con una build de TestFlight para «Equipo» (sandbox de Game Center): inicio de sesión al abrir el menú, «Logros» en «Tus récords», ganar un partido en Fácil (primera victoria) y ver que la hoja de Game Center no tapa nada.
 
