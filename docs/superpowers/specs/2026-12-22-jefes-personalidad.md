@@ -180,7 +180,7 @@ Cada entrega va en su propia PR borrador y con TDD: RED por aserción, guardado 
 
 **D1. Estilo de juego ahora o después. RESUELTA el 22 dic: ahora.** Rafael pidió literalmente: «Implementa los incrementos en orden, con TDD y los gates existentes». Los incrementos son los del traspaso y el primero es el estilo de juego. Su pedido no fija valores ni la banda de ±8 puntos: ambos siguen siendo **DELEGADA a Claude**.
 
-**D2. ¿El permiso de Santi Tongoy cubre gestos y celebraciones propias?** **Sigue abierta.** Bloquea solo los gestos de Santi; su estilo de juego y sus avisos hablan solo de táctica. Es una persona real. La spec del Camino registra un permiso, y la de `u1ve65` lo describe como permiso para el nombre.
+**D2. ¿El permiso de Santi Tongoy cubre gestos y celebraciones propias?** **Respondida el 22 dic:** Rafael dijo «Tengo el si de Santi» ([registro](../../reviews/2026-11-18-po-approvals.md)). Hasta entonces bloqueaba solo los gestos de Santi; su estilo de juego y sus avisos hablan solo de táctica. Es una persona real. La spec del Camino registra un permiso, y la de `u1ve65` lo describe como permiso para el nombre.
 
 - **A. Preguntarle antes, mostrándole los tres gestos (recomendada).** Mientras tanto usa los gestos comunes.
 - B. El permiso ya los cubre. Rafael lo confirma y quedan los de §3.
