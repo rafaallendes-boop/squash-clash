@@ -124,6 +124,7 @@ namespace SquashClash.Runtime.Menu
             circuitStanding.text = CircuitText.Standing(season);
             circuitNext.text = CircuitText.NextLine(season);
             circuitRematch.text = CircuitText.RematchLine(season);
+            circuitPrize.text = CircuitText.PrizeLine; // It carries numbers, so a language change does not relabel it.
             circuitProjected.style.display = season.HumanEntered ? DisplayStyle.Flex : DisplayStyle.None;
             circuitProjected.text = CircuitText.Projected(season);
             var order = season.Ranking();

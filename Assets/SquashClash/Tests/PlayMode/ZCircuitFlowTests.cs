@@ -38,7 +38,8 @@ namespace SquashClash.Runtime.Tests
         [UnityTearDown]
         public IEnumerator Cleanup()
         {
-            try { yield return Shutdown(); }
+            // A test that never booted has no Game view size to give back.
+            try { if (app != null) yield return Shutdown(); }
             finally
             {
                 ZCareerPrefs.Restore();
