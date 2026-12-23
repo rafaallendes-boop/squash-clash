@@ -33,6 +33,10 @@ namespace SquashClash.Runtime.Shot
         public ShotDrillRun Current { get; private set; }
         public bool Active => Current != null && !Current.Finished;
         public string EndReason { get; private set; } = "";
+        // «Academia de golpes»: the recipe of the ball in play, where its stroke went and the step of the bounce that decides it (-1: unknown yet).
+        public int BallLaunch { get; private set; } = -1;
+        public AcademyLanding LastLanding { get; private set; }
+        public long LastLandingStep { get; private set; } = -1;
 
         public void Initialize(AppBootstrap app, ShotController controller, PracticeMode practice, RallyDirector rally)
         {
@@ -171,6 +175,9 @@ namespace SquashClash.Runtime.Shot
             }
 
             pendingLaunchId = host.LaunchId;
+            BallLaunch = Current.NextLaunch;
+            LastLanding = AcademyLanding.None;
+            LastLandingStep = -1;
         }
 
         private void OnShotResolved(ShotRecord record)
@@ -181,7 +188,8 @@ namespace SquashClash.Runtime.Shot
             pendingLaunchId = null;
             bool afterBounce = Current.Drill.Kind == ShotDrillKind.Practice && Current.NextLaunch == PracticeLaunchDefinitions.VolleyIndex &&
                 controller.LastOpportunity == Opportunity.Bounce;
-            Current.Record(ShotDrills.Classify(record, afterBounce));
+            var verdict = ShotDrills.Classify(record, afterBounce);
+            Current.Record(verdict, JudgeLanding(record, verdict));
             Report(Current, null);
 
             bool serve = Current.Drill.Kind == ShotDrillKind.Serve;
@@ -199,6 +207,17 @@ namespace SquashClash.Runtime.Shot
             practice.LaunchOverride = null;
             if (!serve)
                 app.Tuning.Set(LaunchKey, previousRecipe);
+        }
+
+        // Only for a drill that asks for a stroke. The shot is applied by now, so the host's prediction is its whole flight.
+        private bool JudgeLanding(ShotRecord record, ShotDrillVerdict verdict)
+        {
+            bool inTime = verdict == ShotDrillVerdict.Perfect || verdict == ShotDrillVerdict.ValidEarly || verdict == ShotDrillVerdict.ValidLate;
+            if (!Current.Drill.Stroke.HasValue || !inTime || !record.Applied || host.Prediction == null)
+                return false;
+            LastLanding = Academy.Judge(Current.Drill.Stroke.Value, BallLaunch, host.ActiveConfig.Court, host.Prediction.Contacts, record.ContactStep, out long step);
+            LastLandingStep = step;
+            return LastLanding == AcademyLanding.Zone;
         }
 
         private void OnRallyModeChanged(bool active)

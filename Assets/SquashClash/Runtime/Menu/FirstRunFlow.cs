@@ -13,7 +13,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
 {
-    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,Daily,CareerPoster,MatchIntro,Titan,TitanEditor,TitanWardrobe}
+    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,Daily,CareerPoster,MatchIntro,Titan,TitanEditor,TitanWardrobe,Academy}
     // First run: what a player with no context sees between launching the app and playing a match. A start menu
     // (title, Jugar, difficulty, how to play, build label) laid over the court with the game paused. It adds no
     // mechanic: Jugar asks for a player once, then calls RallyDirector.StartMatch at the chosen AiLevel.
@@ -800,8 +800,10 @@ namespace SquashClash.Runtime.Menu
             var start=Add(drills,"drills-start",Loc.Get("drills.start"),StartDrill);
             start.AddToClassList("sc-button--primary");
             start.AddToClassList("sc-drills-action");
+            Add(drills,"drills-academy",Loc.Get("academy.title"),OpenAcademy).AddToClassList("sc-drills-action");
             Add(drills,"drills-back",Loc.Get("common.back"),CloseDrills).AddToClassList("sc-drills-action");
             drills.Add(Decor("drills-tin","sc-menu-tin"));
+            BuildAcademy();
 
             drillBar=Row(header,"drill-bar","sc-drill-bar");
             drillBar.style.display=DisplayStyle.None;
@@ -1056,6 +1058,7 @@ namespace SquashClash.Runtime.Menu
             FirstRunScreen.Records=>"records",
             FirstRunScreen.Drills=>"drills",
             FirstRunScreen.DrillEnd=>"drill-end",
+            FirstRunScreen.Academy=>"academy",
             FirstRunScreen.Difficulty=>"difficulty",
             FirstRunScreen.Career=>"career",
             FirstRunScreen.Player=>"player",
@@ -1323,6 +1326,7 @@ namespace SquashClash.Runtime.Menu
             if(Screen==FirstRunScreen.DrillEnd)
             {
                 if(drillMode!=null)drillMode.Stop();
+                if(academyDrill!=null){ShowAcademy();return;}
             }
             else
             {
@@ -1333,7 +1337,7 @@ namespace SquashClash.Runtime.Menu
         }
         private void ShowDrillChooser()
         {
-            practiceLinked=false;
+            practiceLinked=false;academyDrill=null;
             Screen=FirstRunScreen.Drills;
             app.Clock.Paused=true;
             drillStartFailed=false;
@@ -1372,7 +1376,7 @@ namespace SquashClash.Runtime.Menu
             bool linked=practiceLinked;
             Screen=FirstRunScreen.None;
             app.Clock.Paused=false;
-            var drill=ShotDrills.All[selectedDrill];
+            var drill=academyDrill??ShotDrills.All[selectedDrill];
             if(!rally.Active)app.SetCourtTheme(CourtChoice.Current);
             bool begun;
             try{begun=drillMode!=null&&drillMode.Begin(drill);}
@@ -1381,7 +1385,7 @@ namespace SquashClash.Runtime.Menu
                 // P10 (a): a failed first ball goes back to the chooser, like a refused one, and the error is not swallowed.
                 drillSession=false;drillStartFailed=true;practiceLinked=false;
                 if(repeating&&drillMode!=null)drillMode.Stop();
-                app.Clock.Paused=true;Screen=FirstRunScreen.Drills;if(linked)SelectDrill(selectedDrill);Refresh();
+                app.Clock.Paused=true;Screen=ChooserScreen;if(linked)SelectDrill(selectedDrill);Refresh();
                 throw;
             }
             drillSession=begun;
@@ -1399,7 +1403,7 @@ namespace SquashClash.Runtime.Menu
                 if(repeating&&drillMode!=null)drillMode.Stop();
                 practiceLinked=false;
                 app.Clock.Paused=true;
-                Screen=FirstRunScreen.Drills;
+                Screen=ChooserScreen;
                 if(linked)SelectDrill(selectedDrill);
             }
             Refresh();
@@ -1426,7 +1430,7 @@ namespace SquashClash.Runtime.Menu
             hud.ReceptionPracticeMatch=null;volleyPracticeMatch=null;
             if(drillMode!=null)drillMode.Stop();
             rally.StopMode();
-            selectedDrill=index;
+            selectedDrill=index;academyDrill=null;
             drillStartFailed=false;
             practiceLinked=true;
             LaunchDrill(false);
@@ -1542,9 +1546,10 @@ namespace SquashClash.Runtime.Menu
             var run=drillMode.Current;
             drillEndTitle.text=run.Drill.Name;
             drillEndText.text=Loc.Format("drills.played",run.Played);
-            BuildDrillSummary(run);
-            ShowDrillRecord(run);
+            if(run.Drill.Stroke.HasValue)ShowAcademyEnd(run);
+            else{BuildDrillSummary(run);ShowDrillRecord(run);}
             ShowDrillTitan(run);
+            drillEndChoose.text=Loc.Get(run.Drill.Stroke.HasValue?"academy.choose":"drills.choose");
             drillSession=false;
             app.Clock.Paused=true;
             Screen=FirstRunScreen.DrillEnd;
@@ -1607,6 +1612,8 @@ namespace SquashClash.Runtime.Menu
             credits.style.display=Screen==FirstRunScreen.Credits?DisplayStyle.Flex:DisplayStyle.None;
             records.style.display=Screen==FirstRunScreen.Records?DisplayStyle.Flex:DisplayStyle.None;
             drills.style.display=Screen==FirstRunScreen.Drills?DisplayStyle.Flex:DisplayStyle.None;
+            academy.style.display=Screen==FirstRunScreen.Academy?DisplayStyle.Flex:DisplayStyle.None;
+            academyError.style.display=drillStartFailed?DisplayStyle.Flex:DisplayStyle.None;
             drillEnd.style.display=Screen==FirstRunScreen.DrillEnd?DisplayStyle.Flex:DisplayStyle.None;
             difficulty.style.display=Screen==FirstRunScreen.Difficulty?DisplayStyle.Flex:DisplayStyle.None;
             career.style.display=Screen==FirstRunScreen.Career?DisplayStyle.Flex:DisplayStyle.None;
