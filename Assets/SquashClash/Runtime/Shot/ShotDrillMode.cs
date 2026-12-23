@@ -33,6 +33,10 @@ namespace SquashClash.Runtime.Shot
         public ShotDrillRun Current { get; private set; }
         public bool Active => Current != null && !Current.Finished;
         public string EndReason { get; private set; } = "";
+        // «Academia de golpes»: the recipe of the ball in play, where its stroke went and the step of the bounce that decides it (-1: unknown yet).
+        public int BallLaunch { get; private set; } = -1;
+        public AcademyLanding LastLanding { get; private set; }
+        public long LastLandingStep { get; private set; } = -1;
 
         public void Initialize(AppBootstrap app, ShotController controller, PracticeMode practice, RallyDirector rally)
         {

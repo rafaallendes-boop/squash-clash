@@ -99,6 +99,10 @@ namespace SquashClash.Runtime.Menu
             if(broken||!best.HasValue){PlayerPrefs.SetInt(DrillKey(drillId),perfect);PlayerPrefs.Save();best=perfect;}
             return (broken,best.Value);
         }
+        // «Academia de golpes»: the most stars in one finished run, per stroke.
+        public static string AcademyKey(string drillId)=>"sc.records."+drillId+".stars";
+        public static int AcademyStars(string drillId)=>0;
+        public static (bool broken,int best) ApplyAcademy(string drillId,int stars)=>(false,0);
         public static string PerfectsText(int perfects)=>Loc.Count("unit.perfects",perfects);
         public static string CardLine(List<string> broken)=>broken==null||broken.Count==0?"":Loc.Format("records.new",string.Join(" · ",broken));
     }
