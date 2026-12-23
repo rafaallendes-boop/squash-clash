@@ -39,7 +39,8 @@ Colores: polera `1f5a3c, a8481f, 7a1f3d, 26222f`; short `c8452f, b8742a`; raquet
 
 - Misma clave, `sc.titan.v1`. `version` pasa a 2. Se agregan `owned` (lista de `pieza.id`) y las piezas `racket`, `shoes`, `bands` y `eyewear` en `look`.
 - **Migración:** un guardado de versión 1 se lee tal cual, sin artículos comprados y con las piezas nuevas de partida. Se escribe como 2 la próxima vez que se guarde. No se pierde nada.
-- **Vuelta atrás:** una build del incremento 1 ve la versión 2 como más nueva y no la escribe (§5.1 del incremento 1). La prueba que usaba 2 como «más nueva» pasa a usar 3, porque 2 ya existe.
+- **Vuelta atrás:** una build del incremento 1 ve la versión 2 como más nueva y no la escribe (§5.1 del incremento 1). Las cuatro pruebas que usaban 2 como «más nueva» (`TitanSaveTests`, `ZTitanDressTests`, `ZTitanRewardTests`, `ZTitanScreenTests`) pasan a usar 3, porque 2 ya existe. Solo cambia ese número; sus aserciones no.
+- **E-4.** `TitanLookCatalog.Options` sigue listando solo lo de partida. `TitanShop.Items` lista todo, y `Resolve` acepta ambos.
 - **Artículo puesto que no es de partida ni está en `owned`:** se dibuja el de partida.
 - Un id desconocido en `owned` se conserva al guardar: puede ser de otra build.
 - **Comprar** descuenta una vez: suma a `coinsSpent`, agrega a `owned` y lo pone. Con saldo insuficiente, o si ya es propio, no cambia nada.
