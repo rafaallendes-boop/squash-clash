@@ -32,6 +32,7 @@ namespace SquashClash.Runtime.Tests
         private readonly Dictionary<string, string> saved = new Dictionary<string, string>();
         private int? lab, storedLanguage;
         private Language previous, language;
+        private bool booted;
 
         [SetUp]
         public void Keep()
@@ -42,13 +43,15 @@ namespace SquashClash.Runtime.Tests
             lab = PlayerPrefs.HasKey(MatchPlayerMobility.EnabledKey) ? PlayerPrefs.GetInt(MatchPlayerMobility.EnabledKey) : (int?)null;
             storedLanguage = PlayerPrefs.HasKey(LanguageSettings.Key) ? PlayerPrefs.GetInt(LanguageSettings.Key) : (int?)null;
             previous = Loc.Current;
+            booted = false;
         }
 
         [UnityTearDown]
         public IEnumerator Cleanup()
         {
             SceneManager.sceneLoaded -= UseLanguage;
-            yield return Shutdown();
+            // The caret test boots nothing: a shutdown would undo the last boot twice.
+            if (booted) yield return Shutdown();
             Loc.Current = previous;
             Restore();
         }
@@ -79,6 +82,7 @@ namespace SquashClash.Runtime.Tests
         {
             language = selected;
             SceneManager.sceneLoaded += UseLanguage;
+            booted = true;
             yield return Boot(screen, true, 2);
             SceneManager.sceneLoaded -= UseLanguage;
             app.DevTools = devTools;

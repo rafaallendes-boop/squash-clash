@@ -1,0 +1,97 @@
+.titan-screen {
+    position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+    background-color: #211c26; color: #fff3dc;
+    padding-left: 22px; padding-right: 22px;
+    -unity-font-definition: url("../../Visual/Fonts/Rubik-Regular SDF.asset");
+    -unity-font-style: normal; font-size: 15px;
+}
+.titan-screen .unity-label { margin: 0; padding: 0; -unity-text-align: middle-left; flex-shrink: 0; }
+
+.titan-button {
+    height: 52px; min-width: 52px; margin: 0; padding: 0; flex-shrink: 0;
+    border-width: 0; border-radius: 7px; background-color: #413442; color: #fff3dc;
+    -unity-text-align: middle-center; white-space: nowrap; font-size: 15px;
+    -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal;
+}
+.titan-button:active { background-color: #ff7b56; color: #211c26; }
+.titan-screen .titan-quiet { background-color: rgba(0, 0, 0, 0); -unity-text-align: middle-left; min-width: 72px; }
+.titan-screen .titan-primary {
+    height: 58px; background-color: #eafa52; color: #211c26; font-size: 29px;
+    -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal;
+}
+.titan-screen .titan-primary:active { background-color: #ff7b56; }
+
+/* The sheet. */
+#titan-bar, #titan-editor-bar { flex-direction: row; align-items: center; justify-content: space-between; height: 52px; flex-shrink: 0; }
+#titan-coins { color: #ff916f; font-size: 16px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; }
+/* The front wall behind the Titan, so dark hair and kit read; on the sheet it ends at the tin. */
+#titan-stage, #titan-editor-stage { flex-grow: 1; flex-shrink: 1; min-height: 150px; margin-left: -22px; margin-right: -22px; background-color: #413442; }
+#titan-portrait, #titan-editor-portrait { position: absolute; }
+/* The tin of the front wall, edge to edge: the XP bar the Titan stands on. */
+#titan-tin {
+    height: 22px; flex-shrink: 0; margin-left: -22px; margin-right: -22px;
+    background-color: #51282b; border-top-width: 3px; border-top-color: #a53624;
+}
+#titan-tin-fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: #ff7b56; }
+#titan-heading { flex-direction: row; align-items: flex-end; flex-shrink: 0; margin-top: 8px; }
+#titan-name {
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0; height: 52px; font-size: 46px; white-space: nowrap; overflow: hidden;
+    -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal;
+}
+#titan-level { margin-left: 12px; margin-bottom: 3px; font-size: 17px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; }
+#titan-line { flex-direction: row; justify-content: space-between; align-items: center; flex-shrink: 0; height: 22px; color: #ead2c7; }
+#titan-xp { font-size: 14px; }
+#titan-attributes { flex-direction: row; flex-shrink: 0; margin-top: 16px; }
+.titan-column { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.titan-column--first { margin-right: 24px; }
+.titan-attr { flex-shrink: 0; margin-bottom: 8px; }
+.titan-attr-head { flex-direction: row; justify-content: space-between; align-items: center; height: 21px; }
+.titan-screen .titan-attr-name { font-size: 14px; color: #ead2c7; }
+.titan-screen .titan-attr-value { font-size: 15px; color: #eafa52; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; }
+.titan-attr-bar { height: 3px; background-color: #614855; }
+.titan-attr-fill { height: 3px; background-color: #ead2c7; }
+.titan-screen #titan-note { white-space: normal; font-size: 13px; color: #ead2c7; margin-top: 4px; margin-bottom: 12px; }
+#titan-use { margin-bottom: 8px; }
+#titan-actions { flex-direction: row; flex-shrink: 0; }
+#titan-actions > .titan-action { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+#titan-edit { margin-right: 10px; }
+
+/* The creator. */
+#titan-editor-name { flex-shrink: 0; margin: 0; height: 52px; }
+#titan-editor-name .unity-base-text-field__input {
+    height: 52px; padding: 0 14px; border-width: 0; border-radius: 7px; background-color: #413442; color: #fff3dc;
+    -unity-text-align: middle-left; font-size: 24px; --unity-cursor-color: #eafa52; --unity-selection-color: rgba(255, 123, 86, 0.55);
+    -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal;
+}
+#titan-editor-stage { margin-top: 10px; margin-bottom: 0; }
+#titan-editor-tabs { flex-direction: row; flex-shrink: 0; }
+.titan-screen .titan-tab {
+    flex-grow: 1; flex-shrink: 1; flex-basis: auto; border-radius: 0; background-color: rgba(0, 0, 0, 0); color: #ead2c7;
+    border-bottom-width: 3px; border-bottom-color: #614855;
+}
+.titan-screen .titan-tab.titan-on { color: #fff3dc; border-bottom-color: #ff7b56; }
+.titan-screen .titan-tab:active { color: #ff7b56; }
+/* One height for the four tabs, so the portrait does not move. */
+#titan-editor-options { height: 224px; flex-shrink: 0; margin-top: 10px; margin-bottom: 8px; }
+.titan-row { flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 6px; }
+.titan-screen .titan-row-label { width: 56px; font-size: 13px; color: #ead2c7; }
+.titan-choices { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.titan-choice-row { flex-direction: row; flex-shrink: 0; }
+.titan-screen .titan-plate { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 6px; font-size: 14px; }
+.titan-screen .titan-plate.titan-on { background-color: #fff3dc; color: #211c26; }
+.titan-screen .titan-swatch {
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; background-color: rgba(0, 0, 0, 0);
+    align-items: center; justify-content: center;
+}
+.titan-screen .titan-swatch:active { background-color: rgba(255, 243, 220, 0.14); }
+.titan-ring {
+    width: 46px; height: 46px; border-radius: 23px; border-width: 2px; border-color: rgba(0, 0, 0, 0);
+    align-items: center; justify-content: center;
+}
+.titan-swatch.titan-on .titan-ring { border-color: #fff3dc; }
+.titan-dot { width: 36px; height: 36px; border-radius: 18px; border-width: 1px; border-color: rgba(234, 210, 199, 0.45); }
+.titan-screen .titan-style-plate { margin-bottom: 4px; padding-left: 14px; padding-right: 14px; align-items: flex-start; justify-content: center; }
+.titan-screen .titan-style-name { font-size: 15px; }
+.titan-screen .titan-style-line { font-size: 13px; color: #ead2c7; -unity-font-definition: url("../../Visual/Fonts/Rubik-Regular SDF.asset"); -unity-font-style: normal; }
+.titan-screen .titan-style-plate.titan-on { background-color: #fff3dc; }
+.titan-screen .titan-style-plate.titan-on .unity-label { color: #211c26; }
