@@ -136,6 +136,18 @@ namespace SquashClash.Core.Tests.Titan
                 Assert.That(save.Points(axis), Is.EqualTo(int.MaxValue), axis.ToString());
         }
 
+        // Spec 2026-12-22-circuito-temporada, §7.3: coins only, so a prize never trains, levels or counts as a match.
+        [Test]
+        public void ACircuitPrize_IsCoinsAndNothingElse()
+        {
+            var save = new TitanSave { Xp = 90, CoinsEarned = 20 };
+            TitanRewards.ApplyCircuitPrize(save, 75);
+            Assert.That(new[] { save.CoinsEarned, save.Xp, save.Matches, save.Wins }, Is.EqualTo(new[] { 95, 90, 0, 0 }));
+            save.CoinsEarned = int.MaxValue - 1;
+            TitanRewards.ApplyCircuitPrize(save, 75);
+            Assert.That(save.CoinsEarned, Is.EqualTo(int.MaxValue));
+        }
+
         [TestCase(16, 500, 1000)]
         [TestCase(3, 4, 100)]
         [TestCase(0, 0, 0)]

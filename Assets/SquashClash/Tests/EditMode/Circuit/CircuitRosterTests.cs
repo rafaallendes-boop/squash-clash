@@ -42,6 +42,29 @@ namespace SquashClash.Core.Tests.Circuit
             }
         }
 
+        // Criterion 31
+        [Test]
+        public void Personas_AreTheRoadsOwn_OrTheOneOfTheBossWithTheSameStyle()
+        {
+            foreach (var stage in CareerLadder.Stages)
+            {
+                var own = RivalPersona.For(stage);
+                if (own != null) Assert.That(CircuitRoster.Players[stage.Number].Persona, Is.EqualTo(own.Id), stage.Rival);
+            }
+            foreach (var player in CircuitRoster.Players)
+            {
+                if (player.IsHuman) { Assert.That(player.Persona, Is.EqualTo(RivalPersonaId.None)); continue; }
+                Assert.That(player.Persona, Is.Not.EqualTo(RivalPersonaId.None), player.Name);
+                // The boss it comes from plays the same style, so the habit changes the style it was made for.
+                var boss = CareerLadder.Stages.Single(s => RivalPersona.For(s)?.Id == player.Persona);
+                Assert.That(boss.Style, Is.EqualTo(player.Style), player.Name);
+                Assert.That(player.Persona == RivalPersonaId.OwnsTheT, Is.EqualTo(player.Name == "Santi Tongoy"), player.Name + ": Santi's is only his");
+            }
+            string Persona(string name) => CircuitRoster.Players.Single(p => p.Name == name).Persona.ToString();
+            Assert.That(new[] { "Checho Valdivia", "Mati Ojeda", "Sam Whitaker", "Beto Carrasco", "Andrés Molina", "Danny Herrera", "Rodri Fuentes", "Joaco Lagos", "Diego Paz" }.Select(Persona),
+                Is.EqualTo(new[] { "Mover", "Marathoner", "Marathoner", "MidcourtAttacker", "MidcourtAttacker", "Volleyer", "FrontAttacker", "FrontAttacker", "Reader" }));
+        }
+
         // The roster's order is the save's order: a change to the road's rivals or to this list has to be dealt with on purpose
         // (a new save version), never silently.
         [Test]

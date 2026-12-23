@@ -13,6 +13,8 @@ namespace SquashClash.Core.Circuit
         public readonly RivalStyleId Style;
         public readonly AiLevel Level;
         public readonly int Strength;
+        // How this rival chooses in the semi-final and the final (spec, §7.2).
+        public RivalPersonaId Persona => RivalPersonaId.None;
         public bool IsHuman => Index == CircuitRoster.HumanIndex;
 
         public CircuitPlayer(int index, string name, string city, RivalStyleId style, AiLevel level, int strength)

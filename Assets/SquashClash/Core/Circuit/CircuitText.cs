@@ -11,6 +11,9 @@ namespace SquashClash.Core.Circuit
     {
         public static string Title => Loc.Get("circuit.title");
         public static string OpenText => Loc.Get("circuit.title");
+        public static string FriendlyText => "";
+        public static string RematchLine(CircuitSeason season) => "";
+        public static string PrizeLine => "";
         public static string NextRoundText => Loc.Get("circuit.nextRound");
 
         public static string EventName(int week) => Loc.Get("circuit.event." + ((week % CircuitSeason.EventCount) + CircuitSeason.EventCount) % CircuitSeason.EventCount);

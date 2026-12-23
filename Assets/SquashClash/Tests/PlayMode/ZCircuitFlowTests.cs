@@ -4,15 +4,17 @@ using NUnit.Framework;
 using SquashClash.Core.Circuit;
 using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
+using SquashClash.Core.Titan;
 using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
+using SquashClash.Runtime.Titan;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
 namespace SquashClash.Runtime.Tests
 {
-    // «Circuito semanal», increment 2, criteria 21 to 26 (spec docs/superpowers/specs/2026-12-22-circuito-temporada.md): the entry on the
+    // «Circuito semanal», increment 2, criteria 21 to 26 and 34 to 37 (spec docs/superpowers/specs/2026-12-22-circuito-temporada.md): the entry on the
     // «Desafío diario» screen, the circuit screen in both languages, a round's match, the result card and Monday's notice. The score is set
     // through MatchScore.PointWon, like ZCareerNextStageTests. ZCareerPrefs saves and restores the circuit's key with the rest.
     public sealed class ZCircuitFlowTests : ZFirstRunFixture
@@ -98,7 +100,27 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow.CareerStagePlaying, Is.EqualTo(-1));
             Assert.That((rally.Level, rally.Style, rally.MatchSeed), Is.EqualTo((rival.Level, rival.Style, season.MatchSeed)));
             Assert.That(rally.Match.PointsPlayed, Is.Zero);
+            Assert.That(rally.PersonaId, Is.EqualTo(season.NextPersona));
+            Assert.That(rally.RivalPlayDifficulty, Is.EqualTo(RivalStyle.Difficulty(rally.Params, rival.Style, rival.Level)), "no boss factors");
         }
+
+        private IEnumerator Tap(string name)
+        {
+            Click(name);
+            Refresh();
+            yield return null;
+        }
+
+        private IEnumerator PlayOut(PlayerId winner)
+        {
+            Finish(winner);
+            yield return KeepUpdating();
+        }
+
+        private string CardLine => Find<Label>("match-result-career").text;
+
+        private static void StoreTitan(bool active) => PlayerPrefs.SetString(TitanProfile.Key,
+            new TitanSave { Name = "Nico", Active = active }.Serialize());
 
         // Criteria 21 and 22
         [UnityTest]
@@ -123,7 +145,9 @@ namespace SquashClash.Runtime.Tests
             Assert.That(play.text, Is.EqualTo(CircuitText.PlayText(expected)));
             Assert.That(play.enabledInHierarchy, Is.True);
             Assert.That(Find<Button>("circuit-back").text, Is.EqualTo(Loc.Get("common.back", language)));
-            foreach (var name in new[] { "circuit-title", "circuit-week", "circuit-standing", "circuit-next", "circuit-ranking", "circuit-play", "circuit-back" })
+            Assert.That(Find<Label>("circuit-rematch").text, Is.EqualTo(CircuitText.RematchLine(expected)));
+            Assert.That(Find<Label>("circuit-prize").text, Is.EqualTo(CircuitText.PrizeLine));
+            foreach (var name in new[] { "circuit-title", "circuit-week", "circuit-standing", "circuit-next", "circuit-rematch", "circuit-prize", "circuit-ranking", "circuit-play", "circuit-back" })
             {
                 var element = Find(name);
                 Assert.That(Shown(element), Is.True, name + " is shown");
@@ -170,20 +194,116 @@ namespace SquashClash.Runtime.Tests
             AssertRound(after);
         }
 
-        // Criteria 25 and 26
+        // Criterion 34
         [UnityTest]
-        public IEnumerator Losing_EndsTheWeek_AndMondayBringsTheNoticeAndANewTournament()
+        public IEnumerator AfterALoss_TheCardOffersTheRematchThatCounts_AndItReplaysTheRound()
         {
             yield return OpenCircuit();
-            Click("circuit-play");
-            Refresh();
-            yield return null;
-            Finish(PlayerId.Rival);
-            yield return KeepUpdating();
+            yield return Tap("circuit-play");
+            yield return PlayOut(PlayerId.Rival);
             var lost = Expected(false);
+            Assert.That(CardLine, Is.EqualTo(CircuitText.ResultLine(CircuitMatchOutcome.Lost, lost)));
+            var rematch = Find<Button>("match-result-next-stage");
+            Assert.That(Shown(rematch), Is.True);
+            Assert.That(rematch.text, Is.EqualTo("Jugar la revancha"));
+            Assert.That(rematch.ClassListContains("sc-button--primary"), Is.True);
+            Assert.That(Find<Button>("match-result-rematch").text, Is.EqualTo("Amistoso"));
+
+            yield return Tap("match-result-next-stage");
+            AssertRound(lost);
+            yield return PlayOut(PlayerId.Human);
+            var saved = Expected(false, true);
+            Assert.That(CardLine, Is.EqualTo(CircuitText.ResultLine(CircuitMatchOutcome.Advanced, saved)));
+            Assert.That(Find<Button>("match-result-next-stage").text, Is.EqualTo(CircuitText.NextRoundText));
+            Assert.That(Saved.Serialize(), Is.EqualTo(saved.Serialize()));
+        }
+
+        // Criteria 34 and 35: left for later, the rematch waits on the circuit's screen.
+        [UnityTest]
+        public IEnumerator TheRematch_WaitsOnTheScreen_UntilItIsPlayed()
+        {
+            yield return OpenCircuit();
+            yield return Tap("circuit-play");
+            yield return PlayOut(PlayerId.Rival);
+            yield return Tap("match-result-menu");
+            yield return Tap("menu-daily");
+            yield return Tap("daily-circuit");
+            var lost = Expected(false);
+            Assert.That(Find<Label>("circuit-next").text, Is.EqualTo(CircuitText.NextLine(lost)));
+            Assert.That(Find<Label>("circuit-rematch").text, Is.EqualTo("Revancha de la semana: disponible"));
+            Assert.That(Find<Button>("circuit-play").enabledInHierarchy, Is.True);
+            yield return Tap("circuit-play");
+            AssertRound(lost);
+        }
+
+        // Criterion 36
+        [UnityTest]
+        public IEnumerator TheSemiFinal_IsPlayedWithABossPersona_AtTheRivalsOwnDifficulty()
+        {
+            yield return OpenCircuit();
+            yield return Tap("circuit-play");
+            Assert.That(rally.PersonaId, Is.EqualTo(RivalPersonaId.None), "quarter-final");
+            yield return PlayOut(PlayerId.Human);
+            yield return Tap("match-result-next-stage");
+            var semi = Expected(true);
+            AssertRound(semi);
+            Assert.That(rally.PersonaId, Is.Not.EqualTo(RivalPersonaId.None));
+            Assert.That(rally.Stage, Is.Null, "no stage of the road");
+            Assert.That(rally.PersonaRivalName, Is.EqualTo(CircuitRoster.Players[semi.NextOpponent].Name));
+            var plain = RivalStyle.For(rally.Params, rally.Style);
+            Assert.That(rally.RivalPlayStyle, Is.Not.EqualTo(plain), "he chooses as the boss does");
+        }
+
+        // Criterion 37
+        [UnityTest]
+        public IEnumerator TheTitan_IsPaidTheRoundOnce_AndAFriendlyPaysOnlyTheMatch()
+        {
+            yield return OpenCircuit();
+            app.DevTools = false;
+            StoreTitan(true);
+            yield return Tap("circuit-play");
+            yield return PlayOut(PlayerId.Rival);
+            Assert.That(Find<Label>("match-result-titan").text, Does.EndWith("+10 monedas y +10 del circuito"));
+            Assert.That(TitanProfile.Load().CoinsEarned, Is.EqualTo(20));
+            Assert.That(Saved.CoinsDue, Is.Zero);
+
+            yield return Tap("match-result-rematch");
+            yield return PlayOut(PlayerId.Rival);
+            Assert.That(Find<Label>("match-result-titan").text, Does.Not.Contain("circuito"));
+            Assert.That(TitanProfile.Load().CoinsEarned, Is.EqualTo(30), "a friendly pays the match only");
+        }
+
+        [UnityTest]
+        public IEnumerator WithoutTheTitanInUse_ThePrizeWaitsForTheNextRound()
+        {
+            yield return OpenCircuit();
+            app.DevTools = false;
+            StoreTitan(false);
+            yield return Tap("circuit-play");
+            yield return PlayOut(PlayerId.Human);
+            Assert.That(Shown(root.Q("match-result-titan")), Is.False);
+            Assert.That(Saved.CoinsDue, Is.EqualTo(CircuitSeason.RoundCoins[2]));
+
+            TitanProfile.SetActive(true);
+            yield return Tap("match-result-next-stage");
+            yield return PlayOut(PlayerId.Rival);
+            Assert.That(Find<Label>("match-result-titan").text, Does.EndWith("+10 monedas y +35 del circuito"));
+            Assert.That(TitanProfile.Load().CoinsEarned, Is.EqualTo(45));
+        }
+
+        // Criteria 25 and 26
+        [UnityTest]
+        public IEnumerator LosingTheRematch_EndsTheWeek_AndMondayBringsTheNoticeAndANewTournament()
+        {
+            yield return OpenCircuit();
+            yield return Tap("circuit-play");
+            yield return PlayOut(PlayerId.Rival);
+            yield return Tap("match-result-next-stage");
+            yield return PlayOut(PlayerId.Rival);
+            var lost = Expected(false, false);
             Assert.That(Find<Label>("match-result-career").text, Is.EqualTo(CircuitText.ResultLine(CircuitMatchOutcome.Lost, lost)));
             Assert.That(Shown(root.Q<Button>("match-result-next-stage")), Is.False);
-            Assert.That(Saved.HumanOut, Is.True);
+            Assert.That(Saved.RematchUsed, Is.True);
 
             Click("match-result-menu");
             Refresh();
@@ -207,7 +327,7 @@ namespace SquashClash.Runtime.Tests
             Click("daily-circuit");
             Refresh();
             yield return null;
-            var monday = Expected(false);
+            var monday = Expected(false, false);
             var report = monday.Advance(W + 1);
             Assert.That(Shown(Find("circuit-report")), Is.True);
             Assert.That(Find<Label>("circuit-report").text, Is.EqualTo(CircuitText.ReportLine(report)));
@@ -217,7 +337,7 @@ namespace SquashClash.Runtime.Tests
         }
 
         [UnityTest]
-        public IEnumerator ARematchFromTheCard_DoesNotCountAsARound()
+        public IEnumerator AFriendlyFromTheCard_IsNotTheRematch_AndDoesNotCount()
         {
             yield return OpenCircuit();
             Click("circuit-play");

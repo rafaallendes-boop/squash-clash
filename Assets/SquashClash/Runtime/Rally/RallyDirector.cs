@@ -124,6 +124,9 @@ namespace SquashClash.Runtime.Rally
         internal RivalPersonaId PersonaId { get; private set; }
         internal RivalPersonaMode PersonaMode { get; private set; }
         internal RivalStyle RivalPlayStyle => rivalBrain is RivalAi ai ? ai.Style : default;
+        internal string PersonaRivalName => Stage?.Rival;
+        // The noise the rival plays the point with.
+        internal AiDifficulty RivalPlayDifficulty { get; private set; }
         // The number of the game the persona's mode was read for.
         internal int PersonaGame { get; private set; }
         private readonly PersonaRuns personaRuns = new PersonaRuns();

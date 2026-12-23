@@ -32,6 +32,9 @@ namespace SquashClash.Core.Circuit
         // Points for the round reached: did not play, lost the quarter-final, the semi-final, the final, champion. A save stores the index.
         public static readonly IReadOnlyList<int> RoundPoints = new[] { 0, 10, 25, 50, 100 };
 
+        // Titan coins for the round reached, in all, in RoundPoints order (spec, §7.3).
+        public static readonly IReadOnlyList<int> RoundCoins = new[] { 0, 0, 0, 0, 0 };
+
         private const long Seed = 20261222;
         // The last week a calendar can hold: a later one is corrupt (and CircuitWeek.Monday could not draw it).
         private static readonly int LastWeek = CircuitWeek.FromDate(DateTime.MaxValue);
@@ -46,6 +49,9 @@ namespace SquashClash.Core.Circuit
         // Matches the human won this week: 0 in the quarter-final, 1 in the semi-final, 2 in the final, 3 champion.
         public int HumanWins { get; private set; }
         public bool HumanOut { get; private set; }
+        // The week's one rematch that counts (spec, §7.1).
+        public bool RematchUsed { get; private set; }
+        public bool CanRematch => false;
         public bool HumanChampion => HumanWins == Rounds;
         public bool HumanEntered => HumanWins > 0 || HumanOut;
         public int BestPosition { get; private set; }
@@ -104,6 +110,13 @@ namespace SquashClash.Core.Circuit
                 return a == CircuitRoster.HumanIndex ? b : a;
             }
         }
+
+        // How the next rival chooses: a boss's persona from the semi-final on.
+        public RivalPersonaId NextPersona => RivalPersonaId.None;
+
+        // Titan coins the round reached is worth and this week has not paid yet.
+        public int CoinsDue => 0;
+        public int TakeCoins() => 0;
 
         // The seed of the human's match in this round, so the same round plays the same match.
         public long MatchSeed => Mix(Week, 500 + HumanWins);

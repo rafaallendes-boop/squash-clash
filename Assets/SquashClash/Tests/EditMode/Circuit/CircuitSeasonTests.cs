@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using SquashClash.Core.Circuit;
+using SquashClash.Core.Rally;
 
 namespace SquashClash.Core.Tests.Circuit
 {
-    // Season circuit, criteria 3 to 14 (spec docs/superpowers/specs/2026-12-22-circuito-temporada.md): pure logic only.
+    // Season circuit, criteria 3 to 14 and 27 to 32 (spec docs/superpowers/specs/2026-12-22-circuito-temporada.md): pure logic only.
     public sealed class CircuitSeasonTests
     {
         private static readonly int W = CircuitWeek.FromDate(new DateTime(2026, 12, 21));
@@ -93,6 +94,7 @@ namespace SquashClash.Core.Tests.Circuit
             Assert.That(semiSlot / 4, Is.EqualTo(humanSlot / 4), "the semi-final rival comes from the human's half");
             Assert.That(semiSlot / 2, Is.Not.EqualTo(humanSlot / 2), "and from the other quarter-final");
             Assert.That(season.RecordHumanMatch(false), Is.EqualTo(CircuitMatchOutcome.Lost));
+            Assert.That(season.RecordHumanMatch(false), Is.EqualTo(CircuitMatchOutcome.Lost), "the rematch");
             Assert.That(season.NextOpponent, Is.EqualTo(-1));
             Assert.That(season.RecordHumanMatch(true), Is.EqualTo(CircuitMatchOutcome.None));
             Assert.That(season.HumanWins, Is.EqualTo(1));
@@ -132,6 +134,13 @@ namespace SquashClash.Core.Tests.Circuit
         [TestCase("WWW", 100)]
         [TestCase("W", 25)]
         [TestCase("WW", 50)]
+        // With the week's rematch.
+        [TestCase("LL", 10)]
+        [TestCase("LW", 25)]
+        [TestCase("LWL", 25)]
+        [TestCase("WLWL", 50)]
+        [TestCase("LWWW", 100)]
+        [TestCase("WWLW", 100)]
         public void Closing_GivesThePointsOfTheRoundReached(string results, int points)
         {
             var season = Played(W, results.Select(c => c == 'W').ToArray());
@@ -258,7 +267,7 @@ namespace SquashClash.Core.Tests.Circuit
         [Test]
         public void SaveAndLoad_KeepsAnEliminationAndATitle()
         {
-            var out1 = Played(W, true, false);
+            var out1 = Played(W, true, false, false);
             var loadedOut = CircuitSeason.Parse(out1.Serialize());
             Assert.That(loadedOut, Is.Not.Null);
             Assert.That(loadedOut.HumanOut, Is.True);
@@ -273,6 +282,7 @@ namespace SquashClash.Core.Tests.Circuit
         {
             string good = CircuitSeason.Start(W).Serialize();
             var parts = good.Split(':');
+            Assert.That(parts.Length, Is.EqualTo(8));
             string With(int index, string value)
             {
                 var copy = (string[])parts.Clone();
@@ -282,14 +292,166 @@ namespace SquashClash.Core.Tests.Circuit
             Assert.That(CircuitSeason.Parse(good), Is.Not.Null);
             foreach (string bad in new[]
             {
-                null, "", "garbage", good + ":0", good + "\0", "2" + good.Substring(1),
+                null, "", "garbage", good + ":0", good + "\0", "1" + good.Substring(1), "3" + good.Substring(1),
                 With(1, "-5"), With(1, " 7"), With(1, "99999999999"), With(1, "999999999"),
                 With(2, "4"), With(3, "3"), With(2, "3"), With(3, "2"),
-                string.Join(":", parts[0], parts[1], "3", "1", parts[4], parts[5]),
+                string.Join(":", parts[0], parts[1], "3", "1", parts[4], parts[5], parts[6], parts[7]),
                 With(4, "0"), With(4, "25"),
-                With(5, parts[5].Substring(1)), With(5, parts[5] + "0"), With(5, "5" + parts[5].Substring(1)), With(5, "x" + parts[5].Substring(1))
+                // A rematch used with no loss to repeat, more prize than round reached, and marks out of range.
+                With(5, "1"), With(5, "2"), With(5, "x"), With(6, "1"), With(6, "5"), With(6, "-1"),
+                With(7, parts[7].Substring(1)), With(7, parts[7] + "0"), With(7, "5" + parts[7].Substring(1)), With(7, "x" + parts[7].Substring(1))
             })
                 Assert.That(CircuitSeason.Parse(bad), Is.Null, "accepted: " + (bad ?? "null"));
+        }
+
+        // Criterion 27
+        [TestCase("")]
+        [TestCase("W")]
+        [TestCase("WW")]
+        public void ALoss_LeavesOneRematch_OfTheSameRoundAndRival(string wins)
+        {
+            var season = Played(W, wins.Select(_ => true).ToArray());
+            int rival = season.NextOpponent;
+            long seed = season.MatchSeed;
+            Assert.That(season.CanRematch, Is.False, "nothing to repeat yet");
+            Assert.That(season.RecordHumanMatch(false), Is.EqualTo(CircuitMatchOutcome.Lost));
+            Assert.That(season.CanRematch, Is.True);
+            Assert.That(season.RematchUsed, Is.False);
+            Assert.That(season.NextOpponent, Is.EqualTo(rival));
+            Assert.That(season.HumanWins, Is.EqualTo(wins.Length), "the same round");
+            Assert.That(season.MatchSeed, Is.Not.EqualTo(seed), "not the same match again");
+
+            var lost = CircuitSeason.Parse(season.Serialize());
+            Assert.That(lost.RecordHumanMatch(false), Is.EqualTo(CircuitMatchOutcome.Lost));
+            Assert.That((lost.NextOpponent, lost.CanRematch, lost.RematchUsed), Is.EqualTo((-1, false, true)));
+
+            var expected = wins.Length == 2 ? CircuitMatchOutcome.Champion : CircuitMatchOutcome.Advanced;
+            Assert.That(season.RecordHumanMatch(true), Is.EqualTo(expected));
+            Assert.That((season.HumanOut, season.CanRematch, season.RematchUsed), Is.EqualTo((false, false, true)));
+        }
+
+        [Test]
+        public void ASecondLoss_InALaterRound_HasNoRematch()
+        {
+            var season = Played(W, false, true, false);
+            Assert.That(season.HumanWins, Is.EqualTo(1));
+            Assert.That((season.HumanOut, season.CanRematch, season.NextOpponent), Is.EqualTo((true, false, -1)));
+            Assert.That(season.RecordHumanMatch(true), Is.EqualTo(CircuitMatchOutcome.None));
+        }
+
+        // Criterion 28
+        [Test]
+        public void OnMonday_ThereIsARematchAgain_AndTheOneLeftIsLost()
+        {
+            foreach (var results in new[] { new[] { false }, new[] { false, false }, new[] { false, true } })
+            {
+                var season = Played(W, results);
+                season.Advance(W + 1);
+                Assert.That((season.HumanOut, season.CanRematch, season.RematchUsed), Is.EqualTo((false, false, false)));
+                season.RecordHumanMatch(false);
+                Assert.That(season.CanRematch, Is.True);
+            }
+        }
+
+        // Criterion 29
+        [Test]
+        public void WinningTheRematch_IsWorthTheSameAsWinningAtOnce()
+        {
+            var atOnce = Played(W, true, true);
+            var second = Played(W, true, false, true);
+            Assert.That(second.NextOpponent, Is.EqualTo(atOnce.NextOpponent));
+            Assert.That(second.ProjectedPosition, Is.EqualTo(atOnce.ProjectedPosition));
+            atOnce.Advance(W + 1);
+            second.Advance(W + 1);
+            for (int i = 0; i < CircuitRoster.Count; i++) Assert.That(second.History(i), Is.EqualTo(atOnce.History(i)), "player " + i);
+        }
+
+        // Criterion 30
+        [TestCase("L")]
+        [TestCase("LL")]
+        [TestCase("LW")]
+        [TestCase("WLW")]
+        [TestCase("WWLW")]
+        public void SaveAndLoad_KeepsTheRematchAndThePrize(string results)
+        {
+            foreach (bool paid in new[] { false, true })
+            {
+                var season = Played(W, results.Select(c => c == 'W').ToArray());
+                if (paid) season.TakeCoins();
+                var loaded = CircuitSeason.Parse(season.Serialize());
+                Assert.That(loaded, Is.Not.Null);
+                Assert.That((loaded.CanRematch, loaded.RematchUsed, loaded.NextOpponent, loaded.MatchSeed, loaded.CoinsDue), Is.EqualTo(
+                    (season.CanRematch, season.RematchUsed, season.NextOpponent, season.MatchSeed, season.CoinsDue)));
+                Assert.That(loaded.CoinsDue, paid ? Is.Zero : Is.GreaterThan(0));
+            }
+        }
+
+        // Criterion 31
+        [Test]
+        public void TheSemiFinalAndTheFinal_ArePlayedWithABossPersona_AndTheQuarterFinalIsNot()
+        {
+            for (int week = W; week < W + 8; week++)
+            {
+                var season = CircuitSeason.Start(week);
+                Assert.That(season.NextPersona, Is.EqualTo(RivalPersonaId.None), "quarter-final");
+                for (int round = 1; round < CircuitSeason.Rounds; round++)
+                {
+                    season.RecordHumanMatch(true);
+                    Assert.That(season.NextPersona, Is.Not.EqualTo(RivalPersonaId.None), "round " + round);
+                    Assert.That(season.NextPersona, Is.EqualTo(CircuitRoster.Players[season.NextOpponent].Persona));
+                }
+                season.RecordHumanMatch(false);
+                Assert.That(season.NextPersona, Is.EqualTo(CircuitRoster.Players[season.NextOpponent].Persona), "the rematch too");
+                season.RecordHumanMatch(false);
+                Assert.That(season.NextPersona, Is.EqualTo(RivalPersonaId.None), "nobody left");
+            }
+        }
+
+        // Criterion 32
+        [Test]
+        public void RoundCoins_AreTheOnesOfTheSpec() =>
+            Assert.That(CircuitSeason.RoundCoins, Is.EqualTo(new[] { 0, 10, 35, 75, 150 }));
+
+        // Every week that can be played, paid after each match, after some of them or only at the end: the total is the round's.
+        [Test]
+        public void WhatAWeekPays_IsWhatTheRoundReachedIsWorth_HoweverItWasReached()
+        {
+            var weeks = new List<string>();
+            void Grow(string played)
+            {
+                weeks.Add(played);
+                if (Played(W, played.Select(c => c == 'W').ToArray()).NextOpponent < 0) return;
+                Grow(played + "W");
+                Grow(played + "L");
+            }
+            Grow("");
+            Assert.That(weeks.Count, Is.GreaterThan(10));
+            foreach (string week in weeks)
+                for (int skipped = 0; skipped < 1 << week.Length; skipped++)
+                {
+                    var season = CircuitSeason.Start(W);
+                    int paid = 0;
+                    for (int i = 0; i < week.Length; i++)
+                    {
+                        season.RecordHumanMatch(week[i] == 'W');
+                        if ((skipped >> i & 1) == 0) paid += season.TakeCoins();
+                        season = CircuitSeason.Parse(season.Serialize());
+                    }
+                    paid += season.TakeCoins();
+                    Assert.That(season.TakeCoins(), Is.Zero, week);
+                    int reached = week.Length == 0 ? 0 : season.HumanWins + 1;
+                    Assert.That(paid, Is.EqualTo(CircuitSeason.RoundCoins[reached]), week + " " + skipped);
+                }
+        }
+
+        [Test]
+        public void OnMonday_WhatWasNotPaidIsLost_AndTheNewWeekPaysAgain()
+        {
+            var season = Played(W, true);
+            season.Advance(W + 1);
+            Assert.That(season.CoinsDue, Is.Zero);
+            season.RecordHumanMatch(false);
+            Assert.That(season.TakeCoins(), Is.EqualTo(10));
         }
 
         // Criterion 13
