@@ -43,6 +43,8 @@ Prefijo de todos los IDs: `cl.rafaallendes.squashclash.ach.`
 | 13 | `cl.rafaallendes.squashclash.ach.daily_streak_7` | 70 | Semana perfecta | Perfect Week | Gana el desafío diario 7 días seguidos. | Ganaste el desafío 7 días seguidos. | Win the daily challenge 7 days in a row. | You won it 7 days in a row. |
 | 14 | `cl.rafaallendes.squashclash.ach.drill_perfect_10` | 30 | Diez perfectos | Ten Perfects | Logra 10 «Perfecto» en una tanda de «Entrena tu golpe». | Lograste 10 «Perfecto» en una tanda. | Get 10 Perfects in one Train your shot run. | You got 10 Perfects in one run. |
 
+Insignias: [`docs/release/game-center/`](game-center/), 14 PNG de 1024×1024, uno por logro (el nombre es el final del ID). No llevan palabras y el mismo archivo se cargó en español (`es-MX`) y en inglés (`en-US`): 28 imágenes en App Store Connect.
+
 Los textos no nombran a los jefes (Cote Errázuriz y Lucho Paredes son provisionales y #273 los está cambiando), así que no hay que editarlos en App Store Connect si cambian.
 
 Reglas exactas (`AchievementRules`, **DELEGADAS a Claude**):
@@ -65,6 +67,8 @@ En App Store Connect › Game Center › Tablas: **Tabla clásica**, formato **E
 | `cl.rafaallendes.squashclash.lb.daily_best_streak` | Racha del desafío diario | Daily Challenge Streak | Mejor racha de días con el desafío ganado | 0 a 3650 | día / días | day / days |
 
 Se reportan tras cada partido que cuenta, solo con valor mayor que 0.
+
+**Espacio duro en los sufijos.** Los 12 sufijos se cargaron con un espacio duro (U+00A0) delante, para que se lea «5 etapas» y no «5etapas». La API de App Store Connect borra el espacio normal del inicio. Si se editan, hay que conservarlo: en el Mac se escribe con Opción + Espacio. Falta ver en el iPhone cómo queda.
 
 **Sin «mejor puntaje del desafío».** El desafío diario es un game a 7 sin puntaje propio, así que una tabla de puntaje no tiene qué medir. Una tabla diaria (que se reinicia cada día, por diferencia de puntos contra el rival del día) es una buena idea para la 1.2, pero las tablas recurrentes de Apple se envían con la API nativa de GameKit y no con la Social API de Unity; queda propuesta.
 
