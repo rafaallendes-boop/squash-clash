@@ -245,6 +245,34 @@ namespace SquashClash.Runtime.Tests
             Assert.That(portraitHeight, Is.GreaterThanOrEqualTo(200f), "portrait too small");
         }
 
+        // Unity's default name is empty, never null: tree walkers call name.StartsWith on every element.
+        private void AssertNamesAreNotNull(string context)
+        {
+            var nulls = root.Query<VisualElement>().ToList().Where(e => e.name == null)
+                .Select(e => e.GetType().Name + "." + string.Join(".", e.GetClasses())).ToList();
+            Assert.That(nulls, Is.Empty, context + ": null names");
+        }
+
+        [UnityTest]
+        public IEnumerator NoElementHasANullName()
+        {
+            yield return Begin(Phones[0]);
+            Store();
+            AssertNamesAreNotNull("menu");
+
+            yield return Tap("menu-player");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Titan));
+            AssertNamesAreNotNull("sheet");
+
+            yield return Tap("titan-edit");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.TitanEditor));
+            foreach (string tab in Tabs)
+            {
+                yield return Tap("titan-tab-" + tab);
+                AssertNamesAreNotNull(tab);
+            }
+        }
+
         [UnityTest]
         public IEnumerator TwelveWideLettersAreNotCut_AndLevelFiftySaysSo([Values(0, 2)] int screen)
         {
