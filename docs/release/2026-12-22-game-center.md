@@ -2,7 +2,7 @@
 
 22 dic 2026 · Rama `claude/project-thread-2gjkwy` sobre `main` `1332184a`. Reemplaza a [#193](https://github.com/rafaallendes-boop/squash-clash/pull/193) ([doc del 11 dic](https://github.com/rafaallendes-boop/squash-clash/blob/feat/game-center/docs/release/2026-12-11-game-center.md)).
 
-**Estado.** Pedido de Rafael en el canal de producto, 22 dic: «Por ejemplo también ya podríamos agregar game center». Lo implementó Claude (Opus), así que la revisión de Claude no es independiente; falta la revisión cruzada de Codex. **Nada se compiló en Unity ni en Xcode**: el entorno no tiene Unity. El núcleo (reglas, racha diaria, cola de pendientes) pasó 53/53 en un arnés .NET fuera de Unity (RED 32/53 por aserción antes de implementar). Runtime, Editor y los tests de Editor se revisaron a ojo con un subagente, sin errores encontrados. Las decisiones que no venían en el pedido son **DELEGADAS a Claude**.
+**Estado.** Pedido de Rafael en el canal de producto, 22 dic: «Por ejemplo también ya podríamos agregar game center». Lo implementó Claude (Opus), así que la revisión de Claude no es independiente; falta la revisión cruzada de Codex. Al escribirla, nada se había compilado en Unity ni en Xcode; **desde el 23 dic sí, ver el resultado en §8**. El núcleo (reglas, racha diaria, cola de pendientes) pasó 53/53 en un arnés .NET fuera de Unity (RED 32/53 por aserción antes de implementar). Runtime, Editor y los tests de Editor se revisaron a ojo con un subagente, sin errores encontrados. Las decisiones que no venían en el pedido son **DELEGADAS a Claude**.
 
 **No toca** física, solver, `RallyParams` ni sus hashes, `DefaultPreset.json`, SimulationKey, timing, contrato de contacto, reloj ni cansancio. No cambia hashes de §5 ni pide AutoQA (no toca timing, gesto ni contrato).
 
@@ -76,7 +76,7 @@ Se reportan tras cada partido que cuenta, solo con valor mayor que 0.
 
 - **Proyecto de Xcode: no hay que tocar nada a mano.** El postproceso (`IosReleaseSettings.AddGameCenterCapability`) agrega la capacidad *Game Center* al target principal con `ProjectCapabilityManager.AddGameCenter()`, escribe `SquashTitans.entitlements`, enlaza `GameKit.framework` de forma débil y quita `gamekit` de `UIRequiredDeviceCapabilities` (lo agrega Unity y haría a Game Center obligatorio para instalar).
 - **App ID `cl.rafaallendes.squashclash`:** Game Center viene habilitado por defecto en los App ID explícitos, y `release-ios.sh` firma con `-allowProvisioningUpdates`, que regenera el perfil con el derecho nuevo. Conviene mirarlo una vez en developer.apple.com › Certificates, IDs & Profiles › Identifiers › el App ID › Capabilities: *Game Center* marcado.
-- **No verificado:** que la exportación con la capacidad archive y firme en el Mac, y que la rama iOS de `GameCenterService` compile. Ninguna puerta compila esa rama (EditMode, PlayMode, AutoQA y `check-release.sh` no usan `SC_RELEASE_ARCHIVE=1`). Unity 6000.3 marca `Social` como obsoleta con aviso (CS0618, silenciado en ese archivo); si alguna versión la marcara como error (CS0619), fallaría solo el archivo de distribución. Por eso hace falta una `release-ios.sh --export` de prueba, sin subir, antes de usar esta rama en una build.
+- **Verificado el 23 dic (§8):** la rama iOS de `GameCenterService` compila en Unity y en Xcode. **Falta** que el archivo firme con la capacidad. Contexto: Ninguna puerta compila esa rama (EditMode, PlayMode, AutoQA y `check-release.sh` no usan `SC_RELEASE_ARCHIVE=1`). Unity 6000.3 marca `Social` como obsoleta con aviso (CS0618, silenciado en ese archivo); si alguna versión la marcara como error (CS0619), fallaría solo el archivo de distribución. Por eso hace falta una `release-ios.sh --export` de prueba, sin subir, antes de usar esta rama en una build.
 
 ## 6. Lo que hace Rafael (exclusivo, §7)
 
@@ -107,6 +107,26 @@ Con un carril de Unity (§3 de AGENTS):
    - que el proyecto exportado tiene `SquashTitans.entitlements` con `com.apple.developer.game-center`;
    - que `Info.plist` no lista `gamekit` en `UIRequiredDeviceCapabilities`;
    - que `GameKit.framework` aparece enlazado como opcional en UnityFramework.
+
+### Resultado en el Mac, 23 dic 2026
+
+| Paso | Head | Resultado |
+|---|---|---|
+| 1. Filtradas | `be3f4902` | 92 de 92 |
+| 2. PlayMode completo | `be3f4902` | 2692 de 2692 |
+| 2. `check-release` | `be3f4902` | OK |
+| 1. Filtradas, tras el arreglo | `8dd7cd74` | 94 de 94 |
+| 2. EditMode, PlayMode y `check-release`, tras el arreglo | `8dd7cd74` | En curso |
+| 3. Exportación de prueba | `8dd7cd74` | **Falló al firmar**; el proyecto compila sin firma |
+
+**Las cuatro comprobaciones del archivo**, sobre `8dd7cd74`, en el proyecto exportado y en la app compilada sin firma:
+
+1. Compila sin errores en Unity y en Xcode, sin ningún CS0619.
+2. `SquashTitans.entitlements` lleva `com.apple.developer.game-center`.
+3. `Info.plist` no lista `gamekit` (`arm64` y `metal`).
+4. `GameKit.framework` queda opcional en UnityFramework. **La primera vez falló, sobre `be3f4902`:** quedaba obligatorio, porque Unity ya lo enlaza así cuando el juego usa `Social`, y agregarlo de nuevo como opcional no tiene efecto. El arreglo (`8dd7cd74`) lo quita antes de agregarlo. El test `GameCenterExport_LinksGameKitAsOptional` falló antes del arreglo (`0e0b0451`, 21 de 22) y ahora pasa.
+
+**La firma.** Xcode respondió «No Accounts» y que el perfil guardado no incluye Game Center. Es lo que ocurre con la pantalla del Mac bloqueada (AGENTS §8): sin la cuenta no puede renovar el perfil. Falta repetir la exportación con la pantalla desbloqueada. No se subió nada a TestFlight ni se tocó App Store Connect.
 
 Probar en el iPhone viene después, con una build de TestFlight para «Equipo» (sandbox de Game Center): inicio de sesión al abrir el menú, «Logros» en «Tus récords», ganar un partido en Fácil (primera victoria) y ver que la hoja de Game Center no tapa nada.
 
