@@ -36,7 +36,7 @@ Van de lo más fácil a lo más difícil. Con las recetas de hoy se midió cada 
 - `Runtime/Shot/AcademyZoneView.cs`: la zona pintada y la nota.
 - `Runtime/Menu/FirstRunFlow.Academy.cs`: la pantalla y su cierre.
 
-Va a chocar con las PR de Mi Titán (#286, #287) en `FirstRunFlow.cs` y `LocStrings.cs`, que tocan los mismos archivos; se resuelve al fusionar.
+Choca con Mi Titán (#287) en dos puntos de `FirstRunFlow.cs`: la lista de pantallas y el cierre de las tandas. Se resuelven dejando ambas partes, como en la rama `claude/build-1.1.0`; allí una tanda de la Academia también suma para el Titán.
 
 ## 5. Criterios
 
