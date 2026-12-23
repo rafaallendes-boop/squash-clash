@@ -1,6 +1,9 @@
+using SquashClash.Core.Shot;
 using SquashClash.Core.Titan;
 using SquashClash.Runtime.Players;
 using SquashClash.Runtime.Titan;
+using SquashClash.Runtime.Visual;
+using UnityEngine.UIElements;
 
 namespace SquashClash.Runtime.Menu
 {
@@ -17,6 +20,33 @@ namespace SquashClash.Runtime.Menu
         {
             titanScreen = new TitanScreen(app, root, CloseTitan, UseTitan, EditTitan, OpenClassicPlayers);
             titanEditor = new TitanEditor(app, root, CancelTitanEditor, ConfirmTitan);
+        }
+
+        private Label drillEndTitan;
+
+        private void BuildDrillTitan(VisualElement card)
+        {
+            drillEndTitan = Text("", "sc-result-note");
+            drillEndTitan.name = "drill-end-titan";
+            card.Add(drillEndTitan);
+        }
+
+        // A drill wears the Titan in use. Without one, this takes off a Titan still worn from before and otherwise changes nothing.
+        private void DressForDrill() => app.Players.Human.GetComponentInChildren<CharacterView>(true)
+            .SetTitan(app.DevTools ? null : TitanProfile.InUse?.Look);
+
+        // Applied once, when the end card of a finished run opens, as the drill record is.
+        private void ShowDrillTitan(ShotDrillRun run)
+        {
+            string line = "";
+            if (!app.DevTools && TitanProfile.InUse != null)
+            {
+                var save = TitanProfile.Load();
+                var reward = TitanRewards.ApplyDrill(save, run.Drill.Id, run.Played, run.Count(ShotDrillVerdict.Perfect));
+                if (TitanProfile.Save(save)) line = TitanRewardText.Line(save.Name, reward);
+            }
+            drillEndTitan.text = line;
+            drillEndTitan.style.display = line.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private bool OffersTitan => afterSelection == null && !app.DevTools && TitanProfile.CanWrite;

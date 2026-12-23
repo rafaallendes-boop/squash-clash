@@ -505,8 +505,7 @@ namespace SquashClash.Runtime.Tests
             var line = Find<Label>(Line);
             Assert.That(line.text, Does.StartWith(Wide + ": +"));
             Assert.That(line.text, Does.EndWith(". " + (language == Language.Spanish ? "Nivel 3" : "Level 3")));
-            var needed = line.MeasureTextSize(line.text, line.contentRect.width, VisualElement.MeasureMode.Exactly, 0, VisualElement.MeasureMode.Undefined);
-            Assert.That(needed.y, Is.LessThanOrEqualTo(line.contentRect.height + 1.5f), where + ": the line is read in full");
+            AssertReadInFull(line, where);
             AssertFits("match-result", where);
             var card = Find("match-result-card").worldBound;
             float header = Find("boot-header").worldBound.yMax;
@@ -516,6 +515,13 @@ namespace SquashClash.Runtime.Tests
             Assert.That(pill.yMax, Is.LessThanOrEqualTo(card.yMin + .5f), where + ": the pill " + pill + " is above the card " + card);
             Assert.That(row.yMax, Is.LessThanOrEqualTo(card.yMin + .5f), where + ": the row " + row + " is above the card " + card);
             TestContext.WriteLine(where + " | row-card " + (card.yMin - row.yMax).ToString("F1") + " | card height " + card.height.ToString("F1"));
+        }
+
+        // Measured with the cut tolerance of AssertFits: at exactly the label's own width a line as wide as the label measures as two.
+        private static void AssertReadInFull(Label line, string where)
+        {
+            var needed = line.MeasureTextSize(line.text, line.contentRect.width + 1.5f, VisualElement.MeasureMode.Exactly, 0, VisualElement.MeasureMode.Undefined);
+            Assert.That(needed.y, Is.LessThanOrEqualTo(line.contentRect.height + 1.5f), where + ": the line is read in full");
         }
 
         private void SetVisibleText(string name, string text)
@@ -539,8 +545,7 @@ namespace SquashClash.Runtime.Tests
             var line = Find<Label>(DrillLine);
             Assert.That(Shown(line), Is.True, where);
             Assert.That(line.text, Does.EndWith(language == Language.Spanish ? "Nivel 3" : "Level 3"));
-            var needed = line.MeasureTextSize(line.text, line.contentRect.width, VisualElement.MeasureMode.Exactly, 0, VisualElement.MeasureMode.Undefined);
-            Assert.That(needed.y, Is.LessThanOrEqualTo(line.contentRect.height + 1.5f), where + ": the line is read in full");
+            AssertReadInFull(line, where);
             AssertFits("drill-end-layer", where);
         }
 

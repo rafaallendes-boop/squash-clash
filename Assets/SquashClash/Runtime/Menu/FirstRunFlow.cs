@@ -829,6 +829,7 @@ namespace SquashClash.Runtime.Menu
             drillEndRecord=Text("","sc-result-record");
             drillEndRecord.name="drill-end-record";
             card.Add(drillEndRecord);
+            BuildDrillTitan(card);
             drillEndSummary=new VisualElement {name="drill-end-summary"};
             drillEndSummary.AddToClassList("sc-drill-summary");
             card.Add(drillEndSummary);
@@ -1385,6 +1386,7 @@ namespace SquashClash.Runtime.Menu
             drillStartFailed=!drillSession;
             if(drillSession)
             {
+                DressForDrill();
                 drillWaiting=false;
                 drillEndWait=0;
                 drillBarName.text=drill.Name;
@@ -1540,6 +1542,7 @@ namespace SquashClash.Runtime.Menu
             drillEndText.text=Loc.Format("drills.played",run.Played);
             BuildDrillSummary(run);
             ShowDrillRecord(run);
+            ShowDrillTitan(run);
             drillSession=false;
             app.Clock.Paused=true;
             Screen=FirstRunScreen.DrillEnd;

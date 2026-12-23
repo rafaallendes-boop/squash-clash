@@ -470,6 +470,8 @@ namespace SquashClash.Core.Localization
             T("titan.level","Nivel {0}","Level {0}");
             T("titan.levelMax","Nivel máximo","Max level");
             T("titan.xp","{0} de {1} XP","{0} of {1} XP");
+            T("titan.reward","{0}: +{1} XP, +{2}","{0}: +{1} XP, +{2}");
+            T("titan.rewardXp","{0}: +{1} XP","{0}: +{1} XP");
             T("titan.coins.one","{0} moneda","{0} coin");
             T("titan.coins.other","{0} monedas","{0} coins");
             T("titan.cancel","Cancelar","Cancel");
