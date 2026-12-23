@@ -638,3 +638,8 @@ Efecto: deja sin uso la excepción de las 12:20 y la tercera respuesta de las 10
 - Límites, literales: «no envíes nada a revisión de Apple, no toques la versión 1.0 en revisión, ni ficha, precios o privacidad».
 - Efecto: es el sí de Rafael para fusionar esas cinco PR con puertas en verde. Reemplaza, para Pase Pro, la espera del sí sobre el head exacto que dejó anotada el registro de su lote 5.
 - **DELEGADA a Claude:** validar las cinco piezas y la versión con una sola suite sobre una rama de integración, y fijar en `InTheFinal_ItWaitsForTheCupToClose` el jugador elegido, sin cambiar aserciones.
+
+## 22 dic 2026 — Build 1.0.1 a probadores externos y permiso de Santi Tongoy
+
+- **20:57, hora de Chile.** Rafael, en otra sesión de Claude, literal: «Si apágalo, pero primero sube la build para los probadores externos. Los jefes la intro ya está en la build.» Efecto: la 1.0.1 (2415) se agregó al grupo «Probadores externos» y se envió a la revisión beta de Apple. No cambia la versión 1.0 de la tienda.
+- **21:51, hora de Chile.** Ante la pregunta «¿el permiso de Santi Tongoy cubre también sus gestos y celebraciones en el juego?», Rafael respondió, literal: «Tengo el si de Santi.» Cierra la D2 de la [spec de los jefes](../superpowers/specs/2026-12-22-jefes-personalidad.md). Los gestos no están implementados.
