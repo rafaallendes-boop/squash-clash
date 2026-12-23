@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SquashClash.Runtime.Visual
 {
-    // The three intro poses (spec 2026-12-21-match-intro-vs-psa, §7): sporting stances, no dancing. A pose is a function of the intro's
+    // The intro poses (spec 2026-12-21-match-intro-vs-psa, §7, and Santi's of 2026-12-22-jefes-personalidad): sporting stances, no dancing. A pose is a function of the intro's
     // time only, so it holds in the background and captures repeat. It runs after CharacterView in the same frame and writes every piece
     // of the figure; the meshes and the material stay CharacterView's. Figure space: front -z, the player's right hand on -x.
     [DefaultExecutionOrder(40)]
@@ -12,6 +12,7 @@ namespace SquashClash.Runtime.Visual
         public const float HopSeconds = .40f, HopHeight = .045f;
         // The racket turns twice between these two moments and brakes into the last.
         private const float SpinFrom = .40f, SpinSeconds = 1.00f, SpinDegrees = 720;
+        private const float TapFrom = .55f;
         // Share of each hop spent off the floor.
         private const float AirShare = .65f;
         private static readonly Vector3 Lens = new Vector3(0, 0, -1);
@@ -72,6 +73,15 @@ namespace SquashClash.Runtime.Visual
                     float u = Mathf.Clamp01((time - SpinFrom) / SpinSeconds);
                     float spun = SpinDegrees * (1 - (1 - u) * (1 - u) * (1 - u));
                     poser.Racket(wrist, new Vector3(-s * .72f, .56f, -.40f), Lens, spun);
+                    break;
+                }
+                case MatchIntroStance.OwnsTheT:
+                {
+                    // Santi: the racket points at the floor in front of him and taps toward it twice, the other hand on the hip.
+                    float tap = BossGestures.Taps(time - TapFrom);
+                    var wrist = poser.Arm(racketArm, poser.Trunk(new Vector3(s * .20f, .04f - .07f * tap, -.17f)), new Vector3(s, -.3f, .4f));
+                    poser.Arm(freeArm, poser.Trunk(new Vector3(-s * .19f, .10f, -.06f)), new Vector3(-s, 0, .35f));
+                    poser.Racket(wrist, new Vector3(-s * .12f, -1, -.20f), Lens);
                     break;
                 }
                 default:
