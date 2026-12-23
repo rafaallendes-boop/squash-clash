@@ -20,7 +20,7 @@ Van de lo más fácil a lo más difícil. Con las recetas de hoy se midió cada 
 1. **A tiempo** es lo que el juego ya juzga: `Perfect` o `Valid`. No se toca ninguna ventana.
 2. **En la zona** es un golpe a tiempo que cumple la tabla y no es malo (tabla, fuera o no llega), según `PointRules`.
 3. **Estrellas.** Una: 5 de 8 a tiempo, caigan donde caigan. Dos: además, 3 en la zona. Tres: 6 en la zona. La primera premia el momento del golpe, que es lo que le costó a Francisco.
-4. **Después de cada pelota**, cuando bota, la nota bajo la cancha dice «¡En la zona!» o qué corregir: corta, larga, muy alta, muy baja, abierta, mala. Antes de pegar, muestra la pista.
+4. **Después de cada pelota**, cuando bota, la nota bajo la cancha dice «¡En la zona!» o qué corregir: corta, larga, muy alta, muy baja, muy al centro, mala. Antes de pegar, muestra la pista.
 5. **La zona se ve** en el piso y, si el golpe pide altura, en el frontis. Solo se dibuja durante una tanda de la Academia.
 6. **Al final**: estrellas, cuántas a tiempo, cuántas en la zona y un consejo según el error que más se repitió.
 7. Se guarda la mejor marca de estrellas por golpe (`sc.records.academy-<golpe>.stars`). Una tanda cortada no la cambia.

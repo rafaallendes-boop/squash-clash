@@ -594,6 +594,15 @@
 .sc-drill-end-pair { flex-direction: row; align-self: stretch; flex-shrink: 0; }
 .sc-wall .sc-drill-end-pair .unity-button.sc-drills-action { flex-grow: 1; flex-basis: 0; }
 .sc-wall .sc-drill-end-pair #drill-end-play.sc-drills-action { margin-right: 8px; }
+/* «Academia de golpes» (23 dic): a plate per stroke, its name and what it asks for on the left, its best stars on the right. */
+.sc-academy-lead { font-size: 15px; color: var(--ink); white-space: normal; margin-bottom: 14px; flex-shrink: 0; }
+.sc-wall .unity-button.sc-academy-item { height: 66px; flex-shrink: 0; align-self: stretch; flex-direction: row; align-items: center; margin: 0; margin-bottom: 8px; padding: 4px 12px 4px 14px; border-width: 0; border-bottom-width: 4px; border-color: var(--ink-line); border-radius: 4px; background-color: var(--plaster-card); }
+.sc-academy-words { flex-grow: 1; flex-shrink: 1; justify-content: center; }
+.sc-academy-name { font-size: 24px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal; color: var(--ink); margin: 0; padding: 0; -unity-text-align: middle-left; }
+.sc-academy-detail { font-size: 13px; color: var(--ink-soft); margin: 0; padding: 0; white-space: normal; -unity-text-align: middle-left; }
+.sc-academy-stars { width: 78px; height: 26px; flex-shrink: 0; margin-left: 8px; }
+.sc-academy-stars--big { width: 150px; height: 48px; margin: 2px 0 6px 0; align-self: center; }
+.sc-academy-tip { font-size: 14px; color: var(--ink); white-space: normal; width: 100%; margin: 6px 0 0 0; padding: 0 2px; -unity-text-align: upper-left; }
 /* «Camino a Los Ángeles» (11 dic): one quiet plate per stage, like «Entrena tu golpe», with two lines (event, then rival · style · level · state).
    A won stage keeps the ball's yellow on its left edge; the stage to play next is outlined in ink; a locked one is the disabled plate. */
 .sc-career-stages { flex-shrink: 0; }
