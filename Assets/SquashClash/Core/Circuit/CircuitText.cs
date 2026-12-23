@@ -11,10 +11,16 @@ namespace SquashClash.Core.Circuit
     {
         public static string Title => Loc.Get("circuit.title");
         public static string OpenText => Loc.Get("circuit.title");
-        public static string FriendlyText => "";
-        public static string RematchLine(CircuitSeason season) => "";
-        public static string PrizeLine => "";
         public static string NextRoundText => Loc.Get("circuit.nextRound");
+        // The result card's own «Revancha», which counts for nothing here.
+        public static string FriendlyText => Loc.Get("circuit.friendly");
+
+        // «Revancha de la semana: disponible».
+        public static string RematchLine(CircuitSeason season) =>
+            Loc.Get(season.RematchUsed ? "circuit.rematch.used" : "circuit.rematch.available");
+
+        public static string PrizeLine => Loc.Format("circuit.prize", CircuitSeason.RoundCoins[1], CircuitSeason.RoundCoins[2],
+            CircuitSeason.RoundCoins[3], CircuitSeason.RoundCoins[4]);
 
         public static string EventName(int week) => Loc.Get("circuit.event." + ((week % CircuitSeason.EventCount) + CircuitSeason.EventCount) % CircuitSeason.EventCount);
 
@@ -45,13 +51,24 @@ namespace SquashClash.Core.Circuit
         public static string NextLine(CircuitSeason season)
         {
             if (season.HumanChampion) return Loc.Format("circuit.champion", EventName(season.Week));
-            if (season.HumanOut) return Loc.Format("circuit.out", RoundIn(season.HumanWins));
+            if (season.HumanOut && !season.CanRematch) return Loc.Format("circuit.out", RoundIn(season.HumanWins));
             var rival = CircuitRoster.Players[season.NextOpponent];
-            return Loc.Format("circuit.next", Round(season.HumanWins), rival.Name, RivalStyle.DisplayName(rival.Style), CareerLadder.LevelName(rival.Level));
+            string line = season.CanRematch
+                ? Loc.Format("circuit.lost", RoundIn(season.HumanWins), rival.Name)
+                : Loc.Format("circuit.next", Round(season.HumanWins), rival.Name, RivalStyle.DisplayName(rival.Style), CareerLadder.LevelName(rival.Level));
+            return season.NextPersona == RivalPersonaId.None ? line : line + "\n" + Loc.Format("circuit.bossStyle", Scout(season.NextPersona));
+        }
+
+        // The road's advice against the boss a persona comes from.
+        public static string Scout(RivalPersonaId persona)
+        {
+            foreach (var stage in CareerLadder.Stages)
+                if (RivalPersona.For(stage)?.Id == persona) return stage.Scout;
+            return "";
         }
 
         public static string PlayText(CircuitSeason season) =>
-            season.NextOpponent < 0 ? Loc.Get("circuit.play.done") : Loc.Get("circuit.play." + season.HumanWins);
+            season.CanRematch ? Loc.Get("circuit.play.rematch") : season.NextOpponent < 0 ? Loc.Get("circuit.play.done") : Loc.Get("circuit.play." + season.HumanWins);
 
         public static string Projected(CircuitSeason season) => Loc.Format("circuit.projected", season.ProjectedPosition);
 
@@ -66,15 +83,17 @@ namespace SquashClash.Core.Circuit
         // The result card's line after a counted circuit match ("" for None).
         public static string ResultLine(CircuitMatchOutcome outcome, CircuitSeason season)
         {
-            string name = EventName(season.Week);
+            string name = EventName(season.Week), rematch = Loc.Get(season.RematchUsed ? "circuit.result.rematchUsed" : "circuit.result.rematchLeft");
             switch (outcome)
             {
                 case CircuitMatchOutcome.Advanced:
-                    return Loc.Format("circuit.result.advanced." + season.HumanWins, name, PlayerName(season.NextOpponent));
+                    return Loc.Format("circuit.result.advanced." + season.HumanWins, name, PlayerName(season.NextOpponent)) + " " + rematch;
                 case CircuitMatchOutcome.Champion:
                     return Loc.Format("circuit.result.champion", name, season.ProjectedPosition);
                 case CircuitMatchOutcome.Lost:
-                    return Loc.Format("circuit.result.lost", name, RoundIn(season.HumanWins), season.ProjectedPosition);
+                    return season.CanRematch
+                        ? Loc.Format("circuit.result.lost", name, RoundIn(season.HumanWins)) + " " + rematch
+                        : Loc.Format("circuit.result.out", name, RoundIn(season.HumanWins), rematch, season.ProjectedPosition);
                 default:
                     return "";
             }

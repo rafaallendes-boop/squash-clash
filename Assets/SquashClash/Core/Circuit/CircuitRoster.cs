@@ -13,13 +13,13 @@ namespace SquashClash.Core.Circuit
         public readonly RivalStyleId Style;
         public readonly AiLevel Level;
         public readonly int Strength;
-        // How this rival chooses in the semi-final and the final (spec, §7.2).
-        public RivalPersonaId Persona => RivalPersonaId.None;
+        // How this rival chooses in the semi-final and the final (spec, §7.2): a boss's persona. None for the human.
+        public readonly RivalPersonaId Persona;
         public bool IsHuman => Index == CircuitRoster.HumanIndex;
 
-        public CircuitPlayer(int index, string name, string city, RivalStyleId style, AiLevel level, int strength)
+        public CircuitPlayer(int index, string name, string city, RivalStyleId style, AiLevel level, int strength, RivalPersonaId persona)
         {
-            Index = index; Name = name; City = city; Style = style; Level = level; Strength = strength;
+            Index = index; Name = name; City = city; Style = style; Level = level; Strength = strength; Persona = persona;
         }
     }
 
@@ -37,18 +37,32 @@ namespace SquashClash.Core.Circuit
         private static CircuitPlayer[] Build()
         {
             var stages = CareerLadder.Stages;
-            var players = new List<CircuitPlayer> { new CircuitPlayer(HumanIndex, "", "", RivalStyleId.Completo, AiLevel.Medium, 0) };
+            var players = new List<CircuitPlayer> { new CircuitPlayer(HumanIndex, "", "", RivalStyleId.Completo, AiLevel.Medium, 0, RivalPersonaId.None) };
             // A rival of the road is as strong as how far along the road it stands: 29 at stage 1, 89 at the final.
             foreach (var stage in stages)
-                players.Add(new CircuitPlayer(players.Count, stage.Rival, stage.City, stage.Style, stage.Level, 25 + 4 * stage.Number));
-            players.Add(new CircuitPlayer(players.Count, "Rodri Fuentes", "Valparaíso", RivalStyleId.Completo, AiLevel.Easy, 33));
-            players.Add(new CircuitPlayer(players.Count, "Beto Carrasco", "Temuco", RivalStyleId.Definidor, AiLevel.Easy, 41));
-            players.Add(new CircuitPlayer(players.Count, "Mati Ojeda", "Rosario", RivalStyleId.Fondista, AiLevel.Medium, 47));
-            players.Add(new CircuitPlayer(players.Count, "Joaco Lagos", "Montevideo", RivalStyleId.Completo, AiLevel.Medium, 54));
-            players.Add(new CircuitPlayer(players.Count, "Andrés Molina", "Lima", RivalStyleId.Definidor, AiLevel.Medium, 61));
-            players.Add(new CircuitPlayer(players.Count, "Sam Whitaker", "San Diego", RivalStyleId.Fondista, AiLevel.Hard, 68));
-            players.Add(new CircuitPlayer(players.Count, "Diego Paz", "Bogotá", RivalStyleId.Completo, AiLevel.Hard, 76));
+                players.Add(new CircuitPlayer(players.Count, stage.Rival, stage.City, stage.Style, stage.Level, 25 + 4 * stage.Number,
+                    RivalPersona.For(stage)?.Id ?? BossStyle(stage.Style, stage.Level)));
+            void Add(string name, string city, RivalStyleId style, AiLevel level, int strength) =>
+                players.Add(new CircuitPlayer(players.Count, name, city, style, level, strength, BossStyle(style, level)));
+            Add("Rodri Fuentes", "Valparaíso", RivalStyleId.Completo, AiLevel.Easy, 33);
+            Add("Beto Carrasco", "Temuco", RivalStyleId.Definidor, AiLevel.Easy, 41);
+            Add("Mati Ojeda", "Rosario", RivalStyleId.Fondista, AiLevel.Medium, 47);
+            Add("Joaco Lagos", "Montevideo", RivalStyleId.Completo, AiLevel.Medium, 54);
+            Add("Andrés Molina", "Lima", RivalStyleId.Definidor, AiLevel.Medium, 61);
+            Add("Sam Whitaker", "San Diego", RivalStyleId.Fondista, AiLevel.Hard, 68);
+            Add("Diego Paz", "Bogotá", RivalStyleId.Completo, AiLevel.Hard, 76);
             return players.ToArray();
+        }
+
+        // The road's boss or mini-boss who plays this style (spec, §7.2). Santi's (OwnsTheT) is only his: he is a real person.
+        private static RivalPersonaId BossStyle(RivalStyleId style, AiLevel level)
+        {
+            switch (style)
+            {
+                case RivalStyleId.Fondista: return level == AiLevel.Easy ? RivalPersonaId.Mover : RivalPersonaId.Marathoner;
+                case RivalStyleId.Definidor: return level == AiLevel.Hard ? RivalPersonaId.Volleyer : RivalPersonaId.MidcourtAttacker;
+                default: return level == AiLevel.Hard ? RivalPersonaId.Reader : RivalPersonaId.FrontAttacker;
+            }
         }
     }
 }

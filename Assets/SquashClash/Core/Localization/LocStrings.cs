@@ -395,10 +395,18 @@ namespace SquashClash.Core.Localization
             T("circuit.next","{0} · {1} · {2} · {3}","{0} · {1} · {2} · {3}");
             T("circuit.champion","¡Campeón! {0}. El ranking se actualiza el lunes.","Champion! {0}. The ranking updates on Monday.");
             T("circuit.out","Quedaste {0}. El lunes hay torneo nuevo.","You went out {0}. A new event starts on Monday.");
+            T("circuit.lost","Perdiste {0} contra {1}. Puedes repetir esa ronda una vez.","You lost {0} to {1}. You can replay that round once.");
+            T("circuit.bossStyle","Estilo de jefe · {0}","Boss style · {0}");
+            T("circuit.rematch.available","Revancha de la semana: disponible","This week's rematch: available");
+            T("circuit.rematch.used","Revancha de la semana: usada","This week's rematch: used");
+            T("circuit.friendly","Amistoso","Friendly match");
+            T("circuit.prize","Monedas para tu Titán: {0} en cuartos, {1} en semifinal, {2} en la final y {3} al campeón.","Coins for your Titan: {0} in the quarterfinals, {1} in the semifinal, {2} in the final and {3} for the champion.");
+            T("circuit.advice","Para la próxima: {0}","For next time: {0}");
             T("circuit.projected","Si la semana cerrara hoy: puesto {0}","If the week closed today: rank {0}");
             T("circuit.play.0","Jugar cuartos de final","Play the quarterfinal");
             T("circuit.play.1","Jugar la semifinal","Play the semifinal");
             T("circuit.play.2","Jugar la final","Play the final");
+            T("circuit.play.rematch","Jugar la revancha","Play the rematch");
             T("circuit.play.done","Vuelve el lunes","Back on Monday");
             T("circuit.round.0","Cuartos de final","Quarterfinals");
             T("circuit.round.1","Semifinal","Semifinal");
@@ -412,7 +420,10 @@ namespace SquashClash.Core.Localization
             T("circuit.result.advanced.1","{0}: ¡pasas a la semifinal! Rival: {1}.","{0}: through to the semifinal! Next: {1}.");
             T("circuit.result.advanced.2","{0}: ¡pasas a la final! Rival: {1}.","{0}: through to the final! Next: {1}.");
             T("circuit.result.champion","{0}: ¡campeón! Puesto proyectado: {1}.","{0}: champion! Projected rank: {1}.");
-            T("circuit.result.lost","{0}: quedaste {1}. Puesto proyectado: {2}.","{0}: you went out {1}. Projected rank: {2}.");
+            T("circuit.result.lost","{0}: perdiste {1}.","{0}: you lost {1}.");
+            T("circuit.result.out","{0}: quedaste {1}. {2} Puesto proyectado: {3}.","{0}: you went out {1}. {2} Projected rank: {3}.");
+            T("circuit.result.rematchLeft","Revancha: disponible.","Rematch: available.");
+            T("circuit.result.rematchUsed","Revancha: usada.","Rematch: used.");
             T("circuit.event.0","Abierto del Pacífico","Pacific Open");
             T("circuit.event.1","Copa Cordillera","Cordillera Cup");
             T("circuit.event.2","Torneo de Invierno","Winter Classic");
@@ -507,6 +518,7 @@ namespace SquashClash.Core.Localization
             T("titan.levelMax","Nivel máximo","Max level");
             T("titan.xp","{0} de {1} XP","{0} of {1} XP");
             T("titan.reward","{0}: +{1} XP, +{2}","{0}: +{1} XP, +{2}");
+            T("titan.rewardCircuit","{0}: +{1} XP, +{2} y +{3} del circuito","{0}: +{1} XP, +{2} and +{3} from the circuit");
             T("titan.rewardXp","{0}: +{1} XP","{0}: +{1} XP");
             T("titan.coins.one","{0} moneda","{0} coin");
             T("titan.coins.other","{0} monedas","{0} coins");
