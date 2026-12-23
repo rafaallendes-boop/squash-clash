@@ -13,13 +13,15 @@ namespace SquashClash.Runtime.Menu
     {
         private TitanScreen titanScreen;
         private TitanEditor titanEditor;
+        private TitanWardrobe titanWardrobe;
         // Where «back» and «cancel» return to.
         private bool pickerFromSheet, editorFromPicker;
 
         private void BuildTitan()
         {
-            titanScreen = new TitanScreen(app, root, CloseTitan, UseTitan, EditTitan, OpenClassicPlayers);
+            titanScreen = new TitanScreen(app, root, CloseTitan, UseTitan, EditTitan, OpenClassicPlayers, ShowTitanWardrobe);
             titanEditor = new TitanEditor(app, root, CancelTitanEditor, ConfirmTitan);
+            titanWardrobe = new TitanWardrobe(app, root, CloseTitanWardrobe);
         }
 
         private Label drillEndTitan;
@@ -58,6 +60,7 @@ namespace SquashClash.Runtime.Menu
             pickerFromSheet = false;
             picker.Hide();
             titanEditor.Hide();
+            titanWardrobe.Hide();
             Screen = FirstRunScreen.Titan;
             app.Clock.Paused = true;
             app.UserEvents?.Menu("titan", "open");
@@ -81,6 +84,25 @@ namespace SquashClash.Runtime.Menu
         {
             titanScreen.Hide();
             titanEditor.Hide();
+            titanWardrobe.Hide();
+        }
+
+        private void ShowTitanWardrobe()
+        {
+            if (Screen != FirstRunScreen.Titan) return;
+            var save = TitanProfile.Load();
+            if (save == null) return;
+            titanScreen.Hide();
+            Screen = FirstRunScreen.TitanWardrobe;
+            app.Clock.Paused = true;
+            app.UserEvents?.Menu("titan-wardrobe", "open");
+            Refresh();
+            titanWardrobe.Show(save, PlayerPicker.SavedId);
+        }
+
+        private void CloseTitanWardrobe()
+        {
+            if (Screen == FirstRunScreen.TitanWardrobe) ShowTitan();
         }
 
         private void OpenTitanFromPicker()

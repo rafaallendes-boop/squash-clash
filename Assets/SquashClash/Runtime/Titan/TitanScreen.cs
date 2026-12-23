@@ -14,7 +14,7 @@ namespace SquashClash.Runtime.Titan
         private readonly AppBootstrap app;
         private readonly VisualElement layer, stage, tinFill;
         private readonly Image portrait;
-        private readonly Button back, use, edit, classics;
+        private readonly Button back, use, wardrobe, edit, classics;
         private readonly Label coins, name, level, playStyle, xp, note;
         private readonly Label[] attributes = new Label[TitanSave.Attributes.Length], ratings = new Label[TitanSave.Attributes.Length];
         private readonly VisualElement[] bars = new VisualElement[TitanSave.Attributes.Length];
@@ -24,7 +24,8 @@ namespace SquashClash.Runtime.Titan
         // #titan-name in Titan.uss.
         private const float NameSize = 46f;
 
-        public TitanScreen(AppBootstrap app, VisualElement root, Action closed, Action putInUse, Action editor, Action classicPlayers)
+        public TitanScreen(AppBootstrap app, VisualElement root, Action closed, Action putInUse, Action editor, Action classicPlayers,
+            Action dress)
         {
             this.app = app;
             layer = TitanUi.Layer(app, root, "titan-layer");
@@ -63,6 +64,7 @@ namespace SquashClash.Runtime.Titan
             note = TitanUi.Label(layer, "titan-note");
             use = TitanUi.Button(layer, "titan-use", putInUse, "titan-primary");
             var actions = TitanUi.Box(layer, "titan-actions");
+            wardrobe = TitanUi.Button(actions, "titan-wardrobe", dress, "titan-action");
             edit = TitanUi.Button(actions, "titan-edit", editor, "titan-action");
             classics = TitanUi.Button(actions, "titan-classics", classicPlayers, "titan-action");
         }
@@ -113,6 +115,7 @@ namespace SquashClash.Runtime.Titan
             note.text = Loc.Get("titan.note");
             use.text = Loc.Get("titan.use");
             use.style.display = save.Active ? DisplayStyle.None : DisplayStyle.Flex;
+            wardrobe.text = Loc.Get("titan.wardrobe");
             edit.text = Loc.Get("titan.edit");
             classics.text = Loc.Get("titan.classics");
             FitName();

@@ -128,6 +128,7 @@ namespace SquashClash.Runtime.Tests
         private bool Worn(TitanSlot slot, string id) => Find(Item(slot, id)).ClassListContains("titan-on");
         private bool Tried(TitanSlot slot, string id) => Find(Item(slot, id)).ClassListContains("titan-try");
         private bool Offered => Shown(root.Q("titan-wardrobe-buy"));
+        private string Plate(TitanSlot slot, string id) => Find(Item(slot, id)).Q<Label>(null, "titan-face-text").text;
         private static string Coins(int count) => Loc.Count("titan.coins", count);
 
         private void AssertFingerSized(string layer, string context)
@@ -305,7 +306,7 @@ namespace SquashClash.Runtime.Tests
             yield return Tap("titan-wardrobe-back");
             yield return Tap("titan-wardrobe");
             yield return Tap(Item(TitanSlot.Shorts, "coral"));
-            Assert.That(buy.parent == null ? Text("titan-wardrobe-buy") : buy.text,
+            Assert.That(buy.text,
                 Is.EqualTo(selected == Language.Spanish ? "Te falta 1 moneda" : "You need 1 more coin"));
         }
 
@@ -366,15 +367,14 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Text("titan-wardrobe-coins"), Is.EqualTo("100 coins"));
             Assert.That(Tabs.Select(t => Text("titan-wtab-" + t)), Is.EqualTo(new[] { "Clothes", "Racket", "Shoes", "Extras" }));
             Assert.That(Text("titan-wardrobe-buy"), Is.EqualTo("You need 120 more coins"));
-            Assert.That(Text(Item(TitanSlot.Bands, "kit")), Is.EqualTo("Match kit"));
-            Assert.That(Text(Item(TitanSlot.Eyewear, "none")), Is.EqualTo("None"));
+            Assert.That(Plate(TitanSlot.Bands, "kit"), Is.EqualTo("Match kit"));
+            Assert.That(Plate(TitanSlot.Eyewear, "none"), Is.EqualTo("None"));
             Assert.That(Find(Item(TitanSlot.Eyewear, "amber")).tooltip, Is.EqualTo("Amber"));
             foreach (var (_, slot) in Slots)
                 foreach (var item in TitanShop.Items(slot))
                 {
                     var button = Find<Button>(Item(slot, item.Id));
-                    string name = string.IsNullOrEmpty(button.text) ? button.tooltip : button.text;
-                    Assert.That(name, Is.Not.Empty.And.Not.StartWith("titan."), button.name);
+                    Assert.That(button.tooltip, Is.Not.Empty.And.Not.StartWith("titan."), button.name);
                 }
         }
     }

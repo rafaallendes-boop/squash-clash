@@ -417,7 +417,7 @@ namespace SquashClash.Runtime.Menu
             // TryTranslate leaves them alone: the two built once are set again by name. The other two are set each time they show.
             Retext("pause-continue","pause.continue");Retext("rally-next","hud.next");
             RelabelStoreLinks(credits, "credits");
-            picker.Relabel();titanScreen.Relabel();titanEditor.Relabel();
+            picker.Relabel();titanScreen.Relabel();titanEditor.Relabel();titanWardrobe.Relabel();
             SelectLevel(Level);ShowSound();ShowCourt();ShowMatchSetupSwitch();shownKey=-1;Refresh();
         }
         private void Retext(string name,string key){var element=root.Q<TextElement>(name);if(element!=null)element.text=Loc.Get(key);}
@@ -1060,6 +1060,7 @@ namespace SquashClash.Runtime.Menu
             FirstRunScreen.Player=>"player",
             FirstRunScreen.Titan=>"titan",
             FirstRunScreen.TitanEditor=>"titan-editor",
+            FirstRunScreen.TitanWardrobe=>"titan-wardrobe",
             FirstRunScreen.Challenge=>"challenge",
             FirstRunScreen.Daily=>"daily",
             FirstRunScreen.Settings=>"settings",
@@ -1654,7 +1655,7 @@ namespace SquashClash.Runtime.Menu
             HideMatchIntro();
             intro?.View.RemoveFromHierarchy();
             picker?.Dispose();
-            titanScreen?.Dispose();titanEditor?.Dispose();
+            titanScreen?.Dispose();titanEditor?.Dispose();titanWardrobe?.Dispose();
             menu?.RemoveFromHierarchy();tutorial?.RemoveFromHierarchy();credits?.RemoveFromHierarchy();records?.RemoveFromHierarchy();pause?.RemoveFromHierarchy();
             drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();challenge?.RemoveFromHierarchy();settings?.RemoveFromHierarchy();matchSetup?.RemoveFromHierarchy();
         }
