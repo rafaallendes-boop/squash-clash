@@ -42,6 +42,7 @@ namespace SquashClash.Core.Tests.Rally
         // P5 does not block: the spec's table says no.
         [TestCase(MatchIntroSource.Challenge)]
         [TestCase(MatchIntroSource.Daily)]
+        [TestCase(MatchIntroSource.Circuit)]
         public void ChallengesAndTheDailyHaveNoIntro(MatchIntroSource source)
         {
             Assert.That(MatchIntroPlan.For(MatchIntroSource.Classic), Is.Not.EqualTo(MatchIntroKind.None), "the plan answers");

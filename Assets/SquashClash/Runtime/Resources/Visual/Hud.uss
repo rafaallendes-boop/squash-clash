@@ -907,3 +907,11 @@
 /* «Tu jugador» (this sheet is on the root, so it reaches the picker; no border): «Volver» 2 / 2, the arrows 2 on every side. */
 #picker-back > .sc-touch-pad { top: -2px; bottom: -2px; }
 #picker-prev > .sc-touch-pad, #picker-next > .sc-touch-pad { left: -2px; right: -2px; top: -2px; bottom: -2px; }
+
+/* «Circuito semanal» (spec 2026-12-22-circuito-temporada, increment 2): the week, the human's place and the ranking, which scrolls. */
+#circuit-layer .sc-credits-title { flex-shrink: 0; margin-top: 6px; margin-bottom: 6px; }
+#circuit-body .sc-credits-text, #circuit-body .sc-credits-section, #circuit-body .sc-credits-lead, #circuit-body .sc-credits-fine { flex-shrink: 0; margin-bottom: 4px; }
+#circuit-body .sc-circuit-next { flex-shrink: 0; margin-bottom: 8px; }
+.sc-circuit-ranking { flex-grow: 1; flex-shrink: 1; min-height: 60px; margin-bottom: 8px; }
+.sc-circuit-row { font-size: 15px; color: var(--ink); margin-bottom: 3px; }
+.sc-circuit-row--you { -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: var(--line-press); }

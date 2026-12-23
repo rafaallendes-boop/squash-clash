@@ -72,6 +72,9 @@ namespace SquashClash.Core.Titan
             return Pay(save, xp, coins);
         }
 
+        // Coins of a circuit round (spec 2026-12-22-circuito-temporada, §7.3), on top of the match's own.
+        public static void ApplyCircuitPrize(TitanSave save, int coins) => save.CoinsEarned = Add(save.CoinsEarned, coins);
+
         public static TitanReward ApplyDrill(TitanSave save, string drillId, int played, int perfects)
         {
             played = Math.Max(0, played);

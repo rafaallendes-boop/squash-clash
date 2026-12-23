@@ -1,3 +1,4 @@
+using SquashClash.Core.Circuit;
 using SquashClash.Core.Config;
 using SquashClash.Core.Court;
 using SquashClash.Core.Localization;
@@ -90,7 +91,7 @@ namespace SquashClash.Runtime.Rally
                 resultActions.Insert(resultActions.IndexOf(resultRematch) + 1, button);
             }
             resultActions.EnableInClassList(PracticeOfferClass,on);
-            resultRematch.text=on?Loc.Get("result.rematch"):resultRematchText;
+            resultRematch.text=on&&!(app.FirstRun?.CircuitPlaying>=0)?Loc.Get("result.rematch"):resultRematchText;
             resultMenu.text=Loc.Get(on?"result.menuShort":"result.menu");
         }
         private int scoreHuman=-1,scoreRival=-1,serveShown=-1,resultShown=-1,tieShown=-1;
@@ -522,7 +523,7 @@ namespace SquashClash.Runtime.Rally
             resultNext.RemoveFromHierarchy();
             resultRematch.EnableInClassList("sc-button--primary",!on);
             if(!on)return;
-            resultNext.text=CareerLadder.NextStageText;
+            resultNext.text=app.FirstRun?.NextStageText??CareerLadder.NextStageText;
             resultActions.Insert(resultActions.IndexOf(resultRematch),resultNext);
         }
         private void ShowCareerLine(string line)
@@ -823,7 +824,7 @@ namespace SquashClash.Runtime.Rally
                     string pointLine=extended?pointSummary.Line:"";resultSummary.text=pointLine;resultSummary.style.display=pointLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.style.display=resultLongest.style.display=extended?DisplayStyle.Flex:DisplayStyle.None;
                     resultDuration.text=Loc.Format("result.duration",DurationText(MatchSeconds));resultLongest.text=Loc.Format("result.longestRally",StrokesText(LongestRally));
-                    resultRematch.text=resultRematchText=extended?RematchText(over==1,resultHuman,resultRival):Loc.Get("result.rematch");
+                    resultRematch.text=resultRematchText=app.FirstRun?.CircuitPlaying>=0?CircuitText.FriendlyText:extended?RematchText(over==1,resultHuman,resultRival):Loc.Get("result.rematch");
                     var summary=new MatchSummary(over==1,rally.Level,rally.Match.Human,rally.Match.Rival,LongestRally,MatchSeconds,Strokes.Perfects,Strokes.BoastWinners,Strokes.Volleys,pointStreak:PointStreak.Best);
                     bool counted=MenuMatch&&!autopilotSeen&&!rally.Autopilot;
                     if(counted)
@@ -833,7 +834,7 @@ namespace SquashClash.Runtime.Rally
                     }
                     reviewPrompt?.ObserveResult(rally.Match,counted);
                     var broken=counted?PersonalRecords.Apply(summary,rally.Match.IsStandardGame):null;
-                    string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";ShowCareerLine(careerLine);ShowPersonaLine(over==1);ShowTitanReward(summary,counted);ShowNextStage(over==1&&app.FirstRun?.CareerNextStageReady==true);
+                    string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";ShowCareerLine(careerLine);ShowPersonaLine(over==1);ShowTitanReward(summary,counted);ShowNextStage(app.FirstRun?.CareerNextStageReady==true);
                     ShowChallenge(counted,rally.Match.Human,rally.Match.Rival);
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     string recordLine=PersonalRecords.CardLine(broken);resultRecord.text=recordLine;resultRecord.style.display=recordLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;

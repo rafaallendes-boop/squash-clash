@@ -1,7 +1,7 @@
 namespace SquashClash.Core.Rally
 {
     // Match intro (spec docs/superpowers/specs/2026-12-21-match-intro-vs-psa.md, §6): which starts show the «VS» screen.
-    public enum MatchIntroSource { Classic, Career, Challenge, Daily }
+    public enum MatchIntroSource { Classic, Career, Challenge, Daily, Circuit }
     public enum MatchIntroKind { None, Classic, MiniBoss, Boss }
 
     // Only the starts that go through the menu's match presentation ask: a rematch, «Continuar», the tutorial, the drills and the

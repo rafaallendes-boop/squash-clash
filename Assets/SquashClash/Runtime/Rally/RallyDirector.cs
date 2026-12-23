@@ -119,11 +119,18 @@ namespace SquashClash.Runtime.Rally
         public MatchScore Match {get;private set;}
         private MatchFormat? matchFormat;
         internal CareerStage Stage { get; private set; }
+        // Off the road, a rival who chooses as a boss does: the weekly circuit's semi-final and final. Null in any other match.
+        private PersonaRival guest;
         // Rival personalities (spec 2026-12-22-rivales-con-personalidad): the chapter boss's persona and its mode for the point being played.
         // None and Base outside a chapter boss. The persona re-weights the rival's choices only.
         internal RivalPersonaId PersonaId { get; private set; }
         internal RivalPersonaMode PersonaMode { get; private set; }
         internal RivalStyle RivalPlayStyle => rivalBrain is RivalAi ai ? ai.Style : default;
+        // Who the boss notices and the result card's advice are about; null when nobody.
+        internal string PersonaRivalName => Stage?.Rival ?? guest?.Name;
+        internal string PersonaScout => Stage?.Scout ?? guest?.Scout;
+        // The noise the rival plays the point with.
+        internal AiDifficulty RivalPlayDifficulty { get; private set; }
         // The number of the game the persona's mode was read for.
         internal int PersonaGame { get; private set; }
         private readonly PersonaRuns personaRuns = new PersonaRuns();
@@ -182,11 +189,12 @@ namespace SquashClash.Runtime.Rally
         }
         // First Match: every point starts with the automatic serve; the human serves first.
         public bool StartMatch()=>StartMatch(null);
-        internal bool StartMatch(MatchFormat? format, long? fixedSeed = null, CareerStage stage = null)
+        internal bool StartMatch(MatchFormat? format, long? fixedSeed = null, CareerStage stage = null, PersonaRival persona = null)
         {
             if(Active)StopMode(false);
             if(!CanStart)return false;
             Stage=stage;
+            guest=persona;
             matchFormat=format;
             Active=true;practice.enabled=false;Human=Rival=null;ResetScore();Match=NewMatch();PickStyle(fixedSeed);ModeChanged?.Invoke(true);
             BeginPoint();return true;
@@ -215,6 +223,7 @@ namespace SquashClash.Runtime.Rally
         {
             if(!Active)return;
             Stage = null;
+            guest = null;
             matchFormat = null;
             PersonaId = RivalPersonaId.None; PersonaMode = RivalPersonaMode.Base; PersonaGame = 0;
             Active=false;SidePoints.Reset();Phase=RallyPhase.Off;hasPending=needDecision=false;practice.enabled=true;pendingHumanServe=null;RefreshServeAim();ModeChanged?.Invoke(false);
@@ -291,13 +300,14 @@ namespace SquashClash.Runtime.Rally
         public bool StrongFatigueNextPoint=>pendingStrongFatigue??StrongFatigue;
         public void ResetScore(){HumanPoints=RivalPoints=PointsPlayed=0;LastPoint=null;resetEnergy=true;SidePoints.Reset();personaRuns.Reset();}
         public void Rematch(){if(!Active)return;ResetScore();if(Match!=null)Match=NewMatch();BeginPoint();}
-        // The one reading of the boss for a point, used when it starts and, during the pause before, to announce it: the stage's persona
-        // (null outside a chapter boss), the read the rival carries from the previous point (the prior at a new match) and the score.
+        // The one reading of the boss for a point, used when it starts and, during the pause before, to announce it: the stage's persona or
+        // the guest's (null for anyone else), the read the rival carries from the previous point (the prior at a new match) and the score.
         private bool BossMatch => Stage?.IsBossMatch == true && Stage.Level == Level && Stage.Style == Style;
         private double? CarriedRead => !resetEnergy && rivalBrain is RivalAi previous ? previous.OpponentRead : (double?)null;
         private RivalPersona ReadPersona(out PersonaSituation situation)
         {
-            var persona = BossMatch && Match != null ? RivalPersona.For(Stage) : null;
+            var persona = Match == null ? null : BossMatch ? RivalPersona.For(Stage) :
+                guest != null && guest.Level == Level && guest.Style == Style ? RivalPersona.Get(guest.Id) : null;
             situation = persona == null ? default : personaRuns.Situation(Match, CarriedRead ?? context.Params.RivalFollowPrior);
             return persona;
         }
@@ -337,20 +347,19 @@ namespace SquashClash.Runtime.Rally
             var persona=ReadPersona(out var situation);
             resetEnergy=false;testEnergy=null;HumanEnergy.BeginPoint();RivalEnergy.BeginPoint();
             long pointSeed = MatchSeed + PointsPlayed * 7919L;
-            bool bossMatch = BossMatch;
+            // The boss factors belong to the road: a guest plays with the noise of his style and level.
+            RivalPlayDifficulty = BossMatch ? Stage.Difficulty(context.Params) : RivalStyle.Difficulty(context.Params, Style, Level);
             RivalAi rivalAi;
             if (persona != null)
             {
                 PersonaGame = situation.Game;
                 PersonaMode = persona.Mode(situation);
-                rivalAi = new RivalAi(context, Stage.Difficulty(context.Params), persona.Apply(RivalStyle.For(context.Params, Style), situation), pointSeed, Level);
+                rivalAi = new RivalAi(context, RivalPlayDifficulty, persona.Apply(RivalStyle.For(context.Params, Style), situation), pointSeed, Level);
             }
             else
             {
                 PersonaMode = RivalPersonaMode.Base; PersonaGame = 0;
-                rivalAi = bossMatch
-                    ? new RivalAi(context, Stage.Difficulty(context.Params), Style, pointSeed, Level)
-                    : RivalAi.For(context, Level, Style, pointSeed);
+                rivalAi = new RivalAi(context, RivalPlayDifficulty, Style, pointSeed, Level);
             }
             PersonaId = persona?.Id ?? RivalPersonaId.None;
             if(rivalRead.HasValue)rivalAi.OpponentRead=rivalRead.Value;
