@@ -29,7 +29,7 @@ Las opciones del incremento 1 son de partida y siguen gratis. Se agregan tres pi
 | Cintas (`bands`): vincha y muñequeras | `kit`, como hoy | `chalk` 60, `yellow` 60, `coral` 60 |
 | Lentes (`eyewear`) | `none` | `clear` 150, `smoke` 220, `amber` 220 |
 
-Colores: polera `1f5a3c, a8481f, 7a1f3d, 26222f`; short `c8452f, b8742a`; raqueta `ff3b3b, d4f03c, ff4fa3, 9b5cff`; zapatillas `26222f, ff7b56, f2d63a, 8b54d9`; cintas `fff3dc, eafa52, ff7b56`; lentes: marco `211c26` y vidrio `bfe3ea, 3a3444, ffb23e`.
+Colores: polera `1f5a3c, a8481f, 7a1f3d, 26222f`; short `c8452f, b8742a`; raqueta `ff3b3b, d4f03c, ff4fa3, 9b5cff`; zapatillas `26222f, ff7b56, f2d63a, 8b54d9`; cintas `fff3dc, eafa52, ff7b56`; lentes: marco en `bfe3ea, 3a3444, ffb23e` (celeste, negro y ámbar), sin vidrio, con la correa en `211c26`.
 
 - **E-2, precios.** Un partido ganado da entre 30 y 40 monedas y cada nivel 50. Lo más barato sale en dos partidos; todo, en unos sesenta. Son de partida.
 - **La raqueta del rival es turquesa.** Ninguna del Titán se le acerca: distancia de tono de al menos 0,25, la misma que ya exige `ZStylizedPlayerTests`.

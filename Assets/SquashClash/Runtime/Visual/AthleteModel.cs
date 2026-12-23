@@ -259,9 +259,9 @@ namespace SquashClash.Runtime.Visual
             triangles.Add(i); triangles.Add(front ? i + 2 : i + 3); triangles.Add(front ? i + 3 : i + 2);
         }
 
-        // Squash eyewear: two eight-sided frames just ahead of the eyes, a rim of glass inside each that leaves the eye open, a
-        // bridge and a strap round the head above the ears.
-        private void Eyewear(Color glass)
+        // Squash eyewear: two wide eight-sided frames of the item's colour just ahead of the eyes, open inside so the eyes stay in
+        // sight, a bridge and an ink strap round the head above the ears.
+        private void Eyewear(Color colour)
         {
             const int sides = 8;
             for (int s = -1; s <= 1; s += 2)
@@ -277,14 +277,12 @@ namespace SquashClash.Runtime.Visual
                 for (int i = 0; i < sides; i++)
                 {
                     Vector3 o0 = At(i, .054f, .042f), o1 = At(i + 1, .054f, .042f);
-                    Vector3 f0 = At(i, .045f, .035f), f1 = At(i + 1, .045f, .035f);
-                    Quad(o0, o1, f1, f0, ahead, Goggle);
-                    Quad(f0, f1, At(i + 1, .035f, .028f), At(i, .035f, .028f), ahead, glass);
-                    Quad(o0, o1, o1 + depth, o0 + depth, (o0 + o1) / 2 - centre, Goggle);
+                    Quad(o0, o1, At(i + 1, .035f, .028f), At(i, .035f, .028f), ahead, colour);
+                    Quad(o0, o1, o1 + depth, o0 + depth, (o0 + o1) / 2 - centre, colour);
                 }
             }
             Quad(new Vector3(-.018f, -.014f, -.192f), new Vector3(.018f, -.014f, -.192f), new Vector3(.018f, -.004f, -.192f),
-                new Vector3(-.018f, -.004f, -.192f), Vector3.back, Goggle);
+                new Vector3(-.018f, -.004f, -.192f), Vector3.back, colour);
             // From the outer edge of one lens, back past the temple and round the nape, to the other.
             var strap = new[]
             {

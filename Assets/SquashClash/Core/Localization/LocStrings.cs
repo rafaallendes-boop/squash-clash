@@ -557,8 +557,8 @@ namespace SquashClash.Core.Localization
             T("titan.bands.yellow","Amarillo","Yellow");
             T("titan.bands.coral","Coral","Coral");
             T("titan.eyewear.none","Sin lentes","None");
-            T("titan.eyewear.clear","Transparente","Clear");
-            T("titan.eyewear.smoke","Ahumado","Smoke");
+            T("titan.eyewear.clear","Celeste","Light blue");
+            T("titan.eyewear.smoke","Negro","Black");
             T("titan.eyewear.amber","Ámbar","Amber");
         }
     }
