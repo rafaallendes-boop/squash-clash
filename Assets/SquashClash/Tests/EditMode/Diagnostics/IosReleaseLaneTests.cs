@@ -8,6 +8,7 @@ using SquashClash.Core.Localization;
 using SquashClash.EditorTools;
 using UnityEditor;
 using UnityEditor.Build;
+using UnityEditor.iOS.Xcode;
 using UnityEngine;
 namespace SquashClash.Core.Tests
 {
@@ -146,6 +147,24 @@ namespace SquashClash.Core.Tests
         }
         // ProjectCapabilityManager.AddGameCenter() lists gamekit as required, which would hide the app from devices without Game Center.
         // Game Center is optional here, so the postprocess takes it out and keeps every other requirement and key, in either plist form.
+        // Unity links GameKit as required in an export that uses Social, and adding a framework that is already there changes nothing.
+        [Test] public void GameCenterExport_LinksGameKitAsOptional([Values(false,true)] bool alreadyRequired)
+        {
+            string template=Path.Combine(BuildPipeline.GetPlaybackEngineDirectory(BuildTarget.iOS,BuildOptions.None),"Trampoline/Unity-iPhone.xcodeproj/project.pbxproj");
+            string path=PBXProject.GetPBXProjectPath(directory);
+            Directory.CreateDirectory(Path.GetDirectoryName(path));File.WriteAllText(path,File.ReadAllText(template));
+            File.WriteAllText(Path.Combine(directory,"Info.plist"),"<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict></dict></plist>");
+            if(alreadyRequired)
+            {
+                var project=new PBXProject();project.ReadFromFile(path);
+                project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(),"GameKit.framework",false);project.WriteToFile(path);
+            }
+            IosReleaseSettings.AddGameCenterCapability(directory);
+            var linked=File.ReadAllLines(path).Where(l=>l.Contains("isa = PBXBuildFile")&&l.Contains("GameKit.framework")).ToArray();
+            Assert.That(linked.Length,Is.EqualTo(1),string.Join("\n",linked));
+            Assert.That(linked[0],Does.Contain("ATTRIBUTES = (Weak, )"));
+            Assert.That(File.ReadAllText(Path.Combine(directory,"SquashTitans.entitlements")),Does.Contain("com.apple.developer.game-center"));
+        }
         [Test] public void GameCenterExport_DoesNotRequireGameKit_InTheArrayForm()
         {
             string path=Path.Combine(directory,"Info.plist");
