@@ -45,10 +45,10 @@ namespace SquashClash.Capture
                             var drill = Academy.Drills[i];
                             if (language == Language.English && i > 0) break;
                             Click("academy-item-" + drill.Id); flow.Refresh();
-                            yield return AcademyUntil(controller.Plan.TStarStep - 60); yield return null; yield return Shoot("zona-" + drill.Id);
+                            yield return AcademyUntil(controller.Plan.TStarStep - 60); AcademyNote(); yield return null; yield return Shoot("zona-" + drill.Id);
                             if (i == 0)
                             {
-                                yield return AcademyStroke(new Vector2(1.2f, 1f), .15f); yield return null; yield return null;
+                                yield return AcademyStroke(new Vector2(1.2f, 1f), .15f); yield return null; AcademyNote(); yield return null;
                                 yield return Shoot("cayo");
                                 yield return AcademyFinish(4, 2);
                                 yield return Shoot("cierre");
@@ -68,6 +68,9 @@ namespace SquashClash.Capture
             Assert.That(written.Count, Is.EqualTo(PersonaPhones.Length * 12));
             foreach (var path in written) Assert.That(new FileInfo(path).Length, Is.GreaterThan(2000), path);
         }
+
+        // The controller, which these captures switch off to drive the ball by hand, is what shows the note every frame.
+        private void AcademyNote() => app.GetComponent<ShotNoteView>().SetVisible(app.Tuning.Applied.GetBool("timing.showNotes"));
 
         private IEnumerator AcademyUntil(double step)
         {

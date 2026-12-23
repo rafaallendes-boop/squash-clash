@@ -161,6 +161,16 @@ namespace SquashClash.Runtime.Tests
             Click("drill-exit"); View.Tick(); Assert.That(View.Shown, Is.False, "it goes with the drill");
         }
 
+        [UnityTest]
+        public IEnumerator TheHint_IsOnTheScreen_WhileTheBallComes()
+        {
+            Begin("academy-lob"); controller.enabled = true; app.Clock.Paused = true;
+            yield return null; yield return null; yield return null;
+            controller.enabled = false;
+            var note = Find<Label>("shot-note");
+            Assert.That(note.text, Is.EqualTo("Alto y al fondo")); Assert.That(Shown(note), Is.True);
+        }
+
         [Test]
         public void TheDrillsOfToday_DrawNoZone_AndKeepTheirNote()
         {
@@ -198,7 +208,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Mode.Current.Drill.Id, Is.EqualTo("volley"));
             for (int i = 0; i < 8; i++) { Drain(); if (i < 7) Next(); }
             flow.TickDrillEnd(0); flow.TickDrillEnd(Repeat + .1); Refresh();
-            Assert.That(Find<Label>("drill-end-text").text, Is.EqualTo("8 pelotas jugadas.")); Assert.That(Find("drill-end-stars"), Is.Null);
+            Assert.That(Find<Label>("drill-end-text").text, Is.EqualTo("8 pelotas jugadas.")); Assert.That(root.Q("drill-end-stars"), Is.Null);
             Assert.That(Find("drill-end-row-perfect"), Is.Not.Null);
             Click("drill-end-choose"); Refresh(); Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Drills));
         }
