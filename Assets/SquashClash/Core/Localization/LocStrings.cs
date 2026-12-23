@@ -272,7 +272,7 @@ namespace SquashClash.Core.Localization
             T("academy.hint.cross","Fuerte y al otro lado","Hard, to the other side");
             T("academy.landing.zone","¡En la zona!","In the zone!");
             T("academy.landing.short","Corta","Short");
-            T("academy.landing.long","Larga","Long");
+            T("academy.landing.long","Larga","Too long");
             T("academy.landing.low","Muy baja en el frontis","Too low on the front wall");
             T("academy.landing.high","Muy alta en el frontis","Too high on the front wall");
             T("academy.landing.wide","Muy al centro","Too central");
