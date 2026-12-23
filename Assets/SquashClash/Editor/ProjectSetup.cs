@@ -34,7 +34,7 @@ namespace SquashClash.EditorTools
 
             PlayerSettings.companyName = "Rafael Allendes";
             PlayerSettings.productName = GameBrand.Title;
-            PlayerSettings.bundleVersion = "1.0.1";
+            PlayerSettings.bundleVersion = "1.1.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, bundleId);
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetIl2CppCompilerConfiguration(NamedBuildTarget.iOS, Il2CppCompilerConfiguration.Release);

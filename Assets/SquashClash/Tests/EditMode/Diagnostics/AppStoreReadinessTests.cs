@@ -39,7 +39,7 @@ namespace SquashClash.Core.Tests
         [Test]
         public void PlayerSettings_UseVersion101()
         {
-            Assert.That(PlayerSettings.bundleVersion, Is.EqualTo("1.0.1"));
+            Assert.That(PlayerSettings.bundleVersion, Is.EqualTo("1.1.0"));
         }
 
         [Test]
@@ -48,7 +48,7 @@ namespace SquashClash.Core.Tests
             string setup = ReadEditorSource("ProjectSetup.cs");
             var assignment = Regex.Match(setup, @"(?m)^[ \t]*PlayerSettings\.bundleVersion\s*=\s*""(?<version>[^""]+)""\s*;");
             Assert.That(assignment.Success, Is.True, "ProjectSetup must set PlayerSettings.bundleVersion");
-            Assert.That(assignment.Groups["version"].Value, Is.EqualTo("1.0.1"));
+            Assert.That(assignment.Groups["version"].Value, Is.EqualTo("1.1.0"));
         }
 
         private static string ReadEditorSource(string fileName)

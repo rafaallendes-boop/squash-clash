@@ -19,7 +19,7 @@ namespace SquashClash.Runtime.Tests
             Click("menu-play");Refresh();yield return null;
             Assert.That(rally.Match,Is.Not.Null);
             Assert.That(Shown(Find("build-label")),Is.False,"the player view during the match hides the version");
-            Assert.That(Find<UnityEngine.UIElements.Label>("build-label").text,Does.StartWith("1.0.1+"),"the text is kept");
+            Assert.That(Find<UnityEngine.UIElements.Label>("build-label").text,Does.StartWith("1.1.0+"),"the text is kept");
             app.DevTools=true;Refresh();yield return null;
             Assert.That(Shown(Find("build-label")),Is.True,"dev shows the version again");
         }
