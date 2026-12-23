@@ -20,6 +20,9 @@ namespace SquashClash.Runtime.Visual
         public readonly Color CropLight, CropDark;
         public readonly AthleteCut Cut;
         public readonly Palette Kit;
+        // The racket's frame; the headband and wristbands (null: each in its kit colour); the lenses (null: no eyewear).
+        public readonly Color Frame;
+        public readonly Color? Bands, Lens;
 
         private AthleteLook(AthleteBuild build, AthleteHair hair, AthleteCut cut, Palette kit, Color cropLight, Color cropDark,
             bool beard = false, bool earrings = false, bool strongJaw = false, bool tiltedMouth = false)
@@ -34,6 +37,9 @@ namespace SquashClash.Runtime.Visual
             Earrings = earrings;
             StrongJaw = strongJaw;
             TiltedMouth = tiltedMouth;
+            Frame = default;
+            Bands = null;
+            Lens = null;
         }
 
         private static Color Dye(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
