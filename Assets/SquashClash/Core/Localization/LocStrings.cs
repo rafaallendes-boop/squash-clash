@@ -509,9 +509,9 @@ namespace SquashClash.Core.Localization
             T("titan.beard.no","No","No");
             T("titan.beard.yes","Sí","Yes");
             T("titan.cut.classic","Clásico","Classic");
-            T("titan.cut.runner","Corredor","Runner");
-            T("titan.cut.attack","Ataque","Attack");
-            T("titan.cut.tactic","Táctico","Tactic");
+            T("titan.cut.runner","Ligero","Light");
+            T("titan.cut.attack","Franja","Sash");
+            T("titan.cut.tactic","Diagonal","Diagonal");
             T("titan.shirt.teal","Verde azulado","Teal");
             T("titan.shirt.amber","Ámbar","Amber");
             T("titan.shirt.red","Rojo","Red");
