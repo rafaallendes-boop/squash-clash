@@ -1,6 +1,8 @@
 Shader "SquashClash/Toon"
 {
     // Art-pass shader: vertex colour x base colour with a fixed two-tone light and a soft rim.
+    // The players' light per court (AthleteLight) adds a half tone, a back light with a direction, light from the floor, darker feet and a highlight
+    // on the vertices with alpha under 1. AthleteLight.Lit is the same arithmetic. The defaults leave all of it out: the ball never sets them.
     // No realtime lights, shadows or keywords: the cost is one unlit pass.
     Properties
     {
@@ -9,6 +11,12 @@ Shader "SquashClash/Toon"
         _ShadeColor ("Shade", Color) = (0.60,0.64,0.80,1)
         _RimColor ("Rim (a = strength)", Color) = (1,1,1,0.25)
         _LightDir ("Light direction (world, toward light)", Vector) = (-0.3,0.8,0.52,0)
+        _HalfColor ("Half tone", Color) = (1,1,1,1)
+        _HalfRange ("Half tone opens into light (from, to on N.L)", Vector) = (0.1,0.3,0,0)
+        _RimDir ("Back light direction (w = how much it counts)", Vector) = (0,1,0,0)
+        _BounceColor ("Floor light (a = strength)", Color) = (0,0,0,0)
+        _GroundShade ("Darker feet (strength, height)", Vector) = (0,0.3,0,0)
+        _GlossColor ("Highlight (a = strength)", Color) = (0,0,0,0)
     }
     SubShader
     {
@@ -28,10 +36,16 @@ Shader "SquashClash/Toon"
                 half4 _ShadeColor;
                 half4 _RimColor;
                 float4 _LightDir;
+                half4 _HalfColor;
+                float4 _HalfRange;
+                float4 _RimDir;
+                half4 _BounceColor;
+                float4 _GroundShade;
+                half4 _GlossColor;
             CBUFFER_END
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; half3 normalWS : TEXCOORD1; half3 viewWS : TEXCOORD2; };
+            struct Varyings { float4 positionCS : SV_POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; half3 normalWS : TEXCOORD1; half3 viewWS : TEXCOORD2; float height : TEXCOORD3; };
             Varyings Vert(Attributes input)
             {
                 Varyings output;
@@ -41,16 +55,23 @@ Shader "SquashClash/Toon"
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.viewWS = GetWorldSpaceViewDir(positionWS);
+                output.height = positionWS.y;
                 return output;
             }
             half4 Frag(Varyings input) : SV_Target
             {
                 half3 n = normalize(input.normalWS);
-                half lit = smoothstep(-0.06, 0.10, dot(n, normalize(_LightDir.xyz)));
+                half3 toKey = normalize(_LightDir.xyz), toEye = normalize(input.viewWS);
+                half facing = dot(n, toKey);
+                half lit = smoothstep(-0.06, 0.10, facing);
                 half3 base = input.color.rgb * SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb;
-                half3 c = base * lerp(_ShadeColor.rgb, half3(1,1,1), lit);
-                half rim = 1 - saturate(dot(n, normalize(input.viewWS)));
-                c = lerp(c, _RimColor.rgb, rim * rim * rim * _RimColor.a);
+                half3 open = lerp(_HalfColor.rgb, half3(1,1,1), smoothstep(_HalfRange.x, _HalfRange.y, facing));
+                half3 tone = lerp(_ShadeColor.rgb, open, lit) + _BounceColor.rgb * (_BounceColor.a * saturate(-n.y));
+                half3 c = base * tone * (1 - _GroundShade.x * (1 - smoothstep(0, _GroundShade.y, input.height)));
+                half rim = 1 - saturate(dot(n, toEye));
+                half back = lerp(1, smoothstep(0, 0.6, dot(n, normalize(_RimDir.xyz))), _RimDir.w);
+                c = lerp(c, _RimColor.rgb, rim * rim * rim * _RimColor.a * back);
+                c += _GlossColor.rgb * (_GlossColor.a * (1 - input.color.a) * pow(saturate(dot(n, normalize(toKey + toEye))), 28));
                 return half4(c, 1);
             }
             ENDHLSL

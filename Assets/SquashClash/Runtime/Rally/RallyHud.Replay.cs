@@ -44,7 +44,7 @@ namespace SquashClash.Runtime.Rally
             replayPoint=Text("","sc-replay-point");replayPoint.name="match-result-replay-point";text.Add(replayPoint);
             // Like the buttons of the card, but with no «menu» line: the metric of the replay is its own line, written when it ends.
             var buttons=new VisualElement{name="match-result-replay-buttons",pickingMode=PickingMode.Ignore};buttons.AddToClassList("sc-replay-buttons");replayRow.Add(buttons);
-            replayButton=PlainButton(buttons,"match-result-replay",ReplayOpenText,OpenReplay);replayButton.AddToClassList("sc-replay-open");
+            replayButton=PlainButton(buttons,"match-result-replay",ReplayOpenText,OpenReplay);replayButton.AddToClassList("sc-replay-open");TouchTarget.Extend(replayButton,true);
             BuildClipButton(replayRow,buttons); // «Compartir video», beside it (RallyHud.Clip.cs)
         }
         // The layer shown while it plays: a tag under the header and the two controls at the bottom (the thumb zone), over the court.
@@ -61,8 +61,8 @@ namespace SquashClash.Runtime.Rally
             var tally=new VisualElement{name="match-replay-tally",pickingMode=PickingMode.Ignore};tally.AddToClassList("sc-replay-tally");cameraRow.Add(tally);
             replayCamera=Text("","sc-replay-camera-name");replayCamera.name="match-replay-camera-name";cameraRow.Add(replayCamera);
             var bar=new VisualElement{name="match-replay-card",pickingMode=PickingMode.Ignore};bar.AddToClassList("sc-replay-card");replayLayer.Add(bar);
-            replaySlowButton=PlainButton(bar,"match-replay-slow",ReplaySlowText,ToggleReplaySlow);
-            replaySkipButton=PlainButton(bar,"match-replay-skip",ReplaySkipText,SkipReplay);replaySkipButton.AddToClassList("sc-button--primary");
+            replaySlowButton=TouchTarget.Extend(PlainButton(bar,"match-replay-slow",ReplaySlowText,ToggleReplaySlow));
+            replaySkipButton=PlainButton(bar,"match-replay-skip",ReplaySkipText,SkipReplay);replaySkipButton.AddToClassList("sc-button--primary");TouchTarget.Extend(replaySkipButton);
         }
         private static Button PlainButton(VisualElement parent,string name,string text,System.Action action)
         {

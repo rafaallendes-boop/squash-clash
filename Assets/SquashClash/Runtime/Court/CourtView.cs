@@ -29,6 +29,10 @@ namespace SquashClash.Runtime.Court
         private RallyPhase lastCrowdPhase;
         private int lastCrowdPoint;
         private float breathingTime, reactionAge;
+        private readonly FloorFigure[] drawn = new FloorFigure[2];
+        private readonly CharacterView[] views = new CharacterView[2];
+        private readonly MeshRenderer[] skins = new MeshRenderer[2];
+        private readonly string[] dressed = new string[2];
 
         internal void BindCrowd(AppBootstrap app, RallyDirector rally, ReplayPlayer replay)
         {
@@ -52,7 +56,42 @@ namespace SquashClash.Runtime.Court
         internal float CameraPush => rally == null || !rally.Active || replay == null ? 0 :
             reaction.Push(rally.Phase, reactionAge, Remaining, rally.HumanServePause, replay.Playing);
 
-        private void LateUpdate() => TickCrowd(Mathf.Min(Time.unscaledDeltaTime, .05f));
+        private void LateUpdate()
+        {
+            TickCrowd(Mathf.Min(Time.unscaledDeltaTime, .05f));
+            TrackFigures();
+        }
+
+        // Tells the floor where the drawn players are (the varnish of the Show Court). Public so a test can call it by hand.
+        public void TrackFigures()
+        {
+            if (courtMaterial == null || app == null || Theme != CourtThemeId.Show || !FloorReflection.Enabled) return;
+            for (int i = 0; i < drawn.Length; i++)
+            {
+                var player = i == 0 ? app.Players.Human : app.Players.Rival;
+                if (views[i] == null && player != null)
+                {
+                    views[i] = player.GetComponentInChildren<CharacterView>(true);
+                    skins[i] = views[i] != null ? views[i].GetComponentInChildren<MeshRenderer>(true) : null;
+                }
+                var figure = drawn[i];
+                if (views[i] != null && dressed[i] != views[i].ProfileId)
+                {
+                    dressed[i] = views[i].ProfileId;
+                    var kit = AthleteModel.Kit(dressed[i], away: i == 1);
+                    figure.Shirt = kit.Shirt;
+                    figure.Shorts = kit.Shorts;
+                }
+                // During a replay the live figures are hidden and the floor belongs to its copies.
+                var seen = replay.Playing && replay.Stage != null ? replay.Stage.Figure(i)
+                    : skins[i] != null && !skins[i].forceRenderingOff && skins[i].gameObject.activeInHierarchy ? player : null;
+                figure.Strength = seen != null ? 1 : 0;
+                if (seen != null) figure.Feet = seen.position;
+                figure.Feet.y = 0;
+                drawn[i] = figure;
+                FloorReflection.Tell(courtMaterial, i, figure);
+            }
+        }
 
         public void TickCrowd(float dt)
         {
@@ -117,6 +156,7 @@ namespace SquashClash.Runtime.Court
         {
             Theme = theme;
             var palette = CourtPalette.For(theme);
+            AthleteLight.Apply(VisualKit.Toon, theme);
             Clear();
             geometry = new GameObject("Geometry");
             geometry.transform.SetParent(transform, false);
@@ -153,6 +193,7 @@ namespace SquashClash.Runtime.Court
             courtMaterial = Keep(new Material(Resources.Load<Shader>("Visual/CobreCourt")) { name = "Cobre" });
             courtMaterial.SetTexture("_BaseMap", Resources.Load<Texture2D>(CourtPalette.AtlasPath(theme)));
             ArenaReaction.Light(courtMaterial, d, palette);
+            FloorReflection.Apply(courtMaterial, d, theme);
             courtMaterial.SetVector(ArenaCue, cue);
             courtMaterial.SetVector(CrowdMotion, crowdState);
             Draw(club.Build(d), courtMaterial);

@@ -94,7 +94,7 @@ namespace SquashClash.Runtime.Shot
             button.AddToClassList("sc-button");
             button.AddToClassList("sc-guided-button");
             parent.Add(button);
-            return button;
+            return TouchTarget.Extend(button, true);
         }
 
         internal void SetOpen(bool open)

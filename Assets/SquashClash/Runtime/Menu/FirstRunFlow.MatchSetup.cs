@@ -1,3 +1,4 @@
+using SquashClash.Runtime.App;
 using SquashClash.Core.Court;
 using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
@@ -57,7 +58,7 @@ namespace SquashClash.Runtime.Menu
             {
                 var level=(AiLevel)i;
                 setupLevels[i]=SetupButton(levelRow,"match-setup-level-"+LevelNames[i],()=>ChooseSetupLevel(level));
-                setupLevels[i].AddToClassList("sc-level");if(i>0)setupLevels[i].AddToClassList("sc-level--divided");
+                setupLevels[i].AddToClassList("sc-level");TouchTarget.Extend(setupLevels[i]);if(i>0)setupLevels[i].AddToClassList("sc-level--divided");
             }
             Named(body,"match-setup-format-title",Loc.Get("matchSetup.format"),"sc-credits-section");
             var formats=Row(body,"match-setup-formats","sc-level-row");formats.AddToClassList("sc-match-levels");
@@ -65,7 +66,7 @@ namespace SquashClash.Runtime.Menu
             {
                 var format=(MatchFormat)i;
                 var button=SetupButton(formats,"match-setup-format-"+i,()=>ChooseSetupFormat(format));
-                button.AddToClassList("sc-level");button.AddToClassList("sc-match-format");
+                button.AddToClassList("sc-level");button.AddToClassList("sc-match-format");TouchTarget.Extend(button);
                 if(i>0)button.AddToClassList("sc-level--divided");
                 setupFormats[i]=button;
             }
@@ -86,11 +87,11 @@ namespace SquashClash.Runtime.Menu
                 setupCardNames[i]=Text("","sc-match-court-name");setupCardNames[i].name=card.name+"-name";card.Add(setupCardNames[i]);
                 setupCards[i]=card;
             }
-            setupShow=SetupButton(body,"match-setup-show",ToggleSetupShow);setupShow.AddToClassList("sc-settings-switch");setupShow.AddToClassList("sc-menu-switch--last");setupShow.AddToClassList("sc-match-show");
+            setupShow=SetupButton(body,"match-setup-show",ToggleSetupShow);setupShow.AddToClassList("sc-settings-switch");setupShow.AddToClassList("sc-menu-switch--last");setupShow.AddToClassList("sc-match-show");TouchTarget.Extend(setupShow);
             setupPlay=SetupButton(matchSetup,"match-setup-play",SetupPlay);setupPlay.AddToClassList("sc-button--primary");setupPlay.AddToClassList("sc-credits-back");
             var foot=Row(matchSetup,"match-setup-foot","sc-match-foot");
-            setupSkip=SetupButton(foot,"match-setup-skip",SetupSkip);setupSkip.AddToClassList("sc-credits-back");setupSkip.AddToClassList("sc-match-secondary");
-            setupBack=SetupButton(foot,"match-setup-back",SetupBack);setupBack.AddToClassList("sc-credits-back");setupBack.AddToClassList("sc-match-secondary");setupBack.AddToClassList("sc-match-secondary--last");
+            setupSkip=SetupButton(foot,"match-setup-skip",SetupSkip);setupSkip.AddToClassList("sc-credits-back");setupSkip.AddToClassList("sc-match-secondary");TouchTarget.Extend(setupSkip);
+            setupBack=SetupButton(foot,"match-setup-back",SetupBack);setupBack.AddToClassList("sc-credits-back");setupBack.AddToClassList("sc-match-secondary");setupBack.AddToClassList("sc-match-secondary--last");TouchTarget.Extend(setupBack);
             matchSetup.Add(Decor("match-setup-tin","sc-menu-tin"));
         }
 

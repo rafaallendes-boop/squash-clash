@@ -41,7 +41,7 @@ namespace SquashClash.Runtime.Menu
             app.GetComponent<SafeAreaLayout>()?.Fit(layer, 8, 18);
 
             var bar = Row(layer, "picker-bar");
-            Button(bar, "picker-back", Loc.Get("common.back"), () => closed(false));
+            TouchTarget.Extend(Button(bar, "picker-back", Loc.Get("common.back"), () => closed(false)), true);
             index = Label(bar, "picker-index");
             title = Label(layer, "picker-title");
             Relabel();
@@ -51,8 +51,8 @@ namespace SquashClash.Runtime.Menu
             scenery.generateVisualContent += DrawSun;
             preview = new Image { name = "picker-portrait", scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             stage.Add(preview);
-            Button(stage, "picker-prev", "", () => Browse(-1)).generateVisualContent += c => Arrow(c, -1, new Color32(255, 243, 220, 255));
-            Button(stage, "picker-next", "", () => Browse(1)).generateVisualContent += c => Arrow(c, 1, new Color32(255, 243, 220, 255));
+            TouchTarget.Extend(Button(stage, "picker-prev", "", () => Browse(-1))).generateVisualContent += c => Arrow(c, -1, new Color32(255, 243, 220, 255));
+            TouchTarget.Extend(Button(stage, "picker-next", "", () => Browse(1))).generateVisualContent += c => Arrow(c, 1, new Color32(255, 243, 220, 255));
 
             name = Label(layer, "picker-name");
             playStyle = Label(layer, "picker-style");

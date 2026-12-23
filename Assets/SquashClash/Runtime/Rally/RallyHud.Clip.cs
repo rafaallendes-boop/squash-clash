@@ -31,6 +31,7 @@ namespace SquashClash.Runtime.Rally
             clipRow = row;
             clipButton = PlainButton(buttons, "match-result-clip", Loc.Get("clip.share"), OpenClip);
             clipButton.AddToClassList("sc-clip-button");
+            TouchTarget.Extend(clipButton, true);
             clipButton.style.display = DisplayStyle.None;
             clipNotice = Text("", "sc-clip-notice"); clipNotice.name = "match-clip-notice"; clipNotice.style.display = DisplayStyle.None;
             row.Add(clipNotice);
@@ -53,7 +54,7 @@ namespace SquashClash.Runtime.Rally
             clipPercent = ClipLabel(heading, "match-clip-percent", "sc-clip-percent");
             var bar = ClipBox(clipCreating, "match-clip-bar", "sc-clip-bar");
             clipFill = ClipBox(bar, "match-clip-bar-fill", "sc-clip-bar-fill");
-            clipCancel = PlainButton(clipCreating, "match-clip-cancel", "", CancelClip);
+            clipCancel = TouchTarget.Extend(PlainButton(clipCreating, "match-clip-cancel", "", CancelClip));
 
             clipReady = ClipBox(clipLayer, "match-clip-ready", "sc-clip-panel");
             clipCaption = ClipLabel(clipReady, "match-clip-caption", "sc-clip-caption");
@@ -61,9 +62,10 @@ namespace SquashClash.Runtime.Rally
             clipShare = PlainButton(clipReady, "match-clip-share", "", ShareClip);
             clipShare.AddToClassList("sc-clip-share"); clipShare.AddToClassList("sc-button--primary");
             var actions = ClipBox(clipReady, "match-clip-actions", "sc-clip-actions");
-            clipCopy = PlainButton(actions, "match-clip-copy", "", CopyClipText);
+            clipCopy = TouchTarget.Extend(PlainButton(actions, "match-clip-copy", "", CopyClipText));
             clipBack = PlainButton(actions, "match-clip-back", "", CloseClipLayer);
             clipBack.AddToClassList("sc-clip-back");
+            TouchTarget.Extend(clipBack);
         }
 
         private static VisualElement ClipBox(VisualElement parent, string name, string style)

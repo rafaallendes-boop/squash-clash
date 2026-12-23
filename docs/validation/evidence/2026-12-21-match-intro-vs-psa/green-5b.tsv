@@ -1,0 +1,41 @@
+platform	test	result	kind	message
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.ABoss_ShowsItsPosterFor1Point8_ThenTheVs	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.AStageThatClosedMeanwhile_GoesBackToTheMenu	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.ASubBoss_ShowsOnlyTheVs_WithItsLine	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.ATapOnTheBossPoster_GoesStraightToTheCourt	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.ATapOnTheVs_LaunchesAtOnce	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(0,English)	Failed	assertion	SE-375x667 English stage 11 cut: On this pier, I rule. Expected: less than or equal to 23.1917114f But was: 43.3833885f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(0,Spanish)	Failed	assertion	SE-375x667 Spanish stage 7 cut: A la primera, ataco. Expected: less than or equal to 23.1917114f But was: 43.3833885f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(1,English)	Failed	assertion	Mini-375x812 English stage 3 cut: Give me the T and I’ll make you run. Expected: less than or equal to 22.9872437f But was: 42.9744492f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(1,Spanish)	Failed	assertion	Mini-375x812 Spanish stage 3 cut: Si me das la T, te hago correr. Expected: less than or equal to 22.9872437f But was: 42.9744492f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(2,English)	Failed	assertion	Pro-402x874 English stage 7 cut: One chance is all I need. Expected: less than or equal to 23.1165771f But was: 42.9105415f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(2,Spanish)	Failed	assertion	Pro-402x874 Spanish stage 15 cut: Llego a todas. Expected: less than or equal to 23.1165771f But was: 42.9105415f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(3,English)	Failed	assertion	ProMax-430x932 English stage 7 cut: One chance is all I need. Expected: less than or equal to 23.2506714f But was: 43.1992302f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(3,Spanish)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(4,English)	Failed	assertion	ProMax-440x956 English stage 7 cut: One chance is all I need. Expected: less than or equal to 23.0252686f But was: 42.7557106f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(4,Spanish)	Failed	assertion	ProMax-440x956 Spanish stage 7 cut: A la primera, ataco. Expected: less than or equal to 23.0252686f But was: 42.7557106f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(5,English)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.EveryCareerVsFits(5,Spanish)	Failed	assertion	iPhone16-393x852 Spanish stage 7 cut: A la primera, ataco. Expected: less than or equal to 22.6517334f But was: 42.3034706f
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.NextStage_PresentsAsItsStageDoes_AndARematchDoesNot	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.TheOtherStages_HaveNoVs	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroCareerTests.WithTheIntroOff_ThePostersKeepTheirTimes	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(0,English)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(0,Spanish)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(1,English)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(1,Spanish)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(2,English)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(2,Spanish)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(3,English)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(3,Spanish)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(4,English)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(4,Spanish)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(5,English)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.EveryTextFitsAndNothingOverlaps(5,Spanish)	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(0,"all-round")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(0,"finisher")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(0,"retriever")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(0,"tactician")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(2,"all-round")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(2,"finisher")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(2,"retriever")	Passed		
+playmode	SquashClash.Runtime.Tests.ZMatchIntroLayoutTests.TheBarsMeasureWhatTheCatalogSays(2,"tactician")	Passed		

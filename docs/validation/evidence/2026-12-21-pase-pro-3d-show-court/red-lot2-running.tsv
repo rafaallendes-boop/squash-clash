@@ -1,0 +1,14 @@
+# RED of the correction of lot 2, on fd0264ad plus the new test (lot 4 also in the tree). EditMode filter "FollowThroughPoseTests": total=11 passed=10 failed=1, by assertion.
+# Why: in the capture 0.35 s after the contact the trunk turned 0.14 degrees, because the players already run back to the T. After the correction it turns 4.34 degrees at power 0.50.
+suite	test	result	message
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.ADropKeepsAQuarter_AndAVolleyFortyPercent	Passed	
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.AFullDrive_TurnsTheTrunkTwelveDegrees_StepsInFourCentimetres_AndLiftsTheHeel	Passed	
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.AHarderStroke_FollowsThroughMore	Passed	
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.AMiss_KeepsItsOwnGesture	Passed	
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.LeavingForTheT_StillShowsTheFinish	Failed	Expected: greater than 7.20000029f But was: 4.22399902f
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.NothingJumps_FromOneFrameToTheNext	Passed	
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.OnlyALob_OpensTheChestUpward	Passed	
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.RunningToTheNextBall_ReleasesTheBody	Passed	
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.TheContactWindow_IsExactlyUntouched_AndTheBodyMovesRightAfterIt	Passed	
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.ThenItSettles_TwoCentimetresDown_OnlyAfterThePeak	Passed	
+editmode	SquashClash.Core.Tests.Visual.FollowThroughPoseTests.TheStrokeEndsNeutral_At540Ms	Passed	

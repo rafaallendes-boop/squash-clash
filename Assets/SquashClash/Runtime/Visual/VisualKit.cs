@@ -8,7 +8,7 @@ namespace SquashClash.Runtime.Visual
     public static class VisualKit
     {
         public static readonly Color Skin=new Color(.96f,.74f,.58f),SkinDark=new Color(.62f,.42f,.30f),Ink=new Color(.10f,.12f,.16f);
-        private static Material toon,shadow;
+        private static Material toon,studio,shadow;
         private static Texture2D soft;
         public static Shader ToonShader=>Resources.Load<Shader>("Visual/Toon");
         public static Shader FxShader=>Resources.Load<Shader>("Visual/Fx");
@@ -17,15 +17,25 @@ namespace SquashClash.Runtime.Visual
         {
             get
             {
-                if (toon == null)
-                {
-                    toon = new Material(ToonShader) { name = "Cobre · athletes", hideFlags = HideFlags.HideAndDontSave };
-                    toon.SetVector("_LightDir", new Vector4(-.45f, .85f, .30f, 0));
-                    toon.SetColor("_ShadeColor", new Color(.68f, .62f, .71f));
-                    toon.SetColor("_RimColor", new Color(1f, .88f, .72f, .34f));
-                }
+                if (toon == null) toon = NewAthletes("Cobre · athletes");
                 return toon;
             }
+        }
+        // The selector's portrait: it must look the same whatever court was played last.
+        public static Material ToonStudio
+        {
+            get
+            {
+                if (studio == null) studio = NewAthletes("Studio · athletes");
+                return studio;
+            }
+        }
+        // Lit as Cobre until a court is built (AthleteLight).
+        private static Material NewAthletes(string name)
+        {
+            var material = new Material(ToonShader) { name = name, hideFlags = HideFlags.HideAndDontSave };
+            AthleteLight.Apply(material, SquashClash.Core.Court.CourtThemeId.Cobre);
+            return material;
         }
         public static Texture2D SoftDisc
         {

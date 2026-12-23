@@ -9,6 +9,7 @@ using SquashClash.Core.Config;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
 using SquashClash.Runtime.App;
+using SquashClash.Runtime.Ball;
 using SquashClash.Runtime.Input;
 using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
@@ -324,6 +325,28 @@ namespace SquashClash.Runtime.Tests
         private double StepReal=>1d/app.Config.Physics.StepHz/app.Config.Tempo;
         // What one boot leaves in PlayerPrefs (records, hints, first-run flags) must not shape the next boot: both runs start from the same state.
         private static void ClearPrefs(){foreach(var key in new[]{"sc.firstRun.tutorialSeen","sc.firstRun.sound","sc.firstRun.level","sc.firstRun.rivalMatches"})PlayerPrefs.DeleteKey(key);foreach(var key in PersonalRecords.AllKeys())PlayerPrefs.DeleteKey(key);foreach(var key in FirstMatchHints.AllKeys())PlayerPrefs.DeleteKey(key);}
+        // The harness owns the launch instant. The host anchors every launch at Time.realtimeSinceStartupAsDouble, so two runs never launched at the same instants and a stroke whose ideal contact falls halfway
+        // between two doubles moved DeltaMs by one ULP. Here each launch is moved, before any other Launched handler plans from it, to a fixed base plus the harness's own elapsed time: the same bits in every run.
+        // The base lies ahead of the real clock, which still dates the presentation of each plan: a plan must be presented before the release that uses it. WaitForBinHeadroom and AssertSameBins are left as they were.
+        private const double LaunchBaseSeconds=16384;
+        private void OwnLaunchInstant()
+        {
+            now=1000;
+            var launched=typeof(BallSimulationHost).GetField(nameof(BallSimulationHost.Launched),BindingFlags.Instance|BindingFlags.NonPublic);Assert.That(launched,Is.Not.Null,"event backing field");
+            Action<EffectiveConfig> first=_=>AnchorLaunch();
+            launched.SetValue(app.Host,Delegate.Combine(first,(Action<EffectiveConfig>)launched.GetValue(app.Host)));
+        }
+        // Same rebase as ShotRollbackTests.HostAtRealTime: instant, clock map and first history frame on one epoch.
+        private void AnchorLaunch()
+        {
+            var host=app.Host;double at=LaunchBaseSeconds+(now-1000);
+            Assert.That(at,Is.GreaterThan(Time.realtimeSinceStartupAsDouble),"environment: the harness launch instant must lie ahead of the real clock");
+            typeof(BallSimulationHost).GetProperty(nameof(host.LaunchRealTime)).SetValue(host,at);
+            typeof(BallSimulationHost).GetProperty(nameof(host.ObservedRealTime)).SetValue(host,at);
+            host.ClockMap.Begin(host.LaunchId,at,host.Current.Step,host.Clock.Tempo,host.Clock.DebugSlowMotion,host.Clock.StepHz);
+            if(host.Clock.Paused)host.ClockMap.Mark(at,host.Current.Step,0,host.Clock.Tempo,host.Clock.DebugSlowMotion,true);
+            typeof(BallSimulationHost).GetMethod("RecordHistorical",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(host,new object[]{host.Current});
+        }
         private IEnumerator Boot()
         {
             ClearPrefs();
@@ -331,7 +354,7 @@ namespace SquashClash.Runtime.Tests
             app=AppBootstrap.Instance;app.GetComponent<ResumeOverlay>().Continue();app.Clock.Paused=false;
             app.Tuning.LoadPreset(PresetCodec.FromSet(app.Tuning.Defaults,"Reaction fixture",app.Build.Label),new List<string>());
             app.Tuning.Set("fatigue.enabled",0);app.Tuning.Set("launcher.repeatSeconds",0);
-            controller=app.GetComponent<ShotController>();rally=app.Rally;app.LaunchCurrent();
+            controller=app.GetComponent<ShotController>();rally=app.Rally;OwnLaunchInstant();app.LaunchCurrent();
             app.Host.enabled=app.enabled=controller.enabled=rally.enabled=false;if(app.Scape!=null)app.Scape.enabled=false;
             views=new[]{app.Players.Human.GetComponentInChildren<CharacterView>(true),app.Players.Rival.GetComponentInChildren<CharacterView>(true)};
             poses=new[]{app.Players.Human.GetComponentInChildren<PointReactionPose>(true),app.Players.Rival.GetComponentInChildren<PointReactionPose>(true)};
@@ -433,6 +456,31 @@ namespace SquashClash.Runtime.Tests
             res.Metrics.AddRange(File.ReadAllLines(app.Metrics.CurrentFilePath).Skip(before).Select(JsonUtility.FromJson<Line>).Select(l=>l.kind+"|"+MaskKind(l.kind,l.payload)));
             res.MatchEnds.AddRange(res.Metrics.Where(m=>m.StartsWith("match-end|")));
             return res;
+        }
+        // One launch as the game sees it once every Launched handler has run: the instant, the observed time, the ideal contact planned from it and whether the launch frame is still in the shot history.
+        private static string ExactTime(double t)=>t.ToString("R")+"#"+BitConverter.DoubleToInt64Bits(t).ToString("x");
+        private string LaunchLine()
+        {
+            var host=app.Host;bool shown=controller.Presented.TryVisibleAt(double.MaxValue,out _,out double target)&&target>host.LaunchRealTime;
+            return host.LaunchId+"|"+ExactTime(host.LaunchRealTime)+"|"+ExactTime(host.ObservedRealTime)+"|"+(shown?"target "+ExactTime(target):"no target")+"|"+host.TryGetHistoricalState(host.Current.Step,out _);
+        }
+        // The comparison below is exact, and the last bit of the launch instant decides the last bit of DeltaMs (evidence 2026-12-21-pase-pro-3d-show-court/root-cause): two runs must launch at the same instants, bit for bit.
+        [UnityTest] public IEnumerator EveryLaunchInstant_AndTheContactPlannedFromIt_AreBitIdentical_InTwoBoots()
+        {
+            List<string> Launches()
+            {
+                var lines=new List<string>{LaunchLine()};app.Host.Launched+=_=>lines.Add(LaunchLine());
+                rally.Autopilot=true;rally.AutopilotTimingSigmaMs=25;rally.Level=AiLevel.Easy;rally.Seed=3;rally.AutoRestart=true;rally.RandomStyles=false;rally.StyleOverride=RivalStyleId.Fondista;
+                Assert.That(rally.StartMatch(),Is.True);prevPhase=rally.Phase;var res=new Result();
+                for(int i=1;i<60000&&lines.Count<12;i++)StepOnce(res,i,null);
+                return lines;
+            }
+            yield return Boot();var first=Launches();
+            yield return Boot();var second=Launches();
+            Assert.That(first.Count,Is.GreaterThanOrEqualTo(12),"not vacuous: the boot launch and the first launches of the match");
+            Assert.That(first.Count(l=>l.Contains("|target ")),Is.GreaterThanOrEqualTo(3),"not vacuous: launches with a planned contact");
+            Assert.That(first.All(l=>l.EndsWith("|True")),Is.True,"the launch frame stays in the shot history");
+            Assert.That(second,Is.EqualTo(first),"launch instants and planned contacts, bit for bit");
         }
         [UnityTest] public IEnumerator Simulation_Metrics_Roles_AndNeutralOutsideTheWindow_AreCorrect_WithTheReactionOnAndOff()
         {

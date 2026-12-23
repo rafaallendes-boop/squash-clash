@@ -13,7 +13,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
 {
-    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,Daily,CareerPoster}
+    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,Daily,CareerPoster,MatchIntro}
     // First run: what a player with no context sees between launching the app and playing a match. A start menu
     // (title, Jugar, difficulty, how to play, build label) laid over the court with the game paused. It adds no
     // mechanic: Jugar asks for a player once, then calls RallyDirector.StartMatch at the chosen AiLevel.
@@ -150,7 +150,7 @@ namespace SquashClash.Runtime.Menu
             root=app.GetComponent<UIDocument>().rootVisualElement;
             header=root.Q("boot-header");
             picker=new PlayerPicker(app,root,ClosePlayer);
-            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildDaily();BuildSettings();BuildMatchSetup();SelectLevel(Level);hud.MenuRequested+=OpenMenu;hud.NextStageRequested+=PlayNextStage;
+            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildDaily();BuildSettings();BuildMatchSetup();BuildMatchIntro();gameObject.AddComponent<SquashClash.Runtime.Visual.MatchCelebrationPose>().Initialize(app,rally,this,hud);SelectLevel(Level);hud.MenuRequested+=OpenMenu;hud.NextStageRequested+=PlayNextStage;
             rally.ModeChanged+=OnDrillRallyModeChanged;
             rally.RallyStarted+=OnFirstMatchRallyStarted;rally.PointEnded+=OnFirstMatchPointEnded;hud.PracticeRequested+=OpenOfferedPractice;
             // Device robustness: the layers cover the whole screen; what they show stays inside the safe area.
@@ -167,6 +167,7 @@ namespace SquashClash.Runtime.Menu
                 safeArea.Fit(dailyLayer,MenuTop,MenuBottom);
                 safeArea.Fit(settings,MenuTop,SettingsBottom);
                 safeArea.Fit(matchSetup,MenuTop,MenuBottom);
+                safeArea.Fit(intro.Content,IntroTop,IntroBottom);
                 safeArea.Changed+=PlaceBuild;PlaceBuild();
             }
             Refresh();
@@ -187,38 +188,38 @@ namespace SquashClash.Runtime.Menu
             var modesTop=Row(modes,"menu-modes-top","sc-menu-pair");
             menuCareer=Add(modesTop,"menu-career",CareerLadder.Title,OpenCareer);
             menuCareer.AddToClassList("sc-menu-mode");menuCareer.AddToClassList("sc-menu-mode--left");
-            CobrePoster.AddSymbol(menuCareer,CobrePoster.Peak);
+            CobrePoster.AddSymbol(menuCareer,CobrePoster.Peak);TouchTarget.Extend(menuCareer);
             menuDrill=Add(modesTop,"menu-drill",Loc.Get("menu.drills"),OpenDrills);
             menuDrill.AddToClassList("sc-menu-mode");
-            CobrePoster.AddSymbol(menuDrill,CobrePoster.Target);
+            CobrePoster.AddSymbol(menuDrill,CobrePoster.Target);TouchTarget.Extend(menuDrill);
             var modesBottom=Row(modes,"menu-modes-bottom","sc-menu-pair");
             menuDaily=Add(modesBottom,"menu-daily",Loc.Get("daily.title"),OpenDaily);
             menuDaily.AddToClassList("sc-menu-mode");menuDaily.AddToClassList("sc-menu-mode--left");
-            CobrePoster.AddSymbol(menuDaily,CobrePoster.Calendar);
+            CobrePoster.AddSymbol(menuDaily,CobrePoster.Calendar);TouchTarget.Extend(menuDaily);
             var player=Add(modesBottom,"menu-player",Loc.Get("menu.player"),OpenPlayer);
             player.AddToClassList("sc-menu-mode");
-            playerSwatch=CobrePoster.AddSymbol(player,CobrePoster.Shirt);
+            playerSwatch=CobrePoster.AddSymbol(player,CobrePoster.Shirt);TouchTarget.Extend(player);
             modes.RegisterCallback<GeometryChangedEvent>(_=>FitModes(modes));
             controls.Add(Decor("menu-tin","sc-menu-tinline"));
             // Help: how to play, the guided practice and the records. The level is chosen in «Prepara el partido» (14 Dec);
             // Ajustes keeps an entry to its own screen for when that one is off.
             var links=Row(controls,"menu-links","sc-menu-links");
-            Add(links,"menu-howto",Loc.Get("menu.howTo"),OpenTutorial).AddToClassList("sc-menu-link");
+            TouchTarget.Extend(Add(links,"menu-howto",Loc.Get("menu.howTo"),OpenTutorial)).AddToClassList("sc-menu-link");
             menuGuided=Add(links,"menu-guided-rally","",OpenGuidedFromMenu);
-            menuGuided.AddToClassList("sc-menu-link");
-            Add(links,"menu-records",Loc.Get("menu.records"),OpenRecords).AddToClassList("sc-menu-link");
+            menuGuided.AddToClassList("sc-menu-link");TouchTarget.Extend(menuGuided);
+            TouchTarget.Extend(Add(links,"menu-records",Loc.Get("menu.records"),OpenRecords)).AddToClassList("sc-menu-link");
             // More: «Aceptar reto» (paste a friend's code), Ajustes and the credits.
             var more=Row(controls,"menu-more","sc-menu-more");
             menuChallenge=Add(more,"menu-challenge",Loc.Get("menu.challenge"),OpenChallenge);
-            menuChallenge.AddToClassList("sc-menu-link");
+            menuChallenge.AddToClassList("sc-menu-link");TouchTarget.Extend(menuChallenge);
             menuSettings=Add(more,"menu-settings",Loc.Get("menu.settings"),OpenSettings);
-            menuSettings.AddToClassList("sc-menu-link");
-            Add(more,"menu-credits",Loc.Get("menu.credits"),OpenCredits).AddToClassList("sc-menu-link");
+            menuSettings.AddToClassList("sc-menu-link");TouchTarget.Extend(menuSettings);
+            TouchTarget.Extend(Add(more,"menu-credits",Loc.Get("menu.credits"),OpenCredits)).AddToClassList("sc-menu-link");
             // Sound, music and the hand the drawn player holds the racket in (cosmetic): three switches in a row.
             var audio=Row(controls,"menu-audio","sc-menu-switches");
-            menuSound=Add(audio,"menu-sound","",ToggleSound);menuSound.AddToClassList("sc-menu-switch");
-            menuMusic=Add(audio,"menu-music","",ToggleMusic);menuMusic.AddToClassList("sc-menu-switch");
-            menuHand=Add(audio,"menu-hand","",ToggleHand);menuHand.AddToClassList("sc-menu-switch");menuHand.AddToClassList("sc-menu-switch--last");
+            menuSound=Add(audio,"menu-sound","",ToggleSound);menuSound.AddToClassList("sc-menu-switch");TouchTarget.Extend(menuSound);
+            menuMusic=Add(audio,"menu-music","",ToggleMusic);menuMusic.AddToClassList("sc-menu-switch");TouchTarget.Extend(menuMusic);
+            menuHand=Add(audio,"menu-hand","",ToggleHand);menuHand.AddToClassList("sc-menu-switch");menuHand.AddToClassList("sc-menu-switch--last");TouchTarget.Extend(menuHand);
             practice=Add(controls,"menu-practice","Práctica (dev)",ClosePractice);practice.AddToClassList("sc-menu-dev");
             if(ShowMenuVersion){build=Text("v"+app.Build.Label,"sc-menu-build");build.name="menu-build";menu.Add(build);}
         }
@@ -437,7 +438,7 @@ namespace SquashClash.Runtime.Menu
             var row=Row(body,"difficulty-levels","sc-level-row");
             for(int i=0;i<levels.Length;i++)
             {
-                var level=(AiLevel)i;levels[i]=Add(row,"difficulty-level-"+LevelNames[i],CareerLadder.LevelName(level),()=>SelectLevel(level));levels[i].AddToClassList("sc-level");
+                var level=(AiLevel)i;levels[i]=Add(row,"difficulty-level-"+LevelNames[i],CareerLadder.LevelName(level),()=>SelectLevel(level));levels[i].AddToClassList("sc-level");TouchTarget.Extend(levels[i]);
                 if(i>0)levels[i].AddToClassList("sc-level--divided");
             }
             var back=Add(difficulty,"difficulty-back",Loc.Get("common.back"),CloseDifficulty);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
@@ -534,10 +535,10 @@ namespace SquashClash.Runtime.Menu
             var foot=Row(career,"career-foot","sc-career-foot");
             careerAsk=Text(CareerLadder.RestartConfirmText,"sc-career-ask");careerAsk.name="career-restart-confirm";foot.Add(careerAsk);
             var footRow=Row(foot,"career-foot-row","sc-career-foot-row");
-            careerBack=Add(footRow,"career-back",Loc.Get("common.back"),CloseCareer);careerBack.AddToClassList("sc-button--primary");careerBack.AddToClassList("sc-credits-back");
-            careerRestart=Add(footRow,"career-restart",CareerLadder.RestartText,()=>SetCareerAsking(true));careerRestart.AddToClassList("sc-credits-back");careerRestart.AddToClassList("sc-career-restart");
-            careerRestartYes=Add(footRow,"career-restart-yes",CareerLadder.RestartYesText,RestartCareer);careerRestartYes.AddToClassList("sc-credits-back");careerRestartYes.AddToClassList("sc-career-restart");careerRestartYes.AddToClassList("sc-career-restart--first");careerRestartYes.AddToClassList("sc-button--primary");
-            careerRestartNo=Add(footRow,"career-restart-no",CareerLadder.RestartNoText,()=>SetCareerAsking(false));careerRestartNo.AddToClassList("sc-credits-back");careerRestartNo.AddToClassList("sc-career-restart");
+            careerBack=Add(footRow,"career-back",Loc.Get("common.back"),CloseCareer);careerBack.AddToClassList("sc-button--primary");careerBack.AddToClassList("sc-credits-back");TouchTarget.Extend(careerBack);
+            careerRestart=Add(footRow,"career-restart",CareerLadder.RestartText,()=>SetCareerAsking(true));careerRestart.AddToClassList("sc-credits-back");careerRestart.AddToClassList("sc-career-restart");TouchTarget.Extend(careerRestart);
+            careerRestartYes=Add(footRow,"career-restart-yes",CareerLadder.RestartYesText,RestartCareer);careerRestartYes.AddToClassList("sc-credits-back");careerRestartYes.AddToClassList("sc-career-restart");careerRestartYes.AddToClassList("sc-career-restart--first");careerRestartYes.AddToClassList("sc-button--primary");TouchTarget.Extend(careerRestartYes);
+            careerRestartNo=Add(footRow,"career-restart-no",CareerLadder.RestartNoText,()=>SetCareerAsking(false));careerRestartNo.AddToClassList("sc-credits-back");careerRestartNo.AddToClassList("sc-career-restart");TouchTarget.Extend(careerRestartNo);
             career.Add(Decor("career-tin","sc-menu-tin"));
         }
         // won: the saved ladder has a stage won (the only time «Empezar de nuevo» shows). asking: the question is up instead of «Volver» and it.
@@ -793,7 +794,7 @@ namespace SquashClash.Runtime.Menu
                 int index=i;
                 var drill=ShotDrills.All[i];
                 var item=Add(items,"drills-item-"+drill.Id,drill.Name,()=>SelectDrill(index));
-                item.AddToClassList("sc-level");
+                item.AddToClassList("sc-level");TouchTarget.Extend(item);
                 if(i>0)item.AddToClassList("sc-level--divided");
                 drillItems[i]=item;
             }
@@ -818,7 +819,7 @@ namespace SquashClash.Runtime.Menu
             drillBarCount.name="drill-bar-count";
             drillBarCount.style.display=DisplayStyle.None;
             drillBar.Add(drillBarCount);
-            Add(drillBar,"drill-exit",Loc.Get("drills.exit"),LeaveDrill).AddToClassList("sc-drill-exit");
+            TouchTarget.Extend(Add(drillBar,"drill-exit",Loc.Get("drills.exit"),LeaveDrill),true).AddToClassList("sc-drill-exit");
 
             drillEnd=new VisualElement {name="drill-end-layer"};
             drillEnd.AddToClassList("sc-pause-layer");
@@ -1184,6 +1185,7 @@ namespace SquashClash.Runtime.Menu
             practiceLinked=false;hud.ReceptionPracticeMatch=null;volleyPracticeMatch=null;
             if(Screen==FirstRunScreen.GuidedRally)CloseGuided();
             careerPoster.Cancel();
+            CancelMatchIntro();
             EndFixedLevelMatch();
             if(Screen==FirstRunScreen.Tutorial)SkipTutorialMetrics();
             if(Screen==FirstRunScreen.Player){afterSelection=null;picker.Hide();}
@@ -1254,19 +1256,23 @@ namespace SquashClash.Runtime.Menu
         }
         private void PresentMatch(bool fromPlay, int stage, ChallengeCode? challengeCode, DailyChallenge? daily)
         {
+            if (PresentMatchIntro(fromPlay, stage, challengeCode, daily)) return;
             if (stage < 0 || !CareerLadder.Stages[stage].IsBossMatch)
             {
                 LaunchMatch(fromPlay, stage, challengeCode, daily);
                 return;
             }
+            // P1: with the intro, a boss's poster gives part of its time to the «VS», and a tap on it skips both.
+            bool thenIntro = MatchIntroView.On && CareerLadder.Stages[stage].IsBoss;
             // No serve, seed reservation or active match clock while the player reads the card.
             Screen = FirstRunScreen.CareerPoster;
             app.Clock.Paused = true;
             careerPoster.Show(CareerLadder.Stages[stage], false, () =>
             {
                 if (!rally.CanStart || !CareerProgress.Load().IsUnlocked(stage)) { OpenMenu(); return; }
-                LaunchMatch(fromPlay, stage, challengeCode, daily);
-            });
+                if (thenIntro && !careerPoster.Tapped) ShowStageIntro(fromPlay, stage, challengeCode, daily);
+                else LaunchMatch(fromPlay, stage, challengeCode, daily);
+            }, thenIntro ? BossPosterSeconds : (float?)null);
             Refresh();
         }
         private void LaunchMatch(bool fromPlay,int stage,ChallengeCode? challengeCode,DailyChallenge? daily)
@@ -1307,7 +1313,8 @@ namespace SquashClash.Runtime.Menu
             hud.BeginStaminaMatch(fromPlay||stage>=0||challengeCode.HasValue||daily.HasValue?rally.Match:null);
             if(!seeded&&!daily.HasValue){PlayerPrefs.SetInt(RivalMatchesKey,nextCounter);PlayerPrefs.Save();}
             app.UserEvents?.Menu("game","open");
-            if (careerMatch?.IsBossMatch != true) hud.ShowVsPlate();
+            // The small «vs» plate stays for the starts that showed no intro.
+            if (careerMatch?.IsBossMatch != true && introTimeline.State != MatchIntroState.Opening) hud.ShowVsPlate();
             Refresh();hud.Refresh();
         }
         // Dev only: leave the menu for the practice court and the developer tools.
@@ -1582,6 +1589,8 @@ namespace SquashClash.Runtime.Menu
         {
             if(app==null||menu==null)return;
             WatchFirstMatch();
+            // A pause or lost focus while the halves part: they go at once and the pause card is what is left.
+            if(introTimeline.State==MatchIntroState.Opening&&(app.Clock.Paused||!app.DevHasInputFocus))CancelMatchIntro();
             bool dev=app.DevTools,can=rally.CanStart;
             bool paused=PauseVisible;
             bool showDrillBar=drillSession&&Screen==FirstRunScreen.None&&!rally.Active;
@@ -1590,9 +1599,9 @@ namespace SquashClash.Runtime.Menu
             var current=showDrillBar&&!cut&&drillMode!=null?drillMode.Current:null;
             int ball=current==null?0:System.Math.Min(current.Played+1,current.Drill.Launches.Count);
             bool linkedEnd=practiceLinked&&Screen==FirstRunScreen.DrillEnd;
-            // Screen takes the low four bits.
-            int key=(int)Screen|(dev?16:0)|(can?32:0)|(paused?64:0)|
-                (showDrillBar?128:0)|(cut?256:0)|(drillStartFailed?512:0)|(linkedEnd?1024:0)|(ball<<11);
+            // Screen takes the low five bits.
+            int key=(int)Screen|(dev?32:0)|(can?64:0)|(paused?128:0)|
+                (showDrillBar?256:0)|(cut?512:0)|(drillStartFailed?1024:0)|(linkedEnd?2048:0)|(ball<<12);
             if(key==shownKey)return;shownKey=key;
             if(Screen==FirstRunScreen.Menu)
             {
@@ -1631,11 +1640,16 @@ namespace SquashClash.Runtime.Menu
             menuChallenge.SetEnabled(can);
             menuDaily.SetEnabled(can);
         }
+        // One frame of the career poster. It waits without the input focus.
+        internal void TickCareerPoster(float dt)
+        {
+            if (Screen == FirstRunScreen.CareerPoster && app.DevHasInputFocus) careerPoster.Tick(dt);
+        }
         private void Update()
         {
-            if (Screen == FirstRunScreen.CareerPoster && app.DevHasInputFocus)
-                careerPoster.Tick(Time.unscaledDeltaTime);
+            TickCareerPoster(Time.unscaledDeltaTime);
             TickDrillEnd(Time.unscaledDeltaTime);
+            TickMatchIntro(Time.unscaledDeltaTime);
             if(Screen==FirstRunScreen.Daily)RefreshDaily(DailyLocalDate());
             if(Screen==FirstRunScreen.Records)ShowAchievementsEntry();
             Refresh();
@@ -1647,6 +1661,8 @@ namespace SquashClash.Runtime.Menu
             if(safeArea!=null)safeArea.Changed-=PlaceBuild;
             careerPoster?.Cancel();
             careerPoster?.View.RemoveFromHierarchy();
+            HideMatchIntro();
+            intro?.View.RemoveFromHierarchy();
             picker?.Dispose();
             menu?.RemoveFromHierarchy();tutorial?.RemoveFromHierarchy();credits?.RemoveFromHierarchy();records?.RemoveFromHierarchy();pause?.RemoveFromHierarchy();
             drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();challenge?.RemoveFromHierarchy();settings?.RemoveFromHierarchy();matchSetup?.RemoveFromHierarchy();

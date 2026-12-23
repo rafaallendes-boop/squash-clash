@@ -299,6 +299,20 @@ namespace SquashClash.Core.Localization
             T("guidedRally.unavailable", "No pudimos preparar la pelota.", "We couldn't set up the ball.");
             T("guidedRally.retry", "Reintentar", "Try again");
             T("hint.stamina", "Esta es tu barra de energía. Si baja lo suficiente, corres más despacio.", "This is your stamina bar. If it drops low enough, you run slower.");
+            // Boss notices (spec 2026-12-22-jefes-personalidad, §4.3). {0}: the rival's first name, or the count or advice on the result card.
+            T("persona.santi.hot","{0} va en racha y se adueña de la T","{0} is on a run and owns the T");
+            T("persona.santi.cooled","Le cortaste la racha a {0}","You broke {0}’s run");
+            T("persona.cote.reckless","{0} va al todo o nada","{0} is going for broke");
+            T("persona.nate.reading","{0} te está leyendo: varía","{0} is reading you: mix it up");
+            T("persona.nate.lost","{0} ya no te lee","{0} can’t read you anymore");
+            T("persona.lucho.attacking","{0} cambia de plan: sale al ataque","{0} switches plans: he’s on the attack");
+            T("persona.lucho.decider","{0} se juega todo en este juego","{0} puts it all on this game");
+            T("persona.lucho.clutch","Bola de juego: {0} no arriesga","Game ball: {0} plays it safe");
+            T("persona.weak.deep","¡Ahí le duele! Al fondo","That’s the weak spot! Deep");
+            T("persona.weak.reader","¡Ahí le duele! No supo leerte","That’s the weak spot! He couldn’t read you");
+            T("persona.result.deep","Le ganaste al fondo: {0} puntos","You beat him deep: {0} points");
+            T("persona.result.unread","No pudo leerte: {0} puntos","He couldn’t read you: {0} points");
+            T("persona.result.rematch","Para la revancha: {0}","For the rematch: {0}");
             // Runtime: pause card
             T("pause.title","PAUSA","PAUSED");
             T("pause.continue","Continuar","Resume");

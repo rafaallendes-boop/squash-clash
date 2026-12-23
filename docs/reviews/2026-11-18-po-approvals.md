@@ -578,3 +578,68 @@ Efecto:
 ## 20 dic 2026 — Borrador de soporte de #258
 
 - **00:55, hora de Chile.** Rafael autorizó ampliar la excepción de `Application.OpenURL` exclusivamente en `StoreLinks.cs` al `mailto:` fijo de soporte formado por `FeedbackMail.DraftUrl`. `TryOpen` admite ese borrador y las tres URLs propias de privacidad y soporte por coincidencia exacta. El borrador lleva destinatario fijo y texto editable localizado. La persona decide si lo envía desde su app de correo. Se mantiene «Data Not Collected». [PR #258](https://github.com/rafaallendes-boop/squash-clash/pull/258)
+
+## 22 dic 2026 — El arnés del test protegido de Pase Pro controla el instante del saque
+
+- **07:23, hora de Chile.** En la tarjeta del chat de SC-Lead «¿Autorizas un encargo aparte para que el test protegido de Pase Pro controle el instante del saque, cambiando su arnés sin tocar la tolerancia?», Rafael eligió «Sí, autorizar ese encargo aparte».
+- Alcance: solo el arnés de `ZPointReactionPoseSimulationTests`. No cambia la tolerancia ni las aserciones de métricas, el reloj, el contrato de contacto, el juego ni otros tests protegidos. Las corridas fallidas anteriores siguen registradas como fallidas.
+- No aprueba fusionar Pase Pro ni este cambio: la fusión necesita el sí de Rafael sobre el head exacto. [Evidencia](../validation/evidence/2026-12-22-pase-pro-harness-serve-instant/README.md).
+
+## 22 dic 2026 — Lote 5 de Pase Pro
+
+- **10:01, hora de Chile.** En la tarjeta del chat de SC-PM «¿Pase Pro entra en la build grande?», Rafael eligió «Terminar el lote 5 de Pase Pro para intentar incluirlo en la build grande.»
+- **Entre las 14:55 y las 17:06, hora de Chile.** En la sesión de Claude del lote 5, Rafael eligió «Corregir el punto (Recommended)» para `ZFloorReflectionTests.TheShader_DrawsBothPlayers_AsTheArithmeticSays`, un test agregado ese día que comparaba el píxel con un punto del piso a 2 cm del que ese píxel muestra.
+- Alcance: solo el punto de comparación de ese test. No cambian su tolerancia (4/255), sus aserciones ni los puntos muestreados. La corrida anterior sigue registrada como fallida (45/46) en `lot5.tsv`.
+- No aprueba fusionar Pase Pro: la fusión necesita el sí de Rafael sobre el head exacto.
+
+## 22 dic 2026 — Intro «VS»: dos aserciones de los tests del lote 2
+
+- **07:12, hora de Chile.** Rafael respondió la tarjeta «Decisiones para la build grande» en el chat de SC-Lead, en cita literal «Intro VS: autorizo cambiar las aserciones de los dos tests nuevos del lote 2 para comprobar que el color del equipamiento está presente y aceptar una profundidad de 24 bits o más.» La coordinación la transmitió a Claude.
+
+Alcance:
+- `ZMatchIntroStudioTests.TheRivalWearsAwayKitAndTheHandsAreTheirs`: la camiseta local pasa de exigir que (245,159,37) sea el color con más superficie a exigir que esté presente. Se busca bajo la franja, porque el equipamiento de visita también usa ese color como detalle.
+- `ZMatchIntroStudioTests.TheStudioIsIsolatedAndItsLensFramesTheScene`: la profundidad pasa de 24 exactos a 24 o más.
+- No cambia ninguna otra aserción de esos dos tests, ni la spec, ni sus criterios.
+- No cubre los otros dos fallos de la suite (`TwentyIntrosLeaveNothingBehind` y `Rematch_CutsItAtOnce_AndItHappensAgain`), que siguen pendientes de Rafael.
+
+## 22 dic 2026 — Intro «VS»: las tres comprobaciones restantes
+
+- **10:00, hora de Chile.** Rafael respondió la tarjeta «Decisiones para cerrar la build grande» en el chat de SC-PM. La coordinación la transmitió a Claude. Las tres respuestas, literales:
+  1. «VS camiseta de visita: autorizo comprobar que el color del equipamiento está presente, igual que la local.»
+  2. «VS veinte intros: autorizo que el test cuente solo las figuras creadas después de la primera intro.»
+  3. «VS revancha: autorizo quitar la comprobación AssertUntouched del zapato.»
+
+Alcance, solo esas tres comprobaciones:
+- `ZMatchIntroStudioTests.TheRivalWearsAwayKitAndTheHandsAreTheirs`: solo `away shirt`, con la misma comprobación de presencia que la local.
+- `ZMatchIntroStudioTests.TwentyIntrosLeaveNothingBehind`: la comprobación final de figuras cuenta solo las creadas después de la primera intro.
+- `ZMatchCelebrationTests.Rematch_CutsItAtOnce_AndItHappensAgain`: se quita la llamada a `AssertUntouched`. Las comprobaciones de zapato y sombra que la siguen se conservan.
+- No cambia ninguna otra aserción, umbral, tolerancia ni test, ni la spec.
+
+## 22 dic 2026 — Intro «VS»: se repone la comprobación de la revancha
+
+- **12:20, hora de Chile.** Instrucción recibida por Claude, literal: «Decisión de Rafa (12:20): repón en Rematch_CutsItAtOnce_AndItHappensAgain la comprobación AssertUntouched completa, excepto la rotación del zapato izquierdo en el primer cuadro (lo único autorizado a quitar): que el saludo quede en cero y que las otras piezas de cada figura sigan como las dibuja CharacterView. Sin aflojar otras aserciones.»
+
+Precisa la tercera respuesta de las 10:00: se quita solo la comparación de la rotación de `ShoeL` (en las dos figuras). Vuelven los pesos del saludo, las demás comparaciones de todas las piezas y la transformación de la figura.
+
+## 22 dic 2026 — Intro «VS»: la revancha se resuelve en la implementación
+
+- **DELEGADA al lead** (Rafael le delegó decidir). Recibida por Claude el 22 dic poco antes de las 12:52, hora de Chile, literal: «Decisión del lead (Rafa me delegó decidir): opción 2. Cambia la implementación para que al tocar Revancha la celebración deje zapatos y sombra en reposo, con TDD, y deja AssertUntouched completo, zapato izquierdo incluido. Si eso rompe otra cosa, vuelve a la opción 1 solo para lo mínimo y anótalo.»
+
+Efecto: deja sin uso la excepción de las 12:20 y la tercera respuesta de las 10:00. `Rematch_CutsItAtOnce_AndItHappensAgain` vuelve a llamar a `AssertUntouched` entera.
+
+## 22 dic 2026 — Nate sin la exigencia de dos paredes
+
+- **12:56, hora de Chile.** Claude preguntó a Rafael si quitaba la exigencia de atacar con dos paredes cuando Nate «lee» al jugador (criterio 7 de la [spec de rivales con personalidad](../superpowers/specs/2026-12-22-rivales-con-personalidad.md)), porque impedía que seguir el consejo rindiera más (criterio 13). Rafael respondió, literal: «Sí, quítala».
+- Efecto: se quita el mínimo de +10 pp de ataque desde la esquina. El tope de +5 pp que lo reemplaza y los pesos de Nate son **DELEGADA a Claude**. No cambian el umbral de lectura de 0,75, los demás criterios ni la banda de ±8 pp.
+
+## 22 dic 2026 — Build grande 1.0.1: Claude integra, fusiona y sube a TestFlight
+
+- **Cerca de las 17:10, hora de Chile.** Encargo de Rafael a Claude, en cita literal de lo que cambia una autorización: «Desde ahora eres el integrador». Sobre los jefes: «sube las ramas, saca #273, #274 y #279 de borrador y fusiónalas a main. Si algo falla, arréglalo sin tocar RallyParams, física, timing ni cansancio». Sobre #282: «Con puertas verdes en su head nuevo, fusiónala». Sobre Pase Pro: «Fusiónala con PR y puertas verdes. Si a las 20:30 (Chile) no está, no bloquees». Sobre la build: «compila iOS versión 1.0.1 con build mayor que 2131, súbela a TestFlight y déjala disponible al grupo interno «Equipo»».
+- Límites, literales: «no envíes nada a revisión de Apple, no toques la versión 1.0 en revisión, ni ficha, precios o privacidad».
+- Efecto: es el sí de Rafael para fusionar esas cinco PR con puertas en verde. Reemplaza, para Pase Pro, la espera del sí sobre el head exacto que dejó anotada el registro de su lote 5.
+- **DELEGADA a Claude:** validar las cinco piezas y la versión con una sola suite sobre una rama de integración, y fijar en `InTheFinal_ItWaitsForTheCupToClose` el jugador elegido, sin cambiar aserciones.
+
+## 22 dic 2026 — Build 1.0.1 a probadores externos y permiso de Santi Tongoy
+
+- **20:57, hora de Chile.** Rafael, en otra sesión de Claude, literal: «Si apágalo, pero primero sube la build para los probadores externos. Los jefes la intro ya está en la build.» Efecto: la 1.0.1 (2415) se agregó al grupo «Probadores externos» y se envió a la revisión beta de Apple. No cambia la versión 1.0 de la tienda.
+- **21:51, hora de Chile.** Ante la pregunta «¿el permiso de Santi Tongoy cubre también sus gestos y celebraciones en el juego?», Rafael respondió, literal: «Tengo el si de Santi.» Cierra la D2 de la [spec de los jefes](../superpowers/specs/2026-12-22-jefes-personalidad.md). Los gestos no están implementados.

@@ -1,0 +1,47 @@
+using System;
+using SquashClash.Core.Shot;
+using SquashClash.Core.Simulation;
+// Same order as the harness: Begin at the launch instant; target1 when the plan is presented; per step ObservedRealTime+=StepReal, SimClock.Advance, Mark;
+// target2 and release when RallyDirector.TickHuman enqueues; DeltaMs=(release-target1)*1000 as in ContactContract.Decide. No view code is compiled here.
+static class Probe {
+  static double One(double t0,int tStar,double d,double tempo,out double t1,out double t2){
+    var clock=new SimClock(120,tempo);var map=new ClockMap();double sr=1d/120/tempo;
+    double obs=t0;map.Begin(1,t0,0,tempo,1,120);map.TrySimToReal(tStar,0,out t1);long step=0;t2=t1;
+    for(int i=0;i<2000;i++){
+      int n=clock.Advance(sr);obs+=sr;map.Mark(obs,step+n,clock.Alpha,tempo,1,false,false);step+=n;
+      if(!map.TrySimToReal(tStar,0,out t2))continue;
+      double release=t2+d/1000+0d/1000;
+      if(obs>=release)return (release-0d/1000-t1)*1000;
+    }
+    return double.NaN;
+  }
+  // Prediction: launch + T*/(120*tempo) falls exactly halfway between two doubles of the 64-128 s bin, so round-half-to-even follows the last bit of the launch instant.
+  static bool Tie(int tStar,double tempo,double u){double g=tStar/(tempo*120)/u;return g-Math.Floor(g)==.5;}
+  static void Main(string[] a){
+    System.Threading.Thread.CurrentThread.CurrentCulture=System.Globalization.CultureInfo.InvariantCulture;
+    const double tempo=.65;double u=Math.Pow(2,-46);const int N=60;var rng=new Random(7);
+    int tie=0,tieMoves=0,free=0,freeMoves=0,notAdjacent=0,unstable=0,byParity=0;string ties="";
+    for(int tStar=40;tStar<=260;tStar++){
+      bool predicted=Tie(tStar,tempo,u);if(predicted)ties+=" "+tStar;
+      for(int j=0;j<5;j++){
+        double d=-80+160*rng.NextDouble();long min=long.MaxValue,max=long.MinValue;long[] even={long.MaxValue,long.MinValue},odd={long.MaxValue,long.MinValue};
+        for(int k=0;k<N;k++){
+          double n=Math.Floor((66+rng.NextDouble()*30)/u),t0=n*u;
+          double v=One(t0,tStar,d,tempo,out _,out _);if(v!=One(t0,tStar,d,tempo,out _,out _))unstable++;
+          long g=(long)Math.Round(v/1000/u);min=Math.Min(min,g);max=Math.Max(max,g);
+          var side=((long)n&1)==0?even:odd;side[0]=Math.Min(side[0],g);side[1]=Math.Max(side[1],g);
+        }
+        bool moves=max!=min;if(max-min>1)notAdjacent++;
+        if(moves&&even[0]==even[1]&&odd[0]==odd[1])byParity++;
+        if(predicted){tie++;if(moves)tieMoves++;}else{free++;if(moves)freeMoves++;}
+      }
+    }
+    Console.WriteLine("1 ULP of a time in [64,128) s, in ms: "+(u*1000).ToString("R"));
+    foreach(double v in new[]{-37.175340912668278,-37.175340912682489,28.37042684636515,28.37042684637936})Console.WriteLine("observed "+v.ToString("R")+" ms = "+(v/1000/u).ToString("R")+" ULP");
+    Console.WriteLine("T* steps 40-260 predicted to tie:"+ties);
+    Console.WriteLine("predicted to tie: "+tieMoves+" of "+tie+" strokes change with the launch instant");
+    Console.WriteLine("not predicted:    "+freeMoves+" of "+free+" strokes change with the launch instant");
+    Console.WriteLine("changes decided only by the last bit of the launch instant: "+byParity+" of "+(tieMoves+freeMoves)+"; larger than 1 ULP: "+notAdjacent);
+    Console.WriteLine("same launch instant twice, different DeltaMs: "+unstable);
+  }
+}

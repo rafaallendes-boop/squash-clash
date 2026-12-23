@@ -1,0 +1,7 @@
+# Two valid RED. 22 dic 2026, one run each.
+# red-shade, 17:22, head 63020182 (integrated with main d7ce7694) with the players taken out of the shader and of FloorReflection by a temporary mutation, reverted after the run: the test corrected with Rafael's authorisation fails at the count of stained points, as expected.
+# red-look, 17:28, head 9def7d34: the two defects seen in the first captures (lettering of the tin on the boards, a shirt as a patch away from the feet).
+run	test	result	message
+red-shade	SquashClash.Runtime.Tests.ZFloorReflectionTests.TheShader_DrawsBothPlayers_AsTheArithmeticSays	Failed	the players are seen Expected: greater than 20 But was: 0
+red-look	SquashClash.Core.Tests.Court.FloorLookTests.EveryKit_ShinesMostAtTheFeet_AndFadesUpTheBody	Failed	all-round, away False: no patch on its own at 0.65 m, from (3.20, 8.00, 14.75) Expected: less than or equal to 0.020419389f But was: 0.0311840232f
+red-look	SquashClash.Core.Tests.Court.FloorLookTests.TheTin_IsReflectedAsPlainRed_WithoutItsLettering	Failed	red at x 0.6 from (3.20, 8.00, 14.75) Expected: greater than 1.10752749f But was: 0.376246959f
