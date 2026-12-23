@@ -84,6 +84,8 @@ namespace SquashClash.EditorTools
             var project = new PBXProject();
             project.ReadFromFile(pbxPath);
             // GameKit is linked weakly into UnityFramework, where Unity's Social API lives, so a device without it still opens the app.
+            // Unity already links it as required when the build uses Social, and adding it again would keep it that way: it goes out first.
+            project.RemoveFrameworkFromProject(project.GetUnityFrameworkTargetGuid(), "GameKit.framework");
             project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "GameKit.framework", true);
             project.WriteToFile(pbxPath);
             var capabilities = new ProjectCapabilityManager(pbxPath, "SquashTitans.entitlements", null, project.GetUnityMainTargetGuid());
