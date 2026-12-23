@@ -17,6 +17,9 @@
     -unity-font-style: normal;
 }
 #picker-title { font-size: 31px; height: 50px; }
+#picker-titan-slot { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; }
+#picker-titan { height: 46px; min-width: 104px; padding-left: 14px; padding-right: 14px; }
+#picker-titan > .sc-touch-pad { top: -3px; bottom: -3px; }
 #picker-name { font-size: 52px; height: 68px; color: #eafa52; }
 #picker-style { font-size: 16px; height: 32px; margin-bottom: 13px; }
 #picker-stage { flex-grow: 1; flex-shrink: 1; min-height: 160px; }

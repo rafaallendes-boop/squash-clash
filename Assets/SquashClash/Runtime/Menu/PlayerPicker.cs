@@ -3,10 +3,10 @@ using SquashClash.Core.Localization;
 using SquashClash.Core.Players;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Players;
+using SquashClash.Runtime.Titan;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Object = UnityEngine.Object;
 
 namespace SquashClash.Runtime.Menu
 {
@@ -14,23 +14,22 @@ namespace SquashClash.Runtime.Menu
     public sealed class PlayerPicker : IDisposable
     {
         private readonly AppBootstrap app;
-        private readonly VisualElement layer, scenery;
+        private readonly VisualElement layer, scenery, titanSlot;
+        private readonly Button titanButton;
         private readonly Label index, title, name, playStyle, plus, minus;
         private readonly Image preview;
         private readonly TraitRadar radar;
         private readonly Action<bool> closed;
         private readonly PlayerCatalog catalog = MatchPlayerMobility.Catalog;
         private PlayerSelection selection;
-        private GameObject studio;
-        private CharacterView athlete;
-        private RenderTexture portrait;
+        private PortraitStudio studio;
         private int current;
 
         public static string SavedId => MatchPlayerMobility.PublicProfile.Id;
         public static Color Shirt(string id) => AthleteModel.Kit(id).Shirt;
         public bool Confirmed => PlayerPrefs.GetString(PlayerSelection.PublicPreferenceKey, "") == SavedId;
 
-        public PlayerPicker(AppBootstrap app, VisualElement root, Action<bool> closed)
+        public PlayerPicker(AppBootstrap app, VisualElement root, Action<bool> closed, Action titan)
         {
             this.app = app;
             this.closed = closed;
@@ -43,6 +42,10 @@ namespace SquashClash.Runtime.Menu
             var bar = Row(layer, "picker-bar");
             TouchTarget.Extend(Button(bar, "picker-back", Loc.Get("common.back"), () => closed(false)), true);
             index = Label(bar, "picker-index");
+            // Over the middle of the bar, so nothing else in it moves when it is not offered.
+            titanSlot = Row(bar, "picker-titan-slot");
+            titanButton = Button(titanSlot, "picker-titan", Loc.Get("titan.mine"), titan);
+            TouchTarget.Extend(titanButton);
             title = Label(layer, "picker-title");
             Relabel();
 
@@ -67,6 +70,7 @@ namespace SquashClash.Runtime.Menu
         internal void Relabel()
         {
             title.text = Loc.Get("picker.title").ToUpperInvariant();
+            titanButton.text = Loc.Get("titan.mine");
             radar?.Relabel();
         }
 
@@ -103,7 +107,7 @@ namespace SquashClash.Runtime.Menu
             return button;
         }
 
-        public void Show()
+        public void Show(bool offerTitan = false)
         {
             if (studio != null) return;
             selection = new PlayerSelection(catalog, PlayerSelection.PublicPreferenceKey);
@@ -111,36 +115,10 @@ namespace SquashClash.Runtime.Menu
             while (catalog.Players[current] != selection.Saved) current++;
             layer.style.display = DisplayStyle.Flex;
             layer.BringToFront();
-            OpenStudio();
+            titanSlot.style.display = offerTitan ? DisplayStyle.Flex : DisplayStyle.None;
+            studio = new PortraitStudio(app.transform, selection.Saved.Id);
+            preview.image = studio.Texture;
             Browse(0);
-        }
-
-        private void OpenStudio()
-        {
-            // Beyond the court's far plane. The untagged lens sees only its own small studio.
-            studio = new GameObject("Player studio");
-            studio.transform.SetParent(app.transform, false);
-            studio.transform.position = new Vector3(0, 150, 0);
-            athlete = new GameObject("Portrait").AddComponent<CharacterView>();
-            athlete.transform.SetParent(studio.transform, false);
-            athlete.InitializePortrait(selection.Saved.Id);
-            var lens = new GameObject("Portrait camera").AddComponent<UnityEngine.Camera>();
-            lens.transform.SetParent(studio.transform, false);
-            lens.transform.localPosition = new Vector3(0, .18f, -4f);
-            lens.transform.LookAt(studio.transform.position + Vector3.up * .06f);
-            lens.orthographic = true;
-            lens.orthographicSize = 1.10f;
-            lens.nearClipPlane = 1;
-            lens.farClipPlane = 7;
-            lens.allowHDR = false;
-            lens.allowMSAA = false;
-            lens.clearFlags = CameraClearFlags.SolidColor;
-            lens.backgroundColor = Color.clear;
-            lens.depth = -10;
-            portrait = new RenderTexture(640, 704, 24, RenderTextureFormat.ARGB32) { name = "Player portrait" };
-            portrait.Create();
-            lens.targetTexture = portrait;
-            preview.image = portrait;
         }
 
         private void Browse(int delta)
@@ -155,7 +133,7 @@ namespace SquashClash.Runtime.Menu
             plus.text = Loc.Get(key + ".plus");
             minus.text = Loc.Get(key + ".minus");
             index.text = $"{current + 1:00}  /  {count:00}";
-            athlete.SetProfile(player.Id);
+            studio.Athlete.SetProfile(player.Id);
             radar.Show(player);
             scenery.MarkDirtyRepaint();
         }
@@ -163,6 +141,8 @@ namespace SquashClash.Runtime.Menu
         private void Confirm()
         {
             Commit(app, selection);
+            // Choosing a classic player here stops playing as the Titan; nothing of it is deleted.
+            TitanProfile.SetActive(false);
             closed(true);
         }
 
@@ -221,16 +201,9 @@ namespace SquashClash.Runtime.Menu
         public void Hide()
         {
             layer.style.display = DisplayStyle.None;
-            if (studio == null) return;
             preview.image = null;
-            studio.SetActive(false);
-            studio.GetComponentInChildren<UnityEngine.Camera>(true).targetTexture = null;
-            Object.Destroy(studio);
-            portrait.Release();
-            Object.Destroy(portrait);
+            studio?.Dispose();
             studio = null;
-            athlete = null;
-            portrait = null;
         }
 
         public void Dispose()

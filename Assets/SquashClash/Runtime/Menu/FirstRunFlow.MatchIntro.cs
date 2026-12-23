@@ -1,8 +1,10 @@
 using System;
 using SquashClash.Core.Players;
 using SquashClash.Core.Rally;
+using SquashClash.Core.Titan;
 using SquashClash.Runtime.Players;
 using SquashClash.Runtime.Rally;
+using SquashClash.Runtime.Titan;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
 
@@ -21,6 +23,8 @@ namespace SquashClash.Runtime.Menu
         private MatchIntroCard introCard;
         private MatchIntroStudio introStudio;
         private bool introStudioFailed;
+        // What the player wears in this intro; null without a Titan in use.
+        private TitanLook introLook;
         private Func<Transform, MatchIntroSide, MatchIntroSide, bool, int, int, MatchIntroStudio> openIntroStudio = MatchIntroStudio.Open;
 
         internal MatchIntroStudio IntroStudio => introStudio;
@@ -49,7 +53,7 @@ namespace SquashClash.Runtime.Menu
             // §4.5: the rival LaunchMatch is about to draw, read without touching the counter.
             var style = rally.StyleOverride ?? RivalStyle.FromSeed(RallyDirector.SeedFor(rally.Seed, PlayerPrefs.GetInt(RivalMatchesKey, 0)));
             introCard = MatchIntroCard.Classic(MatchPlayerMobility.Catalog, MatchPlayerMobility.NextMatchProfile(app.DevTools), style,
-                Level, MatchSetup.Format, CourtChoice.Current, IntroBars);
+                Level, MatchSetup.Format, CourtChoice.Current, IntroBars, IntroTitan?.Name);
             ShowMatchIntro(() => LaunchMatch(fromPlay, stage, challengeCode, daily));
             return true;
         }
@@ -58,12 +62,17 @@ namespace SquashClash.Runtime.Menu
         private void ShowStageIntro(bool fromPlay, int stage, ChallengeCode? challengeCode, DailyChallenge? daily)
         {
             var reached = CareerLadder.Stages[stage];
-            introCard = MatchIntroCard.Career(MatchPlayerMobility.Catalog, MatchPlayerMobility.NextMatchProfile(app.DevTools), reached, IntroBars);
+            introCard = MatchIntroCard.Career(MatchPlayerMobility.Catalog, MatchPlayerMobility.NextMatchProfile(app.DevTools), reached, IntroBars,
+                IntroTitan?.Name);
             ShowMatchIntro(() => LaunchMatch(fromPlay, stage, challengeCode, daily), stage, CareerArt.Accent(reached.Chapter));
         }
 
+        // Under the developer tools the lab's profile is what shows.
+        private TitanSave IntroTitan => app.DevTools ? null : TitanProfile.InUse;
+
         private void ShowMatchIntro(Action launch, int stage = -1, Color? accent = null)
         {
+            introLook = IntroTitan?.Look;
             DisposeIntroStudio();
             introStudioFailed = false;
             Screen = FirstRunScreen.MatchIntro;
@@ -125,6 +134,7 @@ namespace SquashClash.Runtime.Menu
             {
                 introStudio = openIntroStudio(transform, introCard.Player, introCard.Rival, Handedness.Left,
                     Mathf.RoundToInt(scene.width * pixels), Mathf.RoundToInt(scene.height * pixels));
+                introStudio.Player.SetTitan(introLook);
                 ShowIntroFigures();
                 intro.SetScene(introStudio.Texture);
             }

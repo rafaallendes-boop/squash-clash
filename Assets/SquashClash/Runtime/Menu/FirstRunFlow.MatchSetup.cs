@@ -4,6 +4,7 @@ using SquashClash.Core.Localization;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.Court;
 using SquashClash.Runtime.Players;
+using SquashClash.Runtime.Titan;
 using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
@@ -47,6 +48,7 @@ namespace SquashClash.Runtime.Menu
             var who=Row(player,"match-setup-who","sc-match-who");
             setupSwatch=Row(who,"match-setup-swatch","sc-match-swatch");
             setupPlayerName=Text("","sc-match-name");setupPlayerName.name="match-setup-player-name";who.Add(setupPlayerName);
+            TextFit.FirstWord(setupPlayerName);
             // The player's six ratings as a small shape, no names or numbers (the full radar is in «Tu jugador»).
             setupRadar=new TraitRadar(false,false){name="match-setup-radar"};setupRadar.AddToClassList("sc-match-radar");who.Add(setupRadar);
             setupNext=SetupButton(player,"match-setup-next",()=>BrowseSetupPlayer(1));setupNext.AddToClassList("sc-match-arrow");setupNext.AddToClassList("sc-match-arrow--last");
@@ -163,8 +165,11 @@ namespace SquashClash.Runtime.Menu
         private void ShowSetupPlayer()
         {
             var id=setupSelection.Preview.Id;
-            setupPlayerName.text=Loc.Get("picker."+id+".name");
-            setupSwatch.style.backgroundColor=PlayerPicker.Shirt(id);
+            // With a Titan in use the arrows change its style of play: the row keeps its name and shirt.
+            var titan=app.DevTools?null:TitanProfile.InUse;
+            string style=Loc.Get("picker."+id+".name");
+            setupPlayerName.text=titan!=null?titan.Name+", "+style:style;
+            setupSwatch.style.backgroundColor=titan!=null?TitanProfile.Shirt(id):PlayerPicker.Shirt(id);
             setupRadar.Show(setupSelection.Preview);
         }
         private void ChooseSetupLevel(AiLevel level)

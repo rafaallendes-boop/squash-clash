@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using SquashClash.Core.Config;
 using SquashClash.Core.Players;
 using SquashClash.Core.Rally;
+using SquashClash.Core.Titan;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
 
@@ -14,9 +15,12 @@ namespace SquashClash.Runtime.App
         private Mesh capsule;
         public Transform Human => human != null ? human.transform : null;
         public Transform Rival => rival != null ? rival.transform : null;
-        internal void DressForMatch(string profile, RivalStyleId style)
+        // titan: the look worn over the player's profile, null for none. The rival never wears it.
+        internal void DressForMatch(string profile, RivalStyleId style, TitanLook titan)
         {
-            Human?.GetComponentInChildren<CharacterView>(true)?.SetProfile(profile);
+            var mine = Human?.GetComponentInChildren<CharacterView>(true);
+            mine?.SetProfile(profile);
+            mine?.SetTitan(titan);
             var opponent = style == RivalStyleId.Definidor ? PlayerCatalog.FinisherId :
                 style == RivalStyleId.Fondista ? PlayerCatalog.RetrieverId : PlayerCatalog.ReferenceId;
             Rival?.GetComponentInChildren<CharacterView>(true)?.SetProfile(opponent);
