@@ -13,6 +13,14 @@ namespace SquashClash.Core.Shot
         public ShotDrillKind Kind { get; }
         // Practice: indices of PracticeLaunchDefinitions. Serve: indices of ServeDrillBalls.
         public IReadOnlyList<int> Launches { get; }
+        // Only the drills of «Academia de golpes» ask for a stroke.
+        public AcademyStroke? Stroke { get; }
+
+        public ShotDrill(string id, string name, AcademyStroke stroke, params int[] launches)
+            : this(id, name, ShotDrillKind.Practice, launches)
+        {
+            Stroke = stroke;
+        }
 
         public ShotDrill(string id, string name, params int[] launches)
             : this(id, name, ShotDrillKind.Practice, launches)
@@ -82,14 +90,20 @@ namespace SquashClash.Core.Shot
         public ShotDrillRun(ShotDrill drill) => Drill = drill ?? throw new ArgumentNullException(nameof(drill));
 
         public int Count(ShotDrillVerdict verdict) => counts[(int)verdict];
+        // Strokes in time: Perfect or Valid.
+        public int InTime => Count(ShotDrillVerdict.Perfect) + Count(ShotDrillVerdict.ValidEarly) + Count(ShotDrillVerdict.ValidLate);
+        // Of those, the ones that did what an Academy drill asks for.
+        public int InZone { get; private set; }
 
-        public bool Record(ShotDrillVerdict verdict)
+        public bool Record(ShotDrillVerdict verdict, bool inZone = false)
         {
             if (Finished)
                 return false;
 
             counts[(int)verdict]++;
             Played++;
+            if (inZone)
+                InZone++;
             return true;
         }
     }

@@ -36,6 +36,8 @@ namespace SquashClash.Runtime.Shot
             Present(text,r.Result=="Perfect"?0:r.Result=="Valid"?1:r.Result=="Failed"?2:3);
         }
         public void ShowText(string text)=>Present(text,3);
+        // «Academia de golpes»: a ball in the zone reads like a Perfecto.
+        public void ShowGood(string text)=>Present(text,0);
         private void Present(string text,int kind)
         {
             if(label==null)return;
