@@ -64,7 +64,7 @@ namespace SquashClash.Core.Tests.Titan
         [TestCase("hola", TitanSaveState.Broken)]
         [TestCase("{}", TitanSaveState.Broken)]
         [TestCase("{\"version\":0}", TitanSaveState.Broken)]
-        [TestCase("{\"version\":2}", TitanSaveState.Newer)]
+        [TestCase("{\"version\":3}", TitanSaveState.Newer)]
         public void Parse_WithoutAReadableSave_SaysWhy_AndGivesNone(string text, TitanSaveState expected)
         {
             var save = TitanSave.Parse(text, out var state);

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace SquashClash.Core.Titan
 {
-    public enum TitanSlot { Skin, Build, Hair, HairColor, Beard, Cut, Shirt, Shorts }
+    public enum TitanSlot { Skin, Build, Hair, HairColor, Beard, Cut, Shirt, Shorts, Racket, Shoes, Bands, Eyewear }
 
     // The pieces a Titan is put together from. Ids only: nothing here can carry a game effect. The drawing owns the colours and shapes.
     public static class TitanLookCatalog
@@ -18,7 +18,11 @@ namespace SquashClash.Core.Titan
             Array.AsReadOnly(new[] { "no", "yes" }),
             Array.AsReadOnly(new[] { "classic", "runner", "attack", "tactic" }),
             Array.AsReadOnly(new[] { "teal", "amber", "red", "violet", "blue", "pink", "green", "navy" }),
-            Array.AsReadOnly(new[] { "ink", "wine", "night", "plum" })
+            Array.AsReadOnly(new[] { "ink", "wine", "night", "plum" }),
+            Array.AsReadOnly(new[] { "ember" }),
+            Array.AsReadOnly(new[] { "white" }),
+            Array.AsReadOnly(new[] { "kit" }),
+            Array.AsReadOnly(new[] { "none" })
         };
 
         public static IReadOnlyList<string> Options(TitanSlot slot) => All[(int)slot];
