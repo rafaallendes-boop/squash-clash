@@ -13,7 +13,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
 {
-    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,Daily,CareerPoster,MatchIntro,Titan,TitanEditor,TitanWardrobe}
+    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,Daily,CareerPoster,MatchIntro,Titan,TitanEditor,TitanWardrobe,Circuit}
     // First run: what a player with no context sees between launching the app and playing a match. A start menu
     // (title, Jugar, difficulty, how to play, build label) laid over the court with the game paused. It adds no
     // mechanic: Jugar asks for a player once, then calls RallyDirector.StartMatch at the chosen AiLevel.
@@ -150,7 +150,7 @@ namespace SquashClash.Runtime.Menu
             root=app.GetComponent<UIDocument>().rootVisualElement;
             header=root.Q("boot-header");
             picker=new PlayerPicker(app,root,ClosePlayer,OpenTitanFromPicker);BuildTitan();
-            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildDaily();BuildSettings();BuildMatchSetup();BuildMatchIntro();gameObject.AddComponent<SquashClash.Runtime.Visual.MatchCelebrationPose>().Initialize(app,rally,this,hud);SelectLevel(Level);hud.MenuRequested+=OpenMenu;hud.NextStageRequested+=PlayNextStage;
+            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildDaily();BuildCircuit();BuildSettings();BuildMatchSetup();BuildMatchIntro();gameObject.AddComponent<SquashClash.Runtime.Visual.MatchCelebrationPose>().Initialize(app,rally,this,hud);SelectLevel(Level);hud.MenuRequested+=OpenMenu;hud.NextStageRequested+=PlayNextStage;
             rally.ModeChanged+=OnDrillRallyModeChanged;
             rally.RallyStarted+=OnFirstMatchRallyStarted;rally.PointEnded+=OnFirstMatchPointEnded;hud.PracticeRequested+=OpenOfferedPractice;
             // Device robustness: the layers cover the whole screen; what they show stays inside the safe area.
@@ -165,6 +165,7 @@ namespace SquashClash.Runtime.Menu
                 safeArea.Fit(careerPoster.View,MenuTop,MenuBottom);
                 safeArea.Fit(challenge,MenuTop,MenuBottom);
                 safeArea.Fit(dailyLayer,MenuTop,MenuBottom);
+                safeArea.Fit(circuitLayer,MenuTop,MenuBottom);
                 safeArea.Fit(settings,MenuTop,SettingsBottom);
                 safeArea.Fit(matchSetup,MenuTop,MenuBottom);
                 safeArea.Fit(intro.Content,IntroTop,IntroBottom);
@@ -634,6 +635,7 @@ namespace SquashClash.Runtime.Menu
         internal string CareerResult(bool humanWon,bool counted)
         {
             CareerNextStageReady=false;
+            if(app!=null&&circuitPlaying>=0)return CircuitResult(humanWon,counted);
             if(app==null||careerStage<0||!counted)return "";
             var stage=CareerLadder.Stages[careerStage];
             if(rally.Level!=stage.Level||rally.Style!=stage.Style)return "";
@@ -654,6 +656,7 @@ namespace SquashClash.Runtime.Menu
         // (its level and style, the overrides put back). Only while the card's own CareerResult said it is open.
         public void PlayNextStage()
         {
+            if(circuitPlaying>=0){PlayNextCircuitRound();return;}
             if(app==null||careerStage<0||!CareerNextStageReady||!rally.CanStart)return;
             int next=careerStage+1;
             if(!CareerProgress.Load().IsUnlocked(next)||next>=CareerLadder.Stages.Count)return;
@@ -710,7 +713,7 @@ namespace SquashClash.Runtime.Menu
         internal string ChallengeToShare(bool counted,int human,int rival)
         {
             // The challenge code reproduces only a standard game without daily or boss modifiers.
-            if(app==null||!counted||matchNumber<0||!rally.Active||DailyPlaying.HasValue||rally.Stage?.IsBossMatch==true||
+            if(app==null||!counted||matchNumber<0||!rally.Active||DailyPlaying.HasValue||circuitPlaying>=0||rally.Stage?.IsBossMatch==true||
                 rally.Match?.IsStandardGame!=true)return null;
             return ChallengeCode.TryCreate(rally.Level,rally.Style,human,rival,matchNumber,out var code)?code.ShareText:null;
         }
@@ -742,8 +745,8 @@ namespace SquashClash.Runtime.Menu
         // player chose, so a later DEV «Partido» (which starts at rally.Level) does not inherit it (review of #190, item 6).
         private void EndFixedLevelMatch()
         {
-            if((careerStage>=0||challengePlaying.HasValue||DailyPlaying.HasValue)&&rally!=null)rally.Level=Level;
-            careerStage=-1;challengePlaying=null;DailyPlaying=null;
+            if((careerStage>=0||challengePlaying.HasValue||DailyPlaying.HasValue||circuitPlaying>=0)&&rally!=null)rally.Level=Level;
+            careerStage=-1;challengePlaying=null;DailyPlaying=null;circuitPlaying=-1;launchCircuitPlayer=-1;
         }
         // Personal records (20 nov): "Tus récords", a plain list of the player's own bests (PersonalRecords), one tap from the menu.
         private Label recordRally,recordStreak,recordWins,recordMargin,recordFastest;
@@ -1063,6 +1066,7 @@ namespace SquashClash.Runtime.Menu
             FirstRunScreen.TitanWardrobe=>"titan-wardrobe",
             FirstRunScreen.Challenge=>"challenge",
             FirstRunScreen.Daily=>"daily",
+            FirstRunScreen.Circuit=>"circuit",
             FirstRunScreen.Settings=>"settings",
             FirstRunScreen.MatchSetup=>"match-setup",
             _=>drillSession?"drill":PauseVisible?"pause":"game"
@@ -1237,8 +1241,11 @@ namespace SquashClash.Runtime.Menu
         // one start only (RallyDirector picks the style in StartMatch and keeps it for the rematch), then the override is put back.
         // challenge: a friend's code. Its level and style, like a stage's; with a seed, the friend's match number stands in for this install's
         // counter for this one start (RallyDirector derives MatchSeed from it), and the install's own counter is left as it was.
-        private void StartMatch(bool fromPlay,int stage=-1,ChallengeCode? challengeCode=null,DailyChallenge? daily=null)
+        // circuitPlayer: a «Circuito semanal» rival (a roster index, -1: none). Its level and style, like a stage's, and the week's seed for that round.
+        private void StartMatch(bool fromPlay,int stage=-1,ChallengeCode? challengeCode=null,DailyChallenge? daily=null,int circuitPlayer=-1)
         {
+            // Every start passes here, so the circuit rival it carries (or none) replaces whatever an earlier, abandoned start left.
+            launchCircuitPlayer=circuitPlayer;
             if(!picker.Confirmed)
             {
                 if(daily.HasValue&&ReturnToCurrentDaily(daily.Value))return;
@@ -1268,17 +1275,24 @@ namespace SquashClash.Runtime.Menu
             }, thenIntro ? BossPosterSeconds : (float?)null);
             Refresh();
         }
+        // The circuit rival comes from StartMatch (launchCircuitPlayer), so this signature, which tests reach by reflection, stays as it was.
         private void LaunchMatch(bool fromPlay,int stage,ChallengeCode? challengeCode,DailyChallenge? daily)
         {
             if(daily.HasValue&&ReturnToCurrentDaily(daily.Value))return;
+            int circuitPlayer=launchCircuitPlayer;launchCircuitPlayer=-1;
+            // A circuit round that is no longer the one to play (the week moved on behind the picker or the guided practice) goes back to the menu.
+            var circuitRound=circuitPlayer>=0?CircuitRoundToLaunch(circuitPlayer):null;
+            if(circuitPlayer>=0&&circuitRound==null){OpenMenu();return;}
+            var circuitRival=circuitPlayer>=0?SquashClash.Core.Circuit.CircuitRoster.Players[circuitPlayer]:null;
+            bool circuit=circuitRival!=null;
             var careerMatch=stage>=0?CareerLadder.Stages[stage]:null;
             // The previous stage or challenge ends here, so the restart inside rally.StartMatch() leaves this start's level alone.
-            careerStage=-1;challengePlaying=null;DailyPlaying=null;
+            careerStage=-1;challengePlaying=null;DailyPlaying=null;circuitPlaying=-1;
             int ownCounter=PlayerPrefs.GetInt(RivalMatchesKey,0);bool seeded=challengeCode.HasValue&&challengeCode.Value.Seeded;
             int previousCounter=rally.StyleCounter;
             bool previousRandomStyles=rally.RandomStyles;
             Screen=FirstRunScreen.None;app.Clock.Paused=false;
-            rally.Level=daily?.Level??challengeCode?.Level??careerMatch?.Level??Level;
+            rally.Level=circuitRival?.Level??daily?.Level??challengeCode?.Level??careerMatch?.Level??Level;
             rally.RandomStyles=true;rally.StyleCounter=seeded?challengeCode.Value.MatchNumber:ownCounter;
             practiceLinked=false;hud.ReceptionPracticeMatch=null;volleyPracticeMatch=null;firstMatch=null;
             ReadPriorHistory();
@@ -1286,25 +1300,28 @@ namespace SquashClash.Runtime.Menu
             if(careerMatch!=null)rally.StyleOverride=careerMatch.Style;
             if(challengeCode.HasValue)rally.StyleOverride=challengeCode.Value.Style;
             if(daily.HasValue)rally.StyleOverride=daily.Value.Style;
+            if(circuit)rally.StyleOverride=circuitRival.Style;
             // The court look is decided here, between matches: a stage's venue (its stretch, or the Show Court for the grand final), or the one chosen in Settings.
             app.SetCourtTheme(careerMatch?.Venue ?? CourtChoice.Current);
-            MatchFormat? format=daily.HasValue?MatchFormat.Seven:stage<0&&!challengeCode.HasValue?MatchSetup.Format:(MatchFormat?)null;
-            bool started=rally.StartMatch(format,daily?.Seed,careerMatch);
+            // A circuit round is a standard game, like a stage, with the week's seed for that round.
+            MatchFormat? format=circuit?(MatchFormat?)null:daily.HasValue?MatchFormat.Seven:stage<0&&!challengeCode.HasValue?MatchSetup.Format:(MatchFormat?)null;
+            bool started=rally.StartMatch(format,circuit?circuitRound.MatchSeed:daily?.Seed,careerMatch);
             rally.StyleOverride=styleOverride;
             int nextCounter=rally.StyleCounter;
-            if(seeded||daily.HasValue||!started)
+            if(seeded||daily.HasValue||circuit||!started)
             {
                 rally.StyleCounter=previousCounter;
                 rally.RandomStyles=previousRandomStyles;
             }
             if(!started){OpenMenu();return;}
             careerStage=stage;challengePlaying=challengeCode;DailyPlaying=daily;
+            if(circuit){circuitPlaying=circuitPlayer;circuitWeekPlaying=circuitRound.Week;}
             // RallyDirector seeds the match from the counter, then counts it: the number this match was played with is one less.
-            matchNumber=daily.HasValue?-1:nextCounter-1;
+            matchNumber=daily.HasValue||circuit?-1:nextCounter-1;
             if(fromPlay&&!FirstMatchEvaluated&&!OldServe){firstMatch=rally.Match;firstMatchMisses=0;}
             hud.MenuMatch=true;hud.Hints?.BeginMatch();
-            hud.BeginStaminaMatch(fromPlay||stage>=0||challengeCode.HasValue||daily.HasValue?rally.Match:null);
-            if(!seeded&&!daily.HasValue){PlayerPrefs.SetInt(RivalMatchesKey,nextCounter);PlayerPrefs.Save();}
+            hud.BeginStaminaMatch(fromPlay||stage>=0||challengeCode.HasValue||daily.HasValue||circuit?rally.Match:null);
+            if(!seeded&&!daily.HasValue&&!circuit){PlayerPrefs.SetInt(RivalMatchesKey,nextCounter);PlayerPrefs.Save();}
             app.UserEvents?.Menu("game","open");
             // The small «vs» plate stays for the starts that showed no intro.
             if (careerMatch?.IsBossMatch != true && introTimeline.State != MatchIntroState.Opening) hud.ShowVsPlate();
@@ -1611,6 +1628,7 @@ namespace SquashClash.Runtime.Menu
             career.style.display=Screen==FirstRunScreen.Career?DisplayStyle.Flex:DisplayStyle.None;
             challenge.style.display=Screen==FirstRunScreen.Challenge?DisplayStyle.Flex:DisplayStyle.None;
             dailyLayer.style.display=Screen==FirstRunScreen.Daily?DisplayStyle.Flex:DisplayStyle.None;
+            RefreshCircuit(can);
             settings.style.display=Screen==FirstRunScreen.Settings?DisplayStyle.Flex:DisplayStyle.None;
             matchSetup.style.display=Screen==FirstRunScreen.MatchSetup?DisplayStyle.Flex:DisplayStyle.None;
             drillError.style.display=drillStartFailed?DisplayStyle.Flex:DisplayStyle.None;
@@ -1657,7 +1675,7 @@ namespace SquashClash.Runtime.Menu
             picker?.Dispose();
             titanScreen?.Dispose();titanEditor?.Dispose();titanWardrobe?.Dispose();
             menu?.RemoveFromHierarchy();tutorial?.RemoveFromHierarchy();credits?.RemoveFromHierarchy();records?.RemoveFromHierarchy();pause?.RemoveFromHierarchy();
-            drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();challenge?.RemoveFromHierarchy();settings?.RemoveFromHierarchy();matchSetup?.RemoveFromHierarchy();
+            drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();challenge?.RemoveFromHierarchy();circuitLayer?.RemoveFromHierarchy();settings?.RemoveFromHierarchy();matchSetup?.RemoveFromHierarchy();
         }
     }
 }

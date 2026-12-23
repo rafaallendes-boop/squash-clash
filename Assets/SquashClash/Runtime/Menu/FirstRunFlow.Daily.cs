@@ -37,7 +37,9 @@ namespace SquashClash.Runtime.Menu
             var playDaily = Add(dailyLayer, "daily-play", Loc.Get("daily.play"), PlayDaily);
             playDaily.AddToClassList("sc-button--primary");
             playDaily.AddToClassList("sc-drills-action");
-            Add(dailyLayer, "daily-back", Loc.Get("common.back"), OpenMenu).AddToClassList("sc-drills-action");
+            var back = Add(dailyLayer, "daily-back", Loc.Get("common.back"), OpenMenu);
+            back.AddToClassList("sc-drills-action");
+            AddCircuitEntry(dailyLayer, back);
             dailyLayer.Add(Decor("daily-tin", "sc-menu-tin"));
         }
 
