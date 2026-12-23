@@ -1,18 +1,23 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using SquashClash.Core.Court;
 using SquashClash.Core.Localization;
 using SquashClash.Core.Players;
+using SquashClash.Core.Rally;
+using SquashClash.Core.Shot;
 using SquashClash.Core.Titan;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Players;
+using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Titan;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 namespace SquashClash.Capture
 {
     // My Titan (spec 2026-12-22-my-titan): its sheet in use and not, the creator's four tabs and its first opening, the picker with its
@@ -117,6 +122,158 @@ namespace SquashClash.Capture
                 }
                 PlayerPrefs.Save();
             }
+        }
+
+        // What a match and a drill pay: the intro with the Titan, a normal result, the fullest one (stage won, records, the boss
+        // note, the sides row, a long name and a new level) and the drill's end card.
+        // scripts/capture.sh my-titan Logs/captures SquashClash.Capture.ZDeviceCapture.TitanResults
+        [UnityTest]
+        public IEnumerator TitanResults()
+        {
+            string baseDir = Environment.GetEnvironmentVariable("SQUASH_CAPTURE_DIR") ?? Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "captures");
+            directory = Path.Combine(baseDir, Environment.GetEnvironmentVariable("SQUASH_CAPTURE_SET") ?? "my-titan");
+            Directory.CreateDirectory(directory);
+            var intKeys = new[] { FirstRunFlow.TutorialSeenKey, FirstRunFlow.RivalMatchesKey, FirstRunFlow.ReceivingPracticeSeenKey,
+                FirstRunFlow.LevelKey, LanguageSettings.Key, "sc.firstRun.guidedRally" }
+                .Concat(FirstMatchHints.AllKeys()).Concat(PersonalRecords.AllKeys().Where(k => k != PersonalRecords.FastestWinKey)).ToArray();
+            var previous = Array.ConvertAll(intKeys, key => PlayerPrefs.HasKey(key) ? (int?)PlayerPrefs.GetInt(key) : null);
+            var fastest = PlayerPrefs.HasKey(PersonalRecords.FastestWinKey) ? (float?)PlayerPrefs.GetFloat(PersonalRecords.FastestWinKey) : null;
+            var textKeys = new[] { PlayerSelection.PublicPreferenceKey, CourtChoice.Key, TitanProfile.Key, TitanProfile.BrokenKey, CareerProgress.Key };
+            var previousText = Array.ConvertAll(textKeys, key => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null);
+            var oldLanguage = Loc.Current;
+            bool intro = MatchIntroView.On;
+            try
+            {
+                foreach (var each in new[] { new Phone("375x667", 750, 1334, 0, 0, 1, false), new Phone("402x874", 1206, 2622, 186, 102, 2, true) })
+                    foreach (var language in new[] { Language.Spanish, Language.English })
+                    {
+                        phone = each;
+                        phone.Name = each.Name + (language == Language.English ? "-en" : "-es");
+                        index = 9;
+                        foreach (var key in PersonalRecords.AllKeys()) PlayerPrefs.DeleteKey(key);
+                        PlayerPrefs.DeleteKey(CareerProgress.Key);
+                        PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey, 1);
+                        PlayerPrefs.SetInt("sc.firstRun.guidedRally", 2);
+                        PlayerPrefs.SetString(PlayerSelection.PublicPreferenceKey, PlayerCatalog.ReferenceId);
+                        PlayerPrefs.SetString(TitanProfile.Key, CapturedTitan(true).Serialize());
+                        CourtChoice.Set(CourtThemeId.Cobre);
+                        MatchIntroView.On = false;
+                        yield return Boot();
+                        Click("menu-settings");
+                        Click(language == Language.English ? "settings-language-english" : "settings-language-spanish");
+                        yield return Frames(30);
+                        Click("settings-back");
+                        yield return Frames(2);
+
+                        MatchIntroView.On = true;
+                        Click("menu-play");
+                        Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.MatchIntro));
+                        float until = Time.realtimeSinceStartup + 2.2f;
+                        while (Time.realtimeSinceStartup < until && flow.Screen == FirstRunScreen.MatchIntro) yield return null;
+                        yield return Shoot("intro");
+                        MatchIntroView.On = false;
+                        flow.OpenMenu();
+                        yield return Frames(5);
+
+                        Click("menu-play");
+                        yield return Frames(30);
+                        for (int i = 0; i < 5; i++) rally.Match.PointWon(PlayerId.Rival);
+                        for (int i = 0; i < 7; i++) rally.Match.PointWon(PlayerId.Human);
+                        yield return CardUp();
+                        yield return Shoot("result");
+                        flow.OpenMenu();
+                        yield return Frames(5);
+
+                        var ladder = new CareerLadder();
+                        for (int i = 0; i < 7; i++) ladder.Record(i, true);
+                        CareerProgress.Save(ladder);
+                        var titan = CapturedTitan(true);
+                        titan.Name = new string('W', TitanName.MaxLength);
+                        // 10 XP short of level 3.
+                        titan.Xp = 230;
+                        PlayerPrefs.SetString(TitanProfile.Key, titan.Serialize());
+                        Click("menu-career");
+                        yield return Frames(5);
+                        Click("career-stage-8");
+                        yield return Frames(5);
+                        using (var tap = ClickEvent.GetPooled())
+                        {
+                            var poster = root.Q("career-presentation");
+                            tap.target = poster;
+                            poster.SendEvent(tap);
+                        }
+                        yield return Frames(5);
+                        Assert.That(flow.CareerStagePlaying, Is.EqualTo(7));
+                        // A point or two of real play, so there is a best point to replay.
+                        for (int i = 0; i < 6000 && rally.PointsPlayed < 2; i++) yield return Frames(1);
+                        foreach (var side in new[] { StrokeSide.Drive, StrokeSide.Drive, StrokeSide.Backhand })
+                        {
+                            rally.SidePoints.OnCandidate(side, true);
+                            rally.SidePoints.EndPoint(PlayerId.Human);
+                        }
+                        while (!rally.Match.Finished) rally.Match.PointWon(PlayerId.Human);
+                        yield return CardUp();
+                        var record = root.Q<Label>("match-result-record");
+                        var note = new Label(Loc.Format("persona.result.unread", 12)) { name = "match-result-persona" };
+                        note.AddToClassList("sc-result-record");
+                        record.parent.Insert(record.parent.IndexOf(record) + 1, note);
+                        yield return Frames(20);
+                        yield return Shoot("result-fullest");
+                        flow.OpenMenu();
+                        yield return Frames(5);
+
+                        PlayerPrefs.SetString(TitanProfile.Key, titan.Serialize());
+                        app.Tuning.Set("practice.launch", 2);
+                        app.LaunchCurrent();
+                        Click("menu-drill");
+                        Click("drills-item-drive");
+                        Click("drills-start");
+                        yield return Frames(30);
+                        yield return Shoot("drill");
+                        for (int i = 0; i < 20000 && flow.Screen != FirstRunScreen.DrillEnd; i++)
+                        {
+                            Step(8);
+                            if (!app.Host.IsRunning) app.Practice.Tick(app.Tuning.Applied.Get("practice.repeatSeconds") + .1);
+                            yield return null;
+                        }
+                        Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.DrillEnd));
+                        yield return Frames(20);
+                        yield return Shoot("drill-end");
+                        yield return Shutdown();
+                    }
+                foreach (string file in written) Assert.That(new FileInfo(file).Length, Is.GreaterThan(2000), file);
+            }
+            finally
+            {
+                MatchIntroView.On = intro;
+                FirstRunFlow.ResetOpenAtBoot();
+                SafeAreaLayout.StopSimulating();
+                Loc.Current = oldLanguage;
+                for (int i = 0; i < intKeys.Length; i++)
+                {
+                    if (previous[i].HasValue) PlayerPrefs.SetInt(intKeys[i], previous[i].Value);
+                    else PlayerPrefs.DeleteKey(intKeys[i]);
+                }
+                if (fastest.HasValue) PlayerPrefs.SetFloat(PersonalRecords.FastestWinKey, fastest.Value);
+                else PlayerPrefs.DeleteKey(PersonalRecords.FastestWinKey);
+                for (int i = 0; i < textKeys.Length; i++)
+                {
+                    if (previousText[i] == null) PlayerPrefs.DeleteKey(textKeys[i]);
+                    else PlayerPrefs.SetString(textKeys[i], previousText[i]);
+                }
+                PlayerPrefs.Save();
+            }
+        }
+
+        // The match ends and its card, the replay pill included, is up.
+        private IEnumerator CardUp()
+        {
+            for (int i = 0; i < 6000 && rally.Phase != RallyPhase.MatchOver; i++) Step(1);
+            Assert.That(rally.Phase, Is.EqualTo(RallyPhase.MatchOver), "the match ends");
+            yield return null;
+            hud.Tick(RallyHud.ResultInSeconds);
+            float until = Time.realtimeSinceStartup + 4f;
+            while (Time.realtimeSinceStartup < until) { Step(2); yield return null; }
         }
     }
 }
