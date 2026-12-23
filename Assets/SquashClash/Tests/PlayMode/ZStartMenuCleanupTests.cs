@@ -66,7 +66,7 @@ namespace SquashClash.Runtime.Tests
 
         private Rect Box(string name) => Find(name).worldBound;
 
-        // C1: all 14 public entries (Jugar, 4 plates, 6 links, 3 switches) stay on the start menu, shown, enabled, labelled, and open their screen.
+        // C1: all 15 public entries (Mi Titán since 23 Dec, Jugar, 4 plates, 6 links, 3 switches) stay on the start menu, shown, enabled, labelled, and open their screen.
         [UnityTest]
         public IEnumerator EveryEntryStaysAndOpensItsScreen(
             [ValueSource(nameof(TargetPhones))] PhoneScreen screen,
@@ -74,7 +74,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return Open(screen, language);
             string where = phone + " " + language;
-            foreach (var name in new[] { "menu-play" }.Concat(Modes).Concat(Help).Concat(More).Concat(Switches))
+            foreach (var name in new[] { "menu-titan", "menu-play" }.Concat(Modes).Concat(Help).Concat(More).Concat(Switches))
             {
                 var button = Find<Button>(name);
                 Assert.That(Shown(button), Is.True, where + ": " + name + " is shown");
@@ -86,6 +86,7 @@ namespace SquashClash.Runtime.Tests
 
             var screens = new Dictionary<string, FirstRunScreen[]>
             {
+                { "menu-titan", new[] { FirstRunScreen.TitanEditor, FirstRunScreen.Titan } },
                 { "menu-career", new[] { FirstRunScreen.Career, FirstRunScreen.CareerPoster } },
                 { "menu-player", new[] { FirstRunScreen.Player } },
                 { "menu-drill", new[] { FirstRunScreen.Drills } },
@@ -208,6 +209,26 @@ namespace SquashClash.Runtime.Tests
             AssertFits("menu-layer", where);
         }
 
+        // C8 (23 Dec): Mi Titán is a plate as wide as Jugar over the poster, clear of its drawing.
+        [UnityTest]
+        public IEnumerator MyTitanIsABarOverThePoster(
+            [ValueSource(nameof(Phones))] PhoneScreen screen,
+            [Values(Language.Spanish, Language.English)] Language language)
+        {
+            yield return Open(screen, language);
+            string where = phone + " " + language;
+            var titan = Find<Button>("menu-titan");
+            var play = Box("menu-play");
+            Assert.That(Shown(titan), Is.True, where + ": shown");
+            Assert.That(titan.worldBound.height, Is.EqualTo(48).Within(.5f), where + ": height");
+            Assert.That(titan.worldBound.xMin, Is.EqualTo(play.xMin).Within(.5f), where + ": left edge");
+            Assert.That(titan.worldBound.xMax, Is.EqualTo(play.xMax).Within(.5f), where + ": right edge");
+            Assert.That(titan.worldBound.yMax, Is.LessThanOrEqualTo(Box("menu-art").yMin + .5f), where + ": over the drawing");
+            Assert.That(titan.resolvedStyle.fontSize, Is.EqualTo(15), where + ": type size of the plates");
+            Assert.That(titan.resolvedStyle.backgroundColor.a, Is.GreaterThan(.9f), where + ": a filled plate");
+            AssertFits("menu-layer", where);
+        }
+
         // C6 and C7: at most six rows of buttons under a poster drawn full width; no label is cut in either language.
         [UnityTest]
         public IEnumerator SixRowsUnderAFullPosterAndNoLabelIsCut(
@@ -223,10 +244,12 @@ namespace SquashClash.Runtime.Tests
             yield return Settle();
             string where = phone + " " + language + " guided " + guidedState;
 
-            var rows = Find("menu-layer").Query<Button>().ToList().Where(Shown)
-                .Select(b => Mathf.Round(b.worldBound.yMin)).Distinct().Count();
-            Assert.That(rows, Is.LessThanOrEqualTo(6), where + ": rows of buttons under the poster");
             var art = Box("menu-art");
+            var buttons = Find("menu-layer").Query<Button>().ToList().Where(Shown).ToArray();
+            var above = buttons.Where(b => b.worldBound.yMin < art.yMax).Select(b => b.name).ToArray();
+            Assert.That(above, Is.EqualTo(new[] { "menu-titan" }), where + ": only Mi Titán is over the poster");
+            var rows = buttons.Where(b => !above.Contains(b.name)).Select(b => Mathf.Round(b.worldBound.yMin)).Distinct().Count();
+            Assert.That(rows, Is.LessThanOrEqualTo(6), where + ": rows of buttons under the poster");
             Assert.That(art.height, Is.GreaterThanOrEqualTo(art.width * 160f / 390f - .5f), where + ": the poster is drawn full width " + art);
 
             AssertFits("menu-layer", where);
