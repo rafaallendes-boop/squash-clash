@@ -22,11 +22,11 @@
 .titan-screen .titan-primary:active { background-color: #ff7b56; }
 
 /* The sheet. */
-#titan-bar, #titan-editor-bar { flex-direction: row; align-items: center; justify-content: space-between; height: 52px; flex-shrink: 0; }
-#titan-coins { color: #ff916f; font-size: 16px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; }
+#titan-bar, #titan-editor-bar, #titan-wardrobe-bar { flex-direction: row; align-items: center; justify-content: space-between; height: 52px; flex-shrink: 0; }
+#titan-coins, #titan-wardrobe-coins { color: #ff916f; font-size: 16px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; }
 /* The front wall behind the Titan, so dark hair and kit read; on the sheet it ends at the tin. */
-#titan-stage, #titan-editor-stage { flex-grow: 1; flex-shrink: 1; min-height: 150px; margin-left: -22px; margin-right: -22px; background-color: #413442; }
-#titan-portrait, #titan-editor-portrait { position: absolute; }
+#titan-stage, #titan-editor-stage, #titan-wardrobe-stage { flex-grow: 1; flex-shrink: 1; min-height: 150px; margin-left: -22px; margin-right: -22px; background-color: #413442; }
+#titan-portrait, #titan-editor-portrait, #titan-wardrobe-portrait { position: absolute; }
 /* The tin of the front wall, edge to edge: the XP bar the Titan stands on. */
 #titan-tin {
     height: 22px; flex-shrink: 0; margin-left: -22px; margin-right: -22px;
@@ -54,7 +54,8 @@
 #titan-use { margin-bottom: 8px; }
 #titan-actions { flex-direction: row; flex-shrink: 0; }
 #titan-actions > .titan-action { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
-#titan-edit { margin-right: 10px; }
+#titan-wardrobe, #titan-edit { margin-right: 8px; }
+#titan-actions > .titan-action { white-space: normal; padding-left: 4px; padding-right: 4px; }
 
 /* The creator. */
 #titan-editor-name { flex-shrink: 0; margin: 0; height: 52px; }
@@ -64,7 +65,7 @@
     -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal;
 }
 #titan-editor-stage { margin-top: 10px; margin-bottom: 0; }
-#titan-editor-tabs { flex-direction: row; flex-shrink: 0; }
+#titan-editor-tabs, #titan-wardrobe-tabs { flex-direction: row; flex-shrink: 0; }
 .titan-screen .titan-tab {
     flex-grow: 1; flex-shrink: 1; flex-basis: auto; border-radius: 0; background-color: rgba(0, 0, 0, 0); color: #ead2c7;
     border-bottom-width: 3px; border-bottom-color: #614855;
@@ -95,3 +96,28 @@
 .titan-screen .titan-style-line { font-size: 13px; color: #ead2c7; -unity-font-definition: url("../../Visual/Fonts/Rubik-Regular SDF.asset"); -unity-font-style: normal; }
 .titan-screen .titan-style-plate.titan-on { background-color: #fff3dc; }
 .titan-screen .titan-style-plate.titan-on .unity-label { color: #211c26; }
+
+/* The wardrobe. Its area holds four rows of 44 pt or more with a price under each, the same height on every tab. */
+#titan-wardrobe-options { height: 250px; flex-shrink: 0; margin-top: 10px; margin-bottom: 8px; }
+#titan-wardrobe-options .titan-row { margin-bottom: 4px; }
+#titan-wardrobe-options .titan-item {
+    height: 60px; margin: 0; padding: 0; justify-content: flex-start; align-items: center;
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; background-color: rgba(0, 0, 0, 0);
+}
+#titan-wardrobe-options .titan-item:active { background-color: rgba(255, 243, 220, 0.14); }
+.titan-screen .titan-price { height: 14px; font-size: 12px; color: #ead2c7; -unity-text-align: middle-center; }
+.titan-screen .titan-item.titan-try .titan-price { color: #eafa52; }
+/* Worn is a thick chalk ring, tried on a thin yellow one: told apart by weight as well as colour. */
+.titan-screen .titan-item.titan-on .titan-ring { border-width: 3px; border-color: #fff3dc; }
+.titan-screen .titan-item.titan-try .titan-ring { border-width: 1px; border-color: #eafa52; }
+/* «Match kit» and «no eyewear»: a plate with its name, as wide as two swatches. */
+#titan-wardrobe-options .titan-named { flex-grow: 2; align-items: stretch; }
+.titan-face { height: 46px; flex-shrink: 0; margin-right: 4px; border-radius: 7px; background-color: #413442; justify-content: center; }
+.titan-screen .titan-face-text { font-size: 13px; white-space: normal; -unity-text-align: middle-center; }
+.titan-screen .titan-named.titan-on .titan-face { background-color: #fff3dc; }
+.titan-screen .titan-named.titan-on .titan-face-text { color: #211c26; }
+.titan-screen .titan-short {
+    height: 58px; background-color: #413442; color: #ead2c7; font-size: 17px; opacity: 1;
+}
+/* A row's name lines up with the swatches, not with the prices under them; «Eyewear» needs the extra width. */
+.titan-screen #titan-wardrobe-options .titan-row-label { width: 60px; margin-bottom: 14px; }

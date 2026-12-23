@@ -139,6 +139,287 @@ namespace SquashClash.Runtime.Tests
             Assert.That(drawn, Is.EquivalentTo(Golden));
         }
 
+        // Increment 2 (the wardrobe): the racket of the player and of the rival, and a Titan with only starter pieces, as drawn by 09002751,
+        // before any of it. They never change.
+        private static readonly Dictionary<string, string> GoldenWardrobe = new Dictionary<string, string>
+        {
+            { "player/Racket", "eff6d9d73a7f73aa20537b2c8ed5c9a8809cdaca40befea8b3f6506fdf3aff50" },
+            { "rival/Racket", "ba1aedc33467dd852a506c0e78c927fefbb90611a031b2f1091533c92cc45ce8" },
+            { "titan/Head", "48303558fa5a2869b509493a089221906ac1be8753911a4708ab07b1f1c297f0" },
+            { "titan/Torso", "8d147e1fe5483f5b3100381259bbdb0047113f364dd178c1e4e0a4abeabec8a9" },
+            { "titan/ThighL", "ac3caad80a1374baebd5144227acfb36d474d9d77841d9356b6fc40b9968bc7b" },
+            { "titan/ShinL", "3531ebc2247617273b5d68abc04f0f3e65e4ebad73be7b417ff6692c6b1b1331" },
+            { "titan/ShoeL", "87de185aff59afb5acd03b74418f642e51cf3f02c1e323a55df7a60046e4ca27" },
+            { "titan/UpperArmL", "3e8c779a0a56e2af1fab9650da267b2dd78db1acc2fda88dbc7c3d74fd86e448" },
+            { "titan/ForearmL", "14764570a3f92f1c681b025bccbff4e322dc4c4cdc7dd184a3f7c9b117b67b03" },
+            { "titan/Racket", "eff6d9d73a7f73aa20537b2c8ed5c9a8809cdaca40befea8b3f6506fdf3aff50" },
+        };
+
+        [Test]
+        public void TheRacketsAndTheStarterTitan_KeepTheirMeshes()
+        {
+            root = new GameObject("Golden wardrobe");
+            var player = Live(true);
+            var drawn = new Dictionary<string, string>
+            {
+                { "player/Racket", Hash(MeshOf(player, "Racket")) }, { "rival/Racket", Hash(MeshOf(Live(false), "Racket")) }
+            };
+            player.SetTitan(TitanLook.Default);
+            foreach (string part in Parts.Append("Racket")) drawn["titan/" + part] = Hash(MeshOf(player, part));
+            foreach (var entry in drawn) TestContext.WriteLine("{ \"" + entry.Key + "\", \"" + entry.Value + "\" },");
+
+            Assert.That(drawn, Is.EquivalentTo(GoldenWardrobe));
+        }
+
+        private static readonly TitanSlot[] Wardrobe =
+            { TitanSlot.Shirt, TitanSlot.Shorts, TitanSlot.Racket, TitanSlot.Shoes, TitanSlot.Bands, TitanSlot.Eyewear };
+
+        private static IEnumerable<string> Sold(TitanSlot slot) =>
+            TitanShop.Items(slot).Where(i => i.Origin == TitanOrigin.Coins).Select(i => i.Id);
+
+        private static AthleteLook Wearing(TitanSlot slot, string id) => AthleteLook.Of(TitanLook.Default.With(slot, id));
+
+        private CharacterView Live(bool human)
+        {
+            var figure = new GameObject(human ? "Player" : "Rival").AddComponent<CharacterView>();
+            figure.transform.SetParent(root.transform, false);
+            figure.Initialize(human, human ? CharacterView.HumanPalette : CharacterView.RivalPalette);
+            return figure;
+        }
+
+        private static string Everything(CharacterView figure) => string.Join("|", Meshes(figure)) + "|" + Hash(MeshOf(figure, "Racket"));
+
+        private static bool Has(Mesh mesh, Color32 colour) => mesh.colors32.Any(c => c.Equals(colour));
+
+        [Test]
+        public void EveryItem_IsDrawnInTheColourOfTheSpec()
+        {
+            var table = new (TitanSlot slot, string colours, Func<AthleteLook, Color?> read)[]
+            {
+                (TitanSlot.Shirt, "1f5a3c,a8481f,7a1f3d,26222f", l => l.Kit.Shirt),
+                (TitanSlot.Shorts, "c8452f,b8742a", l => l.Kit.Shorts),
+                (TitanSlot.Racket, "ff3b3b,d4f03c,ff4fa3,9b5cff", l => l.Frame),
+                (TitanSlot.Shoes, "26222f,ff7b56,f2d63a,8b54d9", l => l.Kit.Shoes),
+                (TitanSlot.Bands, "fff3dc,eafa52,ff7b56", l => l.Bands),
+                (TitanSlot.Eyewear, "bfe3ea,3a3444,ffb23e", l => l.Lens)
+            };
+            foreach (var (slot, colours, read) in table)
+            {
+                var drawn = Sold(slot).Select(id =>
+                {
+                    var colour = read(Wearing(slot, id));
+                    return colour.HasValue ? ColorUtility.ToHtmlStringRGB(colour.Value).ToLowerInvariant() : "none";
+                });
+                Assert.That(drawn, Is.EqualTo(colours.Split(',')), slot.ToString());
+            }
+            var starter = AthleteLook.Of(TitanLook.Default);
+            Assert.That((starter.Frame, starter.Bands, starter.Lens),
+                Is.EqualTo((new Color(1f, .66f, .24f), (Color?)null, (Color?)null)));
+        }
+
+        [Test]
+        public void EveryShirtOnSale_IsFarFromTheRivalCream()
+        {
+            foreach (var item in TitanShop.Items(TitanSlot.Shirt))
+                Assert.That(Contrast(Wearing(TitanSlot.Shirt, item.Id).Kit.Shirt, Hex(0xfff3d8)), Is.GreaterThanOrEqualTo(1.7f), item.Id);
+        }
+
+        [Test]
+        public void EveryItem_IsDrawnItsOwnWay()
+        {
+            root = new GameObject("Titan wardrobe");
+            var figure = Live(true);
+            foreach (var slot in Wardrobe)
+            {
+                var seen = new Dictionary<string, string>();
+                foreach (var item in TitanShop.Items(slot))
+                {
+                    figure.SetTitan(TitanLook.Default.With(slot, item.Id));
+                    string drawn = Everything(figure);
+                    Assert.That(seen.ContainsKey(drawn), Is.False,
+                        slot + " " + item.Id + " draws the same as " + (seen.TryGetValue(drawn, out var other) ? other : ""));
+                    seen[drawn] = item.Id;
+                }
+            }
+        }
+
+        // The most vivid colour of a racket is its frame, as ZStylizedPlayerTests reads it.
+        private static float FrameHue(CharacterView figure)
+        {
+            var frame = MeshOf(figure, "Racket").colors32.Select(x => (Color)x)
+                .OrderByDescending(x => { Color.RGBToHSV(x, out _, out float s, out float v); return s * v; }).First();
+            Color.RGBToHSV(frame, out float hue, out _, out _);
+            return hue;
+        }
+
+        [Test]
+        public void EveryRacket_IsRepaintedInPlace_FarFromTheRivalsHue()
+        {
+            root = new GameObject("Titan rackets");
+            CharacterView player = Live(true), rival = Live(false);
+            var mesh = MeshOf(player, "Racket");
+            var shape = mesh.vertices;
+            var triangles = mesh.triangles;
+            string today = Hash(mesh), theirs = Hash(MeshOf(rival, "Racket"));
+            foreach (var item in TitanShop.Items(TitanSlot.Racket))
+            {
+                player.SetTitan(TitanLook.Default.With(TitanSlot.Racket, item.Id));
+                Assert.That(MeshOf(player, "Racket"), Is.SameAs(mesh), "the replay shares it");
+                Assert.That(mesh.vertices, Is.EqualTo(shape), item.Id);
+                Assert.That(mesh.triangles, Is.EqualTo(triangles), item.Id);
+                Assert.That(Hash(mesh) == today, Is.EqualTo(item.Origin == TitanOrigin.Starter), item.Id + " painted");
+                float hue = Mathf.Abs(FrameHue(player) - FrameHue(rival));
+                Assert.That(Mathf.Min(hue, 1 - hue), Is.GreaterThanOrEqualTo(.25f), item.Id);
+            }
+            Assert.That(Hash(mesh), Is.Not.EqualTo(today));
+            player.SetTitan(null);
+            Assert.That(Hash(mesh), Is.EqualTo(today), "without the Titan, today's racket");
+            Assert.That(Hash(MeshOf(rival, "Racket")), Is.EqualTo(theirs));
+
+            var portrait = new GameObject("Portrait").AddComponent<CharacterView>();
+            portrait.transform.SetParent(root.transform, false);
+            var lime = TitanLook.Default.With(TitanSlot.Racket, "lime");
+            portrait.InitializePortrait(PlayerCatalog.ReferenceId, lime);
+            player.SetTitan(lime);
+            Assert.That(Hash(MeshOf(portrait, "Racket")), Is.EqualTo(Hash(mesh)), "painted from the start too");
+        }
+
+        [Test]
+        public void Bands_ColourEveryHeadbandAndTheWristbands()
+        {
+            root = new GameObject("Titan bands");
+            var figure = Live(true);
+            foreach (string hair in Options(TitanSlot.Hair))
+            {
+                var worn = TitanLook.Default.With(TitanSlot.Hair, hair).With(TitanSlot.Shirt, "red");
+                foreach (string id in Sold(TitanSlot.Bands))
+                {
+                    var look = worn.With(TitanSlot.Bands, id);
+                    figure.SetTitan(worn);
+                    var head = MeshOf(figure, "Head").colors32;
+                    figure.SetTitan(look);
+                    Color32 bands = AthleteLook.Of(look).Bands.GetValueOrDefault();
+                    Assert.That(Has(MeshOf(figure, "Head"), bands), Is.True, hair + " " + id + " headband");
+                    Assert.That(Has(MeshOf(figure, "ForearmL"), bands), Is.True, hair + " " + id + " wristband");
+                    Assert.That(Has(MeshOf(figure, "ForearmL"), AthleteLook.Of(look).Kit.Shirt), Is.False, hair + " " + id);
+                    Assert.That(MeshOf(figure, "Head").colors32, Is.Not.EqualTo(head), hair + " " + id);
+                    // The curls' ribbon ends are part of the band.
+                    if (hair == "curls")
+                        Assert.That(Has(MeshOf(figure, "Head"), AthleteLook.Of(look).Kit.Shirt), Is.False, id + " ribbon");
+                }
+                figure.SetTitan(worn);
+                Assert.That(Has(MeshOf(figure, "ForearmL"), AthleteLook.Of(worn).Kit.Shirt), Is.True, hair + " as the kit");
+            }
+        }
+
+        // Seen from the front: whether any triangle of these colours lies over the point.
+        private static bool Over(Mesh mesh, Vector2 point, params Color32[] colours)
+        {
+            var v = mesh.vertices; var c = mesh.colors32; var t = mesh.triangles;
+            float Side(Vector2 p, Vector2 q) => (q.x - p.x) * (point.y - p.y) - (q.y - p.y) * (point.x - p.x);
+            for (int i = 0; i < t.Length; i += 3)
+            {
+                if (!colours.Any(x => x.Equals(c[t[i]]))) continue;
+                float a = Side(v[t[i]], v[t[i + 1]]), b = Side(v[t[i + 1]], v[t[i + 2]]), d = Side(v[t[i + 2]], v[t[i]]);
+                if (a > 0 && b > 0 && d > 0 || a < 0 && b < 0 && d < 0) return true;
+            }
+            return false;
+        }
+
+        [Test]
+        public void Eyewear_PutsTwoFramedLensesOnTheFace_AndLeavesTheEyesInSight()
+        {
+            root = new GameObject("Titan eyewear");
+            var figure = Live(true);
+            figure.SetTitan(TitanLook.Default);
+            var head = MeshOf(figure, "Head");
+            int bare = head.triangles.Length;
+            foreach (string id in Sold(TitanSlot.Eyewear))
+            {
+                var look = TitanLook.Default.With(TitanSlot.Eyewear, id);
+                figure.SetTitan(look);
+                Color32 lens = AthleteLook.Of(look).Lens.GetValueOrDefault(), frame = Hex(0x211c26);
+                Assert.That(head.triangles.Length, Is.GreaterThan(bare), id);
+                Assert.That(Has(head, lens) && Has(head, frame), Is.True, id);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    var side = Enumerable.Range(0, head.vertexCount).Where(i => head.colors32[i].Equals(lens) && head.vertices[i].x * s > 0);
+                    Assert.That(side, Is.Not.Empty, id + " a lens on each side");
+                    // The pupil, in the head's units (0.78 of the drawn ones).
+                    Assert.That(Over(head, new Vector2(s * .062f, -.022f) * .78f, lens, frame), Is.False, id + " covers the eye");
+                }
+                Assert.That(head.vertices.Where((p, i) => head.colors32[i].Equals(frame)).Max(p => p.z), Is.GreaterThan(.1f), id + " a strap");
+            }
+        }
+
+        // The area of the head mesh painted in one colour.
+        private static float Area(Mesh mesh, Color32 colour)
+        {
+            var v = mesh.vertices; var c = mesh.colors32; var t = mesh.triangles;
+            float area = 0;
+            for (int i = 0; i < t.Length; i += 3)
+                if (c[t[i]].Equals(colour) && c[t[i + 1]].Equals(colour) && c[t[i + 2]].Equals(colour))
+                    area += Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]).magnitude / 2;
+            return area;
+        }
+
+        // The bought colour has to read at a distance: it covers at least twice the glass ring it was first drawn as (0.00205).
+        [Test]
+        public void EveryEyewear_ShowsAClearAreaOfItsOwnColour()
+        {
+            root = new GameObject("Titan eyewear colour");
+            var figure = Live(true);
+            var colours = Sold(TitanSlot.Eyewear).ToDictionary(id => id,
+                id => (Color32)AthleteLook.Of(TitanLook.Default.With(TitanSlot.Eyewear, id)).Lens.GetValueOrDefault());
+            foreach (var worn in colours)
+            {
+                figure.SetTitan(TitanLook.Default.With(TitanSlot.Eyewear, worn.Key));
+                var head = MeshOf(figure, "Head");
+                Assert.That(Area(head, worn.Value), Is.GreaterThanOrEqualTo(2 * .00205f), worn.Key);
+                foreach (var other in colours.Where(o => o.Key != worn.Key))
+                    Assert.That(Area(head, other.Value), Is.Zero, worn.Key + " shows no " + other.Key);
+            }
+        }
+
+        [Test]
+        public void EveryShoeOnSale_KeepsAContrastingOutsole()
+        {
+            root = new GameObject("Titan shoes");
+            var figure = Live(true);
+            foreach (var item in TitanShop.Items(TitanSlot.Shoes))
+            {
+                figure.SetTitan(TitanLook.Default.With(TitanSlot.Shoes, item.Id));
+                var mesh = MeshOf(figure, "ShoeL");
+                Color32 upper = AthleteLook.Of(TitanLook.Default.With(TitanSlot.Shoes, item.Id)).Kit.Shoes;
+                Assert.That(Has(mesh, upper), Is.True, item.Id);
+                var sole = (Color)mesh.colors32[0];
+                float Luma(Color c) => .2126f * c.r + .7152f * c.g + .0722f * c.b;
+                Assert.That(Mathf.Abs(Luma(sole) - Luma(upper)), Is.GreaterThanOrEqualTo(.25f), item.Id);
+            }
+        }
+
+        // Eyewear is the only piece on sale that adds geometry.
+        [Test]
+        public void AnyTitanFromTheShop_StaysUnderTheTriangleBudget()
+        {
+            root = new GameObject("Titan shop budget");
+            var figure = Live(true);
+            int most = 0;
+            foreach (string hair in Options(TitanSlot.Hair))
+                foreach (string beard in Options(TitanSlot.Beard))
+                    foreach (string cut in Options(TitanSlot.Cut))
+                        foreach (string build in Options(TitanSlot.Build))
+                            foreach (var eyewear in TitanShop.Items(TitanSlot.Eyewear))
+                            {
+                                figure.SetTitan(TitanLook.Default.With(TitanSlot.Hair, hair).With(TitanSlot.Beard, beard)
+                                    .With(TitanSlot.Cut, cut).With(TitanSlot.Build, build).With(TitanSlot.Eyewear, eyewear.Id));
+                                int triangles = figure.GetComponentsInChildren<MeshFilter>().Sum(f => f.sharedMesh.triangles.Length / 3);
+                                Assert.That(triangles, Is.LessThan(5500), hair + " " + beard + " " + cut + " " + build + " " + eyewear.Id);
+                                most = Math.Max(most, triangles);
+                            }
+            TestContext.WriteLine("largest Titan in the shop: " + most + " triangles");
+        }
+
         private CharacterView Portrait(string id)
         {
             var figure = new GameObject(id).AddComponent<CharacterView>();

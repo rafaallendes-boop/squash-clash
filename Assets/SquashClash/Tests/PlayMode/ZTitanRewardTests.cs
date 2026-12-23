@@ -26,7 +26,7 @@ namespace SquashClash.Runtime.Tests
     {
         private const string Line = "match-result-titan", DrillLine = "drill-end-titan";
         private const string Wide = "WWWWWWWWWWWW";
-        private const string Newer = "{\"version\":2,\"name\":\"Nico\",\"active\":true}";
+        private const string Newer = "{\"version\":3,\"name\":\"Nico\",\"active\":true}";
         private static readonly string[] Parts = { "Head", "Torso", "ThighL", "ShinL", "ShoeL", "UpperArmL", "ForearmL" };
         private string publicPlayer;
         private bool introWasOn;

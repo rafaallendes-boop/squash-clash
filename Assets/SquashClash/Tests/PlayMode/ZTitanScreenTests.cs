@@ -19,7 +19,7 @@ namespace SquashClash.Runtime.Tests
     // My Titan (spec 2026-12-22-my-titan, sections 4 and 7; criteria 2, 3, 10 and 11): the sheet, the creator and the way in and out.
     public sealed class ZTitanScreenTests : ZDeviceFixture
     {
-        private const string Newer = "{\"version\":2,\"name\":\"Nico\",\"active\":true}";
+        private const string Newer = "{\"version\":3,\"name\":\"Nico\",\"active\":true}";
         private static readonly string[] TextKeys = { PlayerSelection.PublicPreferenceKey, PlayerSelection.PreferenceKey };
         private static readonly string[] Parts = { "Head", "Torso", "ThighL", "ShinL", "ShoeL", "UpperArmL", "ForearmL" };
         private static readonly string[] Tabs = { "body", "hair", "kit", "style" };

@@ -19,7 +19,7 @@ namespace SquashClash.Runtime.Tests
     // My Titan (spec 2026-12-22-my-titan, criteria 4, 5, 9 and 11): the stored Titan and where it is worn.
     public sealed class ZTitanDressTests : ZDeviceFixture
     {
-        private const string Newer = "{\"version\":2,\"name\":\"Nico\",\"active\":true}";
+        private const string Newer = "{\"version\":3,\"name\":\"Nico\",\"active\":true}";
         private static readonly string[] Parts = { "Head", "Torso", "ThighL", "ShinL", "ShoeL", "UpperArmL", "ForearmL" };
         private static readonly string[] TextKeys =
             { PlayerSelection.PublicPreferenceKey, PlayerSelection.PreferenceKey };

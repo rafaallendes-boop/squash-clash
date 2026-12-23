@@ -10,7 +10,7 @@ namespace SquashClash.Core.Titan
     // Everything the Titan keeps (spec 2026-12-22-my-titan, section 5). The level and the ratings are worked out, never stored.
     public sealed class TitanSave
     {
-        public const int Version = 1;
+        public const int Version = 2;
         public static readonly PlayerAttribute[] Attributes = (PlayerAttribute[])PlayerTraits.RadarAxes.Clone();
         // Only for a save whose name was lost; the screens always give one.
         private const string LostName = "Titan";
@@ -20,6 +20,8 @@ namespace SquashClash.Core.Titan
         public TitanLook Look = TitanLook.Default;
         public int Xp, CoinsEarned, CoinsSpent, Matches, Wins, Drills;
         private readonly int[] points = new int[Attributes.Length];
+        // The bought pieces, as TitanShop writes them down. Ids from another build stay: they may have been paid for.
+        internal readonly List<string> Owned = new List<string>();
 
         public int Coins => Math.Max(0, CoinsEarned - CoinsSpent);
         public int Level => TitanLevel.Of(Xp);
@@ -57,7 +59,7 @@ namespace SquashClash.Core.Titan
         [Serializable]
         private sealed class LookData
         {
-            public string skin, build, hair, hairColor, beard, cut, shirt, shorts;
+            public string skin, build, hair, hairColor, beard, cut, shirt, shorts, racket, shoes, bands, eyewear;
         }
 
         [Serializable]
@@ -67,6 +69,7 @@ namespace SquashClash.Core.Titan
             public string name;
             public bool active;
             public LookData look;
+            public List<string> owned;
             public int xp, coinsEarned, coinsSpent;
             public List<Entry> points;
             public int matches, wins, drills;
@@ -81,8 +84,10 @@ namespace SquashClash.Core.Titan
                 {
                     skin = Look[TitanSlot.Skin], build = Look[TitanSlot.Build], hair = Look[TitanSlot.Hair],
                     hairColor = Look[TitanSlot.HairColor], beard = Look[TitanSlot.Beard], cut = Look[TitanSlot.Cut],
-                    shirt = Look[TitanSlot.Shirt], shorts = Look[TitanSlot.Shorts]
+                    shirt = Look[TitanSlot.Shirt], shorts = Look[TitanSlot.Shorts], racket = Look[TitanSlot.Racket],
+                    shoes = Look[TitanSlot.Shoes], bands = Look[TitanSlot.Bands], eyewear = Look[TitanSlot.Eyewear]
                 },
+                owned = Owned,
                 xp = Xp, coinsEarned = CoinsEarned, coinsSpent = CoinsSpent, matches = Matches, wins = Wins, drills = Drills,
                 points = new List<Entry>()
             };
@@ -101,7 +106,8 @@ namespace SquashClash.Core.Titan
             {
                 var header = JsonUtility.FromJson<Header>(text);
                 if (header != null && header.version > Version) state = TitanSaveState.Newer;
-                if (header == null || header.version != Version) return null;
+                // Version 1 lacks only what 2 added, so it reads as it is.
+                if (header == null || header.version < 1 || header.version > Version) return null;
                 data = JsonUtility.FromJson<FileData>(text);
             }
             catch (ArgumentException)
@@ -119,7 +125,14 @@ namespace SquashClash.Core.Titan
             save.Look = TitanLook.Default
                 .With(TitanSlot.Skin, look.skin).With(TitanSlot.Build, look.build).With(TitanSlot.Hair, look.hair)
                 .With(TitanSlot.HairColor, look.hairColor).With(TitanSlot.Beard, look.beard).With(TitanSlot.Cut, look.cut)
-                .With(TitanSlot.Shirt, look.shirt).With(TitanSlot.Shorts, look.shorts);
+                .With(TitanSlot.Shirt, look.shirt).With(TitanSlot.Shorts, look.shorts).With(TitanSlot.Racket, look.racket)
+                .With(TitanSlot.Shoes, look.shoes).With(TitanSlot.Bands, look.bands).With(TitanSlot.Eyewear, look.eyewear);
+            if (data.owned != null)
+                foreach (string bought in data.owned)
+                    if (!save.Owned.Contains(bought)) save.Owned.Add(bought);
+            // A paid piece is worn only once bought.
+            foreach (TitanSlot slot in Enum.GetValues(typeof(TitanSlot)))
+                if (!TitanShop.Owns(save, slot, save.Look[slot])) save.Look = save.Look.With(slot, TitanLookCatalog.Options(slot)[0]);
             if (data.points != null)
                 foreach (var entry in data.points)
                     for (int i = 0; i < Attributes.Length; i++)

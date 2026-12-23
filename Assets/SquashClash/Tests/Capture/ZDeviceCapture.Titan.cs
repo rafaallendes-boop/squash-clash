@@ -124,6 +124,123 @@ namespace SquashClash.Capture
             }
         }
 
+        // The wardrobe (spec 2026-12-22-my-titan-vestuario): the sheet with its three buttons, each tab, a piece tried on with and without
+        // the coins for it, each eyewear up close and a figure wearing everything bought.
+        // scripts/capture.sh my-titan-i2 Logs/captures SquashClash.Capture.ZDeviceCapture.TitanWardrobeScreens
+        [UnityTest]
+        public IEnumerator TitanWardrobeScreens()
+        {
+            string baseDir = Environment.GetEnvironmentVariable("SQUASH_CAPTURE_DIR") ?? Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "captures");
+            directory = Path.Combine(baseDir, Environment.GetEnvironmentVariable("SQUASH_CAPTURE_SET") ?? "my-titan-i2");
+            Directory.CreateDirectory(directory);
+            var intKeys = new[] { FirstRunFlow.TutorialSeenKey, LanguageSettings.Key, "sc.firstRun.guidedRally" }.Concat(FirstMatchHints.AllKeys()).ToArray();
+            var previous = Array.ConvertAll(intKeys, key => PlayerPrefs.HasKey(key) ? (int?)PlayerPrefs.GetInt(key) : null);
+            var textKeys = new[] { PlayerSelection.PublicPreferenceKey, TitanProfile.Key, TitanProfile.BrokenKey };
+            var previousText = Array.ConvertAll(textKeys, key => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null);
+            var oldLanguage = Loc.Current;
+            try
+            {
+                foreach (var each in new[] { new Phone("375x667", 750, 1334, 0, 0, 1, false), new Phone("402x874", 1206, 2622, 186, 102, 2, true) })
+                    foreach (var language in new[] { Language.Spanish, Language.English })
+                    {
+                        phone = each;
+                        phone.Name = each.Name + (language == Language.English ? "-en" : "-es");
+                        index = 0;
+                        PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey, 1);
+                        PlayerPrefs.SetInt("sc.firstRun.guidedRally", 2);
+                        PlayerPrefs.SetString(PlayerSelection.PublicPreferenceKey, PlayerCatalog.ReferenceId);
+                        var titan = CapturedTitan(true);
+                        titan.CoinsEarned = 165;
+                        PlayerPrefs.SetString(TitanProfile.Key, titan.Serialize());
+                        yield return Boot();
+                        Click("menu-settings");
+                        Click(language == Language.English ? "settings-language-english" : "settings-language-spanish");
+                        yield return Frames(30);
+                        Click("settings-back");
+                        yield return Frames(2);
+                        Click("menu-player");
+                        yield return Frames(30);
+                        yield return Shoot("sheet-three-buttons");
+                        Click("titan-wardrobe");
+                        yield return Frames(30);
+                        yield return Shoot("wear");
+                        Click("titan-item-shirt-rust");
+                        yield return Frames(10);
+                        yield return Shoot("wear-tried-enough");
+                        Click("titan-item-shirt-black");
+                        Click("titan-wtab-racket");
+                        yield return Frames(10);
+                        yield return Shoot("racket");
+                        Click("titan-item-racket-violet");
+                        yield return Frames(10);
+                        yield return Shoot("racket-tried-short");
+                        Click("titan-wtab-shoes");
+                        yield return Frames(10);
+                        yield return Shoot("shoes");
+                        Click("titan-wtab-extras");
+                        yield return Frames(10);
+                        yield return Shoot("extras");
+                        foreach (var id in new[] { "clear", "smoke", "amber" })
+                        {
+                            Click("titan-item-eyewear-" + id);
+                            yield return Frames(5);
+                            CloseUp();
+                            yield return Frames(5);
+                            yield return Shoot("eyewear-" + id + "-close");
+                            // A new studio frames the whole figure again.
+                            Click("titan-wardrobe-back");
+                            Click("titan-wardrobe");
+                            Click("titan-wtab-extras");
+                            yield return Frames(5);
+                        }
+
+                        var rich = TitanProfile.Load();
+                        rich.CoinsEarned = 2000;
+                        foreach (var (slot, id) in new[] { (TitanSlot.Shirt, "burgundy"), (TitanSlot.Shorts, "ochre"), (TitanSlot.Racket, "lime"),
+                                     (TitanSlot.Shoes, "yellow"), (TitanSlot.Bands, "chalk"), (TitanSlot.Eyewear, "amber") })
+                            Assert.That(TitanShop.Buy(rich, slot, id), Is.EqualTo(TitanPurchase.Bought), id);
+                        PlayerPrefs.SetString(TitanProfile.Key, rich.Serialize());
+                        Click("titan-wardrobe-back");
+                        yield return Frames(20);
+                        yield return Shoot("sheet-all-bought");
+                        Click("titan-wardrobe");
+                        Click("titan-wtab-extras");
+                        yield return Frames(20);
+                        yield return Shoot("extras-all-bought");
+                        yield return Shutdown();
+                    }
+                foreach (string file in written) Assert.That(new FileInfo(file).Length, Is.GreaterThan(2000), file);
+            }
+            finally
+            {
+                FirstRunFlow.ResetOpenAtBoot();
+                SafeAreaLayout.StopSimulating();
+                Loc.Current = oldLanguage;
+                for (int i = 0; i < intKeys.Length; i++)
+                {
+                    if (previous[i].HasValue) PlayerPrefs.SetInt(intKeys[i], previous[i].Value);
+                    else PlayerPrefs.DeleteKey(intKeys[i]);
+                }
+                for (int i = 0; i < textKeys.Length; i++)
+                {
+                    if (previousText[i] == null) PlayerPrefs.DeleteKey(textKeys[i]);
+                    else PlayerPrefs.SetString(textKeys[i], previousText[i]);
+                }
+                PlayerPrefs.Save();
+            }
+        }
+
+        // The studio's lens brought to the head.
+        private void CloseUp()
+        {
+            var studio = app.transform.Find("Player studio");
+            var lens = studio.GetComponentInChildren<UnityEngine.Camera>();
+            var head = studio.Find("Portrait/Head").GetComponent<Renderer>().bounds.center;
+            lens.transform.localPosition = new Vector3(0, head.y - studio.position.y, -4f);
+            lens.transform.localRotation = Quaternion.identity;
+            lens.orthographicSize = .36f;
+        }
+
         // What a match and a drill pay: the intro with the Titan, a normal result, the fullest one (stage won, records, the boss
         // note, the sides row, a long name and a new level) and the drill's end card.
         // scripts/capture.sh my-titan Logs/captures SquashClash.Capture.ZDeviceCapture.TitanResults

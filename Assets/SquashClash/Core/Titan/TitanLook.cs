@@ -3,12 +3,12 @@ using System.Collections.Generic;
 
 namespace SquashClash.Core.Titan
 {
-    public enum TitanSlot { Skin, Build, Hair, HairColor, Beard, Cut, Shirt, Shorts }
+    public enum TitanSlot { Skin, Build, Hair, HairColor, Beard, Cut, Shirt, Shorts, Racket, Shoes, Bands, Eyewear }
 
     // The pieces a Titan is put together from. Ids only: nothing here can carry a game effect. The drawing owns the colours and shapes.
     public static class TitanLookCatalog
     {
-        // In TitanSlot order; the first id of each slot is the default.
+        // The pieces everyone starts with, in TitanSlot order; the first id of each slot is the default. TitanShop sells the rest.
         private static readonly IReadOnlyList<string>[] All =
         {
             Array.AsReadOnly(new[] { "tan", "umber", "olive", "peach", "deep", "fair" }),
@@ -18,18 +18,21 @@ namespace SquashClash.Core.Titan
             Array.AsReadOnly(new[] { "no", "yes" }),
             Array.AsReadOnly(new[] { "classic", "runner", "attack", "tactic" }),
             Array.AsReadOnly(new[] { "teal", "amber", "red", "violet", "blue", "pink", "green", "navy" }),
-            Array.AsReadOnly(new[] { "ink", "wine", "night", "plum" })
+            Array.AsReadOnly(new[] { "ink", "wine", "night", "plum" }),
+            Array.AsReadOnly(new[] { "ember" }),
+            Array.AsReadOnly(new[] { "white" }),
+            Array.AsReadOnly(new[] { "kit" }),
+            Array.AsReadOnly(new[] { "none" })
         };
 
         public static IReadOnlyList<string> Options(TitanSlot slot) => All[(int)slot];
 
-        // A save from another build may name a piece this one does not have: draw the default instead.
+        // Starters and paid pieces alike. A save from another build may name a piece this one does not have: draw the default instead.
         public static string Resolve(TitanSlot slot, string id)
         {
-            var options = Options(slot);
-            foreach (string option in options)
-                if (option == id) return option;
-            return options[0];
+            foreach (var item in TitanShop.Items(slot))
+                if (item.Id == id) return item.Id;
+            return Options(slot)[0];
         }
     }
 

@@ -526,6 +526,40 @@ namespace SquashClash.Core.Localization
             T("titan.shorts.wine","Vino","Wine");
             T("titan.shorts.night","Noche","Night");
             T("titan.shorts.plum","Ciruela","Plum");
+            T("titan.wardrobe","Vestuario","Wardrobe");
+            T("titan.wtab.wear","Ropa","Clothes");
+            T("titan.wtab.racket","Raqueta","Racket");
+            T("titan.wtab.shoes","Calzado","Shoes");
+            T("titan.wtab.extras","Extras","Extras");
+            T("titan.row.bands","Cintas","Bands");
+            T("titan.row.eyewear","Lentes","Eyewear");
+            T("titan.buy","Comprar por {0} monedas","Buy for {0} coins");
+            T("titan.need.one","Te falta {0} moneda","You need {0} more coin");
+            T("titan.need.other","Te faltan {0} monedas","You need {0} more coins");
+            T("titan.shirt.forest","Bosque","Forest");
+            T("titan.shirt.rust","Óxido","Rust");
+            T("titan.shirt.burgundy","Burdeo","Burgundy");
+            T("titan.shirt.black","Negro","Black");
+            T("titan.shorts.coral","Coral","Coral");
+            T("titan.shorts.ochre","Ocre","Ochre");
+            T("titan.racket.ember","Naranja","Orange");
+            T("titan.racket.crimson","Carmesí","Crimson");
+            T("titan.racket.lime","Lima","Lime");
+            T("titan.racket.magenta","Magenta","Magenta");
+            T("titan.racket.violet","Violeta","Violet");
+            T("titan.shoes.white","Blanco","White");
+            T("titan.shoes.black","Negro","Black");
+            T("titan.shoes.coral","Coral","Coral");
+            T("titan.shoes.yellow","Amarillo","Yellow");
+            T("titan.shoes.violet","Violeta","Violet");
+            T("titan.bands.kit","Del uniforme","Match kit");
+            T("titan.bands.chalk","Tiza","Chalk");
+            T("titan.bands.yellow","Amarillo","Yellow");
+            T("titan.bands.coral","Coral","Coral");
+            T("titan.eyewear.none","Sin lentes","None");
+            T("titan.eyewear.clear","Celeste","Light blue");
+            T("titan.eyewear.smoke","Negro","Black");
+            T("titan.eyewear.amber","Ámbar","Amber");
         }
     }
 }
