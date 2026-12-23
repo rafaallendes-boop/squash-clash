@@ -138,6 +138,7 @@ namespace SquashClash.Runtime.Menu
             Scene.EnableInClassList("sc-intro-scene--quoted", !string.IsNullOrEmpty(card.Quote));
             var line = accent.HasValue ? new StyleColor(accent.Value) : new StyleColor(StyleKeyword.Null);
             for (int i = 0; i < 2; i++) service[i].style.backgroundColor = middle[i].style.backgroundColor = line;
+            playerName.style.fontSize = StyleKeyword.Null;
             SetScene(null);
             Move(0);
             View.pickingMode = PickingMode.Position;
@@ -164,6 +165,7 @@ namespace SquashClash.Runtime.Menu
         internal void Paint(MatchIntroTimeline timeline)
         {
             if (card == null) return;
+            TextFit.Line(playerName, playerName.text);
             bool presenting = timeline.State == MatchIntroState.Presenting;
             View.pickingMode = presenting ? PickingMode.Position : PickingMode.Ignore;
             for (int i = 0; i < 2; i++)

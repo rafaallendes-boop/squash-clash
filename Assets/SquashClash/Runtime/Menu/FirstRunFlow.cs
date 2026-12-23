@@ -13,7 +13,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
 {
-    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,Daily,CareerPoster,MatchIntro}
+    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,Daily,CareerPoster,MatchIntro,Titan,TitanEditor,TitanWardrobe}
     // First run: what a player with no context sees between launching the app and playing a match. A start menu
     // (title, Jugar, difficulty, how to play, build label) laid over the court with the game paused. It adds no
     // mechanic: Jugar asks for a player once, then calls RallyDirector.StartMatch at the chosen AiLevel.
@@ -149,7 +149,7 @@ namespace SquashClash.Runtime.Menu
             Level=savedLevel>=(int)AiLevel.Easy&&savedLevel<=(int)AiLevel.Hard?(AiLevel)savedLevel:AiLevel.Medium;
             root=app.GetComponent<UIDocument>().rootVisualElement;
             header=root.Q("boot-header");
-            picker=new PlayerPicker(app,root,ClosePlayer);
+            picker=new PlayerPicker(app,root,ClosePlayer,OpenTitanFromPicker);BuildTitan();
             BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildDaily();BuildSettings();BuildMatchSetup();BuildMatchIntro();gameObject.AddComponent<SquashClash.Runtime.Visual.MatchCelebrationPose>().Initialize(app,rally,this,hud);SelectLevel(Level);hud.MenuRequested+=OpenMenu;hud.NextStageRequested+=PlayNextStage;
             rally.ModeChanged+=OnDrillRallyModeChanged;
             rally.RallyStarted+=OnFirstMatchRallyStarted;rally.PointEnded+=OnFirstMatchPointEnded;hud.PracticeRequested+=OpenOfferedPractice;
@@ -417,7 +417,7 @@ namespace SquashClash.Runtime.Menu
             // TryTranslate leaves them alone: the two built once are set again by name. The other two are set each time they show.
             Retext("pause-continue","pause.continue");Retext("rally-next","hud.next");
             RelabelStoreLinks(credits, "credits");
-            picker.Relabel();
+            picker.Relabel();titanScreen.Relabel();titanEditor.Relabel();titanWardrobe.Relabel();
             SelectLevel(Level);ShowSound();ShowCourt();ShowMatchSetupSwitch();shownKey=-1;Refresh();
         }
         private void Retext(string name,string key){var element=root.Q<TextElement>(name);if(element!=null)element.text=Loc.Get(key);}
@@ -829,6 +829,7 @@ namespace SquashClash.Runtime.Menu
             drillEndRecord=Text("","sc-result-record");
             drillEndRecord.name="drill-end-record";
             card.Add(drillEndRecord);
+            BuildDrillTitan(card);
             drillEndSummary=new VisualElement {name="drill-end-summary"};
             drillEndSummary.AddToClassList("sc-drill-summary");
             card.Add(drillEndSummary);
@@ -1057,6 +1058,9 @@ namespace SquashClash.Runtime.Menu
             FirstRunScreen.Difficulty=>"difficulty",
             FirstRunScreen.Career=>"career",
             FirstRunScreen.Player=>"player",
+            FirstRunScreen.Titan=>"titan",
+            FirstRunScreen.TitanEditor=>"titan-editor",
+            FirstRunScreen.TitanWardrobe=>"titan-wardrobe",
             FirstRunScreen.Challenge=>"challenge",
             FirstRunScreen.Daily=>"daily",
             FirstRunScreen.Settings=>"settings",
@@ -1175,6 +1179,7 @@ namespace SquashClash.Runtime.Menu
             EndFixedLevelMatch();
             if(Screen==FirstRunScreen.Tutorial)SkipTutorialMetrics();
             if(Screen==FirstRunScreen.Player){afterSelection=null;picker.Hide();}
+            HideTitan();pickerFromSheet=false;
             if(Screen!=FirstRunScreen.Menu)app.UserEvents?.Menu("menu","open");
             if(rally.Active)rally.StopMode();
             app.Clock.Paused=true;Screen=FirstRunScreen.Menu;Refresh();
@@ -1191,7 +1196,9 @@ namespace SquashClash.Runtime.Menu
         public void OpenPlayer()
         {
             if(app==null||Screen!=FirstRunScreen.Menu)return;
-            ShowPlayer(null);
+            // With the developer tools on, the laboratory profile rules and the Titan is not shown.
+            if(!app.DevTools&&SquashClash.Runtime.Titan.TitanProfile.InUse!=null)ShowTitan();
+            else ShowPlayer(null);
         }
         private void ShowPlayer(System.Action onConfirm)
         {
@@ -1199,12 +1206,14 @@ namespace SquashClash.Runtime.Menu
             Screen=FirstRunScreen.Player;
             app.Clock.Paused=true;
             app.UserEvents?.Menu("player","open");
+            HideTitan();
             Refresh();
-            picker.Show();
+            picker.Show(OffersTitan);
         }
         private void ClosePlayer(bool confirmed)
         {
             if(Screen!=FirstRunScreen.Player)return;
+            if(!confirmed&&pickerFromSheet){ShowTitan();return;}
             var resume=afterSelection;
             afterSelection=null;
             if(!confirmed||resume==null||!rally.CanStart){OpenMenu();return;}
@@ -1378,6 +1387,7 @@ namespace SquashClash.Runtime.Menu
             drillStartFailed=!drillSession;
             if(drillSession)
             {
+                DressForDrill();
                 drillWaiting=false;
                 drillEndWait=0;
                 drillBarName.text=drill.Name;
@@ -1533,6 +1543,7 @@ namespace SquashClash.Runtime.Menu
             drillEndText.text=Loc.Format("drills.played",run.Played);
             BuildDrillSummary(run);
             ShowDrillRecord(run);
+            ShowDrillTitan(run);
             drillSession=false;
             app.Clock.Paused=true;
             Screen=FirstRunScreen.DrillEnd;
@@ -1587,7 +1598,7 @@ namespace SquashClash.Runtime.Menu
             if(Screen==FirstRunScreen.Menu)
             {
                 RelabelGuidedEntry();
-                playerSwatch.style.color=PlayerPicker.Shirt(PlayerPicker.SavedId);
+                playerSwatch.style.color=dev?PlayerPicker.Shirt(PlayerPicker.SavedId):SquashClash.Runtime.Titan.TitanProfile.Shirt(PlayerPicker.SavedId);
                 playerSwatch.MarkDirtyRepaint();
             }
             menu.style.display=Screen==FirstRunScreen.Menu?DisplayStyle.Flex:DisplayStyle.None;
@@ -1644,6 +1655,7 @@ namespace SquashClash.Runtime.Menu
             HideMatchIntro();
             intro?.View.RemoveFromHierarchy();
             picker?.Dispose();
+            titanScreen?.Dispose();titanEditor?.Dispose();titanWardrobe?.Dispose();
             menu?.RemoveFromHierarchy();tutorial?.RemoveFromHierarchy();credits?.RemoveFromHierarchy();records?.RemoveFromHierarchy();pause?.RemoveFromHierarchy();
             drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();challenge?.RemoveFromHierarchy();settings?.RemoveFromHierarchy();matchSetup?.RemoveFromHierarchy();
         }

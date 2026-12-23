@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SquashClash.Core.Rally;
 using SquashClash.Core.Shot;
+using SquashClash.Core.Titan;
 using SquashClash.Runtime.App;
 using SquashClash.Runtime.Ball;
 using SquashClash.Runtime.Rally;
@@ -135,18 +136,47 @@ namespace SquashClash.Runtime.Visual
             Initialize(!away, AthleteModel.Kit(ProfileId, away));
         }
 
+        // A Titan worn over the profile; null draws the profile's own look. ProfileId, and so the pose, is untouched.
+        private TitanLook titan;
+        // What the meshes show now. The version tells a reader that they changed even when ProfileId did not.
+        internal AthleteLook Look { get; private set; }
+        internal int LookVersion { get; private set; }
+        private Color paintedFrame;
+        private static readonly Color RacketStrings = new Color(1, .95f, .82f);
+
+        private static Mesh RacketMesh(Color frame) => VisualKit.TeardropRacket("Figure racket", frame, VisualKit.Ink, RacketStrings);
+
+        internal void SetTitan(TitanLook look)
+        {
+            // Nothing worn and nothing to wear: the figure is left as it was drawn.
+            if (titan == null && look == null) return;
+            titan = look;
+            if (!built) return;
+            Dress(AthleteLook.Of(ProfileId, away: !human));
+            if (portrait) Animate(0);
+        }
+
+        internal void InitializePortrait(string profileId, TitanLook look)
+        {
+            if (built) return;
+            titan = look;
+            InitializePortrait(profileId);
+        }
+
         public void SetProfile(string profileId)
         {
             string id = AthleteModel.KnownId(profileId);
             if (!built || ProfileId == id) return;
             ProfileId = id;
-            Dress(AthleteModel.Kit(id, away: !human));
+            Dress(AthleteLook.Of(id, away: !human));
             if (portrait) Animate(0);
         }
 
-        private void Dress(Palette palette)
+        private void Dress(AthleteLook profile)
         {
-            var model = new AthleteModel(ProfileId, palette);
+            Look = titan != null ? AthleteLook.Of(titan) : profile;
+            LookVersion++;
+            var model = new AthleteModel(Look);
             // Left and right share the same geometry. Refill in place for any live replay clones.
             Mesh Geometry(Transform part) => part.GetComponent<MeshFilter>().sharedMesh;
             model.Head(Geometry(head));
@@ -156,6 +186,14 @@ namespace SquashClash.Runtime.Visual
             model.Shoe(Geometry(shoe[0]));
             model.Sleeve(Geometry(upper[0]));
             model.Forearm(Geometry(lower[0]));
+            // Only the colours of the racket change, and on its own mesh: the replay copies share it.
+            if (racket == null || paintedFrame == Look.Frame) return;
+            paintedFrame = Look.Frame;
+            var painted = RacketMesh(paintedFrame);
+            var colours = new List<Color>();
+            painted.GetColors(colours);
+            Geometry(racket).SetColors(colours);
+            Destroy(painted);
         }
 
         public void Initialize(bool isHuman,Palette palette)
@@ -179,10 +217,10 @@ namespace SquashClash.Runtime.Visual
                 shoe[i]=VisualKit.Part("Shoe"+side,transform,shoeMesh,toon).transform;
                 upper[i]=VisualKit.Part("UpperArm"+side,transform,upperMesh,toon).transform;lower[i]=VisualKit.Part("Forearm"+side,transform,lowerMesh,toon).transform;
             }
-            Dress(palette);
-            Color frame = isHuman ? new Color(1f,.66f,.24f) : new Color(.13f,.92f,.78f);
+            Dress(AthleteLook.Of(ProfileId, away: !isHuman).WithKit(palette));
+            paintedFrame = Look.Frame;
             // SP-97: the figure's own teardrop racket. SwingView keeps VisualKit.Racket (hidden), and the head still follows its path (E1).
-            racket=VisualKit.Part("Racket",transform,Own(VisualKit.TeardropRacket("Figure racket",frame,VisualKit.Ink,new Color(1,.95f,.82f))),toon).transform;
+            racket=VisualKit.Part("Racket",transform,Own(RacketMesh(paintedFrame)),toon).transform;
             racket.localScale=RacketScale;
             var shadow=VisualKit.Part("Contact shadow",transform,Own(VisualKit.FloorQuad("Figure shadow")),VisualKit.ContactShadow).transform;
             shadow.localPosition=new Vector3(0,.004f,.03f);shadow.localScale=new Vector3(BlobShadowLook.Footprint.x,1,BlobShadowLook.Footprint.y);

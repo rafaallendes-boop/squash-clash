@@ -49,19 +49,19 @@ namespace SquashClash.Core.Rally
 
         // player null: a match with no profile, which plays and looks like the reference player.
         public static MatchIntroCard Classic(PlayerCatalog catalog, PlayerProfile player, RivalStyleId style, AiLevel level,
-            MatchFormat format, CourtThemeId court, IReadOnlyList<PlayerAttribute> bars)
+            MatchFormat format, CourtThemeId court, IReadOnlyList<PlayerAttribute> bars, string playerName = null)
         {
-            var card = Build(catalog, player, style, level, format, court, bars);
+            var card = Build(catalog, player, style, level, format, court, bars, playerName);
             card.Place = CourtThemes.DisplayName(court);
             card.Rival.Name = Loc.Get("vs.rival");
             return card;
         }
 
         public static MatchIntroCard Career(PlayerCatalog catalog, PlayerProfile player, CareerStage stage,
-            IReadOnlyList<PlayerAttribute> bars)
+            IReadOnlyList<PlayerAttribute> bars, string playerName = null)
         {
             var card = Build(catalog, player, stage.Style, stage.Level,
-                stage.BestOfThree ? MatchFormat.BestOfThree : MatchFormat.Seven, stage.Venue, bars);
+                stage.BestOfThree ? MatchFormat.BestOfThree : MatchFormat.Seven, stage.Venue, bars, playerName);
             card.Place = stage.Event;
             int space = stage.Rival.IndexOf(' ');
             card.Rival.FirstName = space < 0 ? "" : stage.Rival.Substring(0, space);
@@ -81,7 +81,7 @@ namespace SquashClash.Core.Rally
             style == RivalStyleId.Fondista ? MatchIntroStance.WarmUpHops : MatchIntroStance.CrossedArms;
 
         private static MatchIntroCard Build(PlayerCatalog catalog, PlayerProfile player, RivalStyleId style, AiLevel level,
-            MatchFormat format, CourtThemeId court, IReadOnlyList<PlayerAttribute> bars)
+            MatchFormat format, CourtThemeId court, IReadOnlyList<PlayerAttribute> bars, string playerName)
         {
             var mine = player ?? catalog.Resolve(PlayerCatalog.ReferenceId);
             var theirs = catalog.Resolve(RivalProfileId(style));
@@ -93,7 +93,8 @@ namespace SquashClash.Core.Rally
                 Versus = Loc.Get("vs.versus"),
                 Skip = Loc.Get("career.skip")
             };
-            card.Player.Name = Loc.Get("vs.you");
+            // playerName: a name of the player's own instead of «You».
+            card.Player.Name = playerName ?? Loc.Get("vs.you");
             card.Player.Detail = Loc.Get("picker." + mine.Id + ".name");
             card.Player.ProfileId = mine.Id;
             card.Rival.Detail = RivalStyle.DisplayName(style) + ", " + CareerLadder.LevelName(level);
