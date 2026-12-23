@@ -139,6 +139,45 @@ namespace SquashClash.Runtime.Tests
             Assert.That(drawn, Is.EquivalentTo(Golden));
         }
 
+        // Increment 2 (the wardrobe): the racket of the player and of the rival, and a Titan with only starter pieces, as drawn by 09002751,
+        // before any of it. They never change.
+        private static readonly Dictionary<string, string> GoldenWardrobe = new Dictionary<string, string>
+        {
+            { "player/Racket", "eff6d9d73a7f73aa20537b2c8ed5c9a8809cdaca40befea8b3f6506fdf3aff50" },
+            { "rival/Racket", "ba1aedc33467dd852a506c0e78c927fefbb90611a031b2f1091533c92cc45ce8" },
+            { "titan/Head", "48303558fa5a2869b509493a089221906ac1be8753911a4708ab07b1f1c297f0" },
+            { "titan/Torso", "8d147e1fe5483f5b3100381259bbdb0047113f364dd178c1e4e0a4abeabec8a9" },
+            { "titan/ThighL", "ac3caad80a1374baebd5144227acfb36d474d9d77841d9356b6fc40b9968bc7b" },
+            { "titan/ShinL", "3531ebc2247617273b5d68abc04f0f3e65e4ebad73be7b417ff6692c6b1b1331" },
+            { "titan/ShoeL", "87de185aff59afb5acd03b74418f642e51cf3f02c1e323a55df7a60046e4ca27" },
+            { "titan/UpperArmL", "3e8c779a0a56e2af1fab9650da267b2dd78db1acc2fda88dbc7c3d74fd86e448" },
+            { "titan/ForearmL", "14764570a3f92f1c681b025bccbff4e322dc4c4cdc7dd184a3f7c9b117b67b03" },
+            { "titan/Racket", "eff6d9d73a7f73aa20537b2c8ed5c9a8809cdaca40befea8b3f6506fdf3aff50" },
+        };
+
+        [Test]
+        public void TheRacketsAndTheStarterTitan_KeepTheirMeshes()
+        {
+            root = new GameObject("Golden wardrobe");
+            CharacterView Live(bool human)
+            {
+                var figure = new GameObject(human ? "Player" : "Rival").AddComponent<CharacterView>();
+                figure.transform.SetParent(root.transform, false);
+                figure.Initialize(human, human ? CharacterView.HumanPalette : CharacterView.RivalPalette);
+                return figure;
+            }
+            var player = Live(true);
+            var drawn = new Dictionary<string, string>
+            {
+                { "player/Racket", Hash(MeshOf(player, "Racket")) }, { "rival/Racket", Hash(MeshOf(Live(false), "Racket")) }
+            };
+            player.SetTitan(TitanLook.Default);
+            foreach (string part in Parts.Append("Racket")) drawn["titan/" + part] = Hash(MeshOf(player, part));
+            foreach (var entry in drawn) TestContext.WriteLine("{ \"" + entry.Key + "\", \"" + entry.Value + "\" },");
+
+            Assert.That(drawn, Is.EquivalentTo(GoldenWardrobe));
+        }
+
         private CharacterView Portrait(string id)
         {
             var figure = new GameObject(id).AddComponent<CharacterView>();
