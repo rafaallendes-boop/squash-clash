@@ -21,7 +21,8 @@ namespace SquashClash.Runtime.Titan
 
         public static VisualElement Box(VisualElement parent, string name = null, string style = null)
         {
-            var box = new VisualElement { name = name, pickingMode = PickingMode.Ignore };
+            var box = new VisualElement { pickingMode = PickingMode.Ignore };
+            if (name != null) box.name = name;
             if (style != null) box.AddToClassList(style);
             parent.Add(box);
             return box;
@@ -29,7 +30,8 @@ namespace SquashClash.Runtime.Titan
 
         public static Label Label(VisualElement parent, string name = null, string style = null)
         {
-            var label = new Label { name = name, pickingMode = PickingMode.Ignore };
+            var label = new Label { pickingMode = PickingMode.Ignore };
+            if (name != null) label.name = name;
             if (style != null) label.AddToClassList(style);
             parent.Add(label);
             return label;
