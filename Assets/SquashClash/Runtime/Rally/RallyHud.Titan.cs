@@ -41,7 +41,9 @@ namespace SquashClash.Runtime.Rally
                 pointsPlayed: match.PointsPlayed, pointsWon: won, longestRally: summary.LongestRally, perfects: summary.Perfects,
                 boastWinners: summary.BoastWinners, volleys: summary.Volleys, pointStreak: summary.PointStreak,
                 forehandPoints: rally.SidePoints.Forehand, backhandPoints: rally.SidePoints.Backhand));
-            return TitanProfile.Save(save) ? TitanRewardText.Line(save.Name, reward) : "";
+            int prize = app.FirstRun?.TakeCircuitCoins() ?? 0;
+            TitanRewards.ApplyCircuitPrize(save, prize);
+            return TitanProfile.Save(save) ? TitanRewardText.Line(save.Name, reward, prize) : "";
         }
     }
 }

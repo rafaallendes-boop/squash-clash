@@ -48,12 +48,12 @@ namespace SquashClash.Runtime.Rally
         // Called after the stamina note, which wins: one note at a time.
         private void RefreshPersonaNote(bool paused)
         {
-            bool show = personaKey.Length > 0 && rally.Active && rally.Stage != null && rally.Phase == RallyPhase.PointOver &&
+            bool show = personaKey.Length > 0 && rally.Active && rally.PersonaRivalName != null && rally.Phase == RallyPhase.PointOver &&
                 rally.PointsPlayed == personaPoint && !rally.Autopilot && !paused && !PausedByPlayer && staminaResume?.IsVisible != true &&
                 !VsPlateVisible && !replayOpen && !clipOpen && resultShown <= 0 && !staminaHint.Visible;
             if (show)
             {
-                string text = PersonaNotice.Text(personaKey, rally.Stage.Rival);
+                string text = PersonaNotice.Text(personaKey, rally.PersonaRivalName);
                 if (personaNote.text != text) personaNote.text = text;
                 show = PlacePersonaNote();
             }
@@ -111,11 +111,13 @@ namespace SquashClash.Runtime.Rally
         // The result card's line, in the card only while it says something (as the career line).
         private void ShowPersonaLine(bool humanWon)
         {
-            var stage = rally.Stage;
-            string key = stage == null || autopilotSeen || rally.Autopilot ? "" : personaTally.ResultKey(rally.PersonaId, humanWon);
+            string scout = rally.PersonaScout;
+            string key = scout == null || autopilotSeen || rally.Autopilot ? "" : personaTally.ResultKey(rally.PersonaId, humanWon);
             if (key.Length == 0) { resultPersona?.RemoveFromHierarchy(); return; }
             if (resultPersona == null) { resultPersona = Text("", "sc-result-record"); resultPersona.name = "match-result-persona"; }
-            resultPersona.text = humanWon ? Loc.Format(key, personaTally.WeakPoints) : Loc.Format(key, stage.Scout);
+            // In the circuit «la revancha» is the week's one, which may be gone.
+            resultPersona.text = humanWon ? Loc.Format(key, personaTally.WeakPoints) :
+                Loc.Format(app.FirstRun?.CircuitPlaying >= 0 ? "circuit.advice" : key, scout);
             if (resultPersona.parent == null) resultRecord.parent.Insert(resultRecord.parent.IndexOf(resultRecord) + 1, resultPersona);
         }
     }

@@ -1305,7 +1305,7 @@ namespace SquashClash.Runtime.Menu
             app.SetCourtTheme(careerMatch?.Venue ?? CourtChoice.Current);
             // A circuit round is a standard game, like a stage, with the week's seed for that round.
             MatchFormat? format=circuit?(MatchFormat?)null:daily.HasValue?MatchFormat.Seven:stage<0&&!challengeCode.HasValue?MatchSetup.Format:(MatchFormat?)null;
-            bool started=rally.StartMatch(format,circuit?circuitRound.MatchSeed:daily?.Seed,careerMatch);
+            bool started=rally.StartMatch(format,circuit?circuitRound.MatchSeed:daily?.Seed,careerMatch,circuit?CircuitPersona(circuitRound,circuitRival):null);
             rally.StyleOverride=styleOverride;
             int nextCounter=rally.StyleCounter;
             if(seeded||daily.HasValue||circuit||!started)
@@ -1315,7 +1315,7 @@ namespace SquashClash.Runtime.Menu
             }
             if(!started){OpenMenu();return;}
             careerStage=stage;challengePlaying=challengeCode;DailyPlaying=daily;
-            if(circuit){circuitPlaying=circuitPlayer;circuitWeekPlaying=circuitRound.Week;}
+            if(circuit){circuitPlaying=circuitPlayer;circuitWeekPlaying=circuitRound.Week;circuitRoundOpen=true;}
             // RallyDirector seeds the match from the counter, then counts it: the number this match was played with is one less.
             matchNumber=daily.HasValue||circuit?-1:nextCounter-1;
             if(fromPlay&&!FirstMatchEvaluated&&!OldServe){firstMatch=rally.Match;firstMatchMisses=0;}

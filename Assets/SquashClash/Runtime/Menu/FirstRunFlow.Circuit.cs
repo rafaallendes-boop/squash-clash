@@ -13,17 +13,20 @@ namespace SquashClash.Runtime.Menu
     public sealed partial class FirstRunFlow
     {
         private VisualElement circuitLayer;
-        private Label circuitWeek, circuitReport, circuitStanding, circuitNext, circuitProjected;
+        private Label circuitWeek, circuitReport, circuitStanding, circuitNext, circuitRematch, circuitPrize, circuitProjected;
         private Label[] circuitRows;
         private Button circuitPlay, dailyCircuit;
         private CircuitSeason circuitSeason;
         private CircuitWeekReport circuitReportPending;
         private int circuitPlaying = -1, circuitWeekPlaying, launchCircuitPlayer = -1;
+        // The match on court is the round itself; once its result is in, every other match against that rival is a friendly.
+        private bool circuitRoundOpen, circuitCoinsOpen;
 
         // The circuit rival of the match on court (a roster index), or -1.
         internal int CircuitPlaying => circuitPlaying;
         // What the result card's «Siguiente…» button reads.
-        internal string NextStageText => circuitPlaying >= 0 ? CircuitText.NextRoundText : CareerLadder.NextStageText;
+        internal string NextStageText => circuitPlaying < 0 ? CareerLadder.NextStageText :
+            circuitSeason.CanRematch ? CircuitText.PlayText(circuitSeason) : CircuitText.NextRoundText;
         private int CircuitToday => CircuitWeek.FromDate(ReadDailyDate());
 
         private void BuildCircuit()
@@ -52,6 +55,12 @@ namespace SquashClash.Runtime.Menu
             circuitNext.name = "circuit-next";
             circuitNext.AddToClassList("sc-circuit-next");
             body.Add(circuitNext);
+            circuitRematch = Text("", "sc-credits-text");
+            circuitRematch.name = "circuit-rematch";
+            body.Add(circuitRematch);
+            circuitPrize = Text(CircuitText.PrizeLine, "sc-credits-fine");
+            circuitPrize.name = "circuit-prize";
+            body.Add(circuitPrize);
             circuitProjected = Text("", "sc-credits-fine");
             circuitProjected.name = "circuit-projected";
             body.Add(circuitProjected);
@@ -114,6 +123,7 @@ namespace SquashClash.Runtime.Menu
             circuitReport.text = notice ? CircuitText.ReportLine(circuitReportPending) : "";
             circuitStanding.text = CircuitText.Standing(season);
             circuitNext.text = CircuitText.NextLine(season);
+            circuitRematch.text = CircuitText.RematchLine(season);
             circuitProjected.style.display = season.HumanEntered ? DisplayStyle.Flex : DisplayStyle.None;
             circuitProjected.text = CircuitText.Projected(season);
             var order = season.Ranking();
@@ -146,12 +156,19 @@ namespace SquashClash.Runtime.Menu
             return season.NextOpponent == rival ? season : null;
         }
 
+        // The semi-final and the final are played with a boss's persona (spec, §7.2); null in the quarter-finals.
+        private static PersonaRival CircuitPersona(CircuitSeason season, CircuitPlayer rival) => season.NextPersona == RivalPersonaId.None ? null
+            : new PersonaRival(season.NextPersona, rival.Name, CircuitText.Scout(season.NextPersona), rival.Style, rival.Level);
+
         // The result card's line for a counted circuit match, written once: the round goes into the save and «Siguiente ronda» opens when
-        // there is one. A rematch from the card, or a match the week moved past, leaves the save alone and returns "".
+        // there is one, or «Jugar la revancha» after a loss. A friendly from the card, or a match the week moved past, leaves the save alone and
+        // returns "".
         private string CircuitResult(bool humanWon, bool counted)
         {
             int rival = circuitPlaying;
-            if (!counted) return "";
+            circuitCoinsOpen = false;
+            if (!counted || !circuitRoundOpen) return "";
+            circuitRoundOpen = false;
             var player = CircuitRoster.Players[rival];
             if (rally.Level != player.Level || rally.Style != player.Style) return "";
             var season = CircuitProgress.Load(CircuitToday, out var report);
@@ -162,11 +179,23 @@ namespace SquashClash.Runtime.Menu
             var outcome = season.RecordHumanMatch(humanWon);
             CircuitProgress.Save(season);
             app.UserEvents?.Menu("circuit", "round-" + (round + 1) + "-" + outcome.ToString().ToLowerInvariant());
-            CareerNextStageReady = outcome == CircuitMatchOutcome.Advanced;
+            CareerNextStageReady = season.NextOpponent >= 0;
+            circuitCoinsOpen = true;
             return CircuitText.ResultLine(outcome, season);
         }
 
-        // «Siguiente ronda» on the result card: the next round of the same week, at once. A week that moved on goes back to the menu.
+        // The Titan's coins for the round the card just wrote, once (spec, §7.3). Called only to pay a Titan in use; otherwise they wait in the
+        // save. Marked as paid before they are handed over, so closing the app in between never pays twice.
+        internal int TakeCircuitCoins()
+        {
+            if (!circuitCoinsOpen) return 0;
+            circuitCoinsOpen = false;
+            int coins = circuitSeason.TakeCoins();
+            if (coins > 0) CircuitProgress.Save(circuitSeason);
+            return coins;
+        }
+
+        // «Siguiente ronda» or «Jugar la revancha» on the result card: the week's next match, at once. A week that moved on goes back to the menu.
         private void PlayNextCircuitRound()
         {
             if (app == null || !CareerNextStageReady || !rally.CanStart) return;

@@ -41,7 +41,7 @@ namespace SquashClash.Runtime.Menu
         {
             if (!MatchIntroView.On) return false;
             var source = daily.HasValue ? MatchIntroSource.Daily : challengeCode.HasValue ? MatchIntroSource.Challenge :
-                stage >= 0 ? MatchIntroSource.Career : MatchIntroSource.Classic;
+                stage >= 0 ? MatchIntroSource.Career : launchCircuitPlayer >= 0 ? MatchIntroSource.Circuit : MatchIntroSource.Classic;
             var kind = MatchIntroPlan.For(source, stage >= 0 ? CareerLadder.Stages[stage] : null);
             // A boss shows its poster first and the «VS» follows it (PresentMatch).
             if (kind == MatchIntroKind.None || kind == MatchIntroKind.Boss) return false;
