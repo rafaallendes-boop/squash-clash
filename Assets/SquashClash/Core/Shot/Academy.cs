@@ -125,9 +125,9 @@ namespace SquashClash.Core.Shot
             landing == AcademyLanding.None ? "" : Loc.Get("academy.landing." + landing.ToString().ToLowerInvariant());
 
         // What the next star asks for.
-        public static string Goal(int stars) => stars == 0 ? Loc.Format("academy.goal.one", InTimeForOne)
-            : stars == 1 ? Loc.Format("academy.goal.two", InZoneForTwo)
-            : stars == 2 ? Loc.Format("academy.goal.three", InZoneForThree) : Loc.Get("academy.goal.done");
+        public static string Goal(int stars) => stars == 0 ? Loc.Format("academy.goal.first", InTimeForOne)
+            : stars == 1 ? Loc.Format("academy.goal.second", InZoneForTwo)
+            : stars == 2 ? Loc.Format("academy.goal.third", InZoneForThree) : Loc.Get("academy.goal.done");
 
         // Until the timing star is won, the advice is about the most repeated timing miss; then, about where the ball goes.
         public static string Tip(ShotDrillRun run)

@@ -284,9 +284,9 @@ namespace SquashClash.Core.Localization
             T("academy.stars.other","{0} estrellas","{0} stars");
             T("academy.record.new","¡Nueva marca! {0}","New best! {0}");
             T("academy.record.best","Tu marca: {0}","Your best: {0}");
-            T("academy.goal.one","Primera estrella: {0} golpes a tiempo.","First star: {0} strokes in time.");
-            T("academy.goal.two","Segunda estrella: {0} en la zona.","Second star: {0} in the zone.");
-            T("academy.goal.three","Tercera estrella: {0} en la zona.","Third star: {0} in the zone.");
+            T("academy.goal.first","Primera estrella: {0} golpes a tiempo.","First star: {0} strokes in time.");
+            T("academy.goal.second","Segunda estrella: {0} en la zona.","Second star: {0} in the zone.");
+            T("academy.goal.third","Tercera estrella: {0} en la zona.","Third star: {0} in the zone.");
             T("academy.goal.done","Las tres estrellas. ¡Golpe dominado!","All three stars. Stroke mastered!");
             T("academy.tip.early.one","Soltaste antes de tiempo 1 vez. Espera a que el anillo calce dentro del triángulo.","You released too early once. Wait until the ring fits inside the triangle.");
             T("academy.tip.early.other","Soltaste antes de tiempo {0} veces. Espera a que el anillo calce dentro del triángulo.","You released too early {0} times. Wait until the ring fits inside the triangle.");
