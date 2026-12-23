@@ -151,6 +151,7 @@ namespace SquashClash.Runtime.Menu
             header=root.Q("boot-header");
             picker=new PlayerPicker(app,root,ClosePlayer);
             BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildDaily();BuildSettings();BuildMatchSetup();BuildMatchIntro();gameObject.AddComponent<SquashClash.Runtime.Visual.MatchCelebrationPose>().Initialize(app,rally,this,hud);SelectLevel(Level);hud.MenuRequested+=OpenMenu;hud.NextStageRequested+=PlayNextStage;
+            gameObject.AddComponent<SquashClash.Runtime.Visual.BossGesturePose>().Initialize(app,rally);
             rally.ModeChanged+=OnDrillRallyModeChanged;
             rally.RallyStarted+=OnFirstMatchRallyStarted;rally.PointEnded+=OnFirstMatchPointEnded;hud.PracticeRequested+=OpenOfferedPractice;
             // Device robustness: the layers cover the whole screen; what they show stays inside the safe area.

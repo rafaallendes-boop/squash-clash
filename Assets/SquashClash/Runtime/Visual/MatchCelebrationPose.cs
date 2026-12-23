@@ -16,7 +16,6 @@ namespace SquashClash.Runtime.Visual
         public static bool On { get; set; } = true;
         // P3, delegated to SC-Lead: whoever wins celebrates.
         private const MatchCelebrationAudience Audience = MatchCelebrationAudience.AnyWinner;
-        private const float UpperArm = .27f, Forearm = .26f, GripBack = .32f;
         // Loser's timeline: the pats end here and the racket goes down until here.
         private const double PatsEnd = .60, LowerEnd = 1.60;
         // Toward the back glass, where the camera is: the figures' front is -z, the front wall.
@@ -29,9 +28,10 @@ namespace SquashClash.Runtime.Visual
         {
             public CharacterView View;
             public RacketGreetingPose Greeting;
-            public Transform Body, Head, Racket, Shadow;
+            public Transform Body, Head, Shadow;
+            public FigureArms Arms;
             public Transform[] Turned;
-            public readonly Transform[] Shoe = new Transform[2], Upper = new Transform[2], Lower = new Transform[2];
+            public readonly Transform[] Shoe = new Transform[2];
         }
 
         private readonly MatchCelebration celebration = new MatchCelebration();
@@ -97,7 +97,7 @@ namespace SquashClash.Runtime.Visual
             for (int i = 0; i < 2; i++)
             {
                 var role = MatchCelebration.RoleFor(celebration.Winner, i == 0, Audience);
-                if (role == MatchCelebrationRole.Winner) Win(figures[i], figures[1 - i], celebration.Elapsed);
+                if (role == MatchCelebrationRole.Winner) Win(figures[i], figures[1 - i], celebration.Elapsed, i == 1 && BossGestures.Has(rally.PersonaId));
                 else if (role == MatchCelebrationRole.Loser) Lose(figures[i], figures[1 - i], celebration.Elapsed);
             }
         }
@@ -122,17 +122,11 @@ namespace SquashClash.Runtime.Visual
             var root = view.transform;
             var figure = new Figure
             {
-                View = view, Greeting = greeting, Body = body, Head = root.Find("Head"), Racket = root.Find("Racket"),
+                View = view, Greeting = greeting, Body = body, Head = root.Find("Head"), Arms = new FigureArms(root),
                 Shadow = root.Find("Contact shadow"), Turned = new Transform[Parts.Length]
             };
             for (int i = 0; i < Parts.Length; i++) figure.Turned[i] = root.Find(Parts[i]);
-            for (int i = 0; i < 2; i++)
-            {
-                string side = i == 0 ? "L" : "R";
-                figure.Shoe[i] = root.Find("Shoe" + side);
-                figure.Upper[i] = root.Find("UpperArm" + side);
-                figure.Lower[i] = root.Find("Forearm" + side);
-            }
+            for (int i = 0; i < 2; i++) figure.Shoe[i] = root.Find("Shoe" + (i == 0 ? "L" : "R"));
             return figure;
         }
 
@@ -144,7 +138,8 @@ namespace SquashClash.Runtime.Visual
         }
 
         // ---- the winner: turns to the gallery, raises the racket and the free fist, holds, lowers ----
-        private static void Win(Figure figure, Figure other, double t)
+        // bothHands: Santi's (spec 2026-12-22-jefes-personalidad, §3), the racket upright over the head with both hands on its handle.
+        private static void Win(Figure figure, Figure other, double t, bool bothHands)
         {
             float heading = Heading(figure, other);
             var turn = Quaternion.Euler(0, heading, 0);
@@ -158,13 +153,15 @@ namespace SquashClash.Runtime.Visual
                 var outward = turn * new Vector3(AthletePoser.Sign(racketArm), 0, 0);
                 var side = turn * new Vector3(AthletePoser.Sign(free), 0, 0);
                 float down = t <= LowerEnd ? 0 : lowered;
-                var shoulder = figure.Upper[racketArm].localPosition;
-                var wrist = Vector3.Lerp(shoulder + outward * .10f + up * .50f + front * .08f, shoulder + outward * .08f - up * .36f + front * .26f, down);
-                Reach(figure, racketArm, wrist, outward, weight);
-                Hold(figure, racketArm, Vector3.Slerp((up + outward * .2f).normalized, (front - outward * .35f - up * .1f).normalized, down), Vector3.Slerp(front, up, down), weight);
-                var freeShoulder = figure.Upper[free].localPosition;
-                var fist = Vector3.Lerp(freeShoulder + side * .20f + up * .30f + front * .12f, freeShoulder + side * .10f - up * .48f + front * .06f, down);
-                Reach(figure, free, fist, side - up * .5f, weight);
+                var shoulder = figure.Arms.Shoulder(racketArm);
+                var raised = bothHands ? (shoulder + figure.Arms.Shoulder(free)) / 2 + up * .43f + front * .16f : shoulder + outward * .10f + up * .50f + front * .08f;
+                var wrist = Vector3.Lerp(raised, shoulder + outward * .08f - up * .36f + front * .26f, down);
+                figure.Arms.Reach(racketArm, wrist, outward, weight);
+                figure.Arms.Hold(racketArm, Vector3.Slerp(bothHands ? up : (up + outward * .2f).normalized, (front - outward * .35f - up * .1f).normalized, down), Vector3.Slerp(front, up, down), weight);
+                var freeShoulder = figure.Arms.Shoulder(free);
+                var high = bothHands ? figure.Arms.Wrist(racketArm) + up * .08f : freeShoulder + side * .20f + up * .30f + front * .12f;
+                var fist = Vector3.Lerp(high, freeShoulder + side * .10f - up * .48f + front * .06f, down);
+                figure.Arms.Reach(free, fist, side - up * .5f, weight);
             }
             float gallery = MatchCelebration.GalleryTurn(t);
             figure.Head.localRotation = Quaternion.Slerp(figure.Head.localRotation, turn * HeadAhead, gallery);
@@ -180,7 +177,7 @@ namespace SquashClash.Runtime.Visual
             int racketArm = figure.View.RacketHand < 0 ? 1 : 0, free = 1 - racketArm;
             var outward = turn * new Vector3(AthletePoser.Sign(racketArm), 0, 0);
             var side = turn * new Vector3(AthletePoser.Sign(free), 0, 0);
-            var shoulder = figure.Upper[racketArm].localPosition;
+            var shoulder = figure.Arms.Shoulder(racketArm);
 
             // Held out across the body at the waist, strings to the front.
             var presented = shoulder - outward * .02f - up * .28f + front * .28f;
@@ -191,44 +188,19 @@ namespace SquashClash.Runtime.Visual
             float weight = t < PatsEnd ? MatchCelebration.RacketPresent(t) : 1;
             if (weight <= 0) return;
 
-            var freeRest = Wrist(figure, free);
-            Reach(figure, racketArm, wrist, outward, weight);
-            Hold(figure, racketArm, aim, front, weight);
+            var freeRest = figure.Arms.Wrist(free);
+            figure.Arms.Reach(racketArm, wrist, outward, weight);
+            figure.Arms.Hold(racketArm, aim, front, weight);
 
             // The free hand hovers in front of the strings and touches them on each clap; then it goes back to where it was.
-            var strings = figure.Racket.localPosition;
+            var strings = figure.Arms.Racket.localPosition;
             var hand = Vector3.Lerp(strings + front * .16f, strings + front * .04f, MatchCelebration.Clap(t));
             float back = t < PatsEnd ? 0 : Ease(t, PatsEnd, 1.0);
-            Reach(figure, free, Vector3.Lerp(hand, freeRest, back), side - up * .5f, weight);
+            figure.Arms.Reach(free, Vector3.Lerp(hand, freeRest, back), side - up * .5f, weight);
             figure.Head.localRotation = Quaternion.Slerp(figure.Head.localRotation, turn * HeadAhead, weight);
         }
 
         private static float Ease(double t, double from, double to) => Mathf.SmoothStep(0, 1, (float)((t - from) / (to - from)));
-
-        private static Vector3 Wrist(Figure figure, int arm)
-        {
-            var lower = figure.Lower[arm];
-            return lower.localPosition + lower.localRotation * Vector3.up * lower.localScale.y;
-        }
-
-        // Moves an arm from where it was drawn toward a wrist target, from the shoulder it already has.
-        private static void Reach(Figure figure, int arm, Vector3 target, Vector3 elbowHint, float weight)
-        {
-            var shoulder = figure.Upper[arm].localPosition;
-            var hint = Vector3.Slerp((figure.Lower[arm].localPosition - shoulder).normalized, elbowHint.normalized, weight);
-            var elbow = VisualKit.Joint(shoulder, Vector3.Lerp(Wrist(figure, arm), target, weight), UpperArm, Forearm, hint, out var wrist);
-            VisualKit.Bone(figure.Upper[arm], shoulder, elbow);
-            VisualKit.Bone(figure.Lower[arm], elbow, wrist);
-        }
-
-        // The racket hangs from the wrist along its handle, so the grip never slips.
-        private static void Hold(Figure figure, int arm, Vector3 aim, Vector3 face, float weight)
-        {
-            var flat = face - aim * Vector3.Dot(face, aim);
-            var target = Quaternion.LookRotation(aim, flat.sqrMagnitude > 1e-4f ? flat : Vector3.up);
-            var turn = Quaternion.Slerp(figure.Racket.localRotation, target, weight);
-            figure.Racket.SetLocalPositionAndRotation(Wrist(figure, arm) + turn * Vector3.forward * GripBack, turn);
-        }
 
         // Turns the whole drawing about the figure's vertical axis, as the greeting does. CharacterView and the greeting write every one of
         // these again in the next frame, so nothing piles up and nothing has to be put back.
