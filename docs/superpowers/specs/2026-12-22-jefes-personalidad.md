@@ -69,7 +69,7 @@ La cámara está detrás de los jugadores, así que casi siempre se les ve la es
 
 - **Pose en la intro «VS»**, que la tabla no tenía: apunta la raqueta al piso, da dos toques y deja la otra mano en la cadera. Es su mismo gesto de espera, visto de cerca.
 - **Regla 3:** Santi suele llegar a la T cerca de 1 s después del punto. El gesto lo espera hasta 1,35 s, dentro de la misma ventana de 1,1 a 2,3 s. Si no llega a tiempo, lo hace en la siguiente pausa de tu saque de ese juego.
-- **Regla 4, desviación por confirmar:** «raqueta vertical en alto» y «ningún giro supera el mayor de la celebración común» no caben juntas. En reposo la raqueta apunta atrás y abajo, así que dejarla vertical pide 97° como mínimo y el mayor giro común es de 87,5°. Se siguió la tabla. El tronco y la cabeza se mueven igual que en la común y los brazos superiores quedan bajo su tope; el antebrazo y la raqueta lo pasan.
+- **Regla 4, excepción solo para este gesto** (la raqueta vertical de Santi al ganar un punto; se confirma en el iPhone). La regla general no cambia y sigue valiendo para los demás. «Raqueta vertical en alto» y «ningún giro supera el mayor de la celebración común» no caben juntas: en reposo la raqueta apunta atrás y abajo, dejarla vertical pide 97° como mínimo y el mayor giro común es de 87,5°. El tronco y la cabeza se mueven igual que en la común y los brazos superiores quedan bajo su tope; solo el antebrazo y la raqueta lo pasan.
 
 ## 4. Estilo de juego y avisos
 
