@@ -91,7 +91,51 @@ Se reportan tras cada partido que cuenta, solo con valor mayor que 0.
 - En el iPhone no se probó: el inicio de sesión, la pantalla de logros, los reportes ni el regreso desde la hoja de Game Center.
 - Con la sesión iniciada, «Tus récords» muestra «Volver» y «Logros» a medias, como el pie del Camino. Sin sesión se ve igual que hoy.
 
-## 8. Comandos en el Mac
+## 8. Corridas en el Mac (lista corta)
+
+Estado al 23 dic: la rama tiene `main` `869e0d54` integrado (merge `8d2fcaaa`, sin conflictos). El CI de GitHub (#280) corrió la suite completa de EditMode sobre `4c9b2af1` y dio verde, así que Core, Runtime, Editor y los tests de EditMode **compilan** fuera del iPhone. Lo que nadie ha compilado es la rama iOS de `GameCenterService`.
+
+Con un carril de Unity (§3 de AGENTS):
+
+1. **Filtradas** (pocos minutos):
+   ```bash
+   scripts/test.sh editmode "SquashClash.Core.Tests.Rally.AchievementRulesTests|SquashClash.Core.Tests.Rally.GameCenterLocalTests|SquashClash.Core.Tests.Rally.DailyStreakTests|SquashClash.Core.Tests.IosReleaseLaneTests|SquashClash.Core.Tests.Localization.LocTests"
+   ```
+2. **Suite completa una vez por PR**, sobre el head final: `scripts/test.sh editmode`, `scripts/test.sh playmode` y `scripts/check-release.sh`. EditMode ya la cubre el CI; PlayMode solo corre en el Mac.
+3. **Exportación de prueba sin subir**, el único modo de compilar la parte de iPhone: `scripts/release-ios.sh --export` (paso 1 de AGENTS §8; con `--export` el archivo queda en `Builds/Release/export` y no se sube). No ejecutar el paso 2 (`xcodebuild -exportArchive … ExportOptions-upload.plist`). Correrla en el worktree de esta rama, que tiene su propio `Builds/`, para no pisar el archivo de la 1.1.0. Comprobar:
+   - que el archivo sale sin errores de compilación (en particular, ningún CS0619 por `Social`);
+   - que el proyecto exportado tiene `SquashTitans.entitlements` con `com.apple.developer.game-center`;
+   - que `Info.plist` no lista `gamekit` en `UIRequiredDeviceCapabilities`;
+   - que `GameKit.framework` aparece enlazado como opcional en UnityFramework.
+
+Probar en el iPhone viene después, con una build de TestFlight para «Equipo» (sandbox de Game Center): inicio de sesión al abrir el menú, «Logros» en «Tus récords», ganar un partido en Fácil (primera victoria) y ver que la hoja de Game Center no tapa nada.
+
+## 9. Cotejo con App Store Connect
+
+Según el canal, los 14 logros, las 3 tablas y las insignias ya están creados en App Store Connect. Desde aquí no se puede leer App Store Connect, así que se cotejó lo que sí está en el repo: los 14 IDs y puntos del §3 son idénticos a `GameCenterIds` y `GameCenterIds.Points` (625 en total), las 3 tablas del §4 son las de `GameCenterIds.Leaderboards`, y las 14 insignias de `docs/release/game-center/` (1024×1024) llevan el nombre de cada ID.
+
+Rafael confirma en App Store Connect, una vez:
+
+- cada ID exacto, letra por letra (un error deja ese logro sin desbloquear para siempre);
+- cada logro con «Oculto: no» y «Se puede lograr más de una vez: no»;
+- cada tabla como clásica, entero, de mayor a menor y «mejor puntaje»;
+- que la sección Game Center de la versión que se envíe tenga los 14 logros y las 3 tablas agregados.
+
+## 10. Unión con la build 1.1.0
+
+`claude/build-1.1.0` (`5e40d99a`, con #286, #287, #288 y #289) ya contiene `main` `869e0d54`. Unirle esta rama da **un solo conflicto**, en `Assets/SquashClash/Tests/PlayMode/ZPrefsBackup.cs`: My Titan agregó sus dos claves a `TextKeys` y Game Center agregó la de la racha diaria en la misma línea. El arreglo es juntar las tres:
+
+```csharp
+private static readonly string[] TextKeys={CareerProgress.Key,CourtChoice.Key,ReviewProgressKey,TitanProfile.Key,TitanProfile.BrokenKey,DailyStreakStore.Key};
+```
+
+La línea `Keys` se une sola, y el resto (`LocStrings.cs`, `FirstRunFlow.cs`, `RallyHud.cs`) también, sin claves de texto repetidas. En la tarjeta de resultado, `ReportGameCenter` queda después de `ShowTitanReward`, como corresponde. La unión se probó en un árbol aparte y se descartó; no se mezcló nada en esta PR.
+
+## 11. Privacidad
+
+El borrador de la línea para la política y la revisión de App Privacy, con la fuente de Apple, está en [game-center/privacy-draft.md](game-center/privacy-draft.md). Sin publicar.
+
+## 12. Comandos de referencia
 
 Con el candado de Unity (§3 de AGENTS):
 
