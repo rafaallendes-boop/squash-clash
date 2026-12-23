@@ -2,7 +2,7 @@
 
 22 dic 2026 · RAL-215 · código en `84b06f09`, apilado sobre #286 · [spec](../superpowers/specs/2026-12-22-my-titan-vestuario.md) · [plan](../superpowers/plans/2026-12-22-my-titan-i2.md)
 
-**Estado: código terminado con pruebas filtradas en verde. Falta la corrida completa** de EditMode y PlayMode y `check-release`. No se corrió esta noche por decisión del product lead. No está listo para fusionar.
+**Estado (23 dic): código terminado y corrida completa en verde** sobre `959c5491`, que ya incluye `main` en `869e0d54`. Para fusionar faltan que entre antes #286, verlo en un iPhone y el sí de Rafael.
 
 **Autoría y revisión.** Spec, plan y diseño: Claude Opus 5.6. Código y tests: subagentes Claude Sonnet 5.6. Revisión: Claude Opus, **no independiente**. Sin Codex.
 
@@ -12,6 +12,23 @@
 - Tocar algo propio lo pone. Tocar algo que no es propio solo se lo prueba; comprarlo es otro botón, que dice el precio o cuánto falta.
 - Las monedas solo se ganan jugando. Ningún artículo cambia el partido.
 - El guardado pasa a la versión 2 y lee los de la versión 1 sin perder nada.
+
+## Corrida completa
+
+23 dic 2026, de 07:30 a 08:19 hora de Chile, en el Mac de Rafael, sobre `959c5491`. Una sola corrida, sin repeticiones.
+
+| Puerta | Resultado | Duración |
+|---|---|---|
+| EditMode completo | 2436 de 2436 | 3 min |
+| PlayMode completo | 2807 de 2807 | 45 min |
+| `check-release`, perfiles dev y prod | OK | 1 min |
+
+Ninguna prueba omitida ni inconclusa. AutoQA no se corrió: el cambio no toca timing, gesto ni contrato. Los XML y logs quedan en el worktree, sin versionar, en `Logs/evidence/i2-full-959c5491/`. Lo posterior a `959c5491` es solo este informe.
+
+SHA-256 de los XML:
+
+- EditMode: `a68dc34d8508998a064ce44475a7d93bf9a1337743dfb1ad941f1c4f1fa655bb`
+- PlayMode: `2ad51101b6c9c7a2cf3c863a7efb17d21f5a24cf85d67106ea43fa48efb06930`
 
 ## Pruebas filtradas
 
@@ -51,8 +68,8 @@ En cuatro pruebas existentes cambió un número: la versión que representa «m�
 
 **Próximo paso**
 
-1. Revisar la PR y pedir la ventana para la corrida completa, una sola vez, sobre el head integrado con `main`.
-2. Después de fusionar #286, cambiar la base de esta PR a `main`.
+1. Probar en el iPhone lo de abajo y pedir el sí de Rafael, primero para #286 y después para esta PR.
+2. Después de fusionar #286, cambiar la base de esta PR a `main`. Si `main` trae código nuevo para entonces, la corrida del 23 dic no cubre ese head.
 3. El incremento 3 (RAL-216) no está empezado.
 
 **En el iPhone:** si se distingue lo puesto de lo que se está probando, si los lentes se notan desde la cámara del partido, y si los precios se sienten justos.
