@@ -54,6 +54,7 @@ namespace SquashClash.Runtime.App
 
         private CharacterView figure;private AppBootstrap app;private RallyDirector rally;
         private Transform torso,head,racket;private readonly Transform[] upper=new Transform[2],lower=new Transform[2];
+        private FigureArms arms;
         private MatchScore match;private int gamesClosed;
         private bool cancelled,swung;private double resumeAt=-1;private int lastFrame=-1;
 
@@ -133,6 +134,12 @@ namespace SquashClash.Runtime.App
             // The height the loser's racket had before the trunk took it down with it.
             float floor=Mathf.Min(racket.position.y,RacketFloor),amount=weight*Intensity;
             MoveTrunk(won,side,amount);
+            // A boss with a gesture of his own celebrates with it (spec 2026-12-22-jefes-personalidad, §3): same trunk, window and envelope.
+            if (won && !IsHuman && BossGestures.Has(rally.PersonaId))
+            {
+                BossGesturePose.RaiseUpright(arms ??= new FigureArms(figure.transform), arm, weight, Intensity);
+                return;
+            }
             var shoulder=upper[arm].position;var reach=racket.position-shoulder;
             var axis=Vector3.Cross(reach,Vector3.up);
             if(axis.sqrMagnitude>1e-8f)

@@ -6,8 +6,8 @@ using SquashClash.Core.Players;
 
 namespace SquashClash.Core.Rally
 {
-    // The three poses of §7, in the order a matching pair moves the player along.
-    public enum MatchIntroStance { CrossedArms, RacketSpin, WarmUpHops }
+    // The three poses of §7, in the order a matching pair moves the player along, and after them a boss's own (spec 2026-12-22-jefes-personalidad).
+    public enum MatchIntroStance { CrossedArms, RacketSpin, WarmUpHops, OwnsTheT }
 
     public sealed class MatchIntroSide
     {
@@ -66,6 +66,11 @@ namespace SquashClash.Core.Rally
             int space = stage.Rival.IndexOf(' ');
             card.Rival.FirstName = space < 0 ? "" : stage.Rival.Substring(0, space);
             card.Rival.Name = stage.Rival.Substring(space + 1);
+            if (BossGestures.Has(stage))
+            {
+                card.Rival.Stance = MatchIntroStance.OwnsTheT;
+                card.Player.Stance = StanceForProfile(card.Player.ProfileId);
+            }
             if (stage.IsMiniBoss) card.Quote = Loc.Get("career.quote." + stage.Number);
             return card;
         }
