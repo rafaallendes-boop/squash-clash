@@ -28,7 +28,7 @@ Los dos fallos de la primera corrida eran de esta entrega. Unos textos usaban no
 
 **La suite completa, `check-release` y AutoQA se corren una sola vez, en la rama de integración de la 1.1.0**, como permite AGENTS §3.
 
-**Esa suite encontró un fallo de esta entrega, sin corregir:** `ZPlayerLocalizationTests.PlayerScreensUseTheSelectedLanguage(Spanish)`. El texto inglés «Long» aparece en «Long Beach», la etapa 9 del Camino, y el test lo toma por inglés en una pantalla en español. Ese test debió estar entre las pantallas vecinas de arriba. Se propone usar «Too long»; espera el sí de Rafael.
+**Esa suite encontró un fallo de esta entrega, ya corregido en `6740cb21` con el sí de Rafael:** `ZPlayerLocalizationTests.PlayerScreensUseTheSelectedLanguage(Spanish)`. El texto inglés «Long» aparecía en «Long Beach», la etapa 9 del Camino, y el test lo tomaba por inglés en una pantalla en español. Ahora dice «Too long»; el español y el test no cambian. Ese test debió estar entre las pantallas vecinas de arriba. Con el arreglo: PlayMode de idioma y Academia 34 de 34, EditMode 126 de 126.
 
 Miré las capturas a 375×667 y 402×874, en español e inglés: las pantallas caben y las zonas se distinguen. En ellas el aviso sale más arriba que en el juego, porque la captura usa el alto de la ventana de Unity y no el del teléfono. En el juego va bajo la cancha, como los avisos de siempre.
 
