@@ -15,7 +15,7 @@ namespace SquashClash.Runtime.Visual
         internal const string AllRound = PlayerCatalog.ReferenceId, Retriever = PlayerCatalog.RetrieverId,
             Finisher = PlayerCatalog.FinisherId, Tactician = PlayerCatalog.TacticianId;
         private static Color Dye(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
-        private static readonly Color Cream = Dye(0xfff3d8), Ink = Dye(0x201e2b), Brass = Dye(0xffb657);
+        private static readonly Color Cream = Dye(0xfff3d8), Ink = Dye(0x201e2b), Brass = Dye(0xffb657), Goggle = Dye(0x211c26);
         public static string KnownId(string id) => id == Retriever || id == Finisher || id == Tactician ? id : AllRound;
 
         public static Palette Kit(string id, bool away = false)
@@ -218,21 +218,22 @@ namespace SquashClash.Runtime.Visual
                             .122f * Mathf.Sin(a), .069f, .066f, .064f, sides: 6);
                     }
                     Oval(hair, 0, .226f, .153f, .139f, .103f, .118f, sides: 12, rows: 6);
-                    Oval(kit.Shirt, .109f, .013f, .212f, .03f, .10f, .022f, 35);
-                    Oval(kit.Shirt, -.025f, .015f, .228f, .026f, .09f, .022f, -18);
-                    Band(kit.Shirt, .044f, .104f);
+                    Color ribbon = look.Bands ?? kit.Shirt;
+                    Oval(ribbon, .109f, .013f, .212f, .03f, .10f, .022f, 35);
+                    Oval(ribbon, -.025f, .015f, .228f, .026f, .09f, .022f, -18);
+                    Band(ribbon, .044f, .104f);
                     break;
                 case AthleteHair.Crop:
                     // High cropped ridge, shaved sides and a contrasting temple line.
                     for (int i = -2; i <= 2; i++)
                         Oval(i % 2 == 0 ? look.CropDark : look.CropLight, i * .047f, .19f, .01f,
                             .047f, .081f - Mathf.Abs(i) * .013f, .192f, -12, 10, 5);
-                    Band(hair, .052f, .102f);
+                    Band(look.Bands ?? hair, .052f, .102f);
                     break;
                 case AthleteHair.Bun:
                     Oval(hair, 0, -.015f, .212f, .076f, .086f, .068f);
                     Oval(highlight, .04f, -.134f, .245f, .083f, .142f, .081f, 14);
-                    Band(kit.Accent, .049f, .112f);
+                    Band(look.Bands ?? kit.Accent, .049f, .112f);
                     Oval(kit.Shirt, 0, .073f, -.156f, .189f, .017f, .132f, sides: 14);
                     break;
                 default:
@@ -240,11 +241,67 @@ namespace SquashClash.Runtime.Visual
                     Oval(hair, -.023f, .176f, -.074f, .174f, .086f, .129f, -17, 12, 6);
                     Oval(highlight, -.041f, .193f, -.125f, .145f, .045f, .075f, -19, 10, 5);
                     Oval(hair, .093f, .148f, -.112f, .092f, .057f, .097f, -36);
-                    Band(kit.Accent, .05f, .093f);
+                    Band(look.Bands ?? kit.Accent, .05f, .093f);
                     break;
             }
+            if (look.Lens.HasValue) Eyewear(look.Lens.Value);
             for (int i = 0; i < vertices.Count; i++) vertices[i] *= HeadScale;
             Write(mesh);
+        }
+
+        // A flat quad a-b-c-d, its front toward `facing` whatever way round the corners come.
+        private void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 facing, Color colour)
+        {
+            int i = vertices.Count;
+            Vertex(a, facing, colour); Vertex(b, facing, colour); Vertex(c, facing, colour); Vertex(d, facing, colour);
+            bool front = Vector3.Dot(Vector3.Cross(b - a, c - a), facing) >= 0;
+            triangles.Add(i); triangles.Add(front ? i + 1 : i + 2); triangles.Add(front ? i + 2 : i + 1);
+            triangles.Add(i); triangles.Add(front ? i + 2 : i + 3); triangles.Add(front ? i + 3 : i + 2);
+        }
+
+        // Squash eyewear: two eight-sided frames just ahead of the eyes, a rim of glass inside each that leaves the eye open, a
+        // bridge and a strap round the head above the ears.
+        private void Eyewear(Color glass)
+        {
+            const int sides = 8;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var turn = Quaternion.Euler(0, -s * 19, 0);
+                var centre = new Vector3(s * .067f, -.022f, -.176f);
+                Vector3 ahead = turn * Vector3.back, depth = -ahead * .012f;
+                Vector3 At(int i, float rx, float ry)
+                {
+                    float a = 2 * Mathf.PI * (i + .5f) / sides;
+                    return centre + turn * new Vector3(rx * Mathf.Cos(a), ry * Mathf.Sin(a), 0);
+                }
+                for (int i = 0; i < sides; i++)
+                {
+                    Vector3 o0 = At(i, .054f, .042f), o1 = At(i + 1, .054f, .042f);
+                    Vector3 f0 = At(i, .045f, .035f), f1 = At(i + 1, .045f, .035f);
+                    Quad(o0, o1, f1, f0, ahead, Goggle);
+                    Quad(f0, f1, At(i + 1, .035f, .028f), At(i, .035f, .028f), ahead, glass);
+                    Quad(o0, o1, o1 + depth, o0 + depth, (o0 + o1) / 2 - centre, Goggle);
+                }
+            }
+            Quad(new Vector3(-.018f, -.014f, -.192f), new Vector3(.018f, -.014f, -.192f), new Vector3(.018f, -.004f, -.192f),
+                new Vector3(-.018f, -.004f, -.192f), Vector3.back, Goggle);
+            // From the outer edge of one lens, back past the temple and round the nape, to the other.
+            var strap = new[]
+            {
+                new Vector3(.116f, -.006f, -.158f), new Vector3(.17f, .004f, -.095f), new Vector3(.194f, .012f, 0),
+                new Vector3(.182f, .014f, .09f), new Vector3(.12f, .016f, .175f), new Vector3(0, .018f, .212f)
+            };
+            var half = new Vector3(0, .009f, 0);
+            for (int s = -1; s <= 1; s += 2)
+                for (int i = 0; i < strap.Length - 1; i++)
+                {
+                    var mirror = new Vector3(s, 1, 1);
+                    Vector3 a = Vector3.Scale(strap[i], mirror), b = Vector3.Scale(strap[i + 1], mirror);
+                    var outward = Vector3.Cross(Vector3.up, b - a);
+                    var middle = (a + b) / 2;
+                    if (Vector3.Dot(outward, new Vector3(middle.x, 0, middle.z)) < 0) outward = -outward;
+                    Quad(a - half, b - half, b + half, a + half, outward.normalized, Goggle);
+                }
         }
 
         private void Band(Color colour, float low, float high)
@@ -362,7 +419,7 @@ namespace SquashClash.Runtime.Visual
             // The forearm swells below the elbow and narrows to the wrist; a wristband; a fist round the grip, closed at its end
             // by a point on the axis (an open ring, even a narrow one, showed a hole through the hand in close-ups).
             Sculpt(new[] { (-.11f, .03f), (.05f, .056f), (.2f, .065f), (.42f, .056f), (.62f, .045f), (.86f, .04f), (.94f, .052f), (1.04f, .058f), (1.14f, .05f), (1.2f, .03f), (1.235f, .004f) },
-                new[] { (-.11f, kit.Skin), (.66f, kit.Shirt), (.82f, kit.Skin) });
+                new[] { (-.11f, kit.Skin), (.66f, look.Bands ?? kit.Shirt), (.82f, kit.Skin) });
             Tip(10, 1.24f, kit.Skin);
             Write(mesh);
         }
