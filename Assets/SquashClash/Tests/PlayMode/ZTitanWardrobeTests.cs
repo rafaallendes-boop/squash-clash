@@ -5,6 +5,7 @@ using NUnit.Framework;
 using SquashClash.Core.Localization;
 using SquashClash.Core.Players;
 using SquashClash.Core.Titan;
+using SquashClash.Runtime.Ball;
 using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Players;
 using SquashClash.Runtime.Titan;
@@ -13,6 +14,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
+using Object = UnityEngine.Object;
 
 namespace SquashClash.Runtime.Tests
 {
@@ -252,6 +254,67 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Studio, Is.Null);
             yield return Tap("menu-play");
             Assert.That(app.Players.Human.GetComponentInChildren<CharacterView>(true).Look.Frame, Is.EqualTo(racket), "not on court");
+        }
+
+        private static string Drawn(Transform figure) => string.Join("|", new[] { "Head", "ShoeL", "Racket", "Torso" }.Select(part =>
+        {
+            var mesh = figure.Find(part).GetComponent<MeshFilter>().sharedMesh;
+            return (string.Join(";", mesh.vertices.Select(v => v.ToString("F4"))) + "/" +
+                string.Join(";", mesh.colors32.Select(c => c.r + "," + c.g + "," + c.b))).GetHashCode().ToString();
+        }));
+
+        // Criterion 6: what was bought and is worn shows in the intro's figure and in the replay's, and the rival is the rival of always.
+        [UnityTest]
+        public IEnumerator BoughtPieces_ShowInTheIntroAndTheReplay_AndTheRivalIsUntouched()
+        {
+            bool intro = MatchIntroView.On;
+            var scratch = new List<GameObject>();
+            ReplayStage stage = null;
+            yield return Begin(Phones[2]);
+            try
+            {
+                var save = Store(1000);
+                foreach (var (slot, id) in new[] { (TitanSlot.Racket, "violet"), (TitanSlot.Shoes, "coral"), (TitanSlot.Eyewear, "amber") })
+                    Assert.That(TitanShop.Buy(save, slot, id), Is.EqualTo(TitanPurchase.Bought), id);
+                Assert.That(TitanProfile.Save(save), Is.True);
+                MatchIntroView.On = true;
+                Click("menu-play");
+                Refresh();
+                yield return null;
+                for (int i = 0; i < 30; i++) flow.TickMatchIntro(1f / 60);
+                var studio = flow.IntroStudio;
+                Assert.That(studio, Is.Not.Null);
+
+                Transform Reference(string profile, TitanLook titan)
+                {
+                    var figure = new GameObject("Wardrobe reference").AddComponent<CharacterView>();
+                    scratch.Add(figure.gameObject);
+                    if (titan != null) figure.InitializePortrait(profile, titan); else figure.InitializePortrait(profile, true);
+                    return figure.transform;
+                }
+                string dressed = Drawn(Reference(PlayerCatalog.ReferenceId, save.Look));
+                Assert.That(dressed, Is.Not.EqualTo(Drawn(Reference(PlayerCatalog.ReferenceId, TitanLook.Default.With(TitanSlot.Hair, "curls")))),
+                    "scenario: the pieces change the figure");
+                Assert.That(Drawn(studio.Player.transform), Is.EqualTo(dressed), "intro");
+                string opponent = studio.Rival.ProfileId;
+                Assert.That(Drawn(studio.Rival.transform), Is.EqualTo(Drawn(Reference(opponent, null))), "intro rival");
+
+                // The court figure is dressed as the match starts, once the intro is over; the replay copies it.
+                for (int i = 0; i < 1200 && flow.Screen == FirstRunScreen.MatchIntro; i++) flow.TickMatchIntro(1f / 60);
+                Refresh();
+                Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None), "scenario: the match is on");
+                stage = ReplayStage.TryCreate(Object.FindFirstObjectByType<BallView>(), app.Players);
+                Assert.That(stage, Is.Not.Null);
+                Assert.That(Drawn(stage.Figure(0)), Is.EqualTo(dressed), "replay");
+                string rival = Core.Rally.MatchIntroCard.RivalProfileId(rally.Style);
+                Assert.That(Drawn(stage.Figure(1)), Is.EqualTo(Drawn(Reference(rival, null))), "replay rival");
+            }
+            finally
+            {
+                stage?.Dispose();
+                foreach (var each in scratch) Object.Destroy(each);
+                MatchIntroView.On = intro;
+            }
         }
 
         [UnityTest]

@@ -352,6 +352,35 @@ namespace SquashClash.Runtime.Tests
             }
         }
 
+        // The area of the head mesh painted in one colour.
+        private static float Area(Mesh mesh, Color32 colour)
+        {
+            var v = mesh.vertices; var c = mesh.colors32; var t = mesh.triangles;
+            float area = 0;
+            for (int i = 0; i < t.Length; i += 3)
+                if (c[t[i]].Equals(colour) && c[t[i + 1]].Equals(colour) && c[t[i + 2]].Equals(colour))
+                    area += Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]).magnitude / 2;
+            return area;
+        }
+
+        // The bought colour has to read at a distance: it covers at least twice the glass ring it was first drawn as (0.00205).
+        [Test]
+        public void EveryEyewear_ShowsAClearAreaOfItsOwnColour()
+        {
+            root = new GameObject("Titan eyewear colour");
+            var figure = Live(true);
+            var colours = Sold(TitanSlot.Eyewear).ToDictionary(id => id,
+                id => (Color32)AthleteLook.Of(TitanLook.Default.With(TitanSlot.Eyewear, id)).Lens.GetValueOrDefault());
+            foreach (var worn in colours)
+            {
+                figure.SetTitan(TitanLook.Default.With(TitanSlot.Eyewear, worn.Key));
+                var head = MeshOf(figure, "Head");
+                Assert.That(Area(head, worn.Value), Is.GreaterThanOrEqualTo(2 * .00205f), worn.Key);
+                foreach (var other in colours.Where(o => o.Key != worn.Key))
+                    Assert.That(Area(head, other.Value), Is.Zero, worn.Key + " shows no " + other.Key);
+            }
+        }
+
         [Test]
         public void EveryShoeOnSale_KeepsAContrastingOutsole()
         {
