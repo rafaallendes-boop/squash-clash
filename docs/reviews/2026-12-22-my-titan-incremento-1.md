@@ -40,7 +40,6 @@ Las mallas de los cuatro jugadores clásicos son idénticas a las de `ff14d82a` 
 - El estilo de juego del Titán es uno de los cuatro actuales. Los atributos no entran en `PlayerTraits`.
 - La entrada es «Tu jugador»; el menú de inicio no cambia.
 - Una práctica muestra al Titán en uso, porque le da XP.
-- Las monedas nunca se venden (propuesta, falta que Rafael confirme).
 - Los números de XP, monedas y atributos son de partida.
 
 ## Límites conocidos
@@ -62,10 +61,8 @@ Las mallas de los cuatro jugadores clásicos son idénticas a las de `ff14d82a` 
 
 ## Para Rafael
 
-1. ¿Autoriza la corrección y una nueva corrida completa sobre el head corregido?
-2. ¿Los atributos deben llegar a cambiar el partido?
-3. ¿Basta con entrar por «Tu jugador»?
-4. ¿Confirma que las monedas nunca se venden?
-5. ¿Sale como 1.1 o dentro de la 1.2?
+**Abierta:** ¿autoriza la corrección y una nueva corrida completa sobre el head corregido? Hasta su respuesta no se corrige ni se corre Unity, y el incremento 2 no empieza.
+
+Las otras cuatro preguntas (balance, entrada, monedas y versión) ya tienen respuesta: [spec, §12](../superpowers/specs/2026-12-22-my-titan.md).
 
 **En el iPhone, cuando haya build:** teclado sobre el nombre, si se reconoce al Titán desde la cámara del partido, y fluidez al cambiar piezas.
