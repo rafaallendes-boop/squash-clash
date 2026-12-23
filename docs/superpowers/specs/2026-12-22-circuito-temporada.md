@@ -186,4 +186,18 @@ El rival de esas dos rondas elige sus golpes con una personalidad ya hecha de lo
 35. (PlayMode) La pantalla dice si la revancha está disponible o usada, y todo cabe en el SE y en el Pro, en los dos idiomas.
 36. (PlayMode) En cuartos el rival no tiene personalidad. En semifinal sí, con la dificultad normal de su estilo y nivel, y sus avisos llevan su nombre.
 37. (PlayMode) Con Mi Titán en uso, la tarjeta suma el premio y lo guarda una vez; un amistoso solo paga el partido. Sin él, el premio queda pendiente y se paga en la ronda siguiente.
-38. (EditMode) Los hashes de `RallyParams` y `DefaultPreset.json` no cambian.
+38. (PlayMode) Una ronda del circuito parte sin la pantalla «VS» del partido clásico, que anunciaría a otro rival. Queda la placa «vs» chica, como en el Desafío diario.
+39. (EditMode) Los hashes de `RallyParams` y `DefaultPreset.json` no cambian.
+
+### Cómo correr el incremento 3 en el Mac
+
+Reemplaza las listas de §5 y §6, que quedan como historia. Con un solo lock de Unity, tomado al principio y soltado al final. EditMode completo ya corre en GitHub; en el Mac se repite por la prueba que falla en Linux por entorno (AGENTS §3).
+
+1. `git checkout 320a74f7 && scripts/test.sh playmode ZCircuitFlowTests`: RED del incremento 3. Fallan por aserción o por elementos que faltan los casos de la revancha, la semifinal y las monedas.
+2. `git checkout claude/circuito-semanal-723r5i && scripts/test.sh playmode "ZCircuitFlowTests|ZCircuitScreenTests"`: GREEN, con las pantallas en el SE y el Pro.
+3. `scripts/test.sh playmode "ZRivalPersonaTests|ZPersonaNoticeTests|ZCareerNextStageTests|ZCareerRecordTests|ZTitanRewardTests|ZMatchIntroFlowTests|ZChallengeTests|ZChallengeReturnTests|ZStartMenuCleanupTests|ZMatchRetentionTests|ZPlayerLocalizationTests"`: lo que comparte código con el cambio.
+4. `scripts/test.sh editmode`: regresión completa.
+5. `scripts/test.sh playmode`: regresión completa, una vez, sobre el head final.
+6. `scripts/check-release.sh`.
+
+AutoQA no aplica: no se toca timing, gesto ni contrato. Si 4, 5 o 6 fallan, se registra y se detiene (AGENTS §2).

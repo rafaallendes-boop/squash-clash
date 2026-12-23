@@ -14,7 +14,7 @@ using UnityEngine.UIElements;
 
 namespace SquashClash.Runtime.Tests
 {
-    // «Circuito semanal», increment 2, criteria 21 to 26 and 34 to 37 (spec docs/superpowers/specs/2026-12-22-circuito-temporada.md): the entry on the
+    // «Circuito semanal», increment 2, criteria 21 to 26 and 34 to 38 (spec docs/superpowers/specs/2026-12-22-circuito-temporada.md): the entry on the
     // «Desafío diario» screen, the circuit screen in both languages, a round's match, the result card and Monday's notice. The score is set
     // through MatchScore.PointWon, like ZCareerNextStageTests. ZCareerPrefs saves and restores the circuit's key with the rest.
     public sealed class ZCircuitFlowTests : ZFirstRunFixture
@@ -252,6 +252,21 @@ namespace SquashClash.Runtime.Tests
             Assert.That(rally.PersonaRivalName, Is.EqualTo(CircuitRoster.Players[semi.NextOpponent].Name));
             var plain = RivalStyle.For(rally.Params, rally.Style);
             Assert.That(rally.RivalPlayStyle, Is.Not.EqualTo(plain), "he chooses as the boss does");
+        }
+
+        // The classic «VS» screen would announce a rival drawn for a classic match, not the circuit's.
+        [UnityTest]
+        public IEnumerator ARound_StartsWithoutTheClassicIntro()
+        {
+            bool wasOn = MatchIntroView.On;
+            try
+            {
+                MatchIntroView.On = true;
+                yield return OpenCircuit();
+                yield return Tap("circuit-play");
+                AssertRound(Expected());
+            }
+            finally { MatchIntroView.On = wasOn; }
         }
 
         // Criterion 37
