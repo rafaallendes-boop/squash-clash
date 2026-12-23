@@ -30,6 +30,8 @@ namespace SquashClash.Runtime.Rally
         // both read from what the HUD already sees; nothing is added to Core.
         public float MatchSeconds {get;private set;}
         public int LongestRally {get;private set;}
+        // Game Center: strokes of the longest point the player won in this match (the long rally achievement).
+        public int LongestRallyWon {get;private set;}
         private int countedPoints;
         // Stroke of the match (spec 2026-11-25): the player's tally for the match on screen, read from ShotResolved and PointEnded.
         public StrokeOfTheMatch Strokes {get;}=new StrokeOfTheMatch();
@@ -683,6 +685,17 @@ namespace SquashClash.Runtime.Rally
             return string.Join(" · ", scores);
         }
         public PointStreak PointStreak { get; } = new PointStreak();
+        // Game Center (docs/release/2026-12-22-game-center.md): once per result card of a counted match, after the records and the Camino
+        // are written. A daily won first grows the run of days on the phone, signed in or not. Off an iPhone archive that carries Game
+        // Center nothing is reported; not signed in, the achievements wait on the device (GameCenterService).
+        private void ReportGameCenter(bool counted,bool humanWon,DailyChallenge? daily)
+        {
+            if(!counted)return;
+            var streak=daily.HasValue&&humanWon?DailyStreakStore.RecordWin(daily.Value.Date):DailyStreakStore.Load();
+            if(!GameCenterService.Active)return;
+            GameCenterService.Report(AchievementRules.ForMatch(new MatchAchievementFacts(humanWon,rally.Level,rally.Match.BestOfThree,
+                rally.RivalPoints,LongestRallyWon,PersonalRecords.BestStreak,CareerProgress.Load().Won,daily.HasValue,streak.Best)));
+        }
         // Tally each completed point for records. A rematch or leaving clears the match totals.
         private void TrackMatch(bool active)
         {
@@ -690,7 +703,7 @@ namespace SquashClash.Runtime.Rally
             if(!active||rally.Match==null||rally.PointsPlayed<countedPoints)
             {
                 MatchSeconds=0;
-                LongestRally=0;
+                LongestRally=0;LongestRallyWon=0;
                 PointStreak.Reset();
                 countedPoints=0;
                 autopilotSeen=false;
@@ -708,6 +721,7 @@ namespace SquashClash.Runtime.Rally
                 {
                     var point=rally.LastPoint.Value;
                     LongestRally=Mathf.Max(LongestRally,point.Shots);
+                    if(point.Winner==PlayerId.Human)LongestRallyWon=Mathf.Max(LongestRallyWon,point.Shots);
                     PointStreak.OnPoint(point.Winner);
                 }
             }
@@ -834,6 +848,7 @@ namespace SquashClash.Runtime.Rally
                     var broken=counted?PersonalRecords.Apply(summary,rally.Match.IsStandardGame):null;
                     string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";ShowCareerLine(careerLine);ShowPersonaLine(over==1);ShowNextStage(over==1&&app.FirstRun?.CareerNextStageReady==true);
                     ShowChallenge(counted,rally.Match.Human,rally.Match.Rival);
+                    ReportGameCenter(counted,over==1,daily);
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     string recordLine=PersonalRecords.CardLine(broken);resultRecord.text=recordLine;resultRecord.style.display=recordLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     ShowGraduation(over==1);
