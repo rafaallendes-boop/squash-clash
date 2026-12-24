@@ -930,6 +930,8 @@
 .sc-touch-text { visibility: hidden; margin: 0; padding: 0; }
 /* The settings button: 2 each way, up to the edge of the inset. */
 .sc-menu-gear > .sc-touch-pad { left: -2px; right: -2px; top: -2px; bottom: -2px; }
+/* «Tu jugador» and the ways to play: 3 up and down, in gaps of 10 and 12. */
+.sc-menu-controls .unity-button.sc-menu-player > .sc-touch-pad, .sc-menu-controls .unity-button.sc-menu-mode > .sc-touch-pad { top: -3px; bottom: -3px; }
 /* Help links: 1 up to the tin's gap and 4 down. */
 #menu-links .unity-button.sc-menu-link > .sc-touch-pad { top: -1px; bottom: -4px; }
 /* Segments reach the row's edge, over its 2 u border; the chosen one has a 4 u lip. */

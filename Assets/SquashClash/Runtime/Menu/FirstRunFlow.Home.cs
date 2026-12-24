@@ -39,6 +39,7 @@ namespace SquashClash.Runtime.Menu
             play.AddToClassList("sc-menu-play");
             var player = Add(first, "menu-player", Loc.Get("menu.player"), OpenPlayer);
             player.AddToClassList("sc-menu-player");
+            TouchTarget.Extend(player);
             playerSwatch = Portrait(player, "menu-player-face", () => playerLook);
 
             menuNext = Add(controls, "menu-next", "", PlayNextFromMenu);
@@ -125,7 +126,7 @@ namespace SquashClash.Runtime.Menu
             var button = Add(parent, name, text, action);
             button.AddToClassList("sc-menu-mode");
             CobrePoster.AddSymbol(button, symbol);
-            return button;
+            return TouchTarget.Extend(button);
         }
 
         private Button Link(VisualElement parent, string name, string text, System.Action action)
