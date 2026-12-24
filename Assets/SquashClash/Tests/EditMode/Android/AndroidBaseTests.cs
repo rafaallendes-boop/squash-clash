@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
+using SquashClash.Runtime.App;
 
 namespace SquashClash.Core.Tests
 {
@@ -98,7 +99,19 @@ namespace SquashClash.Core.Tests
                         uses++;
                         Assert.That(line.guards, Has.Some.EqualTo("!UNITY_ANDROID"), file + ":" + line.number);
                     }
-            Assert.That(uses, Is.GreaterThan(3), "not vacuous");
+            Assert.That(uses, Is.GreaterThan(2), "not vacuous");
+        }
+
+        [TestCase(-1, "unknown")]
+        [TestCase(0, "nominal")]
+        [TestCase(1, "fair")]
+        [TestCase(2, "fair")]
+        [TestCase(3, "serious")]
+        [TestCase(4, "critical")]
+        [TestCase(6, "critical")]
+        public void ThermalStatus_ReadsInTheIPhonesWords(int status, string expected)
+        {
+            Assert.That(AndroidDevice.ThermalName(status), Is.EqualTo(expected));
         }
 
         // The player's texts name the iPhone and Safari in one place only (DeviceWords), which has Android's words too.

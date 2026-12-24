@@ -1,3 +1,5 @@
+// Out of an editor switched to Android, which may not have the iOS module (UnityEditor.iOS.Xcode).
+#if !UNITY_ANDROID
 using System;
 using System.IO;
 using System.Linq;
@@ -87,3 +89,4 @@ namespace SquashClash.Core.Tests
             dict?.Elements("key").SingleOrDefault(element => element.Value == key)?.ElementsAfterSelf().FirstOrDefault();
     }
 }
+#endif

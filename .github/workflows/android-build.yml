@@ -1,0 +1,90 @@
+# Builds the Android player on a GitHub-hosted runner, to know that it compiles
+# (docs/reviews/2026-12-24-base-android.md). Nothing is published and the APK is
+# not kept: the repository is public and so are its artifacts. Same secrets as
+# unity-tests.yml.
+name: Android build
+
+on:
+  push:
+    branches: ['claude/android-*']
+    paths: ['Assets/**', '!Assets/SquashClash/Tests/**', 'Packages/**', 'ProjectSettings/**', '.github/workflows/android-build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: APK (prod)
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The version code is the number of commits.
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/ndk
+          df -h /
+
+      - name: Restore Library cache
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: Library
+          key: Library-android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            Library-android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-
+
+      - name: Unity image
+        id: image
+        run: |
+          version=$(awk '$1 == "m_EditorVersion:" { print $2; exit }' ProjectSettings/ProjectVersion.txt)
+          echo "name=unityci/editor:ubuntu-$version-android-3" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        # v4.8.1 is the last v4 release: it runs Unity in Docker directly.
+        uses: game-ci/unity-builder@v4.8.1
+        timeout-minutes: 130
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          # The container runs as root over a checkout that is not root's.
+          GIT_CONFIG_EXTENSIONS: safe.directory=*
+        with:
+          targetPlatform: Android
+          customImage: ${{ steps.image.outputs.name }}
+          buildMethod: SquashClash.EditorTools.AndroidBuild.BuildProd
+          versioning: None
+          allowDirtyBuild: true
+
+      - name: Take ownership of container output
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" Library Builds 2>/dev/null || true
+
+      - name: Check the APK
+        run: |
+          apk=Builds/Android-prod/SquashTitans.apk
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          ls -l "$apk"
+          "$tools/aapt2" dump badging "$apk" | grep -E "^package|dkVersion|uses-permission|application-label:|application-icon-640|native-code|launchable"
+          "$tools/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -A8 -i "provider" | grep -E "name|authorities|exported" || true
+          "$tools/apksigner" verify --print-certs "$apk" | head -3
+          "$tools/zipalign" -c -P 16 4 "$apk" && echo "16 KB pages: aligned"
+          "$tools/aapt2" dump badging "$apk" | grep -q "native-code: 'arm64-v8a'$"
+          unzip -l "$apk" | grep -E "assets/(Players.v1.json|Licenses)"
+
+      - name: Save Library cache
+        if: success()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: ${{ steps.cache.outputs.cache-primary-key }}
