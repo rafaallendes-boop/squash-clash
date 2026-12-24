@@ -1,5 +1,7 @@
+using SquashClash.Core.Localization;
 using SquashClash.Core.Shot;
 using SquashClash.Core.Titan;
+using SquashClash.Runtime.App;
 using SquashClash.Runtime.Players;
 using SquashClash.Runtime.Titan;
 using SquashClash.Runtime.Visual;
@@ -22,6 +24,31 @@ namespace SquashClash.Runtime.Menu
             titanScreen = new TitanScreen(app, root, CloseTitan, UseTitan, EditTitan, OpenClassicPlayers, ShowTitanWardrobe);
             titanEditor = new TitanEditor(app, root, CancelTitanEditor, ConfirmTitan);
             titanWardrobe = new TitanWardrobe(app, root, CloseTitanWardrobe);
+        }
+
+        private VisualElement menuTitanBar;
+        private Button menuTitan;
+
+        // Its own way in from the start menu (spec 2026-12-20-start-menu-cleanup, section 7): a plate as wide as Jugar over the poster.
+        private void BuildMenuTitan()
+        {
+            menuTitanBar = Row(menu, "menu-titan-bar", "sc-menu-controls");
+            menuTitanBar.AddToClassList("sc-menu-pair");
+            menuTitan = Add(menuTitanBar, "menu-titan", "", OpenTitanFromMenu);
+            menuTitan.AddToClassList("sc-menu-mode");
+            CobrePoster.AddSymbol(menuTitan, CobrePoster.Titan);
+            TouchTarget.Extend(menuTitan);
+        }
+
+        private void RefreshMenuTitan()
+        {
+            menuTitanBar.style.display = OffersTitan ? DisplayStyle.Flex : DisplayStyle.None;
+            menuTitan.text = Loc.Get(TitanProfile.Load() != null ? "titan.mine" : "titan.create");
+        }
+
+        private void OpenTitanFromMenu()
+        {
+            if (Screen == FirstRunScreen.Menu && OffersTitan) OpenTitan(false);
         }
 
         private Label drillEndTitan;
@@ -107,10 +134,14 @@ namespace SquashClash.Runtime.Menu
 
         private void OpenTitanFromPicker()
         {
-            if (Screen != FirstRunScreen.Player || !OffersTitan) return;
-            // An unreadable save loads as none: the creator, which backs its text up.
+            if (Screen == FirstRunScreen.Player && OffersTitan) OpenTitan(true);
+        }
+
+        // An unreadable save loads as none: the creator, which backs its text up.
+        private void OpenTitan(bool fromPicker)
+        {
             if (TitanProfile.Load() != null) ShowTitan();
-            else ShowTitanEditor(true);
+            else ShowTitanEditor(fromPicker);
         }
 
         private void CloseTitan()

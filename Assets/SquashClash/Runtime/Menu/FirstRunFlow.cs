@@ -178,6 +178,7 @@ namespace SquashClash.Runtime.Menu
         private void BuildMenu()
         {
             menu=new VisualElement{name="menu-layer"};menu.AddToClassList("sc-menu-layer");menu.AddToClassList("sc-menu-home");menu.AddToClassList("sc-wall");menu.style.display=DisplayStyle.None;root.Add(menu);
+            BuildMenuTitan();
             var hero=Row(menu,"menu-hero","sc-menu-hero");
             CobrePoster.AddTo(hero,Loc.Get("menu.tagline"));
             var controls=Row(menu,"menu-controls","sc-menu-controls");
@@ -1604,6 +1605,7 @@ namespace SquashClash.Runtime.Menu
             if(Screen==FirstRunScreen.Menu)
             {
                 RelabelGuidedEntry();
+                RefreshMenuTitan();
                 playerSwatch.style.color=dev?PlayerPicker.Shirt(PlayerPicker.SavedId):SquashClash.Runtime.Titan.TitanProfile.Shirt(PlayerPicker.SavedId);
                 playerSwatch.MarkDirtyRepaint();
             }

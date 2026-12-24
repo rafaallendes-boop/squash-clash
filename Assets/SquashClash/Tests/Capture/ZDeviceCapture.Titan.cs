@@ -124,6 +124,52 @@ namespace SquashClash.Capture
             }
         }
 
+        // The start menu with its own way into My Titan, before and after creating one, on the smallest phone and the 16 Pro.
+        // scripts/capture.sh my-titan-menu Logs/captures SquashClash.Capture.ZDeviceCapture.TitanMenuScreens
+        [UnityTest]
+        public IEnumerator TitanMenuScreens()
+        {
+            PersonaDirectory();
+            written.Clear();
+            var restore = PersonaPreferences();
+            string stored = PlayerPrefs.HasKey(TitanProfile.Key) ? PlayerPrefs.GetString(TitanProfile.Key) : null;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += SelectCareerLanguage;
+            try
+            {
+                foreach (var each in new[] { new Phone("375x667", 750, 1334, 0, 0, 1, false), new Phone("402x874", 1206, 2622, 186, 102, 1, true) })
+                    foreach (var language in new[] { Language.Spanish, Language.English })
+                    {
+                        careerLanguage = language;
+                        phone = each;
+                        phone.Name = each.Name + (language == Language.English ? "-en" : "-es");
+                        index = 0;
+                        PlayerPrefs.DeleteKey(TitanProfile.Key);
+                        yield return Boot();
+                        yield return Frames(10);
+                        yield return Shoot("menu-without");
+                        Click("menu-titan");
+                        yield return Frames(30);
+                        yield return Shoot("creator");
+                        PlayerPrefs.SetString(TitanProfile.Key, CapturedTitan(true).Serialize());
+                        Click("titan-editor-cancel");
+                        yield return Frames(30);
+                        Click("titan-back");
+                        yield return Frames(10);
+                        yield return Shoot("menu-with");
+                        Click("menu-titan");
+                        yield return Frames(30);
+                        yield return Shoot("sheet");
+                        yield return Shutdown();
+                    }
+            }
+            finally
+            {
+                UnityEngine.SceneManagement.SceneManager.sceneLoaded -= SelectCareerLanguage;
+                if (stored == null) PlayerPrefs.DeleteKey(TitanProfile.Key); else PlayerPrefs.SetString(TitanProfile.Key, stored);
+                restore();
+            }
+        }
+
         // The wardrobe (spec 2026-12-22-my-titan-vestuario): the sheet with its three buttons, each tab, a piece tried on with and without
         // the coins for it, each eyewear up close and a figure wearing everything bought.
         // scripts/capture.sh my-titan-i2 Logs/captures SquashClash.Capture.ZDeviceCapture.TitanWardrobeScreens
