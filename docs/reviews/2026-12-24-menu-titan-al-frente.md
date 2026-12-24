@@ -16,7 +16,7 @@ La [spec](../superpowers/specs/2026-12-24-menu-titan-al-frente.md) trae el dise�
 | Puerta | Resultado |
 |---|---|
 | RED | No se registró. Las pruebas se escribieron junto con el cambio, sin Unity a mano |
-| EditMode completo sobre `c8eac766` ([GitHub](https://github.com/rafaallendes-boop/squash-clash/actions/runs/51586462521)) | 2543 pruebas: 2540 pasan, 0 fallan, 2 omitidas y 1 fallo de entorno conocido en GitHub (`PresetStoreTests.ReadOnlyDirectory…`, AGENTS §3), que en el Mac debe pasar |
+| EditMode completo sobre `c8eac766` ([GitHub](https://github.com/rafaallendes-boop/squash-clash/actions/runs/51586462521)) y otra vez sobre `0d3295b` ([GitHub](https://github.com/rafaallendes-boop/squash-clash/actions/runs/51606881124)) | Igual en las dos. 2543 pruebas: 2540 pasan, 0 fallan, 2 omitidas y 1 fallo de entorno conocido en GitHub (`PresetStoreTests.ReadOnlyDirectory…`, AGENTS §3), que en el Mac debe pasar |
 | Filtradas de PlayMode sobre `9f59e58` (Mac) | **428/440, FALLIDO.** Ver la sección siguiente |
 | Capturas `HomeMenu` y `TitanMenuScreens` sobre `9f59e58` (Mac) | 24, vistas por la sesión que las corrió: sin problemas |
 | PlayMode completo | **Sin correr** |
