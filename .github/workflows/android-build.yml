@@ -7,7 +7,7 @@ name: Android build
 on:
   push:
     branches: ['claude/android-*']
-    paths: ['Assets/**', '!Assets/SquashClash/Tests/**', 'Packages/**', 'ProjectSettings/**', '.github/workflows/android-build.yml']
+    paths: ['Assets/**', '!Assets/SquashClash/Tests/**', 'Packages/**', 'ProjectSettings/**', '.github/workflows/android-build.yml', 'scripts/ci/android-smoke.sh']
   workflow_dispatch:
 
 permissions:
@@ -81,8 +81,26 @@ jobs:
           "$tools/aapt2" dump badging "$apk" | grep -q "native-code: 'arm64-v8a'$"
           unzip -l "$apk" | grep -E "assets/(Players.v1.json|Licenses)"
 
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Open it on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 25
+        with:
+          api-level: 34
+          # This image also runs ARM code, the only one the APK has.
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: scripts/ci/android-smoke.sh Builds/Android-prod/SquashTitans.apk
+
       - name: Save Library cache
-        if: success()
+        if: always() && hashFiles('Library/ArtifactDB') != ''
         continue-on-error: true
         uses: actions/cache/save@v4
         with:

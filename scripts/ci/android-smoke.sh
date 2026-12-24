@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Opens the APK on the emulator of .github/workflows/android-build.yml: it has to reach the first screen without an exception. The
+# emulator draws and runs ARM code in software, so it says nothing about speed, touch or sound: those need a real phone.
+# Usage: scripts/ci/android-smoke.sh <apk>
+set -euo pipefail
+app=cl.rafaallendes.squashclash
+adb logcat -G 8M
+adb install -r "$1"
+adb shell getprop ro.product.cpu.abilist
+adb logcat -c
+adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1 > /dev/null
+booted=0
+for _ in $(seq 60); do
+    sleep 5
+    if adb logcat -d -s Unity | grep -q '\[SquashClash\] display '; then booted=1; break; fi
+    adb shell pidof "$app" > /dev/null || break
+done
+sleep 20
+adb exec-out screencap -p > /tmp/android-smoke.png || true
+echo "--- game log"
+adb logcat -d -s Unity AndroidRuntime DEBUG SquashClash | tail -n 80
+# The artifacts of a public repository are public: the picture goes to the log, small.
+python3 -m pip install --quiet pillow
+python3 - <<'PY'
+import base64, io
+from PIL import Image
+image = Image.open('/tmp/android-smoke.png').convert('RGB')
+image.thumbnail((540, 1200))
+out = io.BytesIO()
+image.save(out, 'JPEG', quality=70)
+print('SMOKE-JPEG ' + base64.b64encode(out.getvalue()).decode())
+PY
+adb shell pidof "$app" > /dev/null || { echo '::error::The game closed by itself.'; exit 1; }
+[[ "$booted" == 1 ]] || { echo '::error::The game did not reach its first screen.'; exit 1; }
+if adb logcat -d -s Unity | grep -E 'Exception|DllNotFound|EntryPointNotFound'; then echo '::error::Exceptions in the game log.'; exit 1; fi
+echo 'ANDROID-SMOKE: OK'
