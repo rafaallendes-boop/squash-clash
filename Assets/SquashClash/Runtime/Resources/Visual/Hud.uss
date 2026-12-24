@@ -615,6 +615,7 @@
 .sc-store-links { flex-shrink: 0; margin-top: 4px; }
 .sc-store-link-columns, .sc-store-link-footer { flex-direction: row; }
 .sc-store-link-column { flex-grow: 1; flex-basis: 0; min-width: 0; }
+.sc-settings-about { flex-direction: row; flex-shrink: 0; }
 .sc-store-link-column--first { margin-right: 8px; }
 #settings-feedback-column { flex-grow: 1.65; }
 #settings-feedback.sc-store-link { padding-left: 4px; padding-right: 4px; font-size: 14px; white-space: normal; }
@@ -773,6 +774,11 @@
 .sc-pause-card .unity-button.sc-toggle--off { color: #ff9c7b; }
 .sc-pause-title { font-size: 28px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal; letter-spacing: 3px; color: var(--glass-text); margin-bottom: 18px; }
 .unity-button.sc-pause-button { width: 240px; height: 54px; font-size: 18px; margin-bottom: 10px; }
+
+/* The card that asks about Game Center, over the menu (FirstRunFlow.GameCenter.cs). */
+.sc-ask-title { font-size: 28px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal; letter-spacing: 1px; color: var(--glass-text); margin-bottom: 8px; -unity-text-align: middle-center; white-space: normal; }
+.sc-ask-text { font-size: 16px; color: var(--glass-text); margin-bottom: 8px; -unity-text-align: middle-center; white-space: normal; }
+.sc-ask-note { font-size: 14px; color: var(--glass-text); margin-bottom: 16px; -unity-text-align: middle-center; white-space: normal; }
 
 /* Device robustness: sound and music switches side by side in the pause card (the menu has its own row above). */
 .sc-pause-pair { flex-direction: row; justify-content: space-between; width: 240px; margin-bottom: 10px; flex-shrink: 0; }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using SquashClash.Core.Rally;
 using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Titan;
 using UnityEngine;
@@ -12,9 +13,9 @@ namespace SquashClash.Runtime.Tests
     {
         public const string ReviewProgressKey="sc.review.progress";
         // DailyStreakStore.Key: the run of days with a daily won (Game Center, docs/release/2026-12-22-game-center.md).
-        private static readonly string[] TextKeys={CareerProgress.Key,CourtChoice.Key,ReviewProgressKey,TitanProfile.Key,TitanProfile.BrokenKey,DailyStreakStore.Key};
+        private static readonly string[] TextKeys={CareerProgress.Key,CourtChoice.Key,ReviewProgressKey,TitanProfile.Key,TitanProfile.BrokenKey,DailyStreakStore.Key,PendingAchievements.Key};
         private readonly Dictionary<string,(bool exists,string text,int whole,float number)> saved=new Dictionary<string,(bool,string,int,float)>();
-        public static string[] Keys=>ZCareerPrefs.AllKeys.Concat(new[]{ReviewProgressKey,DailyStreakStore.Key}).Distinct().ToArray();
+        public static string[] Keys=>ZCareerPrefs.AllKeys.Concat(new[]{ReviewProgressKey,DailyStreakStore.Key,PendingAchievements.Key,GameCenterConsent.Key}).Distinct().ToArray();
         public static ZPrefsBackup Capture()
         {
             var backup=new ZPrefsBackup();

@@ -13,6 +13,7 @@
 ## 2. Cómo funciona en el juego
 
 - Solo la Social API integrada de Unity (`UnityEngine.SocialPlatforms`), que en iOS es Game Center. Sin plugin, sin paquete nuevo y sin servidor propio.
+- **Permiso del jugador (24 dic):** desde el [aviso de Game Center](../superpowers/specs/2026-12-24-aviso-game-center.md) nada inicia sesión ni se envía sin un sí del jugador. Lo que sigue vale solo para quien lo dio.
 - **Inicio de sesión:** una vez por apertura, cuando se abre el menú por primera vez (no encima del tutorial ni del primer partido). Si el iPhone ya tiene Game Center iniciado, es silencioso; si no, iOS puede mostrar su hoja una vez. Si falla o el jugador cancela, el juego sigue igual y no vuelve a preguntar hasta la próxima apertura. Ninguna llamada espera a Game Center (**DELEGADA a Claude**).
 - **Solo en el archivo de distribución** (`scripts/release-ios.sh`, que exporta `SC_RELEASE_ARCHIVE=1`), sea TestFlight o App Store. Esa única condición agrega la capacidad, el derecho `com.apple.developer.game-center` en `SquashTitans.entitlements`, `GameKit.framework` débil en UnityFramework y el define `SQUASH_GAMECENTER`. `build-ios.sh`, `install-ios.sh` y `check-release.sh` no lo llevan. Todo uso de `Social` está dentro de `#if UNITY_IOS && !UNITY_EDITOR && SQUASH_GAMECENTER`; un test lo vigila.
 - **Cuándo reporta:** en la tarjeta final de un partido que cuenta para récords (desde el menú, sin piloto automático), después de guardar récords y Camino; y al cerrar una tanda completa de «Entrena tu golpe».
