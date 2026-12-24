@@ -775,10 +775,11 @@
 .sc-pause-title { font-size: 28px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal; letter-spacing: 3px; color: var(--glass-text); margin-bottom: 18px; }
 .unity-button.sc-pause-button { width: 240px; height: 54px; font-size: 18px; margin-bottom: 10px; }
 
-/* The card that asks about Game Center, over the menu (FirstRunFlow.GameCenter.cs). */
-.sc-ask-title { font-size: 28px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal; letter-spacing: 1px; color: var(--glass-text); margin-bottom: 8px; -unity-text-align: middle-center; white-space: normal; }
-.sc-ask-text { font-size: 16px; color: var(--glass-text); margin-bottom: 8px; -unity-text-align: middle-center; white-space: normal; }
-.sc-ask-note { font-size: 14px; color: var(--glass-text); margin-bottom: 16px; -unity-text-align: middle-center; white-space: normal; }
+/* The card that asks about Game Center, over the menu (FirstRunFlow.GameCenter.cs). Its three texts take the whole width of the card,
+   which centres its children: shrunk to their own width, a pixel of rounding is enough to ask for a second line. */
+.sc-ask-title { align-self: stretch; font-size: 28px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); -unity-font-style: normal; letter-spacing: 1px; color: var(--glass-text); margin-bottom: 8px; -unity-text-align: middle-center; white-space: normal; }
+.sc-ask-text { align-self: stretch; font-size: 16px; color: var(--glass-text); margin-bottom: 8px; -unity-text-align: middle-center; white-space: normal; }
+.sc-ask-note { align-self: stretch; font-size: 14px; color: var(--glass-text); margin-bottom: 16px; -unity-text-align: middle-center; white-space: normal; }
 
 /* Device robustness: sound and music switches side by side in the pause card (the menu has its own row above). */
 .sc-pause-pair { flex-direction: row; justify-content: space-between; width: 240px; margin-bottom: 10px; flex-shrink: 0; }
