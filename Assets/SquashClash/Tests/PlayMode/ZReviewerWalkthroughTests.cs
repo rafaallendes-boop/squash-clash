@@ -147,10 +147,14 @@ namespace SquashClash.Runtime.Tests
             Press("records-back");
             yield return Show(Menu);
 
-            Press("menu-credits");
+            Press("menu-settings");
+            yield return Show("settings-layer");
+            Press("settings-credits");
             yield return Show("credits-layer");
             Assert.That(Find<Label>("credits-title").text, Is.EqualTo(Loc.Get("menu.credits")));
             Press("credits-back");
+            yield return Show("settings-layer");
+            Press("settings-back");
             yield return Show(Menu);
 
             Press("menu-career");

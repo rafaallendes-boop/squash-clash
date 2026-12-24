@@ -27,15 +27,16 @@ namespace SquashClash.Runtime.Tests
         }
         // The wrist of an arm, in figure space: the forearm is a unit part stretched from the elbow to the wrist.
         private static Vector3 Wrist(Transform figure,string side){var forearm=figure.Find("Forearm"+side);return forearm.localPosition+forearm.localRotation*Vector3.up*forearm.localScale.y;}
-        [UnityTest] public IEnumerator Menu_OffersTheHand_AndRemembersIt()
+        [UnityTest] public IEnumerator Settings_OfferTheHand_AndRememberIt()
         {
-            var button=Find<Button>("menu-hand");
+            Click("menu-settings");Refresh();yield return null;yield return null;
+            var button=Find<Button>("settings-hand");
             Assert.That(button.text,Is.EqualTo("Mano: diestro"),"right-handed unless chosen otherwise");Assert.That(Handedness.Left,Is.False);
-            Click("menu-hand");Refresh();
+            Click("settings-hand");Refresh();
             Assert.That(Handedness.Left,Is.True);Assert.That(button.text,Is.EqualTo("Mano: zurdo"));
             Assert.That(PlayerPrefs.GetInt(Handedness.Key,0),Is.EqualTo(1),"remembered between launches");
             Assert.That(button.worldBound.height,Is.GreaterThanOrEqualTo(44));
-            Click("menu-hand");Refresh();
+            Click("settings-hand");Refresh();
             Assert.That(Handedness.Left,Is.False);Assert.That(button.text,Is.EqualTo("Mano: diestro"));Assert.That(PlayerPrefs.GetInt(Handedness.Key,1),Is.EqualTo(0));
             yield return null;
         }

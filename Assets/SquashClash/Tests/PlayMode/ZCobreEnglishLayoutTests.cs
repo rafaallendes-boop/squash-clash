@@ -103,9 +103,11 @@ namespace SquashClash.Runtime.Tests
             yield return Check("menu-layer");
             Assert.That(Find<Button>("menu-player").text, Is.EqualTo("Your player"));
 
-            Click("menu-credits");
+            Click("menu-settings");
+            Click("settings-credits");
             yield return Check("credits-layer");
             Click("credits-back");
+            Click("settings-back");
             PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey, 1);
             rally.SetNewServe(true);
             rally.Seed = 9;

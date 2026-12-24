@@ -180,8 +180,8 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootSe(language, guidedState);
             Audit("menu-layer", "menu guided " + guidedState,
-                "menu-titan", "menu-play", "menu-career", "menu-drill", "menu-daily", "menu-player", "menu-howto", "menu-guided-rally", "menu-records",
-                "menu-challenge", "menu-settings", "menu-credits", "menu-sound", "menu-music", "menu-hand");
+                "menu-titan", "menu-settings", "menu-play", "menu-player", "menu-next", "menu-career", "menu-drill", "menu-daily", "menu-howto",
+                "menu-records", "menu-challenge");
             AssertNone();
         }
 
@@ -207,9 +207,6 @@ namespace SquashClash.Runtime.Tests
         public IEnumerator Screens_CreditsRecordsSettingsDifficulty([Values(Language.Spanish, Language.English)] Language language)
         {
             yield return BootSe(language);
-            yield return Tap("menu-credits");
-            Audit("credits-layer", "credits", "credits-back", "credits-privacy", "credits-support");
-            yield return Tap("credits-back");
             yield return Tap("menu-records");
             Audit("records-layer", "records", "records-back");
             yield return Tap("records-back");
@@ -217,7 +214,11 @@ namespace SquashClash.Runtime.Tests
             Audit("settings-layer", "settings",
                 "settings-sound", "settings-music", "settings-vibration", "settings-hand", "settings-court", "settings-assisted-shot",
                 "settings-difficulty", "settings-match-setup", "settings-language-automatic", "settings-language-spanish",
-                "settings-language-english", "settings-privacy", "settings-support", "settings-feedback", "settings-back");
+                "settings-language-english", "settings-credits", "settings-privacy", "settings-support", "settings-feedback",
+                "settings-back");
+            yield return Tap("settings-credits");
+            Audit("credits-layer", "credits", "credits-back", "credits-privacy", "credits-support");
+            yield return Tap("credits-back");
             yield return Tap("settings-difficulty");
             Audit("difficulty-layer", "difficulty",
                 "difficulty-level-easy", "difficulty-level-medium", "difficulty-level-hard", "difficulty-back");
@@ -238,7 +239,7 @@ namespace SquashClash.Runtime.Tests
             AssertNone();
         }
 
-        private static readonly string[] DrillButtons = { "drills-item-drive", "drills-item-volley", "drills-item-serve", "drills-start", "drills-back" };
+        private static readonly string[] DrillButtons = { "drills-item-drive", "drills-item-volley", "drills-item-serve", "drills-start", "drills-guided-rally", "drills-back" };
 
         [UnityTest]
         public IEnumerator Screens_Drills([Values(Language.Spanish, Language.English)] Language language)
@@ -329,7 +330,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootSe(language);
             guidedDriver = new ZGuidedRallyDriver(app, Refresh);
-            yield return Tap(ZGuidedRallyDriver.Entry);
+            yield return Tap("menu-drill");
             guidedDriver.Frame(0);
             yield return Settle();
             ZGuidedRallyDriver.AssertGuidedLayer(root);
@@ -347,7 +348,7 @@ namespace SquashClash.Runtime.Tests
             yield return Settle();
             Audit(ZGuidedRallyDriver.Layer, "guided error", ZGuidedRallyDriver.Skip, "guided-rally-to-menu", "guided-rally-retry");
             yield return Tap("guided-rally-to-menu");
-            yield return Tap(ZGuidedRallyDriver.Entry);
+            yield return Tap("menu-drill");
             guidedDriver.Guide.Suspend();
             guidedDriver.Frame(0);
             yield return Settle();

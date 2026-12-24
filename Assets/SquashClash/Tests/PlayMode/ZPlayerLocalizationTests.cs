@@ -153,21 +153,23 @@ namespace SquashClash.Runtime.Tests
             VsPlate.Now = () => vsNow;
 
             yield return Inspect("Main menu", "menu-play");
-            Click("menu-sound");
-            Click("menu-music");
-            Click("menu-hand");
-            yield return Inspect("Main menu with switches flipped", "menu-sound", "menu-music", "menu-hand");
-            Click("menu-sound");
-            Click("menu-music");
-            Click("menu-hand");
+            Click("menu-settings");
+            Click("settings-sound");
+            Click("settings-music");
+            Click("settings-hand");
+            yield return Inspect("Settings with switches flipped", "settings-sound", "settings-music", "settings-hand");
+            Click("settings-sound");
+            Click("settings-music");
+            Click("settings-hand");
 
-            Click("menu-credits");
+            Click("settings-credits");
             yield return Inspect("Credits", "credits-font-copyright");
             // The font's legal notice is verbatim in both languages, and belongs in the same table as its other credits.
             if (!Loc.Has("credits.copyright", language) ||
                 Find<Label>("credits-font-copyright").text != Loc.Get("credits.copyright", language))
                 problems.Add("Credits / credits-font-copyright: visible English notice is outside the bilingual table");
             Click("credits-back");
+            Click("settings-back");
 
             Click("menu-records");
             yield return Inspect("Empty records", "records-title", "records-drills-value");
@@ -400,10 +402,10 @@ namespace SquashClash.Runtime.Tests
             yield return Boot(Phones[0], true);
             Assert.That(flow, Is.Not.SameAs(firstFlow));
             Assert.That(PlayerPrefs.GetInt(Haptics.PlayerKey, -1), Is.Zero);
-            string menuText = Find<Button>("menu-settings").text;
+            string menuText = Find<Button>("menu-play").text;
             Click("menu-settings");
             Assert.That(Loc.Current, Is.EqualTo(Language.English), "Awake applies the stored language");
-            Assert.That(menuText, Is.EqualTo("Settings"), "Start builds the menu in the boot language");
+            Assert.That(menuText, Is.EqualTo("Play"), "Start builds the menu in the boot language");
             Assert.That(Haptics.PlayerOn, Is.False, "Awake applies the stored vibration preference");
             Assert.That(Find<Button>("settings-vibration").text, Is.EqualTo(Loc.Get("settings.vibrationOff", Language.English)));
         }

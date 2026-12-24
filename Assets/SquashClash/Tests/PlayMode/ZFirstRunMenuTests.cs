@@ -82,7 +82,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Menu));
             Assert.That(Shown(Find("menu-layer")),Is.True);
             Assert.That(app.Clock.Paused,Is.True,"nothing plays behind the menu");Assert.That(rally.Active,Is.False);
-            Assert.That(Find<Label>("menu-title").text,Is.EqualTo("SQUASH TITANS"));
+            Assert.That(Find<Label>("menu-title").text+" "+Find<Label>("menu-title-2").text,Is.EqualTo("SQUASH TITANS"));
             Assert.That(Find<Button>("menu-play").text,Is.EqualTo("Jugar"));
             Assert.That(Find<Button>("menu-howto").text,Is.EqualTo("¿Cómo se juega?"));
             Assert.That(flow.Level,Is.EqualTo(AiLevel.Medium));
@@ -193,14 +193,16 @@ namespace SquashClash.Runtime.Tests
             foreach(var name in new[]{"menu-play","menu-howto","menu-drill"})
                 Assert.That(Find(name).worldBound.height,Is.GreaterThanOrEqualTo(44),name+" is at least 44 pt tall");
         }
-        // Menu redesign (19 nov): the credits a published game owes, one tap from the menu. The Rubik line is the font's own
+        // Menu redesign (19 nov): the credits a published game owes, in Ajustes. The Rubik line is the font's own
         // copyright (name table, ID 0, also in Visual/Fonts/OFL.txt); the audio line restates Resources/Audio/PROVENANCE.md.
         public const string RubikCopyright="Copyright (c) 2015 by Hubert & Fischer. All rights reserved. Hebrew characters (c) 2016 by Meir Sadan.";
-        [UnityTest] public IEnumerator Credits_OpenFromTheMenu_NameTheFontLicenceAndTheAudio_AndVolverComesBack()
+        [UnityTest] public IEnumerator Credits_OpenFromSettings_NameTheFontLicenceAndTheAudio_AndVolverComesBack()
         {
             yield return Boot(true);
-            Assert.That(Find<Button>("menu-credits").text,Is.EqualTo("Créditos"));
-            Click("menu-credits");Refresh();yield return null;
+            Assert.That(root.Q("menu-credits"),Is.Null,"the credits left the menu (24 Dec)");
+            Click("menu-settings");
+            Assert.That(Find<Button>("settings-credits").text,Is.EqualTo("Créditos"));
+            Click("settings-credits");Refresh();yield return null;
             Assert.That(flow.Screen.ToString(),Is.EqualTo("Credits"));
             Assert.That(Shown(Find("credits-layer")),Is.True);Assert.That(Shown(Find("menu-layer")),Is.False);
             Assert.That(app.Clock.Paused,Is.True,"nothing plays behind the credits");Assert.That(rally.Active,Is.False);
@@ -211,6 +213,8 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find<Label>("credits-audio").text,Does.Contain("sin grabaciones"));
             Assert.That(Find<Button>("credits-back").text,Is.EqualTo("Volver"));
             Click("credits-back");Refresh();yield return null;
+            Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Settings),"back to where they were opened");
+            Click("settings-back");Refresh();yield return null;
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Menu));
             Assert.That(Shown(Find("menu-layer")),Is.True);Assert.That(Shown(Find("credits-layer")),Is.False);
             Assert.That(app.Clock.Paused,Is.True);Assert.That(rally.Active,Is.False);
@@ -224,7 +228,9 @@ namespace SquashClash.Runtime.Tests
                 app.DevTools=dev;Refresh();yield return null;yield return null;
                 AssertFingerSized("menu-layer",dev?"dev":"prod");
             }
-            Click("menu-credits");Refresh();yield return null;yield return null;
+            Click("menu-settings");Refresh();yield return null;yield return null;
+            AssertFingerSized("settings-layer","settings");
+            Click("settings-credits");Refresh();yield return null;yield return null;
             AssertFingerSized("credits-layer","credits");
         }
         private void AssertFingerSized(string layer,string context)

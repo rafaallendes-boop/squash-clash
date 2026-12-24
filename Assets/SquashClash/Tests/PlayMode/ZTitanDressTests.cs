@@ -115,7 +115,7 @@ namespace SquashClash.Runtime.Tests
 
         private CharacterView Human => app.Players.Human.GetComponentInChildren<CharacterView>(true);
         private CharacterView Rival => app.Players.Rival.GetComponentInChildren<CharacterView>(true);
-        private Color MenuSymbol => Find("menu-player").Q(className: "sc-menu-symbol").style.color.value;
+        private Color MenuSymbol => Find("menu-player").Q(className: "sc-menu-face").style.backgroundColor.value;
         private Color Chip => root.Q(className: "sc-chip--human").style.backgroundColor.value;
 
         private void StartMatch()

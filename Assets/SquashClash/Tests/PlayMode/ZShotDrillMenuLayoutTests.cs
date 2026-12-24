@@ -32,21 +32,20 @@ namespace SquashClash.Runtime.Tests
                 AssertReadable(entry, context);
                 var play = Find("menu-play").worldBound;
                 var links = Find("menu-links").worldBound;
-                // Start menu cleanup (spec 2026-12-20-start-menu-cleanup.md): «Entrena tu golpe» is the top right plate
-                // of the modes grid under Jugar, next to «Camino a Los Ángeles» and over «Tu jugador».
+                // Start menu with the Titan at the front (spec 2026-12-24-menu-titan-al-frente.md): «Entrena tu golpe» is the
+                // middle one of the three equal plates, between «Camino a Los Ángeles» and «Desafío diario».
                 var career = Find("menu-career").worldBound;
-                var below = Find("menu-player").worldBound;
+                var daily = Find("menu-daily").worldBound;
                 Assert.That(Find("menu-modes").Contains(entry), Is.True, context);
-                Assert.That(entry.worldBound.xMax, Is.EqualTo(play.xMax).Within(.5f), context);
+                Assert.That(entry.worldBound.xMin, Is.GreaterThan(career.xMax), context);
+                Assert.That(entry.worldBound.xMax, Is.LessThan(daily.xMin), context);
                 Assert.That(entry.worldBound.width, Is.EqualTo(career.width).Within(.5f), context);
                 Assert.That(entry.worldBound.yMin, Is.EqualTo(career.yMin).Within(.5f), context);
                 Assert.That(entry.worldBound.yMin, Is.GreaterThanOrEqualTo(play.yMax), context);
                 Assert.That(entry.worldBound.yMax, Is.LessThanOrEqualTo(links.yMin), context);
-                Assert.That(entry.worldBound.height, Is.EqualTo(48).Within(.5f), context);
-                Assert.That(entry.resolvedStyle.fontSize, Is.EqualTo(15), context);
-                // PO decision (4 Dec 2026): tolerance .Within(.5f). Unity snaps the margin to physical pixels
-                // and divides by the panel scale, so the resolved gap is never exactly the 6px the style asks for.
-                Assert.That(below.yMin - entry.worldBound.yMax, Is.EqualTo(6).Within(.5f), context);
+                Assert.That(entry.worldBound.height, Is.EqualTo(78).Within(.5f), context);
+                Assert.That(entry.resolvedStyle.fontSize, Is.EqualTo(14), context);
+                Assert.That(entry.worldBound.width, Is.EqualTo(daily.width).Within(.5f), context);
             }
         }
 

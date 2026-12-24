@@ -65,24 +65,29 @@ namespace SquashClash.Runtime.Tests
             Click("settings-back");
             yield return Settle();
 
-            // Start menu cleanup (spec 2026-12-20-start-menu-cleanup.md): the guided entry sits in the help row under the tin,
-            // right after «¿Cómo se juega?».
-            var links = Find("menu-links");
-            var howto = Find("menu-howto");
-            var guided = Find<Button>(ZGuidedRallyDriver.Entry);
-            Assert.That(guided.text, Is.EqualTo(state == 0 ? Loc.Get("guidedRally.start") : Loc.Get("guidedRally.replay")));
-            Assert.That(guided.parent, Is.SameAs(links));
-            Assert.That(links.IndexOf(guided), Is.EqualTo(links.IndexOf(howto) + 1));
-            Assert.That(guided.worldBound.yMin, Is.EqualTo(howto.worldBound.yMin).Within(.5f));
-            Assert.That(guided.worldBound.xMin, Is.GreaterThanOrEqualTo(howto.worldBound.xMax - .5f));
-            Assert.That(guided.worldBound.yMin, Is.GreaterThanOrEqualTo(Find("menu-tin").worldBound.yMax - .5f));
-            Assert.That(root.Q("menu-layer").Query<ScrollView>().ToList().Any(Shown), Is.False);
+            // Start menu with the Titan at the front (spec 2026-12-24-menu-titan-al-frente.md): the first time «Entrena tu golpe» is
+            // the way in; once seen, the replay is a button of its chooser, right over «Volver».
             AssertFits("menu-layer", language + " " + phone);
-            foreach (var button in Find("menu-layer").Query<Button>().ToList().Where(Shown))
-                Assert.That(button.worldBound.width, Is.GreaterThanOrEqualTo(43.5f), button.name);
+            string entry = "menu-drill";
+            if (state != 0)
+            {
+                PressCenter("menu-drill");
+                yield return Settle();
+                Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Drills));
+                entry = ZGuidedRallyDriver.Entry;
+                var guided = Find<Button>(entry);
+                var back = Find<Button>("drills-back");
+                Assert.That(guided.text, Is.EqualTo(Loc.Get("guidedRally.replay")));
+                Assert.That(guided.parent, Is.SameAs(back.parent));
+                Assert.That(guided.parent.IndexOf(guided), Is.EqualTo(guided.parent.IndexOf(back) - 1));
+                Assert.That(guided.worldBound.yMax, Is.LessThanOrEqualTo(back.worldBound.yMin + .5f));
+                AssertFits("drills-layer", language + " " + phone);
+                foreach (var button in Find("drills-layer").Query<Button>().ToList().Where(Shown))
+                    Assert.That(button.worldBound.width, Is.GreaterThanOrEqualTo(43.5f), button.name);
+            }
 
             using var run = new ZGuidedRallyDriver(app, Refresh);
-            PressCenter(ZGuidedRallyDriver.Entry);
+            PressCenter(entry);
             yield return Settle();
             ZGuidedRallyDriver.AssertGuidedLayer(root);
             Assert.That(run.Guide.Reception, Is.EqualTo(1));
@@ -107,7 +112,7 @@ namespace SquashClash.Runtime.Tests
             run.Send(Phase.Began, target);
             Assert.That(run.Guide.Step, Is.EqualTo(GuidedStep.Pull));
             PressCenter(ZGuidedRallyDriver.Skip);
-            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu), "manual replay has no saved destination");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Drills), "it goes back to the chooser it came from");
             Assert.That(PlayerPrefs.GetInt(ZGuidedRallyDriver.Key), Is.EqualTo(state == 0 ? 2 : state));
         }
     }

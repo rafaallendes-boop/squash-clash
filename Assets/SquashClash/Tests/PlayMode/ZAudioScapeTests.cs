@@ -254,13 +254,13 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator Buttons_Click_AndTheSoundSwitchMutesEverythingAndIsRemembered()
         {
-            Assert.That(AudioScape.SoundOn,Is.True);Assert.That(Find<Button>("menu-sound").text,Is.EqualTo("Sonido: sí"));
+            Assert.That(AudioScape.SoundOn,Is.True);Assert.That(Find<Button>("settings-sound").text,Is.EqualTo("Sonido: sí"));
             Click("menu-settings");Click("settings-difficulty");
             int clicks=scape.Requests(ScapeSound.UiClick);
             Click("difficulty-level-easy");Assert.That(scape.Requests(ScapeSound.UiClick),Is.EqualTo(clicks+1));
             Click("difficulty-back");Click("settings-back");
-            Click("menu-sound");Refresh();
-            Assert.That(AudioScape.SoundOn,Is.False);Assert.That(Find<Button>("menu-sound").text,Is.EqualTo("Sonido: no"));
+            Click("settings-sound");Refresh();
+            Assert.That(AudioScape.SoundOn,Is.False);Assert.That(Find<Button>("settings-sound").text,Is.EqualTo("Sonido: no"));
             Assert.That(AudioListener.volume,Is.EqualTo(0f),"the switch mutes the whole game, the player's contact audio included");
             Assert.That(PlayerPrefs.GetInt(AudioScape.SoundKey,1),Is.EqualTo(0));
             yield return StartMatch(false);Drive(()=>app.Host.Current.Step>10,1);
@@ -268,7 +268,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find<Button>("pause-sound").text,Is.EqualTo("Sonido: no"));
             Click("pause-sound");Refresh();
             Assert.That(AudioScape.SoundOn,Is.True);Assert.That(AudioListener.volume,Is.EqualTo(1f));
-            Assert.That(Find<Button>("pause-sound").text,Is.EqualTo("Sonido: sí"));Assert.That(Find<Button>("menu-sound").text,Is.EqualTo("Sonido: sí"));
+            Assert.That(Find<Button>("pause-sound").text,Is.EqualTo("Sonido: sí"));Assert.That(Find<Button>("settings-sound").text,Is.EqualTo("Sonido: sí"));
             Assert.That(PlayerPrefs.GetInt(AudioScape.SoundKey,0),Is.EqualTo(1));
         }
         [UnityTest] public IEnumerator BatchMode_AsksButPlaysNothing()
