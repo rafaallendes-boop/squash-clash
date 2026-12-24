@@ -28,7 +28,7 @@
 
 **Hechos.** Las preferencias de prueba del carril 1 tienen `sc.court.theme = noche`. Las dos pruebas suponen la cancha Cobre y no limpian esa clave. Con Noche el aplauso se multiplica por 1,25 (0,07 × 1,25 = 0,0875), y pasar de Cobre a Noche al pulsar «Jugar» destruye el material que la primera prueba tenía guardado. Las capturas de la App Store de hoy, en el mismo carril, eligen Noche, y Claude cortó dos de esas corridas antes de que restauraran las preferencias.
 
-**Inferencia.** El valor quedó de esas corridas cortadas. No se ha repetido nada para comprobarlo: ni se borró la clave ni se volvió a correr PlayMode (AGENTS §2). La corrida consta como fallida.
+**Seguimiento, 24 dic.** Con el «Sí, hazlo» de Rafael se borró solo esa clave y las 2 pruebas pasaron, sobre la unión con Game Center (`afb42c99`, PR #292), donde PlayMode completo dio 2866/2866. La causa queda confirmada; que el valor viniera de las corridas cortadas sigue siendo una inferencia. **Esta corrida, sobre `79149581`, consta como fallida** y no se repitió en esta PR.
 
 ## Capturas
 
@@ -36,5 +36,4 @@ En [`docs/validation/evidence/2026-12-23-titan-menu-button`](../validation/evide
 
 ## Pendiente
 
-- La autorización de Rafael para limpiar esa preferencia y repetir PlayMode una vez.
 - Verlo en el iPhone.
