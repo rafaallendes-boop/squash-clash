@@ -213,6 +213,7 @@ namespace SquashClash.Core.Localization
             T("difficulty.lead","Elige el nivel del rival.","Choose your rival's level.");
             // Runtime: records
             T("records.title","Tus récords","Your records");
+            T("records.achievements","Logros","Achievements");
             T("records.longestRally","Rally más largo","Longest rally");
             T("records.winStreak","Racha de victorias","Win streak");
             T("records.pointStreak","Racha de puntos","Point streak");

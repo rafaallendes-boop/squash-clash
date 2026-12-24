@@ -749,6 +749,9 @@ namespace SquashClash.Runtime.Menu
         }
         // Personal records (20 nov): "Tus récords", a plain list of the player's own bests (PersonalRecords), one tap from the menu.
         private Label recordRally,recordStreak,recordWins,recordMargin,recordFastest;
+        // Game Center: the records screen's entry to the system achievements screen, beside «Volver». Shown only while signed in, so
+        // never in the Editor, the tests or an install build (GameCenterService).
+        private Button recordAchievements;
         private Label recordPointStreak,recordDrills;
         private void BuildRecords()
         {
@@ -762,7 +765,12 @@ namespace SquashClash.Runtime.Menu
             recordWins=Stat(body,"records-wins",Loc.Get("records.winsByLevel"));recordMargin=Stat(body,"records-margin",Loc.Get("records.biggestMargin"));
             recordFastest=Stat(body,"records-fastest",Loc.Get("records.fastestWin"));
             recordDrills=Stat(body,"records-drills",Loc.Get("menu.drills"));
-            var back=Add(records,"records-back",Loc.Get("common.back"),CloseRecords);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
+            // «Volver» and «Logros» side by side, as in the Camino's foot, so the records keep their room on the SE when «Logros» shows.
+            var foot=Row(records,"records-foot","sc-career-foot-row");
+            var back=Add(foot,"records-back",Loc.Get("common.back"),CloseRecords);back.AddToClassList("sc-button--primary");back.AddToClassList("sc-credits-back");
+            recordAchievements=Add(foot,"records-achievements",Loc.Get("records.achievements"),GameCenterService.ShowAchievements);
+            recordAchievements.AddToClassList("sc-credits-back");recordAchievements.AddToClassList("sc-career-restart");
+            recordAchievements.style.display=DisplayStyle.None;
             records.Add(Decor("records-tin","sc-menu-tin"));
         }
         private void BuildDrills()
@@ -869,6 +877,12 @@ namespace SquashClash.Runtime.Menu
             recordMargin.text=margin>0?PersonalRecords.PointsText(margin):"—";
             recordFastest.text=fastest>0?RallyHud.DurationText(fastest):"—";
             recordDrills.text=DrillRecordsText();
+            ShowAchievementsEntry();
+        }
+        private void ShowAchievementsEntry()
+        {
+            var display=GameCenterService.Authenticated?DisplayStyle.Flex:DisplayStyle.None;
+            if(recordAchievements!=null&&recordAchievements.style.display!=display)recordAchievements.style.display=display;
         }
         // «Drive 9 de 12 · Volea —», or a single dash when no drill was ever finished.
         private static string DrillRecordsText()
@@ -1188,6 +1202,8 @@ namespace SquashClash.Runtime.Menu
             if(Screen!=FirstRunScreen.Menu)app.UserEvents?.Menu("menu","open");
             if(rally.Active)rally.StopMode();
             app.Clock.Paused=true;Screen=FirstRunScreen.Menu;Refresh();
+            // Game Center: one sign-in per launch, asked on the menu rather than over the first match or the tutorial. Returns at once.
+            GameCenterService.AuthenticateOnce();
         }
         public void SelectLevel(AiLevel level)
         {
@@ -1560,6 +1576,9 @@ namespace SquashClash.Runtime.Menu
         // Applied once, when the end card of a finished run opens; cut runs never get here.
         private void ShowDrillRecord(ShotDrillRun run)
         {
+            // Game Center: a finished run's Perfects, whatever the records switch says. Not signed in, it waits on the device; off an
+            // archive with Game Center, nothing.
+            if(GameCenterService.Active)GameCenterService.Report(AchievementRules.ForDrill(run.Count(ShotDrillVerdict.Perfect)));
             drillEndRecord.style.display=PersonalRecords.Enabled?DisplayStyle.Flex:DisplayStyle.None;
             if(!PersonalRecords.Enabled)return;
             var (broken,best)=PersonalRecords.ApplyDrill(run.Drill.Id,run.Count(ShotDrillVerdict.Perfect));
@@ -1653,6 +1672,7 @@ namespace SquashClash.Runtime.Menu
             TickDrillEnd(Time.unscaledDeltaTime);
             TickMatchIntro(Time.unscaledDeltaTime);
             if(Screen==FirstRunScreen.Daily)RefreshDaily(DailyLocalDate());
+            if(Screen==FirstRunScreen.Records)ShowAchievementsEntry();
             Refresh();
         }
         private void OnDestroy()
