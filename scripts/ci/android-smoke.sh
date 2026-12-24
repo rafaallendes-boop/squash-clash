@@ -8,7 +8,11 @@ adb logcat -G 8M
 adb install -r "$1"
 adb shell getprop ro.product.cpu.abilist
 # A phone that has just been switched on for the first time still changes its settings and its home screen, and closes what is open.
+# Its own notices (a slow home screen, how to leave full screen) take the focus, and the game waits for it.
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put secure immersive_mode_confirmations confirmed
 sleep 60
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
 adb logcat -c
 adb shell am start -W -n "$app/com.unity3d.player.UnityPlayerGameActivity"
 booted=0
