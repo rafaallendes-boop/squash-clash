@@ -16,27 +16,31 @@ No toca `RallyParams`, física, timing, umbrales ni hashes.
 | EditMode completo sobre `ac836c88` ([GitHub](https://github.com/rafaallendes-boop/squash-clash/actions/runs/51639292152)) | 2582 pruebas: 2579 pasan, 0 fallan, 2 omitidas y 1 fallo de entorno conocido en GitHub (`PresetStoreTests.ReadOnlyDirectory…`, AGENTS §3), que en el Mac debe pasar. Son 39 más que en la base, todas de esta rama. También compilan las pruebas de PlayMode y las capturas |
 | EditMode completo sobre `3e9b39a` ([GitHub](https://github.com/rafaallendes-boop/squash-clash/actions/runs/51643102869)) | 2582 pruebas, 0 fallan. Mismo recuento |
 | Filtradas de PlayMode sobre `3e9b39a` (Mac) | **303/304, FALLIDO.** Ver la sección siguiente |
-| Capturas, PlayMode completo, check-release y exportación (Mac) | **Sin correr**: la sesión del Mac se detuvo en el fallo |
+| EditMode completo sobre `6bad18fa` ([GitHub](https://github.com/rafaallendes-boop/squash-clash/actions/runs/51665306474)) | 2582 pruebas, 0 fallan. Mismo recuento |
+| `ZGameCenterAskTests` sobre `6bad18fa` (Mac) | 13/13 |
+| Capturas `GameCenterAsk` sobre `6bad18fa` (Mac) | 8, vistas por la sesión que las corrió: la línea que falló queda en un renglón en iPhone Pro y SE |
+| PlayMode completo sobre `6bad18fa` (Mac) | 2899/2899 |
+| check-release sobre `6bad18fa` (Mac) | OK |
+| Exportación firmada sobre `6bad18fa` (Mac) | 1.1.0 (2517), sin subir. Compila la conexión con Apple |
+| `PrivacyInfo.xcprivacy` en Xcode (Mac) | Reconoce User ID y Gameplay Content, vinculados, sin rastreo, para funcionalidad de la app. Van en la app firmada |
+| iPhone | **Sin ver** |
 | AutoQA | No aplica: no toca timing, gesto ni contrato |
 
 ## El fallo del Mac
 
 `ZGameCenterAskTests.TheCardFits_AndCoversTheMenu(Pro-402x874,Spanish)`: «Puedes cambiarlo en Ajustes.» mide 17,95 u de alto y la prueba calculó 32,91, o sea dos renglones. La tarjeta centra lo que contiene, así que esa línea quedaba con el ancho justo de su texto y un redondeo bastaba para pedir otro renglón. El título tenía la misma forma y el mismo riesgo. El párrafo ya ocupaba todo el ancho, porque no cabe en un renglón.
 
-Ahora los tres textos ocupan el ancho de la tarjeta. No cambian la prueba, su tolerancia ni los textos. La causa sale de leer el estilo y la prueba; el arreglo no se ha visto pasar en el Mac.
+Ahora los tres textos ocupan el ancho de la tarjeta. No cambian la prueba, su tolerancia ni los textos. La causa sale de leer el estilo y la prueba. Con el arreglo (`3e497822`), la prueba pasa en el Mac.
 
-## Lo que falta pedir en el Mac
+## Lo que falta
 
-Todo sobre el head final.
-
-1. **Filtradas:** `ZGameCenterAskTests` (nueva) y, por el cambio en Ajustes y en la apertura del menú, `ZTouchTargetTests`, `ZDeviceLayoutTests`, `ZTitanMenuTests`, `ZFirstRunMenuTests`, `ZMatchSetupTests`, `ZPlayerLocalizationTests`, `ZCobreEnglishLayoutTests`, `ZUiLookTests`, `ZReviewerWalkthroughTests` y `ZPlayDirectTests`.
-2. **Capturas:** `scripts/capture.sh aviso-game-center <carpeta> ZDeviceCapture.GameCenterAsk`. Son ocho: la tarjeta y Ajustes, en español e inglés, en iPhone SE y Pro.
-3. **Suite completa** de PlayMode y check-release sobre el head final, juntas con #293 si conviene (AGENTS §3).
-4. **Exportación con Game Center** (`scripts/release-ios.sh --export`), la única que compila la conexión con Apple. Cambió de forma, así que la build 2504 no la acredita.
+Los resultados del Mac los leyó la sesión que los corrió, el 24 dic. La 2517 es para TestFlight: la de la tienda se exporta aparte, con `SC_APP_STORE_RELEASE=1`.
 
 En el iPhone, con una build de TestFlight: la tarjeta tras el primer partido, la hoja de Apple después del sí, un logro que llega, y apagar el interruptor.
 
 ## Pendiente
 
-- Revisión independiente.
-- Abrir `PrivacyInfo.xcprivacy` en Xcode. Rafael aprobó declarar los datos el 24 dic a las 16:57, hora de Chile: «Sí, déjalos» ([registro](2026-11-18-po-approvals.md)). `3e9b39a`, escrito antes, todavía dice que falta su sí. Declara ID de usuario y contenido del juego, vinculados, sin rastreo, para funcionalidad de la app. Los nombres exactos de esas dos categorías no se pudieron leer en la página de Apple: hay que abrir el archivo en Xcode y ver que los reconoce.
+- Revisión independiente, pedida el 24 dic.
+- El sí de Rafael para subir la build y, aparte, para fusionar.
+
+Rafael aprobó declarar los datos el 24 dic a las 16:57, hora de Chile: «Sí, déjalos» ([registro](2026-11-18-po-approvals.md)). El mensaje de `3e9b39a`, escrito antes, todavía dice que falta su sí.
