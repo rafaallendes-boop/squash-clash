@@ -118,8 +118,10 @@ namespace SquashClash.Core.Tests
         [Test]
         public void Texts_NameTheDeviceInOnePlace()
         {
-            var named = File.ReadAllLines(Root + "Core/Localization/LocStrings.cs").Where(l => l.Contains("iPhone") || l.Contains("Safari")).ToArray();
-            Assert.That(named, Is.Empty);
+            // Without the key, which the player never reads (store.openingInSafari).
+            var texts = File.ReadAllLines(Root + "Core/Localization/LocStrings.cs").Select(l => Regex.Replace(l, @"T\(""[^""]*""", "T(")).ToArray();
+            Assert.That(texts.Where(l => l.Contains("iPhone") || l.Contains("Safari")), Is.Empty);
+            Assert.That(texts.Count(l => l.Contains("DeviceWords.")), Is.EqualTo(4), "not vacuous");
         }
     }
 }
