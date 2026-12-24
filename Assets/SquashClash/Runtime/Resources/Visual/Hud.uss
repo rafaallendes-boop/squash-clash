@@ -445,7 +445,7 @@
 .sc-clip-account { position: absolute; left: 0; top: 850px; width: 1080px; height: 92px; align-items: center; justify-content: center; background-color: rgba(33, 28, 38, 0.94); }
 .sc-clip .unity-label.sc-clip-account-text { font-size: 48px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); color: var(--plaster-card); -unity-text-align: middle-center; }
 
-/* Home. An expandable poster and a predictable thumb zone even on the shortest phone. */
+/* Every full-screen layer of the menu. */
 .sc-menu-layer {
     position: absolute;
     left: 0; right: 0; top: 0; bottom: 0;
@@ -454,31 +454,9 @@
     padding-left: 24px; padding-right: 24px; padding-top: 70px; padding-bottom: 56px;
     background-color: var(--plaster);
 }
-.sc-menu-layer.sc-menu-home { align-items: stretch; justify-content: flex-start; background-color: var(--ink); }
 .sc-menu-outline { flex-shrink: 0; height: 3px; margin-left: -24px; margin-right: -24px; background-color: var(--line); }
-.sc-menu-hero { flex-grow: 1; flex-shrink: 1; margin-bottom: 16px; }
-.sc-menu-art { flex-grow: 1; flex-basis: 0; margin-left: -24px; margin-right: -24px; }
-.sc-menu-title {
-    font-size: 60px;
-    -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset");
-    -unity-font-style: normal;
-    color: var(--glass-text);
-    white-space: nowrap;
-    -unity-text-align: middle-center;
-    margin: 0 -6px;
-    padding: 0;
-}
-.sc-menu-tagline {
-    font-size: 15px;
-    color: var(--glass-soft);
-    letter-spacing: 1px;
-    margin: 0;
-    padding: 0;
-    -unity-text-align: middle-center;
-}
 .sc-menu-rule { flex-shrink: 0; height: 3px; margin-left: -24px; margin-right: -24px; margin-bottom: 18px; background-color: var(--line); }
 .sc-menu-tin { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background-color: var(--line); }
-.sc-menu-controls { flex-shrink: 0; margin-bottom: 12px; }
 .sc-menu-label { font-size: 14px; -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset"); -unity-font-style: normal; color: var(--ink); margin-bottom: 8px; }
 
 /* Level: one segmented control, three segments inside a single ink outline; the chosen one is ink with the ball's yellow lip. */
@@ -487,67 +465,131 @@
 .sc-wall .unity-button.sc-level--divided { border-left-width: 2px; border-color: var(--ink-line); }
 .sc-wall .unity-button.sc-level--selected { background-color: var(--ink); color: var(--plaster); border-bottom-width: 4px; border-bottom-color: var(--dot); }
 
+/* ---------- Start menu ----------
+   The Titan at the front (docs/superpowers/specs/2026-12-24-menu-titan-al-frente.md). The hero takes the height the controls leave:
+   sky and figure behind, the wordmark on the left, and the plate that opens the Titan closing it from edge to edge. Then Jugar with
+   the player, the next stage and the three ways to play. Under the tin, help. 6 u inside a group, 10 u between groups.
+   Sizes are panel units (u). A button with children does not measure its own text, so every height here is written. */
+.sc-menu-layer.sc-menu-home { align-items: stretch; justify-content: flex-start; padding-left: 16px; padding-right: 16px; background-color: var(--ink); }
+.sc-menu-dusk { position: absolute; left: 0; right: 0; top: 0; }
+.sc-menu-hero { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: -16px; margin-right: -16px; margin-bottom: 10px; }
+/* 6 u of the shorts go behind the plate, so no sky shows between them. */
+.sc-menu-figure { position: absolute; right: 12px; width: 62%; top: 40px; bottom: 56px; }
+.sc-menu-figure--alone { bottom: 0; }
+.sc-menu-title {
+    align-self: flex-start;
+    font-size: 60px;
+    -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset");
+    -unity-font-style: normal;
+    color: var(--glass-text);
+    white-space: nowrap;
+    -unity-text-align: upper-left;
+    margin: -8px 0 0 14px;
+    padding: 0 4px 0 0;
+}
+.sc-menu-title--under { margin-top: -19px; }
+.sc-menu-tagline { align-self: flex-start; font-size: 14px; color: var(--glass-text); white-space: nowrap; margin: -4px 0 0 16px; padding: 0; }
+
+/* The Titan's plate. Its touch area climbs over the drawing (FirstRunFlow.FitHero). */
+.sc-menu-hero .unity-button.sc-menu-titan {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 64px;
+    margin: 0; padding: 4px 130px 0 16px;
+    border-width: 0; border-radius: 0;
+    background-color: #8a3b55; color: var(--glass-text);
+    font-size: 29px; white-space: nowrap; -unity-text-align: upper-left;
+    -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset");
+}
+.sc-menu-hero .unity-button.sc-menu-titan:hover { background-color: #9a4762; }
+.sc-menu-hero .unity-button.sc-menu-titan:active { background-color: #6f2d43; }
+.sc-menu-hero .unity-button.sc-menu-titan--new { background-color: var(--copper); color: var(--ink); padding-right: 40px; }
+.sc-menu-hero .unity-button.sc-menu-titan--new:hover { background-color: #ff9172; }
+.sc-menu-hero .unity-button.sc-menu-titan--new:active { background-color: #e2623d; }
+.sc-menu-titan-detail { position: absolute; left: 16px; top: 38px; font-size: 13px; white-space: nowrap; color: var(--glass-text); margin: 0; padding: 0; }
+.sc-menu-titan-purse { position: absolute; right: 40px; top: 5px; align-items: flex-end; }
+.sc-menu-titan-coins { font-size: 27px; -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset"); white-space: nowrap; color: var(--glass-text); margin: 0; padding: 0; }
+.sc-menu-titan-unit { font-size: 13px; white-space: nowrap; color: var(--glass-text); margin: 1px 0 0 0; padding: 0; }
+.sc-menu-titan-chevron { position: absolute; right: 16px; top: 21px; width: 12px; height: 20px; color: var(--glass-text); }
+.sc-menu-titan--new .sc-menu-titan-detail, .sc-menu-titan--new .sc-menu-titan-chevron { color: var(--ink); }
+.sc-menu-titan-xp { position: absolute; left: 0; bottom: 0; height: 5px; background-color: #ffbc4a; }
+
+/* «Ajustes», in the corner of the sky. */
+.sc-menu-hero .unity-button.sc-menu-gear {
+    position: absolute; right: 12px; top: 0; width: 48px; min-width: 0; height: 48px;
+    margin: 0; padding: 0; border-width: 0; border-radius: 4px; background-color: var(--ink);
+}
+.sc-menu-hero .unity-button.sc-menu-gear:hover { background-color: #382d3a; }
+.sc-menu-hero .unity-button.sc-menu-gear:active { background-color: #49394a; }
+.sc-menu-gear > .sc-menu-symbol { left: 12px; top: 12px; }
+
 /* Flat colour fields and a short debossed lip, with painter-drawn symbols outside the text box. */
+.sc-menu-controls { flex-shrink: 0; }
+.sc-menu-pair { flex-direction: row; flex-shrink: 0; justify-content: space-between; }
 .sc-menu-controls .unity-button.sc-button {
     height: 48px;
     flex-shrink: 0;
     font-size: 15px;
     margin: 0;
-    border-width: 1px;
-    border-color: var(--glass-edge);
+    border-width: 0;
     color: var(--glass-text);
-    background-color: #382d3a;
+    background-color: #40323f;
 }
-.sc-menu-controls .unity-button.sc-button:hover { background-color: #49394a; }
+.sc-menu-controls .unity-button.sc-button:hover { background-color: #503f4f; }
 .sc-menu-controls .unity-button.sc-button:active { background-color: #644855; }
 .sc-menu-controls .unity-button.sc-menu-play {
-    height: 76px; font-size: 36px;
+    flex-grow: 1; flex-basis: 0; height: 76px; font-size: 38px;
     -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset");
     color: var(--ink); background-color: var(--dot);
-    margin-bottom: 12px;
-    border-width: 0; border-bottom-width: 4px; border-bottom-color: #a6b538;
+    margin-right: 8px;
+    border-bottom-width: 4px; border-bottom-color: #a6b538;
 }
 .sc-menu-controls .unity-button.sc-menu-play:hover { background-color: #f4ff80; }
 .sc-menu-controls .unity-button.sc-menu-play:active { background-color: #d0df37; }
-.sc-menu-symbol { position: absolute; left: 12px; top: 11px; width: 24px; height: 24px; }
-.sc-menu-play .sc-menu-symbol { left: auto; right: 20px; top: 24px; }
-/* Start menu cleanup (docs/superpowers/specs/2026-12-20-start-menu-cleanup.md). Above the tin, what is in play: Jugar and the
-   four ways to play as a 2x2 grid of equal plates, the symbol on the left and the name read from it (up to two lines).
-   Below the tin, help and more as quiet text without a plate, then the switches. 6 px inside a group, 12-14 px between groups.
-   Sizes are panel units (u), like the rest of the app: plates 48 u, links and switches 46 u. Cells and switches are 46 u,
-   not 44: Unity snaps 44 to 43.8-43.96 u on the phones, under the menu's 44 u rule. FirstRunFlow.FitModes gives the plates
-   a whole number of physical pixels so they snap to the same width; the row spreads the rest into the gap. */
-.sc-menu-modes { flex-shrink: 0; }
-.sc-menu-pair { flex-direction: row; flex-shrink: 0; justify-content: space-between; }
-#menu-modes-top { margin-bottom: 6px; }
-.sc-menu-controls .unity-button.sc-menu-mode {
-    flex-basis: 0; flex-grow: 1;
-    padding-left: 44px; padding-right: 8px; padding-top: 2px; padding-bottom: 2px;
-    font-size: 15px; white-space: normal; -unity-text-align: middle-left;
+.sc-menu-controls .unity-button.sc-menu-player { width: 108px; height: 76px; padding: 0 4px 6px 4px; font-size: 14px; white-space: nowrap; -unity-text-align: lower-center; }
+.sc-menu-symbol { position: absolute; width: 24px; height: 24px; }
+/* A face cut to a disc by its parent. */
+.sc-menu-face { position: absolute; overflow: hidden; }
+.sc-menu-face-drawing { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+#menu-player-face { left: 34px; top: 8px; width: 40px; height: 40px; border-radius: 20px; }
+
+/* The next stage of the road. */
+.sc-menu-controls .unity-button.sc-menu-next {
+    height: 90px; margin-top: 10px; margin-bottom: 10px; padding: 26px 88px 0 72px;
+    background-color: #8a3b55;
+    font-size: 27px; white-space: nowrap; -unity-text-align: upper-left;
+    -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset");
 }
-.sc-menu-controls .unity-button.sc-menu-mode--left { margin-right: 6px; }
+.sc-menu-controls .unity-button.sc-menu-next:hover { background-color: #9a4762; }
+.sc-menu-controls .unity-button.sc-menu-next:active { background-color: #6f2d43; }
+.sc-menu-next > .sc-menu-symbol { left: 14px; top: 23px; width: 44px; height: 44px; }
+.sc-menu-next-road, .sc-menu-next-rival { position: absolute; left: 72px; font-size: 13px; white-space: nowrap; color: var(--glass-text); margin: 0; padding: 0; }
+.sc-menu-next-road { top: 11px; }
+.sc-menu-next-rival { top: 60px; }
+#menu-next-face { right: 14px; top: 14px; width: 62px; height: 62px; border-radius: 31px; }
+
+/* The ways to play: equal plates, the symbol over the name (up to two lines). FirstRunFlow.FitModes gives them a whole number of
+   physical pixels, so they snap to the same width, and the row spreads the rest into the gaps. */
+.sc-menu-controls .unity-button.sc-menu-mode {
+    flex-basis: 0; flex-grow: 1; min-width: 0; height: 78px;
+    padding: 36px 4px 0 4px;
+    font-size: 14px; white-space: normal; -unity-text-align: upper-center;
+}
+.sc-menu-mode > .sc-menu-symbol { left: 50%; margin-left: -12px; top: 9px; }
+
 /* The tin: the clay band at the foot of the front wall, edge to edge. Above it is in play; below it is not. */
-.sc-menu-tinline { flex-shrink: 0; height: 3px; margin-left: -24px; margin-right: -24px; margin-top: 14px; margin-bottom: 4px; background-color: var(--line); }
-.sc-menu-links, .sc-menu-more, .sc-menu-switches { flex-direction: row; flex-shrink: 0; }
-/* Three columns shared by both rows, so the cells line up: the first two hold the longer names. */
+.sc-menu-tinline { flex-shrink: 0; height: 3px; margin-left: -16px; margin-right: -16px; margin-top: 12px; margin-bottom: 2px; background-color: var(--line); }
+.sc-menu-links, .sc-menu-switches { flex-direction: row; flex-shrink: 0; }
+/* 46 u, not 44: Unity snaps 44 to 43.8-43.96 u on the phones, under the menu's 44 u rule. */
 .sc-menu-controls .unity-button.sc-menu-link {
-    flex-grow: 1.2; flex-basis: 0; height: 46px;
-    border-width: 0; background-color: rgba(0, 0, 0, 0);
-    margin: 0; padding: 0 2px; font-size: 13px; color: var(--glass-soft);
+    flex-grow: 1; flex-basis: 0; min-width: 0; height: 46px;
+    background-color: rgba(0, 0, 0, 0);
+    margin: 0; padding: 0 2px; font-size: 14px; color: var(--glass-soft);
     white-space: normal; -unity-text-align: middle-center;
 }
-.sc-menu-controls .unity-button#menu-records, .sc-menu-controls .unity-button#menu-credits { flex-grow: 0.8; }
+.sc-menu-controls .unity-button#menu-howto { flex-grow: 1.2; }
+.sc-menu-controls .unity-button#menu-records { flex-grow: 0.8; }
+.sc-menu-controls .unity-button#menu-challenge { flex-grow: 1.15; }
 .sc-menu-controls .unity-button.sc-menu-link:hover { background-color: #2c2430; }
 .sc-menu-controls .unity-button.sc-menu-link:active { background-color: #382d3a; }
-#menu-audio { margin-top: 8px; margin-bottom: 0; }
-.sc-menu-controls .unity-button.sc-menu-switch {
-    flex-grow: 1; flex-basis: 0; height: 46px; font-size: 12px;
-    margin-right: 6px; padding-left: 4px; padding-right: 4px;
-    border-width: 1px; border-color: var(--glass-edge);
-    color: var(--glass-soft); background-color: rgba(0, 0, 0, 0);
-}
-.sc-menu-controls .unity-button.sc-menu-switch--last { margin-right: 0; }
-.sc-menu-controls .unity-button.sc-toggle--off { color: var(--copper); border-color: var(--copper); }
 .sc-menu-controls .unity-button.sc-menu-dev { height: 46px; font-size: 13px; margin-top: 2px; }
 .sc-menu-build { position: absolute; left: 0; right: 0; bottom: 30px; font-size: 11px; color: var(--glass-soft); -unity-text-align: middle-center; }
 
@@ -886,13 +928,10 @@
    neighbour's drawing. An absolute child sits inside the border, so each inset is -(extension + that side's border): change them together. */
 .sc-touch-pad { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 .sc-touch-text { visibility: hidden; margin: 0; padding: 0; }
-/* Menu plates: 2 / 2 in gaps of 6 (border 1). */
-.sc-menu-controls .unity-button.sc-menu-mode > .sc-touch-pad { top: -3px; bottom: -3px; }
-/* Help links reach up, the more row reaches down (no border, no gap between the two rows). */
-#menu-links .unity-button.sc-menu-link > .sc-touch-pad { top: -5px; bottom: 0; }
-#menu-more .unity-button.sc-menu-link > .sc-touch-pad { top: 0; bottom: -5px; }
-/* Menu switches: 2 / 4 (border 1). */
-.sc-menu-controls .unity-button.sc-menu-switch > .sc-touch-pad { top: -3px; bottom: -5px; }
+/* The settings button: 2 each way, up to the edge of the inset. */
+.sc-menu-gear > .sc-touch-pad { left: -2px; right: -2px; top: -2px; bottom: -2px; }
+/* Help links: 1 up to the tin's gap and 4 down. */
+#menu-links .unity-button.sc-menu-link > .sc-touch-pad { top: -1px; bottom: -4px; }
 /* Segments reach the row's edge, over its 2 u border; the chosen one has a 4 u lip. */
 .sc-level-row .unity-button.sc-level > .sc-touch-pad { top: -2px; bottom: -2px; }
 .sc-level-row .unity-button.sc-level--selected > .sc-touch-pad { bottom: -6px; }

@@ -10,7 +10,7 @@ namespace SquashClash.Runtime.Menu
         private enum GuidedDestination { Menu, Drills, Play, Stage, Challenge, Daily }
 
         private GuidedTutorial guided;
-        private Button menuGuided;
+        private Button drillsGuided;
         private GuidedDestination guidedDestination;
         private int guidedStage;
         private ChallengeCode? guidedChallenge;
@@ -19,12 +19,13 @@ namespace SquashClash.Runtime.Menu
         private void RelabelGuidedEntry()
         {
             int progress = GuidedRallyProgress.Initialize();
-            menuGuided.text = Loc.Get(progress == 1 || progress == 2 ? "guidedRally.replay" : "guidedRally.start");
+            drillsGuided.text = Loc.Get(progress == 1 || progress == 2 ? "guidedRally.replay" : "guidedRally.start");
         }
 
-        private void OpenGuidedFromMenu()
+        // Skipping it or going back returns to the chooser it was opened from.
+        private void OpenGuidedFromDrills()
         {
-            if (Screen == FirstRunScreen.Menu) OpenGuided(GuidedDestination.Menu, -1, null);
+            if (Screen == FirstRunScreen.Drills) OpenGuided(GuidedDestination.Drills, -1, null);
         }
 
         private bool TryOpenGuided(GuidedDestination destination, int stage = -1, ChallengeCode? challengeCode = null, DailyChallenge? daily = null)

@@ -154,6 +154,10 @@ namespace SquashClash.Core.Rally
         }
         // The final opens nothing: its line says what winning it means instead (career.lead.final).
         public string Lead=>Complete?ChampionText:Loc.Format(NextStage==Stages.Count-1?"career.lead.final":"career.lead",NextStage+1,Stages.Count);
+        // The card of the start menu (spec 2026-12-24-menu-titan-al-frente): what is next on the road and against whom.
+        public string HomeTitle=>Complete?Loc.Get("career.home.complete"):
+            Loc.Format(NextStage==0?"career.home.first":NextStage==Stages.Count-1?"career.home.final":"career.home.next",NextStage+1);
+        public string HomeDetail=>Complete?Loc.Get("career.home.replay"):Loc.Format("career.home.rival",Stages[NextStage].Rival);
         // The result card's line for a finished stage match.
         public static string ResultLine(int index,CareerOutcome outcome)
         {

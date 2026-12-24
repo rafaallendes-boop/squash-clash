@@ -105,6 +105,12 @@ namespace SquashClash.Core.Localization
             T("career.stageWon","¡Etapa {0} superada! Se abre la etapa {1}: {2}.","Stage {0} cleared! Stage {1} unlocked: {2}.");
             T("career.lost","{0} · Etapa {1}: vuelve a intentarlo.","{0} · Stage {1}: try again.");
             T("career.wonAgain","{0} · Etapa {1} ganada otra vez.","{0} · Stage {1} won again.");
+            T("career.home.first","Empezar etapa {0}","Start stage {0}");
+            T("career.home.next","Continuar etapa {0}","Play stage {0}");
+            T("career.home.final","Jugar la gran final","Play the grand final");
+            T("career.home.complete","Camino completo","Road complete");
+            T("career.home.rival","Contra {0}","Against {0}");
+            T("career.home.replay","Vuelve a jugar cualquier etapa","Replay any stage");
             T("career.next","Siguiente etapa","Next stage");
             T("career.restart","Empezar de nuevo","Start over");
             T("career.restart.confirm","¿Borrar tu avance del camino?","Erase your progress on the road?");
@@ -520,6 +526,10 @@ namespace SquashClash.Core.Localization
             T("titan.coins.other","{0} monedas","{0} coins");
             T("titan.cancel","Cancelar","Cancel");
             T("titan.create","Crear mi Titán","Create my Titan");
+            T("titan.menu.detail","{0}, nivel {1}","{0}, level {1}");
+            T("titan.menu.new","Elige su cara y su ropa","Choose a face and a kit");
+            T("titan.menu.coins.one","moneda","coin");
+            T("titan.menu.coins.other","monedas","coins");
             T("titan.save","Guardar cambios","Save changes");
             T("titan.tab.body","Cuerpo","Body");
             T("titan.tab.hair","Pelo","Hair");
