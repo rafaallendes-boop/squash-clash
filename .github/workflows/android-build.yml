@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    name: APK (prod)
+    name: APK (prod, phone and emulator)
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
@@ -61,7 +61,7 @@ jobs:
         with:
           targetPlatform: Android
           customImage: ${{ steps.image.outputs.name }}
-          buildMethod: SquashClash.EditorTools.AndroidBuild.BuildProd
+          buildMethod: SquashClash.EditorTools.AndroidBuild.BuildEmulator
           versioning: None
           allowDirtyBuild: true
 
@@ -78,7 +78,7 @@ jobs:
           "$tools/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -A8 -i "provider" | grep -E "name|authorities|exported" || true
           "$tools/apksigner" verify --print-certs "$apk" | head -3
           "$tools/zipalign" -c -P 16 4 "$apk" && echo "16 KB pages: aligned"
-          "$tools/aapt2" dump badging "$apk" | grep -q "native-code: 'arm64-v8a'$"
+          "$tools/aapt2" dump badging "$apk" | grep -q "native-code: 'arm64-v8a' 'x86_64'$"
           unzip -l "$apk" | grep -E "assets/(Players.v1.json|Licenses)"
 
       - name: Let the emulator use KVM
@@ -92,7 +92,6 @@ jobs:
         timeout-minutes: 25
         with:
           api-level: 34
-          # This image also runs ARM code, the only one the APK has.
           target: google_apis
           arch: x86_64
           profile: pixel_6

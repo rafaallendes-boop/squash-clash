@@ -18,9 +18,12 @@ namespace SquashClash.EditorTools
 
         public static void BuildProd() => Build("prod");
         public static void BuildDev() => Build("dev");
+        // Prod with the emulator's own processor added (android-build.yml): there it only translates ARM code, and the game can die of that.
+        public static void BuildEmulator() => Build("prod", AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64);
 
-        private static void Build(string profile)
+        private static void Build(string profile, AndroidArchitecture architectures = AndroidArchitecture.ARM64)
         {
+            var previousArchitectures = PlayerSettings.Android.targetArchitectures;
             int previousCode = PlayerSettings.Android.bundleVersionCode;
             try
             {
@@ -37,6 +40,7 @@ namespace SquashClash.EditorTools
                 PlayerSettings.SetIl2CppCompilerConfiguration(target, Il2CppCompilerConfiguration.Release);
                 // The same number as the iPhone's CFBundleVersion.
                 PlayerSettings.Android.bundleVersionCode = int.Parse(BuildScript.Git(root, "rev-list --count HEAD"), CultureInfo.InvariantCulture);
+                PlayerSettings.Android.targetArchitectures = architectures;
                 EditorUserBuildSettings.buildAppBundle = bundle;
                 SetIcons(target);
 
@@ -58,7 +62,11 @@ namespace SquashClash.EditorTools
                 Debug.LogException(exception);
                 EditorApplication.Exit(1);
             }
-            finally { PlayerSettings.Android.bundleVersionCode = previousCode; }
+            finally
+            {
+                PlayerSettings.Android.bundleVersionCode = previousCode;
+                PlayerSettings.Android.targetArchitectures = previousArchitectures;
+            }
         }
 
         // Adaptive icons have a background and a foreground (scripts/art/make_android_icon.py); the older kinds take the app's icon as it is.

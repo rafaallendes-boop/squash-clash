@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Opens the APK on the emulator of .github/workflows/android-build.yml: it has to reach the first screen without an exception. The
-# emulator draws and runs ARM code in software, so it says nothing about speed, touch or sound: those need a real phone.
+# emulator draws in software, so it says nothing about speed, touch or sound: those need a real phone.
 # Usage: scripts/ci/android-smoke.sh <apk>
 set -euo pipefail
 app=cl.rafaallendes.squashclash

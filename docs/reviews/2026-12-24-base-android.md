@@ -29,7 +29,17 @@ La pieza nativa es una sola clase Java, en `Assets/Plugins/Android/SquashDevice.
 
 ## Pruebas
 
-En curso en GitHub.
+Todas en GitHub; en el Mac no se corrió nada.
+
+| Qué | Resultado |
+|---|---|
+| RED de `AndroidBaseTests` antes de implementar (`94949fa`, corrida 51662689342) | 6: 5 fallan por aserción, 1 pasa (cuida lo que ya estaba bien en iPhone) |
+| EditMode completo (`b131007`, corrida 51663856148) | 2.595: falla 1, `Texts_NameTheDeviceInOnePlace`. Era de la prueba, que confundía la clave `store.openingInSafari` con un texto. Se corrigió la prueba |
+| EditMode completo (`b295e87`, corrida 51666918162) | 2.595: 2.592 pasan, 0 fallan, 1 falla de entorno conocida, 2 omitidas |
+| APK prod para Android (`65bbfa1`, corrida 51662999733) | Compila. 36 MB, ARM64, API 36, alineado a 16 KB, con icono y licencias |
+| Emulador de Android 14 | En curso |
+
+El flujo es `.github/workflows/android-build.yml`: corre con cada push a `claude/android-*` que toque el juego, y no guarda ni publica el APK.
 
 ## Apagado o pendiente en Android
 
@@ -39,7 +49,8 @@ En curso en GitHub.
 4. Al volver de la hoja de compartir sale «Toca para continuar», porque en Android compartir es otra pantalla.
 5. Video del mejor punto, reseña dentro del juego y logros (Google Play Games): sin programar.
 6. Rendimiento en teléfonos de gama media: sin medir.
-7. Firma de la tienda y formulario de datos de Google Play: sin hacer.
+7. Unity agrega el permiso de internet y el juego no usa la red: quitarlo antes de la tienda, para que la ficha de datos sea simple.
+8. Firma de la tienda y formulario de datos de Google Play: sin hacer.
 
 ## Lo que falta en el Mac
 
