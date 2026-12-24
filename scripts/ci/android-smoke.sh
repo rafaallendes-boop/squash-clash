@@ -34,22 +34,34 @@ for i in $(seq 16); do
     echo "picture $i: $colours colours"
     if (( colours > 3000 )); then drawn=1; break; fi
 done
+# The first picture can still lack textures that Unity uploads in the frames after it.
+sleep 90
+adb exec-out screencap -p > /tmp/android-smoke.png || true
 echo "--- system log"
 adb logcat -d -s ActivityTaskManager ActivityManager WindowManager lowmemorykiller | grep -iE "squashclash|config" | tail -n 25 || true
 echo "--- game log"
 adb logcat -d -s Unity AndroidRuntime DEBUG SquashClash | grep -v "UnityEngine.DebugLogHandler\|: $" | tail -n 80
+adb logcat -d | grep -iE "Renderer:|Vulkan API|OpenGL ES|GfxDevice|swiftshader" | tail -n 12 || true
 # The artifacts of a public repository are public: the picture goes to the log, small.
-python3 - <<'PY'
-import base64, io
+print_picture() {
+    python3 - "$1" "$2" <<'PY'
+import base64, io, sys
 from PIL import Image
-image = Image.open('/tmp/android-smoke.png').convert('RGB')
+image = Image.open(sys.argv[2]).convert('RGB')
 image.thumbnail((540, 1200))
 out = io.BytesIO()
 image.save(out, 'JPEG', quality=70)
-print('SMOKE-JPEG ' + base64.b64encode(out.getvalue()).decode())
+print('SMOKE-JPEG-' + sys.argv[1] + ' ' + base64.b64encode(out.getvalue()).decode())
 PY
+}
+print_picture default /tmp/android-smoke.png
 adb shell pidof "$app" > /dev/null || { echo '::error::The game closed by itself.'; exit 1; }
 [[ "$booted" == 1 ]] || { echo '::error::The game did not reach its first screen.'; exit 1; }
 [[ "$drawn" == 1 ]] || { echo '::error::The game runs but its first screen was never drawn.'; exit 1; }
 if adb logcat -d -s Unity | grep -E 'Exception|DllNotFound|EntryPointNotFound'; then echo '::error::Exceptions in the game log.'; exit 1; fi
 echo 'ANDROID-SMOKE: OK'
+# The same screen with OpenGL ES, to tell a problem of the game from one of the emulator's Vulkan. It only informs.
+adb shell am force-stop "$app"
+adb shell am start -W -n "$app/com.unity3d.player.UnityPlayerGameActivity" --es unity "-force-gles30" || true
+sleep 120
+adb exec-out screencap -p > /tmp/android-smoke-gles.png && print_picture gles /tmp/android-smoke-gles.png || true
