@@ -643,3 +643,9 @@ Efecto: deja sin uso la excepción de las 12:20 y la tercera respuesta de las 10
 
 - **20:57, hora de Chile.** Rafael, en otra sesión de Claude, literal: «Si apágalo, pero primero sube la build para los probadores externos. Los jefes la intro ya está en la build.» Efecto: la 1.0.1 (2415) se agregó al grupo «Probadores externos» y se envió a la revisión beta de Apple. No cambia la versión 1.0 de la tienda.
 - **21:51, hora de Chile.** Ante la pregunta «¿el permiso de Santi Tongoy cubre también sus gestos y celebraciones en el juego?», Rafael respondió, literal: «Tengo el si de Santi.» Cierra la D2 de la [spec de los jefes](../superpowers/specs/2026-12-22-jefes-personalidad.md). Los gestos no están implementados.
+
+## 24 dic 2026 — Aviso de Game Center y datos declarados
+
+- **14:51, hora de Chile.** Entre agregar un aviso o sacar Game Center de la 1.1, Rafael respondió, literal: «Agrega el aviso». Efecto: sin un sí del jugador, el juego no inicia sesión ni envía nada ([spec](../superpowers/specs/2026-12-24-aviso-game-center.md)). El momento de la tarjeta y el lugar del interruptor son **DELEGADA a Claude**.
+- **16:57, hora de Chile.** Ante la pregunta «¿Dejo declarados los datos de Game Center en el juego?», con el aviso de que cambia dos comprobaciones que exigían «no se recopilan datos», Rafael respondió, literal: «Sí, déjalos». Efecto: el manifiesto de privacidad declara ID de usuario y contenido del juego, y `StorePrepTests` y `verify-ios-export.py` exigen exactamente esos dos.
+- Ninguna de las dos respuestas aprueba fusionar, subir una build ni declarar nada en App Store Connect.
