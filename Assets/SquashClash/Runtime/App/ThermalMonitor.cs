@@ -36,6 +36,8 @@ namespace SquashClash.Runtime.App
         {
 #if UNITY_IOS && !UNITY_EDITOR
             return SquashThermalState() switch {0=>"nominal",1=>"fair",2=>"serious",3=>"critical",_=>"unknown"};
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            return AndroidDevice.ThermalState();
 #else
             return "unknown";
 #endif

@@ -1,0 +1,22 @@
+apply plugin: 'com.android.library'
+
+dependencies {
+    // FileProvider, for the picture of the result. The same library Unity's GameActivity already brings.
+    implementation 'androidx.core:core:1.9.0'
+}
+
+android {
+    namespace "cl.rafaallendes.squashclash.device"
+    compileSdk getProperty("unity.compileSdkVersion") as int
+    buildToolsVersion getProperty("unity.buildToolsVersion")
+
+    compileOptions {
+        sourceCompatibility JavaVersion.valueOf(getProperty("unity.javaCompatabilityVersion"))
+        targetCompatibility JavaVersion.valueOf(getProperty("unity.javaCompatabilityVersion"))
+    }
+
+    defaultConfig {
+        minSdk getProperty("unity.minSdkVersion") as int
+        targetSdk getProperty("unity.targetSdkVersion") as int
+    }
+}

@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 
 namespace SquashClash.Runtime.App
 {
-    // Opens the iOS share sheet with the localized challenge text. The clipboard is the fallback.
+    // Opens the system share sheet (iPhone and Android) with the localized challenge text. The clipboard is the fallback.
     // Editor and batch calls are ignored unless a test supplies the Copy replacement.
     public static class ChallengeShare
     {
@@ -41,6 +41,8 @@ namespace SquashClash.Runtime.App
         {
 #if UNITY_IOS && !UNITY_EDITOR
             return SquashShareResult(GameBrand.Title, outcome, score, context, detail, won ? 1 : 0) != 0;
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            return AndroidDevice.ShareResult(GameBrand.Title, outcome, score, context, detail, won);
 #else
             return false;
 #endif
@@ -50,6 +52,8 @@ namespace SquashClash.Runtime.App
         {
 #if UNITY_IOS && !UNITY_EDITOR
             return SquashChallengeShare(text) != 0;
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            return AndroidDevice.ShareText(text);
 #else
             return false;
 #endif

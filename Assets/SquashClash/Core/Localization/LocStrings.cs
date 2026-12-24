@@ -483,13 +483,13 @@ namespace SquashClash.Core.Localization
             T("court.theme.noche","Noche en Los Ángeles","Night in Los Angeles");
             T("court.theme.show","Show Court","Show Court");
             T("settings.language","Idioma","Language");
-            T("settings.language.auto","Automático (iPhone)","Automatic (iPhone)");
+            T("settings.language.auto","Automático (" + DeviceWords.PhoneEs + ")","Automatic (" + DeviceWords.PhoneEn + ")");
             T("settings.language.spanish","Español","Español");
             T("settings.language.english","English","English");
-            T("settings.language.note","Automático usa el idioma del iPhone.","Automatic uses your iPhone's language.");
+            T("settings.language.note","Automático usa el idioma del " + DeviceWords.PhoneEs + ".","Automatic uses your " + DeviceWords.PhoneEn + "'s language.");
             T("store.privacy","Privacidad","Privacy");
             T("store.support","Soporte","Support");
-            T("store.openingInSafari","Abriendo en Safari…","Opening in Safari…");
+            T("store.openingInSafari","Abriendo en " + DeviceWords.BrowserEs + "…","Opening in " + DeviceWords.BrowserEn + "…");
             // Runtime: replay
             T("replay.best","Mejor punto","Best point");
             T("replay.longest","Rally más largo","Longest rally");
@@ -511,7 +511,7 @@ namespace SquashClash.Core.Localization
             T("clip.longest","RALLY MÁS LARGO","LONGEST RALLY");
             T("clip.caption.best","Mi mejor punto en " + GameBrand.Title + ": {0}. " + GameBrand.Handle,"My best point in " + GameBrand.Title + ": {0}. " + GameBrand.Handle);
             T("clip.caption.longest","Mi rally más largo en " + GameBrand.Title + ": {0}. " + GameBrand.Handle,"My longest rally in " + GameBrand.Title + ": {0}. " + GameBrand.Handle);
-            T("clip.error.disk","No hay espacio en el iPhone para crear el video. Libera espacio y vuelve a intentarlo.","Not enough space on your iPhone to create the video. Free up space and try again.");
+            T("clip.error.disk","No hay espacio en el " + DeviceWords.PhoneEs + " para crear el video. Libera espacio y vuelve a intentarlo.","Not enough space on your " + DeviceWords.PhoneEn + " to create the video. Free up space and try again.");
             T("clip.error.interrupted","El video se interrumpió. Vuelve a intentarlo sin salir de la app.","The video was interrupted. Try again without leaving the app.");
             T("clip.error.general","No se pudo crear el video. Vuelve a intentarlo.","The video could not be created. Try again.");
             T("shot.p1Unavailable","First Shot no disponible con P1","First Shot unavailable with P1");
