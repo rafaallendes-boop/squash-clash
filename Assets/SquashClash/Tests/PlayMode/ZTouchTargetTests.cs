@@ -180,7 +180,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootSe(language, guidedState);
             Audit("menu-layer", "menu guided " + guidedState,
-                "menu-play", "menu-career", "menu-drill", "menu-daily", "menu-player", "menu-howto", "menu-guided-rally", "menu-records",
+                "menu-titan", "menu-play", "menu-career", "menu-drill", "menu-daily", "menu-player", "menu-howto", "menu-guided-rally", "menu-records",
                 "menu-challenge", "menu-settings", "menu-credits", "menu-sound", "menu-music", "menu-hand");
             AssertNone();
         }

@@ -487,6 +487,56 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu));
         }
 
+        // Its own button on the start menu (amendment of 23 Dec to D-2).
+        [UnityTest]
+        public IEnumerator TheMenuButton_CreatesTheFirstTitan_AndThenOpensItsSheet()
+        {
+            yield return Begin(Phones[0]);
+            Assert.That(Text("menu-titan"), Is.EqualTo("Crear mi Titán"));
+            yield return Tap("menu-titan");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.TitanEditor));
+            yield return Tap("titan-editor-cancel");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu), "cancel goes back where it came from");
+            Assert.That(Stored, Is.Empty);
+            Assert.That(Text("menu-titan"), Is.EqualTo("Crear mi Titán"));
+            yield return Tap("menu-titan");
+            yield return Tap("titan-editor-confirm");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Titan));
+            yield return Tap("titan-back");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu));
+            Assert.That(Text("menu-titan"), Is.EqualTo("Mi Titán"));
+            yield return Tap("menu-titan");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Titan));
+        }
+
+        [UnityTest]
+        public IEnumerator TheMenuButton_OpensTheSheetOfATitanNotInUse_WhileYourPlayerStaysOnThePicker()
+        {
+            Store(active: false);
+            yield return Begin(Phones[2], Language.English);
+            Store(active: false);
+            yield return Tap("menu-titan");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Titan));
+            Assert.That(TitanProfile.InUse, Is.Null, "looking does not put it in use");
+            yield return Tap("titan-back");
+            Assert.That(Text("menu-titan"), Is.EqualTo("My Titan"));
+            yield return Tap("menu-player");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Player));
+        }
+
+        [UnityTest]
+        public IEnumerator TheMenuButton_IsHiddenWithDevTools_AndForANewerSave([Values(false, true)] bool devTools)
+        {
+            if (!devTools) PlayerPrefs.SetString(TitanProfile.Key, Newer);
+            yield return Begin(Phones[2], devTools: devTools);
+            if (!devTools) PlayerPrefs.SetString(TitanProfile.Key, Newer);
+            yield return Tap("menu-credits");
+            yield return Tap("credits-back");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu));
+            Assert.That(root.Q("menu-titan"), Is.Not.Null);
+            Assert.That(OnScreen("menu-titan"), Is.False);
+        }
+
         [UnityTest]
         public IEnumerator BeforeTheFirstMatchThereIsNoTitanButton()
         {

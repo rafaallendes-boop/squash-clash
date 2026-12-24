@@ -122,3 +122,21 @@ El RED (`f5001aa4`) fijaba celdas e interruptores de 44 u. En la primera corrida
 - Las demás pantallas (Ajustes, Camino, Entrena, Desafío diario, Reto, Créditos y Récords).
 - Quitar los interruptores duplicados en Ajustes, o pasar «Créditos» a Ajustes. Se descartó para que no desaparezca ningún acceso del menú.
 - La altura frágil de `48.3px` de `menu-more` (#207–#209). Desaparece con la rejilla nueva, pero esta spec no la trata como objetivo.
+
+## 7. Enmienda del 23 dic 2026: «Mi Titán» tiene su botón
+
+Rafael probó la 1.1.0 (2484) y no encontró Mi Titán, que solo estaba dentro de «Tu jugador». Citas literales, copiadas por el servidor desde otra sesión: «Yap perfecto está weno, solo que está un poco escondido mi titán. No lo vi la verdad por eso vine a preguntar». A la propuesta de darle su propio botón en la portada («¿Lo encargo para la próxima build de prueba?») respondió: «Si dale, igual con el prototipo puedes agregarlo. Ahí tiene que venir una mejora completa al menú».
+
+Lo que cambia:
+
+- Los accesos públicos pasan de 14 a **15**: se suma `menu-titan`. Es consecuencia directa del botón aprobado.
+- **Lugar (DELEGADA a Claude, no es un sí de Rafael):** una barra de 48 u, del ancho de «Jugar», encima del póster. Así no se toca nada de lo demás: la rejilla sigue en 2×2, bajo el póster sigue habiendo como mucho 6 filas y el dibujo se pinta a todo el ancho.
+- **Texto:** «Crear mi Titán» sin Titán y «Mi Titán» con él. Son textos que ya existían.
+
+Criterios nuevos y precisados, en SE y Pro, ES y EN:
+
+- C1: son 15 accesos. `menu-titan` abre el creador o la ficha.
+- C6: las 6 filas se cuentan bajo el póster, como dice su texto. Encima solo puede estar `menu-titan`.
+- C8: `menu-titan` mide 48 u, llega de borde a borde de «Jugar», no toca el dibujo del póster y se lee entero.
+
+El rediseño completo del menú se dibuja aparte y no forma parte de este cambio.

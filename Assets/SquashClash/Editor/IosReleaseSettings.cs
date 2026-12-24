@@ -69,6 +69,43 @@ namespace SquashClash.EditorTools
             project.ReadFromFile(path);
             project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "StoreKit.framework", false);
             project.WriteToFile(path);
+            if (GameCenterExport) AddGameCenterCapability(projectPath);
+        }
+
+        // Game Center (docs/release/2026-12-22-game-center.md): the capability, the entitlement and the SQUASH_GAMECENTER define (BuildScript)
+        // all follow the distribution archive of scripts/release-ios.sh (SC_RELEASE_ARCHIVE=1), the one export signed by the paid team.
+        // build-ios.sh and check-release.sh never set it, so install builds keep signing as before, and the code that calls Game Center
+        // exists only in an export that carries the entitlement.
+        public static bool GameCenterExport => IsDistributionExport();
+
+        public static void AddGameCenterCapability(string projectPath)
+        {
+            var pbxPath = PBXProject.GetPBXProjectPath(projectPath);
+            var project = new PBXProject();
+            project.ReadFromFile(pbxPath);
+            // GameKit is linked weakly into UnityFramework, where Unity's Social API lives, so a device without it still opens the app.
+            // Unity already links it as required when the build uses Social, and adding it again would keep it that way: it goes out first.
+            project.RemoveFrameworkFromProject(project.GetUnityFrameworkTargetGuid(), "GameKit.framework");
+            project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "GameKit.framework", true);
+            project.WriteToFile(pbxPath);
+            var capabilities = new ProjectCapabilityManager(pbxPath, "SquashTitans.entitlements", null, project.GetUnityMainTargetGuid());
+            capabilities.AddGameCenter();
+            capabilities.WriteToFile();
+            // AddGameCenter() also lists gamekit in UIRequiredDeviceCapabilities, which would make Game Center required to install the
+            // app. Here it is optional (the game plays without a sign-in), so the requirement comes out again.
+            RemoveGameKitRequirement(projectPath);
+        }
+
+        public static void RemoveGameKitRequirement(string projectPath)
+        {
+            var path = Path.Combine(projectPath, "Info.plist");
+            var plist = new PlistDocument();
+            plist.ReadFromFile(path);
+            if (!plist.root.values.TryGetValue("UIRequiredDeviceCapabilities", out var required)) return;
+            if (required is PlistElementArray list) list.values.RemoveAll(e => e is PlistElementString text && text.value == "gamekit");
+            else if (required is PlistElementDict dict) dict.values.Remove("gamekit");
+            else return;
+            plist.WriteToFile(path);
         }
 
         // Set by scripts/release-ios.sh only: the archive that goes to TestFlight and the App Store.

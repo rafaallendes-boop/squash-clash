@@ -263,6 +263,25 @@ namespace SquashClash.Runtime.Menu
             p.Fill();
         }
 
+        // «Mi Titán»: head and shoulders.
+        internal static void Titan(MeshGenerationContext context)
+        {
+            var p = context.painter2D;
+            p.fillColor = Coral;
+            p.BeginPath();
+            p.Arc(new Vector2(12,7), 5, 0, 360);
+            p.Fill();
+            p.BeginPath();
+            p.MoveTo(new Vector2(1,22));
+            p.LineTo(new Vector2(4,15));
+            p.LineTo(new Vector2(9,13));
+            p.LineTo(new Vector2(15,13));
+            p.LineTo(new Vector2(20,15));
+            p.LineTo(new Vector2(23,22));
+            p.ClosePath();
+            p.Fill();
+        }
+
         internal static void Level(MeshGenerationContext context)
         {
             var p = context.painter2D;
