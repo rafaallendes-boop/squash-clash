@@ -35,7 +35,7 @@ Los tamaños se miden en unidades de panel (u), como en la spec del 20 dic. El �
 |---|---|
 | Mi Titán | Portada: el dibujo entero y su placa |
 | Jugar | Menú |
-| Tu jugador | Menú, al lado de «Jugar», con la cara del elegido |
+| Tu jugador | Menú, al lado de «Jugar», con la cara del elegido. Con el Titán en uso abre su ficha, como antes, y desde ahí se llega a los demás jugadores |
 | Camino a Los Ángeles | Menú: la placa abre la lista de etapas; la tarjeta nueva empieza la que toca |
 | Entrena tu golpe, Desafío diario | Menú, placas |
 | ¿Cómo se juega?, Récords, Aceptar reto | Menú, bajo la chapa |
@@ -62,7 +62,7 @@ En iPhone SE (375×667) y 16 Pro (402×874), español e inglés. Los comprueba `
 
 - **M1.** Los quince accesos de antes siguen: diez en el menú y cinco un toque más adentro. Cada uno se ve, está habilitado y abre su pantalla.
 - **M2.** Orden y medidas del dibujo de §1. La portada ocupa al menos el 40 % del alto; su placa y la chapa llegan de borde a borde; las tres placas miden lo mismo (±0,5 u). Todo cabe en el área segura sin solaparse.
-- **M3.** Cualquier punto de la portada bajo la fila de Ajustes abre el Titán. El centro de Ajustes abre Ajustes.
+- **M3.** Cualquier punto de la portada bajo la fila de Ajustes abre el Titán. El centro de Ajustes abre Ajustes. Un toque a 2 u por encima o por debajo de las tres placas y de «Tu jugador» también cuenta, como en el menú anterior.
 - **M4.** La placa dice lo que dice §3, con y sin Titán, y con 0, 1 y varias monedas.
 - **M5.** La tarjeta dice la etapa y el rival con 0, 4, 15 y 16 etapas ganadas, y su toque hace lo de §3. Los textos los fija también `CareerLadderTests`.
 - **M6.** Ningún texto se corta, con un nombre de 12 letras anchas, nivel 50 y 9999 monedas.
