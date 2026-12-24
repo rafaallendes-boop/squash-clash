@@ -60,8 +60,9 @@ adb shell pidof "$app" > /dev/null || { echo '::error::The game closed by itself
 [[ "$drawn" == 1 ]] || { echo '::error::The game runs but its first screen was never drawn.'; exit 1; }
 if adb logcat -d -s Unity | grep -E 'Exception|DllNotFound|EntryPointNotFound'; then echo '::error::Exceptions in the game log.'; exit 1; fi
 echo 'ANDROID-SMOKE: OK'
-# The same screen with OpenGL ES, to tell a problem of the game from one of the emulator's Vulkan. It only informs.
+# The emulator gets OpenGL ES by default; most phones get Vulkan. The same screen with it. It only informs.
 adb shell am force-stop "$app"
-adb shell am start -W -n "$app/com.unity3d.player.UnityPlayerGameActivity" --es unity "-force-gles30" || true
+adb shell am start -W -n "$app/com.unity3d.player.UnityPlayerGameActivity" --es unity "-force-vulkan" || true
 sleep 120
-adb exec-out screencap -p > /tmp/android-smoke-gles.png && print_picture gles /tmp/android-smoke-gles.png || true
+adb exec-out screencap -p > /tmp/android-smoke-vulkan.png && print_picture vulkan /tmp/android-smoke-vulkan.png || true
+adb logcat -d -s Unity | grep -E "probe|Exception|Vulkan" | tail -n 12 || true

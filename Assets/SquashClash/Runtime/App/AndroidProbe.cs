@@ -12,10 +12,10 @@ namespace SquashClash.Runtime.App
         private IEnumerator Start()
         {
             Debug.Log($"[probe] api={SystemInfo.graphicsDeviceType} device={SystemInfo.graphicsDeviceName} version={SystemInfo.graphicsDeviceVersion} alpha8={SystemInfo.SupportsTextureFormat(TextureFormat.Alpha8)} slice={QualitySettings.asyncUploadTimeSlice}");
-            foreach (var wait in new[] { 2f, 20f, 20f, 20f })
+            foreach (var wait in new[] { 40f })
             {
                 yield return new WaitForSecondsRealtime(wait);
-                foreach (var font in Resources.FindObjectsOfTypeAll<FontAsset>())
+                foreach (var font in System.Linq.Enumerable.Where(Resources.FindObjectsOfTypeAll<FontAsset>(), f => f.name.Contains("SDF")))
                 {
                     var atlas = font.atlasTextures != null && font.atlasTextures.Length > 0 ? font.atlasTextures[0] : null;
                     if (atlas == null) { Debug.Log("[probe] " + font.name + " atlas=null"); continue; }
