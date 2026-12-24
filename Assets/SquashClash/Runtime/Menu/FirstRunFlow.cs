@@ -13,7 +13,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Menu
 {
-    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,Daily,CareerPoster,MatchIntro,Titan,TitanEditor,TitanWardrobe,Academy}
+    public enum FirstRunScreen {None,Menu,Tutorial,Credits,Records,Drills,DrillEnd,Difficulty,Career,Player,Challenge,Settings,MatchSetup,GuidedRally,Daily,CareerPoster,MatchIntro,Titan,TitanEditor,TitanWardrobe,Academy,GameCenter}
     // First run: what a player with no context sees between launching the app and playing a match. A start menu
     // (title, Jugar, difficulty, how to play, build label) laid over the court with the game paused. It adds no
     // mechanic: Jugar asks for a player once, then calls RallyDirector.StartMatch at the chosen AiLevel.
@@ -150,7 +150,7 @@ namespace SquashClash.Runtime.Menu
             root=app.GetComponent<UIDocument>().rootVisualElement;
             header=root.Q("boot-header");
             picker=new PlayerPicker(app,root,ClosePlayer,OpenTitanFromPicker);BuildTitan();
-            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildDaily();BuildSettings();BuildMatchSetup();BuildMatchIntro();gameObject.AddComponent<SquashClash.Runtime.Visual.MatchCelebrationPose>().Initialize(app,rally,this,hud);SelectLevel(Level);hud.MenuRequested+=OpenMenu;hud.NextStageRequested+=PlayNextStage;
+            BuildMenu();BuildTutorial();BuildCredits();BuildRecords();BuildPause();BuildDrills();BuildDifficulty();BuildCareer();BuildChallenge();BuildDaily();BuildSettings();BuildMatchSetup();BuildMatchIntro();BuildGameCenterCard();gameObject.AddComponent<SquashClash.Runtime.Visual.MatchCelebrationPose>().Initialize(app,rally,this,hud);SelectLevel(Level);hud.MenuRequested+=OpenMenu;hud.NextStageRequested+=PlayNextStage;
             gameObject.AddComponent<SquashClash.Runtime.Visual.BossGesturePose>().Initialize(app,rally);
             rally.ModeChanged+=OnDrillRallyModeChanged;
             rally.RallyStarted+=OnFirstMatchRallyStarted;rally.PointEnded+=OnFirstMatchPointEnded;hud.PracticeRequested+=OpenOfferedPractice;
@@ -168,6 +168,7 @@ namespace SquashClash.Runtime.Menu
                 safeArea.Fit(dailyLayer,MenuTop,MenuBottom);
                 safeArea.Fit(settings,MenuTop,SettingsBottom);
                 safeArea.Fit(matchSetup,MenuTop,MenuBottom);
+                safeArea.Fit(gameCenterCard,0,0);
                 safeArea.Fit(intro.Content,IntroTop,IntroBottom);
                 safeArea.Changed+=PlaceBuild;PlaceBuild();
             }
@@ -253,7 +254,11 @@ namespace SquashClash.Runtime.Menu
                 if(i>0)languages[i].AddToClassList("sc-level--divided");else languages[i].AddToClassList("sc-settings-language--auto");
             }
             Named(body,"settings-language-note",Loc.Get("settings.language.note"),"sc-credits-fine");
-            Add(body,"settings-credits",Loc.Get("menu.credits"),OpenCredits).AddToClassList("sc-store-link");
+            // Game Center's switch and the credits share a row. Without Game Center in the build the credits take it whole.
+            var about=Row(body,"settings-about","sc-settings-about");
+            AddSettingsGameCenter(about);
+            var creditsColumn=Row(about,"settings-credits-column","sc-store-link-column");
+            Add(creditsColumn,"settings-credits",Loc.Get("menu.credits"),OpenCredits).AddToClassList("sc-store-link");
             var footer = AddStoreLinks(body, "settings", showDetails: false);
             // The technical version lives here for the public build (the start menu shows it only in DEV); no Loc: it is the same in both languages.
             Named(footer,"settings-version","v"+app.Build.Label,"sc-credits-fine");
@@ -1037,6 +1042,7 @@ namespace SquashClash.Runtime.Menu
             FirstRunScreen.Daily=>"daily",
             FirstRunScreen.Settings=>"settings",
             FirstRunScreen.MatchSetup=>"match-setup",
+            FirstRunScreen.GameCenter=>"game-center",
             _=>drillSession?"drill":PauseVisible?"pause":"game"
         };
         private void ShowStep()
@@ -1113,6 +1119,7 @@ namespace SquashClash.Runtime.Menu
             Switch(settingsAssistedShot,assisted,assistedOn,assistedOff);Switch(pauseAssistedShot,assisted,assistedOn,assistedOff);
             if(pauseAssistedDots!=null)foreach(var dot in pauseAssistedDots.Children())dot.EnableInClassList("sc-pause-assist-dot--on",assisted);
             if(settingsHand!=null)settingsHand.text=Loc.Get(Handedness.Left?"menu.handLeft":"menu.handRight");
+            ShowGameCenterSwitch();
         }
         // A switch says its state in words and in look: an off switch is marked (sc-toggle--off).
         private static void Switch(Button button,bool on,string onText,string offText)
@@ -1153,8 +1160,9 @@ namespace SquashClash.Runtime.Menu
             HideTitan();pickerFromSheet=false;
             if(Screen!=FirstRunScreen.Menu)app.UserEvents?.Menu("menu","open");
             if(rally.Active)rally.StopMode();
-            app.Clock.Paused=true;Screen=FirstRunScreen.Menu;Refresh();
-            // Game Center: one sign-in per launch, asked on the menu rather than over the first match or the tutorial. Returns at once.
+            app.Clock.Paused=true;Screen=FirstRunScreen.Menu;AskGameCenter();Refresh();
+            // Game Center, for the player who said yes: one sign-in per launch, on the menu rather than over a match or the tutorial.
+            // Returns at once.
             GameCenterService.AuthenticateOnce();
         }
         public void SelectLevel(AiLevel level)
@@ -1574,8 +1582,11 @@ namespace SquashClash.Runtime.Menu
             int key=(int)Screen|(dev?32:0)|(can?64:0)|(paused?128:0)|
                 (showDrillBar?256:0)|(cut?512:0)|(drillStartFailed?1024:0)|(linkedEnd?2048:0)|(ball<<12);
             if(key==shownKey)return;shownKey=key;
-            if(Screen==FirstRunScreen.Menu)RefreshMenu(dev);
-            menu.style.display=Screen==FirstRunScreen.Menu?DisplayStyle.Flex:DisplayStyle.None;
+            // The Game Center card opens over the menu, which stays in view behind it.
+            bool asking=Screen==FirstRunScreen.GameCenter,menuInView=Screen==FirstRunScreen.Menu||asking;
+            if(menuInView)RefreshMenu(dev);
+            menu.style.display=menuInView?DisplayStyle.Flex:DisplayStyle.None;
+            gameCenterCard.style.display=asking?DisplayStyle.Flex:DisplayStyle.None;
             tutorial.style.display=Screen==FirstRunScreen.Tutorial?DisplayStyle.Flex:DisplayStyle.None;
             credits.style.display=Screen==FirstRunScreen.Credits?DisplayStyle.Flex:DisplayStyle.None;
             records.style.display=Screen==FirstRunScreen.Records?DisplayStyle.Flex:DisplayStyle.None;
@@ -1635,7 +1646,7 @@ namespace SquashClash.Runtime.Menu
             picker?.Dispose();
             titanScreen?.Dispose();titanEditor?.Dispose();titanWardrobe?.Dispose();
             menu?.RemoveFromHierarchy();tutorial?.RemoveFromHierarchy();credits?.RemoveFromHierarchy();records?.RemoveFromHierarchy();pause?.RemoveFromHierarchy();
-            drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();challenge?.RemoveFromHierarchy();settings?.RemoveFromHierarchy();matchSetup?.RemoveFromHierarchy();
+            drills?.RemoveFromHierarchy();drillEnd?.RemoveFromHierarchy();difficulty?.RemoveFromHierarchy();drillBar?.RemoveFromHierarchy();career?.RemoveFromHierarchy();challenge?.RemoveFromHierarchy();settings?.RemoveFromHierarchy();matchSetup?.RemoveFromHierarchy();gameCenterCard?.RemoveFromHierarchy();
         }
     }
 }

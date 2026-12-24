@@ -22,12 +22,22 @@ namespace SquashClash.Core.Tests
             return XDocument.Load(ManifestPath).Root.Element("dict");
         }
         private static XElement ValueOf(XElement dict,string key)=>(XElement)dict.Elements("key").Single(e=>e.Value==key).NextNode;
-        [Test] public void PrivacyManifest_DeclaresNoTrackingAndNoCollectedData()
+        // Game Center, only with the player's yes (spec 2026-12-24-aviso-game-center.md): the leaderboards show us the player's name and score.
+        [Test] public void PrivacyManifest_DeclaresNoTracking_AndOnlyWhatGameCenterShowsUs()
         {
             var dict=Manifest();
             Assert.That(ValueOf(dict,"NSPrivacyTracking").Name.LocalName,Is.EqualTo("false"));
             Assert.That(ValueOf(dict,"NSPrivacyTrackingDomains").Elements().Count(),Is.Zero);
-            Assert.That(ValueOf(dict,"NSPrivacyCollectedDataTypes").Elements().Count(),Is.Zero);
+            var collected=ValueOf(dict,"NSPrivacyCollectedDataTypes").Elements().ToArray();
+            Assert.That(collected.Select(d=>ValueOf(d,"NSPrivacyCollectedDataType").Value),
+                Is.EqualTo(new[]{"NSPrivacyCollectedDataTypeUserID","NSPrivacyCollectedDataTypeGameplayContent"}));
+            foreach(var data in collected)
+            {
+                Assert.That(ValueOf(data,"NSPrivacyCollectedDataTypeLinked").Name.LocalName,Is.EqualTo("true"));
+                Assert.That(ValueOf(data,"NSPrivacyCollectedDataTypeTracking").Name.LocalName,Is.EqualTo("false"));
+                Assert.That(ValueOf(data,"NSPrivacyCollectedDataTypePurposes").Elements("string").Select(p=>p.Value),
+                    Is.EqualTo(new[]{"NSPrivacyCollectedDataTypePurposeAppFunctionality"}));
+            }
         }
         [Test] public void PrivacyManifest_DeclaresExactlyTheRequiredReasonApisTheAppUses()
         {

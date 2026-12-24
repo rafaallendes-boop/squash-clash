@@ -16,6 +16,20 @@ namespace SquashClash.Core.Rally
             return defines.ToArray();
         }
     }
+    public enum GameCenterAnswer {Unasked=0,Allowed=1,Declined=2}
+    // The player's own yes or no to Game Center (docs/superpowers/specs/2026-12-24-aviso-game-center.md). Nothing signs in and nothing is
+    // sent without Allowed, whatever an earlier build did: a phone with no answer stored has not been asked.
+    public static class GameCenterConsent
+    {
+        public const string Key="sc.gamecenter.consent";
+        // Only the two stored answers count; anything else is a player who has not answered.
+        public static GameCenterAnswer FromStored(int value)=>
+            value==(int)GameCenterAnswer.Allowed?GameCenterAnswer.Allowed:value==(int)GameCenterAnswer.Declined?GameCenterAnswer.Declined:GameCenterAnswer.Unasked;
+        // The card asks once, on the way back to the menu: after a match or drill finished in this launch, so never on the menu a launch
+        // opens with, and never while the guided rally of the first time is still ahead.
+        public static bool ShouldAsk(bool available,GameCenterAnswer answer,bool finishedThisLaunch,bool guidedRallyPending)=>
+            available&&answer==GameCenterAnswer.Unasked&&finishedThisLaunch&&!guidedRallyPending;
+    }
     // Achievements earned while Game Center was not signed in, or whose report failed: they wait on the device (PlayerPrefs, Key) and go
     // out on the next sign-in or the next report. Only ids of GameCenterIds.Achievements, each once, in the table's order; scores need no
     // queue because AchievementRules reports the stored bests again after every match.

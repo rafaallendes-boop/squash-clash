@@ -27,9 +27,15 @@ with merged_path.open('rb') as stream:
 declared = {}
 for entry in merged.get('NSPrivacyAccessedAPITypes', []):
     declared.setdefault(entry['NSPrivacyAccessedAPIType'], []).extend(entry['NSPrivacyAccessedAPITypeReasons'])
-if merged.get('NSPrivacyTracking') is not False or merged.get('NSPrivacyTrackingDomains', []) != [] \
-        or merged.get('NSPrivacyCollectedDataTypes', []) != []:
-    raise SystemExit('Merged privacy manifest must declare no tracking and no collected data')
+if merged.get('NSPrivacyTracking') is not False or merged.get('NSPrivacyTrackingDomains', []) != []:
+    raise SystemExit('Merged privacy manifest must declare no tracking')
+# Game Center shows us the player's name and score on the leaderboards; nothing else is collected.
+collected = sorted((entry.get('NSPrivacyCollectedDataType'), entry.get('NSPrivacyCollectedDataTypeLinked'),
+                    entry.get('NSPrivacyCollectedDataTypeTracking'), tuple(entry.get('NSPrivacyCollectedDataTypePurposes', [])))
+                   for entry in merged.get('NSPrivacyCollectedDataTypes', []))
+if collected != [(kind, True, False, ('NSPrivacyCollectedDataTypePurposeAppFunctionality',))
+                 for kind in ('NSPrivacyCollectedDataTypeGameplayContent', 'NSPrivacyCollectedDataTypeUserID')]:
+    raise SystemExit('Merged privacy manifest must declare exactly the Game Center data: ' + repr(collected))
 if 'CA92.1' not in declared.get('NSPrivacyAccessedAPICategoryUserDefaults', []) \
         or 'C617.1' not in declared.get('NSPrivacyAccessedAPICategoryFileTimestamp', []):
     raise SystemExit('Merged privacy manifest lacks the UserDefaults/FileTimestamp reasons')

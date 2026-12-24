@@ -455,6 +455,15 @@ namespace SquashClash.Core.Localization
             T("result.assistOff","Jugar sin ayuda","Play without help");
             T("settings.vibrationOn","Vibración: sí","Vibration: on");
             T("settings.vibrationOff","Vibración: no","Vibration: off");
+            // Game Center (docs/superpowers/specs/2026-12-24-aviso-game-center.md): its switch and the card that asks once.
+            T("settings.gameCenterOn","Game Center: sí","Game Center: on");
+            T("settings.gameCenterOff","Game Center: no","Game Center: off");
+            T("gameCenter.title","¿Usar Game Center?","Use Game Center?");
+            T("gameCenter.text","Tus logros y marcas se envían a Apple, y otros jugadores pueden ver tu apodo y tu puntaje.",
+                "Your achievements and scores are sent to Apple, and other players can see your nickname and score.");
+            T("gameCenter.note","Puedes cambiarlo en Ajustes.","You can change this in Settings.");
+            T("gameCenter.yes","Usar Game Center","Use Game Center");
+            T("gameCenter.no","Ahora no","Not now");
             T("settings.court","Cancha: {0}","Court: {0}");
             T("settings.feedback","Enviar comentarios","Send feedback");
             T("settings.feedbackSubject","Comentarios sobre Squash Titans","Squash Titans feedback");
