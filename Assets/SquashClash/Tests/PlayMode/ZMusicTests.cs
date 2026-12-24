@@ -125,22 +125,23 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator MusicSwitch_IsItsOwn_InTheMenuAndInThePauseCard()
         {
-            music.Tick(.02f);
-            Assert.That(Find<Button>("menu-music").text,Is.EqualTo("Música: sí"));Assert.That(Find<Button>("menu-sound").text,Is.EqualTo("Sonido: sí"));
-            Click("menu-music");Refresh();music.Tick(.02f);
+            Click("menu-settings");Refresh();music.Tick(.02f);
+            Assert.That(Find<Button>("settings-music").text,Is.EqualTo("Música: sí"));Assert.That(Find<Button>("settings-sound").text,Is.EqualTo("Sonido: sí"));
+            Click("settings-music");Refresh();music.Tick(.02f);
             Assert.That(MusicPlayer.MusicOn,Is.False);Assert.That(PlayerPrefs.GetInt(MusicPlayer.MusicKey,1),Is.EqualTo(0),"remembered between launches");
-            Assert.That(Find<Button>("menu-music").text,Is.EqualTo("Música: no"));Assert.That(Find<Button>("pause-music").text,Is.EqualTo("Música: no"));
+            Assert.That(Find<Button>("settings-music").text,Is.EqualTo("Música: no"));Assert.That(Find<Button>("pause-music").text,Is.EqualTo("Música: no"));
             Assert.That(music.Wanted,Is.EqualTo(MusicTrack.None));Assert.That(music.Sounding(MusicTrack.Menu),Is.False,"off cuts at once");
             Assert.That(AudioScape.SoundOn,Is.True,"the sound switch did not move");Assert.That(AudioListener.volume,Is.EqualTo(1f));
-            Assert.That(Find<Button>("menu-sound").text,Is.EqualTo("Sonido: sí"));
-            Click("menu-music");Refresh();music.Tick(.02f);
+            Assert.That(Find<Button>("settings-sound").text,Is.EqualTo("Sonido: sí"));
+            Click("settings-music");Refresh();music.Tick(.02f);
             Assert.That(MusicPlayer.MusicOn,Is.True);Assert.That(music.Sounding(MusicTrack.Menu),Is.True);
             // Sound off, music on: the music still plays (its sources do not follow the listener volume).
-            Click("menu-sound");Refresh();music.Tick(.02f);
+            Click("settings-sound");Refresh();music.Tick(.02f);
             Assert.That(AudioScape.SoundOn,Is.False);Assert.That(MusicPlayer.MusicOn,Is.True);Assert.That(music.Wanted,Is.EqualTo(MusicTrack.Menu));
             var sources=app.transform.Find("Music").GetComponents<AudioSource>();Assert.That(sources.Length,Is.EqualTo(2));
             foreach(var source in sources){Assert.That(source.ignoreListenerVolume,Is.True);Assert.That(source.loop,Is.True);Assert.That(source.spatialBlend,Is.EqualTo(0));}
-            Click("menu-sound");Refresh();
+            Click("settings-sound");Refresh();
+            Click("settings-back");Refresh();
             // The same switch in the pause card.
             yield return StartMatch();Click("rally-pause");Refresh();yield return null;
             Assert.That(Find<Button>("pause-music").text,Is.EqualTo("Música: sí"));

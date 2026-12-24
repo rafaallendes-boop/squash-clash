@@ -530,8 +530,8 @@ namespace SquashClash.Runtime.Tests
             if (!devTools) PlayerPrefs.SetString(TitanProfile.Key, Newer);
             yield return Begin(Phones[2], devTools: devTools);
             if (!devTools) PlayerPrefs.SetString(TitanProfile.Key, Newer);
-            yield return Tap("menu-credits");
-            yield return Tap("credits-back");
+            yield return Tap("menu-records");
+            yield return Tap("records-back");
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu));
             Assert.That(root.Q("menu-titan"), Is.Not.Null);
             Assert.That(OnScreen("menu-titan"), Is.False);

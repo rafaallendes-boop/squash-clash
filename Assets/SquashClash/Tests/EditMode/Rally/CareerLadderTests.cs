@@ -221,6 +221,17 @@ namespace SquashClash.Core.Tests.Rally
         }
 
         // Review of #190 (item 7): the last stage has no next one to open.
+        // The card of the start menu (spec 2026-12-24-menu-titan-al-frente, M5).
+        [TestCase(0, "Empezar etapa 1", "Contra Checho Valdivia")]
+        [TestCase(4, "Continuar etapa 5", "Contra Feña Riquelme")]
+        [TestCase(15, "Jugar la gran final", "Contra Lucho Paredes")]
+        [TestCase(16, "Camino completo", "Vuelve a jugar cualquier etapa")]
+        public void Home_SaysTheStageToPlayAndItsRival(int won, string title, string detail)
+        {
+            Assert.That(WonUpTo(won).HomeTitle, Is.EqualTo(title));
+            Assert.That(WonUpTo(won).HomeDetail, Is.EqualTo(detail));
+        }
+
         [Test]
         public void Lead_OnTheFinal_DoesNotPromiseANextStage()
         {

@@ -1,5 +1,7 @@
 # Retoque del menú inicial (SP-92)
 
+> **24 dic 2026:** la jerarquía y los criterios de esta spec los reemplaza [2026-12-24-menu-titan-al-frente.md](2026-12-24-menu-titan-al-frente.md), el diseño que eligió Rafael. Su §5 dice qué criterio cae y cuál sigue. El texto de abajo queda como registro.
+
 20 dic 2026. Encargo aprobado por Rafael vía SC-Lead: limpiar y jerarquizar la pantalla de inicio sin quitar ningún modo ni función. Autoría: Claude (Opus 5.5), con `/frontend-design`. La revisión de Claude sobre su propio trabajo no es independiente (AGENTS §2).
 
 r2 (20 dic): corrección tras la revisión r1 de Codex (`CAMBIOS SOLICITADOS`). Se aplica la opción (b), **DELEGADA a SC-Lead** por Rafael para la tanda de hoy; no es un sí de Rafael. Cambios: el tamaño mínimo se mide en unidades de panel (§2.1), C2 vuelve a ±0,5 u (§5.2) y el recuento pasa a 14 accesos.

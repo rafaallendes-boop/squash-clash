@@ -19,7 +19,7 @@ namespace SquashClash.Runtime.Menu
     // mechanic: Jugar asks for a player once, then calls RallyDirector.StartMatch at the chosen AiLevel.
     // The first public activity opens guided practice. How to Play opens the illustrated cards from the menu.
     // During a match the player's Pausa opens a card (Continuar / Salir al menú) and the result card's "Volver al inicio"
-    // comes back here. A Créditos screen (font licence and audio provenance) opens from the menu and goes back to it.
+    // comes back here. A Créditos screen (font licence and audio provenance) opens from Ajustes and goes back to it.
     // Pauses made by the dev tools or by the system (ResumeOverlay) do not open the card.
     // The layers exist only while the game is paused (display none otherwise), so they never take a touch during play.
     // Batch mode keeps the previous boot (straight into practice), which is what the tests and AutoQA drive.
@@ -44,7 +44,7 @@ namespace SquashClash.Runtime.Menu
 #endif
         private static readonly string[] LevelNames={"easy","medium","hard"};
         private AppBootstrap app;private RallyDirector rally;private RallyHud hud;
-        private VisualElement root,menu,header,pause,credits,records,difficulty;private Button play,practice,menuSound,pauseSound,menuMusic,pauseMusic,menuHand;private readonly Button[] levels=new Button[3];
+        private VisualElement root,menu,header,pause,credits,records,difficulty;private Button play,practice,pauseSound,pauseMusic;private readonly Button[] levels=new Button[3];
         private ShotDrillMode drillMode;
         private ShotController shotController;
         private VisualElement drills,drillEnd,drillBar,drillEndSummary;
@@ -174,73 +174,20 @@ namespace SquashClash.Runtime.Menu
             Refresh();
             if(OpenAtBoot)OpenMenu();
         }
-        // The poster takes the remaining height. Its illustration is decorative, leaving all hit targets below it.
-        private void BuildMenu()
-        {
-            menu=new VisualElement{name="menu-layer"};menu.AddToClassList("sc-menu-layer");menu.AddToClassList("sc-menu-home");menu.AddToClassList("sc-wall");menu.style.display=DisplayStyle.None;root.Add(menu);
-            BuildMenuTitan();
-            var hero=Row(menu,"menu-hero","sc-menu-hero");
-            CobrePoster.AddTo(hero,Loc.Get("menu.tagline"));
-            var controls=Row(menu,"menu-controls","sc-menu-controls");
-            play=Add(controls,"menu-play",Loc.Get("menu.play"),Play);play.AddToClassList("sc-button--primary");play.AddToClassList("sc-menu-play");
-            CobrePoster.AddSymbol(play,CobrePoster.Play);
-            // Start menu cleanup (spec 2026-12-20-start-menu-cleanup.md). Above the tin, what is in play: Jugar, then the four
-            // ways to play as a 2×2 grid of plates. Below it, help and more as quiet text, then the switches.
-            var modes=Row(controls,"menu-modes","sc-menu-modes");
-            var modesTop=Row(modes,"menu-modes-top","sc-menu-pair");
-            menuCareer=Add(modesTop,"menu-career",CareerLadder.Title,OpenCareer);
-            menuCareer.AddToClassList("sc-menu-mode");menuCareer.AddToClassList("sc-menu-mode--left");
-            CobrePoster.AddSymbol(menuCareer,CobrePoster.Peak);TouchTarget.Extend(menuCareer);
-            menuDrill=Add(modesTop,"menu-drill",Loc.Get("menu.drills"),OpenDrills);
-            menuDrill.AddToClassList("sc-menu-mode");
-            CobrePoster.AddSymbol(menuDrill,CobrePoster.Target);TouchTarget.Extend(menuDrill);
-            var modesBottom=Row(modes,"menu-modes-bottom","sc-menu-pair");
-            menuDaily=Add(modesBottom,"menu-daily",Loc.Get("daily.title"),OpenDaily);
-            menuDaily.AddToClassList("sc-menu-mode");menuDaily.AddToClassList("sc-menu-mode--left");
-            CobrePoster.AddSymbol(menuDaily,CobrePoster.Calendar);TouchTarget.Extend(menuDaily);
-            var player=Add(modesBottom,"menu-player",Loc.Get("menu.player"),OpenPlayer);
-            player.AddToClassList("sc-menu-mode");
-            playerSwatch=CobrePoster.AddSymbol(player,CobrePoster.Shirt);TouchTarget.Extend(player);
-            modes.RegisterCallback<GeometryChangedEvent>(_=>FitModes(modes));
-            controls.Add(Decor("menu-tin","sc-menu-tinline"));
-            // Help: how to play, the guided practice and the records. The level is chosen in «Prepara el partido» (14 Dec);
-            // Ajustes keeps an entry to its own screen for when that one is off.
-            var links=Row(controls,"menu-links","sc-menu-links");
-            TouchTarget.Extend(Add(links,"menu-howto",Loc.Get("menu.howTo"),OpenTutorial)).AddToClassList("sc-menu-link");
-            menuGuided=Add(links,"menu-guided-rally","",OpenGuidedFromMenu);
-            menuGuided.AddToClassList("sc-menu-link");TouchTarget.Extend(menuGuided);
-            TouchTarget.Extend(Add(links,"menu-records",Loc.Get("menu.records"),OpenRecords)).AddToClassList("sc-menu-link");
-            // More: «Aceptar reto» (paste a friend's code), Ajustes and the credits.
-            var more=Row(controls,"menu-more","sc-menu-more");
-            menuChallenge=Add(more,"menu-challenge",Loc.Get("menu.challenge"),OpenChallenge);
-            menuChallenge.AddToClassList("sc-menu-link");TouchTarget.Extend(menuChallenge);
-            menuSettings=Add(more,"menu-settings",Loc.Get("menu.settings"),OpenSettings);
-            menuSettings.AddToClassList("sc-menu-link");TouchTarget.Extend(menuSettings);
-            TouchTarget.Extend(Add(more,"menu-credits",Loc.Get("menu.credits"),OpenCredits)).AddToClassList("sc-menu-link");
-            // Sound, music and the hand the drawn player holds the racket in (cosmetic): three switches in a row.
-            var audio=Row(controls,"menu-audio","sc-menu-switches");
-            menuSound=Add(audio,"menu-sound","",ToggleSound);menuSound.AddToClassList("sc-menu-switch");TouchTarget.Extend(menuSound);
-            menuMusic=Add(audio,"menu-music","",ToggleMusic);menuMusic.AddToClassList("sc-menu-switch");TouchTarget.Extend(menuMusic);
-            menuHand=Add(audio,"menu-hand","",ToggleHand);menuHand.AddToClassList("sc-menu-switch");menuHand.AddToClassList("sc-menu-switch--last");TouchTarget.Extend(menuHand);
-            practice=Add(controls,"menu-practice","Práctica (dev)",ClosePractice);practice.AddToClassList("sc-menu-dev");
-            if(ShowMenuVersion){build=Text("v"+app.Build.Label,"sc-menu-build");build.name="menu-build";menu.Add(build);}
-        }
-        // The four plates take a whole number of physical pixels, so Unity's snap to the pixel grid leaves them all the same
-        // width (spec C2, ±0.5 u: one pixel is 0.57 u on the SE). The gap between the columns keeps its 6 u (the left plate's
-        // margin in Hud.uss) and takes what is left, one to two pixels more, while the right plates end on Jugar's edge.
+        // The plates of a row take a whole number of physical pixels, so Unity's snap to the pixel grid leaves them all the same
+        // width (spec 2026-12-20, C2, ±0.5 u: one pixel is 0.57 u on the SE). The gaps keep their 6 u and take what is left.
         private const float ModesGap=6;
         private static void FitModes(VisualElement modes)
         {
-            float ppp=modes.scaledPixelsPerPoint,width=modes.contentRect.width;
-            if(!(ppp>0)||!(width>ModesGap))return;
+            float ppp=modes.scaledPixelsPerPoint,width=modes.contentRect.width;int count=modes.childCount;
+            if(!(ppp>0)||!(width>ModesGap*(count-1)))return;
             // One pixel of slack: the grid's own width is already snapped and can be up to a pixel wider than the space it fills.
-            float plate=Mathf.Max(0,Mathf.Floor(((width-ModesGap)*ppp-1)/2))/ppp;
-            foreach(var row in modes.Children())
-                foreach(var mode in row.Children())
-                {
-                    if(mode.style.flexBasis.value.value==plate&&mode.style.flexGrow.value==0)continue;
-                    mode.style.flexGrow=0;mode.style.flexShrink=0;mode.style.flexBasis=new StyleLength(plate);
-                }
+            float plate=Mathf.Max(0,Mathf.Floor(((width-ModesGap*(count-1))*ppp-1)/count))/ppp;
+            foreach(var mode in modes.Children())
+            {
+                if(mode.style.flexBasis.value.value==plate&&mode.style.flexGrow.value==0)continue;
+                mode.style.flexGrow=0;mode.style.flexShrink=0;mode.style.flexBasis=new StyleLength(plate);
+            }
         }
         // Credits (19 nov), owed before publishing: the font and its licence, as the font's own name table states them, and
         // where the sound comes from (Resources/Audio/PROVENANCE.md).
@@ -306,6 +253,7 @@ namespace SquashClash.Runtime.Menu
                 if(i>0)languages[i].AddToClassList("sc-level--divided");else languages[i].AddToClassList("sc-settings-language--auto");
             }
             Named(body,"settings-language-note",Loc.Get("settings.language.note"),"sc-credits-fine");
+            Add(body,"settings-credits",Loc.Get("menu.credits"),OpenCredits).AddToClassList("sc-store-link");
             var footer = AddStoreLinks(body, "settings", showDetails: false);
             // The technical version lives here for the public build (the start menu shows it only in DEV); no Loc: it is the same in both languages.
             Named(footer,"settings-version","v"+app.Build.Label,"sc-credits-fine");
@@ -626,6 +574,10 @@ namespace SquashClash.Runtime.Menu
         public void PlayStage(int index)
         {
             if(app==null||Screen!=FirstRunScreen.Career||!rally.CanStart||!CareerProgress.Load().IsUnlocked(index))return;
+            StartStage(index);
+        }
+        private void StartStage(int index)
+        {
             if(TryOpenGuided(GuidedDestination.Stage,index))return;
             StartMatch(false,index);
         }
@@ -810,6 +762,7 @@ namespace SquashClash.Runtime.Menu
             start.AddToClassList("sc-button--primary");
             start.AddToClassList("sc-drills-action");
             Add(drills,"drills-academy",Loc.Get("academy.title"),OpenAcademy).AddToClassList("sc-drills-action");
+            drillsGuided=Add(drills,"drills-guided-rally","",OpenGuidedFromDrills);drillsGuided.AddToClassList("sc-drills-action");
             Add(drills,"drills-back",Loc.Get("common.back"),CloseDrills).AddToClassList("sc-drills-action");
             drills.Add(Decor("drills-tin","sc-menu-tin"));
             BuildAcademy();
@@ -908,13 +861,13 @@ namespace SquashClash.Runtime.Menu
         private static void Named(VisualElement parent,string name,string text,string style){var label=Text(text,style);label.name=name;parent.Add(label);}
         public void OpenCredits()
         {
-            if(app==null||Screen!=FirstRunScreen.Menu)return;
+            if(app==null||Screen!=FirstRunScreen.Settings)return;
             Screen=FirstRunScreen.Credits;app.UserEvents?.Menu("credits","open");Refresh();
         }
         public void CloseCredits()
         {
             if(Screen!=FirstRunScreen.Credits)return;
-            Screen=FirstRunScreen.Menu;app.UserEvents?.Menu("menu","open");Refresh();
+            Screen=FirstRunScreen.Settings;app.UserEvents?.Menu("settings","open");Refresh();
         }
         private Button Add(VisualElement parent,string name,string text,System.Action action)
         {
@@ -1143,18 +1096,17 @@ namespace SquashClash.Runtime.Menu
             pauseAssistedShot.Add(pauseAssistedDots);
             ShowSound();
         }
-        // "Sonido" (every sound effect of the game) and "Música" (the two loops): one switch each, in the menu and in the pause card.
+        // "Sonido" (every sound effect of the game) and "Música" (the two loops): one switch each, in Ajustes and in the pause card.
         public void ToggleSound(){AudioScape.SoundOn=!AudioScape.SoundOn;ShowSound();}
         public void ToggleMusic(){MusicPlayer.MusicOn=!MusicPlayer.MusicOn;ShowSound();}
-        // "Mano": only what the figure looks like (Handedness). Chosen in the menu.
+        // "Mano": only what the figure looks like (Handedness). Chosen in Ajustes.
         public void ToggleHand(){Handedness.Left=!Handedness.Left;ShowSound();}
         private void ShowSound()
         {
             bool sound=AudioScape.SoundOn,music=MusicPlayer.MusicOn;
             string soundOn=Loc.Get("menu.soundOn"),soundOff=Loc.Get("menu.soundOff"),musicOn=Loc.Get("menu.musicOn"),musicOff=Loc.Get("menu.musicOff");
-            Switch(menuSound,sound,soundOn,soundOff);Switch(pauseSound,sound,soundOn,soundOff);
-            Switch(menuMusic,music,musicOn,musicOff);Switch(pauseMusic,music,musicOn,musicOff);
-            if(menuHand!=null)menuHand.text=Loc.Get(Handedness.Left?"menu.handLeft":"menu.handRight");
+            Switch(pauseSound,sound,soundOn,soundOff);
+            Switch(pauseMusic,music,musicOn,musicOff);
             Switch(settingsSound,sound,soundOn,soundOff);Switch(settingsMusic,music,musicOn,musicOff);
             Switch(settingsVibration,Haptics.PlayerOn,Loc.Get("settings.vibrationOn"),Loc.Get("settings.vibrationOff"));
             bool assisted=AssistedShot.Enabled;string assistedOn=Loc.Get("settings.assistedOn"),assistedOff=Loc.Get("settings.assistedOff");
@@ -1358,6 +1310,7 @@ namespace SquashClash.Runtime.Menu
             Screen=FirstRunScreen.Drills;
             app.Clock.Paused=true;
             drillStartFailed=false;
+            RelabelGuidedEntry();
             SelectDrill(0);
             app.UserEvents?.Menu("drills","open");
             Refresh();
@@ -1621,13 +1574,7 @@ namespace SquashClash.Runtime.Menu
             int key=(int)Screen|(dev?32:0)|(can?64:0)|(paused?128:0)|
                 (showDrillBar?256:0)|(cut?512:0)|(drillStartFailed?1024:0)|(linkedEnd?2048:0)|(ball<<12);
             if(key==shownKey)return;shownKey=key;
-            if(Screen==FirstRunScreen.Menu)
-            {
-                RelabelGuidedEntry();
-                RefreshMenuTitan();
-                playerSwatch.style.color=dev?PlayerPicker.Shirt(PlayerPicker.SavedId):SquashClash.Runtime.Titan.TitanProfile.Shirt(PlayerPicker.SavedId);
-                playerSwatch.MarkDirtyRepaint();
-            }
+            if(Screen==FirstRunScreen.Menu)RefreshMenu(dev);
             menu.style.display=Screen==FirstRunScreen.Menu?DisplayStyle.Flex:DisplayStyle.None;
             tutorial.style.display=Screen==FirstRunScreen.Tutorial?DisplayStyle.Flex:DisplayStyle.None;
             credits.style.display=Screen==FirstRunScreen.Credits?DisplayStyle.Flex:DisplayStyle.None;
@@ -1660,6 +1607,7 @@ namespace SquashClash.Runtime.Menu
             menuCareer.SetEnabled(can);
             menuChallenge.SetEnabled(can);
             menuDaily.SetEnabled(can);
+            menuNext.SetEnabled(can);
         }
         // One frame of the career poster. It waits without the input focus.
         internal void TickCareerPoster(float dt)

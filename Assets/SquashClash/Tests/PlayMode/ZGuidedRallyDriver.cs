@@ -19,7 +19,7 @@ namespace SquashClash.Runtime.Tests
     {
         internal const string Key = "sc.firstRun.guidedRally";
         internal const string Layer = "guided-rally-layer";
-        internal const string Entry = "menu-guided-rally";
+        internal const string Entry = "drills-guided-rally";
         internal const string Skip = "guided-rally-skip";
         internal const string Summary = "guided-rally-summary";
         internal const string GoToMatch = "guided-rally-go-to-match";

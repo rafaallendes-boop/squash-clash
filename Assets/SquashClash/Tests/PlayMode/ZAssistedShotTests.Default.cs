@@ -313,7 +313,7 @@ namespace SquashClash.Runtime.Tests
             yield return Settle();
             string context = Phones[phoneIndex] + ", " + (assisted ? "on" : "off");
             using var run = new ZGuidedRallyDriver(app, Refresh);
-            Click(ZGuidedRallyDriver.Entry);
+            Click("menu-drill");
             yield return Settle();
             ZGuidedRallyDriver.AssertGuidedLayer(root);
             run.Until(() => run.Guide.Step == GuidedStep.Aim, "the first reception reaches the frontis");

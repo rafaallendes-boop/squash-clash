@@ -146,13 +146,11 @@ namespace SquashClash.Runtime.Tests
 
             Click("settings-back");
             yield return Settle();
-            var pill=Find<Button>("menu-settings");
-            var more=Find("menu-more");
-            Assert.That(Shown(pill)&&Shown(more),Is.True,context);
-            Assert.That(pill.text,Is.EqualTo(Loc.Get("menu.settings",language)));
-            // The entry sits in the menu-more slot of the Cobre menu (it used to share a corner row above the wordmark).
-            Assert.That(pill.parent,Is.SameAs(more),context+": «Ajustes» lives in menu-more");
-            Assert.That(pill.worldBound.yMin,Is.GreaterThanOrEqualTo(Find("menu-links").worldBound.yMax),context+": "+pill.worldBound+" below the links row");
+            // The entry is the mark in the top right corner of the hero (spec 2026-12-24-menu-titan-al-frente).
+            var gear=Find<Button>("menu-settings");var hero=Find("menu-hero").worldBound;
+            Assert.That(Shown(gear),Is.True,context);
+            Assert.That(gear.worldBound.yMin,Is.EqualTo(hero.yMin).Within(.5f),context+": "+gear.worldBound+" at the top of the hero");
+            Assert.That(gear.worldBound.center.x,Is.GreaterThan(hero.center.x),context+": on the right");
             AssertFits("menu-layer",context);
         }
 
@@ -265,8 +263,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Loc.Current, Is.EqualTo(language));
             if (screen == "credits")
             {
-                Click("settings-back");
-                Click("menu-credits");
+                Click("settings-credits");
             }
             yield return Settle();
         }
@@ -285,7 +282,7 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator Credits_FitInsideTheSafeArea([ValueSource(nameof(Phones))] PhoneScreen screen)
         {
             yield return Boot(screen,true);app.DevTools=false;yield return Settle();
-            Click("menu-credits");yield return Settle();
+            Click("menu-settings");Click("settings-credits");yield return Settle();
             AssertFits("credits-layer",phone+" credits");
         }
         // Personal records (20 nov): the "Tus récords" screen, and the menu with its third link, from the 16:9 SE to the Pro Max.

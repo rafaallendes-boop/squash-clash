@@ -185,36 +185,41 @@ namespace SquashClash.Runtime.Tests
         [UnityTest] public IEnumerator Menu_PlayAndTheWordmarkLeadTheHierarchy()
         {
             yield return Boot(true);app.DevTools=false;Refresh();yield return null;yield return null;
-            var play=Find<Button>("menu-play").worldBound;float playArea=play.width*play.height;
+            // Spec 2026-12-24-menu-titan-al-frente (M7): the Titan's plate and the road's card are wider than Jugar, so what leads is its colour
+            // and its type: the only yellow button and the largest button text. Before, it was the largest area by 1.4.
+            var play=Find<Button>("menu-play");var yellow=play.resolvedStyle.backgroundColor;
             foreach(var b in ShownUnder("menu-layer").OfType<Button>())
             {
                 if(b.name=="menu-play")continue;
-                Assert.That(playArea,Is.GreaterThanOrEqualTo(1.4f*b.worldBound.width*b.worldBound.height),"Jugar against "+b.name);
+                var c=b.resolvedStyle.backgroundColor;
+                Assert.That(c.a<.1f||Mathf.Abs(c.r-yellow.r)+Mathf.Abs(c.g-yellow.g)+Mathf.Abs(c.b-yellow.b)>.3f,Is.True,b.name+" does not wear Jugar's yellow");
+                Assert.That(b.resolvedStyle.fontSize,Is.LessThan(play.resolvedStyle.fontSize),b.name+" is quieter than Jugar");
             }
             float title=Find("menu-title").resolvedStyle.fontSize;
             Assert.That(title,Is.GreaterThanOrEqualTo(56),"the wordmark is set at display size");
+            Assert.That(Find("menu-title-2").resolvedStyle.fontSize,Is.EqualTo(title),"both words are set alike");
             foreach(var t in ShownUnder("menu-layer").OfType<TextElement>())
-                if(t.name!="menu-title")Assert.That(t.resolvedStyle.fontSize,Is.LessThan(title),t.name+" is quieter than the wordmark");
+                if(t.name!="menu-title"&&t.name!="menu-title-2")Assert.That(t.resolvedStyle.fontSize,Is.LessThan(title),t.name+" is quieter than the wordmark");
         }
         // The sound, music and hand switches show their state by look as well as by word: an off switch is marked.
-        [UnityTest] public IEnumerator Menu_OffSwitchesAreMarked()
+        [UnityTest] public IEnumerator OffSwitchesAreMarked()
         {
             SquashClash.Runtime.Audio.AudioScape.SoundOn=true;SquashClash.Runtime.Audio.MusicPlayer.MusicOn=true;
             yield return Boot(true);yield return null;
-            var sound=Find<Button>("menu-sound");
+            var sound=Find<Button>("settings-sound");
             Assert.That(sound.ClassListContains("sc-toggle--off"),Is.False,"sound starts on");
             flow.ToggleSound();
             Assert.That(sound.ClassListContains("sc-toggle--off"),Is.True,"sound off is marked");
             Assert.That(Find<Button>("pause-sound").ClassListContains("sc-toggle--off"),Is.True,"in the pause card too");
             flow.ToggleSound();
             Assert.That(sound.ClassListContains("sc-toggle--off"),Is.False);
-            var music=Find<Button>("menu-music");flow.ToggleMusic();
+            var music=Find<Button>("settings-music");flow.ToggleMusic();
             Assert.That(music.ClassListContains("sc-toggle--off"),Is.True,"music off is marked");flow.ToggleMusic();
         }
         [UnityTest] public IEnumerator Credits_DrawWithBarlowAndRubik_AndAreReadable()
         {
             yield return Boot(true);yield return null;
-            Click("menu-credits");Refresh();yield return null;yield return null;
+            Click("menu-settings");Click("settings-credits");Refresh();yield return null;yield return null;
             Assert.That(Find<Label>("credits-display").text, Is.EqualTo("Barlow Condensed"));
             Assert.That(Find<Label>("credits-display-copyright").text, Does.Contain("Copyright 2017 The Barlow Project Authors"));
             Assert.That(FontName(Find("credits-title")),Is.EqualTo("BarlowCondensed-ExtraBoldItalic"));

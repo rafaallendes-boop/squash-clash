@@ -16,7 +16,7 @@ namespace SquashClash.Runtime.Tests
 {
     public sealed class ZGuidedRallyFlowTests : ZFirstRunFixture
     {
-        private static readonly string[] Origins = { "drill", "play", "stage-1", "stage-2", "challenge", "manual" };
+        private static readonly string[] Origins = { "drill", "play", "stage-1", "stage-2", "challenge" };
         private ZPrefsBackup backup;
         private int State => PlayerPrefs.GetInt(ZGuidedRallyDriver.Key, -1);
 
@@ -53,7 +53,6 @@ namespace SquashClash.Runtime.Tests
                     Find<TextField>("challenge-input").value = challenge.Encode();
                     Click("challenge-play");
                     break;
-                case "manual": Click(ZGuidedRallyDriver.Entry); break;
             }
             Refresh();
             return challenge;
@@ -70,12 +69,6 @@ namespace SquashClash.Runtime.Tests
                 Click("drills-start");
                 Assert.That(app.ShotDrill.Active, Is.True);
                 Assert.That(app.Host.LaunchId, Is.GreaterThan(before));
-                return;
-            }
-            if (origin == "manual")
-            {
-                Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu));
-                Assert.That(rally.Match, Is.Null);
                 return;
             }
             if (origin == "play")
@@ -173,7 +166,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(State, Is.EqualTo(2));
             Assert.That(FirstRunFlow.TutorialSeen, Is.True);
             Click("drills-back");
-            foreach (string origin in Origins.Where(origin => origin != "manual" && origin != "stage-2"))
+            foreach (string origin in Origins.Where(origin => origin != "stage-2"))
             {
                 var challenge = Request(origin);
                 Assert.That(Shown(root.Q(ZGuidedRallyDriver.Layer)), Is.False, origin);
@@ -182,6 +175,34 @@ namespace SquashClash.Runtime.Tests
                 flow.OpenMenu();
                 Refresh();
             }
+        }
+
+        // Repeating it is a button of «Entrena tu golpe» (spec 2026-12-24-menu-titan-al-frente): leaving it goes back there.
+        [UnityTest]
+        public IEnumerator ReplayOpensFromTheDrillChooserAndReturnsToIt([Values(1, 2)] int state)
+        {
+            yield return Menu(state);
+            Click("menu-drill");
+            Refresh();
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Drills), "the chooser opens straight away once the guide was seen");
+            Assert.That(Find<Button>(ZGuidedRallyDriver.Entry).text, Is.EqualTo(Loc.Get("guidedRally.replay")));
+            Click(ZGuidedRallyDriver.Entry);
+            Refresh();
+            ZGuidedRallyDriver.AssertGuidedLayer(root);
+            yield return null;
+            Click(ZGuidedRallyDriver.Skip);
+            Refresh();
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Drills), "skipping returns to the chooser");
+            Assert.That(State, Is.EqualTo(state), "a replay changes no progress");
+            Assert.That(app.Practice.LaunchOverride, Is.Null);
+            Assert.That(rally.Match, Is.Null);
+            Click(ZGuidedRallyDriver.Entry);
+            Refresh();
+            ZGuidedRallyDriver.AssertGuidedLayer(root);
+            Click("guided-rally-to-menu");
+            Refresh();
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu));
+            Assert.That(State, Is.EqualTo(state));
         }
 
         [UnityTest]
