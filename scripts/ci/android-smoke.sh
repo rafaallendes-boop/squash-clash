@@ -7,8 +7,10 @@ app=cl.rafaallendes.squashclash
 adb logcat -G 8M
 adb install -r "$1"
 adb shell getprop ro.product.cpu.abilist
+# A phone that has just been switched on for the first time still changes its settings and its home screen, and closes what is open.
+sleep 60
 adb logcat -c
-adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1 > /dev/null
+adb shell am start -W -n "$app/com.unity3d.player.UnityPlayerGameActivity"
 booted=0
 for _ in $(seq 60); do
     sleep 5
@@ -17,8 +19,10 @@ for _ in $(seq 60); do
 done
 sleep 20
 adb exec-out screencap -p > /tmp/android-smoke.png || true
+echo "--- system log"
+adb logcat -d -s ActivityTaskManager ActivityManager WindowManager lowmemorykiller | grep -iE "squashclash|config" | tail -n 25 || true
 echo "--- game log"
-adb logcat -d -s Unity AndroidRuntime DEBUG SquashClash | tail -n 80
+adb logcat -d -s Unity AndroidRuntime DEBUG SquashClash | grep -v "UnityEngine.DebugLogHandler\|: $" | tail -n 80
 # The artifacts of a public repository are public: the picture goes to the log, small.
 python3 -m pip install --quiet pillow
 python3 - <<'PY'
