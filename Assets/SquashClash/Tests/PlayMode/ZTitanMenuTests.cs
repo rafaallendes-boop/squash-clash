@@ -114,14 +114,16 @@ namespace SquashClash.Runtime.Tests
         [UnityTest]
         public IEnumerator EveryEntryOfTheOldMenuIsStillThere(
             [ValueSource(nameof(TargetPhones))] PhoneScreen screen,
-            [Values(Language.Spanish, Language.English)] Language language)
+            [Values(Language.Spanish, Language.English)] Language language,
+            [Values(false, true)] bool titan)
         {
-            yield return Open(screen, language);
-            string where = phone + " " + language;
+            yield return Open(screen, language, titan);
+            string where = phone + " " + language + (titan ? " with" : " without") + " Titan";
             var screens = new Dictionary<string, FirstRunScreen[]>
             {
-                { "menu-titan", new[] { FirstRunScreen.Titan } },
-                { "menu-player", new[] { FirstRunScreen.Player } },
+                { "menu-titan", new[] { titan ? FirstRunScreen.Titan : FirstRunScreen.TitanEditor } },
+                // While the Titan is the one playing, «Tu jugador» opens its sheet (FirstRunFlow.OpenPlayer, 22 Dec).
+                { "menu-player", new[] { titan ? FirstRunScreen.Titan : FirstRunScreen.Player } },
                 { "menu-career", new[] { FirstRunScreen.Career, FirstRunScreen.CareerPoster } },
                 { "menu-drill", new[] { FirstRunScreen.Drills } },
                 { "menu-daily", new[] { FirstRunScreen.Daily } },
@@ -135,6 +137,15 @@ namespace SquashClash.Runtime.Tests
                 if (entry.Key != "menu-settings")
                     Assert.That(Find<Button>(entry.Key).text, Is.Not.Empty, where + ": " + entry.Key + " has a label");
                 yield return Opens(where, entry.Key, entry.Value);
+                flow.OpenMenu();
+                yield return Settle();
+            }
+
+            // The other players stay one tap further than the Titan's sheet.
+            if (titan)
+            {
+                yield return Opens(where, "menu-player", FirstRunScreen.Titan);
+                yield return Opens(where, "titan-classics", FirstRunScreen.Player);
                 flow.OpenMenu();
                 yield return Settle();
             }
@@ -245,6 +256,23 @@ namespace SquashClash.Runtime.Tests
             Click("menu-titan");
             yield return Settle();
             Assert.That(flow.Screen, Is.EqualTo(titan ? FirstRunScreen.Titan : FirstRunScreen.TitanEditor));
+        }
+
+        // M3: a tap just off the edge of a plate still counts, as in the menu before (RAL-211).
+        [UnityTest]
+        public IEnumerator ATapJustOffAPlateStillCounts([ValueSource(nameof(TargetPhones))] PhoneScreen screen)
+        {
+            yield return Open(screen);
+            foreach (var name in Modes.Append("menu-player"))
+            {
+                var button = Find<Button>(name);
+                var box = button.worldBound;
+                foreach (float y in new[] { box.yMin - 2, box.yMax + 2 })
+                {
+                    var hit = root.panel.Pick(new Vector2(box.center.x, y));
+                    Assert.That(hit != null && (hit == button || button.Contains(hit)), Is.True, phone + ": " + name + " at " + y + " of " + box + " lands on " + hit?.name);
+                }
+            }
         }
 
         // M4: with a Titan the plate says who it is; without one it invites to create it.

@@ -561,7 +561,10 @@ namespace SquashClash.Runtime.Tests
                 if (language == Language.English)
                 {
                     string content = ProperNames.Aggregate(element.text, (value, name) => value.Replace(name, ""));
-                    if (SpanishText.IsMatch(content)) problems.Add(context);
+                    // Ajustes offers each language by its own name, so a player who reads only Spanish finds it.
+                    if (element.name == "settings-language-spanish")
+                        Assert.That(element.text, Is.EqualTo("Español"), context);
+                    else if (SpanishText.IsMatch(content)) problems.Add(context);
                     NoteOverflow(element, context);
                 }
                 else

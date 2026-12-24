@@ -330,7 +330,9 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootSe(language);
             guidedDriver = new ZGuidedRallyDriver(app, Refresh);
+            // The guide was seen (BootSe's default), so its way in is the button of the chooser.
             yield return Tap("menu-drill");
+            yield return Tap(ZGuidedRallyDriver.Entry);
             guidedDriver.Frame(0);
             yield return Settle();
             ZGuidedRallyDriver.AssertGuidedLayer(root);
@@ -349,6 +351,7 @@ namespace SquashClash.Runtime.Tests
             Audit(ZGuidedRallyDriver.Layer, "guided error", ZGuidedRallyDriver.Skip, "guided-rally-to-menu", "guided-rally-retry");
             yield return Tap("guided-rally-to-menu");
             yield return Tap("menu-drill");
+            yield return Tap(ZGuidedRallyDriver.Entry);
             guidedDriver.Guide.Suspend();
             guidedDriver.Frame(0);
             yield return Settle();

@@ -125,7 +125,7 @@ namespace SquashClash.Runtime.Tests
         }
         [UnityTest] public IEnumerator MusicSwitch_IsItsOwn_InTheMenuAndInThePauseCard()
         {
-            music.Tick(.02f);
+            Click("menu-settings");Refresh();music.Tick(.02f);
             Assert.That(Find<Button>("settings-music").text,Is.EqualTo("Música: sí"));Assert.That(Find<Button>("settings-sound").text,Is.EqualTo("Sonido: sí"));
             Click("settings-music");Refresh();music.Tick(.02f);
             Assert.That(MusicPlayer.MusicOn,Is.False);Assert.That(PlayerPrefs.GetInt(MusicPlayer.MusicKey,1),Is.EqualTo(0),"remembered between launches");
@@ -141,6 +141,7 @@ namespace SquashClash.Runtime.Tests
             var sources=app.transform.Find("Music").GetComponents<AudioSource>();Assert.That(sources.Length,Is.EqualTo(2));
             foreach(var source in sources){Assert.That(source.ignoreListenerVolume,Is.True);Assert.That(source.loop,Is.True);Assert.That(source.spatialBlend,Is.EqualTo(0));}
             Click("settings-sound");Refresh();
+            Click("settings-back");Refresh();
             // The same switch in the pause card.
             yield return StartMatch();Click("rally-pause");Refresh();yield return null;
             Assert.That(Find<Button>("pause-music").text,Is.EqualTo("Música: sí"));
