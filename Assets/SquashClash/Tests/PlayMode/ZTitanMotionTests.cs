@@ -149,6 +149,7 @@ namespace SquashClash.Runtime.Tests
                 count++; var a = drawn[1][shot.At - 1].Racket; var b = drawn[1][shot.At].Racket; var way = b - a;
                 float t = Mathf.Clamp01(Vector3.Dot(shot.Contact - a, way) / Mathf.Max(1e-6f, way.sqrMagnitude));
                 Assert.That(Vector3.Distance(a + way * t, shot.Contact), Is.LessThanOrEqualTo(.12f), "the head goes through the ball at frame " + shot.At);
+                Assert.That(Vector3.Distance(b, shot.Contact), Is.LessThanOrEqualTo(.12f), "and the frame of the hit shows it there, at " + shot.At);
                 for (int n = shot.At - 30; n <= shot.At + 10; n++)
                     Assert.That(Vector3.Distance(drawn[1][n].Racket, drawn[1][n - 1].Racket), Is.LessThanOrEqualTo(.45f), "no jump at frame " + n);
             }

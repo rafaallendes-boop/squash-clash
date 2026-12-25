@@ -548,7 +548,7 @@ namespace SquashClash.Runtime.Visual
                     var behind=body.Velocity*(-stepsBehind/app.Clock.StepHz);lag=new Vector3(behind.x,0,behind.y);
                 }
                 var drawn=position+new Vector2(lag.x,lag.z);
-                ReadStroke(body,drawn,waitingToServe,across,missed);
+                ReadStroke(dt,body,drawn,waitingToServe,across,missed);
                 CarryBody(dt,body,drawn,velocity,stepsBehind,waitingToServe,holds,across?-sign:sign,ref hip,ref spine);
             }
             // Hand-specific preparation and finish are visual only. The contact interval bypasses smoothing
@@ -743,8 +743,9 @@ namespace SquashClash.Runtime.Visual
             return (float)((step-(host.Current.Step-1+clock.Alpha))/(clock.StepHz*clock.Tempo*clock.DebugSlowMotion));
         }
 
+        private float strokeOpened;
         // The stroke this player is about to play, or has just played, read from what the rally already decided.
-        private void ReadStroke(PlayerBody body,Vector2 root,bool waitingToServe,bool across,bool missed)
+        private void ReadStroke(float dt,PlayerBody body,Vector2 root,bool waitingToServe,bool across,bool missed)
         {
             // The human's step into the ball ends here until the finger releases: loaded, front foot down. A volley on offer is
             // only waited for, side on: most are left to bounce.
@@ -752,6 +753,8 @@ namespace SquashClash.Runtime.Visual
             // The human's racket reaches the ball this long after the delivery (SwingView, E1): the body goes with the racket.
             float late=swing!=null&&human?SwingView.ReachSeconds:0;
             float played=human&&contactAge>=0?contactAge:strokeClock;
+            // The frame of the hit shows the rival's racket on the ball: the clock of its stroke has already counted that frame.
+            if(!human&&played>=0){if(played<=dt+1e-5f)strokeOpened=played;played-=strokeOpened;}
             if(played>=0&&!waitingToServe)
             {
                 if(!cue.Exists||cue.Seconds>late-played+.25f||late-played>cue.Seconds+.02f)
