@@ -40,6 +40,7 @@ namespace SquashClash.Runtime.Ball
                 material = new Material(SquashClash.Runtime.Visual.VisualKit.ToonShader) { name="Ball visual citron" };
                 material.SetColor("_BaseColor", new Color32(230, 255, 55, 255)); material.SetColor("_ShadeColor", Color.white);
                 material.SetColor("_RimColor", new Color(0,0,0,0));
+                material.SetShaderPassEnabled(SquashClash.Runtime.Visual.AthleteLight.SilhouettePass, false); // it has its own shadow
                 var ballRenderer = GetComponent<MeshRenderer>(); ballRenderer.sharedMaterial = material;
                 ballRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; ballRenderer.receiveShadows = false;
                 outlineMesh = SquashClash.Runtime.Visual.VisualKit.BillboardQuad("Ball halo");

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using SquashClash.Core.Court;
+using SquashClash.Runtime.Ball;
 using SquashClash.Runtime.Court;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
@@ -134,6 +135,21 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(ShaderProbe.Worst(bare, Look(lean)), Is.Zero, material.name);
                 Object.DestroyImmediate(plate);
             }
+        }
+
+        [Test]
+        public void OnlyThePlayersOnACourt_PayForIt()
+        {
+            court.Build(CourtDimensions.Standard(), CourtThemeId.Show);
+            Assert.That(VisualKit.Toon.GetShaderPassEnabled(AthleteLight.SilhouettePass), Is.True, "on the court");
+            Assert.That(VisualKit.ToonStudio.GetShaderPassEnabled(AthleteLight.SilhouettePass), Is.False, "a portrait has no floor");
+            var ball = new GameObject("Ball");
+            ball.transform.SetParent(root.transform, false);
+            ball.AddComponent<BallView>().Initialize(null, .02f);
+            Assert.That(ball.GetComponent<MeshRenderer>().sharedMaterial.GetShaderPassEnabled(AthleteLight.SilhouettePass), Is.False, "the ball has its own shadow");
+            AthleteLight.Silhouettes = false;
+            court.Build(CourtDimensions.Standard(), CourtThemeId.Show);
+            Assert.That(VisualKit.Toon.GetShaderPassEnabled(AthleteLight.SilhouettePass), Is.False, "switched off, it is not drawn at all");
         }
 
         [Test]

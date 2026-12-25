@@ -10,6 +10,7 @@ using SquashClash.Core.Diagnostics;
 using Unity.Profiling;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.App;
+using SquashClash.Runtime.Visual;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -35,6 +36,11 @@ namespace SquashClash.Capture
         {
             previousVSync = QualitySettings.vSyncCount;
             previousFrameRate = Application.targetFrameRate;
+            // Titan Motion (spec 2026-12-25-titan-motion): SQUASH_PERF_MOTION=old measures the figures as they were, flat only drops their
+            // silhouettes on the floor; unset, nothing changes.
+            string motion = Environment.GetEnvironmentVariable("SQUASH_PERF_MOTION");
+            if (motion == "old") AthleteMotion.Enabled = AthleteModel.Hands = false;
+            if (motion == "old" || motion == "flat") AthleteLight.Silhouettes = false;
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -48,6 +54,7 @@ namespace SquashClash.Capture
         public IEnumerator RestoreMeasurementState()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            AthleteMotion.Enabled = AthleteModel.Hands = AthleteLight.Silhouettes = true;
             QualitySettings.vSyncCount = previousVSync;
             Application.targetFrameRate = previousFrameRate;
             if (panel != null) panel.targetTexture = previousPanelTarget;

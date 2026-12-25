@@ -13,6 +13,9 @@ namespace SquashClash.Runtime.Visual
         // The same for the silhouettes on the floor: off, there is only the soft shadow at the feet.
         public static bool Silhouettes { get; set; } = true;
 
+        // The LightMode of the pass that draws them.
+        public const string SilhouettePass = "UniversalForwardOnly";
+
         // Toward the main light. Shade is the tint of the surfaces it does not reach.
         public Vector3 Key;
         public Color Shade;
@@ -96,6 +99,7 @@ namespace SquashClash.Runtime.Visual
             material.SetVector(GroundShade, light.Ground);
             material.SetColor(GlossColor, light.Gloss);
             material.SetColor(CastColor, onCourt && Silhouettes ? For(court).Cast : Color.clear);
+            material.SetShaderPassEnabled(SilhouettePass, onCourt && Silhouettes); // nobody pays for a pass that draws nothing
             material.SetVector(CastLean, For(court).Lean);
             if (onCourt) material.renderQueue = (int)RenderQueue.Geometry + 100; // after the floor, which the silhouette darkens
         }
