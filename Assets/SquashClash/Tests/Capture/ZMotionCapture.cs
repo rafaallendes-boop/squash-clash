@@ -31,7 +31,8 @@ namespace SquashClash.Capture
     // Environment: SQUASH_MOTION_SEED (5), SQUASH_MOTION_SKIP seconds (2), SQUASH_MOTION_SECONDS (12), SQUASH_MOTION_LEVEL Easy|Medium|Hard.
     // To look at one stroke quickly: SQUASH_MOTION_STREAMS (all, or a list as rival-side,match) and SQUASH_MOTION_DRAW from-to,from-to in frames: the
     // rest of the rally still runs and frames.csv is still whole. SQUASH_MOTION_OLD=1 draws the previous movement with the same play.
-    // SQUASH_MOTION_MATCH=points plays a match with its serves instead of a rally; SQUASH_MOTION_LEFT=1 gives the player the left hand.
+    // SQUASH_MOTION_MATCH=points plays a match with its serves instead of a rally; SQUASH_MOTION_LEFT=1 gives the player the left hand;
+    // SQUASH_MOTION_STYLE=Fondista|Definidor|Completo picks the rival and SQUASH_MOTION_ENERGY=0..100 starts both with that energy.
     public sealed class ZMotionCapture
     {
         private const int Width = 1206, Height = 2622, Top = 186, Bottom = 102;
@@ -53,7 +54,7 @@ namespace SquashClash.Capture
         private sealed class Saved
         {
             public int?[] Prefs; public int FrameRate; public float Volume, CaptureDelta; public bool? OpenAtBoot;
-            public (bool on, Vector2 screen, Rect safe) SafeArea; public string MetricsOverride, Metrics; public bool Motion;
+            public (bool on, Vector2 screen, Rect safe) SafeArea; public string MetricsOverride, Metrics; public bool Motion, Tired;
         }
         private Saved saved;
 
@@ -79,7 +80,7 @@ namespace SquashClash.Capture
                 Prefs = Array.ConvertAll(TouchedPrefs, key => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetInt(key) : (int?)null),
                 FrameRate = Application.targetFrameRate, Volume = AudioListener.volume, CaptureDelta = Time.captureDeltaTime,
                 OpenAtBoot = FirstRunFlow.OpenAtBootOverride, SafeArea = SafeAreaLayout.Simulation,
-                MetricsOverride = AppBootstrap.MetricsDirectoryOverride, Motion = AthleteMotion.Enabled,
+                MetricsOverride = AppBootstrap.MetricsDirectoryOverride, Motion = AthleteMotion.Enabled, Tired = TiredPose.Enabled,
                 Metrics = Path.Combine(Path.GetTempPath(), "squashclash-capture-metrics-" + Guid.NewGuid().ToString("N"))
             };
             Directory.CreateDirectory(saved.Metrics);
@@ -98,7 +99,7 @@ namespace SquashClash.Capture
             }
             finally
             {
-                PointEndFreeze.Reset(); AthleteMotion.Enabled = s.Motion;
+                PointEndFreeze.Reset(); AthleteMotion.Enabled = s.Motion; TiredPose.Enabled = s.Tired;
                 Application.targetFrameRate = s.FrameRate; AudioListener.volume = s.Volume; Time.captureDeltaTime = s.CaptureDelta;
                 FirstRunFlow.OpenAtBootOverride = s.OpenAtBoot; SafeAreaLayout.Simulation = s.SafeArea;
                 AppBootstrap.MetricsDirectoryOverride = s.MetricsOverride;
@@ -147,6 +148,8 @@ namespace SquashClash.Capture
             rally.Autopilot = true; rally.AutopilotTimingSigmaMs = 0; rally.Seed = (long)Number("SQUASH_MOTION_SEED", 5);
             rally.Level = (AiLevel)Enum.Parse(typeof(AiLevel), Env("SQUASH_MOTION_LEVEL", nameof(AiLevel.Medium)));
             Handedness.Left = Env("SQUASH_MOTION_LEFT", "0") == "1";
+            string style = Env("SQUASH_MOTION_STYLE", ""); if (style != "") rally.StyleOverride = (RivalStyleId)Enum.Parse(typeof(RivalStyleId), style);
+            float energy = Number("SQUASH_MOTION_ENERGY", -1); if (energy >= 0) { TiredPose.Enabled = true; rally.SetTestEnergy(energy); }
             int points = (int)Number("SQUASH_MOTION_MATCH", 0);
             if (points > 0) { rally.SetParams(new RallyParams { MatchTarget = points, MatchMargin = 1 }); Assert.That(rally.StartMatch(), Is.True); }
             else Assert.That(rally.StartMode(), Is.True);
