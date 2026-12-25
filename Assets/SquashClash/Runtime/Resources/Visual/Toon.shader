@@ -3,7 +3,7 @@ Shader "SquashClash/Toon"
     // Art-pass shader: vertex colour x base colour with a fixed two-tone light and a soft rim.
     // The players' light per court (AthleteLight) adds a half tone, a back light with a direction, light from the floor, darker feet and a highlight
     // on the vertices with alpha under 1. AthleteLight.Lit is the same arithmetic. The defaults leave all of it out: the ball never sets them.
-    // No realtime lights, shadows or keywords: the cost is one unlit pass.
+    // A second pass flattens the players' own meshes onto the floor of the court (y = 0): their silhouette. No realtime lights, shadow maps or keywords.
     Properties
     {
         _BaseColor ("Color", Color) = (1,1,1,1)
@@ -17,10 +17,30 @@ Shader "SquashClash/Toon"
         _BounceColor ("Floor light (a = strength)", Color) = (0,0,0,0)
         _GroundShade ("Darker feet (strength, height)", Vector) = (0,0.3,0,0)
         _GlossColor ("Highlight (a = strength)", Color) = (0,0,0,0)
+        _CastColor ("Silhouette on the floor (a = strength)", Color) = (0,0,0,0)
+        _CastLean ("Where it falls: metres across and toward the camera per metre of height", Vector) = (0,0,0,0)
     }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Geometry" "RenderType"="Opaque" }
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        CBUFFER_START(UnityPerMaterial)
+            half4 _BaseColor;
+            float4 _BaseMap_ST;
+            half4 _ShadeColor;
+            half4 _RimColor;
+            float4 _LightDir;
+            half4 _HalfColor;
+            float4 _HalfRange;
+            float4 _RimDir;
+            half4 _BounceColor;
+            float4 _GroundShade;
+            half4 _GlossColor;
+            half4 _CastColor;
+            float4 _CastLean;
+        CBUFFER_END
+        ENDHLSL
         Pass
         {
             Tags { "LightMode"="SRPDefaultUnlit" }
@@ -29,20 +49,6 @@ Shader "SquashClash/Toon"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            CBUFFER_START(UnityPerMaterial)
-                half4 _BaseColor;
-                float4 _BaseMap_ST;
-                half4 _ShadeColor;
-                half4 _RimColor;
-                float4 _LightDir;
-                half4 _HalfColor;
-                float4 _HalfRange;
-                float4 _RimDir;
-                half4 _BounceColor;
-                float4 _GroundShade;
-                half4 _GlossColor;
-            CBUFFER_END
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; half3 normalWS : TEXCOORD1; half3 viewWS : TEXCOORD2; float height : TEXCOORD3; };
@@ -74,6 +80,30 @@ Shader "SquashClash/Toon"
                 c += _GlossColor.rgb * (_GlossColor.a * (1 - input.color.a) * pow(saturate(dot(n, normalize(toKey + toEye))), 28));
                 return half4(c, 1);
             }
+            ENDHLSL
+        }
+        // The silhouette on the floor. The stencil darkens each pixel once, however many parts of however many players cover it. It needs the floor
+        // already drawn under it: AthleteLight puts the players' material after the court.
+        Pass
+        {
+            Name "Silhouette"
+            Tags { "LightMode"="UniversalForwardOnly" }
+            Cull Off
+            ZWrite Off
+            Blend SrcAlpha OneMinusSrcAlpha
+            Stencil { Ref 1 Comp NotEqual Pass Replace }
+            HLSLPROGRAM
+            #pragma vertex Flatten
+            #pragma fragment Dark
+            float4 Flatten(float4 positionOS : POSITION) : SV_POSITION
+            {
+                float3 p = TransformObjectToWorld(positionOS.xyz);
+                p.xz += _CastLean.xy * max(0, p.y);
+                p.y = .004; // over the lines, which lie a millimetre above the boards
+                // The ball and the portraits have no strength: their triangles collapse and nothing is drawn.
+                return _CastColor.a > 0 ? TransformWorldToHClip(p) : float4(0, 0, 0, 1);
+            }
+            half4 Dark() : SV_Target { return _CastColor; }
             ENDHLSL
         }
     }

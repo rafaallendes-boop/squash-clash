@@ -33,7 +33,7 @@ namespace SquashClash.Capture
     // rest of the rally still runs and frames.csv is still whole. SQUASH_MOTION_OLD=1 draws the previous movement with the same play.
     // SQUASH_MOTION_MATCH=points plays a match with its serves instead of a rally; SQUASH_MOTION_LEFT=1 gives the player the left hand;
     // SQUASH_MOTION_STYLE=Fondista|Definidor|Completo picks the rival and SQUASH_MOTION_ENERGY=0..100 starts both with that energy;
-    // SQUASH_MOTION_MISS=ms is the player's timing error, so points end;
+    // SQUASH_MOTION_MISS=ms is the player's timing error, so points end; SQUASH_MOTION_COURT=Barrio|Cobre|Noche|Show picks the court;
     // SQUASH_MOTION_LINE=Straight|Cross|Drop|Boast and SQUASH_MOTION_POWER=Medium|Strong say what the player hits (the rival volleys strong cross drives).
     public sealed class ZMotionCapture
     {
@@ -101,7 +101,7 @@ namespace SquashClash.Capture
             }
             finally
             {
-                PointEndFreeze.Reset(); AthleteMotion.Enabled = s.Motion; TiredPose.Enabled = s.Tired;
+                PointEndFreeze.Reset(); AthleteLight.Silhouettes = true; AthleteMotion.Enabled = s.Motion; TiredPose.Enabled = s.Tired;
                 Application.targetFrameRate = s.FrameRate; AudioListener.volume = s.Volume; Time.captureDeltaTime = s.CaptureDelta;
                 FirstRunFlow.OpenAtBootOverride = s.OpenAtBoot; SafeAreaLayout.Simulation = s.SafeArea;
                 AppBootstrap.MetricsDirectoryOverride = s.MetricsOverride;
@@ -111,12 +111,12 @@ namespace SquashClash.Capture
 
         private IEnumerator Boot()
         {
-            SaveState(); FirstRunFlow.OpenAtBoot = false; AthleteMotion.Enabled = Env("SQUASH_MOTION_OLD", "0") != "1";
+            SaveState(); FirstRunFlow.OpenAtBoot = false; AthleteMotion.Enabled = AthleteLight.Silhouettes = Env("SQUASH_MOTION_OLD", "0") != "1";
             if (AppBootstrap.Instance != null) { UnityEngine.Object.Destroy(AppBootstrap.Instance.gameObject); yield return null; }
             SafeAreaLayout.Simulate(new Vector2(Width, Height), new Rect(0, Bottom, Width, Height - Top - Bottom));
             yield return SceneManager.LoadSceneAsync("Main"); yield return null; yield return null;
             app = AppBootstrap.Instance; app.GetComponent<ResumeOverlay>().Continue(); app.Clock.Paused = false; app.DevTools = false;
-            app.SetCourtTheme(CourtThemeId.Show);
+            app.SetCourtTheme((CourtThemeId)Enum.Parse(typeof(CourtThemeId), Env("SQUASH_MOTION_COURT", nameof(CourtThemeId.Show))));
             app.Tuning.LoadPreset(PresetCodec.FromSet(app.Tuning.Defaults, "motion capture", app.Build.Label), new List<string>());
             float energy = Number("SQUASH_MOTION_ENERGY", -1); if (energy >= 0) { TiredPose.Enabled = true; app.Tuning.Set("fatigue.enabled", 1); }
             app.Tuning.Set("launcher.repeatSeconds", 0); app.LaunchCurrent();
