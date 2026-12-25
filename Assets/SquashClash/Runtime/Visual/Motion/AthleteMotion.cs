@@ -24,6 +24,8 @@ namespace SquashClash.Runtime.Visual
             public StrokeCue Stroke;
             // How low the player stands without a stroke, and what the split step adds.
             public float Crouch, SplitHip, Tired;
+            // The seconds left until the opponent hits, or until nobody is playing any more.
+            public float Spare;
             // Where the ball is seen from the body, in degrees of yaw.
             public float BallYaw;
             // How far a finger has pulled the stroke back (0 when nobody is aiming).
@@ -49,7 +51,7 @@ namespace SquashClash.Runtime.Visual
         public readonly Footwork Feet = new Footwork();
         private Spring swayX, swayZ, drop, pelvis, chest, pitch, tiltX, tiltZ, low;
         private Vector2 lastVelocity, accel, root;
-        private float clock, coil, before = float.MaxValue;
+        private float clock, breath, coil, rest, before = float.MaxValue;
         private bool started, leaving;
 
         // The pose, in figure space.
@@ -68,6 +70,8 @@ namespace SquashClash.Runtime.Visual
         public float Load { get; private set; }
         // How much the shoulders are turned for a stroke, 0 .. 1.
         public float Coil => coil;
+        // Worn out and with a moment to spare, 0 .. 1: bent over, a hand on the leg, breathing with the whole trunk.
+        public float Rest => Smooth(0, 1, rest);
         public int LeadFoot { get; private set; }
         public readonly Vector3[] Joint = new Vector3[2], Knee = new Vector3[2], Ankle = new Vector3[2], ShoeAt = new Vector3[2];
         public readonly Quaternion[] Shoe = { Quaternion.identity, Quaternion.identity };
@@ -104,6 +108,10 @@ namespace SquashClash.Runtime.Visual
                 accel = Vector2.Lerp(accel, x.Still ? Vector2.zero : now, 1 - Mathf.Exp(-dt * 9));
                 lastVelocity = x.Velocity;
             }
+            // It is up again before the opponent hits.
+            bool spare = x.Spare > .42f && x.Tired > 0 && !(x.Stroke.Exists && x.Stroke.Seconds > -.5f) && !x.Still && x.Velocity.magnitude < .3f;
+            rest = Mathf.MoveTowards(rest, spare ? Smooth(.1f, .6f, x.Tired) : 0, dt * (spare ? 2.6f : 4));
+            breath += dt * Mathf.Lerp(2.4f, 6.4f, x.Tired);
             var aim = Carry(x);
             if (!started)
             {
@@ -151,14 +159,14 @@ namespace SquashClash.Runtime.Visual
             }
             float ready = x.Ready ? 1 : 0, wide = Mathf.Lerp(.17f, .25f, ready);
             // On its toes while the rally is on: a quick small spring in the knees, never quite still.
-            float spring = Mathf.Sin(clock * 10.5f) * .009f * ready * (1 - Run);
+            float spring = Mathf.Sin(clock * 10.5f) * .009f * ready * (1 - Run) * (1 - Rest);
             return new Aim
             {
                 Pelvis = facing, FootYaw = facing,
                 Chest = Mathf.Lerp(Mathf.Clamp(x.BallYaw, -40, 40) * .3f * ready, facing * .62f, Run),
-                Drop = x.Crouch + .02f * Run + spring,
-                Pitch = -8 - 45 * x.Crouch - 6 * Run * Mathf.Clamp01(Vector2.Dot(x.Velocity, Toward(pelvis.X)) / 3),
-                Tilt = Vector2.ClampMagnitude(accel * 1.9f, 13),
+                Drop = x.Crouch + .02f * Run + spring + .045f * Rest,
+                Pitch = -8 - 45 * x.Crouch - 6 * Run * Mathf.Clamp01(Vector2.Dot(x.Velocity, Toward(pelvis.X)) / 3) - (13 + 4 * Mathf.Sin(breath)) * Rest,
+                Tilt = Vector2.ClampMagnitude(accel * 1.9f, 13) - new Vector2(Mathf.Sign(x.Shoulder.x) * 8 * Rest, 0),
                 Stance = new Footwork.Stance { Left = new Vector2(-wide, 0), Right = new Vector2(wide, 0) }
             };
         }
@@ -299,7 +307,18 @@ namespace SquashClash.Runtime.Visual
                 hand = Vector3.Lerp(hand, point, coil * (1 - drive));
                 hand = Vector3.Lerp(hand, Vector3.Lerp(through, end, finish), drive);
             }
-            return hip + spine * hand;
+            hand = hip + spine * hand;
+            if (Rest <= 0) return hand;
+            // On the thigh, as near to the knee as the arm gets.
+            Vector3 shoulder = hip + spine * new Vector3(s * .205f, .50f, 0), up = Joint[arm], over = new Vector3(s * .02f, .055f, -.045f), leg = Knee[arm] - up;
+            float from = .3f, to = .95f;
+            for (int n = 0; n < 7; n++)
+            {
+                float middle = (from + to) * .5f;
+                if ((up + leg * middle + over - shoulder).magnitude > .515f) to = middle; else from = middle;
+            }
+            elbow = Vector3.Lerp(elbow, spine * new Vector3(s, .1f, .25f), Rest);
+            return Vector3.Lerp(hand, up + leg * from + over, Rest);
         }
 
         // The hips over the feet: they never rise above what the planted legs can reach.
@@ -310,7 +329,7 @@ namespace SquashClash.Runtime.Visual
             Swing = Mathf.Clamp((right - left) / .6f, -1, 1);
             // Down when a foot passes under the body, up when the legs are apart: the weight of every step.
             float bounce = (Mathf.Abs(Swing) - .5f) * .035f * Run;
-            float alive = Mathf.Sin(clock * 2.4f) * (.006f + .012f * x.Tired) * (1 - Run) * (1 - Drive);
+            float alive = Mathf.Sin(breath) * (.006f + .012f * x.Tired) * (1 - Run) * (1 - Drive);
             var hip = new Vector3(swayX.X, StandingHip - drop.X + bounce + alive + x.SplitHip, swayZ.X);
             hip.y -= low.Step(Sink(hip, x.Path), 24, x.Dt);
             Hip = hip;

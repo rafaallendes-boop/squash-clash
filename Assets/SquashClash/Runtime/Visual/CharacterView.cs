@@ -599,7 +599,7 @@ namespace SquashClash.Runtime.Visual
                 look=Mathf.Clamp(Mathf.Atan2(-to.x,-to.z)*Mathf.Rad2Deg,-70,70);
             }
             headYaw=waitingToServe?0:Mathf.Lerp(headYaw,look,1-Mathf.Exp(-dt*10));
-            head.localPosition=headAt;head.localRotation=Quaternion.Euler(missed?-4+16*lunge:-4,headYaw,0);
+            head.localPosition=headAt;head.localRotation=Quaternion.Euler((missed?-4+16*lunge:-4)-(carried?14*motion.Rest:0),headYaw,0);
 
             // Legs: the stride is bounded (it gets quicker, not longer, at top speed) and shortens going back.
             footSwing=Mathf.Min(MaxFootSwing,stride*.18f)*Mathf.Lerp(1,.8f,backpedal);
@@ -698,16 +698,15 @@ namespace SquashClash.Runtime.Visual
         // The split step lands with the opponent's contact, which the game already knows: it starts this much earlier. When the
         // contact comes as a surprise, the step answers to it.
         private const float SplitLead=.11f;
-        private bool splitTaken;
+        private bool splitTaken;private float opponentIn=-1;
         private bool AlreadySplit(){bool taken=splitTaken;splitTaken=false;return taken;}
         private void WatchTheOpponent(bool playing)
         {
+            opponentIn=-1;
             if(!playing||rally.Phase!=(human?RallyPhase.RivalReception:RallyPhase.HumanReception)){splitTaken=false;return;}
-            if(splitTaken)return;
-            float left=-1;
-            if(human){if(rally.RivalStrokeAhead(out long step,out _))left=SecondsTo(step);}
-            else{var plan=controller!=null?controller.ShownPlan:default;if(plan.Exists&&plan.TStarStep>=0)left=SecondsTo(plan.TStarStep);}
-            if(left<=0||left>SplitLead)return;
+            if(human){if(rally.RivalStrokeAhead(out long step,out _))opponentIn=SecondsTo(step);}
+            else{var plan=controller!=null?controller.ShownPlan:default;if(plan.Exists&&plan.TStarStep>=0)opponentIn=SecondsTo(plan.TStarStep);}
+            if(splitTaken||opponentIn<=0||opponentIn>SplitLead)return;
             TriggerSplitStep();splitTaken=true;
         }
 
@@ -785,6 +784,7 @@ namespace SquashClash.Runtime.Visual
                 Dt=dt,Root=root,Velocity=real,Target=body!=null?body.Target:root,Path=path,
                 Approaching=body!=null&&body.Phase==BodyPhase.Approaching,Ready=body!=null&&!waitingToServe&&(rally.Phase==RallyPhase.HumanReception||rally.Phase==RallyPhase.RivalReception),
                 Still=waitingToServe,Stroke=cue,Crouch=crouch,SplitHip=mobility.SplitHip,Tired=tired,BallYaw=headYaw,
+                Spare=body!=null&&rally.Phase==RallyPhase.PointOver?float.MaxValue:opponentIn,
                 Shoulder=new Vector3(holds*.205f,.50f,0),Arm=ArmAndRacket,
                 Held=human&&swing!=null&&swing.Phase!=SwingPhase.Impact&&swing.Phase!=SwingPhase.AirFollowThrough,Racket=racketPosition,
                 Pull=human&&preview!=null&&preview.M24!=null&&preview.M24.Active&&preview.M24.HasAim?Mathf.Clamp01(preview.M24.P):0

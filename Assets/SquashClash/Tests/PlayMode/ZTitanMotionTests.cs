@@ -30,22 +30,22 @@ namespace SquashClash.Runtime.Tests
         private readonly List<Shot> shots = new List<Shot>();
         private readonly StringBuilder trace = new StringBuilder();
 
-        private IEnumerator Boot(long seed)
+        private IEnumerator Boot(long seed, double energy = 100)
         {
             yield return PlayModeTestWorld.ClearApp(); yield return SceneManager.LoadSceneAsync("Main"); yield return null; yield return null;
             app = AppBootstrap.Instance; app.GetComponent<ResumeOverlay>().Continue(); app.Clock.Paused = false;
             app.Tuning.LoadPreset(PresetCodec.FromSet(app.Tuning.Defaults, "Titan Motion fixture", app.Build.Label), new List<string>());
-            app.Tuning.Set("fatigue.enabled", 0); app.Tuning.Set("launcher.repeatSeconds", 0); app.LaunchCurrent();
+            bool tired = energy < 100; TiredPose.Enabled = tired; app.Tuning.Set("fatigue.enabled", tired ? 1 : 0); app.Tuning.Set("launcher.repeatSeconds", 0); app.LaunchCurrent();
             controller = app.GetComponent<ShotController>(); swing = app.GetComponent<SwingView>(); fx = app.GetComponent<StrokeFx>(); rally = app.Rally;
             yield return null; yield return null;
             app.Host.enabled = app.enabled = controller.enabled = swing.enabled = fx.enabled = rally.enabled = false;
             for (int f = 0; f < 2; f++) { figures[f] = (f == 0 ? app.Players.Human : app.Players.Rival).Find("Figure").GetComponent<CharacterView>(); figures[f].enabled = false; }
-            rally.Autopilot = true; rally.AutopilotTimingSigmaMs = 0; rally.Level = AiLevel.Medium; rally.Seed = seed;
+            rally.Autopilot = true; rally.AutopilotTimingSigmaMs = 0; rally.Level = AiLevel.Medium; rally.Seed = seed; if (tired) rally.SetTestEnergy(energy);
             Assert.That(rally.StartMode(), Is.True);
             foreach (var list in drawn) list.Clear(); shots.Clear(); trace.Clear();
         }
         [UnitySetUp] public IEnumerator Setup() { AthleteMotion.Enabled = true; yield return null; }
-        [UnityTearDown] public IEnumerator Cleanup() { AthleteMotion.Enabled = true; yield return PlayModeTestWorld.ClearApp(); }
+        [UnityTearDown] public IEnumerator Cleanup() { AthleteMotion.Enabled = true; TiredPose.Enabled = false; yield return PlayModeTestWorld.ClearApp(); }
 
         private void Advance()
         {
@@ -202,6 +202,33 @@ namespace SquashClash.Runtime.Tests
             }
         }
 
+        // In the red zone of the energy bar, with a moment to breathe before the opponent hits: bent over, a hand on the leg, the
+        // shoulders going up and down. When the ball is about to be hit the player is up again.
+        [UnityTest] public IEnumerator ATiredPlayer_LeansOnTheLeg_AndBreathesHard()
+        {
+            yield return Boot(5, 4);
+            var t = figures[0].transform; int free = figures[0].RacketHand < 0 ? 0 : 1; var arms = new FigureArms(t); var torso = t.Find("Torso");
+            var thigh = t.Find(free == 0 ? "ThighL" : "ThighR"); var knee = t.Find(free == 0 ? "ShinL" : "ShinR");
+            float least = 180, off = 0, low = 9, high = 0, late = 0; int waited = 0, seen = 0;
+            for (int i = 0; i < 900; i++)
+            {
+                Advance(); var body = rally.Human; var clock = app.Clock;
+                bool waiting = rally.RivalStrokeAhead(out long step, out _) && body != null && body.Phase == BodyPhase.Waiting && rally.Phase == RallyPhase.RivalReception;
+                float left = waiting ? (float)((step - app.Host.Current.Step) / (clock.StepHz * clock.Tempo)) : 0;
+                waited = waiting ? waited + 1 : 0; if (waited < 30) continue;
+                Vector3 hand = arms.Wrist(free), from = thigh.localPosition, leg = knee.localPosition - from;
+                float gap = (hand - from - leg * Mathf.Clamp01(Vector3.Dot(hand - from, leg) / leg.sqrMagnitude)).magnitude;
+                if (left < .13f && left > .05f) { late = Mathf.Max(late, .3f - gap); continue; }
+                if (left < .5f) continue;
+                seen++; least = Mathf.Min(least, Vector3.Angle(torso.up, Vector3.up)); off = Mathf.Max(off, gap);
+                float top = (torso.localPosition + torso.localRotation * new Vector3(0, .5f, 0)).y; low = Mathf.Min(low, top); high = Mathf.Max(high, top);
+            }
+            Debug.Log($"tired: {seen} frames, lean {least:F1}, hand off {off:F3}, shoulders {low:F3}-{high:F3}, late {late:F3}");
+            Assert.That(seen, Is.GreaterThanOrEqualTo(40), "frames with time to breathe");
+            Assert.That(off, Is.LessThan(.13f), "the free hand rests on the leg");
+            Assert.That(least, Is.GreaterThan(20), "bent over"); Assert.That(high - low, Is.InRange(.03f, .10f), "the shoulders go with the breath");
+            Assert.That(late, Is.LessThan(.12f), "up again before the ball is hit");
+        }
         [UnityTest] public IEnumerator TheMatch_IsTheSame_WithAndWithoutIt()
         {
             yield return Play(5, 14); string with = trace.ToString();

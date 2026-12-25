@@ -118,6 +118,7 @@ namespace SquashClash.Capture
             app = AppBootstrap.Instance; app.GetComponent<ResumeOverlay>().Continue(); app.Clock.Paused = false; app.DevTools = false;
             app.SetCourtTheme(CourtThemeId.Show);
             app.Tuning.LoadPreset(PresetCodec.FromSet(app.Tuning.Defaults, "motion capture", app.Build.Label), new List<string>());
+            float energy = Number("SQUASH_MOTION_ENERGY", -1); if (energy >= 0) { TiredPose.Enabled = true; app.Tuning.Set("fatigue.enabled", 1); }
             app.Tuning.Set("launcher.repeatSeconds", 0); app.LaunchCurrent();
             controller = app.GetComponent<ShotController>(); swing = app.GetComponent<SwingView>(); fx = app.GetComponent<StrokeFx>(); rally = app.Rally;
             for (int f = 0; f < 2; f++)
@@ -151,7 +152,7 @@ namespace SquashClash.Capture
             rally.Level = (AiLevel)Enum.Parse(typeof(AiLevel), Env("SQUASH_MOTION_LEVEL", nameof(AiLevel.Medium)));
             Handedness.Left = Env("SQUASH_MOTION_LEFT", "0") == "1";
             string style = Env("SQUASH_MOTION_STYLE", ""); if (style != "") rally.StyleOverride = (RivalStyleId)Enum.Parse(typeof(RivalStyleId), style);
-            float energy = Number("SQUASH_MOTION_ENERGY", -1); if (energy >= 0) { TiredPose.Enabled = true; rally.SetTestEnergy(energy); }
+            if (energy >= 0) rally.SetTestEnergy(energy);
             rally.AutopilotLine = (ShotLine)Enum.Parse(typeof(ShotLine), Env("SQUASH_MOTION_LINE", rally.AutopilotLine.ToString()));
             rally.AutopilotPower = (ShotPower)Enum.Parse(typeof(ShotPower), Env("SQUASH_MOTION_POWER", rally.AutopilotPower.ToString()));
             int points = (int)Number("SQUASH_MOTION_MATCH", 0);
