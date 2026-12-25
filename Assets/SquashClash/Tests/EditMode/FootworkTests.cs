@@ -1,0 +1,183 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using SquashClash.Core.Rally;
+using SquashClash.Runtime.Visual;
+using UnityEngine;
+
+namespace SquashClash.Core.Tests
+{
+    // Titan Motion: the step planner alone. A real PlayerBody runs around the court with the game's own settings and tempo;
+    // the feet are put down on the floor of that court and must stay where they land.
+    public sealed class FootworkTests
+    {
+        private const float Tempo = .65f;
+        private const int StepHz = 120;
+        private static MoveSettings Settings => new MoveSettings(12, 4.8f, 16, .01f, StepHz);
+        private static readonly Vector2 Home = new Vector2(3.2f, 5.5f);
+        // Short, deep, lateral and back to the T: every direction, with turns before the body has stopped.
+        private static readonly (Vector2 target, float seconds)[] Tour =
+        {
+            (new Vector2(1.2f, 1.9f), 1.9f), (Home, 1.0f), (new Vector2(5.4f, 5.2f), 1.1f), (Home, .5f), (new Vector2(1.1f, 8.2f), 1.8f),
+            (Home, 1.6f), (new Vector2(3.6f, 5.1f), .8f), (new Vector2(5.2f, 2.2f), .6f), (new Vector2(1.4f, 6.8f), 1.9f), (Home, 2.2f)
+        };
+        private sealed class Sample { public Footwork.Foot Left, Right; public Vector2 Root; public float Speed; }
+
+        private static Footwork.Stance Ready => new Footwork.Stance
+            { Left = new Vector2(-.24f, 0), Right = new Vector2(.24f, 0), LeftYaw = 12, RightYaw = -12 };
+
+        // The body steps whole simulation steps and is drawn between them, as the game does.
+        private sealed class Runner
+        {
+            public readonly PlayerBody Body = new PlayerBody(PlayerId.Human, Home, Settings);
+            public readonly Footwork Feet = new Footwork();
+            public Footwork.Stance Stance = Ready;
+            public Footwork.Order Stroke;
+            private readonly RootPath path = new RootPath();
+            private double carry;
+            public Vector2 Root => Body.Position - Body.Velocity * ((1 - (float)carry) / StepHz);
+            public void Frame(float dt)
+            {
+                carry += dt * Tempo * StepHz;
+                for (; carry >= 1; carry--) Body.Step();
+                path.Follow(Body, StepHz * Tempo);
+                var velocity = Body.Velocity * Tempo;
+                float yaw = velocity.magnitude > .4f && velocity.y < .3f * velocity.magnitude ? Mathf.Atan2(-velocity.x, -velocity.y) * Mathf.Rad2Deg : 0;
+                Feet.Step(dt, new Footwork.Frame { Root = Root, Velocity = velocity, Yaw = yaw, Path = path, Stance = Stance, Stroke = Stroke });
+            }
+            public Sample Read() => new Sample { Left = Feet.Feet[0], Right = Feet.Feet[1], Root = Root, Speed = Body.Speed * Tempo };
+        }
+
+        private static List<Sample> Run(float dt)
+        {
+            var runner = new Runner();var samples = new List<Sample>();
+            for (int i = 0; i < 30; i++) runner.Frame(dt);
+            foreach (var (target, seconds) in Tour)
+            {
+                runner.Body.MoveTo(target, 21, BodyPhase.Approaching, BodyPhase.Set);
+                for (float t = 0; t < seconds; t += dt) { runner.Frame(dt); samples.Add(runner.Read()); }
+            }
+            return samples;
+        }
+
+        [Test] public void AFootOnTheFloor_NeverSlides([Values(30, 60, 120)] int fps)
+        {
+            var samples = Run(1f / fps);float worst = 0;int planted = 0;
+            for (int i = 1; i < samples.Count; i++)
+            {
+                if (samples[i].Left.Down && samples[i - 1].Left.Down) { planted++;worst = Mathf.Max(worst, (samples[i].Left.At - samples[i - 1].Left.At).magnitude); }
+                if (samples[i].Right.Down && samples[i - 1].Right.Down) { planted++;worst = Mathf.Max(worst, (samples[i].Right.At - samples[i - 1].Right.At).magnitude); }
+            }
+            Assert.That(planted, Is.GreaterThan(samples.Count / 2), "feet spend time on the floor");
+            Assert.That(worst, Is.LessThan(1e-4f), "a planted foot stays where it landed");
+        }
+
+        [Test] public void TheFeetKeepUpWithTheBody_AndNeverJump()
+        {
+            var samples = Run(1f / 60);float far = 0, jump = 0;
+            for (int i = 1; i < samples.Count; i++)
+            {
+                foreach (var foot in new[] { samples[i].Left, samples[i].Right }) if (foot.Down) far = Mathf.Max(far, (foot.At - samples[i].Root).magnitude);
+                jump = Mathf.Max(jump, Mathf.Max((samples[i].Left.At - samples[i - 1].Left.At).magnitude, (samples[i].Right.At - samples[i - 1].Right.At).magnitude));
+            }
+            Assert.That(far, Is.LessThan(.68f), "a planted foot is never further from the body than a leg can reach");
+            Assert.That(jump, Is.LessThan(.17f), "a swinging foot travels, it does not jump");
+        }
+
+        [Test] public void AtTopSpeed_TheFeetAlternateAtARunningCadence()
+        {
+            var runner = new Runner();runner.Body.Teleport(new Vector2(.8f, 9f));for (int i = 0; i < 30; i++) runner.Frame(1f / 60);
+            runner.Body.MoveTo(new Vector2(5.6f, 1f), 0, BodyPhase.Approaching, BodyPhase.Set);
+            for (int i = 0; i < 45; i++) runner.Frame(1f / 60);
+            var order = new List<int>();var was = new[] { true, true };int from = runner.Feet.Steps;
+            for (int i = 0; i < 90; i++)
+            {
+                runner.Frame(1f / 60);
+                for (int f = 0; f < 2; f++) { if (was[f] && !runner.Feet.Feet[f].Down) order.Add(f);was[f] = runner.Feet.Feet[f].Down; }
+            }
+            Assert.That(runner.Feet.Steps - from, Is.InRange(5, 8), "steps in a second and a half at top speed");
+            for (int i = 1; i < order.Count; i++) Assert.That(order[i], Is.Not.EqualTo(order[i - 1]), "left, right, left: step " + i);
+        }
+
+        [Test] public void Standing_TakesNoSteps()
+        {
+            var runner = new Runner();for (int i = 0; i < 60; i++) runner.Frame(1f / 60);
+            int steps = runner.Feet.Steps;Assert.That(steps, Is.GreaterThanOrEqualTo(0));
+            for (int i = 0; i < 240; i++) runner.Frame(1f / 60);
+            Assert.That(runner.Feet.Steps, Is.EqualTo(steps));
+            Assert.That(runner.Feet.Feet[0].At.x, Is.LessThan(Home.x));Assert.That(runner.Feet.Feet[1].At.x, Is.GreaterThan(Home.x));
+        }
+
+        [Test] public void AfterEveryRun_TheFeetEndInTheirStance_OnTheirOwnSide()
+        {
+            var runner = new Runner();
+            foreach (var target in new[] { new Vector2(1.2f, 1.9f), new Vector2(5.4f, 5.2f), new Vector2(1.1f, 8.2f), Home })
+            {
+                runner.Body.MoveTo(target, 0, BodyPhase.Approaching, BodyPhase.Set);
+                int steps = runner.Feet.Steps;
+                for (int i = 0; i < 200; i++) runner.Frame(1f / 60);
+                Assert.That(runner.Feet.Steps - steps, Is.GreaterThanOrEqualTo(2), "it walked there");
+                Assert.That((runner.Feet.Feet[0].At - Footwork.Place(target, 0, Ready.Left)).magnitude, Is.LessThan(.11f), "left foot at " + target);
+                Assert.That((runner.Feet.Feet[1].At - Footwork.Place(target, 0, Ready.Right)).magnitude, Is.LessThan(.11f), "right foot at " + target);
+            }
+        }
+
+        [Test] public void WithoutTime_NothingMoves()
+        {
+            var runner = new Runner();for (int i = 0; i < 20; i++) runner.Frame(1f / 60);
+            runner.Body.MoveTo(new Vector2(1.2f, 1.9f), 0, BodyPhase.Approaching, BodyPhase.Set);
+            int moving = 0;
+            for (int i = 0; i < 90; i++)
+            {
+                runner.Frame(1f / 60);var before = runner.Read();runner.Frame(0);var after = runner.Read();
+                Assert.That(after.Left, Is.EqualTo(before.Left));Assert.That(after.Right, Is.EqualTo(before.Right));
+                if (!before.Left.Down || !before.Right.Down) moving++;
+            }
+            Assert.That(moving, Is.GreaterThan(20), "paused in the middle of real steps");
+        }
+
+        // The stroke orders a step: the lead foot is on its spot just before the ball arrives, whatever the feet were doing.
+        [Test] public void AnOrderedStep_LandsOnTime_FromAStanceAndFromARun([Values(0f, .35f, .7f)] float waits, [Values(0, 1)] int lead)
+        {
+            var target = new Vector2(1.6f, 2.2f);var probe = new PlayerBody(PlayerId.Human, Home, Settings);
+            float arrives = probe.StepsToReach(target, 21, out _) / (StepHz * Tempo), contact = arrives + waits, dt = 1f / 60;
+            var runner = new Runner();for (int i = 0; i < 30; i++) runner.Frame(dt);
+            runner.Body.MoveTo(target, 21, BodyPhase.Approaching, BodyPhase.Set);
+            float side = lead == 0 ? -1 : 1;
+            var leadAt = Footwork.Place(target, 40, new Vector2(side * .12f, .40f));var rearAt = Footwork.Place(target, 40, new Vector2(-side * .12f, -.46f));
+            float landed = float.NaN;bool rearDown = false;
+            for (float t = dt; t < contact; t += dt)
+            {
+                runner.Stroke = new Footwork.Order { Active = contact - t < .9f, Lead = lead, LeadAt = leadAt, RearAt = rearAt, LeadYaw = 40, RearYaw = 70, LandIn = contact - t - .06f };
+                runner.Frame(dt);
+                var foot = runner.Feet.Feet[lead];
+                bool on = foot.Down && (foot.At - leadAt).magnitude < .02f;
+                if (on && float.IsNaN(landed)) landed = contact - t;
+                rearDown = runner.Feet.Feet[1 - lead].Down;
+            }
+            Assert.That(landed, Is.Not.NaN, "the lead foot reached its spot");
+            Assert.That(landed, Is.InRange(.02f, .16f), "it lands just before the contact, not long before it");
+            Assert.That(rearDown, Is.True, "over a planted back foot");
+        }
+
+        [Test] public void AHop_LiftsBothFeet_AndLandsWider()
+        {
+            var runner = new Runner();for (int i = 0; i < 30; i++) runner.Frame(1f / 60);
+            float width = Mathf.Abs(runner.Feet.Feet[1].At.x - runner.Feet.Feet[0].At.x);
+            runner.Feet.Hop();bool air = false;float widest = 0;
+            for (int i = 0; i < 24; i++)
+            {
+                runner.Frame(1f / 60);air |= !runner.Feet.Feet[0].Down && !runner.Feet.Feet[1].Down;
+                if (runner.Feet.Feet[0].Down && runner.Feet.Feet[1].Down) widest = Mathf.Max(widest, Mathf.Abs(runner.Feet.Feet[1].At.x - runner.Feet.Feet[0].At.x));
+            }
+            Assert.That(air, Is.True);Assert.That(widest, Is.GreaterThanOrEqualTo(width + .15f));
+        }
+
+        [Test] public void ATeleport_PutsTheFeetUnderTheBody_WithoutASingleStep()
+        {
+            var runner = new Runner();for (int i = 0; i < 30; i++) runner.Frame(1f / 60);
+            int steps = runner.Feet.Steps;runner.Body.Teleport(new Vector2(1, 8));runner.Frame(1f / 60);
+            Assert.That(runner.Feet.Steps, Is.EqualTo(steps));
+            Assert.That((runner.Feet.Feet[0].At - Footwork.Place(new Vector2(1, 8), 0, Ready.Left)).magnitude, Is.LessThan(.01f));
+        }
+    }
+}
