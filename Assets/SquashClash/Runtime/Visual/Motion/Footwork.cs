@@ -38,6 +38,8 @@ namespace SquashClash.Runtime.Visual
             public int Lead;
             public Vector2 LeadAt, RearAt;
             public float LeadYaw, RearYaw, LandIn;
+            // How far off its point the body will be over that step: the feet may land that much further out.
+            public float Stretch;
         }
 
         public struct Frame
@@ -87,6 +89,13 @@ namespace SquashClash.Runtime.Visual
         public void Hop() => hop = true;
         public void Reset() { placed = false; hop = false; }
 
+        // A foot in the air as it will land, in the given time.
+        public Foot Coming(int i, out float left)
+        {
+            left = swings[i].Left;
+            return new Foot { At = swings[i].To, Yaw = swings[i].ToYaw, Phase = 1, Down = true };
+        }
+
         // A point of the pelvis frame on the floor of the court.
         public static Vector2 Place(Vector2 root, float yaw, Vector2 offset)
         {
@@ -106,7 +115,10 @@ namespace SquashClash.Runtime.Visual
             if (hop) { hop = false; if (!x.Stroke.Active) Jump(x); }
             if (!x.Stroke.Active || !StepIntoTheBall(x))
             {
-                for (int i = 0; i < 2; i++) if (!Feet[i].Down && !swings[i].Set) swings[i].To = Landing(i, swings[i].Left, x, out swings[i].ToYaw);
+                // The nearer it is to the floor, the less its spot can still change.
+                for (int i = 0; i < 2; i++)
+                    if (!Feet[i].Down && !swings[i].Set)
+                        swings[i].To += Vector2.ClampMagnitude(Landing(i, swings[i].Left, x, out swings[i].ToYaw) - swings[i].To, swings[i].Left * 1.2f);
                 if (x.Velocity.magnitude > WalkSpeed) Gait(x); else Settle(x);
             }
             for (int i = 0; i < 2; i++) if (Feet[i].Down && !Feet[1 - i].Down) Hurry(1 - i, Feet[i].At, x);
@@ -293,7 +305,8 @@ namespace SquashClash.Runtime.Visual
         {
             ref var swing = ref swings[i];
             var body = x.Path.After(swing.Left); var off = swing.To - body; float far = off.magnitude;
-            if (far > Farthest) swing.To = body + off * (Farthest / far);
+            float farthest = Farthest + (swing.ForStroke ? x.Stroke.Stretch : 0);
+            if (far > farthest) swing.To = body + off * (farthest / far);
         }
 
         // A landing spot that moved away takes longer to reach.
@@ -315,7 +328,14 @@ namespace SquashClash.Runtime.Visual
             swing.Clock = done * swing.Length;
         }
 
-        private bool Leaving(int i, Vector2 to) => swings[i].Left < Landed && (swings[i].To - to).magnitude > .15f;
+        // Let it land where it was going: it is nearly down, or its new spot would stop it in the air and there is time to step again.
+        private bool Leaving(int i, Vector2 to, float left)
+        {
+            if ((swings[i].To - to).magnitude <= .15f) return false;
+            if (swings[i].Left < Landed) return true;
+            var rest = swings[i].To - Feet[i].At; float far = rest.magnitude;
+            return left > swings[i].Left + .22f && (far < .15f ? Feet[i].Phase > .5f : Vector2.Dot(to - Feet[i].At, rest) < .35f * far * far);
+        }
 
         // Returns true while the stroke owns the feet.
         private bool StepIntoTheBall(in Frame x)
@@ -324,7 +344,7 @@ namespace SquashClash.Runtime.Visual
             if (left > BackStep) return false;
 
             // A foot that was already in the air lands where the stroke needs it.
-            if (!Feet[rear].Down && left > 0 && !(Leaving(rear, order.RearAt) && left > StrokeStep + .16f))
+            if (!Feet[rear].Down && left > 0 && !(Leaving(rear, order.RearAt, left) && left > StrokeStep + .16f))
             {
                 ref var swing = ref swings[rear];
                 swing.To = order.RearAt; swing.ToYaw = order.RearYaw; swing.Set = swing.ForStroke = true;
@@ -334,7 +354,7 @@ namespace SquashClash.Runtime.Visual
             {
                 ref var swing = ref swings[lead];
                 if (!swing.Set && left > LongestStep) return false;
-                if (Leaving(lead, order.LeadAt) && left > .20f) return true;
+                if (Leaving(lead, order.LeadAt, left) && left > .20f) return true;
                 swing.To = order.LeadAt; swing.ToYaw = order.LeadYaw; swing.Set = swing.ForStroke = true; swing.Strike = 16;
                 Within(ref swing, left);
                 return true;

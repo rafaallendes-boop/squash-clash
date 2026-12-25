@@ -29,8 +29,9 @@ namespace SquashClash.Capture
     // rival-side). frames.csv has what was drawn: bodies, hips, shoes, racket and contacts. Separate capture assembly: no regression counts.
     //   scripts/capture.sh <set> <dir> ZMotionCapture
     // Environment: SQUASH_MOTION_SEED (5), SQUASH_MOTION_SKIP seconds (2), SQUASH_MOTION_SECONDS (12), SQUASH_MOTION_LEVEL Easy|Medium|Hard.
-    // To look at one stroke quickly: SQUASH_MOTION_STREAMS (all, or a list as rival-side,match) and SQUASH_MOTION_DRAW from-to in frames: the
+    // To look at one stroke quickly: SQUASH_MOTION_STREAMS (all, or a list as rival-side,match) and SQUASH_MOTION_DRAW from-to,from-to in frames: the
     // rest of the rally still runs and frames.csv is still whole. SQUASH_MOTION_OLD=1 draws the previous movement with the same play.
+    // SQUASH_MOTION_MATCH=points plays a match with its serves instead of a rally; SQUASH_MOTION_LEFT=1 gives the player the left hand.
     public sealed class ZMotionCapture
     {
         private const int Width = 1206, Height = 2622, Top = 186, Bottom = 102;
@@ -48,7 +49,7 @@ namespace SquashClash.Capture
         private double now;
         private int humanStrokes, rivalStrokes;
 
-        private static readonly string[] TouchedPrefs = { FirstRunFlow.LevelKey, "sc.firstRun.guidedRally" };
+        private static readonly string[] TouchedPrefs = { FirstRunFlow.LevelKey, "sc.firstRun.guidedRally", Handedness.Key };
         private sealed class Saved
         {
             public int?[] Prefs; public int FrameRate; public float Volume, CaptureDelta; public bool? OpenAtBoot;
@@ -145,7 +146,10 @@ namespace SquashClash.Capture
             foreach (var id in new[] { "dev-toggle", "dev-panel", "shot-overlay" }) { var e = root.Q(id); if (e != null) e.style.display = DisplayStyle.None; }
             rally.Autopilot = true; rally.AutopilotTimingSigmaMs = 0; rally.Seed = (long)Number("SQUASH_MOTION_SEED", 5);
             rally.Level = (AiLevel)Enum.Parse(typeof(AiLevel), Env("SQUASH_MOTION_LEVEL", nameof(AiLevel.Medium)));
-            Assert.That(rally.StartMode(), Is.True);
+            Handedness.Left = Env("SQUASH_MOTION_LEFT", "0") == "1";
+            int points = (int)Number("SQUASH_MOTION_MATCH", 0);
+            if (points > 0) { rally.SetParams(new RallyParams { MatchTarget = points, MatchMargin = 1 }); Assert.That(rally.StartMatch(), Is.True); }
+            else Assert.That(rally.StartMode(), Is.True);
             humanStrokes = fx.HumanStrokes; rivalStrokes = fx.RivalStrokes;
             yield return null; yield return null;
         }
@@ -214,12 +218,12 @@ namespace SquashClash.Capture
             var small = new RenderTexture(Width / 2, Height / 2, 0); small.Create();
             var csv = new StringBuilder("frame,rally,who,bodyPhase,rootX,rootZ,speed,hipX,hipY,hipZ,lX,lY,lZ,rX,rY,rZ,racketX,racketY,racketZ,racketSign,lunge,split,prep,recover,yaw,move,stroke,shape,power\n");
             string N(float v) => v.ToString("0.0000", CultureInfo.InvariantCulture);
-            var draw = Env("SQUASH_MOTION_DRAW", "0-" + (count - 1)).Split('-');int first = int.Parse(draw[0]), last = int.Parse(draw[1]);
+            var ranges = Array.ConvertAll(Env("SQUASH_MOTION_DRAW", "0-" + (count - 1)).Split(','), range => Array.ConvertAll(range.Split('-'), int.Parse));
             for (int f = 0; f < 2; f++) side[f].gameObject.SetActive(Wanted(Folders[3 + f]));
             for (int i = 0; i < count; i++)
             {
                 Advance(); PlaceSideCameras();
-                bool drawn = i >= first && i <= last;
+                bool drawn = Array.Exists(ranges, range => i >= range[0] && i <= range[1]);
                 if (drawn) { app.GetComponent<RallyHud>().Refresh(); yield return null; } // the cameras draw
                 string name = i.ToString("0000") + ".jpg";
                 if (drawn && Wanted("match"))

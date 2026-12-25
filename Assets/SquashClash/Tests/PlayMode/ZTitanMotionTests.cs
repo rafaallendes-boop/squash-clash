@@ -22,7 +22,7 @@ namespace SquashClash.Runtime.Tests
         private sealed class Shot { public int At, Who; public bool Missed; public Vector3 Contact; }
         private sealed class Drawn
         {
-            public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2]; public Vector3 Racket; public int Lead; public float Yaw, Grip, Side; public float[] Knee = new float[2];
+            public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2]; public Vector3 Racket, Hip; public int Lead; public float Yaw, Grip, Side; public float[] Knee = new float[2];
         }
         private AppBootstrap app; private ShotController controller; private SwingView swing; private StrokeFx fx; private RallyDirector rally;
         private readonly CharacterView[] figures = new CharacterView[2];
@@ -65,6 +65,8 @@ namespace SquashClash.Runtime.Tests
                     d.Shoe[i] = shoe.position; d.ShoeUp[i] = shoe.up;
                     d.Knee[i] = Vector3.Angle(t.Find("Thigh" + side).up, t.Find("Shin" + side).up);
                 }
+                // The hips from the point gameplay gives the body.
+                d.Hip = t.Find("Torso").position - t.position;
                 d.Racket = t.TransformPoint(figure.RacketLocalPosition); d.Yaw = figure.Yaw; d.Grip = figure.GripGap; d.Side = figure.RacketSign;
                 d.Lead = figure.LeadFootLocal == figure.ShoeLocal(0) ? 0 : 1; drawn[f].Add(d);
             }
@@ -150,6 +152,22 @@ namespace SquashClash.Runtime.Tests
                     Assert.That(Vector3.Distance(drawn[1][n].Racket, drawn[1][n - 1].Racket), Is.LessThanOrEqualTo(.45f), "no jump at frame " + n);
             }
             Assert.That(count, Is.GreaterThanOrEqualTo(2), "strokes to look at");
+        }
+
+        // Seed 11 has balls met more than a metre from the body, on both sides.
+        [UnityTest] public IEnumerator TheBody_GoesToAFarBall_WithoutLeaping()
+        {
+            yield return Play(11, 32);
+            for (int f = 0; f < 2; f++)
+            {
+                float worst = 0; int at = 0;
+                for (int n = 30; n < drawn[f].Count; n++)
+                {
+                    float moved = (drawn[f][n].Hip - drawn[f][n - 1].Hip).magnitude;
+                    if (moved > worst) { worst = moved; at = n; }
+                }
+                Assert.That(worst * 60, Is.LessThanOrEqualTo(3.6f), (f == 0 ? "human" : "rival") + " hips, metres a second at frame " + at);
+            }
         }
 
         [UnityTest] public IEnumerator TheHand_NeverLetsGoOfTheRacket([Values(5, 9)] long seed)
