@@ -41,7 +41,6 @@ namespace SquashClash.Runtime.App
             figure=view;IsHuman=isHuman;var root=view.transform;
             turned=TurnedParts.Select(root.Find).ToArray();head=root.Find("Head");racket=root.Find("Racket");
             upper[0]=root.Find("UpperArmL");upper[1]=root.Find("UpperArmR");lower[0]=root.Find("ForearmL");lower[1]=root.Find("ForearmR");
-            // CharacterView never writes the rotation of the shoes and the shadow (nor the shadow's position): they are set in absolute terms.
             shoes[0]=root.Find("ShoeL");shoes[1]=root.Find("ShoeR");shadow=root.Find("Contact shadow");shadowRest=shadow.localPosition;
         }
 
@@ -95,8 +94,8 @@ namespace SquashClash.Runtime.App
             var toOther=opponent.transform.position-figure.transform.position;
             var turn=Quaternion.Euler(0,Mathf.Atan2(-toOther.x,-toOther.z)*Mathf.Rad2Deg*TurnWeight,0);
             foreach(var part in turned){part.localPosition=turn*part.localPosition;part.localRotation=turn*part.localRotation;}
-            foreach(var shoe in shoes){shoe.localPosition=turn*shoe.localPosition;shoe.localRotation=turn;}
-            shadow.localPosition=turn*shadowRest;shadow.localRotation=turn;
+            foreach(var shoe in shoes){shoe.localPosition=turn*shoe.localPosition;shoe.localRotation=turn*shoe.localRotation;}
+            shadow.localPosition=turn*shadow.localPosition;shadow.localRotation=turn*shadow.localRotation;
         }
         private void Lift(float weight)
         {
@@ -115,7 +114,7 @@ namespace SquashClash.Runtime.App
             part.localPosition=shoulder+lift*(part.localPosition-shoulder);part.localRotation=lift*part.localRotation;
         }
 
-        // CharacterView redraws the rest in the same frame; only what it never writes has to be put back.
+        // CharacterView redraws all of it in its next frame; a rematch puts the feet and the shadow back at once, before that.
         private void Restore()
         {
             if(!posed)return;posed=false;

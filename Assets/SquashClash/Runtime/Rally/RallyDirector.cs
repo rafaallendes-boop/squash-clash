@@ -156,6 +156,9 @@ namespace SquashClash.Runtime.Rally
         public float RivalSwingHeight {get;private set;}
         // The rival will volley this reception (its aimed volley exists): the figure arms a short backswing instead of the full one.
         public bool RivalVolleyIntended=>Active&&Phase==RallyPhase.RivalReception&&pendingShot.Swing&&pendingShot.Volley&&RivalPlan.Volley.Exists;
+        // Titan Motion (view only): the exact step at which the rival's stroke, already decided, will meet the ball. Nothing in the rally reads
+        // it; the figure prepares for an instant that is fixed since the reception was planned. False while there is no contact ahead.
+        public bool RivalStrokeAhead(out long step,out bool volley){step=pendingStep;volley=rivalUsedVolley;return Active&&Phase==RallyPhase.RivalReception&&hasPending;}
         private void RaiseRivalSwing(bool contact)
         {
             RivalSwingVolley=rivalUsedVolley;RivalSwingHeight=rivalUsedVolley?RivalPlan.Volley.Plan.PStar.y:0;
