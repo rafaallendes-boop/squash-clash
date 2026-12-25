@@ -31,6 +31,9 @@ namespace SquashClash.Runtime.Visual
             // The racket shoulder from the hips, upright, and how far the arm and the racket reach from it.
             public Vector3 Shoulder;
             public float Arm;
+            // The human's racket stays where the finger holds it until the ball is hit: the shoulder cannot leave it before.
+            public bool Held;
+            public Vector3 Racket;
         }
 
         public const float ThighLength = .40f, ShinLength = .40f, HipJoint = .095f, StandingHip = .80f, AnkleHeight = .08f;
@@ -216,10 +219,9 @@ namespace SquashClash.Runtime.Visual
             var side = new Vector2(cue.Side, 0) * (cue.Across ? 3 : 7 + 5 * depth);
             aim.Tilt = Vector2.Lerp(aim.Tilt, side, drive);
             // A ball beyond the arm: the trunk leans to it and the hips go the rest of the way, together with the step.
-            var stretch = Stretch(x, cue, new Vector3(into.x * through, StandingHip - bottom, into.y * through), LeanTo(side) * Quaternion.Euler(-bend, toBall * shoulders.y, 0), out var bow);
+            var stretch = Stretch(x, cue, new Vector3(into.x * through, StandingHip - bottom, into.y * through), LeanTo(side) * Quaternion.Euler(-bend, toBall * shoulders.y, 0), out var bow, out var step);
             float far = StrokeTiming.Between(StrokeTiming.DriveFrom, StrokeTiming.DriveBy, early) * (1 - StrokeTiming.Between(-.06f, -.45f, early));
-            var across = new Vector2(stretch.x, stretch.z);
-            aim.Sway += across * far; aim.Drop -= stretch.y * far; aim.Tilt += bow * far;
+            aim.Sway += new Vector2(stretch.x, stretch.z) * far; aim.Drop -= stretch.y * far; aim.Tilt += bow * far;
 
             // The spots on the floor, along the way the hips face at the contact and each foot on its own side.
             if (there < .5f || cue.Offered && Run > .2f) return;
@@ -228,8 +230,8 @@ namespace SquashClash.Runtime.Visual
             aim.Order = new Footwork.Order
             {
                 Active = !cue.Offered && s > StrokeTiming.HoldUntil - (cue.Sudden ? .08f : .04f * depth), Lead = LeadFoot, LandIn = cue.Sudden ? s + StrokeTiming.SuddenStep : s - StrokeTiming.LandBefore,
-                LeadAt = Footwork.Place(cue.Body, spot, new Vector2(lead * wide, ahead)) + across * .8f, RearAt = Footwork.Place(cue.Body, spot, new Vector2(-lead * wide, behind)) + across * .4f,
-                LeadYaw = spot - lead * 4, RearYaw = spot + lead * 30, Stretch = across.magnitude * .7f
+                LeadAt = Footwork.Place(cue.Body, spot, new Vector2(lead * wide, ahead)) + step * .8f, RearAt = Footwork.Place(cue.Body, spot, new Vector2(-lead * wide, behind)) + step * .4f,
+                LeadYaw = spot - lead * 4, RearYaw = spot + lead * 30, Stretch = step.magnitude * .7f
             };
             if (s <= 0 || coil < .25f) return;
             // Waiting for it side on: over the back foot, the front one light and close. The back foot steps out to its spot
@@ -240,10 +242,11 @@ namespace SquashClash.Runtime.Visual
                 new Footwork.Stance { Left = push, Right = light, LeftYaw = 30, RightYaw = -4 };
         }
 
-        // What is missing for the racket to get to the ball from the ordinary pose of the contact: how far the hips go, and the lean.
-        private static Vector3 Stretch(in Input x, in StrokeCue cue, Vector3 hip, Quaternion spine, out Vector2 bow)
+        // What is missing for the racket to get to the ball from the ordinary pose of the contact: how far the hips go, the lean, and
+        // how much further out the step is.
+        private static Vector3 Stretch(in Input x, in StrokeCue cue, Vector3 hip, Quaternion spine, out Vector2 bow, out Vector2 step)
         {
-            bow = Vector2.zero;
+            bow = step = Vector2.zero;
             if (x.Arm <= 0 || cue.Sudden) return Vector3.zero;
             var ball = new Vector3(cue.Contact.x - cue.Body.x, cue.Contact.y, cue.Contact.z - cue.Body.y) - hip;
             var shoulder = spine * x.Shoulder; float reach = x.Arm * .97f, missing = (ball - shoulder).magnitude - reach;
@@ -253,8 +256,16 @@ namespace SquashClash.Runtime.Visual
             float fold = Mathf.Max(0, LowestTrunk - Vector3.Angle(spine * Vector3.up, Vector3.up));
             if (off > .01f) { bow = way / off * Mathf.Min(fold, missing * 90); shoulder = LeanTo(bow) * shoulder; }
             var gap = ball - shoulder; gap -= Vector3.ClampMagnitude(gap, reach);
+            step = Vector2.ClampMagnitude(new Vector2(gap.x, gap.z), .55f);
+            if (x.Held)
+            {
+                // From where it is held to the ball the shoulder hardly has time to move: it waits within reach of both.
+                var racket = x.Racket - hip; var at = shoulder + gap;
+                for (int n = 0; n < 8; n++) { at = racket + Vector3.ClampMagnitude(at - racket, reach); at = ball + Vector3.ClampMagnitude(at - ball, reach); }
+                gap = at - shoulder;
+            }
             var flat = Vector2.ClampMagnitude(new Vector2(gap.x, gap.z), .55f);
-            return new Vector3(flat.x, Mathf.Clamp(gap.y, -.12f, .1f), flat.y);
+            return new Vector3(flat.x, Mathf.Clamp(gap.y, -.12f, x.Held ? .3f : .1f), flat.y);
         }
 
         // The trunk leant that many degrees toward a side of the court.

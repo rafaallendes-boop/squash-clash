@@ -786,6 +786,7 @@ namespace SquashClash.Runtime.Visual
                 Approaching=body!=null&&body.Phase==BodyPhase.Approaching,Ready=body!=null&&!waitingToServe&&(rally.Phase==RallyPhase.HumanReception||rally.Phase==RallyPhase.RivalReception),
                 Still=waitingToServe,Stroke=cue,Crouch=crouch,SplitHip=mobility.SplitHip,Tired=tired,BallYaw=headYaw,
                 Shoulder=new Vector3(holds*.205f,.50f,0),Arm=ArmAndRacket,
+                Held=human&&swing!=null&&swing.Phase!=SwingPhase.Impact&&swing.Phase!=SwingPhase.AirFollowThrough,Racket=racketPosition,
                 Pull=human&&preview!=null&&preview.M24!=null&&preview.M24.Active&&preview.M24.HasAim?Mathf.Clamp01(preview.M24.P):0
             });
             hip=motion.Hip+new Vector3(0,0,-Follow.Forward); // the knees already give with the stroke itself
@@ -868,7 +869,7 @@ namespace SquashClash.Runtime.Visual
                 Quaternion.FromToRotation(offset,target-hip).ToAngleAxis(out float angle,out var axis);
                 turn=axis*Mathf.Min(angle,Mathf.Min(38,extra*90));
             }
-            armBend=turn.sqrMagnitude>=armBend.sqrMagnitude?turn:Vector3.MoveTowards(armBend,turn,dt*110);
+            armBend=!bend||turn.sqrMagnitude>=armBend.sqrMagnitude?turn:Vector3.MoveTowards(armBend,turn,dt*110);
             if(armBend!=Vector3.zero)spine=Quaternion.AngleAxis(armBend.magnitude,armBend.normalized)*spine;
             var gap=target-hip-spine*shoulder;
             armPull=Vector3.MoveTowards(armPull,gap-Vector3.ClampMagnitude(gap,ArmAndRacket),dt*1.4f);
