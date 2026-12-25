@@ -26,6 +26,8 @@ namespace SquashClash.Runtime.Visual
             public float Crouch, SplitHip, Tired;
             // The seconds left until the opponent hits, or until nobody is playing any more.
             public float Spare;
+            // The end of a point, while the player reacts to it: above 0 it was won, below 0 it was lost.
+            public float Mood;
             // Where the ball is seen from the body, in degrees of yaw.
             public float BallYaw;
             // How far a finger has pulled the stroke back (0 when nobody is aiming).
@@ -131,7 +133,7 @@ namespace SquashClash.Runtime.Visual
             if (cue.Exists && !x.Still) Stroke(x, cue, early, ref aim);
             if (dt > 0) before = cue.Exists ? cue.Seconds : float.MaxValue;
 
-            pelvis.Step(aim.Pelvis, 16, dt); chest.Step(aim.Chest, x.Still ? 80 : BodySpeed, dt); drop.Step(aim.Drop, cue.Sudden ? 26 : 18, dt); pitch.Step(aim.Pitch, 18, dt);
+            pelvis.Step(aim.Pelvis, 16, dt); chest.Step(aim.Chest, x.Still ? 80 : BodySpeed, dt); drop.Step(aim.Drop, cue.Sudden || x.Mood > 0 ? 26 : 18, dt); pitch.Step(aim.Pitch, 18, dt);
             swayX.Step(aim.Sway.x, 18, dt); swayZ.Step(aim.Sway.y, 18, dt);
             float bow = Mathf.Lerp(12, 20, coil); tiltX.Step(aim.Tilt.x, bow, dt); tiltZ.Step(aim.Tilt.y, bow, dt);
             Feet.Step(dt, new Footwork.Frame
@@ -160,11 +162,13 @@ namespace SquashClash.Runtime.Visual
             float ready = x.Ready ? 1 : 0, wide = Mathf.Lerp(.17f, .25f, ready);
             // On its toes while the rally is on: a quick small spring in the knees, never quite still.
             float spring = Mathf.Sin(clock * 10.5f) * .009f * ready * (1 - Run) * (1 - Rest);
+            // A point won goes through the knees: they give and push the body up onto its toes. A lost one takes them away.
+            float won = Mathf.Clamp01(x.Mood), lost = Mathf.Max(0, -x.Mood) * (1 - .3f * Run);
             return new Aim
             {
-                Pelvis = facing, FootYaw = facing,
+                Pelvis = facing, FootYaw = facing, Sway = new Vector2(-Mathf.Sign(x.Shoulder.x) * .05f * lost, 0),
                 Chest = Mathf.Lerp(Mathf.Clamp(x.BallYaw, -40, 40) * .3f * ready, facing * .62f, Run),
-                Drop = x.Crouch + .02f * Run + spring + .045f * Rest,
+                Drop = Mathf.Lerp(x.Crouch + .02f * Run + spring + .045f * Rest, -.02f, won) + .75f * won * (1 - won) + .075f * lost,
                 Pitch = -8 - 45 * x.Crouch - 6 * Run * Mathf.Clamp01(Vector2.Dot(x.Velocity, Toward(pelvis.X)) / 3) - (13 + 4 * Mathf.Sin(breath)) * Rest,
                 Tilt = Vector2.ClampMagnitude(accel * 1.9f, 13) - new Vector2(Mathf.Sign(x.Shoulder.x) * 8 * Rest, 0),
                 Stance = new Footwork.Stance { Left = new Vector2(-wide, 0), Right = new Vector2(wide, 0) }

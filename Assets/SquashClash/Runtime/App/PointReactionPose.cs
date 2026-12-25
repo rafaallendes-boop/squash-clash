@@ -89,6 +89,8 @@ namespace SquashClash.Runtime.App
         public void Apply()
         {
             Resolve();Weight=ComputeWeight();
+            // The knees are the figure's own: it bends them in the next frame it draws.
+            if(figure!=null)figure.Mood=Current==Role.None?0:(Current==Role.Winner?Weight:-Weight)*Intensity;
             if(Weight>0)Pose(Weight);
         }
         private void LateUpdate()

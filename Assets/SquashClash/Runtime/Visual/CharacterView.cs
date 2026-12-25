@@ -83,6 +83,8 @@ namespace SquashClash.Runtime.Visual
         public float RunPhase=>runPhase;
         public float Move=>move;
         public float RacketSign=>racketSign;
+        // How this player takes the end of the point (PointReactionPose): above 0 it won it, below 0 it lost it.
+        public float Mood{private get;set;}
         public bool Swinging=>human&&swing!=null?swing.Phase!=SwingPhase.Idle:swingClock>=0;
         public Vector3 RacketLocalPosition=>racketPosition;
         // Feel-pass read-outs for the tests.
@@ -784,7 +786,7 @@ namespace SquashClash.Runtime.Visual
                 Dt=dt,Root=root,Velocity=real,Target=body!=null?body.Target:root,Path=path,
                 Approaching=body!=null&&body.Phase==BodyPhase.Approaching,Ready=body!=null&&!waitingToServe&&(rally.Phase==RallyPhase.HumanReception||rally.Phase==RallyPhase.RivalReception),
                 Still=waitingToServe,Stroke=cue,Crouch=crouch,SplitHip=mobility.SplitHip,Tired=tired,BallYaw=headYaw,
-                Spare=body!=null&&rally.Phase==RallyPhase.PointOver?float.MaxValue:opponentIn,
+                Spare=body!=null&&rally.Phase==RallyPhase.PointOver?float.MaxValue:opponentIn,Mood=Mood,
                 Shoulder=new Vector3(holds*.205f,.50f,0),Arm=ArmAndRacket,
                 Held=human&&swing!=null&&swing.Phase!=SwingPhase.Impact&&swing.Phase!=SwingPhase.AirFollowThrough,Racket=racketPosition,
                 Pull=human&&preview!=null&&preview.M24!=null&&preview.M24.Active&&preview.M24.HasAim?Mathf.Clamp01(preview.M24.P):0
