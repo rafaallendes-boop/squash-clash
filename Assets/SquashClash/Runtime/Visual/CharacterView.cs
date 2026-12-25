@@ -302,7 +302,7 @@ namespace SquashClash.Runtime.Visual
         private void OnRivalSwing(StrokeSide side,bool contact)
         {
             // The opponent just hit: the human takes a split step. The rival swings.
-            if(human){if(contact&&rally!=null&&rally.Active)TriggerSplitStep();return;}
+            if(human){if(contact&&rally!=null&&rally.Active&&!AlreadySplit())TriggerSplitStep();return;}
             ShowRivalSwing(side,contact,rally!=null&&rally.RivalSwingVolley,rally!=null?rally.RivalSwingHeight:0);
         }
         // The rival's swing. A volley (when the DEV pose toggle is on) draws the volley pose; everything else is the ground stroke it always was.
@@ -325,7 +325,7 @@ namespace SquashClash.Runtime.Visual
         }
         private void OnShotApplied(ShotApplyResult result)
         {
-            if(!human&&result.Applied&&rally!=null&&rally.Active)TriggerSplitStep();
+            if(!human&&result.Applied&&rally!=null&&rally.Active&&!AlreadySplit())TriggerSplitStep();
         }
         private void LateUpdate()
         {
@@ -382,6 +382,7 @@ namespace SquashClash.Runtime.Visual
                 accelLean = Vector2.zero;
                 strokeClock = -1;
             }
+            if(AthleteMotion.Enabled&&dt>0)WatchTheOpponent(body!=null&&!waitingToServe);
             // SP-94: the mobility curves read plain copies of the game state (never a reference they could write through).
             bool swingingNow=human?swing!=null&&swing.Phase!=SwingPhase.Idle:swingClock>=0;
             mobility.Step(dt,new MobilityInput
@@ -692,6 +693,22 @@ namespace SquashClash.Runtime.Visual
             if(carried&&lag!=Vector3.zero)foreach(var part in parts)part.localPosition+=lag;
             if(onTheBall)racketPosition+=lag;
             PaintTrail(dt,striking||swingDriven&&swingPhase==SwingPhase.Intention,missed,power,contactLock||!human&&swingClock>=0&&swingClock<=.13f);
+        }
+
+        // The split step lands with the opponent's contact, which the game already knows: it starts this much earlier. When the
+        // contact comes as a surprise, the step answers to it.
+        private const float SplitLead=.11f;
+        private bool splitTaken;
+        private bool AlreadySplit(){bool taken=splitTaken;splitTaken=false;return taken;}
+        private void WatchTheOpponent(bool playing)
+        {
+            if(!playing||rally.Phase!=(human?RallyPhase.RivalReception:RallyPhase.HumanReception)){splitTaken=false;return;}
+            if(splitTaken)return;
+            float left=-1;
+            if(human){if(rally.RivalStrokeAhead(out long step,out _))left=SecondsTo(step);}
+            else{var plan=controller!=null?controller.ShownPlan:default;if(plan.Exists&&plan.TStarStep>=0)left=SecondsTo(plan.TStarStep);}
+            if(left<=0||left>SplitLead)return;
+            TriggerSplitStep();splitTaken=true;
         }
 
         // Real seconds until a simulation step is drawn (the ball and the bodies are drawn between the last two steps).

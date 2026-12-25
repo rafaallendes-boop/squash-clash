@@ -22,7 +22,7 @@ namespace SquashClash.Runtime.Tests
         private sealed class Shot { public int At, Who; public bool Missed; public Vector3 Contact; }
         private sealed class Drawn
         {
-            public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2]; public Vector3 Racket, Hip; public int Lead; public float Yaw, Grip, Side; public float[] Knee = new float[2];
+            public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2]; public Vector3 Racket, Hip; public int Lead; public float Yaw, Grip, Side, Speed; public float[] Knee = new float[2];
         }
         private AppBootstrap app; private ShotController controller; private SwingView swing; private StrokeFx fx; private RallyDirector rally;
         private readonly CharacterView[] figures = new CharacterView[2];
@@ -67,6 +67,7 @@ namespace SquashClash.Runtime.Tests
                 }
                 // The hips from the point gameplay gives the body.
                 d.Hip = t.Find("Torso").position - t.position;
+                var body = f == 0 ? rally.Human : rally.Rival; d.Speed = body == null ? 0 : body.Velocity.magnitude;
                 d.Racket = t.TransformPoint(figure.RacketLocalPosition); d.Yaw = figure.Yaw; d.Grip = figure.GripGap; d.Side = figure.RacketSign;
                 d.Lead = figure.LeadFootLocal == figure.ShoeLocal(0) ? 0 : 1; drawn[f].Add(d);
             }
@@ -152,6 +153,26 @@ namespace SquashClash.Runtime.Tests
                     Assert.That(Vector3.Distance(drawn[1][n].Racket, drawn[1][n - 1].Racket), Is.LessThanOrEqualTo(.45f), "no jump at frame " + n);
             }
             Assert.That(count, Is.GreaterThanOrEqualTo(2), "strokes to look at");
+        }
+
+        // The opponent is about to hit: the player is off the floor just before the contact and lands on both feet right after it.
+        [UnityTest] public IEnumerator TheSplitStep_LandsWithTheOpponentsContact([Values(5, 9)] long seed)
+        {
+            yield return Play(seed, 14);
+            int count = 0;
+            for (int f = 0; f < 2; f++)
+                foreach (var shot in Prepared(1 - f))
+                {
+                    // Still on its way back to the T, it runs.
+                    if (drawn[f][shot.At - 8].Speed > .5f || drawn[f][shot.At].Speed > .5f) continue;
+                    count++; bool up = false; int landed = -1; string which = (f == 0 ? "human" : "rival") + " waiting for the contact at frame " + shot.At;
+                    for (int n = shot.At - 9; n <= shot.At + 1; n++) up |= drawn[f][n].Shoe[0].y > .06f && drawn[f][n].Shoe[1].y > .06f;
+                    for (int n = shot.At + 1; n <= shot.At + 12 && landed < 0; n++) if (drawn[f][n].Shoe[0].y < .056f && drawn[f][n].Shoe[1].y < .056f) landed = n;
+                    Assert.That(up, Is.True, which + ": it hops before it");
+                    Assert.That(landed, Is.InRange(shot.At + 1, shot.At + 8), which + ": it lands with it");
+                    Assert.That(Mathf.Abs(drawn[f][landed].Shoe[0].x - drawn[f][landed].Shoe[1].x), Is.GreaterThanOrEqualTo(.45f), which + ": feet apart");
+                }
+            Assert.That(count, Is.GreaterThanOrEqualTo(2), "waits to look at");
         }
 
         // Seed 11 has balls met more than a metre from the body, on both sides.
