@@ -10,7 +10,7 @@ namespace SquashClash.Runtime.Visual
     // SP-97 (spec 2026-12-21-stylized-3d-player): the same pieces, sculpted into an athlete. A smaller head, a torso with
     // shoulder caps, a chest ahead of the back and a V to the waist, round limbs with muscle over each joint, and court shoes
     // with a contrast outsole. Limbs stay surfaces of revolution: the IK sets each bone's roll arbitrarily.
-    internal sealed class AthleteModel
+    internal sealed partial class AthleteModel
     {
         internal const string AllRound = PlayerCatalog.ReferenceId, Retriever = PlayerCatalog.RetrieverId,
             Finisher = PlayerCatalog.FinisherId, Tactician = PlayerCatalog.TacticianId;

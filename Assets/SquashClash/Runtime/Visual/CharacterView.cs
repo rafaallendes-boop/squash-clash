@@ -149,10 +149,28 @@ namespace SquashClash.Runtime.Visual
         // What the meshes show now. The version tells a reader that they changed even when ProfileId did not.
         internal AthleteLook Look { get; private set; }
         internal int LookVersion { get; private set; }
-        private Color paintedFrame;
+        private Color paintedFrame,paintedSkin;
         private static readonly Color RacketStrings = new Color(1, .95f, .82f);
 
-        private static Mesh RacketMesh(Color frame) => VisualKit.TeardropRacket("Figure racket", frame, VisualKit.Ink, RacketStrings);
+        private Mesh RacketMesh(AthleteModel model)
+        {
+            var mesh = VisualKit.TeardropRacket("Figure racket", Look.Frame, VisualKit.Ink, RacketStrings);
+            if (hands) model.Fist(mesh, RacketScale, GripBack);
+            paintedFrame = Look.Frame; paintedSkin = Look.Kit.Skin;
+            return mesh;
+        }
+
+        // The forearms: 0 and 1 end in the open hand of that side, 2 in the hand on the racket. With the hands switched off all of them are the last one.
+        private readonly Mesh[] forearms = new Mesh[3];
+        private bool hands;
+        private int holding = -1;
+        // Which arm holds the racket: 0 is the one on -x, the player's right.
+        internal void HoldWith(int arm)
+        {
+            if (holding == arm) return;
+            holding = arm;
+            for (int i = 0; i < 2; i++) lower[i].GetComponent<MeshFilter>().sharedMesh = forearms[hands && i != arm ? i : 2];
+        }
 
         internal void SetTitan(TitanLook look)
         {
@@ -193,11 +211,15 @@ namespace SquashClash.Runtime.Visual
             model.Shin(Geometry(shin[0]));
             model.Shoe(Geometry(shoe[0]));
             model.Sleeve(Geometry(upper[0]));
-            model.Forearm(Geometry(lower[0]));
+            if (hands)
+            {
+                model.GripArm(forearms[2]);
+                for (int i = 0; i < 2; i++) model.OpenArm(forearms[i], i == 0 ? -1 : 1);
+            }
+            else model.Forearm(forearms[2]);
             // Only the colours of the racket change, and on its own mesh: the replay copies share it.
-            if (racket == null || paintedFrame == Look.Frame) return;
-            paintedFrame = Look.Frame;
-            var painted = RacketMesh(paintedFrame);
+            if (racket == null || paintedFrame == Look.Frame && paintedSkin == Look.Kit.Skin) return;
+            var painted = RacketMesh(model);
             var colours = new List<Color>();
             painted.GetColors(colours);
             Geometry(racket).SetColors(colours);
@@ -216,19 +238,21 @@ namespace SquashClash.Runtime.Visual
             var thighMesh = Piece("shorts");
             var shinMesh = Piece("socks");
             var upperMesh = Piece("sleeve");
-            var lowerMesh = Piece("wrist tape");
+            hands = AthleteModel.Hands;
+            forearms[2] = Piece("wrist tape");
+            if (hands) for (int i = 0; i < 2; i++) forearms[i] = Piece("open hand");
             var shoeMesh = Piece("trainer");
             for(int i=0;i<2;i++)
             {
                 string side=i==0?"L":"R";
                 thigh[i]=VisualKit.Part("Thigh"+side,transform,thighMesh,toon).transform;shin[i]=VisualKit.Part("Shin"+side,transform,shinMesh,toon).transform;
                 shoe[i]=VisualKit.Part("Shoe"+side,transform,shoeMesh,toon).transform;
-                upper[i]=VisualKit.Part("UpperArm"+side,transform,upperMesh,toon).transform;lower[i]=VisualKit.Part("Forearm"+side,transform,lowerMesh,toon).transform;
+                upper[i]=VisualKit.Part("UpperArm"+side,transform,upperMesh,toon).transform;lower[i]=VisualKit.Part("Forearm"+side,transform,forearms[2],toon).transform;
             }
+            HoldWith(0);
             Dress(AthleteLook.Of(ProfileId, away: !isHuman).WithKit(palette));
-            paintedFrame = Look.Frame;
             // SP-97: the figure's own teardrop racket. SwingView keeps VisualKit.Racket (hidden), and the head still follows its path (E1).
-            racket=VisualKit.Part("Racket",transform,Own(RacketMesh(paintedFrame)),toon).transform;
+            racket=VisualKit.Part("Racket",transform,Own(RacketMesh(new AthleteModel(Look))),toon).transform;
             racket.localScale=RacketScale;
             shadow=VisualKit.Part("Contact shadow",transform,Own(VisualKit.FloorQuad("Figure shadow")),VisualKit.ContactShadow).transform;
             shadow.localPosition=ShadowRest;shadow.localScale=new Vector3(BlobShadowLook.Footprint.x,1,BlobShadowLook.Footprint.y);
@@ -529,7 +553,7 @@ namespace SquashClash.Runtime.Visual
             }
             // Hand-specific preparation and finish are visual only. The contact interval bypasses smoothing
             // and offsets completely; its target is transformed from the untouched SwingView rig.
-            int racketArm=holds>0?1:0;RacketHand=racketArm==1?-1:1;
+            int racketArm=holds>0?1:0;RacketHand=racketArm==1?-1:1;HoldWith(racketArm);
             Vector3 target;float rate;
             var rest=body==null?(human?ReadyPose(holds):RelaxedPose(holds)):bodyPhase==BodyPhase.Waiting?ReadyPose(holds):RelaxedPose(holds);
             // The rival's guard: racket up in front on the landing of the split step and on the way back to the T,
@@ -690,7 +714,7 @@ namespace SquashClash.Runtime.Visual
                 }
                 var elbow=VisualKit.Joint(shoulder,hand,UpperArm,Forearm,hint,out var wrist);
                 if(i==racketArm)GripGap=(wrist-hand).magnitude;
-                VisualKit.Bone(upper[i],shoulder,elbow);VisualKit.Bone(lower[i],elbow,wrist);
+                VisualKit.Bone(upper[i],shoulder,elbow);VisualKit.Bone(lower[i],elbow,wrist,VisualKit.InsideOfElbow(shoulder,elbow));
             }
             if(carried&&lag!=Vector3.zero)foreach(var part in parts)part.localPosition+=lag;
             if(onTheBall)racketPosition+=lag;
@@ -917,7 +941,7 @@ namespace SquashClash.Runtime.Visual
                     thinker ? new Vector3(.08f,.52f,-.42f) : new Vector3(.17f,.16f,-.12f));
                 var elbow = VisualKit.Joint(shoulder, hand, UpperArm, Forearm, new Vector3(sign, -.62f, .28f), out var wrist);
                 VisualKit.Bone(upper[i], shoulder, elbow);
-                VisualKit.Bone(lower[i], elbow, wrist);
+                VisualKit.Bone(lower[i], elbow, wrist, VisualKit.InsideOfElbow(shoulder, elbow));
             }
         }
         private void PaintTrail(float dt,bool swinging,bool missed,float power,bool clearContact)

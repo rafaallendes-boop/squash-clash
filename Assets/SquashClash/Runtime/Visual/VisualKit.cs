@@ -317,6 +317,15 @@ namespace SquashClash.Runtime.Visual
             if(length>1e-5f)part.localRotation=Quaternion.FromToRotation(Vector3.up,d/length);
             part.localScale=new Vector3(1,length,1);
         }
+        // The same with its roll: the front of the part (-Z) looks along `front`, as nearly as the bone allows.
+        public static void Bone(Transform part,Vector3 a,Vector3 b,Vector3 front)
+        {
+            Bone(part,a,b);
+            var along=part.localRotation*Vector3.up;var back=along*Vector3.Dot(front,along)-front;
+            if(back.sqrMagnitude>1e-6f)part.localRotation=Quaternion.LookRotation(back,along);
+        }
+        // Where the thumb of a loose arm points: to the side the elbow bends to. An arm that is almost straight has it ahead.
+        public static Vector3 InsideOfElbow(Vector3 shoulder,Vector3 elbow)=>(shoulder-elbow).normalized+new Vector3(0,0,-.2f);
         public static MeshRenderer Part(string name,Transform parent,Mesh mesh,Material material)
         {
             var go=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));go.transform.SetParent(parent,false);

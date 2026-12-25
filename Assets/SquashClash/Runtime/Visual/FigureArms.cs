@@ -32,7 +32,7 @@ namespace SquashClash.Runtime.Visual
             var hint = Vector3.Slerp((lower[arm].localPosition - shoulder).normalized, elbowHint.normalized, weight);
             var elbow = VisualKit.Joint(shoulder, Vector3.Lerp(Wrist(arm), target, weight), UpperArm, Forearm, hint, out var wrist);
             VisualKit.Bone(upper[arm], shoulder, elbow);
-            VisualKit.Bone(lower[arm], elbow, wrist);
+            VisualKit.Bone(lower[arm], elbow, wrist, VisualKit.InsideOfElbow(shoulder, elbow));
         }
 
         // The racket hangs from the wrist along its handle, so the grip never slips.

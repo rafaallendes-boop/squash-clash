@@ -202,6 +202,40 @@ namespace SquashClash.Runtime.Tests
             }
         }
 
+        // The open hand has a thumb and a palm: it goes with the arm it hangs from, thumb to the inside of the elbow, and never spins.
+        [UnityTest] public IEnumerator TheOpenHand_TurnsWithItsArm()
+        {
+            yield return Boot(5);
+            var arms = new[] { new FigureArms(figures[0].transform), new FigureArms(figures[1].transform) };
+            var last = new Vector3[2]; var before = new Vector3[2]; var held = new Vector3[2]; float inside = 1, spin = 0, fast = 0; string where = "", when = "";
+            for (int i = 0; i < 900; i++)
+            {
+                Advance();
+                for (int f = 0; f < 2; f++)
+                {
+                    int free = figures[f].RacketHand < 0 ? 0 : 1; var forearm = figures[f].transform.Find(free == 0 ? "ForearmL" : "ForearmR");
+                    Vector3 along = forearm.localRotation * Vector3.up, thumb = forearm.localRotation * Vector3.back, bend = arms[f].Shoulder(free) - forearm.localPosition;
+                    bend -= along * Vector3.Dot(bend, along);
+                    if (bend.magnitude > .08f) inside = Mathf.Min(inside, Vector3.Dot(bend.normalized, thumb));
+                    // The hand as the trunk sees it: what the arm itself does.
+                    var torso = figures[f].transform.Find("Torso"); var hand = Quaternion.Inverse(torso.localRotation) * (arms[f].Wrist(free) - torso.localPosition);
+                    float speed = (hand - held[f]).magnitude / Frame; held[f] = hand;
+                    if (i > 30 && speed > fast) { fast = speed; when = (f == 0 ? "human" : "rival") + " at frame " + i; }
+                    if (i > 30)
+                    {
+                        // What is left of the turn of the thumb after following the forearm.
+                        float turned = Vector3.Angle(Quaternion.FromToRotation(before[f], along) * last[f], thumb);
+                        if (turned > spin) { spin = turned; where = (f == 0 ? "human" : "rival") + " at frame " + i; }
+                    }
+                    last[f] = thumb; before[f] = along;
+                }
+            }
+            Debug.Log($"open hand: inside {inside:F2}, spin {spin:F1} {where}, fastest {fast:F1} m/s {when}");
+            Assert.That(fast, Is.LessThan(8), "the arm swings, it never jumps (" + when + ")");
+            Assert.That(inside, Is.GreaterThan(.8f), "the thumb is on the inside of the elbow");
+            Assert.That(spin, Is.LessThan(35), "it never spins about its arm (" + where + ")");
+        }
+
         // In the red zone of the energy bar, with a moment to breathe before the opponent hits: bent over, a hand on the leg, the
         // shoulders going up and down. When the ball is about to be hit the player is up again.
         [UnityTest] public IEnumerator ATiredPlayer_LeansOnTheLeg_AndBreathesHard()

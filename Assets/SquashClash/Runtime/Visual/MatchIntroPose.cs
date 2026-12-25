@@ -27,6 +27,7 @@ namespace SquashClash.Runtime.Visual
         {
             poser = new AthletePoser(figure.transform);
             Stance = stance; LeftHanded = leftHanded;
+            figure.HoldWith(leftHanded ? 1 : 0);
             Apply(Time);
         }
 
