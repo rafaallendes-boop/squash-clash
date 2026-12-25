@@ -59,6 +59,27 @@ namespace SquashClash.Core.Tests.Rally
             for(int i=0;i<600&&body.Phase!=BodyPhase.Waiting;i++)body.Step();
             Assert.That(body.Phase,Is.EqualTo(BodyPhase.Waiting));Assert.That(body.Position,Is.EqualTo(wait));
         }
+        // The forecast of the drawing: one copy, written over again and again, steps exactly like the body, whatever order it has in between.
+        [Test] public void CopyTo_MakesTheCopyStepLikeTheBody_InTheMiddleOfAnyOrder()
+        {
+            var body=new PlayerBody(PlayerId.Human,new Vector2(3.2f,5.5f),Move);var copy=body.Clone();
+            void Same(string when)
+            {
+                body.CopyTo(copy);var before=body.Position;var twin=body.Clone();
+                for(int i=0;i<150;i++)
+                {
+                    copy.Step();twin.Step();
+                    Assert.That(copy.Position,Is.EqualTo(twin.Position),when);Assert.That(copy.Velocity,Is.EqualTo(twin.Velocity),when);
+                    Assert.That(copy.Phase,Is.EqualTo(twin.Phase),when);Assert.That(copy.Reacting,Is.EqualTo(twin.Reacting),when);
+                }
+                Assert.That(copy.Position,Is.Not.EqualTo(before),when+": it went somewhere");Assert.That(body.Position,Is.EqualTo(before),when+": and the body did not");
+            }
+            body.MoveTo(new Vector2(1.2f,2f),21,BodyPhase.Approaching,BodyPhase.Set);for(int i=0;i<6;i++)body.Step();Same("reacting");
+            body.Sprint=1.3f;body.MovementFactor=.8f;for(int i=0;i<40;i++)body.Step();Same("tired, in a sprint");
+            body.Sprint=1;body.RecoveryFactor=.7f;body.MoveTo(new Vector2(3.2f,5.5f),0,BodyPhase.Recovering,BodyPhase.Waiting);for(int i=0;i<12;i++)body.Step();Same("going back");
+            body.MoveTo(new Vector2(5.6f,8f),9,BodyPhase.Approaching,BodyPhase.Set);Same("a new order over the old one");
+            copy=new PlayerBody(PlayerId.Rival,Vector2.one,new MoveSettings(9,3f,11,.01f,60));Same("over somebody else");Assert.That(copy.Id,Is.EqualTo(PlayerId.Human));
+        }
         [Test] public void PositionAfter_DoesNotMoveTheBody()
         {
             var body=new PlayerBody(PlayerId.Human,new Vector2(3,5),Move);

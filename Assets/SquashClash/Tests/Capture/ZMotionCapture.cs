@@ -16,6 +16,7 @@ using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -55,6 +56,7 @@ namespace SquashClash.Capture
         private double now;
         private int humanStrokes, rivalStrokes;
         private long posing; // stopwatch ticks spent posing both figures in the last frame
+        private ProfilerRecorder garbage; // the project's reliable counter of allocations: GC.GetAllocatedBytesForCurrentThread is always 0 here
 
         private static readonly string[] TouchedPrefs = { FirstRunFlow.LevelKey, "sc.firstRun.guidedRally", Handedness.Key };
         private sealed class Saved
@@ -191,9 +193,11 @@ namespace SquashClash.Capture
         {
             app.Host.Advance(1d / 60); controller.ProcessPending(); rally.Tick(); now += 1d / 60;
             swing.Tick(Frame); fx.Tick(Frame);
+            if (garbage.Valid) { garbage.Reset(); garbage.Start(); }
             long start = Stopwatch.GetTimestamp();
             if (!PointEndFreeze.Active) foreach (var figure in figures) figure.Animate(Frame);
             posing = Stopwatch.GetTimestamp() - start;
+            if (garbage.Valid) garbage.Stop();
             foreach (var pose in poses) pose.Apply();
         }
 
@@ -226,9 +230,12 @@ namespace SquashClash.Capture
                 camera.targetTexture = v == 2 ? smooth : target;
             }
             for (int i = 0; i < 120; i++) { Advance(); if (i % 60 == 0) yield return null; }
+            garbage = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "GC.Alloc", 64, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+            GC.KeepAlive(new byte[64]); garbage.Stop(); Assert.That(garbage.Count, Is.EqualTo(1), "control: the counter sees one allocation");
+            int allocated = 0, allocating = 0;
             for (int m = 0; m < moments; m++)
             {
-                for (int i = 0; i < 72; i++) { Advance(); pose.Add(posing * 1e6 / Stopwatch.Frequency); }
+                for (int i = 0; i < 72; i++) { Advance(); pose.Add(posing * 1e6 / Stopwatch.Frequency); allocated += garbage.Count; if (garbage.Count > 0) allocating++; }
                 for (int v = 0; v < 3; v++)
                 {
                     Use(v); yield return null; yield return null;
@@ -248,12 +255,12 @@ namespace SquashClash.Capture
             void Wait() { var was = RenderTexture.active; RenderTexture.active = camera.targetTexture; probe.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = was; }
             string N(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
             double At(List<double> list, double part) { var sorted = new List<double>(list); sorted.Sort(); return sorted[Mathf.Min(sorted.Count - 1, (int)(sorted.Count * part))]; }
-            var json = new StringBuilder("{\"device\":\"" + SystemInfo.graphicsDeviceName + "\",\"size\":\"" + Width + "x" + Height + "\",\"poseMicrosP50\":" + N(At(pose, .5)) + ",\"poseMicrosP95\":" + N(At(pose, .95)));
+            var json = new StringBuilder("{\"device\":\"" + SystemInfo.graphicsDeviceName + "\",\"size\":\"" + Width + "x" + Height + "\",\"poseMicrosP50\":" + N(At(pose, .5)) + ",\"poseMicrosP95\":" + N(At(pose, .95)) + ",\"poseAllocations\":" + allocated + ",\"framesThatAllocate\":" + allocating + ",\"frames\":" + pose.Count);
             for (int v = 0; v < 3; v++)
                 json.Append(",\"" + names[v] + "\":{\"msP25\":" + N(At(spent[v], .25)) + ",\"msP50\":" + N(At(spent[v], .5)) + ",\"msP75\":" + N(At(spent[v], .75)) + ",\"drawCalls\":" + N(stats[v, 0] / (double)moments) +
                     ",\"setPass\":" + N(stats[v, 1] / (double)moments) + ",\"triangles\":" + N(stats[v, 2] / (double)moments) + "}");
             File.WriteAllText(Path.Combine(directory, "cost.json"), json.Append("}\n").ToString());
-            Use(0); smooth.Release(); UnityEngine.Object.Destroy(smooth); UnityEngine.Object.Destroy(probe);
+            garbage.Dispose(); Use(0); smooth.Release(); UnityEngine.Object.Destroy(smooth); UnityEngine.Object.Destroy(probe);
             yield return Shutdown();
             Debug.Log("[SquashClash] motion cost: " + json);
         }

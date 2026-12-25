@@ -16,7 +16,7 @@ namespace SquashClash.Core.Rally
     // Read-only state for views: Position, Velocity, Speed, Phase, Target, Reacting.
     public sealed class PlayerBody
     {
-        private readonly MoveSettings settings;
+        private MoveSettings settings;
         private BodyPhase arrivedPhase,pendingMoving,pendingArrived;
         private Vector2 pendingTarget;
         private int pendingDelay;
@@ -40,7 +40,7 @@ namespace SquashClash.Core.Rally
             get=>recoveryFactor;
             set {if(float.IsNaN(value)||value<=0)throw new ArgumentOutOfRangeException(nameof(value));recoveryFactor=value;}
         }
-        public PlayerId Id {get;}
+        public PlayerId Id {get;private set;}
         public Vector2 Position {get;private set;}
         public Vector2 Velocity {get;private set;}
         public BodyPhase Phase {get;private set;}
@@ -52,10 +52,12 @@ namespace SquashClash.Core.Rally
         public PlayerBody Clone()=>new PlayerBody(this);
         public PlayerBody(PlayerId id,Vector2 start,MoveSettings settings)
         {Id=id;this.settings=settings;Position=Target=start;Phase=arrivedPhase=BodyPhase.Waiting;}
-        private PlayerBody(PlayerBody other)
+        private PlayerBody(PlayerBody other){other.CopyTo(this);}
+        // The same state over a copy made before: a view that forecasts the run in every frame asks for no memory.
+        public void CopyTo(PlayerBody copy)
         {
-            Id=other.Id;settings=other.settings;movementFactor=other.movementFactor;sprint=other.sprint;recoveryFactor=other.recoveryFactor;Position=other.Position;Velocity=other.Velocity;Phase=other.Phase;Target=other.Target;
-            arrivedPhase=other.arrivedPhase;pendingMoving=other.pendingMoving;pendingArrived=other.pendingArrived;pendingTarget=other.pendingTarget;pendingDelay=other.pendingDelay;
+            copy.Id=Id;copy.settings=settings;copy.movementFactor=movementFactor;copy.sprint=sprint;copy.recoveryFactor=recoveryFactor;copy.Position=Position;copy.Velocity=Velocity;copy.Phase=Phase;copy.Target=Target;
+            copy.arrivedPhase=arrivedPhase;copy.pendingMoving=pendingMoving;copy.pendingArrived=pendingArrived;copy.pendingTarget=pendingTarget;copy.pendingDelay=pendingDelay;
         }
         public Vector2[] PositionsAfter(int count)
         {

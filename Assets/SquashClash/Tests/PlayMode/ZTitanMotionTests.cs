@@ -9,6 +9,7 @@ using SquashClash.Runtime.App;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -301,6 +302,24 @@ namespace SquashClash.Runtime.Tests
             yield return Play(5, 14); string without = trace.ToString();
             Assert.That(with.Length, Is.GreaterThan(10000));
             Assert.That(with == without, Is.True, "ball, bodies, phases and score, step by step");
+        }
+
+        // Where a run ends is worked out on a copy of the body, made once for each player and written over in every frame after that.
+        [UnityTest] public IEnumerator ThePlayers_AskForNoMemory_WhileTheyPlay()
+        {
+            yield return Boot(5);
+            for (int i = 0; i < 300; i++) Advance();
+            Assert.That(shots.Exists(s => s.Who == 0) && shots.Exists(s => s.Who == 1), Is.True, "both have played a stroke");
+            using var counter = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "GC.Alloc", 64, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+            GC.KeepAlive(new byte[64]); counter.Stop(); Assert.That(counter.Count, Is.EqualTo(1), "control: it sees one allocation");
+            int human = fx.HumanStrokes, rival = fx.RivalStrokes, asked = 0;
+            for (int i = 0; i < 540; i++)
+            {
+                app.Host.Advance(Frame); controller.ProcessPending(); rally.Tick(); swing.Tick(Frame); fx.Tick(Frame); now += Frame;
+                counter.Reset(); counter.Start(); foreach (var figure in figures) figure.Animate(Frame); counter.Stop(); asked += counter.Count;
+            }
+            Assert.That(fx.HumanStrokes, Is.GreaterThan(human)); Assert.That(fx.RivalStrokes, Is.GreaterThan(rival));
+            Assert.That(asked, Is.Zero, "allocations in 540 frames of a rally");
         }
 
         // The proposal about rule E1 (AthleteMotion.RacketMeetsTheBall, off until the PO decides).
