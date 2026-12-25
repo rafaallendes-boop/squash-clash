@@ -50,7 +50,7 @@ namespace SquashClash.Runtime.Visual
         private Spring swayX, swayZ, drop, pelvis, chest, pitch, tiltX, tiltZ, low;
         private Vector2 lastVelocity, accel, root;
         private float clock, coil, before = float.MaxValue;
-        private bool started;
+        private bool started, leaving;
 
         // The pose, in figure space.
         public Vector3 Hip { get; private set; }
@@ -229,10 +229,14 @@ namespace SquashClash.Runtime.Visual
             float behind = -Mathf.Lerp(.42f, .62f, depth), ahead = through + Mathf.Lerp(.27f, .43f, depth);
             aim.Order = new Footwork.Order
             {
-                Active = !cue.Offered && s > StrokeTiming.HoldUntil - (cue.Sudden ? .08f : .04f * depth), Lead = LeadFoot, LandIn = cue.Sudden ? s + StrokeTiming.SuddenStep : s - StrokeTiming.LandBefore,
-                LeadAt = Footwork.Place(cue.Body, spot, new Vector2(lead * wide, ahead)) + step * .8f, RearAt = Footwork.Place(cue.Body, spot, new Vector2(-lead * wide, behind)) + step * .4f,
-                LeadYaw = spot - lead * 4, RearYaw = spot + lead * 30, Stretch = step.magnitude * .7f
+                Active = !cue.Offered && s > StrokeTiming.HoldUntil - (cue.Sudden ? .08f : .04f * depth), Last = LeadFoot, LandIn = cue.Sudden ? s + StrokeTiming.SuddenStep : s - StrokeTiming.LandBefore,
+                LastAt = Footwork.Place(cue.Body, spot, new Vector2(lead * wide, ahead)) + step * .8f, FirstAt = Footwork.Place(cue.Body, spot, new Vector2(-lead * wide, behind)) + step * .4f,
+                LastYaw = spot - lead * 4, FirstYaw = spot + lead * 30, Stretch = step.magnitude * .7f
             };
+            // The last foot down is the one that stops the body: the lead foot, or the back one of a player who hits while still
+            // running away from the ball.
+            if (s > .2f || cue.Sudden) leaving = !cue.Sudden && Vector2.Dot(x.Path.After(s) - x.Path.After(s - .1f), (aim.Order.LastAt - aim.Order.FirstAt).normalized) < -.12f;
+            if (leaving) aim.Order = aim.Order.Reversed();
             if (s <= 0 || coil < .25f) return;
             // Waiting for it side on: over the back foot, the front one light and close. The back foot steps out to its spot
             // just before the front one goes to the ball.

@@ -9,8 +9,7 @@ namespace SquashClash.Runtime.Visual
     // Three reasons to take a step:
     //  - Gait: the body moves. The foot left behind is lifted, one after the other, faster and longer with speed.
     //  - Settle: the body stands. A foot that is out of its stance is put back, one at a time.
-    //  - Stroke: a contact is coming. The last steps are counted back from it: the back foot gets under the body, then the
-    //    lead foot lands on its spot on time.
+    //  - Stroke: a contact is coming. The last two steps are counted back from it, and the last one lands on its spot on time.
     public sealed class Footwork
     {
         public struct Foot
@@ -31,15 +30,24 @@ namespace SquashClash.Runtime.Visual
             public float LeftYaw, RightYaw;
         }
 
-        // The step into the ball. LandIn counts down to the moment the lead foot must be on the floor.
+        // The step into the ball: one foot gets under the body first, and the last one lands as LandIn gets to zero.
         public struct Order
         {
             public bool Active;
-            public int Lead;
-            public Vector2 LeadAt, RearAt;
-            public float LeadYaw, RearYaw, LandIn;
+            public int Last;
+            public Vector2 LastAt, FirstAt;
+            public float LastYaw, FirstYaw, LandIn;
             // How far off its point the body will be over that step: the feet may land that much further out.
             public float Stretch;
+            // The body is running away from the ball: a foot that stays behind is left behind.
+            public bool Leaving;
+
+            public Order Reversed()
+            {
+                var other = this; other.Leaving = !Leaving;
+                other.Last = 1 - Last; other.LastAt = FirstAt; other.FirstAt = LastAt; other.LastYaw = FirstYaw; other.FirstYaw = LastYaw;
+                return other;
+            }
         }
 
         public struct Frame
@@ -71,6 +79,8 @@ namespace SquashClash.Runtime.Visual
         private const float DoubleSupport = .10f;
         // A planted foot is lifted before the body gets this far from it.
         private const float Reach = .60f, NearestFeet = .15f, Farthest = .68f;
+        // The back foot of a lunge may trail this far behind the body; further than that it takes another step.
+        private const float Trailing = .86f;
         // This close to the floor it is let down where it was going: another step is quicker than turning it round in the air.
         private const float Landed = .05f;
         // No foot travels faster than this (metres per second), whatever the body decides at the last moment.
@@ -180,21 +190,24 @@ namespace SquashClash.Runtime.Visual
         private void Begin(int i, float length, float lift, float kick, float strike, in Frame x)
         {
             var order = x.Stroke;
-            if (order.Active && i == order.Lead)
+            if (order.Active && i == order.Last)
             {
-                if (order.LandIn <= LongestStep) { LeadStep(order); return; }
+                if (order.LandIn <= LongestStep && (order.LandIn <= StrokeStep || Holds(1 - i, x))) { LastStep(order); return; }
                 // Another two steps still fit if this one is quick.
                 if (order.LandIn <= BackStep + .08f) length = Mathf.Min(length, .17f);
             }
-            else if (order.Active && order.LandIn <= BackStep) { RearStep(order); return; }
+            else if (order.Active && order.LandIn <= BackStep) { FirstStep(order); return; }
             var to = Landing(i, length, x, out float yaw);
             Lift(i, to, yaw, length, lift, kick, strike, false);
         }
 
-        private void LeadStep(in Order order) =>
-            Lift(order.Lead, order.LeadAt, order.LeadYaw, order.LandIn > 0 ? Mathf.Max(.13f, order.LandIn) : .15f, .08f, 20, 16, true, true);
-        private void RearStep(in Order order) =>
-            Lift(1 - order.Lead, order.RearAt, order.RearYaw, Mathf.Clamp(order.LandIn - .24f, .11f, .28f), .06f, 26, 4, true, true);
+        private void LastStep(in Order order) =>
+            Lift(order.Last, order.LastAt, order.LastYaw, order.LandIn > 0 ? Mathf.Max(.13f, order.LandIn) : .15f, .08f, 20, 16, true, true);
+        private void FirstStep(in Order order) =>
+            Lift(1 - order.Last, order.FirstAt, order.FirstYaw, Mathf.Clamp(order.LandIn - .24f, .11f, .28f), .06f, 26, 4, true, true);
+
+        // Whether a foot can carry the body until the contact without another step.
+        private bool Holds(int i, in Frame x) => (x.Path.After(x.Stroke.LandIn) - Feet[i].At).magnitude < (x.Stroke.Leaving ? Farthest : Trailing);
 
         // Where a foot that lands in `left` seconds belongs: ahead of the body, so that the body passes over it half way
         // through the time it stands there; in its stance if the body will have stopped.
@@ -340,34 +353,35 @@ namespace SquashClash.Runtime.Visual
         // Returns true while the stroke owns the feet.
         private bool StepIntoTheBall(in Frame x)
         {
-            var order = x.Stroke; int lead = order.Lead, rear = 1 - lead; float left = order.LandIn;
+            var order = x.Stroke; int last = order.Last, first = 1 - last; float left = order.LandIn;
             if (left > BackStep) return false;
 
             // A foot that was already in the air lands where the stroke needs it.
-            if (!Feet[rear].Down && left > 0 && !(Leaving(rear, order.RearAt, left) && left > StrokeStep + .16f))
+            if (!Feet[first].Down && left > 0 && !(Leaving(first, order.FirstAt, left) && left > StrokeStep + .16f))
             {
-                ref var swing = ref swings[rear];
-                swing.To = order.RearAt; swing.ToYaw = order.RearYaw; swing.Set = swing.ForStroke = true;
+                ref var swing = ref swings[first];
+                swing.To = order.FirstAt; swing.ToYaw = order.FirstYaw; swing.Set = swing.ForStroke = true;
                 if (swing.Left > left - .16f) Within(ref swing, Mathf.Max(.04f, left - .16f));
             }
-            if (!Feet[lead].Down)
+            if (!Feet[last].Down)
             {
-                ref var swing = ref swings[lead];
-                if (!swing.Set && left > LongestStep) return false;
-                if (Leaving(lead, order.LeadAt, left) && left > .20f) return true;
-                swing.To = order.LeadAt; swing.ToYaw = order.LeadYaw; swing.Set = swing.ForStroke = true; swing.Strike = 16;
+                ref var swing = ref swings[last];
+                if (!swing.Set && (left > LongestStep || left > StrokeStep && !Holds(first, x))) return false;
+                if (Leaving(last, order.LastAt, left) && left > .20f) return true;
+                swing.To = order.LastAt; swing.ToYaw = order.LastYaw; swing.Set = swing.ForStroke = true; swing.Strike = 16;
                 Within(ref swing, left);
                 return true;
             }
-            if ((Feet[lead].At - order.LeadAt).magnitude < .04f && left < StrokeStep) return true;
-            if (Feet[rear].Down)
+            if ((Feet[last].At - order.LastAt).magnitude < .04f && left < StrokeStep) return true;
+            if (Feet[first].Down)
             {
-                if (left <= StrokeStep) { LeadStep(order); return true; }
-                if (left < BackStep - .06f && (Feet[rear].At - order.RearAt).magnitude > .16f && x.Velocity.magnitude < 1.2f) { RearStep(order); return true; }
+                bool holds = Holds(first, x);
+                if (left <= StrokeStep && (holds || left < .18f)) { LastStep(order); return true; }
+                if (!holds ? left <= StrokeStep + .14f : left < BackStep - .06f && (Feet[first].At - order.FirstAt).magnitude > .16f && x.Velocity.magnitude < 1.2f) { FirstStep(order); return true; }
                 return false;
             }
             // No time to wait for the back foot.
-            if (left <= .15f) LeadStep(order);
+            if (left <= .15f) LastStep(order);
             return true;
         }
     }
