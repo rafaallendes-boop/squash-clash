@@ -103,8 +103,7 @@ namespace SquashClash.Runtime.Visual
             Color skin = kit.Skin;
             var across = Vector3.forward;
             Tube(6, ForearmScale, across, true, true,
-                new Ring(skin, 0, .238f, 0, .031f, .027f), new Ring(skin, 0, .263f, 0, .034f, .021f),
-                new Ring(skin, palm * .003f, .297f, 0, .041f, .017f), new Ring(skin, palm * .006f, .324f, 0, .038f, .012f));
+                new Ring(skin, 0, .246f, 0, .032f, .0245f), new Ring(skin, palm * .003f, .297f, 0, .041f, .017f), new Ring(skin, palm * .006f, .324f, 0, .038f, .012f));
             for (int i = 0; i < 4; i++)
             {
                 float side = -.0292f + .0194f * i, length = i == 0 ? .052f : i == 1 ? .058f : i == 2 ? .054f : .043f;

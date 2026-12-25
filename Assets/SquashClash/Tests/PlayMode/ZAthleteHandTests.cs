@@ -97,6 +97,14 @@ namespace SquashClash.Runtime.Tests
             }
         }
 
+        // The budget of a player in the professional 3D pass (spec 2026-12-21, 4.3).
+        [Test]
+        public void APlayerWithHands_KeepsTheTriangleBudget()
+        {
+            foreach (string id in Profiles)
+                Assert.That(Portrait(id).GetComponentsInChildren<MeshFilter>(true).Sum(f => (int)f.sharedMesh.GetIndexCount(0) / 3), Is.LessThanOrEqualTo(5450), id);
+        }
+
         [Test]
         public void ALeftHander_PlaysWithTheOtherHand()
         {
