@@ -81,24 +81,14 @@ jobs:
           "$tools/aapt2" dump badging "$apk" | grep -q "native-code: 'arm64-v8a' 'x86_64'$"
           unzip -l "$apk" | grep -E "assets/(Players.v1.json|Licenses)"
 
-      - name: Let the emulator use KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: Open it on an emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        timeout-minutes: 25
+      # Caches, unlike artifacts, cannot be downloaded from the repository's page.
+      - name: Hand the APKs to the emulators
+        uses: actions/cache/save@v4
         with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          cores: 4
-          ram-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: scripts/ci/android-smoke.sh Builds/Android-prod/SquashTitans.apk
+          path: |
+            Builds/Android-prod/SquashTitans.apk
+            Builds/Android-vulkan/SquashTitans.apk
+          key: apk-${{ github.run_id }}
 
       - name: Save Library cache
         if: always() && hashFiles('Library/ArtifactDB') != ''
@@ -107,3 +97,48 @@ jobs:
         with:
           path: Library
           key: ${{ steps.cache.outputs.cache-primary-key }}
+
+  emulator:
+    name: Emulator (${{ matrix.name }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: api34-swiftshader, api: 34, gpu: swiftshader_indirect, apk: Android-prod }
+          - { name: api34-swangle, api: 34, gpu: swangle_indirect, apk: Android-prod }
+          - { name: api30-swiftshader, api: 30, gpu: swiftshader_indirect, apk: Android-prod }
+          - { name: api35-swiftshader, api: 35, gpu: swiftshader_indirect, apk: Android-prod }
+          - { name: api34-vulkan, api: 34, gpu: swiftshader_indirect, apk: Android-vulkan }
+          - { name: api34-swangle-vulkan, api: 34, gpu: swangle_indirect, apk: Android-vulkan }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            Builds/Android-prod/SquashTitans.apk
+            Builds/Android-vulkan/SquashTitans.apk
+          key: apk-${{ github.run_id }}
+          fail-on-cache-miss: true
+
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Open it on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 30
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot
+          script: scripts/ci/android-smoke.sh Builds/${{ matrix.apk }}/SquashTitans.apk
