@@ -19,16 +19,9 @@ namespace SquashClash.EditorTools
         public static void BuildProd() => Build("prod");
         public static void BuildDev() => Build("dev");
         // Prod with the emulator's own processor added (android-build.yml): there it only translates ARM code, and the game can die of that.
-        public static void BuildEmulator()
-        {
-            Build("prod", AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64);
-            // TEMPORARY: the same player with Vulkan as its only graphics API.
-            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
-            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { UnityEngine.Rendering.GraphicsDeviceType.Vulkan });
-            Build("prod", AndroidArchitecture.X86_64, "Android-vulkan");
-        }
+        public static void BuildEmulator() => Build("prod", AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64);
 
-        private static void Build(string profile, AndroidArchitecture architectures = AndroidArchitecture.ARM64, string folderName = null)
+        private static void Build(string profile, AndroidArchitecture architectures = AndroidArchitecture.ARM64)
         {
             var previousArchitectures = PlayerSettings.Android.targetArchitectures;
             int previousCode = PlayerSettings.Android.bundleVersionCode;
@@ -36,7 +29,7 @@ namespace SquashClash.EditorTools
             {
                 var target = NamedBuildTarget.Android;
                 var root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-                var folder = Path.Combine(root, "Builds", folderName ?? "Android-" + profile);
+                var folder = Path.Combine(root, "Builds", "Android-" + profile);
                 if (Directory.Exists(folder)) Directory.Delete(folder, true);
                 bool bundle = Environment.GetEnvironmentVariable("ANDROID_APP_BUNDLE") == "1";
                 var output = Path.Combine(folder, bundle ? "SquashTitans.aab" : "SquashTitans.apk");
@@ -58,7 +51,7 @@ namespace SquashClash.EditorTools
                     target = BuildTarget.Android,
                     options = BuildOptions.None,
                     // No SQUASH_GAMECENTER: Google's own service is later work.
-                    extraScriptingDefines = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Append(GameCenterBuild.ScriptingDefines(profile != "prod", false), "SQUASH_ANDROID_PROBE"))
+                    extraScriptingDefines = GameCenterBuild.ScriptingDefines(profile != "prod", false)
                 });
                 if (report.summary.result != BuildResult.Succeeded)
                     throw new InvalidOperationException($"Android build failed: {report.summary.result}, errors={report.summary.totalErrors}");
