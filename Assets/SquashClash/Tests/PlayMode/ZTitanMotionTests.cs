@@ -104,6 +104,19 @@ namespace SquashClash.Runtime.Tests
                 }
         }
 
+        [UnityTest] public IEnumerator AFootInTheAir_NeverTwitchesBack([Values(5, 9)] long seed)
+        {
+            yield return Play(seed, 14);
+            for (int f = 0; f < 2; f++)
+                for (int i = 0; i < 2; i++)
+                    for (int n = 2; n < drawn[f].Count; n++)
+                    {
+                        var came = drawn[f][n - 1].Shoe[i] - drawn[f][n - 2].Shoe[i]; var goes = drawn[f][n].Shoe[i] - drawn[f][n - 1].Shoe[i]; came.y = goes.y = 0;
+                        if (came.magnitude < .03f || goes.magnitude < .03f || goes.magnitude > Footwork.Teleport || came.magnitude > Footwork.Teleport) continue;
+                        Assert.That(Vector3.Angle(came, goes), Is.LessThanOrEqualTo(100), (f == 0 ? "human" : "rival") + " foot " + i + " turns back at frame " + n);
+                    }
+        }
+
         [UnityTest] public IEnumerator EveryStroke_IsPrepared_AndPlayedOverAPlantedFrontLeg([Values(5, 9)] long seed)
         {
             yield return Play(seed, 14);

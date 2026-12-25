@@ -209,12 +209,12 @@ namespace SquashClash.Runtime.Visual
             aim.Tilt = Vector2.Lerp(aim.Tilt, new Vector2(cue.Side, 0) * (cue.Across ? 3 : 7 + 5 * depth), drive);
 
             // The spots on the floor, along the way the hips face at the contact and each foot on its own side.
-            if (there < .5f) return;
+            if (there < .5f || cue.Offered && Run > .2f) return;
             float lead = LeadFoot == 0 ? -1 : 1, spot = toBall * hips.y, wide = open || cue.Across ? .11f : .16f;
             float behind = -Mathf.Lerp(.42f, .62f, depth), ahead = through + Mathf.Lerp(.27f, .43f, depth);
             aim.Order = new Footwork.Order
             {
-                Active = s > StrokeTiming.HoldUntil - (cue.Sudden ? .08f : .04f * depth), Lead = LeadFoot, LandIn = cue.Sudden ? s + StrokeTiming.SuddenStep : s - StrokeTiming.LandBefore,
+                Active = !cue.Offered && s > StrokeTiming.HoldUntil - (cue.Sudden ? .08f : .04f * depth), Lead = LeadFoot, LandIn = cue.Sudden ? s + StrokeTiming.SuddenStep : s - StrokeTiming.LandBefore,
                 LeadAt = Footwork.Place(cue.Body, spot, new Vector2(lead * wide, ahead)), RearAt = Footwork.Place(cue.Body, spot, new Vector2(-lead * wide, behind)),
                 LeadYaw = spot - lead * 4, RearYaw = spot + lead * 30
             };

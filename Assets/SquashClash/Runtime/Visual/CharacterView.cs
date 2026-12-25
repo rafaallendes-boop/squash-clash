@@ -509,7 +509,7 @@ namespace SquashClash.Runtime.Visual
             pitch -= 6 * mobility.SplitLand + 16 * lungeWeight;
             if (striking && !missed) pitch += (soft ? -6 : liftShot ? 13 : punch ? 4 : 0) * lunge;
             var spine = lean * Quaternion.Euler(pitch + Follow.Rise, yaw + (across ? -sign : sign) * Follow.Twist, 0);
-            bool carried=AthleteMotion.Enabled;var lag=Vector3.zero;
+            bool carried=AthleteMotion.Enabled;var lag=Vector3.zero;float stepsBehind=0;
             if(carried)
             {
                 // The ball is drawn between the last two simulation steps and so is the body. At 60 frames a second the steps come one
@@ -517,12 +517,12 @@ namespace SquashClash.Runtime.Visual
                 // the step it is taking and the player itself stays where the simulation has it. At a crawl there is nothing to smooth.
                 if(body!=null&&!waitingToServe&&(rally.Phase==RallyPhase.HumanReception||rally.Phase==RallyPhase.RivalReception)&&host!=null&&host.IsRunning)
                 {
-                    var behind=body.Velocity*((Mathf.Clamp01(app.Clock.Alpha)-1)/app.Clock.StepHz*Mathf.Clamp01((body.Velocity.magnitude-.25f)*2));
-                    lag=new Vector3(behind.x,0,behind.y);
+                    stepsBehind=(1-Mathf.Clamp01(app.Clock.Alpha))*Mathf.Clamp01((body.Velocity.magnitude-.25f)*2);
+                    var behind=body.Velocity*(-stepsBehind/app.Clock.StepHz);lag=new Vector3(behind.x,0,behind.y);
                 }
                 var drawn=position+new Vector2(lag.x,lag.z);
                 ReadStroke(body,drawn,waitingToServe,across,missed);
-                CarryBody(dt,body,drawn,velocity,waitingToServe,across?-sign:sign,ref hip,ref spine);
+                CarryBody(dt,body,drawn,velocity,stepsBehind,waitingToServe,across?-sign:sign,ref hip,ref spine);
             }
             // Hand-specific preparation and finish are visual only. The contact interval bypasses smoothing
             // and offsets completely; its target is transformed from the untouched SwingView rig.
@@ -718,7 +718,7 @@ namespace SquashClash.Runtime.Visual
                     if(record!=null&&(new Vector2(record.ContactX,record.ContactZ)-root).sqrMagnitude<1.7f)at=new Vector3(record.ContactX,record.ContactY,record.ContactZ);
                     Aim(at,root,racketSign);cue.Sudden=true;
                 }
-                cue.Seconds=late-played;cue.Across=across;cue.Shape=Shape;cue.Missed=missed;
+                cue.Seconds=late-played;cue.Across=across;cue.Shape=Shape;cue.Missed=missed;cue.Offered=false;
                 return;
             }
             bool own=body!=null?rally.Phase==(human?RallyPhase.HumanReception:RallyPhase.RivalReception):human&&host!=null&&host.IsRunning;
@@ -729,7 +729,8 @@ namespace SquashClash.Runtime.Visual
                 float left=plan.Exists&&plan.TStarStep>=0?SecondsTo(plan.TStarStep):-1;
                 if(left<-.14f){cue=default;return;}
                 Aim(plan.PStar,left>0?path.After(left):root,racketSign);
-                cue.Seconds=Mathf.Max(left+late,controller.VolleyShown&&!controller.VolleyCommitted?Offered:Waiting);
+                cue.Offered=controller.VolleyShown&&!controller.VolleyCommitted;
+                cue.Seconds=Mathf.Max(left+late,cue.Offered?Offered:Waiting);
             }
             else
             {
@@ -746,17 +747,17 @@ namespace SquashClash.Runtime.Visual
         private void Aim(Vector3 at,Vector2 body,float side)
         {
             float away=Vector2.Distance(new Vector2(at.x,at.z),body);
-            cue.Exists=true;cue.Contact=at;cue.Body=body;cue.Side=side;cue.Sudden=false;
+            cue.Exists=true;cue.Contact=at;cue.Body=body;cue.Side=side;cue.Sudden=cue.Offered=false;
             cue.Depth=Mathf.Clamp01(Mathf.Max(AthleteMotion.Frontness(body.y),Mathf.Max((.85f-at.y)*1.25f,(away-.70f)*2.4f)));
         }
 
         // The body as Titan Motion carries it, plus what the older layers add to it: the split step, the finish and the tiredness.
-        private void CarryBody(float dt,PlayerBody body,Vector2 root,Vector2 velocity,bool waitingToServe,float turnSense,ref Vector3 hip,ref Quaternion spine)
+        private void CarryBody(float dt,PlayerBody body,Vector2 root,Vector2 velocity,float stepsBehind,bool waitingToServe,float turnSense,ref Vector3 hip,ref Quaternion spine)
         {
             float pace=1;
             if(body!=null){var clock=app.Clock;pace=(float)(clock.Tempo*clock.DebugSlowMotion);}
             var real=waitingToServe?Vector2.zero:velocity*pace;
-            if(body!=null&&!waitingToServe)path.Follow(body,app.Clock.StepHz*pace);else path.Coast(root,real);
+            if(body!=null&&!waitingToServe)path.Follow(body,app.Clock.StepHz*pace,stepsBehind);else path.Coast(root,real);
             // Every point of a match starts from a new body, put on its spot: nothing of the last point is carried over.
             if(body!=carriedBody){carriedBody=body;if(body!=null&&rally.Match!=null)motion.Place();}
             motion.Step(new AthleteMotion.Input

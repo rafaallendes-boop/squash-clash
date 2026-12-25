@@ -22,6 +22,8 @@ namespace SquashClash.Runtime.Visual
         public bool Missed;
         // Nobody announced it (a serve, a stroke outside a rally): the body has to catch up with it.
         public bool Sudden;
+        // A volley the human may still leave to bounce: worth turning for, not worth breaking the run.
+        public bool Offered;
     }
 
     // The choreography of a stroke against the time left to its contact. Pure curves, one instant in, one weight out, so the

@@ -12,15 +12,16 @@ namespace SquashClash.Runtime.Visual
         private const int Longest = 192, PerFrame = 16;
         private readonly Vector2[] ahead = new Vector2[Longest + 1];
         private PlayerBody body, copy;
-        private float stepsPerSecond;
+        private float stepsPerSecond, behind;
         private int known, now;
         private bool reacting;
         private Vector2 at, velocity, target;
 
-        // Once per frame. Real seconds: stepsPerSecond is the simulation's step rate times its tempo.
-        public void Follow(PlayerBody source, float realStepsPerSecond)
+        // Once per frame. Real seconds: stepsPerSecond is the simulation's step rate times its tempo. The body may be drawn up
+        // to one step behind the simulation: `stepsBehind` says how much of it, and the forecast starts from the drawn one.
+        public void Follow(PlayerBody source, float realStepsPerSecond, float stepsBehind = 0)
         {
-            stepsPerSecond = realStepsPerSecond;
+            stepsPerSecond = realStepsPerSecond; behind = stepsBehind;
             bool ordered = source != body || source.Reacting || reacting || source.Target != target;
             body = source; reacting = source.Reacting; target = source.Target;
             if (copy == null) return;
@@ -36,10 +37,11 @@ namespace SquashClash.Runtime.Visual
             if (body == null) return at + velocity * seconds;
             // Standing where it was told to: nothing to forecast, and no copy to make.
             if (!body.Reacting && body.Velocity == Vector2.zero && body.Position == body.Target) return body.Position;
-            int steps = Mathf.Clamp(Mathf.RoundToInt(seconds * stepsPerSecond), 0, Longest);
-            if (copy == null || now + steps > Longest) { copy = body.Clone(); known = now = 0; ahead[0] = copy.Position; }
-            while (known < now + steps) { copy.Step(); ahead[++known] = copy.Position; }
-            return ahead[now + steps];
+            // Between two steps it is interpolated: a landing spot read a frame later is the same spot.
+            float exact = Mathf.Clamp(seconds * stepsPerSecond - behind, 0, Longest - 1); int steps = (int)exact;
+            if (copy == null || now + steps + 1 > Longest) { copy = body.Clone(); known = now = 0; ahead[0] = copy.Position; }
+            while (known <= now + steps) { copy.Step(); ahead[++known] = copy.Position; }
+            return Vector2.Lerp(ahead[now + steps], ahead[now + steps + 1], exact - steps);
         }
     }
 }
