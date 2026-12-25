@@ -74,7 +74,7 @@ namespace SquashClash.Runtime.Visual
         private Vector2 lastPosition,direction=new Vector2(0,-1),lastVelocity,accelLean;
         private float freeTuck,freeOpen,runPhase,move,yaw,crouch=.04f,idle,headYaw,swingClock=-1,racketSign=1,backpedal,wind,strokeClock=-1,strokePower=.5f,trailAlpha,footSwing;
         private StrokeKind strokeKind;private int seenHuman,seenRival;
-        private Vector3 racketPosition,shoulderRacket,contactExit;
+        private Vector3 racketPosition,shoulderRacket,contactExit;private bool met;
         private float contactAge=-1;private bool firstContactFrame,awaitingDelivery;private Vector3 deliveredAt;
         private long acceptedLaunch;private string acceptedAttempt;
         private RallyDirector rally;private SwingView swing;private AppBootstrap app;private StrokeFx fx;private GesturePreview preview;private ShotController controller;private BallSimulationHost host;
@@ -318,6 +318,7 @@ namespace SquashClash.Runtime.Visual
             // This is a local presentation age, never a game clock. The first draw does not consume time: if the
             // delivery occurred after SwingView.Update, the lock may end a frame later, never a frame early.
             contactAge=0;firstContactFrame=true;deliveredAt=presentation.ContactPosition;
+            met=false;struckLate=Mathf.Clamp(-SecondsTo(presentation.ContactStep),0,.05f);
             mobility.TriggerStroke();
             extension = Stretch(transform.InverseTransformPoint(presentation.ContactPosition));
             var shot = controller.LastRecord;
@@ -426,6 +427,9 @@ namespace SquashClash.Runtime.Visual
             if(contactAge>=0){if(firstContactFrame)firstContactFrame=false;else contactAge+=dt;}
             bool contactLock=swingDriven&&swingPhase==SwingPhase.Impact&&contactAge>=0&&contactAge<=ContactWindowEnd+1e-5f;
             bool preContactReference=swingDriven&&(swingPhase==SwingPhase.Idle||swingPhase==SwingPhase.Intention);
+            // The proposal about rule E1: the racket belongs to the stroke, as the rival's does, and not to SwingView.
+            meets=swingDriven&&AthleteMotion.Enabled&&AthleteMotion.RacketMeetsTheBall;
+            if(meets)contactLock=preContactReference=false;
             if(swingDriven&&!swingHidden&&swing.Rig!=null)
             {
                 // SwingView keeps computing its racket path (the figure follows it); its two boxes are no longer drawn.
@@ -497,7 +501,7 @@ namespace SquashClash.Runtime.Visual
                 travelYaw=Mathf.Sign(theta)*(a<=90?Mathf.Min(a*.85f,62):(180-a)*.69f)*move*(bodyPhase==BodyPhase.Set?.35f:1);
             }
             // The body goes on with the racket after the contact window, for both players. It turns the trunk only: yaw keeps its meaning.
-            Follow=FollowThroughPose.Enabled&&!waitingToServe?FollowThroughPose.At(human?contactAge:strokeClock,power,Shape,missed||!human&&strokeKind==StrokeKind.Failed,speed):default;
+            Follow=FollowThroughPose.Enabled&&!waitingToServe?FollowThroughPose.At(human?meets&&contactAge>=0?contactAge+SwingView.ReachSeconds:contactAge:strokeClock,power,Shape,missed||!human&&strokeKind==StrokeKind.Failed,speed):default;
             // Winding, the shoulders go side-on while the legs keep running.
             float keep=striking?.3f:Mathf.Lerp(1,.3f,windWeight*(fullWind?1:.86f));
             yaw=waitingToServe?0:Mathf.Lerp(yaw,travelYaw*keep+twist,blend);
@@ -558,7 +562,7 @@ namespace SquashClash.Runtime.Visual
             var rest=body==null?(human?ReadyPose(holds):RelaxedPose(holds)):bodyPhase==BodyPhase.Waiting?ReadyPose(holds):RelaxedPose(holds);
             // The rival's guard: racket up in front on the landing of the split step and on the way back to the T,
             // unless it is already taking the racket back for the next ball.
-            if(!human)rest=Vector3.Lerp(rest,ReadyPose(holds),Mathf.Max(open,mobility.Recover)*(1-early));
+            if(!human||meets)rest=Vector3.Lerp(rest,ReadyPose(holds),Mathf.Max(open,mobility.Recover)*(1-early));
             // Reaching across, the racket is taken back close to the far shoulder, where the arm can hold it.
             var back=across?BackhandPrepPose(sign,wind):BackPose(sign)+new Vector3(sign*.05f,.16f,.12f)*wind;
             if (prepare && soft) back = new Vector3(sign * .39f, across ? 1.45f : 1.25f, .13f);
@@ -572,7 +576,15 @@ namespace SquashClash.Runtime.Visual
             if (soft) cleanFollow = new Vector3(sign * (across ? -.14f : .14f), 1.02f + .16f * power, -.65f);
             if (liftShot) cleanFollow = new Vector3(-sign * (across ? .35f : .18f), 1.84f + .13f * power, -.40f);
             var finish=missed?new Vector3(-sign*.30f,-.34f,.02f):new Vector3((across?sign:-sign)*.22f,.36f,-.14f)*(power-.35f);
-            if(swingDriven)
+            if(meets)
+            {
+                bool ahead=cue.Exists&&cue.Seconds>0;float since=cue.Exists?-cue.Seconds:9;
+                if(missed){target=transform.InverseTransformPoint(swing.Rig.TransformPoint(swing.RacketLocalPosition))+finish*through;rate=16;}
+                else if(!ahead&&since<.55f){target=cleanFollow;rate=16;}
+                else if(ahead){target=Vector3.Lerp(rest,back,prepare||swingPhase==SwingPhase.Intention?1:Mathf.Min(1,1.5f*early));rate=prepare?9:16;}
+                else{target=rest;rate=7;}
+            }
+            else if(swingDriven)
             {
                 rate=60;
                 var reference=transform.InverseTransformPoint(swing.Rig.TransformPoint(swing.RacketLocalPosition));
@@ -601,7 +613,7 @@ namespace SquashClash.Runtime.Visual
             else if(!human&&early>0){target=Vector3.Lerp(rest,back,Mathf.Min(1,1.5f*early));rate=16;}
             else{target=rest;rate=7;}
             racketPosition=contactLock||preContactReference?target:Vector3.Lerp(racketPosition,target,1-Mathf.Exp(-dt*rate));
-            if(carried&&!human)SwingAtTheBall(sign,missed,cleanFollow);
+            if(carried&&(!human||meets))SwingAtTheBall(sign,missed,cleanFollow);
 
             var shoulderOffset = new Vector3(holds * .205f, .50f, 0);
             var plant = Vector3.zero;
@@ -609,9 +621,9 @@ namespace SquashClash.Runtime.Visual
             // Titan Motion turns the shoulders before the contact too, so the hand is kept on the grip all along. The rival's racket is
             // free: away from the ball it comes to the hand, and only at the contact the body stretches for it.
             // A racket that is on a point of the court stays on it; any other goes with the body.
-            bool onTheBall=carried&&(swingDriven?swingPhase!=SwingPhase.Idle:downswing);
+            bool onTheBall=carried&&(swingDriven&&!meets?swingPhase!=SwingPhase.Idle:downswing);
             if(onTheBall)racketPosition-=lag;
-            if (carried && !human) racketPosition = WithinTheArm(racketPosition, hip + spine * shoulderOffset);
+            if (carried && (!human || meets)) racketPosition = WithinTheArm(racketPosition, hip + spine * shoulderOffset);
             if (carried) GoWithTheArm(dt, racketPosition, shoulderOffset, body != null || !cue.Sudden, ref hip, ref spine);
             else if (swingDriven && swingPhase == SwingPhase.Impact && (body != null || lungeWeight > 0))
                 plant = ReachForGrip(racketPosition, shoulderOffset, ref hip, ref spine);
@@ -718,7 +730,7 @@ namespace SquashClash.Runtime.Visual
             }
             if(carried&&lag!=Vector3.zero)foreach(var part in parts)part.localPosition+=lag;
             if(onTheBall)racketPosition+=lag;
-            PaintTrail(dt,striking||swingDriven&&swingPhase==SwingPhase.Intention,missed,power,contactLock||!human&&swingClock>=0&&swingClock<=.13f);
+            PaintTrail(dt,striking||swingDriven&&swingPhase==SwingPhase.Intention,missed,power,contactLock||!human&&swingClock>=0&&swingClock<=.13f||meets&&cue.Exists&&cue.Seconds<=0&&cue.Seconds>=-ContactHalfWindow);
         }
 
         // The split step lands with the opponent's contact, which the game already knows: it starts this much earlier. When the
@@ -743,7 +755,21 @@ namespace SquashClash.Runtime.Visual
             return (float)((step-(host.Current.Step-1+clock.Alpha))/(clock.StepHz*clock.Tempo*clock.DebugSlowMotion));
         }
 
-        private float strokeOpened;
+        // The player's stroke as it is drawn when its racket meets the ball (the proposal about E1). Behind the ball it waits for the finger;
+        // once the contact is known it catches up with it, in two frames at most of a phone at 60.
+        private const float BehindTheBall=.045f,CatchUpSeconds=.034f,CatchUpPace=4.5f;
+        private bool meets;private float struckLate,drawnIn=9,chase,strokeOpened;
+        private float Drawn(float due,float dt)
+        {
+            if(due>=drawnIn){chase=0;return drawnIn=due;}
+            float behind=drawnIn-due;
+            if(chase<=0&&behind>dt*1.5f+.004f)chase=Mathf.Max(CatchUpPace,behind/CatchUpSeconds);
+            float next=chase>0?Mathf.Max(due,drawnIn-dt*chase):due;
+            if(drawnIn>0&&next<0)next=0; // the frame of the hit shows the racket on the ball
+            drawnIn=next;if(drawnIn<=due)chase=0;
+            return drawnIn;
+        }
+
         // The stroke this player is about to play, or has just played, read from what the rally already decided.
         private void ReadStroke(float dt,PlayerBody body,Vector2 root,bool waitingToServe,bool across,bool missed)
         {
@@ -751,8 +777,8 @@ namespace SquashClash.Runtime.Visual
             // only waited for, side on: most are left to bounce.
             const float Waiting=.07f,Offered=.36f;
             // The human's racket reaches the ball this long after the delivery (SwingView, E1): the body goes with the racket.
-            float late=swing!=null&&human?SwingView.ReachSeconds:0;
-            float played=human&&contactAge>=0?contactAge:strokeClock;
+            float late=swing!=null&&human&&!meets?SwingView.ReachSeconds:0;
+            float played=human&&contactAge>=0?contactAge+(meets?struckLate:0):strokeClock;
             // The frame of the hit shows the rival's racket on the ball: the clock of its stroke has already counted that frame.
             if(!human&&played>=0){if(played<=dt+1e-5f)strokeOpened=played;played-=strokeOpened;}
             if(played>=0&&!waitingToServe)
@@ -766,29 +792,42 @@ namespace SquashClash.Runtime.Visual
                 }
                 // Early or late, the ball is met a little off the planned point: the racket goes to where it was.
                 if(body!=null&&human&&contactAge>=0)cue.Contact=deliveredAt;
-                cue.Seconds=late-played;cue.Across=across;cue.Shape=Shape;cue.Missed=missed;cue.Offered=false;
+                cue.Seconds=meets?Drawn(-played,dt):late-played;cue.Across=across;cue.Shape=Shape;cue.Missed=missed;cue.Offered=false;
                 return;
             }
             bool own=body!=null?rally.Phase==(human?RallyPhase.HumanReception:RallyPhase.RivalReception):human&&host!=null&&host.IsRunning;
-            if(!own||waitingToServe){cue=default;return;}
+            if(!own||waitingToServe){cue=default;drawnIn=9;return;}
             if(human)
             {
                 var plan=controller!=null?controller.ShownPlan:default;
                 float left=plan.Exists&&plan.TStarStep>=0?SecondsTo(plan.TStarStep):-1;
-                if(left<-.14f){cue=default;return;}
-                Aim(plan.PStar,left>0?path.After(left):root,racketSign);
-                cue.Offered=controller.VolleyShown&&!controller.VolleyCommitted;
-                cue.Seconds=Mathf.Max(left+late,cue.Offered?Offered:Waiting);
+                // The finger let go a little early: the contact is already on its way, at a step of its own.
+                bool released=meets&&awaitingDelivery&&controller.WaitingForContact&&controller.LastRecord!=null;var at=plan.PStar;
+                if(released)
+                {
+                    long step=controller.LastRecord.ContactStep;left=Mathf.Max(SecondsTo(step),.001f);
+                    if(Predicted(step,out var ball))at=ball;
+                }
+                if(left<-.14f){cue=default;drawnIn=9;return;}
+                Aim(at,left>0?path.After(left):root,racketSign);
+                cue.Offered=!released&&controller.VolleyShown&&!controller.VolleyCommitted;
+                cue.Seconds=meets?Drawn(released?left:Mathf.Max(left,cue.Offered?Offered:BehindTheBall),dt):Mathf.Max(left+late,cue.Offered?Offered:Waiting);
             }
             else
             {
                 if(!rally.RivalStrokeAhead(out long step,out bool volley)){cue=default;return;}
                 float left=SecondsTo(step);var plan=volley?rally.RivalPlan.Volley.Plan:rally.RivalPlan.Contact;
-                var states=host.Prediction!=null?host.Prediction.States:null;long index=states!=null&&states.Count>0?step-states[0].Step:-1;
-                Aim(index>=0&&index<states.Count?states[(int)index].Position:plan.PStar,left>0?path.After(left):root,racketSign);
+                Aim(Predicted(step,out var ball)?ball:plan.PStar,left>0?path.After(left):root,racketSign);
                 cue.Seconds=Mathf.Max(left,.001f);
             }
             cue.Across=across;cue.Shape=Shape;cue.Missed=false;
+        }
+
+        // Where the prediction has the ball at that step.
+        private bool Predicted(long step,out Vector3 at)
+        {
+            var states=host.Prediction!=null?host.Prediction.States:null;long index=states!=null&&states.Count>0?step-states[0].Step:-1;
+            bool known=index>=0&&index<(states!=null?states.Count:0);at=known?states[(int)index].Position:default;return known;
         }
 
         // How the body meets that ball: on which side, and how deep. Short, low and far balls are lunged for.
@@ -815,7 +854,7 @@ namespace SquashClash.Runtime.Visual
                 Still=waitingToServe,Stroke=cue,Crouch=crouch,SplitHip=mobility.SplitHip,Tired=tired,BallYaw=headYaw,
                 Spare=body!=null&&rally.Phase==RallyPhase.PointOver?float.MaxValue:opponentIn,Mood=Mood,
                 Shoulder=new Vector3(holds*.205f,.50f,0),Arm=ArmAndRacket,
-                Held=human&&swing!=null&&swing.Phase!=SwingPhase.Impact&&swing.Phase!=SwingPhase.AirFollowThrough,Racket=racketPosition,
+                Held=human&&!meets&&swing!=null&&swing.Phase!=SwingPhase.Impact&&swing.Phase!=SwingPhase.AirFollowThrough,Racket=racketPosition,
                 Pull=human&&preview!=null&&preview.M24!=null&&preview.M24.Active&&preview.M24.HasAim?Mathf.Clamp01(preview.M24.P):0
             });
             hip=motion.Hip+new Vector3(0,0,-Follow.Forward); // the knees already give with the stroke itself
@@ -839,6 +878,8 @@ namespace SquashClash.Runtime.Visual
             if(-s>=StrokeTiming.SwingOver)return;
             // A stroke nobody announced starts where the racket was put for the contact.
             if(!downswing){downswing=true;swingAt=racketPosition;}
+            // The player's was going to the planned point: the ball was met wherever the finger let go.
+            if(meets&&contactAge>=0&&!met){met=true;swingAt=transform.InverseTransformPoint(deliveredAt);}
             racketPosition=RacketPath.After(swingAt,VolleyPose?VolleyFollowPose(side,volleyHeight):finish,line,-s,VolleyPose||Shape==StrokeShape.Drop?.55f:1);
         }
 

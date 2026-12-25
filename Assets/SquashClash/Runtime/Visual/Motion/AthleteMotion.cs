@@ -12,6 +12,10 @@ namespace SquashClash.Runtime.Visual
     {
         // DEV toggle, on by default: off draws the previous legs and hips, for a side by side comparison.
         public static bool Enabled { get; set; } = true;
+        // A proposal waiting for the PO, off by default: it changes rule E1 (16 Nov), by which the player's racket stays where SwingView has it until the
+        // ball has been hit and gets to it 60 ms later. On, the racket is prepared for the contact the rally already knows, waits close behind the ball
+        // until the finger lets go, and goes through it as it is hit. A ball nobody hits is let go without a stroke.
+        public static bool RacketMeetsTheBall { get; set; }
 
         public struct Input
         {

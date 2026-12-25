@@ -30,7 +30,8 @@ namespace SquashClash.Capture
     //   scripts/capture.sh <set> <dir> ZMotionCapture
     // Environment: SQUASH_MOTION_SEED (5), SQUASH_MOTION_SKIP seconds (2), SQUASH_MOTION_SECONDS (12), SQUASH_MOTION_LEVEL Easy|Medium|Hard.
     // To look at one stroke quickly: SQUASH_MOTION_STREAMS (all, or a list as rival-side,match) and SQUASH_MOTION_DRAW from-to,from-to in frames: the
-    // rest of the rally still runs and frames.csv is still whole. SQUASH_MOTION_OLD=1 draws the previous movement with the same play.
+    // rest of the rally still runs and frames.csv is still whole. SQUASH_MOTION_OLD=1 draws the previous figures with the same play;
+    // SQUASH_MOTION_RACKET=1 the proposal about rule E1 (the player's racket meets the ball as it is hit).
     // SQUASH_MOTION_MATCH=points plays a match with its serves instead of a rally; SQUASH_MOTION_LEFT=1 gives the player the left hand;
     // SQUASH_MOTION_STYLE=Fondista|Definidor|Completo picks the rival and SQUASH_MOTION_ENERGY=0..100 starts both with that energy;
     // SQUASH_MOTION_MISS=ms is the player's timing error, so points end; SQUASH_MOTION_COURT=Barrio|Cobre|Noche|Show picks the court;
@@ -101,7 +102,7 @@ namespace SquashClash.Capture
             }
             finally
             {
-                PointEndFreeze.Reset(); AthleteLight.Silhouettes = true; AthleteMotion.Enabled = s.Motion; TiredPose.Enabled = s.Tired;
+                PointEndFreeze.Reset(); AthleteLight.Silhouettes = AthleteModel.Hands = true; AthleteMotion.RacketMeetsTheBall = false; AthleteMotion.Enabled = s.Motion; TiredPose.Enabled = s.Tired;
                 Application.targetFrameRate = s.FrameRate; AudioListener.volume = s.Volume; Time.captureDeltaTime = s.CaptureDelta;
                 FirstRunFlow.OpenAtBootOverride = s.OpenAtBoot; SafeAreaLayout.Simulation = s.SafeArea;
                 AppBootstrap.MetricsDirectoryOverride = s.MetricsOverride;
@@ -111,7 +112,8 @@ namespace SquashClash.Capture
 
         private IEnumerator Boot()
         {
-            SaveState(); FirstRunFlow.OpenAtBoot = false; AthleteMotion.Enabled = AthleteLight.Silhouettes = Env("SQUASH_MOTION_OLD", "0") != "1";
+            SaveState(); FirstRunFlow.OpenAtBoot = false; AthleteMotion.Enabled = AthleteLight.Silhouettes = AthleteModel.Hands = Env("SQUASH_MOTION_OLD", "0") != "1";
+            AthleteMotion.RacketMeetsTheBall = Env("SQUASH_MOTION_RACKET", "0") == "1";
             if (AppBootstrap.Instance != null) { UnityEngine.Object.Destroy(AppBootstrap.Instance.gameObject); yield return null; }
             SafeAreaLayout.Simulate(new Vector2(Width, Height), new Rect(0, Bottom, Width, Height - Top - Bottom));
             yield return SceneManager.LoadSceneAsync("Main"); yield return null; yield return null;
