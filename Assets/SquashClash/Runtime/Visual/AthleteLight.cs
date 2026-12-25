@@ -1,6 +1,5 @@
 using SquashClash.Core.Court;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace SquashClash.Runtime.Visual
 {
@@ -13,8 +12,6 @@ namespace SquashClash.Runtime.Visual
         // The same for the silhouettes on the floor: off, there is only the soft shadow at the feet.
         public static bool Silhouettes { get; set; } = true;
 
-        // The LightMode of the pass that draws them.
-        public const string SilhouettePass = "UniversalForwardOnly";
 
         // Toward the main light. Shade is the tint of the surfaces it does not reach.
         public Vector3 Key;
@@ -85,8 +82,7 @@ namespace SquashClash.Runtime.Visual
             }
         }
 
-        // `onCourt`: there is a floor under them to take the silhouette. The portraits have none.
-        public static void Apply(Material material, CourtThemeId court, bool onCourt = false)
+        public static void Apply(Material material, CourtThemeId court)
         {
             var light = For(Enabled ? court : CourtThemeId.Cobre);
             material.SetVector(LightDir, light.Key);
@@ -98,10 +94,15 @@ namespace SquashClash.Runtime.Visual
             material.SetColor(BounceColor, light.Bounce);
             material.SetVector(GroundShade, light.Ground);
             material.SetColor(GlossColor, light.Gloss);
-            material.SetColor(CastColor, onCourt && Silhouettes ? For(court).Cast : Color.clear);
-            material.SetShaderPassEnabled(SilhouettePass, onCourt && Silhouettes); // nobody pays for a pass that draws nothing
-            material.SetVector(CastLean, For(court).Lean);
-            if (onCourt) material.renderQueue = (int)RenderQueue.Geometry + 100; // after the floor, which the silhouette darkens
+        }
+
+        // The same for the material of their silhouettes. Switched off, it is not drawn at all.
+        public static void ApplyCast(Material material, CourtThemeId court)
+        {
+            var light = For(court);
+            material.SetColor(CastColor, light.Cast);
+            material.SetVector(CastLean, light.Lean);
+            material.SetShaderPassEnabled("SRPDefaultUnlit", Silhouettes);
         }
 
         // The colour the shader gives a point of a player: `view` goes toward the camera, `height` is metres above the floor, `alpha` the vertex alpha.

@@ -8,7 +8,7 @@ namespace SquashClash.Runtime.Visual
     public static class VisualKit
     {
         public static readonly Color Skin=new Color(.96f,.74f,.58f),SkinDark=new Color(.62f,.42f,.30f),Ink=new Color(.10f,.12f,.16f);
-        private static Material toon,studio,shadow;
+        private static Material toon,studio,silhouette,shadow;
         private static Texture2D soft;
         public static Shader ToonShader=>Resources.Load<Shader>("Visual/Toon");
         public static Shader FxShader=>Resources.Load<Shader>("Visual/Fx");
@@ -28,6 +28,19 @@ namespace SquashClash.Runtime.Visual
             {
                 if (studio == null) studio = NewAthletes("Studio · athletes");
                 return studio;
+            }
+        }
+        // The second material of every part of a player on a court: their silhouettes on the floor, drawn together after all the bodies.
+        public static Material Silhouette
+        {
+            get
+            {
+                if (silhouette == null)
+                {
+                    silhouette = new Material(Resources.Load<Shader>("Visual/Silhouette")) { name = "Athletes · silhouettes", hideFlags = HideFlags.HideAndDontSave };
+                    AthleteLight.ApplyCast(silhouette, SquashClash.Core.Court.CourtThemeId.Cobre);
+                }
+                return silhouette;
             }
         }
         // Lit as Cobre until a court is built (AthleteLight).

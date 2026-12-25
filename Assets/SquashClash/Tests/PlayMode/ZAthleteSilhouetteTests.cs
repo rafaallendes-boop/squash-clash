@@ -1,11 +1,14 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using SquashClash.Core.Court;
+using SquashClash.Core.Players;
 using SquashClash.Runtime.Ball;
 using SquashClash.Runtime.Court;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.TestTools;
 using Lens = UnityEngine.Camera;
 
@@ -49,7 +52,7 @@ namespace SquashClash.Runtime.Tests
         public IEnumerator Cleanup()
         {
             AthleteLight.Silhouettes = true;
-            court.Build(CourtDimensions.Standard()); // the shared material goes back to Cobre
+            court.Build(CourtDimensions.Standard()); // the shared materials go back to Cobre
             lens.targetTexture = null;
             foreach (var one in made) Object.Destroy(one);
             made.Clear();
@@ -58,7 +61,7 @@ namespace SquashClash.Runtime.Tests
         }
 
         // A flat plate `height` metres over the floor, `from` metres away from the middle of the picture.
-        private GameObject Hang(Material material, Vector2 from, float height)
+        private GameObject Hang(Vector2 from, float height, params Material[] materials)
         {
             var mesh = VisualKit.BillboardQuad("Plate");
             made.Add(mesh);
@@ -67,7 +70,7 @@ namespace SquashClash.Runtime.Tests
             plate.transform.SetPositionAndRotation(new Vector3(Spot.x + from.x, height, Spot.y + from.y), Quaternion.LookRotation(Vector3.down, Vector3.forward));
             plate.transform.localScale = Vector3.one * Plate;
             plate.GetComponent<MeshFilter>().sharedMesh = mesh;
-            plate.GetComponent<MeshRenderer>().sharedMaterial = material;
+            plate.GetComponent<MeshRenderer>().sharedMaterials = materials;
             return plate;
         }
 
@@ -99,7 +102,7 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(light.Lean.y, Is.GreaterThan(.2f), id + ": it falls toward the camera, in front of the legs");
                 Assert.That(light.Cast.a, Is.InRange(.2f, .6f), id + ": it shows, and the lines and the ball's own shadow still show in it");
                 Color bare = Look(light.Lean), other = Look(-light.Lean);
-                var plate = Hang(VisualKit.Toon, Vector2.zero, 1);
+                var plate = Hang(Vector2.zero, 1, VisualKit.Toon, VisualKit.Silhouette);
                 Color dark = Look(light.Lean);
                 Assert.That(ShaderProbe.Worst(dark, Under(bare, light)), Is.LessThanOrEqualTo(3f / 255), $"{id}: the floor was {bare}, under the body {dark}");
                 Assert.That(ShaderProbe.Worst(bare, dark), Is.GreaterThan(12f / 255), id + ": it can be seen");
@@ -114,8 +117,8 @@ namespace SquashClash.Runtime.Tests
             court.Build(CourtDimensions.Standard(), CourtThemeId.Show);
             var light = AthleteLight.For(CourtThemeId.Show);
             Color bare = Look(light.Lean);
-            Hang(VisualKit.Toon, Vector2.zero, 1);
-            Hang(VisualKit.Toon, light.Lean * .5f, .5f); // on the same ray of light, half way down
+            Hang(Vector2.zero, 1, VisualKit.Toon, VisualKit.Silhouette);
+            Hang(light.Lean * .5f, .5f, VisualKit.Toon, VisualKit.Silhouette); // on the same ray of light, half way down
             Color dark = Look(light.Lean);
             Assert.That(ShaderProbe.Worst(bare, dark), Is.GreaterThan(12f / 255), "it can be seen");
             Assert.That(ShaderProbe.Worst(dark, Under(bare, light)), Is.LessThanOrEqualTo(3f / 255), "an arm over the trunk is not darker than the trunk");
@@ -131,25 +134,51 @@ namespace SquashClash.Runtime.Tests
             made.Add(ball);
             foreach (var material in new[] { ball, VisualKit.ToonStudio })
             {
-                var plate = Hang(material, Vector2.zero, 1);
+                var plate = Hang(Vector2.zero, 1, material);
                 Assert.That(ShaderProbe.Worst(bare, Look(lean)), Is.Zero, material.name);
                 Object.DestroyImmediate(plate);
             }
         }
 
+        // One material for all of them, after every body: the renderer draws the two players' silhouettes in one go, instead of changing state twice
+        // for each part of a body.
         [Test]
-        public void OnlyThePlayersOnACourt_PayForIt()
+        public void TheSilhouettes_AreDrawnTogether_AfterTheBodies()
         {
             court.Build(CourtDimensions.Standard(), CourtThemeId.Show);
-            Assert.That(VisualKit.Toon.GetShaderPassEnabled(AthleteLight.SilhouettePass), Is.True, "on the court");
-            Assert.That(VisualKit.ToonStudio.GetShaderPassEnabled(AthleteLight.SilhouettePass), Is.False, "a portrait has no floor");
+            Material cast = null;
+            for (int f = 0; f < 2; f++)
+            {
+                var figure = new GameObject("Figure").AddComponent<CharacterView>();
+                figure.transform.SetParent(root.transform, false);
+                figure.Initialize(f == 0, f == 0 ? CharacterView.HumanPalette : CharacterView.RivalPalette);
+                var parts = figure.GetComponentsInChildren<MeshRenderer>().Where(part => part.sharedMaterial == VisualKit.Toon).ToArray();
+                Assert.That(parts.Length, Is.EqualTo(13));
+                foreach (var part in parts)
+                {
+                    var materials = part.sharedMaterials;
+                    Assert.That(materials.Length, Is.EqualTo(2), part.name + ": its silhouette is a material of its own");
+                    if (cast == null) cast = materials[1];
+                    Assert.That(materials[1], Is.SameAs(cast), part.name + ": the same one for both players");
+                    Assert.That(materials[0].passCount + materials[1].passCount, Is.EqualTo(2), part.name);
+                }
+            }
+            Assert.That(cast.renderQueue, Is.GreaterThan(VisualKit.Toon.renderQueue), "after the bodies");
+            Assert.That(cast.renderQueue, Is.LessThanOrEqualTo((int)RenderQueue.GeometryLast), "and before the lines, the trails and the ball's own shadow");
+        }
+
+        [Test]
+        public void OnlyThePlayersOnACourt_CastOne()
+        {
+            var portrait = new GameObject("Portrait").AddComponent<CharacterView>();
+            portrait.transform.SetParent(root.transform, false);
+            portrait.InitializePortrait(PlayerCatalog.ReferenceId);
+            foreach (var part in portrait.GetComponentsInChildren<MeshRenderer>()) Assert.That(part.sharedMaterials.Length, Is.EqualTo(1), part.name + ": a portrait has no floor");
             var ball = new GameObject("Ball");
             ball.transform.SetParent(root.transform, false);
             ball.AddComponent<BallView>().Initialize(null, .02f);
-            Assert.That(ball.GetComponent<MeshRenderer>().sharedMaterial.GetShaderPassEnabled(AthleteLight.SilhouettePass), Is.False, "the ball has its own shadow");
-            AthleteLight.Silhouettes = false;
-            court.Build(CourtDimensions.Standard(), CourtThemeId.Show);
-            Assert.That(VisualKit.Toon.GetShaderPassEnabled(AthleteLight.SilhouettePass), Is.False, "switched off, it is not drawn at all");
+            Assert.That(ball.GetComponent<MeshRenderer>().sharedMaterials.Length, Is.EqualTo(1), "the ball has its own shadow");
+            Assert.That(ball.GetComponent<MeshRenderer>().sharedMaterial.passCount, Is.EqualTo(1));
         }
 
         [Test]
@@ -159,7 +188,7 @@ namespace SquashClash.Runtime.Tests
             court.Build(CourtDimensions.Standard(), CourtThemeId.Show);
             Vector2 lean = AthleteLight.For(CourtThemeId.Show).Lean;
             Color bare = Look(lean);
-            Hang(VisualKit.Toon, Vector2.zero, 1);
+            Hang(Vector2.zero, 1, VisualKit.Toon, VisualKit.Silhouette);
             Assert.That(ShaderProbe.Worst(bare, Look(lean)), Is.Zero);
         }
     }

@@ -20,6 +20,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace SquashClash.Capture
 {
@@ -27,7 +28,8 @@ namespace SquashClash.Capture
     // after it show the same play, frame by frame. Four streams: the whole phone through the unchanged match camera and HUD (match), a crop of
     // that same picture around each player at full resolution (human, rival), and a close camera at the side of each player (human-side,
     // rival-side). frames.csv has what was drawn: bodies, hips, shoes, racket and contacts. Separate capture assembly: no regression counts.
-    //   scripts/capture.sh <set> <dir> ZMotionCapture
+    //   scripts/capture.sh <set> <dir> ZMotionCapture.SeededRallyFrameByFrame
+    // and FrozenMoments_CostOfDrawing measures that same rally instead of filming it (cost.json).
     // Environment: SQUASH_MOTION_SEED (5), SQUASH_MOTION_SKIP seconds (2), SQUASH_MOTION_SECONDS (12), SQUASH_MOTION_LEVEL Easy|Medium|Hard.
     // To look at one stroke quickly: SQUASH_MOTION_STREAMS (all, or a list as rival-side,match) and SQUASH_MOTION_DRAW from-to,from-to in frames: the
     // rest of the rally still runs and frames.csv is still whole. SQUASH_MOTION_OLD=1 draws the previous figures with the same play;
@@ -52,6 +54,7 @@ namespace SquashClash.Capture
         private UnityEngine.Camera camera; private RenderTexture target; private PanelSettings panel;
         private double now;
         private int humanStrokes, rivalStrokes;
+        private long posing; // stopwatch ticks spent posing both figures in the last frame
 
         private static readonly string[] TouchedPrefs = { FirstRunFlow.LevelKey, "sc.firstRun.guidedRally", Handedness.Key };
         private sealed class Saved
@@ -188,7 +191,9 @@ namespace SquashClash.Capture
         {
             app.Host.Advance(1d / 60); controller.ProcessPending(); rally.Tick(); now += 1d / 60;
             swing.Tick(Frame); fx.Tick(Frame);
+            long start = Stopwatch.GetTimestamp();
             if (!PointEndFreeze.Active) foreach (var figure in figures) figure.Animate(Frame);
+            posing = Stopwatch.GetTimestamp() - start;
             foreach (var pose in poses) pose.Apply();
         }
 
@@ -199,6 +204,58 @@ namespace SquashClash.Capture
             image.ReadPixels(new Rect(r.x, r.y, r.width, r.height), 0, 0, false);
             RenderTexture.active = previous;
             File.WriteAllBytes(path, image.EncodeToJPG(92)); UnityEngine.Object.Destroy(image);
+        }
+
+        // What a frame costs on this machine. Moments of the rally are drawn many times over with one thing changed at a time, in turns, so that a
+        // machine that is busy or hot hurts every variant alike; the GPU is waited for. The phone's own numbers need the phone.
+        [UnityTest, Timeout(600000)] public IEnumerator FrozenMoments_CostOfDrawing()
+        {
+            const int moments = 10, rounds = 6, draws = 24;
+            string directory = Path.Combine(Env("SQUASH_CAPTURE_DIR", Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "capture")), Env("SQUASH_CAPTURE_SET", "motion"));
+            Directory.CreateDirectory(directory);
+            yield return Boot();
+            for (int f = 0; f < 2; f++) side[f].gameObject.SetActive(false);
+            var smooth = new RenderTexture(Width, Height, 24) { antiAliasing = 4 }; smooth.Create();
+            var probe = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+            bool silhouettes = AthleteLight.Silhouettes; var theme = app.ActiveCourtTheme;
+            string[] names = { "drawn", "no silhouettes", "msaa 4x" };
+            var spent = new[] { new List<double>(), new List<double>(), new List<double>() }; var stats = new long[3, 3]; var pose = new List<double>();
+            void Use(int v)
+            {
+                AthleteLight.Silhouettes = silhouettes && v != 1; AthleteLight.ApplyCast(VisualKit.Silhouette, theme);
+                camera.targetTexture = v == 2 ? smooth : target;
+            }
+            for (int i = 0; i < 120; i++) { Advance(); if (i % 60 == 0) yield return null; }
+            for (int m = 0; m < moments; m++)
+            {
+                for (int i = 0; i < 72; i++) { Advance(); pose.Add(posing * 1e6 / Stopwatch.Frequency); }
+                for (int v = 0; v < 3; v++)
+                {
+                    Use(v); yield return null; yield return null;
+                    stats[v, 0] += UnityEditor.UnityStats.drawCalls; stats[v, 1] += UnityEditor.UnityStats.setPassCalls; stats[v, 2] += UnityEditor.UnityStats.triangles;
+                }
+                for (int r = 0; r < rounds; r++)
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int v = r % 2 == 0 ? k : 2 - k; Use(v);
+                        camera.Render(); Wait(); // nothing of the variant before it is left in the queue
+                        long start = Stopwatch.GetTimestamp();
+                        for (int d = 0; d < draws; d++) camera.Render();
+                        Wait();
+                        spent[v].Add((Stopwatch.GetTimestamp() - start) * 1e3 / Stopwatch.Frequency / draws);
+                    }
+            }
+            void Wait() { var was = RenderTexture.active; RenderTexture.active = camera.targetTexture; probe.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = was; }
+            string N(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+            double At(List<double> list, double part) { var sorted = new List<double>(list); sorted.Sort(); return sorted[Mathf.Min(sorted.Count - 1, (int)(sorted.Count * part))]; }
+            var json = new StringBuilder("{\"device\":\"" + SystemInfo.graphicsDeviceName + "\",\"size\":\"" + Width + "x" + Height + "\",\"poseMicrosP50\":" + N(At(pose, .5)) + ",\"poseMicrosP95\":" + N(At(pose, .95)));
+            for (int v = 0; v < 3; v++)
+                json.Append(",\"" + names[v] + "\":{\"msP25\":" + N(At(spent[v], .25)) + ",\"msP50\":" + N(At(spent[v], .5)) + ",\"msP75\":" + N(At(spent[v], .75)) + ",\"drawCalls\":" + N(stats[v, 0] / (double)moments) +
+                    ",\"setPass\":" + N(stats[v, 1] / (double)moments) + ",\"triangles\":" + N(stats[v, 2] / (double)moments) + "}");
+            File.WriteAllText(Path.Combine(directory, "cost.json"), json.Append("}\n").ToString());
+            Use(0); smooth.Release(); UnityEngine.Object.Destroy(smooth); UnityEngine.Object.Destroy(probe);
+            yield return Shutdown();
+            Debug.Log("[SquashClash] motion cost: " + json);
         }
 
         private void PlaceSideCameras()

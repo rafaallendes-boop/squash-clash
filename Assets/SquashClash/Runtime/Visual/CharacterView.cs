@@ -254,6 +254,8 @@ namespace SquashClash.Runtime.Visual
             // SP-97: the figure's own teardrop racket. SwingView keeps VisualKit.Racket (hidden), and the head still follows its path (E1).
             racket=VisualKit.Part("Racket",transform,Own(RacketMesh(new AthleteModel(Look))),toon).transform;
             racket.localScale=RacketScale;
+            // On a court there is a floor to take their silhouette.
+            if(!portrait){var both=new[]{toon,VisualKit.Silhouette};foreach(var part in GetComponentsInChildren<MeshRenderer>(true))part.sharedMaterials=both;}
             shadow=VisualKit.Part("Contact shadow",transform,Own(VisualKit.FloorQuad("Figure shadow")),VisualKit.ContactShadow).transform;
             shadow.localPosition=ShadowRest;shadow.localScale=new Vector3(BlobShadowLook.Footprint.x,1,BlobShadowLook.Footprint.y);
             parts=System.Array.ConvertAll(GetComponentsInChildren<MeshRenderer>(true),part=>part.transform);
