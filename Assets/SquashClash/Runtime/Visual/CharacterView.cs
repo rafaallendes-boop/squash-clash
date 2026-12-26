@@ -748,13 +748,15 @@ namespace SquashClash.Runtime.Visual
                     var line=aim;bool hitting=onTheBall&&(swingDriven&&!meets?contactLock||preContactReference:Mathf.Abs(cue.Seconds)<.08f);
                     float most=dt*(hitting?70:cue.Exists&&cue.Seconds<0?36:24);bool held=racketAxis!=Vector3.zero&&!taken;
                     aim=RacketAxis(line,sign,hip,hip+spine*new Vector3(holds*.44f,.25f,-.08f));if(held)aim=Vector3.RotateTowards(racketAxis,aim,most,0);
-                    aim=AroundTheBody(aim,hip,spine,headAt);
+                    var clear=AroundTheBody(aim,hip,spine,headAt,out float still);
                     if(held)
                     {
-                        aim=Vector3.RotateTowards(racketAxis,aim,most,0);
-                        aim=WithinReach(line,Vector3.RotateTowards(racketAxis,Past(aim,hip,spine,headAt,out _),Mathf.Max(most,dt*46),0));
+                        // A wrist that stops half way takes the nearest way out from there.
+                        aim=Vector3.RotateTowards(racketAxis,clear,most,0);
+                        if(still>.004f||aim!=clear)aim=Vector3.RotateTowards(racketAxis,Past(aim,hip,spine,headAt,out _),Mathf.Max(most,dt*46),0);
+                        clear=WithinReach(line,aim);
                     }
-                    racketAxis=aim;
+                    racketAxis=clear;
                 }
                 aim=racketAxis;
             }
@@ -1044,17 +1046,17 @@ namespace SquashClash.Runtime.Visual
         }
 
         // The racket is where it is: the hand that holds it, and the shaft, go around the player's own trunk and head, within the arm.
-        private Vector3 AroundTheBody(Vector3 aim,Vector3 hip,Quaternion spine,Vector3 head)
+        private Vector3 AroundTheBody(Vector3 aim,Vector3 hip,Quaternion spine,Vector3 head,out float still)
         {
-            var best=Past(aim,hip,spine,head,out float least);
+            var best=Past(aim,hip,spine,head,out float least);still=least;
             if(least<=.004f&&Vector3.Dot(best,racketAxis)>.8f)return best;
             // From where it was heading there may be no way out, or only one on the other side of the body: then the way it is held, from below,
             // or from the front of the chest. A quarter of a turn is worth a hand a few centimetres into the shirt.
             least+=Turned(best);
-            for(int n=0;n<3;n++)
+            for(int n=0;n<3&&least>.01f;n++)
             {
-                var way=Past(n==0&&racketAxis!=Vector3.zero?racketAxis:n<2?Vector3.up:spine*new Vector3(0,.2f,1),hip,spine,head,out float left);left+=Turned(way);
-                if(left<least-.01f){least=left;best=way;}
+                var way=Past(n==0&&racketAxis!=Vector3.zero?racketAxis:n<2?Vector3.up:spine*new Vector3(0,.2f,1),hip,spine,head,out float left);float price=left+Turned(way);
+                if(price<least-.01f){least=price;best=way;still=left;}
             }
             return best;
         }
