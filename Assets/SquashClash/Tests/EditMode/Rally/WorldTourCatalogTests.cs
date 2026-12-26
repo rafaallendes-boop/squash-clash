@@ -194,6 +194,16 @@ namespace SquashClash.Core.Tests.Rally
             Assert.Throws<InvalidDataException>(() => WorldTourCatalog.Parse(source.Replace(from, to)));
         }
 
+        [Test]
+        public void AnUnknownLandscapeIsRejectedEvenWhenAllOpponentsAreValid()
+        {
+            const string country = "\"country\": \"EG\"";
+            string source = Json;
+            Assert.That(source, Does.Contain(country));
+            Assert.Throws<InvalidDataException>(() =>
+                WorldTourCatalog.Parse(source.Replace(country, country + ", \"landscape\": \"Unknown\"")));
+        }
+
         [TestCase(4)]
         [TestCase(12)]
         public void GatesRequireMoreThanWinsAndLessThanPerfection(int required)
