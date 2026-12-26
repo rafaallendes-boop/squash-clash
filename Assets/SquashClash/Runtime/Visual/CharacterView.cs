@@ -60,6 +60,7 @@ namespace SquashClash.Runtime.Visual
         private const float ContactWindowEnd=SwingView.ReachSeconds+ContactHalfWindow;
         // A longer ease lowers the geometric speed peak; this is a duration, not a velocity clamp.
         private const float HumanFollowSeconds=.28f;
+        private const float HumanFollowSpeed=7.8f;
         // Return during SwingView's existing hold, ending with its 540 ms Impact: the finish is held long enough to be seen.
         private const float HumanReturnStart=.34f,HumanReturnSeconds=.20f;
         public const float SplitStepSeconds=.24f,TrailFadeSeconds=.14f,MaxFootSwing=.26f,MaxStride=1.5f;
@@ -155,7 +156,7 @@ namespace SquashClash.Runtime.Visual
         private Mesh RacketMesh(AthleteModel model)
         {
             var mesh = VisualKit.TeardropRacket("Figure racket", Look.Frame, VisualKit.Ink, RacketStrings);
-            if (hands) model.Fist(mesh, RacketScale, GripBack);
+            if (hands && loose == null) model.Fist(mesh, RacketScale, GripBack);
             paintedFrame = Look.Frame; paintedSkin = Look.Kit.Skin;
             return mesh;
         }
@@ -171,6 +172,18 @@ namespace SquashClash.Runtime.Visual
             holding = arm;
             for (int i = 0; i < 2; i++) lower[i].GetComponent<MeshFilter>().sharedMesh = forearms[hands && i != arm ? i : 2];
         }
+
+        // For a pose that spins the racket: the hand goes from the racket to the forearm, in the place where it is now, and the racket turns inside.
+        internal void LetTheRacketTurn()
+        {
+            if (!hands || loose != null) return;
+            var model = new AthleteModel(Look); var arm = lower[holding];
+            loose = Own(new Mesh { name = "Athlete forearm with its hand" });
+            model.ClosedArm(loose, RacketScale, GripBack, arm.worldToLocalMatrix * racket.localToWorldMatrix);
+            arm.GetComponent<MeshFilter>().sharedMesh = loose;
+            racket.GetComponent<MeshFilter>().sharedMesh = Own(RacketMesh(model));
+        }
+        private Mesh loose;
 
         internal void SetTitan(TitanLook look)
         {
@@ -620,8 +633,10 @@ namespace SquashClash.Runtime.Visual
             // Running to the ball the take-back leads the weight, so the racket is back before the player arrives.
             else if(!human&&early>0){target=Vector3.Lerp(rest,back,Mathf.Min(1,1.5f*early));rate=16;}
             else{target=rest;rate=7;}
-            float nearer=1-Mathf.Exp(-dt*rate);
+            float nearer=1-Mathf.Exp(-dt*rate);var was=racketPosition;
             racketPosition=contactLock||preContactReference?target:carried&&(!human||meets)?round.Between(racketPosition,target,nearer):Vector3.Lerp(racketPosition,target,nearer);
+            // The way round the body is longer than the straight one, not faster.
+            if(carried&&swingDriven&&!meets&&swingPhase==SwingPhase.Impact&&!contactLock)racketPosition=Vector3.MoveTowards(was,racketPosition,HumanFollowSpeed*dt);
             if(carried&&(!human||meets))SwingAtTheBall(sign,missed,cleanFollow,round);
 
             var shoulderOffset = new Vector3(holds * .205f, .50f, 0);
@@ -702,7 +717,8 @@ namespace SquashClash.Runtime.Visual
             var face=ToCamera-aim*Vector3.Dot(ToCamera,aim);
             racket.localPosition=racketPosition;
             racket.localRotation=Quaternion.LookRotation(aim,face.sqrMagnitude>.02f?face:Vector3.up);
-            float pop=!human&&strokeClock>=0&&!missed?1-Smooth(strokeClock/.16f):0;
+            // The hit used to be shown by a racket that swelled. A racket with a hand on it would take the hand off the arm.
+            float pop=!human&&!hands&&strokeClock>=0&&!missed?1-Smooth(strokeClock/.16f):0;
             racket.localScale=RacketScale*(contactLock?1:1+.25f*pop);
 
             freeTuck=Mathf.Lerp(freeTuck,across&&winding&&!striking?1:0,blend);freeOpen=Mathf.Lerp(freeOpen,across&&striking&&!missed?1:0,blend);
@@ -759,7 +775,7 @@ namespace SquashClash.Runtime.Visual
             if(!playing||rally.Phase!=(human?RallyPhase.RivalReception:RallyPhase.HumanReception)){splitTaken=false;return;}
             if(human){if(rally.RivalStrokeAhead(out long step,out _))opponentIn=SecondsTo(step);}
             // The volley only counts once it has been chosen: the split step is one, and it is for the hit.
-            else{var plan=controller==null?default:controller.VolleyCommitted||!controller.Plan.Exists?controller.ShownPlan:controller.Plan;if(plan.Exists&&plan.TStarStep>=0)opponentIn=SecondsTo(plan.TStarStep);}
+            else{var plan=controller!=null?controller.ShownPlan:default;if(plan.Exists&&plan.TStarStep>=0)opponentIn=SecondsTo(plan.TStarStep);}
             if(splitTaken||opponentIn<=0||opponentIn>SplitLead)return;
             TriggerSplitStep();splitTaken=true;
         }

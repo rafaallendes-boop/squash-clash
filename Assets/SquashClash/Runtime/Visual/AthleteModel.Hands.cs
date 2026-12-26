@@ -87,6 +87,20 @@ namespace SquashClash.Runtime.Visual
             vertices.Clear(); normals.Clear(); colours.Clear(); triangles.Clear();
         }
 
+        // The forearm with that same hand closed at its end, for a racket that spins in it. `place` takes a point of the racket to the forearm.
+        public void ClosedArm(Mesh mesh, Vector3 racketScale, float grip, Matrix4x4 place)
+        {
+            var hand = new Mesh(); Fist(hand, racketScale, grip);
+            GripArm(mesh);
+            var points = new List<Vector3>(mesh.vertices); var normal = new List<Vector3>(mesh.normals); var paint = new List<Color>(mesh.colors); var faces = new List<int>(mesh.triangles);
+            int first = points.Count; var turn = place.inverse.transpose;
+            foreach (var point in hand.vertices) points.Add(place.MultiplyPoint3x4(point));
+            foreach (var one in hand.normals) normal.Add(turn.MultiplyVector(one).normalized);
+            paint.AddRange(hand.colors); foreach (int corner in hand.triangles) faces.Add(first + corner);
+            mesh.SetVertices(points); mesh.SetNormals(normal); mesh.SetColors(paint); mesh.SetTriangles(faces, 0); mesh.RecalculateBounds();
+            Object.Destroy(hand);
+        }
+
         // The forearm that ends inside the hand on the handle.
         public void GripArm(Mesh mesh)
         {

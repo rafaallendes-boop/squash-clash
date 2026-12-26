@@ -23,7 +23,7 @@ namespace SquashClash.Runtime.Tests
         private sealed class Shot { public int At, Who; public bool Missed; public Vector3 Contact, Met; }
         private sealed class Drawn
         {
-            public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2], Toe = new Vector3[2], Heel = new Vector3[2]; public bool[] Down = new bool[2]; public RallyPhase Phase; public Vector3 Racket, Hip, Waist, Neck, Head, Hand; public Quaternion Trunk; public int Lead; public float Yaw, Grip, Side, Speed; public float[] Knee = new float[2];
+            public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2], Toe = new Vector3[2], Heel = new Vector3[2]; public bool[] Down = new bool[2]; public RallyPhase Phase; public Vector3 Racket, Hip, Waist, Neck, Head, Hand; public Quaternion Trunk; public int Lead; public float Yaw, Grip, Side, Speed, Split, Size; public float[] Knee = new float[2];
         }
         private AppBootstrap app; private ShotController controller; private SwingView swing; private StrokeFx fx; private RallyDirector rally;
         private readonly CharacterView[] figures = new CharacterView[2]; private readonly FigureArms[] arms = new FigureArms[2];
@@ -74,6 +74,7 @@ namespace SquashClash.Runtime.Tests
                 d.Waist = torso.position; d.Trunk = torso.rotation; d.Neck = torso.position + torso.up * .5f; d.Head = t.Find("Head").position;
                 d.Hand = t.TransformPoint((arms[f] ??= new FigureArms(t)).Wrist(figure.RacketHand < 0 ? 1 : 0));
                 d.Phase = rally.Phase; var body = f == 0 ? rally.Human : rally.Rival; d.Speed = body == null ? 0 : body.Velocity.magnitude;
+                d.Split = figure.SplitOpen; d.Size = t.Find("Racket").localScale.magnitude;
                 d.Racket = t.TransformPoint(figure.RacketLocalPosition); d.Yaw = figure.Yaw; d.Grip = figure.GripGap; d.Side = figure.RacketSign;
                 d.Lead = figure.LeadFootLocal == figure.ShoeLocal(0) ? 0 : 1; drawn[f].Add(d);
             }
@@ -251,6 +252,29 @@ namespace SquashClash.Runtime.Tests
                     Assert.That(Mathf.Abs(drawn[f][landed].Shoe[0].x - drawn[f][landed].Shoe[1].x), Is.GreaterThanOrEqualTo(.45f), which + ": feet apart");
                 }
             Assert.That(count, Is.GreaterThanOrEqualTo(2), "waits to look at");
+        }
+
+        // Most volleys on offer are left to bounce: a split step spent on one is missing when the ball is hit.
+        [UnityTest] public IEnumerator TheSplitStep_IsForTheHit_NotForAVolleyThatIsOnlyOffered([Values(9, 11)] long seed)
+        {
+            yield return Play(seed, 24);
+            int count = 0; var early = new StringBuilder();
+            for (int f = 0; f < 2; f++)
+                for (int n = 1; n < drawn[f].Count; n++)
+                {
+                    var d = drawn[f]; if (d[n - 1].Split > 0 || d[n].Split <= 0) continue;
+                    var hit = shots.Find(shot => shot.Who == 1 - f && shot.At >= n); if (hit == null || d[n].Phase != d[hit.At - 1].Phase) continue;
+                    count++; if (hit.At - n > 20) early.Append($"[{(f == 0 ? "human" : "rival")} hops at {n}, the hit is at {hit.At}] ");
+                }
+            Assert.That(count, Is.GreaterThan(6), "split steps to look at"); Assert.That(early.Length, Is.Zero, early.ToString());
+        }
+
+        // The hand is part of the racket: a racket that swells with the hit would take it off the arm.
+        [UnityTest] public IEnumerator TheRacket_KeepsItsSize_SoTheHandStaysOnTheArm()
+        {
+            yield return Play(5, 14);
+            for (int f = 0; f < 2; f++) foreach (var d in drawn[f]) Assert.That(d.Size, Is.EqualTo(drawn[f][0].Size).Within(1e-4f), f == 0 ? "human" : "rival");
+            Assert.That(shots.Exists(shot => shot.Who == 1 && !shot.Missed), Is.True, "the rival did hit");
         }
 
         // Seed 11 has balls met more than a metre from the body, on both sides.
