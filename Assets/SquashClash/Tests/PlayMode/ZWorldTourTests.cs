@@ -92,6 +92,8 @@ namespace SquashClash.Runtime.Tests
             yield return null;
             hud.Strokes.OnStroke(true, true, false, false);
             yield return Finish(true);
+            Assert.That(Find<Label>("rally-score-human").text, Is.EqualTo(rally.Match.Human.ToString()));
+            Assert.That(Find<Label>("rally-score-rival").text, Is.EqualTo(rally.Match.Rival.ToString()));
             Assert.That(Saved.Cups(0) & 3, Is.EqualTo(3));
             Assert.That(Saved.IsOpen(1), Is.True);
             Assert.That(Find<Label>("world-result-cups").text, Does.Contain("+2"));
@@ -109,6 +111,7 @@ namespace SquashClash.Runtime.Tests
             Refresh();
             yield return null;
             Assert.That(Find<Label>("career-progress").text, Does.StartWith("2/"));
+            Assert.That(Find<Label>("world-goals-1").text, Does.StartWith("Vuelve a ganar"));
             Assert.That(Find<Button>("career-stage-2").enabledSelf, Is.True);
         }
 
