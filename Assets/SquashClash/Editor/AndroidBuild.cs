@@ -51,7 +51,7 @@ namespace SquashClash.EditorTools
                     target = BuildTarget.Android,
                     options = BuildOptions.None,
                     // No SQUASH_GAMECENTER: Google's own service is later work.
-                    extraScriptingDefines = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Append(GameCenterBuild.ScriptingDefines(profile != "prod", false), "SQUASH_ANDROID_PROBE"))
+                    extraScriptingDefines = GameCenterBuild.ScriptingDefines(profile != "prod", false)
                 });
                 if (report.summary.result != BuildResult.Succeeded)
                     throw new InvalidOperationException($"Android build failed: {report.summary.result}, errors={report.summary.totalErrors}");
