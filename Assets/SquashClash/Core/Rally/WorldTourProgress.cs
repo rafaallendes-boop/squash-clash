@@ -14,6 +14,7 @@ namespace SquashClash.Core.Rally
     {
         public bool Writable => false;
         public int TotalCups => 0;
+        public int RequiredCups(int tourIndex) => 0;
         public bool IsOpen(int index) => false;
         public bool TourOpen(int tourIndex) => false;
         public int Cups(int index) => 0;

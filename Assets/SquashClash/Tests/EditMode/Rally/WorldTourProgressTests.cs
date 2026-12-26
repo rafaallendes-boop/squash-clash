@@ -154,6 +154,54 @@ namespace SquashClash.Core.Tests.Rally
             Assert.That(original.TotalCups, Is.EqualTo(20));
         }
 
+        [Test]
+        public void LegacyAllowanceIsFrozenAtImportAndNeverCreatesCups()
+        {
+            var fresh = WorldTourProgress.Parse(Catalog);
+            var migrated = WorldTourProgress.Parse(Catalog, legacy: "1:3");
+            Assert.That(migrated.TotalCups, Is.EqualTo(4));
+            Assert.That(migrated.RequiredCups(0), Is.Zero);
+            for (int i = 1; i < Catalog.Tours.Count; i++)
+            {
+                var tour = Catalog.Tours[i];
+                Assert.That(fresh.RequiredCups(i), Is.EqualTo(tour.RequiredCups));
+                int reduced = Math.Max(tour.FirstIndex + 1, tour.RequiredCups - 4);
+                Assert.That(migrated.RequiredCups(i), Is.EqualTo(reduced));
+            }
+            Assert.That(migrated.Record(4, Win), Is.EqualTo(1));
+            var saved = WorldTourProgress.Parse(Catalog, migrated.Serialize(), "1:8");
+            Assert.That(saved.TotalCups, Is.EqualTo(5));
+            Assert.That(saved.RequiredCups(2), Is.EqualTo(migrated.RequiredCups(2)));
+            Assert.That(saved.RequiredCups(2), Is.LessThan(fresh.RequiredCups(2)));
+            Assert.That(WorldTourProgress.Parse(Catalog, fresh.Serialize(), "1:8").RequiredCups(2),
+                Is.EqualTo(fresh.RequiredCups(2)));
+        }
+
+        [Test]
+        public void RaisingAGateAndChangingAnObjectiveCannotRelockOrPayForItTwice()
+        {
+            var progress = WorldTourProgress.Parse(Catalog);
+            for (int i = 0; i < 4; i++) progress.Record(i, Win);
+            Assert.That(progress.Record(0, new WorldFacts(true, perfects: 10)), Is.EqualTo(2));
+            Assert.That(progress.Record(1, Sweep), Is.EqualTo(6));
+            Assert.That(progress.Record(2, new WorldFacts(true, backhandPoints: 10)), Is.EqualTo(2));
+            Assert.That(progress.TourOpen(1), Is.True);
+            Assert.That(progress.Record(4, Win), Is.EqualTo(1));
+            int count = progress.TotalCups;
+            string json = Resources.Load<TextAsset>("WorldTour").text;
+            string revised = json.Replace("\"requiredCups\": " + Catalog.Tours[1].RequiredCups + ",", "\"requiredCups\": 10,")
+                .Replace("\"id\": \"perfect\"", "\"id\": \"better-aim\"");
+            var updated = WorldTourCatalog.Parse(revised);
+            Assert.That(updated.Stages[0].Technical.Id, Is.EqualTo("better-aim"));
+            Assert.That(updated.Tours[1].RequiredCups, Is.GreaterThan(count));
+            var after = WorldTourProgress.Parse(updated, progress.Serialize());
+            Assert.That(after.TourOpen(1), Is.True);
+            Assert.That(after.IsOpen(5), Is.True);
+            Assert.That(after.Cups(0), Is.EqualTo(3));
+            Assert.That(after.Record(0, Sweep), Is.EqualTo(4));
+            Assert.That(after.TotalCups, Is.EqualTo(count + 1));
+        }
+
         [TestCase("5:1111111111111111")]
         [TestCase("4:1010000000000000")]
         [TestCase("3:short")]
