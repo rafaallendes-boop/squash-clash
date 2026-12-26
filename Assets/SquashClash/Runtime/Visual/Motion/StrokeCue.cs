@@ -16,6 +16,8 @@ namespace SquashClash.Runtime.Visual
         public float Side;
         // The racket arm reaches across the body: a backhand.
         public bool Across;
+        // Which way the ball left: -1 down its own side wall, 1 across the court. 0 until it has: nothing in the body tells it before.
+        public float Crossed;
         // 0 a comfortable drive, 1 a full lunge.
         public float Depth;
         public CharacterView.StrokeShape Shape;
@@ -86,24 +88,83 @@ namespace SquashClash.Runtime.Visual
     {
         private const float Behind = .55f, Through = .70f, Down = 2.1f;
 
-        // The direction of the head at the ball. Lift: 0 flat, 1 steeply up.
-        public static Vector3 Line(float side, float lift) => new Vector3(-side * .22f, lift, -1).normalized;
+        // The direction of the head at the ball. Lift: 0 flat, 1 steeply up. Across: how far over the court for every metre toward the front wall.
+        public const float Ordinary = .22f;
+        public static Vector3 Line(float side, float lift, float across = Ordinary) => new Vector3(-side * across, lift, -1).normalized;
 
-        // Seconds > 0: before the contact.
-        public static Vector3 Before(Vector3 back, Vector3 ball, Vector3 line, float seconds)
+        // Seconds > 0: before the contact. Round: the straight way down is through the body.
+        public static Vector3 Before(Vector3 back, Vector3 ball, Vector3 line, float seconds, in RoundTheBody body, in RoundTheBody began, float side, bool round)
         {
             float t = Mathf.Pow(1 - Mathf.Clamp01(seconds / StrokeTiming.SwingFrom), Down);
-            return Curve(back, ball - line * Behind, ball, t);
+            return round ? body.Curve(back, ball - line * Behind, ball, t, side, began) : Curve(back, ball - line * Behind, ball, t);
         }
 
-        // Age: seconds since the contact. It leaves the ball as fast as it came.
-        public static Vector3 After(Vector3 ball, Vector3 finish, Vector3 line, float age, float through = 1)
+        // From behind the back to a ball in front of the other hip, or right at the feet.
+        public static bool ThroughTheBody(Vector3 back, Vector3 ball, Vector3 line, in RoundTheBody body)
+        {
+            for (int i = 1; i < 8; i++) if (body.Holds(Curve(back, ball - line * Behind, ball, i / 8f))) return true;
+            return false;
+        }
+
+        // Age: seconds since the contact. It leaves the ball as fast as it came, and ends across the front of the body.
+        public static Vector3 After(Vector3 ball, Vector3 finish, Vector3 line, float age, float through, in RoundTheBody body, in RoundTheBody began, float side)
         {
             const float slow = Behind * Down / StrokeTiming.SwingFrom * StrokeTiming.SwingOver / Through;
             float t = 1 - Mathf.Pow(1 - Mathf.Clamp01(age / StrokeTiming.SwingOver), slow);
-            return Curve(ball, ball + line * (Through * through), finish, t);
+            return body.Curve(ball, ball + line * (Through * through), finish, t, side, began);
         }
 
         private static Vector3 Curve(Vector3 a, Vector3 b, Vector3 c, float t) => (1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c;
+    }
+
+    // The places a racket can be in, around a body that stands or leans: how far round it from straight ahead, how high, and how far from
+    // its middle. Going from one to another this way it passes in front of the body, never through it or behind its back.
+    public readonly struct RoundTheBody
+    {
+        private const float Clear = .34f, Tall = .9f;
+        private readonly Vector3 hip, up;
+        public RoundTheBody(Vector3 hip, Quaternion spine) { this.hip = hip; up = spine * Vector3.up; }
+
+        // Side: where the stroke is, for a racket that comes from right behind the back.
+        public Vector3 Between(Vector3 from, Vector3 to, float share, float side = 0)
+        {
+            if (share <= 0) return from;
+            if (share >= 1) return to;
+            Vector3 a = Around(from, side), b = Around(to);
+            // Both right behind the back: that is next to each other, not all the way round the front.
+            if (Mathf.Abs(b.x - a.x) > 1.5f * Mathf.PI) a.x += Mathf.Sign(b.x - a.x) * 2 * Mathf.PI;
+            // Clear of the body while there is a way round it to go. At the end of it, where it was sent.
+            var way = Vector3.Lerp(a, b, share);
+            return At(way, Mathf.Min(Clear, Mathf.Max(a.z, b.z)) * Mathf.Clamp01(Mathf.Abs(b.x - way.x) / .8f));
+        }
+
+        // Began: the body as it was when the racket set out. The way round is chosen then: the hips that go on do not turn it to the other side.
+        public Vector3 Curve(Vector3 from, Vector3 by, Vector3 to, float t, float side, in RoundTheBody began)
+        {
+            Vector3 a = Around(from, side), b = began.Around(by, side), c = Around(to); float set = began.Around(from, side).x - a.x;
+            if (Mathf.Abs(set) > Mathf.PI) a.x += Mathf.Sign(set) * 2 * Mathf.PI;
+            // It leaves straight from the ball, wherever that is.
+            float clear = Mathf.Lerp(Mathf.Min(Clear, a.z), Mathf.Min(Clear, Mathf.Max(a.z, c.z)), t * 4);
+            return At((1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c, clear);
+        }
+
+        // In the trunk, or against it.
+        public bool Holds(Vector3 at)
+        {
+            var off = at - Middle(at.y); return at.y > hip.y && at.y < hip.y + up.y * .5f && new Vector2(off.x, off.z).magnitude < .2f;
+        }
+
+        private Vector3 Middle(float height) => hip + up * Mathf.Clamp((height - hip.y) / Mathf.Max(.3f, up.y), 0, Tall);
+        private Vector3 Around(Vector3 at, float side = 0)
+        {
+            var off = at - Middle(at.y); float turn = Mathf.Atan2(off.x, -off.z);
+            if (turn * side < -Mathf.PI / 2) turn += side * 2 * Mathf.PI;
+            return new Vector3(turn, at.y, new Vector2(off.x, off.z).magnitude);
+        }
+        private Vector3 At(Vector3 around, float clear)
+        {
+            var middle = Middle(around.y); float off = Mathf.Max(around.z, clear);
+            return new Vector3(middle.x + Mathf.Sin(around.x) * off, around.y, middle.z - Mathf.Cos(around.x) * off);
+        }
     }
 }

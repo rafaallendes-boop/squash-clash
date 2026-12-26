@@ -101,7 +101,7 @@ namespace SquashClash.Core.Tests
         [Test] public void Standing_TakesNoSteps()
         {
             var runner = new Runner();for (int i = 0; i < 60; i++) runner.Frame(1f / 60);
-            int steps = runner.Feet.Steps;Assert.That(steps, Is.GreaterThanOrEqualTo(0));
+            int steps = runner.Feet.Steps;Assert.That(steps, Is.Zero, "it was put down in its stance");
             for (int i = 0; i < 240; i++) runner.Frame(1f / 60);
             Assert.That(runner.Feet.Steps, Is.EqualTo(steps));
             Assert.That(runner.Feet.Feet[0].At.x, Is.LessThan(Home.x));Assert.That(runner.Feet.Feet[1].At.x, Is.GreaterThan(Home.x));
@@ -135,18 +135,20 @@ namespace SquashClash.Core.Tests
             Assert.That(moving, Is.GreaterThan(20), "paused in the middle of real steps");
         }
 
-        // The stroke orders a step: the lead foot is on its spot just before the ball arrives, whatever the feet were doing.
-        [Test] public void AnOrderedStep_LandsOnTime_FromAStanceAndFromARun([Values(0f, .35f, .7f)] float waits, [Values(0, 1)] int lead)
+        // The stroke orders a step: the lead foot is on its spot just before the ball arrives, whatever the feet were doing and wherever the
+        // spot goes while the foot is in the air.
+        [Test] public void AnOrderedStep_LandsOnTime_FromAStanceAndFromARun([Values(0f, .35f, .7f)] float waits, [Values(0, 1)] int lead, [Values(0f, .2f)] float shifts)
         {
             var target = new Vector2(1.6f, 2.2f);var probe = new PlayerBody(PlayerId.Human, Home, Settings);
             float arrives = probe.StepsToReach(target, 21, out _) / (StepHz * Tempo), contact = arrives + waits, dt = 1f / 60;
             var runner = new Runner();for (int i = 0; i < 30; i++) runner.Frame(dt);
             runner.Body.MoveTo(target, 21, BodyPhase.Approaching, BodyPhase.Set);
             float side = lead == 0 ? -1 : 1;
-            var leadAt = Footwork.Place(target, 40, new Vector2(side * .12f, .40f));var rearAt = Footwork.Place(target, 40, new Vector2(-side * .12f, -.46f));
+            var planned = Footwork.Place(target, 40, new Vector2(side * .12f, .40f));var leadAt = planned;var rearAt = Footwork.Place(target, 40, new Vector2(-side * .12f, -.46f));
             float landed = float.NaN;bool rearDown = false;
             for (float t = dt; t < contact; t += dt)
             {
+                leadAt = planned + new Vector2(.8f, .6f) * (shifts * Mathf.Clamp01((.45f - contact + t) / .3f));
                 runner.Stroke = new Footwork.Order { Active = contact - t < .9f, Last = lead, LastAt = leadAt, FirstAt = rearAt, LastYaw = 40, FirstYaw = 70, LandIn = contact - t - .06f };
                 runner.Frame(dt);
                 var foot = runner.Feet.Feet[lead];
@@ -157,6 +159,44 @@ namespace SquashClash.Core.Tests
             Assert.That(landed, Is.Not.NaN, "the lead foot reached its spot");
             Assert.That(landed, Is.InRange(.02f, .16f), "it lands just before the contact, not long before it");
             Assert.That(rearDown, Is.True, "over a planted back foot");
+        }
+
+        // The body at the hit does not depend on how many pictures a second the phone draws: at 60, the game's rate, it is the same to the
+        // eye; at 30 the back foot may come down one picture apart.
+        [Test] public void AtTheContact_TheBodyIsTheSame_AtEveryFrameRate([Values(-1f, 1f)] float side, [Values(false, true)] bool across)
+        {
+            (Vector3 hip, Quaternion spine, Vector2 lead, Vector2 back) At(int fps)
+            {
+                float dt = 1f / fps; const float contact = 1.5f; var target = new Vector2(1.9f, 2.6f);
+                var body = new PlayerBody(PlayerId.Rival, Home, Settings); var path = new RootPath(); var motion = new AthleteMotion();
+                body.MoveTo(target, 6, BodyPhase.Approaching, BodyPhase.Set);
+                var cue = new StrokeCue
+                {
+                    Exists = true, Body = target, Contact = new Vector3(target.x + side * .8f, .45f, target.y - .35f), Side = side, Across = across, Depth = .8f, Shape = CharacterView.StrokeShape.Drive
+                };
+                double carry = 0;
+                // The last picture is the one of the contact.
+                for (int left = Mathf.RoundToInt(contact * fps); left >= 0; left--)
+                {
+                    var root = body.Position - body.Velocity * ((1 - (float)carry) / StepHz); cue.Seconds = Mathf.Max(left * dt, 1e-4f); path.Follow(body, StepHz * Tempo, 1 - (float)carry);
+                    motion.Step(new AthleteMotion.Input
+                    {
+                        Dt = dt, Root = root, Velocity = body.Velocity * Tempo, Target = body.Target, Path = path, Approaching = true, Ready = true, Crouch = .05f, Stroke = cue
+                    });
+                    motion.SolveLegs(motion.Hip, 0);
+                    for (carry += dt * Tempo * StepHz; carry >= 1; carry--) body.Step();
+                }
+                return (motion.Hip, motion.Spine, motion.Feet.Feet[motion.LeadFoot].At, motion.Feet.Feet[1 - motion.LeadFoot].At);
+            }
+            var fine = At(120);
+            foreach (int fps in new[] { 30, 60 })
+            {
+                var one = At(fps); string all = $"{fps}: hips {(one.hip - fine.hip).magnitude * 100:F1} cm, trunk {Quaternion.Angle(one.spine, fine.spine):F1} degrees, feet {(one.lead - fine.lead).magnitude * 100:F1} and {(one.back - fine.back).magnitude * 100:F1} cm";
+                TestContext.WriteLine(all);
+                float slack = fps == 60 ? 1 : 4;
+                Assert.That((one.hip - fine.hip).magnitude, Is.LessThan(.015f * slack), all); Assert.That(Quaternion.Angle(one.spine, fine.spine), Is.LessThan(2 * slack), all);
+                Assert.That((one.lead - fine.lead).magnitude, Is.LessThan(.02f), all); Assert.That((one.back - fine.back).magnitude, Is.LessThan(.02f * slack), all);
+            }
         }
 
         // The rival volleys without stopping: the ball is met a metre ahead of a body that still runs to the back wall.
@@ -187,6 +227,158 @@ namespace SquashClash.Core.Tests
             Assert.That(lowest, Is.GreaterThan(.5f), "it does not sit down between its feet");
             Assert.That(back.At.y, Is.GreaterThan(root.y + .1f), "the back foot is there to stop the body");
             Assert.That(lead.At.y, Is.LessThan(root.y - .1f), "and the lead foot is on the side of the ball");
+        }
+
+        // After the hit the game sends the body off at once, here over its front leg: the back foot goes along, or the leg it leaves behind
+        // would pull the hips down in the middle of the way up.
+        [Test] public void RunningOffALunge_TheBackFootComesAlong_AndTheHipsOnlyRise([Values(-1f, 1f)] float side)
+        {
+            const float dt = 1f / 60, contact = 1.2f; var stand = new Vector2(3.2f - side * .97f, 5.45f);
+            var body = new PlayerBody(PlayerId.Human, stand, Settings); var path = new RootPath(); var motion = new AthleteMotion();
+            var cue = new StrokeCue
+            {
+                Exists = true, Body = stand, Contact = new Vector3(stand.x + side * .6f, .37f, stand.y + .52f), Side = side, Across = true, Depth = .8f, Shape = CharacterView.StrokeShape.Drive
+            };
+            double carry = 0; float high = 0, drop = 0, trail = 0; bool sent = false;
+            for (float left = contact; left > -.5f; left -= dt)
+            {
+                if (left <= 0 && !sent) { sent = true; body.MoveTo(new Vector2(3.2f, 5.465f), 6, BodyPhase.Recovering, BodyPhase.Waiting); }
+                var root = body.Position - body.Velocity * ((1 - (float)carry) / StepHz); cue.Seconds = left; path.Follow(body, StepHz * Tempo, 1 - (float)carry);
+                motion.Step(new AthleteMotion.Input
+                {
+                    Dt = dt, Root = root, Velocity = body.Velocity * Tempo, Target = body.Target, Path = path, Approaching = !sent, Ready = true, Crouch = .05f, Stroke = cue
+                });
+                motion.SolveLegs(motion.Hip, 0);
+                if (left < -.05f)
+                {
+                    high = Mathf.Max(high, motion.Hip.y); drop = Mathf.Max(drop, high - motion.Hip.y);
+                    foreach (var foot in motion.Feet.Feet) if (foot.Down) trail = Mathf.Max(trail, (root - foot.At).magnitude);
+                }
+                for (carry += dt * Tempo * StepHz; carry >= 1; carry--) body.Step();
+            }
+            string all = $"the hips drop {drop * 100:F1} cm on the way up, a planted foot is left {trail:F2} m behind"; TestContext.WriteLine(all);
+            Assert.That(drop, Is.LessThan(.03f), all); Assert.That(trail, Is.LessThan(.68f), all);
+        }
+
+        // A ball that was met right behind the back: the racket comes round by the side of the stroke and across the front.
+        [Test] public void FromBehindTheBack_TheRacketComesRoundTheSideOfTheStroke([Values(-1f, 1f)] float side)
+        {
+            var round = new RoundTheBody(new Vector3(0, .6f, 0), Quaternion.identity); float least = 9;
+            Vector3 from = new Vector3(-side * .10f, .9f, .32f), to = new Vector3(-side * .45f, 1.7f, -.40f);
+            for (float share = .25f; share < .7f; share += .05f) least = Mathf.Min(least, round.Between(from, to, share, side).x * side);
+            Assert.That(least, Is.GreaterThan(0), "it never goes behind the back");
+        }
+
+        // From one place behind the back to another one next to it there is no need to go round the front.
+        [Test] public void BehindTheBack_TheRacketTakesTheShortWay([Values(-1f, 1f)] float side, [Values(-1f, 0f, 1f)] float stroke)
+        {
+            var round = new RoundTheBody(new Vector3(0, .6f, 0), Quaternion.identity); float worst = 0;
+            Vector3 from = new Vector3(side * .03f, 1.1f, .40f), to = new Vector3(-side * .02f, 1.2f, .42f), at = from;
+            for (int i = 1; i <= 20; i++) { var next = round.Between(from, to, i / 20f, stroke); worst = Mathf.Max(worst, (next - at).magnitude); at = next; }
+            Assert.That(worst, Is.LessThan(.03f), "metres in a twentieth of the way");
+        }
+
+        // Two players on their way to the next point from anywhere on the court: they go round each other, and are there in time.
+        [Test] public void TwoPlayersWalking_GoRoundEachOther_AndArrive()
+        {
+            var random = new System.Random(20261226); float Any(float from, float to) => from + (float)random.NextDouble() * (to - from);
+            int close = 0, late = 0, pauses = 0; float least = 9, dt = 1f / 60; string where = "";
+            while (pauses < 3000)
+            {
+                var one = new Stroll { At = new Vector2(Any(.6f, 5.8f), Any(2.6f, 9.1f)), Velocity = new Vector2(Any(-2, 2), Any(-2, 2)) };
+                var two = new Stroll { At = new Vector2(Any(.6f, 5.8f), Any(2.6f, 9.1f)), Velocity = new Vector2(Any(-2, 2), Any(-2, 2)) };
+                if ((one.At - two.At).magnitude < 1) continue;
+                // One serves, from the box of either side; the other one waits for the serve at the back of the other side. A player has 1.1 s to be in
+                // its box; the rival, until it bounces the ball.
+                pauses++; bool right = random.Next(2) == 0, rival = random.Next(2) == 0; float left = rival ? 2.5f : 3, near = 9; string from = $"{one.At:F1} and {two.At:F1}";
+                var box = new Vector2(right ? .9f : 5.5f, 5.79f) - new Vector2((rival || !right ? 1 : -1) * .36f, 0); var back = new Vector2(right ? 4.8f : 1.6f, 7.65f);
+                for (; left > 0; left -= dt)
+                {
+                    Vector2 a = one.At, va = one.Velocity;
+                    one.Step(box, rival ? left - 1.35f : left - 1.9f, two.At, two.Velocity, dt); two.Step(back, left - .6f, a, va, dt); near = Mathf.Min(near, (one.At - two.At).magnitude);
+                }
+                if (near < .4f) close++; if (one.Left > .3f || two.Left > .5f) late++;
+                if (near < least) { least = near; where = from; }
+            }
+            Debug.Log($"walks: {close} of {pauses} pass closer than 40 cm, {late} late, the closest {least:F2} m from {where}");
+            Assert.That(late, Is.Zero, "one of them is not there in time"); Assert.That(close, Is.LessThanOrEqualTo(3), $"of {pauses}, the closest {least:F2} m from {where}");
+        }
+
+        // The feet are put down where the walk will be: how it speeds up, goes round the other one and stops.
+        [Test] public void AWalk_IsForecast_AsItWillGo()
+        {
+            var random = new System.Random(26); float Any(float from, float to) => from + (float)random.NextDouble() * (to - from);
+            var path = new RootPath(); float sum = 0, dt = 1f / 60; int count = 0, wrong = 0; const int ahead = 12;
+            for (int walk = 0; walk < 300; walk++)
+            {
+                var one = new Stroll { At = new Vector2(Any(.6f, 5.8f), Any(2.6f, 9.1f)) }; var two = new Stroll { At = new Vector2(Any(.6f, 5.8f), Any(2.6f, 9.1f)) }; if ((one.At - two.At).magnitude < 1) continue;
+                var told = new List<Vector2>(); float left = 2.5f;
+                for (int i = 0; left > 0; i++, left -= dt)
+                {
+                    Vector2 a = one.At, va = one.Velocity; one.Step(new Vector2(5.14f, 5.79f), left - 1.35f, two.At, two.Velocity, dt); two.Step(new Vector2(1.6f, 7.65f), left - .6f, a, va, dt);
+                    if (i >= ahead) { float off = (told[i - ahead] - one.At).magnitude; sum += off; count++; if (off > .05f) wrong++; }
+                    path.Follow(one); told.Add(path.After(ahead * dt));
+                }
+            }
+            // It cannot know that the other one is about to change its course.
+            Debug.Log($"forecast of a walk, a fifth of a second ahead: {sum / count * 100:F2} cm off on average, over 5 cm in {100f * wrong / count:F2} % of the frames");
+            Assert.That(sum / count, Is.LessThan(.01f), "metres, on average"); Assert.That((float)wrong / count, Is.LessThan(.01f), "share of the frames that are off by more than 5 cm");
+        }
+
+        [Test] public void ARacketTakenRoundTheBody_ArrivesWhereItWasSent_ByTheChestToo()
+        {
+            var round = new RoundTheBody(new Vector3(0, .6f, 0), Quaternion.identity);
+            foreach (float side in new[] { -1f, 1f })
+            foreach (float near in new[] { .12f, .22f, .30f, .45f })
+            {
+                Vector3 at = new Vector3(side * .30f, .9f, -.05f), to = new Vector3(side * near * .6f, 1.0f, -near * .8f);
+                for (int i = 0; i < 60; i++) at = round.Between(at, to, .3f);
+                Assert.That((at - to).magnitude, Is.LessThan(.002f), $"side {side}, {near} m from the middle of the body");
+            }
+        }
+
+        // From behind the back to a ball at the feet or by the other hip the straight way is through the body.
+        [Test] public void ARacketTakenToAJammedBall_GoesRoundTheFrontOfTheBody()
+        {
+            var hip = new Vector3(0, .55f, 0); var round = new RoundTheBody(hip, Quaternion.identity); int jammed = 0;
+            foreach (float side in new[] { -1f, 1f })
+            for (float away = -.2f; away < .65f; away += .1f)
+            for (float z = -.7f; z < -.3f; z += .1f)
+            {
+                Vector3 back = new Vector3(side * .30f, 1.5f, .38f), ball = new Vector3(side * away, .3f, z), line = RacketPath.Line(side, .18f), at = back; float near = 9, top = 0; string which = $"side {side}, ball at {ball}";
+                bool through = RacketPath.ThroughTheBody(back, ball, line, round); if (through) jammed++;
+                for (int n = 0; n <= 12; n++)
+                {
+                    var next = RacketPath.Before(back, ball, line, Mathf.Max(0, .19f - n / 60f), round, round, side, through); top = Mathf.Max(top, (next - at).magnitude * 60); at = next;
+                    if (at.y > hip.y && at.y < hip.y + .5f) near = Mathf.Min(near, new Vector2(at.x, at.z).magnitude);
+                }
+                Assert.That((at - ball).magnitude, Is.LessThan(.001f), which); Assert.That(near, Is.GreaterThan(.18f), which); Assert.That(top, Is.LessThan(40), which);
+            }
+            Assert.That(jammed, Is.InRange(8, 60), "balls the straight way does not get to");
+        }
+
+        // A ball met late can be behind the player: the racket leaves it round the side it was hit on, not in one frame round the other.
+        [Test] public void AfterABallMetBehindTheBody_TheRacketComesRoundTheSideOfTheStroke()
+        {
+            // The hips stand still, or go on to one side while the racket comes round.
+            int fast = 0, balls = 0; float worst = 0; string where = "";
+            foreach (var hips in new[] { Vector3.zero, Vector3.left, Vector3.right, Vector3.forward, Vector3.back })
+            foreach (float side in new[] { -1f, 1f })
+            foreach (float height in new[] { .2f, .6f, 1.2f })
+            for (float x = 0; x < .75f; x += .1f)
+            for (float z = -.6f; z < .95f; z += .1f)
+            {
+                var ball = new Vector3(side * x, height, z); if (new Vector2(x, z).magnitude < .3f) continue;
+                var at = ball; float top = 0; balls++;
+                for (int n = 1; n <= 18; n++)
+                {
+                    var round = new RoundTheBody(new Vector3(0, .6f, 0) + hips * (n / 60f), Quaternion.identity);
+                    var next = RacketPath.After(ball, new Vector3(-side * .45f, 1.25f, -.35f), RacketPath.Line(side, .18f), n / 60f, 1, round, new RoundTheBody(new Vector3(0, .6f, 0), Quaternion.identity), side);
+                    top = Mathf.Max(top, (next - at).magnitude * 60); at = next;
+                }
+                if (top > 40) fast++; if (top > worst) { worst = top; where = $"{worst:F0} m/s from a ball at {ball}, hips {hips:F0}"; }
+            }
+            Assert.That(fast, Is.Zero, $"{fast} of {balls} balls, {where}");
         }
 
         [Test] public void AHop_LiftsBothFeet_AndLandsWider()

@@ -87,7 +87,7 @@ namespace SquashClash.Runtime.Court
                 var seen = replay.Playing && replay.Stage != null ? replay.Stage.Figure(i)
                     : skins[i] != null && !skins[i].forceRenderingOff && skins[i].gameObject.activeInHierarchy ? player : null;
                 figure.Strength = seen != null ? 1 : 0;
-                if (seen != null) figure.Feet = seen.position;
+                if (seen != null) figure.Feet = seen == player ? views[i].Standing : replay.Stage.Standing(i);
                 figure.Feet.y = 0;
                 drawn[i] = figure;
                 FloorReflection.Tell(courtMaterial, i, figure);

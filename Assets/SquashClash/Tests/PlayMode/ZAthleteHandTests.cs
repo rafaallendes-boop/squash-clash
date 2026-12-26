@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using SquashClash.Core.Players;
+using SquashClash.Core.Rally;
 using SquashClash.Runtime.Visual;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -119,6 +120,33 @@ namespace SquashClash.Runtime.Tests
             right.HoldWith(0);
             Assert.That(MeshOf(right, "ForearmL"), Is.SameAs(grip));
             Assert.That(MeshOf(right, "ForearmR"), Is.SameAs(open));
+        }
+
+        // The intro of the players who spin the racket: it turns twice in the hand, and the hand stays where it is.
+        [Test]
+        public void ASpinningRacket_TurnsInsideTheHand([Values(false, true)] bool left)
+        {
+            foreach (string id in Profiles)
+            {
+                var figure = Portrait(id); var pose = figure.gameObject.AddComponent<MatchIntroPose>(); pose.Initialize(figure, MatchIntroStance.RacketSpin, left);
+                Color32 skin = AthleteModel.Kit(id).Skin; var racket = figure.transform.Find("Racket"); float turned = 0;
+                pose.Apply(.35f); var was = racket.localRotation; var grip = racket.position + racket.forward * Grip;
+                // Every point of skin round the handle, whatever piece it belongs to.
+                var hand = new List<(Transform part, Vector3 at)>();
+                foreach (var part in figure.GetComponentsInChildren<MeshFilter>())
+                {
+                    var v = part.sharedMesh.vertices; var c = part.sharedMesh.colors32; if (c.Length != v.Length) continue;
+                    for (int i = 0; i < v.Length; i++) if (c[i].Equals(skin) && (part.transform.TransformPoint(v[i]) - grip).magnitude < .07f) hand.Add((part.transform, v[i]));
+                }
+                Vector3[] Hand() => hand.Select(point => point.part.TransformPoint(point.at)).ToArray();
+                var before = Hand(); Assert.That(before.Length, Is.GreaterThan(60), id + ": there is a hand");
+                for (float t = .36f; t < 1.5f; t += .01f)
+                {
+                    pose.Apply(t); var now = Hand(); turned += Quaternion.Angle(was, racket.localRotation); was = racket.localRotation;
+                    for (int i = 0; i < now.Length; i++) Assert.That((now[i] - before[i]).magnitude, Is.LessThan(.01f), $"{id} at {t:F2} s: the hand turns with the racket");
+                }
+                Assert.That(turned, Is.GreaterThan(600), id + ": the racket does turn");
+            }
         }
     }
 }

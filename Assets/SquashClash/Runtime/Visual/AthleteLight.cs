@@ -104,6 +104,8 @@ namespace SquashClash.Runtime.Visual
             material.SetVector(CastLean, light.Lean);
             material.SetShaderPassEnabled("SRPDefaultUnlit", Silhouettes);
         }
+        // At once, on the court that is up.
+        public static void ShowSilhouettes(bool on) { Silhouettes = on; VisualKit.Silhouette.SetShaderPassEnabled("SRPDefaultUnlit", on); }
 
         // The colour the shader gives a point of a player: `view` goes toward the camera, `height` is metres above the floor, `alpha` the vertex alpha.
         public Color Lit(Color paint, Vector3 normal, Vector3 view, float height = 1f, float alpha = 1f)

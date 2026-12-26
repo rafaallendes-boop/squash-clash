@@ -4,6 +4,7 @@ using System.Linq;
 using NUnit.Framework;
 using SquashClash.Core.Court;
 using SquashClash.Core.Players;
+using SquashClash.Core.Titan;
 using SquashClash.Runtime.Ball;
 using SquashClash.Runtime.Court;
 using SquashClash.Runtime.Visual;
@@ -152,6 +153,8 @@ namespace SquashClash.Runtime.Tests
                 var figure = new GameObject("Figure").AddComponent<CharacterView>();
                 figure.transform.SetParent(root.transform, false);
                 figure.Initialize(f == 0, f == 0 ? CharacterView.HumanPalette : CharacterView.RivalPalette);
+                // The player wears My Titan: new clothes, the same floor.
+                if (f == 0) figure.SetTitan(TitanLook.Default);
                 var parts = figure.GetComponentsInChildren<MeshRenderer>().Where(part => part.sharedMaterial == VisualKit.Toon).ToArray();
                 Assert.That(parts.Length, Is.EqualTo(13));
                 foreach (var part in parts)

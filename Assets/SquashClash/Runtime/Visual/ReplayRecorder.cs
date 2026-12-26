@@ -49,7 +49,7 @@ namespace SquashClash.Runtime.Visual
         public ReplayBuffer Current {get;private set;}
         public ReplayBuffer Best {get;private set;}
         private AppBootstrap app;private RallyDirector rally;private ShotController controller;private BallView ball;private PlaceholderPlayers players;
-        private readonly Transform[] figure=new Transform[ReplayBuffer.Figures];
+        private readonly Transform[] figure=new Transform[ReplayBuffer.Figures];private readonly CharacterView[] views=new CharacterView[ReplayBuffer.Figures];
         private readonly Transform[] parts=new Transform[ReplayBuffer.Figures*ReplayBuffer.Parts];
         private readonly LineRenderer[] trail=new LineRenderer[ReplayBuffer.Figures];
         private readonly Vector3[] trailPoints=new Vector3[ReplayBuffer.TrailPoints];
@@ -136,7 +136,7 @@ namespace SquashClash.Runtime.Visual
             {
                 var view=(f==0?players.Human:players.Rival).GetComponentInChildren<CharacterView>(true);
                 if(view==null||view.transform.childCount!=ReplayBuffer.Parts)return false;
-                figure[f]=view.transform;trail[f]=view.transform.Find("Racket trail")?.GetComponent<LineRenderer>();
+                views[f]=view;figure[f]=view.transform;trail[f]=view.transform.Find("Racket trail")?.GetComponent<LineRenderer>();
                 if(trail[f]==null)return false;
                 for(int p=0;p<ReplayBuffer.Parts;p++)parts[f*ReplayBuffer.Parts+p]=figure[f].GetChild(p);
             }
@@ -160,7 +160,7 @@ namespace SquashClash.Runtime.Visual
             for(int f=0;f<ReplayBuffer.Figures;f++)
             {
                 var root=figure[f];if(root==null){EndPoint();return;}
-                root.GetPositionAndRotation(out var rootPos,out var rootRot);buffer.SetRoot(f,rootPos,rootRot);
+                root.GetPositionAndRotation(out var rootPos,out var rootRot);buffer.SetRoot(f,rootPos,rootRot);buffer.SetStanding(f,views[f].Standing);
                 for(int p=0;p<ReplayBuffer.Parts;p++)
                 {
                     var piece=parts[f*ReplayBuffer.Parts+p];

@@ -29,7 +29,7 @@ namespace SquashClash.Core.Rally
         private readonly float[] time;
         private readonly Vector3[] ball;
         private readonly bool[] ballHidden;
-        private readonly Vector3[] rootPos;
+        private readonly Vector3[] rootPos,standing;
         private readonly Quaternion[] rootRot;
         private readonly Vector3[] partPos;
         private readonly Quaternion[] partRot;
@@ -49,7 +49,7 @@ namespace SquashClash.Core.Rally
             if(eventCapacity<1)throw new ArgumentOutOfRangeException(nameof(eventCapacity));
             Capacity=capacityFrames;MaxSeconds=maxSeconds;
             time=new float[capacityFrames];ball=new Vector3[capacityFrames];ballHidden=new bool[capacityFrames];
-            rootPos=new Vector3[capacityFrames*Figures];rootRot=new Quaternion[capacityFrames*Figures];
+            rootPos=new Vector3[capacityFrames*Figures];standing=new Vector3[capacityFrames*Figures];rootRot=new Quaternion[capacityFrames*Figures];
             partPos=new Vector3[capacityFrames*Figures*Parts];partRot=new Quaternion[capacityFrames*Figures*Parts];partScale=new Vector3[capacityFrames*Figures*Parts];
             trailOn=new bool[capacityFrames*Figures];trailAlpha=new float[capacityFrames*Figures];trailPts=new Vector3[capacityFrames*Figures*TrailPoints];
             evKind=new ReplayEventKind[eventCapacity];evTime=new float[eventCapacity];evSpeed=new float[eventCapacity];
@@ -80,8 +80,8 @@ namespace SquashClash.Core.Rally
             if ((uint)frame >= Count) throw new ArgumentOutOfRangeException(nameof(frame));
             int slot = Slot(frame);
             visibleBall = ballHidden[slot] ? (Vector3?)null : ball[slot];
-            human = rootPos[slot * Figures];
-            rival = rootPos[slot * Figures + 1];
+            human = standing[slot * Figures];
+            rival = standing[slot * Figures + 1];
         }
 
         // Starts a new frame; dt is the time since the previous one (ignored for the first). Drops the oldest frames over capacity or MaxSeconds.
@@ -100,7 +100,13 @@ namespace SquashClash.Core.Rally
         {
             if(Count==0)return;
             CheckFigure(figure);
-            int i=Last*Figures+figure;rootPos[i]=pos;rootRot[i]=rot;
+            int i=Last*Figures+figure;rootPos[i]=standing[i]=pos;rootRot[i]=rot;
+        }
+        // Between two points a player is drawn on its way, away from its root: that is where a replay has to look for it.
+        public void SetStanding(int figure,Vector3 pos)
+        {
+            if(Count==0)return;
+            CheckFigure(figure);standing[Last*Figures+figure]=pos;
         }
         public void SetPart(int figure,int part,Vector3 pos,Quaternion rot,Vector3 scale)
         {

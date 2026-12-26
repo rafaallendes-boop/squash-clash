@@ -28,7 +28,9 @@ namespace SquashClash.Runtime.Visual
             poser = new AthletePoser(figure.transform);
             Stance = stance; LeftHanded = leftHanded;
             figure.HoldWith(leftHanded ? 1 : 0);
-            Apply(Time);
+            float start = Time; Apply(0);
+            if (stance == MatchIntroStance.RacketSpin) figure.LetTheRacketTurn();
+            Apply(start);
         }
 
         private void LateUpdate() => Apply(Time);
