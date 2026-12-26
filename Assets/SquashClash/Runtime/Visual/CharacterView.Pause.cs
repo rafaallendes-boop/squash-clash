@@ -92,7 +92,7 @@ namespace SquashClash.Runtime.Visual
                 if (!arrived) apart = serve ? stroll.Goal - position : Vector2.zero;
                 if (serve)
                 {
-                    serveAge = 0; serveClock = Mathf.Min(serveClock, HeldServe); strokePower = .35f;
+                    serveAge = 0; serveClock = Mathf.Min(serveClock, HeldServe); strokePower = .35f; leaves = true;
                     Shape = rally.LastServeType == ServeType.Lob ? StrokeShape.Lob : StrokeShape.Drive;
                 }
                 else serveClock = Never;

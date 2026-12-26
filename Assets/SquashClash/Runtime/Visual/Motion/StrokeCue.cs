@@ -16,6 +16,8 @@ namespace SquashClash.Runtime.Visual
         public float Side;
         // The racket arm reaches across the body: a backhand.
         public bool Across;
+        // Which way the ball left: -1 down its own side wall, 1 across the court. 0 until it has: nothing in the body tells it before.
+        public float Crossed;
         // 0 a comfortable drive, 1 a full lunge.
         public float Depth;
         public CharacterView.StrokeShape Shape;
@@ -86,8 +88,9 @@ namespace SquashClash.Runtime.Visual
     {
         private const float Behind = .55f, Through = .70f, Down = 2.1f;
 
-        // The direction of the head at the ball. Lift: 0 flat, 1 steeply up.
-        public static Vector3 Line(float side, float lift) => new Vector3(-side * .22f, lift, -1).normalized;
+        // The direction of the head at the ball. Lift: 0 flat, 1 steeply up. Across: how far over the court for every metre toward the front wall.
+        public const float Ordinary = .22f;
+        public static Vector3 Line(float side, float lift, float across = Ordinary) => new Vector3(-side * across, lift, -1).normalized;
 
         // Seconds > 0: before the contact.
         public static Vector3 Before(Vector3 back, Vector3 ball, Vector3 line, float seconds)
@@ -135,8 +138,9 @@ namespace SquashClash.Runtime.Visual
         private Vector3 Middle(float height) => hip + up * Mathf.Clamp((height - hip.y) / Mathf.Max(.3f, up.y), 0, Tall);
         private Vector3 Around(Vector3 at, float side = 0)
         {
-            var off = at - Middle(at.y);
-            return new Vector3(Mathf.Atan2(off.x, -off.z), at.y, new Vector2(off.x, off.z).magnitude);
+            var off = at - Middle(at.y); float turn = Mathf.Atan2(off.x, -off.z);
+            if (turn * side < -Mathf.PI / 2) turn += side * 2 * Mathf.PI;
+            return new Vector3(turn, at.y, new Vector2(off.x, off.z).magnitude);
         }
         private Vector3 At(Vector3 around, float clear)
         {

@@ -213,6 +213,8 @@ namespace SquashClash.Runtime.Visual
             hips = Vector3.Lerp(hips, new Vector3(Mathf.Min(hips.x, 52), Mathf.Min(hips.y, 40), Mathf.Min(hips.z, 22)), front);
             float quiet = cue.Shape == CharacterView.StrokeShape.Volley ? .55f : cue.Shape == CharacterView.StrokeShape.Drop ? .7f : 1, square = shoulders.y;
             shoulders = new Vector3(square + (shoulders.x - square) * quiet, square, square + (shoulders.z - square) * quiet);
+            // Down the wall the body stays side on; across the court it opens after the ball.
+            shoulders.z -= 20 * cue.Crossed * quiet; hips.z -= 10 * cue.Crossed;
             if (cue.Missed) shoulders.z -= 34;
             if (cue.Sudden) { hips.x = hips.y; shoulders.x = shoulders.y; }
             else

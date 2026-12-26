@@ -332,7 +332,7 @@ namespace SquashClash.Runtime.Visual
             awaitingDelivery=false;
             // This is a local presentation age, never a game clock. The first draw does not consume time: if the
             // delivery occurred after SwingView.Update, the lock may end a frame later, never a frame early.
-            contactAge=0;firstContactFrame=true;deliveredAt=presentation.ContactPosition;
+            contactAge=0;firstContactFrame=true;deliveredAt=presentation.ContactPosition;leaves=true;
             met=false;struckLate=Mathf.Clamp(-SecondsTo(presentation.ContactStep),0,.05f);
             mobility.TriggerStroke();
             extension = Stretch(transform.InverseTransformPoint(presentation.ContactPosition));
@@ -363,7 +363,14 @@ namespace SquashClash.Runtime.Visual
                 if(contact)racketPosition=new Vector2(ball.x,ball.z).magnitude<1.1f&&ball.y<1.9f?ball:VolleyPose?VolleyContactPose(racketSign,volleyHeight):HitPose(racketSign);
             }
             swingClock=contact?.07f:0;strokeClock=0;strokeKind=contact?StrokeKind.Rival:StrokeKind.Failed;strokePower=.6f;
-            if(contact)mobility.TriggerStroke();
+            if(contact){mobility.TriggerStroke();leaves=true;}
+        }
+        // Once the ball has left, which way it goes, against the side it was hit on. From one back corner to the other it is some 18 degrees across.
+        private void SeeWhereItGoes(float side)
+        {
+            if(!leaves||host==null||!host.IsRunning)return;
+            var ball=host.Current.Velocity;if(ball.z>-1)return;
+            leaves=false;goesAcross=Mathf.Clamp(ball.x*side/ball.z,-.2f,.7f);crossed=Mathf.Clamp((Mathf.Atan(goesAcross)*Mathf.Rad2Deg-7)/7,-1,1);
         }
         private void OnShotApplied(ShotApplyResult result)
         {
@@ -578,7 +585,9 @@ namespace SquashClash.Runtime.Visual
                     var behind=body.Velocity*(-stepsBehind/app.Clock.StepHz);lag=new Vector3(behind.x,0,behind.y);
                 }
                 var drawn=position+apart+new Vector2(lag.x,lag.z);
+                if(leaves){crossed=0;goesAcross=RacketPath.Ordinary;SeeWhereItGoes(sign);}
                 if(!ReadServe(across))ReadStroke(dt,body,drawn,waitingToServe,across,missed);
+                cue.Crossed=crossed;
                 CarryBody(dt,body,drawn,velocity,stepsBehind,waitingToServe,holds,across?-sign:sign,ref hip,ref spine);
             }
             // Hand-specific preparation and finish are visual only. The contact interval bypasses smoothing
@@ -602,6 +611,12 @@ namespace SquashClash.Runtime.Visual
                 FollowPose(sign)+new Vector3(-sign*.22f,.36f,-.14f)*(power-.35f);
             if (soft) cleanFollow = new Vector3(sign * (across ? -.14f : .14f), 1.02f + .16f * power, -.65f);
             if (liftShot) cleanFollow = new Vector3(-sign * (across ? .35f : .18f), 1.84f + .13f * power, -.40f);
+            // Down the wall the racket ends in front of the player; across the court it goes further round.
+            if(carried&&!missed&&crossed!=0)
+            {
+                var middle=new Vector3(hip.x,0,hip.z);
+                cleanFollow=middle+Quaternion.Euler(0,sign*crossed*(crossed>0?30:14)*(soft?.5f:1),0)*(cleanFollow-middle);
+            }
             var finish=missed?new Vector3(-sign*.30f,-.34f,.02f):new Vector3((across?sign:-sign)*.22f,.36f,-.14f)*(power-.35f);
             if(carried&&(strolling||ServeStroke))target=RacketInThePause(holds,sign,across,cleanFollow,out rate);
             else if(meets)
@@ -812,6 +827,7 @@ namespace SquashClash.Runtime.Visual
         // once the contact is known it catches up with it, in two frames at most of a phone at 60.
         private const float BehindTheBall=.045f,CatchUpSeconds=.034f,CatchUpPace=4.5f;
         private float planned; // the side of the rival's next stroke, 0 when it has none
+        private bool leaves;private float crossed,goesAcross=RacketPath.Ordinary; // where the last ball it hit went
         private bool meets;private float struckLate,drawnIn=9,chase,strokeOpened;
         private float Drawn(float due,float dt)
         {
@@ -932,6 +948,7 @@ namespace SquashClash.Runtime.Visual
                 return;
             }
             if(-s>=StrokeTiming.SwingOver)return;
+            line=RacketPath.Line(side,line.y/-line.z,goesAcross);
             // A stroke nobody announced starts where the racket was put for the contact.
             if(!downswing){downswing=true;swingAt=racketPosition;}
             // The player's was going to the planned point: the ball was met wherever the finger let go.

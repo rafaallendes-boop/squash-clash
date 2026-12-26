@@ -20,7 +20,7 @@ namespace SquashClash.Runtime.Tests
     public sealed partial class ZTitanMotionTests
     {
         private const float Frame = 1f / 60;
-        private sealed class Shot { public int At, Who; public bool Missed; public Vector3 Contact, Met; }
+        private sealed class Shot { public int At, Who; public bool Missed; public Vector3 Contact, Met, Leaves; }
         private sealed class Drawn
         {
             public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2], Toe = new Vector3[2], Heel = new Vector3[2]; public bool[] Down = new bool[2]; public RallyPhase Phase; public Vector3 Racket, Hip, Waist, Neck, Head, Face, Hand, Ball; public Quaternion Trunk; public int Lead; public float Yaw, Grip, Side, Speed, Split, Size; public float[] Knee = new float[2];
@@ -31,7 +31,7 @@ namespace SquashClash.Runtime.Tests
         private readonly List<Shot> shots = new List<Shot>();
         private readonly StringBuilder trace = new StringBuilder(); private double now;
 
-        private IEnumerator Boot(long seed, double energy = 100, double missMs = 0, int match = 0)
+        private IEnumerator Boot(long seed, double energy = 100, double missMs = 0, int match = 0, ShotLine line = ShotLine.Straight)
         {
             yield return PlayModeTestWorld.ClearApp(); yield return SceneManager.LoadSceneAsync("Main"); yield return null; yield return null;
             app = AppBootstrap.Instance; app.GetComponent<ResumeOverlay>().Continue(); app.Clock.Paused = false;
@@ -41,7 +41,7 @@ namespace SquashClash.Runtime.Tests
             yield return null; yield return null;
             app.Host.enabled = app.enabled = controller.enabled = swing.enabled = fx.enabled = rally.enabled = false;
             for (int f = 0; f < 2; f++) { figures[f] = (f == 0 ? app.Players.Human : app.Players.Rival).Find("Figure").GetComponent<CharacterView>(); figures[f].enabled = false; }
-            rally.Autopilot = true; rally.AutopilotTimingSigmaMs = missMs; rally.Level = AiLevel.Medium; rally.Seed = seed; if (tired) rally.SetTestEnergy(energy);
+            rally.Autopilot = true; rally.AutopilotLine = line; rally.AutopilotTimingSigmaMs = missMs; rally.Level = AiLevel.Medium; rally.Seed = seed; if (tired) rally.SetTestEnergy(energy);
             if (match > 0) { rally.SetParams(new RallyParams { MatchTarget = match, MatchMargin = 1 }); Assert.That(rally.StartMatch(), Is.True); }
             else Assert.That(rally.StartMode(), Is.True);
             arms[0] = arms[1] = null; foreach (var list in drawn) list.Clear(); shots.Clear(); trace.Clear(); PointEndFreeze.Now = () => now;
@@ -58,6 +58,7 @@ namespace SquashClash.Runtime.Tests
             app.Host.Advance(Frame); controller.ProcessPending(); rally.Tick(); swing.Tick(Frame); fx.Tick(Frame); now += Frame;
             if (fx.HumanStrokes > human) { var hit = controller.LastRecord; shots.Add(new Shot { At = drawn[0].Count, Who = 0, Contact = contact, Met = new Vector3(hit.ContactX, hit.ContactY, hit.ContactZ), Missed = !hit.Applied }); }
             if (fx.RivalStrokes > rival) shots.Add(new Shot { At = drawn[0].Count, Who = 1, Contact = contact, Missed = !ahead });
+            if (shots.Count > 0 && shots[shots.Count - 1].At == drawn[0].Count) shots[shots.Count - 1].Leaves = app.Host.Current.Velocity;
             for (int f = 0; f < 2; f++)
             {
                 var figure = figures[f]; figure.Animate(Frame); var t = figure.transform; var d = new Drawn();
@@ -234,6 +235,40 @@ namespace SquashClash.Runtime.Tests
                 }
                 Assert.That(count, Is.GreaterThanOrEqualTo(2), "strokes to look at");
             }
+        }
+
+        // Down its own side wall the player stays side on and the racket finishes in front; across the court the chest opens and the racket goes
+        // round. It shows once the ball has left: before that it would tell the opponent where to run.
+        [UnityTest] public IEnumerator ACrossCourtStroke_OpensTheBody_AndTakesTheRacketAcross([Values(0, 1)] int who)
+        {
+            var open = new float[2, 2]; var far = new float[2, 2]; var many = new int[2, 2]; var tell = new float[2, 2];
+            foreach (long seed in new long[] { 5, 9, 11 })
+            foreach (var line in who == 0 ? new[] { ShotLine.Straight, ShotLine.Cross } : new[] { ShotLine.Straight })
+            {
+                yield return Boot(seed, line: line);
+                for (int i = 0; i < 20 * 60; i++) { Advance(); if (i % 120 == 0) yield return null; }
+                foreach (var shot in Prepared(who))
+                {
+                    if (shot.At + 16 >= drawn[who].Count || shot.Leaves.z > -2) continue;
+                    var hit = drawn[who][shot.At]; float side = hit.Side, off = Mathf.Atan2(-shot.Leaves.x * side, -shot.Leaves.z) * Mathf.Rad2Deg;
+                    int kind = off > 11 ? 1 : off < 4 ? 0 : -1, hand = figures[who].RacketHand * side < 0 ? 0 : 1;
+                    // How far the chest has opened away from the ball's side, and how far across it the racket is.
+                    float Opened(int at) => Mathf.DeltaAngle(0, drawn[who][at].Yaw) * side;
+                    float Across(int at) => (drawn[who][at].Racket.x - drawn[who][at].Waist.x) * -side;
+                    Debug.Log($"cross {(who == 0 ? "human" : "rival")} seed {seed} at {shot.At}: {(hand == 0 ? "forehand" : "backhand")}, the ball leaves {off:F0} degrees across, chest {Opened(shot.At + 14):F0}, racket {Across(shot.At + 14):F2}, at the hit {Opened(shot.At):F0}");
+                    if (kind < 0) continue;
+                    open[hand, kind] += Opened(shot.At + 14); far[hand, kind] += Across(shot.At + 14); tell[hand, kind] += Opened(shot.At - 2); many[hand, kind]++;
+                }
+            }
+            int compared = 0;
+            for (int hand = 0; hand < 2; hand++)
+            {
+                string all = $"{(hand == 0 ? "forehand" : "backhand")}: {many[hand, 0]} straight, {many[hand, 1]} across"; if (many[hand, 0] < 2 || many[hand, 1] < 2) { Debug.Log("cross, too few: " + all); continue; }
+                float Mean(float[,] of, int kind) => of[hand, kind] / many[hand, kind];
+                all += $"; chest {Mean(open, 0):F0} and {Mean(open, 1):F0}, racket {Mean(far, 0):F2} and {Mean(far, 1):F2}"; Debug.Log("cross, " + all); compared++;
+                Assert.That(Mean(open, 1) - Mean(open, 0), Is.GreaterThan(18), all); Assert.That(Mean(far, 1) - Mean(far, 0), Is.GreaterThan(.18f), all);
+            }
+            Assert.That(compared, Is.GreaterThanOrEqualTo(1), "strokes of both kinds to compare");
         }
 
         [UnityTest] public IEnumerator TheRivalRacket_MeetsTheBall_AndNeverJumps([Values(5, 9)] long seed)
