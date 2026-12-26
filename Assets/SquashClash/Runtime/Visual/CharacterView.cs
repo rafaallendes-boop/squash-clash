@@ -109,7 +109,7 @@ namespace SquashClash.Runtime.Visual
         private readonly MobilityPose mobility=new MobilityPose();
         // Titan Motion (view only): feet planted on the court, weight, and a stroke prepared for the contact the rally has already fixed.
         private readonly AthleteMotion motion=new AthleteMotion();private readonly RootPath path=new RootPath();
-        private StrokeCue cue;private Vector3 swingFrom,swingAt,racketAxis,axisAt;private bool downswing;private PlayerBody carriedBody;
+        private StrokeCue cue;private Vector3 swingFrom,swingAt,racketAxis,axisAt;private float racketSinks,sunkFrom;private bool downswing;private PlayerBody carriedBody;
         private static readonly Vector3 ShadowRest=new Vector3(0,.004f,.03f);private Transform shadow;private Transform[] parts;
         public AthleteMotion Motion=>motion;
         public StrokeCue Stroke=>cue;
@@ -624,7 +624,7 @@ namespace SquashClash.Runtime.Visual
                 bool ahead=cue.Exists&&cue.Seconds>0;float since=cue.Exists?-cue.Seconds:9;
                 if(missed){target=transform.InverseTransformPoint(swing.Rig.TransformPoint(swing.RacketLocalPosition))+finish*through;rate=16;}
                 else if(!ahead&&since<.55f){target=cleanFollow;rate=16;}
-                else if(ahead){target=Vector3.Lerp(rest,back,prepare||swingPhase==SwingPhase.Intention?1:Mathf.Min(1,1.5f*early));rate=prepare?9:16;}
+                else if(ahead){target=round.Between(rest,back,prepare||swingPhase==SwingPhase.Intention?1:Mathf.Min(1,1.5f*early),sign);rate=prepare?9:16;}
                 else{target=rest;rate=7;}
             }
             else if(swingDriven)
@@ -654,13 +654,18 @@ namespace SquashClash.Runtime.Visual
             }
             else if(prepare){target=Vector3.Lerp(rest,back,human?wind:1);rate=9;}
             // Running to the ball the take-back leads the weight, so the racket is back before the player arrives.
-            else if(!human&&early>0){target=Vector3.Lerp(rest,back,Mathf.Min(1,1.5f*early));rate=16;}
+            else if(!human&&early>0){float share=Mathf.Min(1,1.5f*early);target=carried?round.Between(rest,back,share,sign):Vector3.Lerp(rest,back,share);rate=16;}
             else{target=rest;rate=7;}
             float nearer=1-Mathf.Exp(-dt*rate);var was=racketPosition;
             racketPosition=contactLock||preContactReference?target:free?round.Between(racketPosition,target,nearer):Vector3.Lerp(racketPosition,target,nearer);
+            if(carried&&!contactLock&&!preContactReference)racketPosition=OffTheHead(racketPosition,hip+spine*HeadAt);
             // The way round the body is longer than the straight one, not faster.
-            if(carried&&swingDriven&&!meets&&swingPhase==SwingPhase.Impact&&!contactLock)racketPosition=Vector3.MoveTowards(was,racketPosition,HumanFollowSpeed*dt);
-            if(free)SwingAtTheBall(sign,missed,cleanFollow,round);
+            if(carried&&swingDriven&&!meets&&swingPhase==SwingPhase.Impact&&!contactLock)
+            {
+                float most=HumanFollowSpeed*dt,far=(racketPosition-was).magnitude;if(far>most)racketPosition=round.Between(was,racketPosition,most/far,sign);
+                racketPosition=Vector3.MoveTowards(was,OffTheHead(racketPosition,hip+spine*HeadAt),most);
+            }
+            if(free){SwingAtTheBall(sign,missed,cleanFollow,round);racketPosition=OffTheHead(racketPosition,hip+spine*HeadAt);}
 
             var shoulderOffset = new Vector3(holds * .205f, .50f, 0);
             var plant = Vector3.zero;
@@ -676,7 +681,7 @@ namespace SquashClash.Runtime.Visual
                 plant = ReachForGrip(racketPosition, shoulderOffset, ref hip, ref spine);
             torso.localPosition=hip;torso.localRotation=spine;
 
-            var headAt=hip+spine*new Vector3(0,.745f,0);
+            var headAt=hip+spine*HeadAt;
             float look=0;
             if((!waitingToServe||strolling)&&host!=null&&host.ActiveConfig!=null)
             {
@@ -738,9 +743,18 @@ namespace SquashClash.Runtime.Visual
                 bool taken=dt<=0&&(racketPosition-axisAt).sqrMagnitude>1e-4f;axisAt=racketPosition;
                 if(dt>0||taken||racketAxis==Vector3.zero)
                 {
-                    aim=RacketAxis(aim,sign,hip);
-                    if(racketAxis!=Vector3.zero&&!taken)aim=Vector3.RotateTowards(racketAxis,aim,dt*(onTheBall?70:28),0);
-                    racketAxis=AroundTheBody(aim,hip,spine,headAt);
+                    racketSinks=dt>0?Mathf.Lerp(racketSinks,(racketPosition.y-sunkFrom)/dt,1-Mathf.Exp(-dt*25)):0;sunkFrom=racketPosition.y;
+                    // Through the ball it turns with the arm. The rest of the time no faster than a wrist, or somewhat more to get round the body.
+                    var line=aim;bool hitting=onTheBall&&(swingDriven&&!meets?contactLock||preContactReference:Mathf.Abs(cue.Seconds)<.08f);
+                    float most=dt*(hitting?70:cue.Exists&&cue.Seconds<0?36:24);bool held=racketAxis!=Vector3.zero&&!taken;
+                    aim=RacketAxis(line,sign,hip,hip+spine*new Vector3(holds*.44f,.25f,-.08f));if(held)aim=Vector3.RotateTowards(racketAxis,aim,most,0);
+                    aim=AroundTheBody(aim,hip,spine,headAt);
+                    if(held)
+                    {
+                        aim=Vector3.RotateTowards(racketAxis,aim,most,0);
+                        aim=WithinReach(line,Vector3.RotateTowards(racketAxis,Past(aim,hip,spine,headAt,out _),Mathf.Max(most,dt*46),0));
+                    }
+                    racketAxis=aim;
                 }
                 aim=racketAxis;
             }
@@ -834,10 +848,16 @@ namespace SquashClash.Runtime.Visual
             var clock=app.Clock;
             return (float)((step-(host.Current.Step-1+clock.Alpha))/(clock.StepHz*clock.Tempo*clock.DebugSlowMotion));
         }
+        private long StepIn(float seconds)
+        {
+            var clock=app.Clock;
+            return host.Current.Step+(long)System.Math.Round(clock.Alpha-1+seconds*clock.StepHz*clock.Tempo*clock.DebugSlowMotion);
+        }
 
         // The player's stroke as it is drawn when its racket meets the ball (the proposal about E1). Behind the ball it waits for the finger;
         // once the contact is known it catches up with it, in two frames at most of a phone at 60.
         private const float BehindTheBall=.045f,CatchUpSeconds=.034f,CatchUpPace=4.5f;
+        private const float AfterTheBall=.10f;
         private float planned; // the side of the rival's next stroke, 0 when it has none
         private bool leaves;private float crossed,goesAcross=RacketPath.Ordinary; // where the last ball it hit went
         private bool meets;private float struckLate,drawnIn=9,chase,strokeOpened;
@@ -891,6 +911,9 @@ namespace SquashClash.Runtime.Visual
                     if(Predicted(step,out var ball))at=ball;
                 }
                 if(left<-.14f){cue=default;drawnIn=9;return;}
+                // Past the point where it was going to be hit, with the finger still holding: the body goes after the ball. It answers
+                // late, so it is sent to where the ball will be when it gets there.
+                if(!released&&left<0&&Predicted(StepIn(Mathf.Min(AfterTheBall,-1.5f*left)),out var gone))at=gone;
                 Aim(at,left>0?path.After(left):root,racketSign);
                 cue.Offered=!released&&controller.VolleyShown&&!controller.VolleyCommitted;
                 cue.Seconds=meets?Drawn(released?left:Mathf.Max(left,cue.Offered?Offered:BehindTheBall),dt):Mathf.Max(left+late,cue.Offered?Offered:Waiting);
@@ -968,6 +991,17 @@ namespace SquashClash.Runtime.Visual
             racketPosition=RacketPath.After(swingAt,VolleyPose?VolleyFollowPose(side,volleyHeight):finish,line,-s,VolleyPose||Shape==StrokeShape.Drop?.55f:1,round,side);
         }
 
+        // The strings go round the head as the shaft does: a trunk that leans to a low ball takes it to where the racket waits. Not at the
+        // ball itself, wherever that is.
+        private static readonly Vector3 HeadAt=new Vector3(0,.745f,0);
+        private Vector3 OffTheHead(Vector3 at,Vector3 head)
+        {
+            const float Near=.22f,From=.36f;
+            var off=at-head;float far=off.magnitude;if(far>=From||far<1e-4f)return at;
+            float hitting=cue.Exists?Mathf.Clamp01(Mathf.Abs(cue.Seconds)/.05f):1;
+            return at+off*((Near/far-Near/From)*hitting);
+        }
+
         private const float ArmAndRacket=UpperArm+Forearm+GripBack-.005f;
         private Vector3 WithinTheArm(Vector3 at,Vector3 shoulder)
         {
@@ -982,15 +1016,17 @@ namespace SquashClash.Runtime.Visual
 
         // Which way the racket points from the hand. In line with the arm at the ball; before it the racket is held up over the
         // hand, as far as the arm can reach the grip that way, and trails it on the way down. One that is low by the leg hangs from the hand.
-        private Vector3 RacketAxis(Vector3 line,float side,Vector3 hip)
+        private Vector3 RacketAxis(Vector3 line,float side,Vector3 hip,Vector3 hand)
         {
             float calm=!cue.Exists?1:cue.Seconds>0?1-StrokeTiming.Between(StrokeTiming.SwingFrom,.02f,cue.Seconds):0;
-            float hung=calm*(1-Smooth((racketPosition.y-hip.y-.05f)/.35f)),up=cue.Exists?motion.Coil*calm*.85f*(1-hung):0;
+            float hung=calm*(1-Smooth((racketPosition.y+racketSinks*.08f-hip.y-.05f)/.35f)),up=cue.Exists?motion.Coil*calm*.85f*(1-hung):0;
             // Closer to the shoulder than the racket is long, the hand cannot be on the way: it holds it from below.
             up=Mathf.Max(up,(1-Smooth(((racketPosition-shoulderRacket).magnitude-GripBack-.02f)/.20f))*(1-hung));
             if(up+hung<=.01f)return line;
             Vector3 held=(cue.Exists&&!cue.Across?new Vector3(side*.50f,.84f,.20f):new Vector3(side*.10f,1,.30f)).normalized,low=new Vector3(side*.15f,-1,.10f).normalized;
-            return WithinReach(line,(line*Mathf.Max(0,1-up-hung)+held*up+low*hung).normalized);
+            // From one to the other the hand goes round its own side of the body, and the racket points from there: any other way is through the shirt.
+            var beside=(racketPosition-hand).normalized;
+            return WithinReach(line,(line*Mathf.Max(0,1-up-hung)+held*up+low*hung+beside*(4*up*hung)).normalized);
         }
 
         // The nearest to `wanted`, coming from an axis the arm reaches the grip with, that it still does.
@@ -1011,14 +1047,18 @@ namespace SquashClash.Runtime.Visual
         private Vector3 AroundTheBody(Vector3 aim,Vector3 hip,Quaternion spine,Vector3 head)
         {
             var best=Past(aim,hip,spine,head,out float least);
-            // From where it was heading there may be no way out: then from below, and from the front of the chest.
-            for(int n=0;n<2&&least>.004f;n++)
+            if(least<=.004f&&Vector3.Dot(best,racketAxis)>.8f)return best;
+            // From where it was heading there may be no way out, or only one on the other side of the body: then the way it is held, from below,
+            // or from the front of the chest. A quarter of a turn is worth a hand a few centimetres into the shirt.
+            least+=Turned(best);
+            for(int n=0;n<3;n++)
             {
-                var way=Past(n==0?Vector3.up:spine*new Vector3(0,.2f,1),hip,spine,head,out float left);
+                var way=Past(n==0&&racketAxis!=Vector3.zero?racketAxis:n<2?Vector3.up:spine*new Vector3(0,.2f,1),hip,spine,head,out float left);left+=Turned(way);
                 if(left<least-.01f){least=left;best=way;}
             }
             return best;
         }
+        private float Turned(Vector3 way)=>Vector3.Angle(racketAxis,way)*.0006f;
 
         // The nearest axis that keeps the hand off the trunk and the shaft off the head, and how far from that it still is, in metres.
         private Vector3 Past(Vector3 aim,Vector3 hip,Quaternion spine,Vector3 head,out float left)
@@ -1068,7 +1108,7 @@ namespace SquashClash.Runtime.Visual
 
         // The same with Titan Motion, which already carries the body to a ball it knows of: what the arm still has to pull is
         // little, and it is let go slowly. The racket may leave in one frame; the body it pulled does not.
-        private Vector3 armBend,armPull;
+        private Vector3 armBend,armPull,ownHip;
         // How far the hips go for the racket to be within the arm. No lower than the knees take them: the rest of the way is along the floor.
         private static Vector3 TheWay(Vector3 gap,float down)
         {
@@ -1088,9 +1128,14 @@ namespace SquashClash.Runtime.Visual
             }
             armBend=!bend||turn.sqrMagnitude>=armBend.sqrMagnitude?turn:Vector3.MoveTowards(armBend,turn,dt*110);
             if(armBend!=Vector3.zero)spine=motion.Upheld(Quaternion.AngleAxis(armBend.magnitude,armBend.normalized)*spine);
+            // The way the body has gone by itself since the last frame, the arm no longer has to pull it.
+            float pulled=armPull.magnitude;if(pulled>1e-4f)armPull*=1-Mathf.Clamp01(Vector3.Dot(hip-ownHip,armPull)/(pulled*pulled));
+            ownHip=hip;
             var gap=target-hip-spine*shoulder;
             float down=Mathf.Min(0,motion.Floor-hip.y);
-            armPull=Vector3.MoveTowards(armPull,TheWay(gap,down),dt*1.4f);armPull.y=Mathf.Max(armPull.y,down);
+            // The racket that kept it back is on its way to the ball: the body is let go at once.
+            bool freed=cue.Exists&&cue.Seconds>0&&Vector3.Dot(armPull,gap)<0;
+            armPull=Vector3.MoveTowards(armPull,TheWay(gap,down),dt*(freed?8:1.4f));armPull.y=Mathf.Max(armPull.y,down);
             hip+=armPull;gap-=armPull;
             var rest=TheWay(gap,Mathf.Min(0,motion.Floor-hip.y));hip+=rest;armPull+=rest;
         }
@@ -1105,7 +1150,7 @@ namespace SquashClash.Runtime.Visual
             var hip = new Vector3(0, (runner ? .687f : .74f) + .012f * breath, 0);
             var spine = Quaternion.Euler(runner ? -14 : -4, angle, sprinter ? 4 : -3);
             torso.SetLocalPositionAndRotation(hip, spine);
-            head.SetLocalPositionAndRotation(hip + spine * new Vector3(0, .745f, 0),
+            head.SetLocalPositionAndRotation(hip + spine * HeadAt,
                 Quaternion.Euler(2 + 2 * breath, angle * .28f, thinker ? -6 : 0));
             racketPosition = sprinter ? new Vector3(-.49f, 1.74f, -.42f) :
                 runner ? new Vector3(-.26f, 1.18f, -.81f) :

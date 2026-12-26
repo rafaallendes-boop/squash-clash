@@ -33,6 +33,8 @@ namespace SquashClash.Runtime.Tests
 
         private IEnumerator Boot(long seed, double energy = 100, double missMs = 0, int match = 0, ShotLine line = ShotLine.Straight)
         {
+            // A match that ended in the freeze of a point would hold the figures of this one before they find the game.
+            PointEndFreeze.Reset();
             yield return PlayModeTestWorld.ClearApp(); yield return SceneManager.LoadSceneAsync("Main"); yield return null; yield return null;
             app = AppBootstrap.Instance; app.GetComponent<ResumeOverlay>().Continue(); app.Clock.Paused = false;
             app.Tuning.LoadPreset(PresetCodec.FromSet(app.Tuning.Defaults, "Titan Motion fixture", app.Build.Label), new List<string>());
@@ -65,7 +67,7 @@ namespace SquashClash.Runtime.Tests
                 for (int i = 0; i < 2; i++)
                 {
                     string side = i == 0 ? "L" : "R"; var shoe = t.Find("Shoe" + side);
-                    d.Shoe[i] = shoe.position; d.ShoeUp[i] = shoe.up; d.Down[i] = figure.Motion.Feet.Feet[i].Down;
+                    d.Shoe[i] = shoe.position; d.ShoeUp[i] = shoe.up; d.Down[i] = figure.Motion.OnTheFloor(i);
                     // What it rolls over: the ball of the foot and the back of the heel.
                     d.Toe[i] = shoe.position + shoe.rotation * new Vector3(0, -.05f, -.145f); d.Heel[i] = shoe.position + shoe.rotation * new Vector3(0, -.05f, .135f);
                     d.Knee[i] = Vector3.Angle(t.Find("Thigh" + side).up, t.Find("Shin" + side).up);
@@ -438,6 +440,28 @@ namespace SquashClash.Runtime.Tests
             }
         }
 
+        // The finger lets go late, with the ball already past the point where it was going to be hit: the body has gone after it meanwhile,
+        // and the racket does not have to pull it there in the two frames it has left.
+        private static readonly int[][] LateFingers = { new[] { 5, 60 }, new[] { 9, 110 } };
+        [UnityTest] public IEnumerator ABallThatGoesPast_IsFollowedByTheBody([ValueSource(nameof(LateFingers))] int[] seedAndMiss)
+        {
+            yield return Play(seedAndMiss[0], 24, seedAndMiss[1], 5);
+            var log = new StringBuilder(); int late = 0; var d = drawn[0];
+            foreach (var shot in shots)
+            {
+                if (shot.Who != 0 || shot.Missed || shot.At + 9 >= d.Count || shot.At < 40) continue;
+                float past = Vector3.Dot(shot.Met - shot.Contact, (d[shot.At - 1].Ball - d[shot.At - 2].Ball).normalized);
+                if (past < .3f) continue;
+                late++;
+                for (int n = shot.At - 8; n <= shot.At + 8; n++)
+                {
+                    float speed = (d[n].Hip - d[n - 1].Hip).magnitude * 60;
+                    if (speed > 6) log.Append($"[hit {shot.At}, {past:F2} m past: {speed:F1} m/s at {n - shot.At:+0;-0}] ");
+                }
+            }
+            Assert.That(late, Is.GreaterThan(0)); Assert.That(log.Length, Is.Zero, log.ToString());
+        }
+
         // The court camera looks down from behind the players: a trunk that leans toward it is seen from over the head, lying flat, and
         // hips under the height of a bent knee are those of somebody sitting on the floor. Only a lunge at the front wall goes lower, with the back
         // leg stretched out (SP-94 asks for 12 cm under any other stroke). Seed 11 has the low balls behind the body, and one of those lunges.
@@ -461,28 +485,35 @@ namespace SquashClash.Runtime.Tests
             }
         }
 
-        // From the hand to the strings, around the player's own head; and the hand, around the player's own trunk.
+        // From the hand to the strings, around the player's own head; and the hand, around the player's own trunk. Rule E1 takes the player's strings
+        // through the trunk right after some hits, and behind the back from one side to the other: the hand crosses it then, in two frames at most.
         [UnityTest] public IEnumerator TheRacketArm_GoesAroundTheBody_NeverThroughIt([Values(5, 9, 11)] long seed, [Values(false, true)] bool left)
         {
             Handedness.Left = left; yield return Play(seed, 14);
             for (int f = 0; f < 2; f++)
             {
-                float near = 9, deep = 9; int nearAt = 0, deepAt = 0, through = 0, inside = 0;
+                float near = 9, deep = 9; int nearAt = 0, deepAt = 0, through = 0, inside = 0, forced = -9, row = 0, longest = 0;
                 for (int n = 30; n < drawn[f].Count; n++)
                 {
                     var d = drawn[f][n]; var shaft = d.Racket - d.Hand; float t = Mathf.Clamp01(Vector3.Dot(d.Head - d.Hand, shaft) / Mathf.Max(1e-6f, shaft.sqrMagnitude)), gap = (d.Hand + shaft * t - d.Head).magnitude;
                     if (gap < near) { near = gap; nearAt = n; }
                     if (gap < .16f) through++;
-                    // The trunk as an oval, wider than deep: 1 on its skin.
-                    var at = Quaternion.Inverse(d.Trunk) * (d.Hand - d.Waist); if (at.y < 0 || at.y > .5f) continue;
-                    float skin = Mathf.Sqrt(at.x * at.x / (.17f * .17f) + at.z * at.z / (.13f * .13f));
-                    if (skin < deep) { deep = skin; deepAt = n; }
-                    if (skin < 1) inside++;
+                    var strings = Quaternion.Inverse(d.Trunk) * (d.Racket - d.Waist);
+                    if (f == 0 && strings.y > 0 && strings.y < .5f && Mathf.Abs(strings.x) < .17f && strings.z > -.13f) forced = n;
+                    float skin = Skin(d, d.Hand); row = skin < 1 ? row + 1 : 0; longest = Mathf.Max(longest, row); if (skin < 1) inside++;
+                    if (n - forced > 1 && skin < deep) { deep = skin; deepAt = n; }
                 }
-                string who = f == 0 ? "human" : "rival", all = $"{who}: racket {near:F2} from the head at {nearAt} ({through} frames through it), hand {deep:F2} of the trunk at {deepAt} ({inside} frames inside)";
+                string who = f == 0 ? "human" : "rival", all = $"{who}: racket {near:F2} from the head at {nearAt} ({through} frames through it), hand {deep:F2} of the trunk at {deepAt} ({inside} frames inside, {longest} in a row)";
                 Debug.Log(all);
-                Assert.That(near, Is.GreaterThanOrEqualTo(.16f), all); Assert.That(deep, Is.GreaterThanOrEqualTo(1), all);
+                Assert.That(near, Is.GreaterThanOrEqualTo(.16f), all); Assert.That(deep, Is.GreaterThanOrEqualTo(1), all); Assert.That(longest, Is.LessThanOrEqualTo(2), all);
             }
+        }
+
+        // The trunk as an oval, wider than deep: 1 on its skin.
+        private static float Skin(Drawn d, Vector3 point)
+        {
+            var at = Quaternion.Inverse(d.Trunk) * (point - d.Waist);
+            return at.y < 0 || at.y > .5f ? 9 : Mathf.Sqrt(at.x * at.x / (.17f * .17f) + at.z * at.z / (.13f * .13f));
         }
 
         // It arrives, puts its feet where they belong and stands: not on one spot, not crossed. A foot that comes beside the other is

@@ -60,6 +60,8 @@ namespace SquashClash.Runtime.Visual
         private const float LowestTrunk = 44, LowestBack = 26, HeldTrunk = 24;
         // The hips over a knee bent square, and how far from them the back foot can stay without pulling them further down.
         private const float LowestHip = .50f, LongestTrail = .82f;
+        // The player is allowed a ball a metre and a half away from the body: the hips go as far as this for it.
+        private const float FarthestReach = .95f;
 
         public readonly Footwork Feet = new Footwork();
         private Spring swayX, swayZ, drop, pelvis, chest, pitch, tiltX, tiltZ, low, fold;
@@ -88,7 +90,7 @@ namespace SquashClash.Runtime.Visual
         public int LeadFoot { get; private set; }
         public readonly Vector3[] Joint = new Vector3[2], Knee = new Vector3[2], Ankle = new Vector3[2], ShoeAt = new Vector3[2];
         public readonly Quaternion[] Shoe = { Quaternion.identity, Quaternion.identity };
-        private readonly float[] roll = new float[2], lifted = new float[2];
+        private readonly float[] roll = new float[2], lifted = new float[2], off = new float[2];
 
         private static Vector2 Toward(float yaw) => Footwork.Place(Vector2.zero, yaw, Vector2.up);
         private static float Smooth(float from, float to, float x) { float t = Mathf.Clamp01((x - from) / (to - from)); return t * t * (3 - 2 * t); }
@@ -106,7 +108,9 @@ namespace SquashClash.Runtime.Visual
         }
 
         // A cut: the player is simply standing on the new spot, with nothing left of what it was doing.
-        public void Place() { started = false; loose = -1; roll[0] = roll[1] = lifted[0] = lifted[1] = 0; Feet.Reset(); }
+        public void Place() { started = false; loose = -1; roll[0] = roll[1] = lifted[0] = lifted[1] = off[0] = off[1] = 0; Feet.Reset(); }
+        // Planted, and not pulled off the floor by a body that went on without it.
+        public bool OnTheFloor(int i) => Feet.Feet[i].Down && off[i] <= 0;
 
         public void Step(in Input x)
         {
@@ -290,7 +294,7 @@ namespace SquashClash.Runtime.Visual
             float room = Mathf.Max(0, Lowest(way) - Vector3.Angle(spine * Vector3.up, Vector3.up));
             if (off > .01f) { bow = way / off * Mathf.Min(room, missing * 90); shoulder = Upright(LeanTo(bow) * spine, LowestTrunk) * x.Shoulder; }
             var gap = ball - shoulder; gap -= Vector3.ClampMagnitude(gap, reach);
-            step = Vector2.ClampMagnitude(new Vector2(gap.x, gap.z), .55f);
+            step = Vector2.ClampMagnitude(new Vector2(gap.x, gap.z), FarthestReach);
             if (x.Held)
             {
                 // From where it is held to the ball the shoulder hardly has time to move: it waits within reach of both.
@@ -306,7 +310,7 @@ namespace SquashClash.Runtime.Visual
                 way = new Vector2(ball.x - shoulder.x, ball.z - shoulder.z);
                 flat = way * Mathf.Max(0, 1 - Mathf.Sqrt(Mathf.Max(0, reach * reach - high * high)) / way.magnitude);
             }
-            flat = Vector2.ClampMagnitude(flat, .55f);
+            flat = Vector2.ClampMagnitude(flat, FarthestReach);
             return new Vector3(flat.x, down, flat.y);
         }
 
@@ -377,7 +381,9 @@ namespace SquashClash.Runtime.Visual
             float bounce = (Mathf.Abs(Swing) - .5f) * .035f * Run;
             float alive = Mathf.Sin(breath) * (.006f + .012f * x.Tired) * (1 - Run) * (1 - Drive);
             var hip = new Vector3(swayX.X, StandingHip - drop.X + bounce + alive + x.SplitHip, swayZ.X);
-            hip.y -= low.Step(Sink(hip, x.Path), 24, x.Dt);
+            // Not under the height of a bent knee, whatever the leg behind would need: its foot comes along instead.
+            float knee = Mathf.Lerp(.48f, .42f, Frontness(root.y)); hip.y = Mathf.Max(hip.y, knee); float spare = hip.y - knee;
+            low.Step(Mathf.Min(Sink(hip, x.Path), spare), 24, x.Dt); low.X = Mathf.Min(low.X, spare); hip.y -= low.X;
             Hip = hip;
             var lean = LeanTo(new Vector2(tiltX.X, tiltZ.X));
             Lean = lean; Spine = Upheld(lean * Quaternion.Euler(pitch.X, chest.X, 0));
@@ -443,6 +449,16 @@ namespace SquashClash.Runtime.Visual
                     roll[i] = Mathf.Lerp(swung, Reached(landed, Joint[i], raise > 1 ? raise : foot.Pitch), Smooth(.55f, 1, foot.Phase));
                 }
                 var ankle = AnkleOf(foot, roll[i]);
+                // The longest lunges: the leg behind is straight and the body still goes on. Its foot leaves the floor, the toes last, and comes
+                // along until the body stops.
+                ankle.y += off[i];
+                var after = new Vector2(Joint[i].x - ankle.x, Joint[i].z - ankle.z); float high = Joint[i].y - ankle.y, missing = after.magnitude - Mathf.Sqrt(Mathf.Max(.01f, LegReach * LegReach - high * high));
+                if (foot.Down && missing > .001f)
+                {
+                    after *= missing / after.magnitude; foot.At += after; float up = Mathf.Min(missing * .5f, .05f - off[i]); off[i] += up;
+                    ankle += new Vector3(after.x, up, after.y);
+                }
+                else off[i] = Mathf.Max(0, off[i] - step * .4f);
                 var pose = Quaternion.Euler(0, foot.Yaw, 0) * Quaternion.Euler(-roll[i], 0, 0);
                 var knee = Quaternion.Euler(0, Mathf.LerpAngle(pelvis.X, foot.Yaw, .5f), 0) * new Vector3(side * .16f, 0, -1);
                 Knee[i] = VisualKit.Joint(Joint[i], ankle, ThighLength, ShinLength, knee, out var end);
