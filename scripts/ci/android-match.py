@@ -89,7 +89,13 @@ while True:
     print(f'[match] {elapsed:4.0f}s playing={playing} {text[:200]}', flush=True)
     if re.search(r'MATCH OVER|VICTORY|DEFEAT|Rematch', text):
         break
-    button = next(((word, x, y) for name in ('Skip', 'Next', 'Play', 'Resume') for word, x, y in words if word.strip(".,!'") == name), None)
+    if 'CHOOSE YOUR PLAYER' in text:
+        # Its button is slanted black letters on yellow, which tesseract misses.
+        print('[match] touch Select')
+        tap(0.5, 0.94)
+        time.sleep(3)
+        continue
+    button = next(((word, x, y) for name in ('Skip', 'Next', 'Play', 'Resume', 'Continue') for word, x, y in words if word.strip(".,!'") == name), None)
     if button and not (playing and button[0] == 'Play'):
         print('[match] touch ' + button[0])
         tap(button[1], button[2])
@@ -101,7 +107,7 @@ while True:
         playing = True
         for _ in range(4):
             round_ += 1
-            shot(0.35 if round_ % 2 else 0.65, 0.3)
+            shot(0.38 if round_ % 2 else 0.62, 0.42)
             time.sleep(0.6)
 
 print(f'[match] the match ended after {time.time() - start:.0f} s')
