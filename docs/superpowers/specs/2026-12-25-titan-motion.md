@@ -109,7 +109,8 @@ Cada uno tiene su prueba en `ZTitanMotionTests`, `FootworkTests`, `ZAthleteHandT
     - la raqueta pasa a 16 cm o más de la cabeza, y lejos del golpe no gira más de 45° de un cuadro a otro;
     - la cadera no pasa de 6 m/s, y se cumple el límite 12.
 
-    El jugador cumple lo mismo, con cuatro excepciones que fuerza la regla E1. Juntas aparecen como máximo en 1 de cada 10 golpes: la mano roza la camiseta (hasta 1,5 cm) 12 cuadros, o la cruza 2. En dos cuadros como máximo, la mano queda hasta a 8 cm del mango, la raqueta pasa a 10 cm de la cabeza, o gira hasta 90°. Que su raqueta cruce el tronco no se limita: también lo decide E1.
+    El jugador cumple lo mismo, con cuatro excepciones que fuerza la regla E1. Juntas aparecen como máximo una vez cada 10 golpes, contando los de los dos jugadores: la mano roza la camiseta (hasta 1,5 cm) 12 cuadros, o la cruza 2. En dos cuadros como máximo, la mano queda hasta a 8 cm del mango, la raqueta pasa a 10 cm de la cabeza, o gira hasta 90°. Que su raqueta cruce el tronco no se limita: también lo decide E1.
+19. Desde 0,3 s después del golpe la raqueta del rival vuelve con el cuerpo: su mano no tiembla contra la cadera (cambia de sentido de golpe una vez por segundo como máximo).
 
 Pasar las pruebas no basta: el movimiento se juzga en video, desde la cámara del juego.
 
