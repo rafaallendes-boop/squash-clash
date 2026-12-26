@@ -109,7 +109,7 @@ namespace SquashClash.Runtime.Visual
         private readonly MobilityPose mobility=new MobilityPose();
         // Titan Motion (view only): feet planted on the court, weight, and a stroke prepared for the contact the rally has already fixed.
         private readonly AthleteMotion motion=new AthleteMotion();private readonly RootPath path=new RootPath();
-        private StrokeCue cue;private Vector3 swingFrom,swingAt,racketAxis,axisAt;private float racketSinks,sunkFrom;private bool downswing,swingRound,swingHit;private RoundTheBody swingBody;private PlayerBody carriedBody;
+        private StrokeCue cue;private Vector3 swingFrom,swingAt,racketAxis,axisAt;private float racketSinks,sunkFrom;private bool downswing,swingRound,swingHit,homing;private RoundTheBody swingBody;private PlayerBody carriedBody;
         private static readonly Vector3 ShadowRest=new Vector3(0,.004f,.03f);private Transform shadow;private Transform[] parts;
         public AthleteMotion Motion=>motion;
         public StrokeCue Stroke=>cue;
@@ -663,11 +663,14 @@ namespace SquashClash.Runtime.Visual
             racketPosition=contactLock||preContactReference?target:free?round.Between(racketPosition,target,nearer):Vector3.Lerp(racketPosition,target,nearer);
             // On its way it is kept off the head frame by frame. In a pause it is not on its way.
             if(carried&&dt>0&&!contactLock&&!preContactReference)racketPosition=OffTheHead(racketPosition,hip+spine*HeadAt);
-            // The way round the body is longer than the straight one, not faster.
-            if(carried&&swingDriven&&!meets&&swingPhase==SwingPhase.Impact&&!contactLock)
+            // The way round the body is longer than the straight one, not faster: it can outlast the swing, and so can the end of a miss, even
+            // into the walk to the next point. So is the way back from a serve, for both.
+            homing=carried&&(ServeStroke?serveAge>=ServeFinish:human&&!meets&&(swingDriven?swingPhase==SwingPhase.Idle?homing:swingPhase!=SwingPhase.Intention:strolling));
+            if(homing&&!contactLock&&swingPhase!=SwingPhase.AirFollowThrough)
             {
                 float most=HumanFollowSpeed*dt,far=(racketPosition-was).magnitude;if(far>most)racketPosition=round.Between(was,racketPosition,most/far,sign);
                 racketPosition=Vector3.MoveTowards(was,OffTheHead(racketPosition,hip+spine*HeadAt),most);
+                homing=swingPhase!=SwingPhase.Idle||(racketPosition-target).sqrMagnitude>1e-6f;
             }
             if(free){SwingAtTheBall(sign,missed,cleanFollow,round);if(dt>0||downswing)racketPosition=OffTheHead(racketPosition,hip+spine*HeadAt);}
 
@@ -677,7 +680,7 @@ namespace SquashClash.Runtime.Visual
             // Titan Motion turns the shoulders before the contact too, so the hand is kept on the grip all along. The rival's racket is
             // free: away from the ball it comes to the hand, and only at the contact the body stretches for it.
             // A racket that is on a point of the court stays on it; any other goes with the body.
-            bool onTheBall=carried&&(swingDriven&&!meets?swingPhase!=SwingPhase.Idle:downswing);
+            bool onTheBall=carried&&(swingDriven&&!meets?swingPhase==SwingPhase.Impact?contactAge<ContactWindowEnd+HumanFollowSeconds:swingPhase!=SwingPhase.Idle:downswing);
             if(onTheBall)racketPosition-=lag;
             if (free) racketPosition = WithinTheArm(racketPosition, hip + spine * shoulderOffset);
             if (carried) GoWithTheArm(dt, racketPosition, shoulderOffset, body != null || !cue.Sudden, ref hip, ref spine);

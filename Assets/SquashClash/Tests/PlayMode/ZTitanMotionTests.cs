@@ -738,12 +738,14 @@ namespace SquashClash.Runtime.Tests
 
         // Stopped at every frame: running, in the air, going down into a lunge, at the hit, with the racket by the head, on the way back, walking
         // to the next point and serving.
-        [UnityTest] public IEnumerator APausedStroke_HoldsEveryPart([Values(5, 9, 11)] long seed, [Values(false, true)] bool proposed)
+        [UnityTest] public IEnumerator APausedStroke_HoldsEveryPart([Values(8, 10, 12)] long seed, [Values(false, true)] bool proposed)
         {
-            AthleteMotion.RacketMeetsTheBall = proposed; yield return Boot(seed, 100, 60, 5);
-            for (int stop = 0; stop < 14 * 60; stop++)
+            // The first and the last of these matches go through a serve of the rival, the other one through a serve of the player.
+            AthleteMotion.RacketMeetsTheBall = proposed; yield return Boot(seed, 100, 110, 5); int between = 0;
+            for (int stop = 0; stop < 18 * 60; stop++)
             {
                 Advance(); if (stop % 300 == 0) yield return null;
+                if (rally.Phase == RallyPhase.PointOver) between++;
                 foreach (var figure in figures)
                 {
                     var held = new List<(Vector3, Quaternion)>(); foreach (Transform part in figure.transform) held.Add((part.localPosition, part.localRotation));
@@ -757,7 +759,7 @@ namespace SquashClash.Runtime.Tests
                     Assert.That(moved, Is.Empty, $"{(figure == figures[0] ? "human" : "rival")}, frame {drawn[0].Count}, {drawn[0][drawn[0].Count - 1].Phase}");
                 }
             }
-            Assert.That(shots.Count, Is.GreaterThan(4), "strokes on the way");
+            Assert.That(shots.Count, Is.GreaterThan(4), "strokes on the way"); Assert.That(between, Is.GreaterThan(120), "frames between two points");
         }
     }
 }

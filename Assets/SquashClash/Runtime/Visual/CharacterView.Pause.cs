@@ -34,7 +34,8 @@ namespace SquashClash.Runtime.Visual
 
         private void ReadThePause(float dt, PlayerBody body, Vector2 position)
         {
-            holdsBall = 0; drift = Vector2.zero; arrived = false;
+            // In a pause it is still on its way, as fast as it was.
+            holdsBall = 0; if (dt > 0) drift = Vector2.zero; arrived = false;
             var spot = Vector2.zero; bool mine = false; double left = 0;
             bool pause = AthleteMotion.Enabled && body != null && rally.NextPoint(human ? PlayerId.Human : PlayerId.Rival, out spot, out mine, out left);
             // The last stroke is finished first: until then the racket belongs to it.

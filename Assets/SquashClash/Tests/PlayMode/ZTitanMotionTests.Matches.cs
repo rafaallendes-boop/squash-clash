@@ -69,7 +69,21 @@ namespace SquashClash.Runtime.Tests
                     // The player's racket goes to the ball in the time of the contact window, from wherever it is.
                     float swung = (d.Racket - a.Racket).magnitude * 60; if (f == 1 && swung > 40) Broken(play, who + "racket", n, swung);
                 }
+            // After the hit the player's racket goes home as fast as an arm takes it, all the way: not at once when the swing is over. After a serve
+            // so does the racket of whoever served.
+            foreach (var shot in shots) if (shot.Who == 0) Home(play, 0, shot.At);
+            for (int n = 1; n < drawn[0].Count; n++)
+                if (drawn[0][n - 1].Phase == RallyPhase.PointOver && drawn[0][n].Phase != RallyPhase.PointOver) Home(play, drawn[0][n].Phase == RallyPhase.RivalReception ? 0 : 1, n);
             foreach (var fault in faults) Close(play, fault.Key, fault.Value);
+        }
+
+        private void Home(string play, int who, int hit)
+        {
+            for (int n = hit + 10; n < Mathf.Min(hit + 60, drawn[who].Count); n++)
+            {
+                float fast = (drawn[who][n].Racket - drawn[who][n].Waist - drawn[who][n - 1].Racket + drawn[who][n - 1].Waist).magnitude * 60;
+                if (fast > 12) Broken(play, (who == 0 ? "human " : "rival ") + "racket on its way home", n, fast);
+            }
         }
 
         [UnityTest, Timeout(300000)] public IEnumerator InManyMatches_TheBodyHoldsTogether()
