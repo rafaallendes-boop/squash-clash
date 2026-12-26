@@ -11,15 +11,16 @@ namespace SquashClash.Runtime.Tests
     public sealed class ZPrefsBackup
     {
         public const string ReviewProgressKey="sc.review.progress";
-        private static readonly string[] TextKeys={WorldTourStore.Key,CareerProgress.Key,CourtChoice.Key,ReviewProgressKey,TitanProfile.Key,TitanProfile.BrokenKey};
+        private static readonly string[] TextKeys={CareerProgress.Key,CourtChoice.Key,ReviewProgressKey,TitanProfile.Key,TitanProfile.BrokenKey};
         private readonly Dictionary<string,(bool exists,string text,int whole,float number)> saved=new Dictionary<string,(bool,string,int,float)>();
         public static string[] Keys=>ZCareerPrefs.AllKeys.Concat(new[]{ReviewProgressKey}).Distinct().ToArray();
+        private static bool IsText(string key) => key == WorldTourStore.Key || TextKeys.Contains(key);
         public static ZPrefsBackup Capture()
         {
             var backup=new ZPrefsBackup();
             foreach(var key in Keys)
             {
-                bool isFloat=key==PersonalRecords.FastestWinKey,isText=TextKeys.Contains(key);
+                bool isFloat=key==PersonalRecords.FastestWinKey,isText=IsText(key);
                 backup.saved[key]=(PlayerPrefs.HasKey(key),isText?PlayerPrefs.GetString(key,""):"",isFloat||isText?0:PlayerPrefs.GetInt(key,0),isFloat?PlayerPrefs.GetFloat(key,0f):0f);
             }
             return backup;
@@ -30,7 +31,7 @@ namespace SquashClash.Runtime.Tests
             {
                 string key=pair.Key;var value=pair.Value;
                 if(!value.exists)PlayerPrefs.DeleteKey(key);
-                else if(TextKeys.Contains(key))PlayerPrefs.SetString(key,value.text);
+                else if(IsText(key))PlayerPrefs.SetString(key,value.text);
                 else if(key==PersonalRecords.FastestWinKey)PlayerPrefs.SetFloat(key,value.number);
                 else PlayerPrefs.SetInt(key,value.whole);
             }

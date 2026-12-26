@@ -464,7 +464,11 @@ namespace SquashClash.Runtime.Tests
         {
             ReplayRecorder.Reset();
             PersonalRecords.Enabled = true;
+            // World Tour needs ten cups to travel after this final. Bring one bonus from a replay.
             ZCareerPrefs.Seed(7);
+            var tour = WorldTourStore.Load(WorldTourCatalog.Default);
+            Assert.That(tour.Record(0, new WorldFacts(true, perfects: 1)), Is.EqualTo(2));
+            Assert.That(WorldTourStore.Save(tour), Is.True);
             // 10 XP short of level 3, so the line carries the level too.
             Store(230, Wide);
             yield return Begin(0, language);

@@ -14,6 +14,28 @@ namespace SquashClash.Runtime.Menu
         internal static Color Accent(WorldDestination tour)
             => ColorUtility.TryParseHtmlString(tour.Accent, out var color) ? color : Gold;
 
+        internal static void Lock(MeshGenerationContext context)
+        {
+            var p = context.painter2D;
+            var center = context.visualElement.contentRect.center;
+            p.lineWidth = 1.5f;
+            p.strokeColor = p.fillColor = new Color32(219, 202, 211, 255);
+            p.BeginPath();
+            p.Arc(center - new Vector2(0, 2), 3.4f, 180, 360);
+            p.Stroke();
+            p.BeginPath();
+            p.MoveTo(center + new Vector2(-5, -2));
+            p.LineTo(center + new Vector2(5, -2));
+            p.LineTo(center + new Vector2(5, 5));
+            p.LineTo(center + new Vector2(-5, 5));
+            p.ClosePath();
+            p.Fill();
+            p.fillColor = Ink;
+            p.BeginPath();
+            p.Arc(center + new Vector2(0, 1), 1.2f, 0, 360);
+            p.Fill();
+        }
+
         internal static void Cups(MeshGenerationContext context, int mask, int fresh = 0, int count = 3)
         {
             var r = context.visualElement.contentRect;

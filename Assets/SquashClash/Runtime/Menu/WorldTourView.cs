@@ -21,9 +21,9 @@ namespace SquashClash.Runtime.Menu
 
         private sealed class Stage
         {
-            internal VisualElement Mark, Cups;
+            internal VisualElement Mark, Cups, Lock;
             internal Button Play;
-            internal Label Rival, Event, Details, Goals, Scout;
+            internal Label Rival, Event, Details, Goals, Scout, Action;
             internal int Mask;
         }
 
@@ -56,7 +56,7 @@ namespace SquashClash.Runtime.Menu
             lead = Caption(page, "career-lead", "wt-lead");
             scroll = new ScrollView(ScrollViewMode.Vertical) { name = "career-scroll",
                 horizontalScrollerVisibility = ScrollerVisibility.Hidden, verticalScrollerVisibility = ScrollerVisibility.Hidden,
-                touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped };
+                scrollDecelerationRate = 0f, touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped };
             page.Add(scroll);
             scroll.RegisterCallback<GeometryChangedEvent>(_ => ScrollToFocus());
             scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ScrollToFocus());
@@ -104,9 +104,12 @@ namespace SquashClash.Runtime.Menu
                     button.RegisterCallback<PointerUpEvent>(_ => pressed = dragged = false);
                     var row = Box(button, key + "-row", "wt-row");
                     var position = Caption(row, key + "-number", "wt-number");
-                    position.text = (j + 1).ToString("00");
+                    position.text = (index + 1).ToString("00");
                     position.style.color = accent;
                     stage.Rival = Caption(row, key + "-rival", "wt-rival");
+                    stage.Action = Caption(row, "world-action-" + number, "wt-play");
+                    stage.Lock = Box(row, "world-lock-" + number, "wt-lock");
+                    stage.Lock.generateVisualContent += WorldTourArt.Lock;
                     stage.Cups = Box(row, key + "-cups", "wt-cups");
                     stage.Cups.generateVisualContent += ctx => WorldTourArt.Cups(ctx, stage.Mask);
                     stage.Event = Caption(button, key + "-event", "wt-event");
@@ -150,7 +153,7 @@ namespace SquashClash.Runtime.Menu
         {
             pressed = dragged = false;
             writable = saved;
-            total.text = progress.TotalCups + "/" + (3 * stages.Length);
+            int availableCups = 0;
             int gate = FirstRunFlow.FirstLockedTour(progress);
             lead.text = !saved ? SaveError : gate >= 0 ? Gate(catalog, progress, gate) :
                 Local("Todos los destinos abiertos", "All destinations unlocked");
@@ -159,10 +162,13 @@ namespace SquashClash.Runtime.Menu
             {
                 var stage = stages[i];
                 stage.Mask = progress.Cups(i);
+                availableCups += 3 - Count(stage.Mask);
                 if (!progress.IsOpen(i)) continue;
                 if (stage.Mask == 0 && focus < 0) focus = i;
                 if (stage.Mask > 0 && stage.Mask != 7 && suggestion < 0) suggestion = i;
             }
+            // Retired awards remain in both the total and the attainable maximum.
+            total.text = progress.TotalCups + "/" + (progress.TotalCups + availableCups);
             if (focus < 0) focus = suggestion >= 0 ? suggestion : 0;
             for (int t = 0; t < destinations.Length; t++)
             {
@@ -182,6 +188,9 @@ namespace SquashClash.Runtime.Menu
                     if (won) wins++;
                     cups += Count(stage.Mask);
                     stage.Play.SetEnabled(saved && available);
+                    stage.Action.text = Local("JUGAR", "PLAY");
+                    Visible(stage.Action, target);
+                    Visible(stage.Lock, !saved || !available);
                     stage.Play.EnableInClassList("wt-focus", target);
                     stage.Play.EnableInClassList("wt-earned", won);
                     stage.Mark.EnableInClassList("sc-career-mark--won", won);
@@ -196,7 +205,7 @@ namespace SquashClash.Runtime.Menu
                     stage.Scout.text = match.Scout;
                     Visible(stage.Details, target);
                     Visible(stage.Goals, available);
-                    if (match.IsBoss) stage.Event.text = "FINAL" + "   /   " + stage.Event.text;
+                    if (match.IsBoss) stage.Event.text = "FINAL   /   " + stage.Event.text;
                 }
                 dest.Name.text = tour.Name;
                 dest.Count.text = wins + "/" + tour.Count;
