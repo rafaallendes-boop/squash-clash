@@ -1,0 +1,129 @@
+[
+  {
+    "gate": "focused-final",
+    "commit": "3cad2f62c36671634515e0c845ab9a6559e8333e",
+    "start": "Sat Dec 26 12:49:01 UTC 2026",
+    "end": "Sat Dec 26 12:52:30 UTC 2026",
+    "code": 0,
+    "result": "Passed",
+    "duration_s": 197.8024437,
+    "sha256": "a43a7ea00ece044608b7e2fc04d63a2a648ca982cb963f35220760e56741244b",
+    "total": 131,
+    "passed": 131,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0,
+    "tests_found": 131,
+    "failures": [],
+    "perf": [
+      "WT_OPEN editor synchronous call, first 2.810 ms, 10 reopens median 0.385 ms, max 0.421 ms"
+    ]
+  },
+  {
+    "gate": "layout3",
+    "commit": "3cad2f62c36671634515e0c845ab9a6559e8333e",
+    "start": "Sat Dec 26 12:52:30 UTC 2026",
+    "end": "Sat Dec 26 12:52:59 UTC 2026",
+    "code": 0,
+    "result": "Passed",
+    "duration_s": 18.6255503,
+    "sha256": "1697eb9d48d904c9a24090c3cec5f4f366b4b0e7a8eb18454311fc2626e40a56",
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0,
+    "tests_found": 1,
+    "failures": []
+  },
+  {
+    "gate": "full-editmode",
+    "commit": "3cad2f62c36671634515e0c845ab9a6559e8333e",
+    "start": "Sat Dec 26 12:52:59 UTC 2026",
+    "end": "Sat Dec 26 12:56:13 UTC 2026",
+    "code": 0,
+    "result": "Passed",
+    "duration_s": 185.149537,
+    "sha256": "306be0a0b4a340047a08a31c9d545573924e99a114f104b787762d51afdeee33",
+    "total": 2514,
+    "passed": 2514,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0,
+    "tests_found": 2514,
+    "failures": []
+  },
+  {
+    "gate": "full-playmode",
+    "commit": "3cad2f62c36671634515e0c845ab9a6559e8333e",
+    "start": "Sat Dec 26 12:56:13 UTC 2026",
+    "end": "Sat Dec 26 13:49:30 UTC 2026",
+    "code": 0,
+    "result": "Passed",
+    "duration_s": 3186.7253446,
+    "sha256": "d7f85c041603779f40ed8e27d1cc83f9f86ee53808deb9baa1e191af77484d2b",
+    "total": 2862,
+    "passed": 2862,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0,
+    "tests_found": 2862,
+    "failures": [],
+    "perf": [
+      "WT_OPEN editor synchronous call, first 4.746 ms, 10 reopens median 0.722 ms, max 0.834 ms"
+    ]
+  },
+  {
+    "gate": "full-qa",
+    "commit": "3cad2f62c36671634515e0c845ab9a6559e8333e",
+    "start": "Sat Dec 26 13:49:30 UTC 2026",
+    "end": "Sat Dec 26 13:49:57 UTC 2026",
+    "code": 0,
+    "counts": {
+      "PASS": 18,
+      "FAIL": 0,
+      "INCONCLUSIVE": 0,
+      "NOT_EVALUATED": 0
+    },
+    "dirty": false,
+    "escalationLevel": 1,
+    "result": "PASS",
+    "tests": {
+      "total": 102,
+      "passed": 102,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  {
+    "gate": "full-release",
+    "commit": "3cad2f62c36671634515e0c845ab9a6559e8333e",
+    "start": "Sat Dec 26 13:49:57 UTC 2026",
+    "end": "Sat Dec 26 13:51:13 UTC 2026",
+    "code": 0,
+    "dev": {
+      "freshExport": true,
+      "productIl2CppModules": [
+        "g_SquashClash_Core_CodeGenModule",
+        "g_SquashClash_DevPanel_CodeGenModule",
+        "g_SquashClash_Runtime_CodeGenModule"
+      ],
+      "nativeThermalBridge": true,
+      "runtimeThermalBridge": true,
+      "runtimeHapticsBridge": true,
+      "hapticsSymbols": true
+    },
+    "prod": {
+      "freshExport": true,
+      "productIl2CppModules": [
+        "g_SquashClash_Core_CodeGenModule",
+        "g_SquashClash_Runtime_CodeGenModule"
+      ],
+      "nativeThermalBridge": false,
+      "runtimeThermalBridge": true,
+      "runtimeHapticsBridge": true,
+      "hapticsSymbols": true
+    },
+    "result": "OK"
+  }
+]
