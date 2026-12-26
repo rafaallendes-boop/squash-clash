@@ -122,6 +122,59 @@ namespace SquashClash.Core.Tests.Rally
             finally { Loc.Current = language; }
         }
 
+        private static readonly WorldFacts Sweep = new WorldFacts(true, 15, 15, 15, 15, 0, 15, 15);
+
+        [Test]
+        public void AddingEgyptToAFourTourSeasonOnlyRequiresContent()
+        {
+            var data = JsonUtility.FromJson<WorldTourCatalog.FileData>(Json);
+            var all = data.tours;
+            data.tours = all.Take(4).ToArray();
+            var before = WorldTourCatalog.Parse(JsonUtility.ToJson(data));
+            var champion = WorldTourProgress.Parse(before);
+            for (int i = 0; i < before.Stages.Count; i++) Assert.That(champion.Record(i, Sweep), Is.EqualTo(7));
+            Assert.That(champion.TotalCups, Is.EqualTo(48));
+
+            data.tours = all;
+            data.version++;
+            var expanded = WorldTourCatalog.Parse(JsonUtility.ToJson(data));
+            var next = WorldTourProgress.Parse(expanded, champion.Serialize());
+            Assert.That(next.TotalCups, Is.EqualTo(48));
+            Assert.That(next.TourOpen(4), Is.True);
+            Assert.That(expanded.Tours[4].Id, Is.EqualTo("egypt"));
+            Assert.That(next.Record(16, Sweep), Is.EqualTo(7));
+            Assert.That(next.TotalCups, Is.EqualTo(51));
+            Assert.That(next.Record(15, Sweep), Is.Zero);
+        }
+
+        [Test]
+        public void InsertingAStageInChileDoesNotStealWinsOrCloseAnOpenOpponent()
+        {
+            var before = WorldTourCatalog.Default;
+            var player = WorldTourProgress.Parse(before);
+            player.Record(0, Sweep);
+            player.Record(1, Sweep);
+            Assert.That(player.IsOpen(2), Is.True);
+
+            var data = JsonUtility.FromJson<WorldTourCatalog.FileData>(Json);
+            var added = JsonUtility.FromJson<WorldTourCatalog.Stage>(JsonUtility.ToJson(data.tours[4].stages[0]));
+            added.id = "guest-friendly";
+            added.profile = "club-attack";
+            var chile = data.tours[0].stages.ToList();
+            chile.Insert(1, added);
+            data.tours[0].stages = chile.ToArray();
+            data.version++;
+            var expanded = WorldTourCatalog.Parse(JsonUtility.ToJson(data));
+            var updated = WorldTourProgress.Parse(expanded, player.Serialize());
+            Assert.That(expanded.Tours[1].FirstIndex, Is.EqualTo(5));
+            Assert.That(updated.TotalCups, Is.EqualTo(6));
+            Assert.That(updated.Cups(1), Is.Zero);
+            Assert.That(updated.Cups(2), Is.EqualTo(7));
+            Assert.That(updated.IsOpen(3), Is.True);
+            Assert.That(updated.Record(1, Sweep), Is.EqualTo(7));
+            Assert.That(updated.TotalCups, Is.EqualTo(9));
+        }
+
         [TestCase("\"id\": \"vina\"", "\"id\": \"nunoa\"")]
         [TestCase("\"legacy\": 2,", "\"legacy\": 1,")]
         [TestCase("\"profile\": \"club-deep\"", "\"profile\": \"unknown\"")]
@@ -139,13 +192,14 @@ namespace SquashClash.Core.Tests.Rally
             Assert.Throws<InvalidDataException>(() => WorldTourCatalog.Parse(source.Replace(from, to)));
         }
 
-        [Test]
-        public void TheSecondDestinationCannotDemandEveryCup()
+        [TestCase(4)]
+        [TestCase(12)]
+        public void GatesRequireMoreThanWinsAndLessThanPerfection(int required)
         {
             var season = WorldTourCatalog.Default;
             Assert.That(season, Is.Not.Null);
             string gate = "\"requiredCups\": " + season.Tours[1].RequiredCups + ",";
-            Assert.Throws<InvalidDataException>(() => WorldTourCatalog.Parse(Json.Replace(gate, "\"requiredCups\": 12,")));
+            Assert.Throws<InvalidDataException>(() => WorldTourCatalog.Parse(Json.Replace(gate, "\"requiredCups\": " + required + ",")));
         }
     }
 }

@@ -19,7 +19,24 @@ namespace SquashClash.Runtime.Menu
             catch (PlayerPrefsException) { return false; }
         }
 
-        public static void MirrorCareerWins(WorldTourCatalog catalog, WorldTourProgress progress) { }
+        // After the World Tour save commits, keep the original win prefix available to older
+        // readers, including the welcome reward. A cup or a new stage is not a legacy victory.
+        public static void MirrorCareerWins(WorldTourCatalog catalog, WorldTourProgress progress)
+        {
+            if (!progress.Writable || !WorldTourProgress.TryReadLegacy(Read(CareerProgress.Key), out var ladder)) return;
+            var victories = new bool[CareerLadder.Stages.Count];
+            for (int i = 0; i < catalog.Stages.Count; i++)
+            {
+                int number = catalog.Stages[i].LegacyNumber;
+                if (number > 0) victories[number - 1] = (progress.Cups(i) & 1) != 0;
+            }
+            int prefix = 0;
+            while (prefix < victories.Length && victories[prefix]) prefix++;
+            if (prefix <= ladder.Won) return;
+            for (int i = ladder.Won; i < prefix; i++) ladder.Record(i, true);
+            try { CareerProgress.Save(ladder); }
+            catch (PlayerPrefsException) { Debug.LogWarning("Could not mirror World Tour wins to the legacy career."); }
+        }
 
         private static void Persist(string text)
         {

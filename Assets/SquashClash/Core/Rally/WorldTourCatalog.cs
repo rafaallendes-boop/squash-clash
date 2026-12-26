@@ -55,8 +55,8 @@ namespace SquashClash.Core.Rally
                 || Accent[0] != '#' || !ColorUtility.TryParseHtmlString(Accent, out _))
                 throw new InvalidDataException("Incomplete destination " + Id);
             // Dependencies are ordered. A gate may only draw on earlier stages, leaving at least one optional cup.
-            if (first == 0 ? RequiredCups != 0 : RequiredCups <= 0 || RequiredCups >= first * 3)
-                throw new InvalidDataException("Unreachable or empty cup gate for " + Id);
+            if (first == 0 ? RequiredCups != 0 : RequiredCups <= first || RequiredCups >= first * 3)
+                throw new InvalidDataException("Unreachable or trivial cup gate for " + Id);
         }
     }
 
@@ -152,12 +152,12 @@ namespace SquashClash.Core.Rally
             public int requiredCups;
             public Stage[] stages;
         }
-        [Serializable] private sealed class Profile
+        [Serializable] internal sealed class Profile
         {
             public string id, style, level, persona;
             public double accuracyPermille;
         }
-        [Serializable] private sealed class FileData
+        [Serializable] internal sealed class FileData
         {
             public int version;
             public Tour[] tours;

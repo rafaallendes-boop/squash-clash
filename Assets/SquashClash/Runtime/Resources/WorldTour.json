@@ -65,13 +65,6 @@
       "accuracyPermille": 1000
     },
     {
-      "id": "pro-deep",
-      "style": "Fondista",
-      "level": "Hard",
-      "persona": "None",
-      "accuracyPermille": 1000
-    },
-    {
       "id": "pro-volley",
       "style": "Definidor",
       "level": "Hard",
@@ -86,9 +79,9 @@
       "accuracyPermille": 775
     },
     {
-      "id": "pro-marathon",
+      "id": "regional-marathon",
       "style": "Fondista",
-      "level": "Hard",
+      "level": "Medium",
       "persona": "Marathoner",
       "accuracyPermille": 875
     },
@@ -222,7 +215,7 @@
         "en": "From Santiago to Córdoba, keep it deep."
       },
       "accent": "#FF805D",
-      "requiredCups": 5,
+      "requiredCups": 8,
       "stages": [
         {
           "id": "metropolitano",
@@ -310,7 +303,7 @@
         "en": "Break the rhythm before they read you."
       },
       "accent": "#FF5FA8",
-      "requiredCups": 11,
+      "requiredCups": 17,
       "stages": [
         {
           "id": "harbor",
@@ -332,8 +325,8 @@
         {
           "id": "pasadena",
           "legacy": 10,
-          "profile": "pro-deep",
-          "format": "Seven",
+          "profile": "regional-deep",
+          "format": "Eleven",
           "venue": "Noche",
           "technical": {
             "id": "backhand",
@@ -398,13 +391,13 @@
         "en": "Four rounds. One title under the lights."
       },
       "accent": "#EAFA52",
-      "requiredCups": 18,
+      "requiredCups": 26,
       "stages": [
         {
           "id": "la-round",
           "legacy": 13,
-          "profile": "pro-deep",
-          "format": "Seven",
+          "profile": "regional-deep",
+          "format": "Eleven",
           "venue": "Noche",
           "technical": {
             "id": "perfect",
@@ -437,7 +430,7 @@
         {
           "id": "la-semi",
           "legacy": 15,
-          "profile": "pro-marathon",
+          "profile": "regional-marathon",
           "format": "Seven",
           "venue": "Noche",
           "technical": {
@@ -486,7 +479,7 @@
         "en": "From the coast to the Nile, switch tactics."
       },
       "accent": "#FFBB4D",
-      "requiredCups": 25,
+      "requiredCups": 35,
       "stages": [
         {
           "id": "alexandria",

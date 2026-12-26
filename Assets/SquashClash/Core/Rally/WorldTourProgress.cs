@@ -132,15 +132,21 @@ namespace SquashClash.Core.Rally
             if (won) TotalCups++;
         }
 
+        // The old parser returns zero for both an empty ladder and unsupported or damaged data.
+        public static bool TryReadLegacy(string text, out CareerLadder ladder)
+        {
+            ladder = CareerLadder.Parse(text);
+            return text == null || ladder.Won > 0 || text == "1:0" || text == "2:00000000" ||
+                text == "3:00000000000" || text == "4:0000000000000000";
+        }
+
         // Legacy saves carry victories only. Honor the open opponent as well as every prior
         // stage, even below a cup gate. A former champion enters the destination after LA.
         private bool Import(string legacy)
         {
-            if (legacy == null) return true;
-            legacyWins = CareerLadder.Parse(legacy).Won;
-            // The legacy parser returns zero for both a fresh save and corrupt/unknown data.
-            if (legacyWins == 0)
-                return legacy == "1:0" || legacy == "2:00000000" || legacy == "3:00000000000" || legacy == "4:0000000000000000";
+            if (!TryReadLegacy(legacy, out var ladder)) return false;
+            legacyWins = ladder.Won;
+            if (legacyWins == 0) return true;
             foreach (var stage in catalog.Stages)
             {
                 if (stage.LegacyNumber <= 0 || stage.LegacyNumber > legacyWins + 1) continue;
