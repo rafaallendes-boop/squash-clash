@@ -22,6 +22,23 @@ namespace SquashClash.Core.Tests.Rally
             }
         }
 
+        // A replay looks for a player where it is drawn: on its root, unless the recorder says otherwise for that frame.
+        [Test] public void ReadPositions_GivesWhereThePlayerStands()
+        {
+            var b=new ReplayBuffer(4,40f,8);
+            for(int i=0;i<6;i++)
+            {
+                b.Append(1f/60,Vector3.zero,false);
+                for(int f=0;f<2;f++)b.SetRoot(f,new Vector3(i,f,0),Quaternion.identity);
+                if(i==4)b.SetStanding(1,new Vector3(9,1,3));
+            }
+            b.ReadPositions(2,out _,out var human,out var rival);
+            Assert.That(human,Is.EqualTo(new Vector3(4,0,0)));Assert.That(rival,Is.EqualTo(new Vector3(9,1,3)),"told for this frame");
+            b.ReadPositions(3,out _,out human,out rival);
+            Assert.That(rival,Is.EqualTo(new Vector3(5,1,0)),"and back on its root in the next one");
+            var pose=new ReplayPose();b.Sample(b.FrameTime(2),pose);Assert.That(pose.RootPos[1],Is.EqualTo(new Vector3(4,1,0)),"what is played back does not change");
+        }
+
         [Test] public void NewBuffer_IsEmpty()
         {
             var b=new ReplayBuffer(8,Cap,4);
