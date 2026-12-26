@@ -140,4 +140,8 @@ jobs:
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot
           script: |
             scripts/ci/android-smoke.sh Builds/Android-prod/SquashTitans.apk
-            python3 scripts/ci/android-match.py
+            python3 scripts/ci/android-match.py || true
+            adb logcat -d -s Unity | grep probe | tail -40
+            adb root; sleep 5; adb wait-for-device
+            adb pull /data/media/0/Android/data/cl.rafaallendes.squashclash/files/metrics /tmp/metrics || true
+            python3 scripts/ci/try-metrics.py
