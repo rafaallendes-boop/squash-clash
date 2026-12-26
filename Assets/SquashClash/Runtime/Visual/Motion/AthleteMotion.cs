@@ -376,7 +376,8 @@ namespace SquashClash.Runtime.Visual
         {
             var ahead = Toward(pelvis.X);
             float left = Vector2.Dot(Feet.Feet[0].At - x.Root, ahead), right = Vector2.Dot(Feet.Feet[1].At - x.Root, ahead);
-            Swing = Mathf.Clamp((right - left) / .6f, -1, 1);
+            // A foot that came along with a straight leg did so after this: in a pause it is not read again.
+            if (x.Dt > 0) Swing = Mathf.Clamp((right - left) / .6f, -1, 1);
             // Down when a foot passes under the body, up when the legs are apart: the weight of every step.
             float bounce = (Mathf.Abs(Swing) - .5f) * .035f * Run;
             float alive = Mathf.Sin(breath) * (.006f + .012f * x.Tired) * (1 - Run) * (1 - Drive);
@@ -453,12 +454,12 @@ namespace SquashClash.Runtime.Visual
                 // along until the body stops.
                 ankle.y += off[i];
                 var after = new Vector2(Joint[i].x - ankle.x, Joint[i].z - ankle.z); float high = Joint[i].y - ankle.y, missing = after.magnitude - Mathf.Sqrt(Mathf.Max(.01f, LegReach * LegReach - high * high));
-                if (foot.Down && missing > .001f)
+                if (step > 0 && foot.Down && missing > .001f)
                 {
                     after *= missing / after.magnitude; foot.At += after; float up = Mathf.Min(missing * .5f, .05f - off[i]); off[i] += up;
                     ankle += new Vector3(after.x, up, after.y);
                 }
-                else off[i] = Mathf.Max(0, off[i] - step * .4f);
+                else { float down = Mathf.Min(off[i], step * .4f); off[i] -= down; ankle.y -= down; }
                 var pose = Quaternion.Euler(0, foot.Yaw, 0) * Quaternion.Euler(-roll[i], 0, 0);
                 var knee = Quaternion.Euler(0, Mathf.LerpAngle(pelvis.X, foot.Yaw, .5f), 0) * new Vector3(side * .16f, 0, -1);
                 Knee[i] = VisualKit.Joint(Joint[i], ankle, ThighLength, ShinLength, knee, out var end);

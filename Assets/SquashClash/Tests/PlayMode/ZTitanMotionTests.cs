@@ -721,23 +721,24 @@ namespace SquashClash.Runtime.Tests
             Assert.That(trace.ToString() == without, Is.True, "ball, bodies, phases and score, step by step");
         }
 
-        // Stopped anywhere: running, in the air, going down into a lunge, at the hit and on the way back.
-        [UnityTest] public IEnumerator APausedStroke_HoldsEveryPart([Values(false, true)] bool proposed)
+        // Stopped at every frame: running, in the air, going down into a lunge, at the hit, with the racket by the head and on the way back.
+        [UnityTest] public IEnumerator APausedStroke_HoldsEveryPart([Values(5, 9, 11)] long seed, [Values(false, true)] bool proposed)
         {
-            AthleteMotion.RacketMeetsTheBall = proposed; yield return Boot(5, 100, 60);
-            for (int stop = 0; stop < 60; stop++)
+            AthleteMotion.RacketMeetsTheBall = proposed; yield return Boot(seed, 100, 60);
+            for (int stop = 0; stop < 14 * 60; stop++)
             {
-                for (int i = 0; i < 13; i++) Advance();
+                Advance(); if (stop % 300 == 0) yield return null;
                 foreach (var figure in figures)
                 {
                     var held = new List<(Vector3, Quaternion)>(); foreach (Transform part in figure.transform) held.Add((part.localPosition, part.localRotation));
                     for (int i = 0; i < 6; i++) figure.Animate(0);
+                    string moved = "";
                     for (int i = 0; i < held.Count; i++)
                     {
-                        var part = figure.transform.GetChild(i); string what = $"{(figure == figures[0] ? "human" : "rival")} {part.name}, frame {drawn[0].Count}";
-                        Assert.That(Vector3.Distance(part.localPosition, held[i].Item1), Is.LessThan(1e-5f), what);
-                        Assert.That(Quaternion.Angle(part.localRotation, held[i].Item2), Is.LessThan(.05f), what);
+                        var part = figure.transform.GetChild(i); float far = Vector3.Distance(part.localPosition, held[i].Item1), turned = Quaternion.Angle(part.localRotation, held[i].Item2);
+                        if (far >= 1e-5f || turned >= .05f) moved += $"{part.name} {far * 1000:F2} mm {turned:F2} deg, ";
                     }
+                    Assert.That(moved, Is.Empty, $"{(figure == figures[0] ? "human" : "rival")}, frame {drawn[0].Count}, {drawn[0][drawn[0].Count - 1].Phase}");
                 }
             }
             Assert.That(shots.Count, Is.GreaterThan(4), "strokes on the way");
