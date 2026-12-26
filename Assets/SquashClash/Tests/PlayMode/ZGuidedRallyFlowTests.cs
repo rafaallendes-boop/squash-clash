@@ -24,6 +24,7 @@ namespace SquashClash.Runtime.Tests
         {
             backup = ZPrefsBackup.Capture();
             PlayerPrefs.DeleteKey(CareerProgress.Key);
+            PlayerPrefs.DeleteKey(WorldTourStore.Key);
             yield return Boot(true, guidedState: state, legacyCardsSeen: sawCards);
             app.DevTools = false;
             rally.SetNewServe(false);
@@ -260,6 +261,7 @@ namespace SquashClash.Runtime.Tests
             Request("stage-2");
             ZGuidedRallyDriver.AssertGuidedLayer(root);
             PlayerPrefs.DeleteKey(CareerProgress.Key);
+            PlayerPrefs.DeleteKey(WorldTourStore.Key);
             Click(ZGuidedRallyDriver.Skip);
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Menu));
             Assert.That(rally.Match, Is.Null);
