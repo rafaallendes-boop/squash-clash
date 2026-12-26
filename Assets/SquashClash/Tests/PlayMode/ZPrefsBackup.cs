@@ -14,7 +14,6 @@ namespace SquashClash.Runtime.Tests
         private static readonly string[] TextKeys={CareerProgress.Key,CourtChoice.Key,ReviewProgressKey,TitanProfile.Key,TitanProfile.BrokenKey};
         private readonly Dictionary<string,(bool exists,string text,int whole,float number)> saved=new Dictionary<string,(bool,string,int,float)>();
         public static string[] Keys=>ZCareerPrefs.AllKeys.Concat(new[]{ReviewProgressKey}).Distinct().ToArray();
-        private static bool IsText(string key) => key == WorldTourStore.Key || TextKeys.Contains(key);
         public static ZPrefsBackup Capture()
         {
             var backup=new ZPrefsBackup();
@@ -25,6 +24,7 @@ namespace SquashClash.Runtime.Tests
             }
             return backup;
         }
+        private static bool IsText(string key) => key == WorldTourStore.Key || TextKeys.Contains(key);
         public void Restore()
         {
             foreach(var pair in saved)

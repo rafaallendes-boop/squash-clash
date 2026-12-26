@@ -234,7 +234,9 @@ namespace SquashClash.Capture
                             Click("career-stage-1");
                             yield return Frames(5);
                             Assert.That(flow.CareerStagePlaying, Is.Zero);
-                            hud.Strokes.OnStroke(true, true, false, false);
+                            // Stage the score and its tracked run together. Leave the technical cup to chase.
+                            for (int point = 0; point < rally.Match.Target; point++)
+                                hud.PointStreak.OnPoint(PlayerId.Human);
                             FinishMatchForHuman();
                             yield return Frames(15);
                             yield return Shoot(tag+"-result");

@@ -127,6 +127,7 @@
         "en": "Find your rhythm and fight for the T."
       },
       "accent": "#53E2BD",
+      "landscape": "Foothills",
       "requiredCups": 0,
       "stages": [
         {
@@ -215,6 +216,7 @@
         "en": "From Santiago to Córdoba, keep it deep."
       },
       "accent": "#FF805D",
+      "landscape": "Mountains",
       "requiredCups": 8,
       "stages": [
         {
@@ -303,6 +305,7 @@
         "en": "Break the rhythm before they read you."
       },
       "accent": "#FF5FA8",
+      "landscape": "Coast",
       "requiredCups": 17,
       "stages": [
         {
@@ -391,6 +394,7 @@
         "en": "Four rounds. One title under the lights."
       },
       "accent": "#EAFA52",
+      "landscape": "Skyline",
       "requiredCups": 26,
       "stages": [
         {
@@ -479,6 +483,7 @@
         "en": "From the coast to the Nile, switch tactics."
       },
       "accent": "#FFBB4D",
+      "landscape": "Pyramids",
       "requiredCups": 35,
       "stages": [
         {

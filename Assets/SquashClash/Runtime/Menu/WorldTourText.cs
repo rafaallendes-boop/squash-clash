@@ -28,7 +28,7 @@ namespace SquashClash.Runtime.Menu
                 case WorldMetric.Volleys:
                     return n == 1 ? Local("1 volea", "1 volley") : n + Local(" voleas", " volleys");
                 case WorldMetric.BoastWinners:
-                    return n + Local(" con dos paredes", " boast winners");
+                    return n + Local(" con dos paredes", n == 1 ? " boast winner" : " boast winners");
                 case WorldMetric.PointStreak:
                     return n + Local(" puntos seguidos", " points in a row");
                 case WorldMetric.Conceded:

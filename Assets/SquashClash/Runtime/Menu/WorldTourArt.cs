@@ -98,7 +98,7 @@ namespace SquashClash.Runtime.Menu
                 Shape(shade, x,70, x+38,0, x+39,0, x+1,70);
             }
             Sun(271, 36, 32);
-            if (tour.Id == "egypt")
+            if (tour.Landscape == WorldLandscape.Pyramids)
             {
                 Shape(shade, 175,70, 220,25, 266,70, 314,15, 360,64, 360,77, 175,77);
                 Shape(Ink, 205,74, 263,18, 325,74);
@@ -106,13 +106,13 @@ namespace SquashClash.Runtime.Menu
                 Shape(Ink, 287,74, 328,37, 360,68, 360,76);
                 Shape(bright, 328,37, 360,68, 360,74, 350,74);
             }
-            else if (tour.Id == "chile" || tour.Id == "andes")
+            else if (tour.Landscape == WorldLandscape.Foothills || tour.Landscape == WorldLandscape.Mountains)
             {
                 Shape(shade, 146,76, 207,35, 226,44, 260,23, 288,36, 329,11, 360,31, 360,77);
                 Shape(Ink, 153,78, 211,49, 227,57, 279,12, 312,44, 333,30, 360,57, 360,82);
                 Shape(Paper, 245,42, 279,12, 304,36, 282,24, 284,33, 272,26, 266,35, 261,33);
                 Shape(shade, 279,12, 312,44, 333,30, 360,57, 360,68, 308,54, 292,59, 305,48);
-                if (tour.Id == "chile")
+                if (tour.Landscape == WorldLandscape.Foothills)
                 {
                     Shape(bright, 297,72, 301,38, 305,72);
                     for (int x = 232; x < 360; x += 9) Bar(Ink, x, 54 + x % 12, 7, 22);
@@ -122,7 +122,7 @@ namespace SquashClash.Runtime.Menu
             }
             else
             {
-                if (tour.Id != "california")
+                if (tour.Landscape != WorldLandscape.Coast)
                 {
                     for (int x = 218; x <= 338; x += 15)
                     {

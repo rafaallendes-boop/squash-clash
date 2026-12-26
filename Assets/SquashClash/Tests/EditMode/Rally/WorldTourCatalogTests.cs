@@ -197,11 +197,13 @@ namespace SquashClash.Core.Tests.Rally
         [Test]
         public void AnUnknownLandscapeIsRejectedEvenWhenAllOpponentsAreValid()
         {
-            const string country = "\"country\": \"EG\"";
+            const string motif = "\"landscape\": \"Pyramids\",";
             string source = Json;
-            Assert.That(source, Does.Contain(country));
+            Assert.That(source, Does.Contain(motif));
             Assert.Throws<InvalidDataException>(() =>
-                WorldTourCatalog.Parse(source.Replace(country, country + ", \"landscape\": \"Unknown\"")));
+                WorldTourCatalog.Parse(source.Replace(motif, "\"landscape\": \"Unknown\",")));
+            Assert.That(WorldTourCatalog.Parse(source.Replace(motif, "")).Tours[4].Landscape, Is.EqualTo(WorldLandscape.Skyline));
+            Assert.That(WorldTourCatalog.Default.Tours[4].Landscape, Is.EqualTo(WorldLandscape.Pyramids));
         }
 
         [TestCase(4)]

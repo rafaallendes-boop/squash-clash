@@ -27,6 +27,17 @@ namespace SquashClash.Runtime.Tests
             CareerProgress.Save(ladder);
         }
 
+        // A player entering the Andes final with a bonus cup from a replay can travel
+        // after winning it with the defensive objective (8 + 2 = 17 - 7 imported wins).
+        internal static void SeedAndesFinal()
+        {
+            Seed(7);
+            var tour = WorldTourStore.Load(WorldTourCatalog.Default);
+            NUnit.Framework.Assert.That(tour.Record(0, new WorldFacts(true, perfects: 1)), NUnit.Framework.Is.EqualTo(2));
+            NUnit.Framework.Assert.That(WorldTourStore.Save(tour), NUnit.Framework.Is.True);
+            NUnit.Framework.Assert.That(tour.TourOpen(2), NUnit.Framework.Is.False);
+        }
+
         internal static void SkipPoster(VisualElement root)
         {
             var poster = root.Q("career-presentation");

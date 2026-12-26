@@ -44,6 +44,43 @@ namespace SquashClash.Runtime.Tests
         }
 
         [UnityTest]
+        public IEnumerator ReopeningTheRouteReusesItsRowsAndLeavesTheSaveUntouched()
+        {
+            ZCareerPrefs.Seed(16);
+            yield return Boot(true);
+            app.DevTools = false;
+            int count = WorldTourCatalog.Default.Stages.Count;
+            var timer = new System.Diagnostics.Stopwatch();
+            var elapsed = new double[11];
+            var allocations = new long[11];
+            VisualElement original = null;
+            string first = null;
+            for (int i = 0; i < elapsed.Length; i++)
+            {
+                long before = System.GC.GetAllocatedBytesForCurrentThread();
+                timer.Restart();
+                flow.OpenCareer();
+                timer.Stop();
+                allocations[i] = System.GC.GetAllocatedBytesForCurrentThread() - before;
+                elapsed[i] = timer.Elapsed.TotalMilliseconds;
+                yield return null;
+                Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Career));
+                var list = Find("world-route");
+                string snapshot = PlayerPrefs.GetString(WorldTourStore.Key);
+                if (i == 0) { original = list; first = snapshot; }
+                Assert.That(list, Is.SameAs(original));
+                Assert.That(list.Query<Button>(className: "wt-stage").ToList().Count, Is.EqualTo(count));
+                Assert.That(snapshot, Is.Not.Empty.And.EqualTo(first));
+                flow.CloseCareer();
+                yield return null;
+            }
+            System.Array.Sort(elapsed, 1, 10);
+            System.Array.Sort(allocations, 1, 10);
+            TestContext.WriteLine($"WT_OPEN editor synchronous call, first {elapsed[0]:F3} ms {allocations[0]} B, " +
+                $"10 reopens median {(elapsed[5] + elapsed[6]) / 2:F3} ms {(allocations[5] + allocations[6]) / 2} B, max {elapsed[10]:F3} ms");
+        }
+
+        [UnityTest]
         public IEnumerator FirstWinAndLossOnReplayKeepCupsAndShowTheirOrigin()
         {
             yield return Open();

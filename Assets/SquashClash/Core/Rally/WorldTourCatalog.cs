@@ -7,6 +7,7 @@ using UnityEngine;
 
 namespace SquashClash.Core.Rally
 {
+    public enum WorldLandscape { Skyline, Foothills, Mountains, Coast, Pyramids }
     public enum WorldMetric { Perfects, Volleys, BoastWinners, PointStreak, Conceded, ForehandPoints, BackhandPoints }
 
     public sealed class WorldGoal
@@ -41,6 +42,7 @@ namespace SquashClash.Core.Rally
         public string Tagline => data.tagline.Current;
         public string Reward => data.reward.Current;
         public string Accent => data.accent;
+        public WorldLandscape Landscape { get; }
         public int RequiredCups => data.requiredCups;
         public int FirstIndex { get; }
         public int Count => data.stages.Length;
@@ -49,6 +51,8 @@ namespace SquashClash.Core.Rally
         {
             data = tour;
             FirstIndex = first;
+            Landscape = string.IsNullOrEmpty(tour.landscape) ? WorldLandscape.Skyline :
+                WorldTourCatalog.ReadEnum<WorldLandscape>(tour.landscape, Id);
             if (string.IsNullOrWhiteSpace(Country) || !WorldTourCatalog.Bilingual(data.name)
                 || !WorldTourCatalog.Bilingual(data.tagline) || !WorldTourCatalog.Bilingual(data.reward)
                 || data.stages == null || Count < 1 || Accent == null || Accent.Length != 7
@@ -147,7 +151,7 @@ namespace SquashClash.Core.Rally
         }
         [Serializable] internal sealed class Tour
         {
-            public string id, country, accent;
+            public string id, country, accent, landscape;
             public Text name, tagline, reward;
             public int requiredCups;
             public Stage[] stages;

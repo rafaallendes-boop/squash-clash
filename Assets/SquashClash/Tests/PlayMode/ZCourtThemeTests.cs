@@ -82,7 +82,8 @@ namespace SquashClash.Runtime.Tests
 
         [UnityTest] public IEnumerator NextStageButton_BuildsTheNextStagesCourt()
         {
-            yield return OpenMenu(7);
+            ZCareerPrefs.SeedAndesFinal();
+            yield return OpenMenu();
             yield return StartStage(7);
             Assert.That(Court.Theme,Is.EqualTo(CourtThemeId.Cobre),"stage 8 is the last on Cobre");
             Finish(PlayerId.Human);yield return KeepUpdating();
