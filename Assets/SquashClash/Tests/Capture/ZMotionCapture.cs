@@ -16,24 +16,28 @@ using SquashClash.Runtime.Menu;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace SquashClash.Capture
 {
     // Titan Motion evidence: a seeded Demo rally as a frame sequence at 60 frames per real second, so a set taken before a change and one taken
-    // after it show the same play, frame by frame. Four streams: the whole phone through the unchanged match camera and HUD (match), a crop of
-    // that same picture around each player at full resolution (human, rival), and a close camera at the side of each player (human-side,
-    // rival-side). frames.csv has what was drawn: bodies, hips, shoes, racket and contacts. Separate capture assembly: no regression counts.
-    //   scripts/capture.sh <set> <dir> ZMotionCapture
+    // after it show the same play, frame by frame. Streams: the whole phone through the unchanged match camera and HUD (match), crops of that
+    // same picture at full resolution, still over the court (court) and around each player (human, rival), and a close camera at the side of each
+    // player (human-side, rival-side). frames.csv has what was drawn: bodies, hips, shoes, racket and contacts. Separate capture assembly: no regression counts.
+    //   scripts/capture.sh <set> <dir> ZMotionCapture.SeededRallyFrameByFrame
+    // and FrozenMoments_CostOfDrawing measures that same rally instead of filming it (cost.json).
     // Environment: SQUASH_MOTION_SEED (5), SQUASH_MOTION_SKIP seconds (2), SQUASH_MOTION_SECONDS (12), SQUASH_MOTION_LEVEL Easy|Medium|Hard.
     // To look at one stroke quickly: SQUASH_MOTION_STREAMS (all, or a list as rival-side,match) and SQUASH_MOTION_DRAW from-to,from-to in frames: the
-    // rest of the rally still runs and frames.csv is still whole. SQUASH_MOTION_OLD=1 draws the previous movement with the same play.
+    // rest of the rally still runs and frames.csv is still whole. SQUASH_MOTION_OLD=1 draws the previous figures with the same play;
+    // SQUASH_MOTION_RACKET=1 the proposal about rule E1 (the player's racket meets the ball as it is hit).
     // SQUASH_MOTION_MATCH=points plays a match with its serves instead of a rally; SQUASH_MOTION_LEFT=1 gives the player the left hand;
     // SQUASH_MOTION_STYLE=Fondista|Definidor|Completo picks the rival and SQUASH_MOTION_ENERGY=0..100 starts both with that energy;
-    // SQUASH_MOTION_MISS=ms is the player's timing error, so points end;
+    // SQUASH_MOTION_MISS=ms is the player's timing error, so points end; SQUASH_MOTION_COURT=Barrio|Cobre|Noche|Show picks the court;
     // SQUASH_MOTION_LINE=Straight|Cross|Drop|Boast and SQUASH_MOTION_POWER=Medium|Strong say what the player hits (the rival volleys strong cross drives).
     public sealed class ZMotionCapture
     {
@@ -51,6 +55,8 @@ namespace SquashClash.Capture
         private UnityEngine.Camera camera; private RenderTexture target; private PanelSettings panel;
         private double now;
         private int humanStrokes, rivalStrokes;
+        private long posing; // stopwatch ticks spent posing both figures in the last frame
+        private ProfilerRecorder garbage; // the project's reliable counter of allocations: GC.GetAllocatedBytesForCurrentThread is always 0 here
 
         private static readonly string[] TouchedPrefs = { FirstRunFlow.LevelKey, "sc.firstRun.guidedRally", Handedness.Key };
         private sealed class Saved
@@ -65,7 +71,7 @@ namespace SquashClash.Capture
             string value = Environment.GetEnvironmentVariable(name);
             return string.IsNullOrEmpty(value) ? fallback : value;
         }
-        private static readonly string[] Folders = { "match", "human", "rival", "human-side", "rival-side" };
+        private static readonly string[] Folders = { "match", "human", "rival", "human-side", "rival-side", "court" };
         private static bool Wanted(string folder)
         {
             string streams = Env("SQUASH_MOTION_STREAMS", "all");
@@ -101,7 +107,7 @@ namespace SquashClash.Capture
             }
             finally
             {
-                PointEndFreeze.Reset(); AthleteMotion.Enabled = s.Motion; TiredPose.Enabled = s.Tired;
+                PointEndFreeze.Reset(); AthleteLight.Silhouettes = AthleteModel.Hands = true; AthleteMotion.RacketMeetsTheBall = false; AthleteMotion.Enabled = s.Motion; TiredPose.Enabled = s.Tired;
                 Application.targetFrameRate = s.FrameRate; AudioListener.volume = s.Volume; Time.captureDeltaTime = s.CaptureDelta;
                 FirstRunFlow.OpenAtBootOverride = s.OpenAtBoot; SafeAreaLayout.Simulation = s.SafeArea;
                 AppBootstrap.MetricsDirectoryOverride = s.MetricsOverride;
@@ -111,12 +117,13 @@ namespace SquashClash.Capture
 
         private IEnumerator Boot()
         {
-            SaveState(); FirstRunFlow.OpenAtBoot = false; AthleteMotion.Enabled = Env("SQUASH_MOTION_OLD", "0") != "1";
+            SaveState(); FirstRunFlow.OpenAtBoot = false; AthleteMotion.Enabled = AthleteLight.Silhouettes = AthleteModel.Hands = Env("SQUASH_MOTION_OLD", "0") != "1";
+            AthleteMotion.RacketMeetsTheBall = Env("SQUASH_MOTION_RACKET", "0") == "1";
             if (AppBootstrap.Instance != null) { UnityEngine.Object.Destroy(AppBootstrap.Instance.gameObject); yield return null; }
             SafeAreaLayout.Simulate(new Vector2(Width, Height), new Rect(0, Bottom, Width, Height - Top - Bottom));
             yield return SceneManager.LoadSceneAsync("Main"); yield return null; yield return null;
             app = AppBootstrap.Instance; app.GetComponent<ResumeOverlay>().Continue(); app.Clock.Paused = false; app.DevTools = false;
-            app.SetCourtTheme(CourtThemeId.Show);
+            app.SetCourtTheme((CourtThemeId)Enum.Parse(typeof(CourtThemeId), Env("SQUASH_MOTION_COURT", nameof(CourtThemeId.Show))));
             app.Tuning.LoadPreset(PresetCodec.FromSet(app.Tuning.Defaults, "motion capture", app.Build.Label), new List<string>());
             float energy = Number("SQUASH_MOTION_ENERGY", -1); if (energy >= 0) { TiredPose.Enabled = true; app.Tuning.Set("fatigue.enabled", 1); }
             app.Tuning.Set("launcher.repeatSeconds", 0); app.LaunchCurrent();
@@ -186,7 +193,11 @@ namespace SquashClash.Capture
         {
             app.Host.Advance(1d / 60); controller.ProcessPending(); rally.Tick(); now += 1d / 60;
             swing.Tick(Frame); fx.Tick(Frame);
+            if (garbage.Valid) { garbage.Reset(); garbage.Start(); }
+            long start = Stopwatch.GetTimestamp();
             if (!PointEndFreeze.Active) foreach (var figure in figures) figure.Animate(Frame);
+            posing = Stopwatch.GetTimestamp() - start;
+            if (garbage.Valid) garbage.Stop();
             foreach (var pose in poses) pose.Apply();
         }
 
@@ -197,6 +208,61 @@ namespace SquashClash.Capture
             image.ReadPixels(new Rect(r.x, r.y, r.width, r.height), 0, 0, false);
             RenderTexture.active = previous;
             File.WriteAllBytes(path, image.EncodeToJPG(92)); UnityEngine.Object.Destroy(image);
+        }
+
+        // What a frame costs on this machine. Moments of the rally are drawn many times over with one thing changed at a time, in turns, so that a
+        // machine that is busy or hot hurts every variant alike; the GPU is waited for. The phone's own numbers need the phone.
+        [UnityTest, Timeout(600000)] public IEnumerator FrozenMoments_CostOfDrawing()
+        {
+            const int moments = 10, rounds = 6, draws = 24;
+            string directory = Path.Combine(Env("SQUASH_CAPTURE_DIR", Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "capture")), Env("SQUASH_CAPTURE_SET", "motion"));
+            Directory.CreateDirectory(directory);
+            yield return Boot();
+            for (int f = 0; f < 2; f++) side[f].gameObject.SetActive(false);
+            var smooth = new RenderTexture(Width, Height, 24) { antiAliasing = 4 }; smooth.Create();
+            var probe = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+            bool silhouettes = AthleteLight.Silhouettes; var theme = app.ActiveCourtTheme;
+            string[] names = { "drawn", "no silhouettes", "msaa 4x" };
+            var spent = new[] { new List<double>(), new List<double>(), new List<double>() }; var stats = new long[3, 3]; var pose = new List<double>();
+            void Use(int v)
+            {
+                AthleteLight.Silhouettes = silhouettes && v != 1; AthleteLight.ApplyCast(VisualKit.Silhouette, theme);
+                camera.targetTexture = v == 2 ? smooth : target;
+            }
+            for (int i = 0; i < 120; i++) { Advance(); if (i % 60 == 0) yield return null; }
+            garbage = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "GC.Alloc", 64, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+            GC.KeepAlive(new byte[64]); garbage.Stop(); Assert.That(garbage.Count, Is.EqualTo(1), "control: the counter sees one allocation");
+            int allocated = 0, allocating = 0;
+            for (int m = 0; m < moments; m++)
+            {
+                for (int i = 0; i < 72; i++) { Advance(); pose.Add(posing * 1e6 / Stopwatch.Frequency); allocated += garbage.Count; if (garbage.Count > 0) allocating++; }
+                for (int v = 0; v < 3; v++)
+                {
+                    Use(v); yield return null; yield return null;
+                    stats[v, 0] += UnityEditor.UnityStats.drawCalls; stats[v, 1] += UnityEditor.UnityStats.setPassCalls; stats[v, 2] += UnityEditor.UnityStats.triangles;
+                }
+                for (int r = 0; r < rounds; r++)
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int v = r % 2 == 0 ? k : 2 - k; Use(v);
+                        camera.Render(); Wait(); // nothing of the variant before it is left in the queue
+                        long start = Stopwatch.GetTimestamp();
+                        for (int d = 0; d < draws; d++) camera.Render();
+                        Wait();
+                        spent[v].Add((Stopwatch.GetTimestamp() - start) * 1e3 / Stopwatch.Frequency / draws);
+                    }
+            }
+            void Wait() { var was = RenderTexture.active; RenderTexture.active = camera.targetTexture; probe.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = was; }
+            string N(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+            double At(List<double> list, double part) { var sorted = new List<double>(list); sorted.Sort(); return sorted[Mathf.Min(sorted.Count - 1, (int)(sorted.Count * part))]; }
+            var json = new StringBuilder("{\"device\":\"" + SystemInfo.graphicsDeviceName + "\",\"size\":\"" + Width + "x" + Height + "\",\"poseMicrosP50\":" + N(At(pose, .5)) + ",\"poseMicrosP95\":" + N(At(pose, .95)) + ",\"poseAllocations\":" + allocated + ",\"framesThatAllocate\":" + allocating + ",\"frames\":" + pose.Count);
+            for (int v = 0; v < 3; v++)
+                json.Append(",\"" + names[v] + "\":{\"msP25\":" + N(At(spent[v], .25)) + ",\"msP50\":" + N(At(spent[v], .5)) + ",\"msP75\":" + N(At(spent[v], .75)) + ",\"drawCalls\":" + N(stats[v, 0] / (double)moments) +
+                    ",\"setPass\":" + N(stats[v, 1] / (double)moments) + ",\"triangles\":" + N(stats[v, 2] / (double)moments) + "}");
+            File.WriteAllText(Path.Combine(directory, "cost.json"), json.Append("}\n").ToString());
+            garbage.Dispose(); Use(0); smooth.Release(); UnityEngine.Object.Destroy(smooth); UnityEngine.Object.Destroy(probe);
+            yield return Shutdown();
+            Debug.Log("[SquashClash] motion cost: " + json);
         }
 
         private void PlaceSideCameras()
@@ -224,9 +290,10 @@ namespace SquashClash.Capture
             int skip = Mathf.RoundToInt(Number("SQUASH_MOTION_SKIP", 2) * 60), count = Mathf.RoundToInt(Number("SQUASH_MOTION_SECONDS", 12) * 60);
             for (int i = 0; i < skip; i++) { Advance(); if (i % 60 == 0) yield return null; }
             var small = new RenderTexture(Width / 2, Height / 2, 0); small.Create();
-            var csv = new StringBuilder("frame,rally,who,bodyPhase,rootX,rootZ,speed,hipX,hipY,hipZ,lX,lY,lZ,rX,rY,rZ,racketX,racketY,racketZ,racketSign,lunge,split,prep,recover,yaw,move,stroke,shape,power,due,lead,lDown,rDown,coil,ballX,ballY,ballZ,meetX,meetY,meetZ\n");
+            var csv = new StringBuilder("frame,rally,who,bodyPhase,rootX,rootZ,speed,hipX,hipY,hipZ,lX,lY,lZ,rX,rY,rZ,racketX,racketY,racketZ,racketSign,lunge,split,prep,recover,yaw,move,stroke,shape,power,due,lead,lDown,rDown,coil,ballX,ballY,ballZ,meetX,meetY,meetZ,neckX,neckY,neckZ,headX,headY,headZ,handX,handY,handZ,hipU,hipV,neckU,neckV,headU,headV,racketU,racketV,handU,handV\n");
             string N(float v) => v.ToString("0.0000", CultureInfo.InvariantCulture);
             var ranges = Array.ConvertAll(Env("SQUASH_MOTION_DRAW", "0-" + (count - 1)).Split(','), range => Array.ConvertAll(range.Split('-'), int.Parse));
+            var arms = Array.ConvertAll(figures, figure => new FigureArms(figure.transform));
             for (int f = 0; f < 2; f++) side[f].gameObject.SetActive(Wanted(Folders[3 + f]));
             for (int i = 0; i < count; i++)
             {
@@ -239,6 +306,7 @@ namespace SquashClash.Capture
                     Graphics.Blit(target, small);
                     Write(small, new RectInt(0, 0, small.width, small.height), Path.Combine(directory, "match", name));
                 }
+                if (drawn && Wanted("court")) Write(target, new RectInt(63, 592, 1080, 800), Path.Combine(directory, "court", name));
                 for (int f = 0; f < 2; f++)
                 {
                     var root = figures[f].transform.parent.position;
@@ -263,6 +331,11 @@ namespace SquashClash.Capture
                     var feet = figure.Motion.Feet.Feet; var cue = figure.Stroke; var ball = app.Host.RenderPosition;
                     csv.Append(',').Append(N(cue.Exists ? cue.Seconds : 99)).Append(',').Append(figure.Motion.LeadFoot).Append(',').Append(feet[0].Down ? 1 : 0).Append(',').Append(feet[1].Down ? 1 : 0);
                     foreach (float v in new[] { figure.Motion.Coil, ball.x, ball.y, ball.z, cue.Contact.x, cue.Contact.y, cue.Contact.z }) csv.Append(',').Append(N(v));
+                    // The trunk, the head and the racket hand, in the court and in pixels of the match picture.
+                    var torso = figure.transform.Find("Torso"); var neck = torso.TransformPoint(new Vector3(0, .5f, 0)); var head = figure.transform.Find("Head").position;
+                    var hand = figure.transform.TransformPoint(arms[f].Wrist(figure.RacketHand < 0 ? 1 : 0));
+                    foreach (var at3 in new[] { neck, head, hand }) csv.Append(',').Append(N(at3.x)).Append(',').Append(N(at3.y)).Append(',').Append(N(at3.z));
+                    foreach (var at3 in new[] { hip, neck, head, racket, hand }) { var seen = camera.WorldToViewportPoint(at3); csv.Append(',').Append(N(seen.x * Width)).Append(',').Append(N(seen.y * Height)); }
                     csv.Append('\n');
                 }
             }

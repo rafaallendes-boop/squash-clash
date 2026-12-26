@@ -90,6 +90,7 @@ namespace SquashClash.Runtime.Tests
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            AthleteModel.Hands = true;
             Object.Destroy(root);
             yield return null;
         }
@@ -123,6 +124,8 @@ namespace SquashClash.Runtime.Tests
         [Test]
         public void TheFourPlayers_KeepTheirMeshes()
         {
+            // The hands of Titan Motion are drawn over these meshes: without them, the figure is the pinned one.
+            AthleteModel.Hands = false;
             root = new GameObject("Golden meshes");
             var drawn = new Dictionary<string, string>();
             foreach (string id in Profiles)
@@ -158,6 +161,8 @@ namespace SquashClash.Runtime.Tests
         [Test]
         public void TheRacketsAndTheStarterTitan_KeepTheirMeshes()
         {
+            // The hands of Titan Motion are drawn over these meshes: without them, the figure is the pinned one.
+            AthleteModel.Hands = false;
             root = new GameObject("Golden wardrobe");
             var player = Live(true);
             var drawn = new Dictionary<string, string>

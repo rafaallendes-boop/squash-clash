@@ -56,7 +56,7 @@ namespace SquashClash.Runtime.Visual
             var shoulder = Shoulder(side);
             var elbow = VisualKit.Joint(shoulder, hand, UpperArm, Forearm, elbowHint, out var wrist);
             if (upper[side] != null) VisualKit.Bone(upper[side], shoulder, elbow);
-            if (lower[side] != null) VisualKit.Bone(lower[side], elbow, wrist);
+            if (lower[side] != null) VisualKit.Bone(lower[side], elbow, wrist, VisualKit.InsideOfElbow(shoulder, elbow));
             return wrist;
         }
 

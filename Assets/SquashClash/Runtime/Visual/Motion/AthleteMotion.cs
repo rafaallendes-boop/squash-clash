@@ -12,6 +12,10 @@ namespace SquashClash.Runtime.Visual
     {
         // DEV toggle, on by default: off draws the previous legs and hips, for a side by side comparison.
         public static bool Enabled { get; set; } = true;
+        // A proposal waiting for the PO, off by default: it changes rule E1 (16 Nov), by which the player's racket stays where SwingView has it until the
+        // ball has been hit and gets to it 60 ms later. On, the racket is prepared for the contact the rally already knows, waits close behind the ball
+        // until the finger lets go, and goes through it as it is hit. A ball nobody hits is let go without a stroke.
+        public static bool RacketMeetsTheBall { get; set; }
 
         public struct Input
         {
@@ -95,11 +99,11 @@ namespace SquashClash.Runtime.Visual
         }
 
         // A cut: the player is simply standing on the new spot, with nothing left of what it was doing.
-        public void Place() { started = false; Feet.Reset(); }
+        public void Place() { started = false; loose = -1; Feet.Reset(); }
 
         public void Step(in Input x)
         {
-            float dt = x.Dt;
+            float dt = step = x.Dt;
             if ((x.Root - root).magnitude > Footwork.Teleport) Place();
             root = x.Root;
             if (!started) { lastVelocity = x.Velocity; accel = Vector2.zero; coil = 0; }
@@ -292,6 +296,9 @@ namespace SquashClash.Runtime.Visual
         }
 
         // Where the hand without the racket goes, in figure space, and which way its elbow points. Arm: 0 at -x, 1 at +x.
+        private Spring looseX, looseY, looseZ;
+        private int loose = -1;
+        private float step;
         public Vector3 FreeHand(int arm, Vector3 hip, Quaternion spine, in StrokeCue cue, out Vector3 elbow)
         {
             float s = arm == 0 ? -1 : 1;
@@ -311,7 +318,9 @@ namespace SquashClash.Runtime.Visual
                 hand = Vector3.Lerp(hand, point, coil * (1 - drive));
                 hand = Vector3.Lerp(hand, Vector3.Lerp(through, end, finish), drive);
             }
-            hand = hip + spine * hand;
+            // The arm hangs from the trunk and follows it with its own weight: another ball, or none, changes where it goes, not where it is.
+            if (loose != arm) { loose = arm; looseX.Snap(hand.x); looseY.Snap(hand.y); looseZ.Snap(hand.z); }
+            hand = hip + spine * new Vector3(looseX.Step(hand.x, 22, step), looseY.Step(hand.y, 22, step), looseZ.Step(hand.z, 22, step));
             if (Rest <= 0) return hand;
             // On the thigh, as near to the knee as the arm gets.
             Vector3 shoulder = hip + spine * new Vector3(s * .205f, .50f, 0), up = Joint[arm], over = new Vector3(s * .02f, .055f, -.045f), leg = Knee[arm] - up;

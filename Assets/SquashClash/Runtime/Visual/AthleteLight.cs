@@ -9,6 +9,9 @@ namespace SquashClash.Runtime.Visual
     {
         // Emergency switch and before/after comparison, never a player's setting: off, every court lights the players as Cobre does.
         public static bool Enabled { get; set; } = true;
+        // The same for the silhouettes on the floor: off, there is only the soft shadow at the feet.
+        public static bool Silhouettes { get; set; } = true;
+
 
         // Toward the main light. Shade is the tint of the surfaces it does not reach.
         public Vector3 Key;
@@ -26,11 +29,16 @@ namespace SquashClash.Runtime.Visual
         public Vector2 Ground = new Vector2(0, .3f);
         // The highlight of the glossy parts. A vertex shines by 1 - alpha, so meshes with opaque colours have none.
         public Color Gloss = Color.clear;
+        // The silhouette on the floor (alpha is its strength), and where it falls: metres across the court and toward the camera per metre of height.
+        // The lamps hang ahead of the players, so it falls in front of the legs, where the camera sees every step and every lunge.
+        public Color Cast = Color.clear;
+        public Vector2 Lean;
 
         private static readonly int ShadeColor = Shader.PropertyToID("_ShadeColor"), HalfColor = Shader.PropertyToID("_HalfColor"),
             HalfRange = Shader.PropertyToID("_HalfRange"), RimColor = Shader.PropertyToID("_RimColor"), RimDir = Shader.PropertyToID("_RimDir"),
             LightDir = Shader.PropertyToID("_LightDir"), BounceColor = Shader.PropertyToID("_BounceColor"),
-            GroundShade = Shader.PropertyToID("_GroundShade"), GlossColor = Shader.PropertyToID("_GlossColor");
+            GroundShade = Shader.PropertyToID("_GroundShade"), GlossColor = Shader.PropertyToID("_GlossColor"),
+            CastColor = Shader.PropertyToID("_CastColor"), CastLean = Shader.PropertyToID("_CastLean");
 
         private static Color Tint(uint rgb, float strength = 1) =>
             new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, strength);
@@ -46,24 +54,31 @@ namespace SquashClash.Runtime.Visual
                     {
                         Key = new Vector3(-.10f, .93f, .36f), Shade = Tint(0xb3a79f), Half = new Color(.93f, .91f, .88f), HalfEdge = new Vector2(.08f, .30f),
                         Rim = Tint(0xfff2dc, .24f), RimFrom = new Vector3(0, .80f, -.60f), RimFocus = 1,
-                        Bounce = Tint(0xc98f55, .22f), Ground = new Vector2(.22f, .28f), Gloss = Tint(0xfff2dc, .55f)
+                        Bounce = Tint(0xc98f55, .22f), Ground = new Vector2(.22f, .28f), Gloss = Tint(0xfff2dc, .55f),
+                        Cast = Tint(0x3a2413, .34f), Lean = new Vector2(.10f, .34f)
                     };
                 case CourtThemeId.Noche: // two cold towers: a high side light, the other one behind
                     return new AthleteLight
                     {
                         Key = new Vector3(.52f, .74f, .42f), Shade = Tint(0x8c8fb0), Half = new Color(.88f, .90f, .96f), HalfEdge = new Vector2(.08f, .34f),
                         Rim = Tint(0xdce8ff, .36f), RimFrom = new Vector3(-.45f, .70f, -.55f), RimFocus = 1,
-                        Bounce = Tint(0x4a5a80, .16f), Ground = new Vector2(.26f, .28f), Gloss = Tint(0xdce8ff, .65f)
+                        Bounce = Tint(0x4a5a80, .16f), Ground = new Vector2(.26f, .28f), Gloss = Tint(0xdce8ff, .65f),
+                        Cast = Tint(0x04060f, .46f), Lean = new Vector2(-.34f, .50f)
                     };
                 case CourtThemeId.Show:
                     return new AthleteLight
                     {
                         Key = new Vector3(-.25f, .92f, .30f), Shade = Tint(0x7f86ae), Half = new Color(.85f, .87f, .95f), HalfEdge = new Vector2(.06f, .28f),
                         Rim = Tint(0xeef4ff, .46f), RimFrom = new Vector3(0, .75f, -.66f), RimFocus = 1,
-                        Bounce = Tint(0x1c2e5b, .42f), Ground = new Vector2(.34f, .30f), Gloss = Tint(0xeef4ff, .85f)
+                        Bounce = Tint(0x1c2e5b, .42f), Ground = new Vector2(.34f, .30f), Gloss = Tint(0xeef4ff, .85f),
+                        Cast = Tint(0x03040d, .46f), Lean = new Vector2(.18f, .46f)
                     };
                 default: // Cobre, as it always was
-                    return new AthleteLight { Key = new Vector3(-.45f, .85f, .30f), Shade = new Color(.68f, .62f, .71f), Rim = new Color(1f, .88f, .72f, .34f) };
+                    return new AthleteLight
+                    {
+                        Key = new Vector3(-.45f, .85f, .30f), Shade = new Color(.68f, .62f, .71f), Rim = new Color(1f, .88f, .72f, .34f),
+                        Cast = Tint(0x1c0f0c, .40f), Lean = new Vector2(.26f, .42f)
+                    };
             }
         }
 
@@ -79,6 +94,15 @@ namespace SquashClash.Runtime.Visual
             material.SetColor(BounceColor, light.Bounce);
             material.SetVector(GroundShade, light.Ground);
             material.SetColor(GlossColor, light.Gloss);
+        }
+
+        // The same for the material of their silhouettes. Switched off, it is not drawn at all.
+        public static void ApplyCast(Material material, CourtThemeId court)
+        {
+            var light = For(court);
+            material.SetColor(CastColor, light.Cast);
+            material.SetVector(CastLean, light.Lean);
+            material.SetShaderPassEnabled("SRPDefaultUnlit", Silhouettes);
         }
 
         // The colour the shader gives a point of a player: `view` goes toward the camera, `height` is metres above the floor, `alpha` the vertex alpha.

@@ -9,6 +9,7 @@ using SquashClash.Runtime.App;
 using SquashClash.Runtime.Rally;
 using SquashClash.Runtime.Shot;
 using SquashClash.Runtime.Visual;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -19,7 +20,7 @@ namespace SquashClash.Runtime.Tests
     public sealed class ZTitanMotionTests
     {
         private const float Frame = 1f / 60;
-        private sealed class Shot { public int At, Who; public bool Missed; public Vector3 Contact; }
+        private sealed class Shot { public int At, Who; public bool Missed; public Vector3 Contact, Met; }
         private sealed class Drawn
         {
             public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2]; public Vector3 Racket, Hip; public int Lead; public float Yaw, Grip, Side, Speed; public float[] Knee = new float[2];
@@ -45,7 +46,7 @@ namespace SquashClash.Runtime.Tests
             foreach (var list in drawn) list.Clear(); shots.Clear(); trace.Clear(); PointEndFreeze.Now = () => now;
         }
         [UnitySetUp] public IEnumerator Setup() { AthleteMotion.Enabled = true; yield return null; }
-        [UnityTearDown] public IEnumerator Cleanup() { AthleteMotion.Enabled = true; TiredPose.Enabled = false; PointReactionPose.Enabled = true; PointEndFreeze.Reset(); yield return PlayModeTestWorld.ClearApp(); }
+        [UnityTearDown] public IEnumerator Cleanup() { AthleteMotion.Enabled = true; AthleteMotion.RacketMeetsTheBall = false; Handedness.Left = false; PlayerPrefs.DeleteKey(Handedness.Key); TiredPose.Enabled = false; PointReactionPose.Enabled = true; PointEndFreeze.Reset(); yield return PlayModeTestWorld.ClearApp(); }
 
         private void Advance()
         {
@@ -54,7 +55,7 @@ namespace SquashClash.Runtime.Tests
             if (rally.Phase == RallyPhase.HumanReception && controller.ShownPlan.Exists) contact = controller.ShownPlan.PStar;
             int human = fx.HumanStrokes, rival = fx.RivalStrokes;
             app.Host.Advance(Frame); controller.ProcessPending(); rally.Tick(); swing.Tick(Frame); fx.Tick(Frame); now += Frame;
-            if (fx.HumanStrokes > human) shots.Add(new Shot { At = drawn[0].Count, Who = 0, Contact = contact });
+            if (fx.HumanStrokes > human) { var hit = controller.LastRecord; shots.Add(new Shot { At = drawn[0].Count, Who = 0, Contact = contact, Met = new Vector3(hit.ContactX, hit.ContactY, hit.ContactZ), Missed = !hit.Applied }); }
             if (fx.RivalStrokes > rival) shots.Add(new Shot { At = drawn[0].Count, Who = 1, Contact = contact, Missed = !ahead });
             for (int f = 0; f < 2; f++)
             {
@@ -149,6 +150,7 @@ namespace SquashClash.Runtime.Tests
                 count++; var a = drawn[1][shot.At - 1].Racket; var b = drawn[1][shot.At].Racket; var way = b - a;
                 float t = Mathf.Clamp01(Vector3.Dot(shot.Contact - a, way) / Mathf.Max(1e-6f, way.sqrMagnitude));
                 Assert.That(Vector3.Distance(a + way * t, shot.Contact), Is.LessThanOrEqualTo(.12f), "the head goes through the ball at frame " + shot.At);
+                Assert.That(Vector3.Distance(b, shot.Contact), Is.LessThanOrEqualTo(.12f), "and the frame of the hit shows it there, at " + shot.At);
                 for (int n = shot.At - 30; n <= shot.At + 10; n++)
                     Assert.That(Vector3.Distance(drawn[1][n].Racket, drawn[1][n - 1].Racket), Is.LessThanOrEqualTo(.45f), "no jump at frame " + n);
             }
@@ -200,6 +202,40 @@ namespace SquashClash.Runtime.Tests
                 for (int n = 30; n < drawn[f].Count; n++) if (drawn[f][n].Grip > worst) { worst = drawn[f][n].Grip; at = n; }
                 Assert.That(worst, Is.LessThanOrEqualTo(.03f), (f == 0 ? "human" : "rival") + " at frame " + at);
             }
+        }
+
+        // The open hand has a thumb and a palm: it goes with the arm it hangs from, thumb to the inside of the elbow, and never spins.
+        [UnityTest] public IEnumerator TheOpenHand_TurnsWithItsArm()
+        {
+            yield return Boot(5);
+            var arms = new[] { new FigureArms(figures[0].transform), new FigureArms(figures[1].transform) };
+            var last = new Vector3[2]; var before = new Vector3[2]; var held = new Vector3[2]; float inside = 1, spin = 0, fast = 0; string where = "", when = "";
+            for (int i = 0; i < 900; i++)
+            {
+                Advance();
+                for (int f = 0; f < 2; f++)
+                {
+                    int free = figures[f].RacketHand < 0 ? 0 : 1; var forearm = figures[f].transform.Find(free == 0 ? "ForearmL" : "ForearmR");
+                    Vector3 along = forearm.localRotation * Vector3.up, thumb = forearm.localRotation * Vector3.back, bend = arms[f].Shoulder(free) - forearm.localPosition;
+                    bend -= along * Vector3.Dot(bend, along);
+                    if (bend.magnitude > .08f) inside = Mathf.Min(inside, Vector3.Dot(bend.normalized, thumb));
+                    // The hand as the trunk sees it: what the arm itself does.
+                    var torso = figures[f].transform.Find("Torso"); var hand = Quaternion.Inverse(torso.localRotation) * (arms[f].Wrist(free) - torso.localPosition);
+                    float speed = (hand - held[f]).magnitude / Frame; held[f] = hand;
+                    if (i > 30 && speed > fast) { fast = speed; when = (f == 0 ? "human" : "rival") + " at frame " + i; }
+                    if (i > 30)
+                    {
+                        // What is left of the turn of the thumb after following the forearm.
+                        float turned = Vector3.Angle(Quaternion.FromToRotation(before[f], along) * last[f], thumb);
+                        if (turned > spin) { spin = turned; where = (f == 0 ? "human" : "rival") + " at frame " + i; }
+                    }
+                    last[f] = thumb; before[f] = along;
+                }
+            }
+            Debug.Log($"open hand: inside {inside:F2}, spin {spin:F1} {where}, fastest {fast:F1} m/s {when}");
+            Assert.That(fast, Is.LessThan(8), "the arm swings, it never jumps (" + when + ")");
+            Assert.That(inside, Is.GreaterThan(.8f), "the thumb is on the inside of the elbow");
+            Assert.That(spin, Is.LessThan(35), "it never spins about its arm (" + where + ")");
         }
 
         // In the red zone of the energy bar, with a moment to breathe before the opponent hits: bent over, a hand on the leg, the
@@ -268,9 +304,79 @@ namespace SquashClash.Runtime.Tests
             Assert.That(with == without, Is.True, "ball, bodies, phases and score, step by step");
         }
 
-        [UnityTest] public IEnumerator APausedStroke_HoldsEveryPart()
+        // Where a run ends is worked out on a copy of the body, made once for each player and written over in every frame after that.
+        [UnityTest] public IEnumerator ThePlayers_AskForNoMemory_WhileTheyPlay()
         {
             yield return Boot(5);
+            for (int i = 0; i < 300; i++) Advance();
+            Assert.That(shots.Exists(s => s.Who == 0) && shots.Exists(s => s.Who == 1), Is.True, "both have played a stroke");
+            using var counter = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "GC.Alloc", 64, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+            GC.KeepAlive(new byte[64]); counter.Stop(); Assert.That(counter.Count, Is.EqualTo(1), "control: it sees one allocation");
+            int human = fx.HumanStrokes, rival = fx.RivalStrokes, asked = 0;
+            for (int i = 0; i < 540; i++)
+            {
+                app.Host.Advance(Frame); controller.ProcessPending(); rally.Tick(); swing.Tick(Frame); fx.Tick(Frame); now += Frame;
+                counter.Reset(); counter.Start(); foreach (var figure in figures) figure.Animate(Frame); counter.Stop(); asked += counter.Count;
+            }
+            Assert.That(fx.HumanStrokes, Is.GreaterThan(human)); Assert.That(fx.RivalStrokes, Is.GreaterThan(rival));
+            Assert.That(asked, Is.Zero, "allocations in 540 frames of a rally");
+        }
+
+        // The proposal about rule E1 (AthleteMotion.RacketMeetsTheBall, off until the PO decides).
+        [UnityTest] public IEnumerator TheProposedRacket_GoesThroughTheBall_AsItIsHit([Values(0, 25)] int missMs, [Values(false, true)] bool left)
+        {
+            AthleteMotion.RacketMeetsTheBall = true; Handedness.Left = left; yield return Boot(5, 100, missMs);
+            for (int i = 0; i < 840; i++) { Advance(); if (i % 120 == 0) yield return null; }
+            var d = drawn[0]; int count = 0; var log = new StringBuilder("proposed racket: ");
+            foreach (var shot in Prepared(0))
+            {
+                count++; string which = "stroke at frame " + shot.At + ": "; float nearest = 9, jump = 0;
+                nearest = (d[shot.At].Racket - shot.Met).magnitude; // in the very frame of the hit
+                for (int n = shot.At - 30; n <= Mathf.Min(shot.At + 30, d.Count - 1); n++) jump = Mathf.Max(jump, (d[n].Racket - d[n - 1].Racket).magnitude);
+                Vector3 back = d[shot.At - 15].Racket - shot.Met, wait = d[shot.At - 1].Racket - shot.Met, gone = d[shot.At + 6].Racket - shot.Met;
+                log.Append($"[{shot.At} near {nearest:F2} back {back:F2} wait {wait:F2} gone {gone:F2} jump {jump:F2}] ");
+                // A deep ball is met behind the body: the racket is taken up, not farther back than the ball.
+                if (nearest <= .12f && back.y > .4f && wait.z > .05f && wait.magnitude < .75f && gone.z < -.05f && jump < .62f) continue;
+                Assert.Fail(which + "up by the shoulder, waiting close behind the ball, through it as it is hit. " + log);
+            }
+            Debug.Log(log); Assert.That(count, Is.GreaterThanOrEqualTo(2), "strokes to look at");
+            for (int n = 30; n < d.Count; n++)
+            {
+                Assert.That(d[n].Grip, Is.LessThanOrEqualTo(.03f), "the hand keeps the grip at frame " + n);
+                Assert.That((d[n].Hip - d[n - 1].Hip).magnitude * 60, Is.LessThanOrEqualTo(3.6f), "the hips do not leap at frame " + n);
+            }
+        }
+
+        [UnityTest] public IEnumerator TheProposedRacket_WaitsBehindTheBall_ForAFingerThatNeverLetsGo()
+        {
+            AthleteMotion.RacketMeetsTheBall = true; yield return Boot(5);
+            int guard = 0; while (!(shots.Exists(s => s.Who == 1) && rally.Phase == RallyPhase.HumanReception) && guard++ < 1200) Advance();
+            rally.Autopilot = false; int strokes = fx.HumanStrokes, around = 0; float nearest = 9, farthest = 0, ahead = 9, jump = 0;
+            for (int i = 0; i < 300; i++)
+            {
+                var plan = controller.ShownPlan; bool own = rally.Phase == RallyPhase.HumanReception && plan.Exists && !controller.VolleyShown;
+                float left = own ? (float)((plan.TStarStep - app.Host.Current.Step) / (app.Clock.StepHz * app.Clock.Tempo)) : 9;
+                var before = drawn[0][drawn[0].Count - 1].Racket; Advance(); var now = drawn[0][drawn[0].Count - 1].Racket;
+                jump = Mathf.Max(jump, (now - before).magnitude);
+                if (left > .04f || left < -.08f) continue;
+                around++; var from = now - plan.PStar; nearest = Mathf.Min(nearest, from.magnitude); farthest = Mathf.Max(farthest, from.magnitude); ahead = Mathf.Min(ahead, from.z);
+            }
+            Debug.Log($"nobody hits: {around} frames, racket {nearest:F2}-{farthest:F2} from the ball, {ahead:F2} behind, fastest {jump:F2}");
+            Assert.That(fx.HumanStrokes, Is.EqualTo(strokes), "nobody hit it"); Assert.That(around, Is.GreaterThanOrEqualTo(5));
+            Assert.That(nearest, Is.GreaterThan(.2f), "it never hits the ball on its own"); Assert.That(farthest, Is.LessThan(.75f), "it waits close to it");
+            Assert.That(ahead, Is.GreaterThan(.05f), "behind it"); Assert.That(jump, Is.LessThan(.35f), "and comes back without a stroke");
+        }
+
+        [UnityTest] public IEnumerator TheMatch_IsTheSame_WithTheProposedRacket()
+        {
+            yield return Play(5, 14); string without = trace.ToString();
+            AthleteMotion.RacketMeetsTheBall = true; yield return Play(5, 14);
+            Assert.That(trace.ToString() == without, Is.True, "ball, bodies, phases and score, step by step");
+        }
+
+        [UnityTest] public IEnumerator APausedStroke_HoldsEveryPart([Values(false, true)] bool proposed)
+        {
+            AthleteMotion.RacketMeetsTheBall = proposed; yield return Boot(5);
             int guard = 0; while (shots.FindAll(s => s.Who == 1).Count < 2 && guard++ < 1200) Advance();
             for (int i = 0; i < 3; i++) Advance();
             foreach (var figure in figures)

@@ -8,7 +8,7 @@ namespace SquashClash.Runtime.Visual
     public static class VisualKit
     {
         public static readonly Color Skin=new Color(.96f,.74f,.58f),SkinDark=new Color(.62f,.42f,.30f),Ink=new Color(.10f,.12f,.16f);
-        private static Material toon,studio,shadow;
+        private static Material toon,studio,silhouette,shadow;
         private static Texture2D soft;
         public static Shader ToonShader=>Resources.Load<Shader>("Visual/Toon");
         public static Shader FxShader=>Resources.Load<Shader>("Visual/Fx");
@@ -28,6 +28,19 @@ namespace SquashClash.Runtime.Visual
             {
                 if (studio == null) studio = NewAthletes("Studio · athletes");
                 return studio;
+            }
+        }
+        // The second material of every part of a player on a court: their silhouettes on the floor, drawn together after all the bodies.
+        public static Material Silhouette
+        {
+            get
+            {
+                if (silhouette == null)
+                {
+                    silhouette = new Material(Resources.Load<Shader>("Visual/Silhouette")) { name = "Athletes · silhouettes", hideFlags = HideFlags.HideAndDontSave };
+                    AthleteLight.ApplyCast(silhouette, SquashClash.Core.Court.CourtThemeId.Cobre);
+                }
+                return silhouette;
             }
         }
         // Lit as Cobre until a court is built (AthleteLight).
@@ -317,6 +330,15 @@ namespace SquashClash.Runtime.Visual
             if(length>1e-5f)part.localRotation=Quaternion.FromToRotation(Vector3.up,d/length);
             part.localScale=new Vector3(1,length,1);
         }
+        // The same with its roll: the front of the part (-Z) looks along `front`, as nearly as the bone allows.
+        public static void Bone(Transform part,Vector3 a,Vector3 b,Vector3 front)
+        {
+            Bone(part,a,b);
+            var along=part.localRotation*Vector3.up;var back=along*Vector3.Dot(front,along)-front;
+            if(back.sqrMagnitude>1e-6f)part.localRotation=Quaternion.LookRotation(back,along);
+        }
+        // Where the thumb of a loose arm points: to the side the elbow bends to. An arm that is almost straight has it ahead.
+        public static Vector3 InsideOfElbow(Vector3 shoulder,Vector3 elbow)=>(shoulder-elbow).normalized+new Vector3(0,0,-.2f);
         public static MeshRenderer Part(string name,Transform parent,Mesh mesh,Material material)
         {
             var go=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));go.transform.SetParent(parent,false);

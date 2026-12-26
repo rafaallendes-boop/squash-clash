@@ -1,0 +1,96 @@
+# Titan Motion 2.0: movimiento y acabado de los jugadores
+
+Fecha: 25 dic 2026. Autor: Claude (Opus 5.6), por encargo directo de Rafael del 25 dic. Base: `fcd3b24c` (cabeza de la [PR #294](https://github.com/rafaallendes-boop/squash-clash/pull/294), 1.1.0). Resultados, evidencia y decisiones pendientes: [informe](../../reviews/2026-12-25-titan-motion.md).
+
+## 1. Objetivo y límites
+
+Quien conoce el squash debe reconocer en diez segundos de rally el desplazamiento, la preparación, la estocada con su transferencia de peso, el impacto y la vuelta a la T.
+
+El dibujo **lee** el juego y nunca lo controla. No cambian las posiciones de los jugadores, el timing, la ventana de contacto, la física, la velocidad de la pelota, `RallyParams`, `DefaultPreset.json` ni los hashes de AGENTS §5. La prueba `TheMatch_IsTheSame_WithAndWithoutIt` compara pelota, cuerpos, fases y marcador paso a paso.
+
+## 2. Diagnóstico
+
+Medido en un rally sembrado (semilla 5, 14 s, 60 cuadros por segundo) antes de cambiar nada:
+
+| Lo que se veía | Causa en el código |
+|---|---|
+| Los pies patinan: 0,33 m/s de media con la suela apoyada, con picos de más de 7 m/s | Los pies colgaban del cuerpo y oscilaban con un reloj propio. Ninguno tenía un punto fijo en el suelo |
+| La estocada llega tarde | Empezaba **con** el golpe, aunque el juego conoce el contacto casi un segundo antes |
+| El cuerpo golpea en bloque | Cadera y hombros giraban juntos y el peso no pasaba de un pie al otro |
+| La raqueta del rival salta (63,7 m/s) | Iba de una pose a otra, sin una trayectoria que pasara por la pelota |
+| No hay manos | Los dos brazos terminaban en un puño liso y la raqueta flotaba en él |
+| El jugador no pesa sobre el suelo | Solo había una mancha difusa bajo los pies, igual en carrera que en estocada |
+
+Ninguna de las 12 PR abiertas el 25 dic rehace la locomoción, la estocada ni los golpes.
+
+## 3. Arquitectura
+
+| | A. Mejorar lo procedural | B. Humanoide con rig, clips y Animation Rigging | **C. Híbrida, sin migrar** |
+|---|---|---|---|
+| Contacto exacto con la pelota | Sí, por IK | Solo con IK encima de los clips | Sí, por IK |
+| Pies fijos en el suelo | No los tenía | Hay que corregir cada clip contra un recorrido que decide el juego | Sí: cada paso se planta y se planifica |
+| Mi Titán | Funciona | Rehacer el vestuario: hoy cada cuerpo, peinado y prenda se genera como malla en el teléfono | Funciona sin cambios |
+| Repetición y clips | Funciona | Rehacer el grabador, que guarda 15 piezas por jugador | Funciona sin cambios |
+| Peso y dependencias | Nada nuevo | Un paquete nuevo, modelo, esqueleto y unas 25 animaciones que no tenemos | Nada nuevo |
+| Techo visual | Bajo sin planificar | El más alto, con un animador | Alto a la distancia de esta cámara |
+
+**Se elige C.** Se conserva la figura de 15 piezas y se le agrega una capa que planifica: sabe dónde estará el cuerpo, cuándo llega la pelota y qué pie va adónde. B gana solo si se contrata animación o la cámara se acerca mucho. El paso a B queda más barato que antes, porque esta capa ya entrega las señales que un rig necesitaría.
+
+## 4. Cómo funciona
+
+Todo vive en `Runtime/Visual/Motion/`. `CharacterView` lo alimenta con copias y dibuja la pose que devuelve.
+
+- **`RootPath`: dónde estará el cuerpo.** Avanza una copia de `PlayerBody` con el código del propio juego. El pronóstico es exacto hasta la siguiente orden.
+- **`Footwork`: los pies.** Un pie está plantado y no se mueve, o va hacia su próximo apoyo. Da un paso por tres motivos: el cuerpo corre, el cuerpo se detiene o viene un golpe. En el golpe, los dos últimos pasos se cuentan hacia atrás desde el contacto, y el último cae 60 ms antes.
+- **`StrokeCue` y `StrokeTiming`: el golpe.** El contacto que el juego ya planificó, convertido en curvas puras del tiempo que falta: giro de hombros, carga atrás, paso, cadera, hombros, contacto, terminación y empuje de vuelta. La pose en el contacto es la misma a 30, 60 o 120 cuadros por segundo.
+- **`AthleteMotion`: el cuerpo.** La cadera viaja sobre los pies, el tronco gira aparte y las piernas unen ambos. También dibuja el split-step, la respiración, el cansancio y las rodillas al terminar un punto. Las transiciones pasan por resortes críticamente amortiguados, resueltos de forma exacta.
+- **`RacketPath`: la raqueta del rival.** Baja detrás de la pelota, la cruza y termina al otro lado. El cuadro del golpe la muestra sobre la pelota.
+
+La cadera dibujada se aparta del punto que da el juego como lo haría un cuerpo que se inclina, pero ese punto no se mueve.
+
+### La raqueta del jugador y la regla E1
+
+E1 (PO, 16 nov) manda que la raqueta del jugador siga a `SwingView`: espera junto al hombro y llega a la pelota 60 ms después del golpe. Eso **no cambia**.
+
+`AthleteMotion.RacketMeetsTheBall`, **apagado por defecto**, es una propuesta: la raqueta espera justo detrás de la pelota y la cruza en el cuadro del golpe. Si el dedo no suelta, la raqueta se retira sin golpear. `SwingView`, el timing y el partido son idénticos con ella y sin ella.
+
+## 5. Dirección artística
+
+**Estilizado y atlético, no realista.** La figura mide unos 200 px en el teléfono, así que manda la silueta.
+
+- **Silueta primero.** Las poses se eligen por cómo se leen desde la cámara del juego: de lado al preparar, piernas abiertas en la estocada, brazo libre fuera del tronco.
+- **El peso se ve en rodillas y cadera.** Ninguna pierna llega a estirarse del todo.
+- **Manos.** Cuatro dedos y pulgar cerrados sobre el mango, unidos a la raqueta para que nunca se suelte. La otra mano, abierta, acompaña al codo.
+- **Silueta en el suelo.** El cuerpo proyecta su propia forma, con el color y la dirección de las luces de cada cancha. Cae hacia la cámara, donde se ve cada paso. Oscurece una sola vez aunque se crucen dos jugadores, y las líneas y la sombra de la pelota se siguen leyendo encima.
+- **Color y luz.** Se conservan los del pase pro de la Show Court (21 dic): ya daban contraste y una luz de contorno por cancha.
+
+**Evaluado y descartado:** sombras en tiempo real (más costo y bordes dentados a este tamaño), mapas de normales y texturas (no se distinguen a 200 px) y más polígonos en cuerpo o cara (el presupuesto de 5450 triángulos se fue en las manos, que sí se ven). **Evaluado y pendiente de decisión:** suavizado MSAA 4x, que limpia bordes de raqueta y líneas.
+
+## 6. Interruptores
+
+Son de desarrollo, no ajustes del jugador. Sirven para comparar y para apagar algo si falla:
+
+| Interruptor | Por defecto | Apagado |
+|---|---|---|
+| `AthleteMotion.Enabled` | Encendido | Movimiento anterior |
+| `AthleteModel.Hands` | Encendido | Puños anteriores |
+| `AthleteLight.Silhouettes` | Encendido | Solo la mancha difusa |
+| `AthleteMotion.RacketMeetsTheBall` | **Apagado** | Regla E1 |
+
+## 7. Criterios
+
+Cada uno tiene su prueba en `ZTitanMotionTests`, `FootworkTests`, `ZAthleteHandTests` o `ZAthleteSilhouetteTests`:
+
+1. Un pie apoyado se mueve como máximo 4 mm entre cuadros.
+2. Un cuarto de segundo antes del golpe, los hombros ya giraron 45° o más. En el golpe hay un paso de al menos 45 cm, el pie delantero está en el suelo y su rodilla se flexiona 45° o más.
+3. El split-step despega antes del golpe contrario y aterriza con él.
+4. La raqueta del rival está a 12 cm o menos de la pelota en el cuadro del golpe, y la mano no se separa del mango más de 3 cm.
+5. En pausa no se mueve nada. El partido es el mismo con el movimiento nuevo y con el anterior.
+6. Cada jugador tiene 5450 triángulos o menos y no asigna memoria por cuadro.
+7. Las siluetas se dibujan juntas, después de los cuerpos.
+
+Pasar las pruebas no basta: el movimiento se juzga en video, desde la cámara del juego.
+
+## 8. Decisiones delegadas a Claude
+
+Rafael dio autonomía para elegir arquitectura y dividir el trabajo. Son **DELEGADAS a Claude**, no un sí literal de Rafael: la opción C, los cuatro interruptores, dibujar siluetas también en Cobre, y repartir el trabajo en PR apiladas sobre la 1.1.0.
