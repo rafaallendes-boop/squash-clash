@@ -256,6 +256,55 @@ namespace SquashClash.Core.Tests.Rally
             });
         }
 
+        [Test]
+        public void MirrorProjectsOnlyTheContiguousOriginalWinsEvenAfterReordering()
+        {
+            WithIsolatedPrefs(() =>
+            {
+                string json = Resources.Load<TextAsset>("WorldTour").text;
+                var swapped = WorldTourCatalog.Parse(json.Replace("\"legacy\": 1,", "\"legacy\": 99,")
+                    .Replace("\"legacy\": 2,", "\"legacy\": 1,").Replace("\"legacy\": 99,", "\"legacy\": 2,"));
+                Assert.That(swapped.Stages[0].LegacyNumber, Is.EqualTo(2));
+                var progress = WorldTourStore.Load(swapped);
+                progress.Record(0, Sweep);
+                Assert.That(WorldTourStore.Save(progress), Is.True);
+                WorldTourStore.MirrorCareerWins(swapped, progress);
+                Assert.That(PlayerPrefs.HasKey(CareerProgress.Key), Is.False, "the original first match is still pending");
+                progress.Record(1, Win);
+                Assert.That(WorldTourStore.Save(progress), Is.True);
+                string before = PlayerPrefs.GetString(WorldTourStore.Key);
+                WorldTourStore.MirrorCareerWins(swapped, progress);
+                Assert.That(CareerProgress.Load().Won, Is.EqualTo(2));
+                Assert.That(PlayerPrefs.GetString(WorldTourStore.Key), Is.EqualTo(before));
+                for (int i = 0; i < swapped.Stages.Count; i++) progress.Record(i, Sweep);
+                Assert.That(WorldTourStore.Save(progress), Is.True);
+                WorldTourStore.MirrorCareerWins(swapped, progress);
+                Assert.That(PlayerPrefs.GetString(CareerProgress.Key), Is.EqualTo("4:1111111111111111"));
+            });
+        }
+
+        [Test]
+        public void MirrorNeverOverwritesUnreadableUnsupportedOrMoreAdvancedSaves()
+        {
+            WithIsolatedPrefs(() =>
+            {
+                var progress = WorldTourStore.Load(Catalog);
+                progress.Record(0, Sweep);
+                Assert.That(WorldTourStore.Save(progress), Is.True);
+                foreach (string saved in new[] { "", "1:1", "1:9", "1:8", "3:11111111100", "5:1111111111111111", "damaged" })
+                {
+                    PlayerPrefs.SetString(CareerProgress.Key, saved);
+                    WorldTourStore.MirrorCareerWins(Catalog, progress);
+                    Assert.That(PlayerPrefs.GetString(CareerProgress.Key), Is.EqualTo(saved));
+                }
+                PlayerPrefs.SetString(CareerProgress.Key, "1:0");
+                WorldTourStore.MirrorCareerWins(Catalog, WorldTourProgress.Parse(Catalog, "{"));
+                Assert.That(PlayerPrefs.GetString(CareerProgress.Key), Is.EqualTo("1:0"));
+                WorldTourStore.MirrorCareerWins(Catalog, progress);
+                Assert.That(CareerProgress.Load().Won, Is.EqualTo(1));
+            });
+        }
+
         private static void WithIsolatedPrefs(Action test)
         {
             string Read(string key) => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
