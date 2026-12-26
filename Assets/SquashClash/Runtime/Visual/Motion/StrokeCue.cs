@@ -124,6 +124,8 @@ namespace SquashClash.Runtime.Visual
             if (share <= 0) return from;
             if (share >= 1) return to;
             Vector3 a = Around(from, side), b = Around(to);
+            // Both right behind the back: that is next to each other, not all the way round the front.
+            if (Mathf.Abs(b.x - a.x) > 1.5f * Mathf.PI) a.x += Mathf.Sign(b.x - a.x) * 2 * Mathf.PI;
             return At(Vector3.Lerp(a, b, share), Mathf.Min(Clear, Mathf.Max(a.z, b.z)));
         }
 

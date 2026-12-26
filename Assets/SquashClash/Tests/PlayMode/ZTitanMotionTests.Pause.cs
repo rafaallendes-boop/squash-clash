@@ -73,6 +73,65 @@ namespace SquashClash.Runtime.Tests
             Assert.That(seen[0], Is.GreaterThan(0), "the player served"); Assert.That(seen[1], Is.GreaterThan(0), "and the rival");
         }
 
+        // The last reception was a backhand and its plan outlives the point: the one who waits for the serve does not take the racket back for it.
+        [UnityTest] public IEnumerator BeforeTheRivalServes_TheRacketWaitsInFront([Values(5, 9)] long seed, [Values(false, true)] bool left)
+        {
+            yield return PlayMatch(seed, 30, left); int waited = 0; float high = 0; string where = "";
+            foreach (var serve in serves)
+            {
+                if (serve.Who != 1) continue; waited++;
+                for (int n = serve.At - 45; n <= serve.At; n++)
+                {
+                    var d = drawn[0][n]; float up = d.Racket.y;
+                    if (up > high) { high = up; where = $"{up:F2} m high, {d.Racket.z - d.Waist.z:F2} m behind the waist, {serve.At - n} frames before the serve at {serve.At}"; }
+                }
+            }
+            Debug.Log($"waiting for the serve, seed {seed} {(left ? "left" : "right")}: {where}");
+            Assert.That(waited, Is.GreaterThan(0), "a serve of the rival"); Assert.That(high, Is.LessThan(1.3f), where);
+        }
+
+        // A new match in the middle of the walk (the button of the DEV panel): its first serve has no pause, and it is somewhere else.
+        [UnityTest] public IEnumerator ANewMatch_InTheMiddleOfTheWalk_StartsWithBothOnTheirPlaces()
+        {
+            yield return Boot(9, 100, 0, 11); rally.Autopilot = false; float worst = 0; int tried = 0;
+            for (int i = 0; i < 40 * 60 && tried < 4; i++)
+            {
+                var before = rally.Phase; Advance(); if (i % 120 == 0) yield return null;
+                // Told that it won the last two points, the player serves from the box on the left; a match starts from the one on the right.
+                if (before != RallyPhase.PointOver && rally.Phase == RallyPhase.PointOver && rally.Match.Server == PlayerId.Rival) { rally.Match.PointWon(PlayerId.Human); rally.Match.PointWon(PlayerId.Human); }
+                if (!rally.HumanServePause || rally.PauseElapsed < 1.2 || Mathf.Abs(drawn[0][drawn[0].Count - 1].Waist.x - 5.3f) > .6f) continue;
+                Assert.That(rally.StartMatch(), Is.True); tried++; Advance();
+                for (int f = 0; f < 2; f++) worst = Mathf.Max(worst, Flat(drawn[f][drawn[f].Count - 1].Waist - figures[f].transform.position).magnitude);
+            }
+            Debug.Log($"new match in the walk: {tried} tried, {worst:F2} m from the body");
+            Assert.That(tried, Is.GreaterThan(0), "a walk to the box on the left"); Assert.That(worst, Is.LessThan(1), "metres from where gameplay has the player");
+        }
+
+        // The replay frames the players where they are drawn, also while they walk away from the point.
+        [UnityTest] public IEnumerator TheReplay_FramesThePlayersWhereTheyWalk()
+        {
+            yield return Boot(9, 100, 0, 11); rally.Autopilot = false; var recorder = app.GetComponent<ReplayRecorder>(); recorder.enabled = false; ReplayRecorder.Now = () => now;
+            int tail = 0; float worst = 0, apart = 0;
+            try
+            {
+                Assert.That(rally.StartMatch(), Is.True);
+                for (int i = 0; i < 20 * 60; i++)
+                {
+                    Advance(); bool was = recorder.Recording; recorder.Tick(Frame); if (i % 120 == 0) yield return null;
+                    if (!was || !recorder.Recording) continue;
+                    recorder.Current.ReadPositions(recorder.Current.Count - 1, out _, out var human, out var rival);
+                    for (int f = 0; f < 2; f++)
+                    {
+                        if (rally.Phase != RallyPhase.PointOver) continue; var d = drawn[f][drawn[f].Count - 1]; tail++;
+                        worst = Mathf.Max(worst, Flat((f == 0 ? human : rival) - d.Waist).magnitude); apart = Mathf.Max(apart, Flat(d.Waist - figures[f].transform.position).magnitude);
+                    }
+                }
+            }
+            finally { ReplayRecorder.Reset(); }
+            Debug.Log($"replay: {tail} frames after a point, drawn up to {apart:F2} m from the body, framed up to {worst:F2} m from the drawing");
+            Assert.That(tail, Is.GreaterThan(60)); Assert.That(apart, Is.GreaterThan(1), "somebody walked"); Assert.That(worst, Is.LessThan(.75f), "metres from the drawn player");
+        }
+
         // The finger chooses the serve before the pause is over: the ball leaves at once, and the racket goes through it right after.
         [UnityTest] public IEnumerator AServeOfTheFinger_FindsTheRacketReady([Values(.7f, 1.2f, 2f)] float after, [Values(false, true)] bool left)
         {

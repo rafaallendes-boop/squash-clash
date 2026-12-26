@@ -269,6 +269,62 @@ namespace SquashClash.Core.Tests
             Assert.That(least, Is.GreaterThan(0), "it never goes behind the back");
         }
 
+        // From one place behind the back to another one next to it there is no need to go round the front.
+        [Test] public void BehindTheBack_TheRacketTakesTheShortWay([Values(-1f, 1f)] float side, [Values(-1f, 0f, 1f)] float stroke)
+        {
+            var round = new RoundTheBody(new Vector3(0, .6f, 0), Quaternion.identity); float worst = 0;
+            Vector3 from = new Vector3(side * .03f, 1.1f, .40f), to = new Vector3(-side * .02f, 1.2f, .42f), at = from;
+            for (int i = 1; i <= 20; i++) { var next = round.Between(from, to, i / 20f, stroke); worst = Mathf.Max(worst, (next - at).magnitude); at = next; }
+            Assert.That(worst, Is.LessThan(.03f), "metres in a twentieth of the way");
+        }
+
+        // Two players on their way to the next point from anywhere on the court: they go round each other, and are there in time.
+        [Test] public void TwoPlayersWalking_GoRoundEachOther_AndArrive()
+        {
+            var random = new System.Random(20261226); float Any(float from, float to) => from + (float)random.NextDouble() * (to - from);
+            int close = 0, late = 0, pauses = 0; float least = 9, dt = 1f / 60; string where = "";
+            while (pauses < 3000)
+            {
+                var one = new Stroll { At = new Vector2(Any(.6f, 5.8f), Any(2.6f, 9.1f)), Velocity = new Vector2(Any(-2, 2), Any(-2, 2)) };
+                var two = new Stroll { At = new Vector2(Any(.6f, 5.8f), Any(2.6f, 9.1f)), Velocity = new Vector2(Any(-2, 2), Any(-2, 2)) };
+                if ((one.At - two.At).magnitude < 1) continue;
+                // One serves, from the box of either side; the other one waits for the serve at the back of the other side. A player has 1.1 s to be in
+                // its box; the rival, until it bounces the ball.
+                pauses++; bool right = random.Next(2) == 0, rival = random.Next(2) == 0; float left = rival ? 2.5f : 3, near = 9; string from = $"{one.At:F1} and {two.At:F1}";
+                var box = new Vector2(right ? .9f : 5.5f, 5.79f) - new Vector2((rival || !right ? 1 : -1) * .36f, 0); var back = new Vector2(right ? 4.8f : 1.6f, 7.65f);
+                for (; left > 0; left -= dt)
+                {
+                    Vector2 a = one.At, va = one.Velocity;
+                    one.Step(box, rival ? left - 1.35f : left - 1.9f, two.At, two.Velocity, dt); two.Step(back, left - .6f, a, va, dt); near = Mathf.Min(near, (one.At - two.At).magnitude);
+                }
+                if (near < .4f) close++; if (one.Left > .3f || two.Left > .5f) late++;
+                if (near < least) { least = near; where = from; }
+            }
+            Debug.Log($"walks: {close} of {pauses} pass closer than 40 cm, {late} late, the closest {least:F2} m from {where}");
+            Assert.That(late, Is.Zero, "one of them is not there in time"); Assert.That(close, Is.LessThanOrEqualTo(3), $"of {pauses}, the closest {least:F2} m from {where}");
+        }
+
+        // The feet are put down where the walk will be: how it speeds up, goes round the other one and stops.
+        [Test] public void AWalk_IsForecast_AsItWillGo()
+        {
+            var random = new System.Random(26); float Any(float from, float to) => from + (float)random.NextDouble() * (to - from);
+            var path = new RootPath(); float sum = 0, dt = 1f / 60; int count = 0, wrong = 0; const int ahead = 12;
+            for (int walk = 0; walk < 300; walk++)
+            {
+                var one = new Stroll { At = new Vector2(Any(.6f, 5.8f), Any(2.6f, 9.1f)) }; var two = new Stroll { At = new Vector2(Any(.6f, 5.8f), Any(2.6f, 9.1f)) }; if ((one.At - two.At).magnitude < 1) continue;
+                var told = new List<Vector2>(); float left = 2.5f;
+                for (int i = 0; left > 0; i++, left -= dt)
+                {
+                    Vector2 a = one.At, va = one.Velocity; one.Step(new Vector2(5.14f, 5.79f), left - 1.35f, two.At, two.Velocity, dt); two.Step(new Vector2(1.6f, 7.65f), left - .6f, a, va, dt);
+                    if (i >= ahead) { float off = (told[i - ahead] - one.At).magnitude; sum += off; count++; if (off > .05f) wrong++; }
+                    path.Follow(one); told.Add(path.After(ahead * dt));
+                }
+            }
+            // It cannot know that the other one is about to change its course.
+            Debug.Log($"forecast of a walk, a fifth of a second ahead: {sum / count * 100:F2} cm off on average, over 5 cm in {100f * wrong / count:F2} % of the frames");
+            Assert.That(sum / count, Is.LessThan(.01f), "metres, on average"); Assert.That((float)wrong / count, Is.LessThan(.01f), "share of the frames that are off by more than 5 cm");
+        }
+
         [Test] public void AHop_LiftsBothFeet_AndLandsWider()
         {
             var runner = new Runner();for (int i = 0; i < 30; i++) runner.Frame(1f / 60);

@@ -462,9 +462,7 @@ namespace SquashClash.Runtime.Visual
             if(swingDriven&&swingPhase!=SwingPhase.Idle)racketSign=swing.ShoulderSign;
             else if(human&&controller!=null&&controller.Snapshot!=null&&controller.ShownPlan.Exists)
             {
-                // Most volleys on offer are left to bounce: the body gets ready for the bounce until the finger chooses the volley.
-                bool offered=AthleteMotion.Enabled&&controller.VolleyShown&&!controller.VolleyCommitted&&controller.Plan.Exists;
-                var frame=controller.Snapshot.Body;racketSign=frame.IdealContactPoint((offered?controller.Plan:controller.ShownPlan).Side).x-frame.PositionXZ.x<0?-1:1;
+                var frame=controller.Snapshot.Body;racketSign=frame.IdealContactPoint(Expected.Side).x-frame.PositionXZ.x<0?-1:1;
             }
             if(strolling||ServeStroke)racketSign=serves&&serveClock<1.2f?serveSide:human&&Handedness.Left?1:-1;
             bool prepare=false;planned=0;
@@ -587,7 +585,7 @@ namespace SquashClash.Runtime.Visual
                 var drawn=position+apart+new Vector2(lag.x,lag.z);
                 if(leaves){crossed=0;goesAcross=RacketPath.Ordinary;SeeWhereItGoes(sign);}
                 if(!ReadServe(across))ReadStroke(dt,body,drawn,waitingToServe,across,missed);
-                cue.Crossed=crossed;
+                cue.Crossed=cue.Exists&&cue.Seconds<=0&&!missed?crossed:0;
                 CarryBody(dt,body,drawn,velocity,stepsBehind,waitingToServe,holds,across?-sign:sign,ref hip,ref spine);
             }
             // Hand-specific preparation and finish are visual only. The contact interval bypasses smoothing
@@ -804,14 +802,16 @@ namespace SquashClash.Runtime.Visual
         // contact comes as a surprise, the step answers to it.
         private const float SplitLead=.11f;
         private bool splitTaken;private float opponentIn=-1;
+        // Most volleys on offer are left to bounce: both players get ready for the bounce until the finger chooses the volley.
+        private ContactPlan Expected=>AthleteMotion.Enabled&&controller.VolleyShown&&!controller.VolleyCommitted&&controller.Plan.Exists?controller.Plan:controller.ShownPlan;
         private bool AlreadySplit(){bool taken=splitTaken;splitTaken=false;return taken;}
         private void WatchTheOpponent(bool playing)
         {
             opponentIn=-1;
             if(!playing||rally.Phase!=(human?RallyPhase.RivalReception:RallyPhase.HumanReception)){splitTaken=false;return;}
             if(human){if(rally.RivalStrokeAhead(out long step,out _))opponentIn=SecondsTo(step);}
-            // The volley only counts once it has been chosen: the split step is one, and it is for the hit.
-            else{var plan=controller!=null?controller.ShownPlan:default;if(plan.Exists&&plan.TStarStep>=0)opponentIn=SecondsTo(plan.TStarStep);}
+            // The split step is one, and it is for the hit: an offered volley only counts once it has been chosen.
+            else if(controller!=null&&Expected.Exists&&Expected.TStarStep>=0)opponentIn=SecondsTo(Expected.TStarStep);
             if(splitTaken||opponentIn<=0||opponentIn>SplitLead)return;
             TriggerSplitStep();splitTaken=true;
         }
@@ -913,7 +913,7 @@ namespace SquashClash.Runtime.Visual
         private void CarryBody(float dt,PlayerBody body,Vector2 root,Vector2 velocity,float stepsBehind,bool waitingToServe,float holds,float turnSense,ref Vector3 hip,ref Quaternion spine)
         {
             float pace=Pace(body);var real=strolling?stroll.Velocity:waitingToServe?Vector2.zero:velocity*pace+drift;
-            if(strolling)path.Coast(root,real,stroll.Goal);else if(body!=null&&!waitingToServe)path.Follow(body,app.Clock.StepHz*pace,stepsBehind);else path.Coast(root,real);
+            if(strolling)path.Follow(stroll);else if(body!=null&&!waitingToServe)path.Follow(body,app.Clock.StepHz*pace,stepsBehind);else path.Coast(root,real);
             // Every point of a match starts from a new body, put on its spot: nothing of the last point is carried over.
             if(body!=carriedBody){carriedBody=body;if(body!=null&&rally.Match!=null&&!arrived)motion.Place();}
             motion.Step(new AthleteMotion.Input

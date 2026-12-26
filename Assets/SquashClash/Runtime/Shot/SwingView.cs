@@ -147,7 +147,9 @@ namespace SquashClash.Runtime.Shot
         {
             if(dt<=0||app.Clock.Paused)return;
             float want=0,s=sign;
-            if(controller.Plan.Exists&&controller.Snapshot!=null&&Across(controller.Plan.Side))
+            // The plan outlives its point: between two of them there is no ball to take the racket back for.
+            bool over=SquashClash.Runtime.Visual.AthleteMotion.Enabled&&app.Rally!=null&&app.Rally.Active&&app.Rally.Phase==SquashClash.Runtime.Rally.RallyPhase.PointOver;
+            if(!over&&controller.Plan.Exists&&controller.Snapshot!=null&&Across(controller.Plan.Side))
             {want=1;s=controller.Snapshot.Body.IdealContactPoint(controller.Plan.Side).x-controller.Snapshot.Body.PositionXZ.x<0?-1:1;}
             float next=Mathf.MoveTowards(armed,want,dt*4);
             if(next<=0&&armed<=0)return;

@@ -60,7 +60,7 @@ namespace SquashClash.Runtime.Visual
                 stroll = new Stroll { At = here ? drawnAt : goal, Velocity = here ? drawnVelocity : Vector2.zero };
             }
             if (opponent == null && app.Players != null) { var other = human ? app.Players.Rival : app.Players.Human; if (other != null) opponent = other.GetComponentInChildren<CharacterView>(); }
-            stroll.Step(goal, mine && human ? ToTheBox - (float)rally.PauseElapsed : untilNext - (mine ? (float)RivalServeRitual.Lead : .6f), opponent != null ? opponent.DrawnAt : new Vector2(99, 99), dt);
+            stroll.Step(goal, mine && human ? ToTheBox - (float)rally.PauseElapsed : untilNext - (mine ? (float)RivalServeRitual.Lead : .6f), opponent != null ? opponent.DrawnAt : new Vector2(99, 99), opponent != null ? opponent.drawnVelocity : Vector2.zero, dt);
             apart = stroll.At - position;
             if (!mine)
             {
@@ -87,6 +87,8 @@ namespace SquashClash.Runtime.Visual
             if (strolling)
             {
                 strolling = false; apart = stroll.At - position; bool begins = AthleteMotion.Enabled && rally.Active, serve = serves && begins && rally.Phase == (human ? RallyPhase.RivalReception : RallyPhase.HumanReception);
+                // The serve that the pause announced is hit beside this body; the one of a new match may be somewhere else.
+                serve &= (stroll.Goal - position).magnitude < Beside + Room + .3f;
                 // Not there yet: a cut, to where it is needed.
                 arrived = begins && (serve ? stroll.Left < .3f : apart.magnitude < 1);
                 if (!arrived) apart = serve ? stroll.Goal - position : Vector2.zero;
