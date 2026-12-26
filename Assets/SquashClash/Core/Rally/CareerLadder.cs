@@ -10,6 +10,8 @@ namespace SquashClash.Core.Rally
     public sealed class CareerStage
     {
         public readonly int Number;public readonly string City,Rival;public readonly RivalStyleId Style;public readonly AiLevel Level;
+        public string Quote => "";
+        public MatchFormat Format => MatchFormat.Seven;
         public CourtThemeId Court => CourtThemes.ForStage(Number - 1);
         // Where the match is drawn: the grand final on the Show Court (spec 2026-12-21-show-court-trails-shadows), every other stage on its
         // stretch. Looks only: the rules below read Court, never Venue.
