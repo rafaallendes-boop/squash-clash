@@ -757,7 +757,7 @@ namespace SquashClash.Runtime.Visual
                     {
                         // A wrist that stops half way takes the nearest way out from there.
                         aim=Vector3.RotateTowards(racketAxis,clear,most,0);
-                        if(still>.004f||aim!=clear)aim=Vector3.RotateTowards(racketAxis,Past(aim,hip,spine,headAt,out _),Mathf.Max(most,dt*46),0);
+                        if(still>.004f||aim!=clear)aim=Vector3.RotateTowards(racketAxis,Past(aim,hip,spine,headAt,out _),dt*(hitting?80:46),0);
                         clear=WithinReach(line,aim);
                     }
                     racketAxis=clear;
@@ -1055,7 +1055,8 @@ namespace SquashClash.Runtime.Visual
         private Vector3 AroundTheBody(Vector3 aim,Vector3 hip,Quaternion spine,Vector3 head,out float still)
         {
             var best=Past(aim,hip,spine,head,out float least);still=least;
-            if(least<=.004f&&Vector3.Dot(best,racketAxis)>.8f)return best;
+            // Near where it is; or near where the stroke wants it, for a racket that goes round the body itself.
+            if(least<=.004f&&(Vector3.Dot(best,racketAxis)>.8f||Free&&Vector3.Dot(best,aim)>.8f))return best;
             // From where it was heading there may be no way out, or only one on the other side of the body: then the way it is held, from below,
             // or from the front of the chest. A quarter of a turn is worth a hand a few centimetres into the shirt.
             least+=Turned(best);
@@ -1116,7 +1117,9 @@ namespace SquashClash.Runtime.Visual
 
         // The same with Titan Motion, which already carries the body to a ball it knows of: what the arm still has to pull is
         // little, and it is let go slowly. The racket may leave in one frame; the body it pulled does not.
-        private Vector3 armBend,armPull,ownHip;
+        private Vector3 armBend,armPull,ownHip,hipAt;private int hipPlaced=-1;
+        // Metres a second, over the floor under the player.
+        private const float FastestHip=5.8f;
         // How far the hips go for the racket to be within the arm. No lower than the knees take them: the rest of the way is along the floor.
         private static Vector3 TheWay(Vector3 gap,float down)
         {
@@ -1128,6 +1131,12 @@ namespace SquashClash.Runtime.Visual
 
         private void GoWithTheArm(float dt,Vector3 target,Vector3 shoulder,bool bend,ref Vector3 hip,ref Quaternion spine)
         {
+            // In a pause it stays as it was. Only a stroke that is delivered with the clock stopped takes it to the ball.
+            if(dt<=0&&hipPlaced==motion.Placed&&(target-axisAt).sqrMagnitude<=1e-4f)
+            {
+                if(armBend!=Vector3.zero)spine=motion.Upheld(Quaternion.AngleAxis(armBend.magnitude,armBend.normalized)*spine);
+                hip=hipAt;return;
+            }
             var offset=spine*shoulder;float extra=(target-hip-offset).magnitude-ArmAndRacket;var turn=Vector3.zero;
             if(extra>0&&bend)
             {
@@ -1146,6 +1155,10 @@ namespace SquashClash.Runtime.Visual
             armPull=Vector3.MoveTowards(armPull,TheWay(gap,down),dt*(freed?8:1.4f));armPull.y=Mathf.Max(armPull.y,down);
             hip+=armPull;gap-=armPull;
             var rest=TheWay(gap,Mathf.Min(0,motion.Floor-hip.y));hip+=rest;armPull+=rest;
+            // The racket may be at the ball in one frame. The body goes after it as fast as a body does, and the hand catches up with the grip.
+            var went=hip-hipAt;float most=dt*FastestHip;
+            if(dt>0&&hipPlaced==motion.Placed&&went.magnitude>most){hip=hipAt+went*(most/went.magnitude);armPull=hip-ownHip;}
+            hipAt=hip;hipPlaced=motion.Placed;
         }
 
         private void PosePortrait(float dt)

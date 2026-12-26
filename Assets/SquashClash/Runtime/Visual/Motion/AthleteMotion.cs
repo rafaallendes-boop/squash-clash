@@ -51,7 +51,7 @@ namespace SquashClash.Runtime.Visual
         private const float LegReach = .785f;
         private const float ToePivot = .195f, HeelPivot = .085f;
         // Degrees a second a sole rolls by itself. A body that goes away takes it faster.
-        private const float RollSpeed = 320;
+        private const float RollSpeed = 320, FastestRoll = 720;
         // The springs answer this much later than they are asked: the stroke asks that much earlier.
         private const float BodySpeed = 22, Ahead = 2 / BodySpeed;
         private const float StepsCounted = .72f;
@@ -108,7 +108,8 @@ namespace SquashClash.Runtime.Visual
         }
 
         // A cut: the player is simply standing on the new spot, with nothing left of what it was doing.
-        public void Place() { started = false; loose = -1; roll[0] = roll[1] = lifted[0] = lifted[1] = off[0] = off[1] = 0; Feet.Reset(); }
+        public int Placed { get; private set; }
+        public void Place() { Placed++; started = false; loose = -1; roll[0] = roll[1] = lifted[0] = lifted[1] = off[0] = off[1] = 0; Feet.Reset(); }
         // Planted, and not pulled off the floor by a body that went on without it.
         public bool OnTheFloor(int i) => Feet.Feet[i].Down && off[i] <= 0;
 
@@ -439,7 +440,7 @@ namespace SquashClash.Runtime.Visual
                 {
                     // It goes on from the way it came down. The whole sole is on the floor before the heel comes up.
                     float next = Mathf.MoveTowards(roll[i], Mathf.Max(0, raise), step * RollSpeed);
-                    if (step > 0) roll[i] = Reached(foot, Joint[i], roll[i] < 0 && next > 0 ? 0 : next);
+                    if (step > 0) roll[i] = Mathf.MoveTowards(roll[i], Reached(foot, Joint[i], roll[i] < 0 && next > 0 ? 0 : next), step * FastestRoll);
                     lifted[i] = roll[i];
                 }
                 else

@@ -31,7 +31,7 @@ namespace SquashClash.Runtime.Tests
         private readonly List<Shot> shots = new List<Shot>();
         private readonly StringBuilder trace = new StringBuilder(); private double now;
 
-        private IEnumerator Boot(long seed, double energy = 100, double missMs = 0, int match = 0, ShotLine line = ShotLine.Straight)
+        private IEnumerator Boot(long seed, double energy = 100, double missMs = 0, int match = 0, ShotLine line = ShotLine.Straight, AiLevel level = AiLevel.Medium)
         {
             // A match that ended in the freeze of a point would hold the figures of this one before they find the game.
             PointEndFreeze.Reset();
@@ -43,7 +43,7 @@ namespace SquashClash.Runtime.Tests
             yield return null; yield return null;
             app.Host.enabled = app.enabled = controller.enabled = swing.enabled = fx.enabled = rally.enabled = false;
             for (int f = 0; f < 2; f++) { figures[f] = (f == 0 ? app.Players.Human : app.Players.Rival).Find("Figure").GetComponent<CharacterView>(); figures[f].enabled = false; }
-            rally.Autopilot = true; rally.AutopilotLine = line; rally.AutopilotTimingSigmaMs = missMs; rally.Level = AiLevel.Medium; rally.Seed = seed; if (tired) rally.SetTestEnergy(energy);
+            rally.Autopilot = true; rally.AutopilotLine = line; rally.AutopilotTimingSigmaMs = missMs; rally.Level = level; rally.Seed = seed; if (tired) rally.SetTestEnergy(energy);
             if (match > 0) { rally.SetParams(new RallyParams { MatchTarget = match, MatchMargin = 1 }); Assert.That(rally.StartMatch(), Is.True); }
             else Assert.That(rally.StartMode(), Is.True);
             arms[0] = arms[1] = null; foreach (var list in drawn) list.Clear(); shots.Clear(); trace.Clear(); PointEndFreeze.Now = () => now;
