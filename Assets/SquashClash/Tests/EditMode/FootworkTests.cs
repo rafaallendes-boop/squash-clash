@@ -101,7 +101,7 @@ namespace SquashClash.Core.Tests
         [Test] public void Standing_TakesNoSteps()
         {
             var runner = new Runner();for (int i = 0; i < 60; i++) runner.Frame(1f / 60);
-            int steps = runner.Feet.Steps;Assert.That(steps, Is.GreaterThanOrEqualTo(0));
+            int steps = runner.Feet.Steps;Assert.That(steps, Is.Zero, "it was put down in its stance");
             for (int i = 0; i < 240; i++) runner.Frame(1f / 60);
             Assert.That(runner.Feet.Steps, Is.EqualTo(steps));
             Assert.That(runner.Feet.Feet[0].At.x, Is.LessThan(Home.x));Assert.That(runner.Feet.Feet[1].At.x, Is.GreaterThan(Home.x));
@@ -135,18 +135,20 @@ namespace SquashClash.Core.Tests
             Assert.That(moving, Is.GreaterThan(20), "paused in the middle of real steps");
         }
 
-        // The stroke orders a step: the lead foot is on its spot just before the ball arrives, whatever the feet were doing.
-        [Test] public void AnOrderedStep_LandsOnTime_FromAStanceAndFromARun([Values(0f, .35f, .7f)] float waits, [Values(0, 1)] int lead)
+        // The stroke orders a step: the lead foot is on its spot just before the ball arrives, whatever the feet were doing and wherever the
+        // spot goes while the foot is in the air.
+        [Test] public void AnOrderedStep_LandsOnTime_FromAStanceAndFromARun([Values(0f, .35f, .7f)] float waits, [Values(0, 1)] int lead, [Values(0f, .2f)] float shifts)
         {
             var target = new Vector2(1.6f, 2.2f);var probe = new PlayerBody(PlayerId.Human, Home, Settings);
             float arrives = probe.StepsToReach(target, 21, out _) / (StepHz * Tempo), contact = arrives + waits, dt = 1f / 60;
             var runner = new Runner();for (int i = 0; i < 30; i++) runner.Frame(dt);
             runner.Body.MoveTo(target, 21, BodyPhase.Approaching, BodyPhase.Set);
             float side = lead == 0 ? -1 : 1;
-            var leadAt = Footwork.Place(target, 40, new Vector2(side * .12f, .40f));var rearAt = Footwork.Place(target, 40, new Vector2(-side * .12f, -.46f));
+            var planned = Footwork.Place(target, 40, new Vector2(side * .12f, .40f));var leadAt = planned;var rearAt = Footwork.Place(target, 40, new Vector2(-side * .12f, -.46f));
             float landed = float.NaN;bool rearDown = false;
             for (float t = dt; t < contact; t += dt)
             {
+                leadAt = planned + new Vector2(.8f, .6f) * (shifts * Mathf.Clamp01((.45f - contact + t) / .3f));
                 runner.Stroke = new Footwork.Order { Active = contact - t < .9f, Last = lead, LastAt = leadAt, FirstAt = rearAt, LastYaw = 40, FirstYaw = 70, LandIn = contact - t - .06f };
                 runner.Frame(dt);
                 var foot = runner.Feet.Feet[lead];
@@ -157,6 +159,44 @@ namespace SquashClash.Core.Tests
             Assert.That(landed, Is.Not.NaN, "the lead foot reached its spot");
             Assert.That(landed, Is.InRange(.02f, .16f), "it lands just before the contact, not long before it");
             Assert.That(rearDown, Is.True, "over a planted back foot");
+        }
+
+        // The body at the hit does not depend on how many pictures a second the phone draws: at 60, the game's rate, it is the same to the
+        // eye; at 30 the back foot may come down one picture apart.
+        [Test] public void AtTheContact_TheBodyIsTheSame_AtEveryFrameRate([Values(-1f, 1f)] float side, [Values(false, true)] bool across)
+        {
+            (Vector3 hip, Quaternion spine, Vector2 lead, Vector2 back) At(int fps)
+            {
+                float dt = 1f / fps; const float contact = 1.5f; var target = new Vector2(1.9f, 2.6f);
+                var body = new PlayerBody(PlayerId.Rival, Home, Settings); var path = new RootPath(); var motion = new AthleteMotion();
+                body.MoveTo(target, 6, BodyPhase.Approaching, BodyPhase.Set);
+                var cue = new StrokeCue
+                {
+                    Exists = true, Body = target, Contact = new Vector3(target.x + side * .8f, .45f, target.y - .35f), Side = side, Across = across, Depth = .8f, Shape = CharacterView.StrokeShape.Drive
+                };
+                double carry = 0;
+                // The last picture is the one of the contact.
+                for (int left = Mathf.RoundToInt(contact * fps); left >= 0; left--)
+                {
+                    var root = body.Position - body.Velocity * ((1 - (float)carry) / StepHz); cue.Seconds = Mathf.Max(left * dt, 1e-4f); path.Follow(body, StepHz * Tempo, 1 - (float)carry);
+                    motion.Step(new AthleteMotion.Input
+                    {
+                        Dt = dt, Root = root, Velocity = body.Velocity * Tempo, Target = body.Target, Path = path, Approaching = true, Ready = true, Crouch = .05f, Stroke = cue
+                    });
+                    motion.SolveLegs(motion.Hip, 0);
+                    for (carry += dt * Tempo * StepHz; carry >= 1; carry--) body.Step();
+                }
+                return (motion.Hip, motion.Spine, motion.Feet.Feet[motion.LeadFoot].At, motion.Feet.Feet[1 - motion.LeadFoot].At);
+            }
+            var fine = At(120);
+            foreach (int fps in new[] { 30, 60 })
+            {
+                var one = At(fps); string all = $"{fps}: hips {(one.hip - fine.hip).magnitude * 100:F1} cm, trunk {Quaternion.Angle(one.spine, fine.spine):F1} degrees, feet {(one.lead - fine.lead).magnitude * 100:F1} and {(one.back - fine.back).magnitude * 100:F1} cm";
+                TestContext.WriteLine(all);
+                float slack = fps == 60 ? 1 : 4;
+                Assert.That((one.hip - fine.hip).magnitude, Is.LessThan(.015f * slack), all); Assert.That(Quaternion.Angle(one.spine, fine.spine), Is.LessThan(2 * slack), all);
+                Assert.That((one.lead - fine.lead).magnitude, Is.LessThan(.02f), all); Assert.That((one.back - fine.back).magnitude, Is.LessThan(.02f * slack), all);
+            }
         }
 
         // The rival volleys without stopping: the ball is met a metre ahead of a body that still runs to the back wall.

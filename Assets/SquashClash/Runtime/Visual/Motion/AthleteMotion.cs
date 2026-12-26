@@ -427,7 +427,8 @@ namespace SquashClash.Runtime.Visual
                 {
                     // It goes on from the way it came down. The whole sole is on the floor before the heel comes up.
                     float next = Mathf.MoveTowards(roll[i], Mathf.Max(0, raise), step * RollSpeed);
-                    roll[i] = lifted[i] = Reached(foot, Joint[i], roll[i] < 0 && next > 0 ? 0 : next);
+                    if (step > 0) roll[i] = Reached(foot, Joint[i], roll[i] < 0 && next > 0 ? 0 : next);
+                    lifted[i] = roll[i];
                 }
                 else
                 {

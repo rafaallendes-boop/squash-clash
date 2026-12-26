@@ -6,7 +6,7 @@ using UnityEngine;
 namespace SquashClash.Runtime.App
 {
     // Point-end reaction (spec 2026-12-01-reaccion-punto): VIEW ONLY. A mute pose in the pause between points, after the point-end freeze:
-    // the winner opens the chest and lifts the racket, the loser sinks and lowers racket and head. Hips and legs stay as drawn, so no foot slides. It runs after CharacterView in the same frame and adds a deviation
+    // the winner opens the chest and lifts the racket, the loser sinks and lowers racket and head. It never writes hips or legs, so no foot slides: CharacterView bends the knees, told by Mood. It runs after CharacterView in the same frame and adds a deviation
     // proportional to Weight to the pose CharacterView just drew; with Weight 0 the figure is exactly what CharacterView drew. It reads only public,
     // read-only state of the rally and writes only child parts of its own Figure. The timeline is the pause clock (rally.PauseElapsed): it does not
     // advance with the clock paused, jumps to the end on «Seguir» and never adds time to the pause.

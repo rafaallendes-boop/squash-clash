@@ -54,8 +54,8 @@ namespace SquashClash.Runtime.Visual
 
         private void OnDestroy() { if (rally != null) rally.RallyStarted -= Rest; }
 
-        // Revancha (criterion 18): nothing redraws the shoes and the contact shadow, so they go to rest as the next match starts and not
-        // at the greeting's next frame. The greeting owns what rest is: with the match no longer over, it only puts those pieces back.
+        // Revancha (criterion 18): with Titan Motion off nothing redraws the shoes and the contact shadow, so they go to rest as the next match
+        // starts and not at the greeting's next frame. The greeting owns what rest is: with the match no longer over, it only puts those pieces back.
         private void Rest()
         {
             if (!On || !Resolve()) return;

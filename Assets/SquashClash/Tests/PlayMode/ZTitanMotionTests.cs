@@ -372,9 +372,9 @@ namespace SquashClash.Runtime.Tests
         }
 
         // The open hand has a thumb and a palm: it goes with the arm it hangs from, thumb to the inside of the elbow, and never spins.
-        [UnityTest] public IEnumerator TheOpenHand_TurnsWithItsArm()
+        [UnityTest] public IEnumerator TheOpenHand_TurnsWithItsArm([Values(false, true)] bool left)
         {
-            yield return Boot(5);
+            Handedness.Left = left; yield return Boot(5);
             var arms = new[] { new FigureArms(figures[0].transform), new FigureArms(figures[1].transform) };
             var last = new Vector3[2]; var before = new Vector3[2]; var held = new Vector3[2]; float inside = 1, spin = 0, fast = 0; string where = "", when = "";
             for (int i = 0; i < 900; i++)
@@ -383,6 +383,8 @@ namespace SquashClash.Runtime.Tests
                 for (int f = 0; f < 2; f++)
                 {
                     int free = figures[f].RacketHand < 0 ? 0 : 1; var forearm = figures[f].transform.Find(free == 0 ? "ForearmL" : "ForearmR");
+                    if (f == 0 && i > 30) Assert.That(free, Is.EqualTo(left ? 0 : 1), "the racket is in the hand of the setting");
+                    Assert.That(forearm.GetComponent<MeshFilter>().sharedMesh.name, Is.EqualTo("Athlete open hand"), "the hand without a racket is the open one");
                     Vector3 along = forearm.localRotation * Vector3.up, thumb = forearm.localRotation * Vector3.back, bend = arms[f].Shoulder(free) - forearm.localPosition;
                     bend -= along * Vector3.Dot(bend, along);
                     if (bend.magnitude > .08f) inside = Mathf.Min(inside, Vector3.Dot(bend.normalized, thumb));
@@ -541,22 +543,26 @@ namespace SquashClash.Runtime.Tests
             Assert.That(trace.ToString() == without, Is.True, "ball, bodies, phases and score, step by step");
         }
 
+        // Stopped anywhere: running, in the air, going down into a lunge, at the hit and on the way back.
         [UnityTest] public IEnumerator APausedStroke_HoldsEveryPart([Values(false, true)] bool proposed)
         {
-            AthleteMotion.RacketMeetsTheBall = proposed; yield return Boot(5);
-            int guard = 0; while (shots.FindAll(s => s.Who == 1).Count < 2 && guard++ < 1200) Advance();
-            for (int i = 0; i < 3; i++) Advance();
-            foreach (var figure in figures)
+            AthleteMotion.RacketMeetsTheBall = proposed; yield return Boot(5, 100, 60);
+            for (int stop = 0; stop < 60; stop++)
             {
-                var held = new List<(Vector3, Quaternion)>(); foreach (Transform part in figure.transform) held.Add((part.localPosition, part.localRotation));
-                for (int i = 0; i < 30; i++) figure.Animate(0);
-                for (int i = 0; i < held.Count; i++)
+                for (int i = 0; i < 13; i++) Advance();
+                foreach (var figure in figures)
                 {
-                    var part = figure.transform.GetChild(i);
-                    Assert.That(Vector3.Distance(part.localPosition, held[i].Item1), Is.LessThan(1e-5f), part.name);
-                    Assert.That(Quaternion.Angle(part.localRotation, held[i].Item2), Is.LessThan(.05f), part.name);
+                    var held = new List<(Vector3, Quaternion)>(); foreach (Transform part in figure.transform) held.Add((part.localPosition, part.localRotation));
+                    for (int i = 0; i < 6; i++) figure.Animate(0);
+                    for (int i = 0; i < held.Count; i++)
+                    {
+                        var part = figure.transform.GetChild(i); string what = $"{(figure == figures[0] ? "human" : "rival")} {part.name}, frame {drawn[0].Count}";
+                        Assert.That(Vector3.Distance(part.localPosition, held[i].Item1), Is.LessThan(1e-5f), what);
+                        Assert.That(Quaternion.Angle(part.localRotation, held[i].Item2), Is.LessThan(.05f), what);
+                    }
                 }
             }
+            Assert.That(shots.Count, Is.GreaterThan(4), "strokes on the way");
         }
     }
 }

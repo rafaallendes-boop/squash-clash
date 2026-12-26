@@ -708,10 +708,14 @@ namespace SquashClash.Runtime.Visual
             var aim=length>1e-4f?reach/length:Vector3.forward;
             if(carried)
             {
-                // It turns in the hand as fast as a wrist does, not from one frame to the next.
-                aim=RacketAxis(aim,sign,hip);
-                if(racketAxis!=Vector3.zero)aim=Vector3.RotateTowards(racketAxis,aim,dt*(onTheBall?70:28),0);
-                aim=racketAxis=AroundTheBody(aim,hip,spine,headAt);
+                // It turns in the hand as fast as a wrist does, not from one frame to the next, and not at all in a pause.
+                if(dt>0||racketAxis==Vector3.zero)
+                {
+                    aim=RacketAxis(aim,sign,hip);
+                    if(racketAxis!=Vector3.zero)aim=Vector3.RotateTowards(racketAxis,aim,dt*(onTheBall?70:28),0);
+                    racketAxis=AroundTheBody(aim,hip,spine,headAt);
+                }
+                aim=racketAxis;
             }
             // The strings face the camera behind the court, so the racket never shows edge-on at the contact.
             var face=ToCamera-aim*Vector3.Dot(ToCamera,aim);
@@ -822,7 +826,7 @@ namespace SquashClash.Runtime.Visual
                     if(record!=null&&(new Vector2(record.ContactX,record.ContactZ)-root).sqrMagnitude<1.7f)at=new Vector3(record.ContactX,record.ContactY,record.ContactZ);
                     Aim(at,root,racketSign);cue.Sudden=true;
                 }
-                // Early or late, the ball is met a little off the planned point: the racket goes to where it was.
+                // Early or late, the ball is met up to 60 cm from the planned point: the racket goes to where it was.
                 if(body!=null&&human&&contactAge>=0)cue.Contact=deliveredAt;
                 cue.Seconds=meets?Drawn(-played,dt):late-played;cue.Across=across;cue.Shape=Shape;cue.Missed=missed;cue.Offered=false;
                 return;
