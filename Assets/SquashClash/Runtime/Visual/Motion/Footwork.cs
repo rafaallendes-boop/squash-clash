@@ -283,9 +283,11 @@ namespace SquashClash.Runtime.Visual
             if (next < 0) return;
             int other = 1 - next;
             bool both = Feet[other].Down;
-            bool supported = both || swings[other].Left <= Mathf.Max(0, .5f - duty) * cycle;
+            // A body that is thrown off its front leg leaves it before the other foot is down: the leg does not get any longer.
+            bool thrown = !both && swings[other].Left < .16f && LeftBehind(next, x);
+            bool supported = both || thrown || swings[other].Left <= Mathf.Max(0, .5f - duty) * cycle;
             bool waited = both && Mathf.Min(Feet[0].Since, Feet[1].Since) > DoubleSupport;
-            if (!supported || most < travel * .5f && !waited) return;
+            if (!supported || most < travel * .5f && !waited && !thrown) return;
 
             // Half a cycle after the other foot: whatever the start, the steps even out.
             float swing = (1 - duty) * cycle, due = both ? cycle * .5f - Feet[other].Since : swings[other].Left + cycle * .5f;
@@ -385,7 +387,8 @@ namespace SquashClash.Runtime.Visual
                 Within(ref swing, left);
                 return true;
             }
-            if ((Feet[last].At - order.LastAt).magnitude < .04f && left < StrokeStep) return true;
+            // Down for this stroke, it stays: a finger that lets go late moves the ball, not the foot the body stands on.
+            if (left <= StrokeStep && (swings[last].ForStroke || (Feet[last].At - order.LastAt).magnitude < .04f)) return true;
             if (Feet[first].Down)
             {
                 bool holds = Holds(first, x);

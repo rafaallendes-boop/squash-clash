@@ -48,6 +48,8 @@ namespace SquashClash.Runtime.Visual
         // A leg is never drawn straighter than this.
         private const float LegReach = .785f;
         private const float ToePivot = .195f, HeelPivot = .085f;
+        // Degrees a second a sole rolls by itself. A body that goes away takes it faster.
+        private const float RollSpeed = 320;
         // The springs answer this much later than they are asked: the stroke asks that much earlier.
         private const float BodySpeed = 22, Ahead = 2 / BodySpeed;
         private const float StepsCounted = .72f;
@@ -102,7 +104,7 @@ namespace SquashClash.Runtime.Visual
         }
 
         // A cut: the player is simply standing on the new spot, with nothing left of what it was doing.
-        public void Place() { started = false; loose = -1; Feet.Reset(); }
+        public void Place() { started = false; loose = -1; roll[0] = roll[1] = lifted[0] = lifted[1] = 0; Feet.Reset(); }
 
         public void Step(in Input x)
         {
@@ -388,9 +390,14 @@ namespace SquashClash.Runtime.Visual
                     share = Smooth(.1f, 1, foot.Phase); foot = Feet.Coming(i, out float left);
                     foot.At += root - path.After(left);
                 }
-                var ankle = AnkleOf(foot, 48); var joint = hip + turn * new Vector3(i == 0 ? -HipJoint : HipJoint, 0, 0);
-                float flat = new Vector2(ankle.x - joint.x, ankle.z - joint.z).sqrMagnitude;
-                sink = Mathf.Max(sink, share * (hip.y - ankle.y - Mathf.Sqrt(Mathf.Max(.01f, LegReach * LegReach - flat))));
+                var joint = hip + turn * new Vector3(i == 0 ? -HipJoint : HipJoint, 0, 0); float least = float.MaxValue;
+                // With the heel as high as it helps.
+                for (int angle = 0; angle <= 48; angle += 12)
+                {
+                    var ankle = AnkleOf(foot, angle); float flat = new Vector2(ankle.x - joint.x, ankle.z - joint.z).sqrMagnitude;
+                    least = Mathf.Min(least, hip.y - ankle.y - Mathf.Sqrt(Mathf.Max(.01f, LegReach * LegReach - flat)));
+                }
+                sink = Mathf.Max(sink, share * least);
             }
             return sink;
         }
@@ -407,26 +414,27 @@ namespace SquashClash.Runtime.Visual
         // lifts the back heel, 0 .. 1.
         public void SolveLegs(Vector3 hip, float heel)
         {
-            var turn = Quaternion.Euler(0, pelvis.X, 0); var ahead = Toward(pelvis.X);
+            var turn = Quaternion.Euler(0, pelvis.X, 0);
             for (int i = 0; i < 2; i++)
             {
                 float side = i == 0 ? -1 : 1; ref var foot = ref Feet.Feet[i];
                 Joint[i] = hip + turn * new Vector3(side * HipJoint, 0, 0);
-                // The heel comes up when a body on its way has gone past the foot, and further if the leg needs it.
-                float behind = Vector2.Dot(new Vector2(hip.x, hip.z) + root - foot.At, ahead);
+                // The heel comes up when a body on its way has gone over the toes, and further if the leg needs it.
+                float behind = Vector2.Dot(new Vector2(hip.x, hip.z) + root - foot.At, Toward(foot.Yaw));
                 float raise = 34 * Smooth(.12f, .52f, behind) * (1 - .8f * Load) * Mathf.Max(Run, Drive);
                 if (i == LeadFoot) raise = Mathf.Max(raise, 20 * Load); else raise += 14 * heel;
                 if (foot.Down)
                 {
-                    raise = Mathf.Max(foot.Pitch, raise);
-                    roll[i] = foot.Pitch >= 0 || raise > 0 ? Raise(foot, Joint[i], Mathf.Max(0, raise)) : foot.Pitch;
-                    lifted[i] = roll[i];
+                    // It goes on from the way it came down. The whole sole is on the floor before the heel comes up.
+                    float next = Mathf.MoveTowards(roll[i], Mathf.Max(0, raise), step * RollSpeed);
+                    roll[i] = lifted[i] = Reached(foot, Joint[i], roll[i] < 0 && next > 0 ? 0 : next);
                 }
                 else
                 {
-                    // It leaves the floor with the heel it had, and one that comes down behind the body lands on its toes.
-                    float swung = Mathf.Max(foot.Pitch, lifted[i] * (1 - Smooth(0, .45f, foot.Phase)));
-                    roll[i] = raise > 1 ? Mathf.Lerp(swung, raise, Smooth(.55f, 1, foot.Phase)) : swung;
+                    // It leaves the floor as it was, and one that comes down behind the body lands on its toes.
+                    float kept = lifted[i] * (1 - Smooth(0, .45f, foot.Phase)), swung = kept < 0 ? foot.Pitch + kept : Mathf.Max(foot.Pitch, kept);
+                    var landed = foot; landed.Height = 0;
+                    roll[i] = Mathf.Lerp(swung, Reached(landed, Joint[i], raise > 1 ? raise : foot.Pitch), Smooth(.55f, 1, foot.Phase));
                 }
                 var ankle = AnkleOf(foot, roll[i]);
                 var pose = Quaternion.Euler(0, foot.Yaw, 0) * Quaternion.Euler(-roll[i], 0, 0);
@@ -451,17 +459,33 @@ namespace SquashClash.Runtime.Visual
             yaw = stretch > 0 ? -Mathf.Atan2(apart.y, apart.x) * Mathf.Rad2Deg * Smooth(0, .22f, stretch) : 0;
         }
 
-        // The smallest heel rise, from `least`, that lets the leg reach the ankle.
-        private float Raise(in Footwork.Foot foot, Vector3 joint, float least)
+        // The first roll from the wanted one that lets the leg reach the ankle, or else the best there is: over the toes under a body that is
+        // above the foot or has gone past it, over the heel under one that goes back from it.
+        private float Reached(in Footwork.Foot foot, Vector3 joint, float wanted)
         {
-            if ((AnkleOf(foot, least) - joint).magnitude <= LegReach) return least;
-            float from = least, to = 62;
-            for (int n = 0; n < 8; n++)
+            float Far(in Footwork.Foot at, float angle) => (AnkleOf(at, angle) - joint).magnitude;
+            if (Far(foot, wanted) <= LegReach) return wanted;
+            // Which way brings the ankle nearer; a sole that is already rolling goes on the same way.
+            var up = joint - AnkleOf(foot, 0); float back = -Vector2.Dot(new Vector2(up.x, up.z), Toward(foot.Yaw));
+            float way = wanted > 2 ? 1 : wanted < -2 && back > 0 || back > .69f * up.y ? -1 : 1, most = way > 0 ? 62 - wanted : 32 + wanted;
+            const float part = 5; float before = 0, best = 0, nearest = float.MaxValue;
+            for (float turn = 0; turn < most; before = turn)
             {
-                float middle = (from + to) * .5f;
-                if ((AnkleOf(foot, middle) - joint).magnitude > LegReach) from = middle; else to = middle;
+                turn = Mathf.Min(turn + part, most); float far = Far(foot, wanted + way * turn);
+                if (far <= LegReach)
+                {
+                    for (int n = 0; n < 6; n++) { float middle = (before + turn) * .5f; if (Far(foot, wanted + way * middle) > LegReach) before = middle; else turn = middle; }
+                    return wanted + way * turn;
+                }
+                if (far < nearest) { nearest = far; best = turn; }
             }
-            return to;
+            float low = Mathf.Max(0, best - part), high = Mathf.Min(most, best + part);
+            for (int n = 0; n < 6; n++)
+            {
+                float third = (high - low) / 3;
+                if (Far(foot, wanted + way * (low + third)) > Far(foot, wanted + way * (high - third))) low += third; else high -= third;
+            }
+            return wanted + way * (low + high) * .5f;
         }
     }
 }

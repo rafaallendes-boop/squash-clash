@@ -23,7 +23,7 @@ namespace SquashClash.Runtime.Tests
         private sealed class Shot { public int At, Who; public bool Missed; public Vector3 Contact, Met; }
         private sealed class Drawn
         {
-            public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2]; public Vector3 Racket, Hip, Waist, Neck, Head, Hand; public Quaternion Trunk; public int Lead; public float Yaw, Grip, Side, Speed; public float[] Knee = new float[2];
+            public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2], Toe = new Vector3[2], Heel = new Vector3[2]; public bool[] Down = new bool[2]; public RallyPhase Phase; public Vector3 Racket, Hip, Waist, Neck, Head, Hand; public Quaternion Trunk; public int Lead; public float Yaw, Grip, Side, Speed; public float[] Knee = new float[2];
         }
         private AppBootstrap app; private ShotController controller; private SwingView swing; private StrokeFx fx; private RallyDirector rally;
         private readonly CharacterView[] figures = new CharacterView[2]; private readonly FigureArms[] arms = new FigureArms[2];
@@ -31,7 +31,7 @@ namespace SquashClash.Runtime.Tests
         private readonly List<Shot> shots = new List<Shot>();
         private readonly StringBuilder trace = new StringBuilder(); private double now;
 
-        private IEnumerator Boot(long seed, double energy = 100, double missMs = 0)
+        private IEnumerator Boot(long seed, double energy = 100, double missMs = 0, int match = 0)
         {
             yield return PlayModeTestWorld.ClearApp(); yield return SceneManager.LoadSceneAsync("Main"); yield return null; yield return null;
             app = AppBootstrap.Instance; app.GetComponent<ResumeOverlay>().Continue(); app.Clock.Paused = false;
@@ -42,7 +42,8 @@ namespace SquashClash.Runtime.Tests
             app.Host.enabled = app.enabled = controller.enabled = swing.enabled = fx.enabled = rally.enabled = false;
             for (int f = 0; f < 2; f++) { figures[f] = (f == 0 ? app.Players.Human : app.Players.Rival).Find("Figure").GetComponent<CharacterView>(); figures[f].enabled = false; }
             rally.Autopilot = true; rally.AutopilotTimingSigmaMs = missMs; rally.Level = AiLevel.Medium; rally.Seed = seed; if (tired) rally.SetTestEnergy(energy);
-            Assert.That(rally.StartMode(), Is.True);
+            if (match > 0) { rally.SetParams(new RallyParams { MatchTarget = match, MatchMargin = 1 }); Assert.That(rally.StartMatch(), Is.True); }
+            else Assert.That(rally.StartMode(), Is.True);
             arms[0] = arms[1] = null; foreach (var list in drawn) list.Clear(); shots.Clear(); trace.Clear(); PointEndFreeze.Now = () => now;
         }
         [UnitySetUp] public IEnumerator Setup() { AthleteMotion.Enabled = true; yield return null; }
@@ -63,14 +64,16 @@ namespace SquashClash.Runtime.Tests
                 for (int i = 0; i < 2; i++)
                 {
                     string side = i == 0 ? "L" : "R"; var shoe = t.Find("Shoe" + side);
-                    d.Shoe[i] = shoe.position; d.ShoeUp[i] = shoe.up;
+                    d.Shoe[i] = shoe.position; d.ShoeUp[i] = shoe.up; d.Down[i] = figure.Motion.Feet.Feet[i].Down;
+                    // What it rolls over: the ball of the foot and the back of the heel.
+                    d.Toe[i] = shoe.position + shoe.rotation * new Vector3(0, -.05f, -.145f); d.Heel[i] = shoe.position + shoe.rotation * new Vector3(0, -.05f, .135f);
                     d.Knee[i] = Vector3.Angle(t.Find("Thigh" + side).up, t.Find("Shin" + side).up);
                 }
                 // The hips from the point gameplay gives the body.
                 var torso = t.Find("Torso"); d.Hip = torso.position - t.position;
                 d.Waist = torso.position; d.Trunk = torso.rotation; d.Neck = torso.position + torso.up * .5f; d.Head = t.Find("Head").position;
                 d.Hand = t.TransformPoint((arms[f] ??= new FigureArms(t)).Wrist(figure.RacketHand < 0 ? 1 : 0));
-                var body = f == 0 ? rally.Human : rally.Rival; d.Speed = body == null ? 0 : body.Velocity.magnitude;
+                d.Phase = rally.Phase; var body = f == 0 ? rally.Human : rally.Rival; d.Speed = body == null ? 0 : body.Velocity.magnitude;
                 d.Racket = t.TransformPoint(figure.RacketLocalPosition); d.Yaw = figure.Yaw; d.Grip = figure.GripGap; d.Side = figure.RacketSign;
                 d.Lead = figure.LeadFootLocal == figure.ShoeLocal(0) ? 0 : 1; drawn[f].Add(d);
             }
@@ -79,9 +82,9 @@ namespace SquashClash.Runtime.Tests
                 .Append(r.Position.x.ToString("R")).Append(',').Append(r.Position.y.ToString("R")).Append('|').Append(ball.Position.x.ToString("R")).Append(',')
                 .Append(ball.Position.y.ToString("R")).Append(',').Append(ball.Position.z.ToString("R")).Append('|').Append(rally.HumanPoints).Append('-').Append(rally.RivalPoints).Append('\n');
         }
-        private IEnumerator Play(long seed, float seconds, double missMs = 0)
+        private IEnumerator Play(long seed, float seconds, double missMs = 0, int match = 0)
         {
-            yield return Boot(seed, 100, missMs);
+            yield return Boot(seed, 100, missMs, match);
             for (int i = 0; i < (int)(seconds * 60); i++) { Advance(); if (i % 120 == 0) yield return null; }
         }
         // Strokes of a rally in course, with time to prepare for them.
@@ -108,6 +111,77 @@ namespace SquashClash.Runtime.Tests
                     Assert.That(planted, Is.GreaterThan(200), "it does stand on the floor");
                     Assert.That(worst, Is.LessThanOrEqualTo(.004f), (f == 0 ? "human" : "rival") + " foot " + i + " slides at frame " + at);
                 }
+        }
+
+        // Flat or not: it rolls over its toes or its heel, and that part of it does not move. The heel comes up as fast as a body that goes
+        // away takes it, or slowly; it does not jump up.
+        [UnityTest] public IEnumerator AFootThatStands_RollsOverItsToes_AndNeverPops([Values(5, 9)] long seed, [Values(0, 60)] int missMs)
+        {
+            yield return Play(seed, 24, missMs);
+            for (int f = 0; f < 2; f++)
+                for (int i = 0; i < 2; i++)
+                {
+                    int planted = 0, slidAt = 0, popAt = 0; float slid = 0, pop = 0;
+                    for (int n = 1; n < drawn[f].Count; n++)
+                    {
+                        var a = drawn[f][n - 1]; var b = drawn[f][n];
+                        // A new place at the start of a point is not a step.
+                        if (!a.Down[i] || !b.Down[i] || (b.Waist - a.Waist).magnitude > .6f) continue;
+                        planted++; float moved = Mathf.Min((b.Toe[i] - a.Toe[i]).magnitude, (b.Heel[i] - a.Heel[i]).magnitude), jumped = (b.Shoe[i] - a.Shoe[i]).magnitude - Mathf.Max(0, b.Speed / 60 - .055f);
+                        if (moved > slid) { slid = moved; slidAt = n; }
+                        if (jumped > pop) { pop = jumped; popAt = n; }
+                    }
+                    string all = $"{(f == 0 ? "human" : "rival")} {(i == 0 ? "left" : "right")}: {planted} frames planted, slid {slid * 1000:F1} mm at {slidAt}, jumped {pop:F3} m at {popAt};" + Soles(f, i, slidAt) + Soles(f, i, popAt); Debug.Log(all);
+                    Assert.That(planted, Is.GreaterThan(400), all); Assert.That(slid, Is.LessThanOrEqualTo(.006f), all); Assert.That(pop, Is.LessThanOrEqualTo(.055f), all);
+                }
+        }
+
+        // How the sole lies on the floor around a frame, in degrees: toes up is negative, heel up is positive.
+        private string Soles(int f, int i, int at)
+        {
+            var text = new StringBuilder($" [{at}:");
+            for (int n = Mathf.Max(0, at - 2); n <= Mathf.Min(at + 1, drawn[f].Count - 1); n++)
+            {
+                var d = drawn[f][n]; var along = d.Heel[i] - d.Toe[i]; float roll = Mathf.Asin(Mathf.Clamp(along.y / along.magnitude, -1, 1)) * Mathf.Rad2Deg;
+                text.Append($" {(d.Down[i] ? "" : "air ")}{roll:F1}/{Mathf.Atan2(-along.x, along.z) * Mathf.Rad2Deg:F0} y{d.Shoe[i].y:F3}");
+            }
+            return text.Append(']').ToString();
+        }
+
+        // Review of a6d79f1b: the shoulders used to turn to the side of the last stroke, or of the ball as it is now, and whirl round at the end.
+        [UnityTest] public IEnumerator APlayer_NeverTurnsItsBack_OnTheBallThatComes([Values(5, 9, 11)] long seed, [Values(0, 5)] int match)
+        {
+            yield return Play(seed, 24, match > 0 ? 60 : 0, match);
+            var log = new StringBuilder(); int strokes = 0; float worst = 0; string which = "";
+            foreach (var shot in shots)
+            {
+                if (shot.Missed || shot.At >= drawn[shot.Who].Count) continue;
+                var d = drawn[shot.Who]; var phase = shot.Who == 0 ? RallyPhase.HumanReception : RallyPhase.RivalReception; float side = d[shot.At].Side, away = 0; int at = 0, from = shot.At - 1;
+                while (from > 0 && d[from - 1].Phase == phase) from--;
+                // A fifth of a second to leave the stroke before.
+                for (int n = from + 12; n < shot.At; n++) { float turned = d[n].Yaw * side; if (turned > away) { away = turned; at = n; } }
+                strokes++; log.Append($"[{(shot.Who == 0 ? "human" : "rival")} {shot.At}: {away:F0} at {at}] "); if (away > worst) { worst = away; which = log.ToString(); }
+            }
+            Debug.Log("back turned, degrees: " + log); Assert.That(strokes, Is.GreaterThan(8)); Assert.That(worst, Is.LessThan(40), which);
+        }
+
+        // The finger lets go late: the ball is hit from where it is, over the foot that was already on the floor.
+        [UnityTest] public IEnumerator ALateHit_DoesNotLiftTheFrontFootAgain([Values(5, 11)] long seed, [Values(60, 110)] int missMs)
+        {
+            yield return Play(seed, 24, missMs, 5);
+            var log = new StringBuilder(); int strokes = 0; var d = drawn[0];
+            foreach (var shot in shots)
+            {
+                if (shot.Who != 0 || shot.At + 9 >= d.Count || shot.At < 40) continue;
+                int lead = d[shot.At].Lead, landed = -1, lifted = -1;
+                for (int n = shot.At - 14; n <= shot.At + 8; n++)
+                {
+                    if (d[n].Down[lead] && !d[n - 1].Down[lead]) landed = n;
+                    if (landed > 0 && !d[n].Down[lead] && d[n - 1].Down[lead]) lifted = n;
+                }
+                strokes++; if (lifted > 0) log.Append($"[hit {shot.At}, foot down {landed}, up again {lifted}] ");
+            }
+            Assert.That(strokes, Is.GreaterThan(3)); Assert.That(log.Length, Is.Zero, log.ToString());
         }
 
         [UnityTest] public IEnumerator AFootInTheAir_NeverTwitchesBack([Values(5, 9)] long seed)

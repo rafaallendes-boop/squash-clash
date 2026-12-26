@@ -441,7 +441,9 @@ namespace SquashClash.Runtime.Visual
             if(swingDriven&&swingPhase!=SwingPhase.Idle)racketSign=swing.ShoulderSign;
             else if(human&&controller!=null&&controller.Snapshot!=null&&controller.ShownPlan.Exists)
             {
-                var frame=controller.Snapshot.Body;racketSign=frame.IdealContactPoint(controller.ShownPlan.Side).x-frame.PositionXZ.x<0?-1:1;
+                // Most volleys on offer are left to bounce: the body gets ready for the bounce until the finger chooses the volley.
+                bool offered=AthleteMotion.Enabled&&controller.VolleyShown&&!controller.VolleyCommitted&&controller.Plan.Exists;
+                var frame=controller.Snapshot.Body;racketSign=frame.IdealContactPoint((offered?controller.Plan:controller.ShownPlan).Side).x-frame.PositionXZ.x<0?-1:1;
             }
             bool prepare=false;
             if(human&&!waitingToServe)
@@ -471,6 +473,9 @@ namespace SquashClash.Runtime.Visual
                     float x=rally.RivalPlan.Contact.PStar.x-body.Position.x;
                     if(Mathf.Abs(x)>.05f)racketSign=Mathf.Sign(x);
                 }
+                // Its shoulders turn long before the racket goes back, so they need the side of the stroke that is coming, not where the ball is now.
+                if(AthleteMotion.Enabled&&body!=null&&swingClock<0&&rally.RivalStrokeAhead(out _,out bool volleys))
+                    racketSign=(volleys?rally.RivalPlan.Volley.Plan:rally.RivalPlan.Contact).Side==StrokeSide.Drive?-1:1;
                 if(swingClock<0)wind=Mathf.Lerp(wind,prepare?.6f:.6f*early,blend);
                 // The rival is about to volley: the short backswing instead of the full one (read-only: the plan is not touched).
                 VolleyArmed=prepare&&RivalVolleyPose.Enabled&&rally.RivalVolleyIntended;
@@ -753,7 +758,8 @@ namespace SquashClash.Runtime.Visual
             opponentIn=-1;
             if(!playing||rally.Phase!=(human?RallyPhase.RivalReception:RallyPhase.HumanReception)){splitTaken=false;return;}
             if(human){if(rally.RivalStrokeAhead(out long step,out _))opponentIn=SecondsTo(step);}
-            else{var plan=controller!=null?controller.ShownPlan:default;if(plan.Exists&&plan.TStarStep>=0)opponentIn=SecondsTo(plan.TStarStep);}
+            // The volley only counts once it has been chosen: the split step is one, and it is for the hit.
+            else{var plan=controller==null?default:controller.VolleyCommitted||!controller.Plan.Exists?controller.ShownPlan:controller.Plan;if(plan.Exists&&plan.TStarStep>=0)opponentIn=SecondsTo(plan.TStarStep);}
             if(splitTaken||opponentIn<=0||opponentIn>SplitLead)return;
             TriggerSplitStep();splitTaken=true;
         }
