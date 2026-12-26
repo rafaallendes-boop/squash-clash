@@ -37,13 +37,25 @@ Todas en GitHub; en el Mac no se corrió nada.
 | EditMode completo (`b131007`, corrida 51663856148) | 2.595: falla 1, `Texts_NameTheDeviceInOnePlace`. Era de la prueba, que confundía la clave `store.openingInSafari` con un texto. Se corrigió la prueba |
 | EditMode completo (`b295e87`, corrida 51666918162) | 2.595: 2.592 pasan, 0 fallan, 1 falla de entorno conocida, 2 omitidas |
 | APK prod para Android (`65bbfa1`, corrida 51662999733) | Compila. 36 MB, ARM64, API 36, alineado a 16 KB, con icono y licencias |
-| Emulador de Android 14 (`95086bc`, corrida 51673162290) | El juego abre, dibuja el menú y no lanza excepciones. **Las letras salen como bloques** (abajo) |
+| Emulador de Android 14 (`95086bc`, corrida 51673162290) | El juego abre, dibuja el menú y no lanza excepciones. Las letras salen como bloques (causa abajo) |
+| El mismo APK en 4 emuladores (`032eff8`, corrida 51853802655) | Letras perfectas en Android 11 con Vulkan y en Android 14 con OpenGL ES 3.1. Bloques en Android 14 y 15 con OpenGL ES 3.0 por software |
 
 El flujo es `.github/workflows/android-build.yml`: corre con cada push a `claude/android-*` que toque el juego, y no guarda ni publica el APK.
 
-### Defecto abierto: letras como bloques en el emulador
+### Letras como bloques: es el OpenGL ES 3.0 por software del emulador
 
-En el menú se ve todo menos el texto: cada letra es un rectángulo semitransparente. Es igual al abrir y a los 90 s. Una sonda temporal, ya retirada, midió que los cuatro atlas de letras están bien en la GPU (alfa de 0 a 255), así que la interfaz lee otra textura. El emulador dibuja por software con OpenGL ES 3.0 (SwiftShader 4.0.0.1) y no dejó forzar Vulkan, que es lo que usan los teléfonos nuevos. **No se sabe si pasa en un teléfono real: es lo primero que hay que mirar.** No se corrigió ni se dio por causa del emulador.
+El 25 dic se abrió el mismo APK, con una sonda temporal ya retirada, en varios emuladores:
+
+| Emulador | Con qué dibuja Unity | Letras |
+|---|---|---|
+| Android 14 y 15, `swiftshader_indirect` | OpenGL ES 3.0 (SwiftShader 4.0.0.1) | Bloques |
+| Android 14, `swangle_indirect` | OpenGL ES 3.1 (ANGLE) | Bien |
+| Android 11, `swiftshader_indirect` | Vulkan 1.1 (SwiftShader) | Bien |
+| Android 14, APK solo Vulkan | No abre: ese emulador no ofrece Vulkan | Sin dato |
+
+- En los dos que fallan, UI Toolkit no muestra **ninguna** textura: ni la fuente por defecto de Unity, ni una fuente creada al momento, ni un tablero de cuadros de prueba. En la misma pantalla, el otro sistema de dibujo de Unity (IMGUI) muestra bien ese tablero y el atlas de Rubik.
+- Por eso no son las fuentes, el atlas ni las hojas de estilo del juego. Falla la combinación de UI Toolkit (6000.3.27f1) con ese OpenGL ES 3.0. No se separó cuál de los dos tiene el error, y no se cambió nada en el juego.
+- **Sin probar:** un teléfono que llegue solo a OpenGL ES 3.0. Si alguno muestra bloques, la salida simple es pedir OpenGL ES 3.1 en la tienda (`openGLRequireES31`), que deja fuera a esos equipos. Es una decisión de producto.
 
 Antes, con el APK solo ARM64, el emulador traducía el código: dos veces arrancó y una se cayó con SIGILL al cargar (`8dbdbac`). Con código de su propio procesador no volvió a pasar. Por eso el flujo usa `AndroidBuild.BuildEmulator`, que suma x86_64; el APK de teléfono sigue solo en ARM64.
 
