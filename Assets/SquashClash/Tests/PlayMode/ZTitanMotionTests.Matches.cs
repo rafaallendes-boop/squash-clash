@@ -59,7 +59,8 @@ namespace SquashClash.Runtime.Tests
                         float slid = (d.Shoe[i] - a.Shoe[i]).magnitude;
                         if (slid > .006f && a.Shoe[i].y < .0505f && d.Shoe[i].y < .0505f && a.ShoeUp[i].y > .9999f && d.ShoeUp[i].y > .9999f) Broken(play, who + "shoe", n, slid);
                         if (d.Knee[i] < 4) Broken(play, who + "knee", n, d.Knee[i], false);
-                        // A sole on the floor rolls over its toes or its heel. It does not snap.
+                        // A sole on the floor rolls over its toes or its heel: one of them stays. It does not snap.
+                        float dragged = Mathf.Min((d.Toe[i] - a.Toe[i]).magnitude, (d.Heel[i] - a.Heel[i]).magnitude); if (a.Down[i] && d.Down[i] && dragged > .008f) Broken(play, who + "toe", n, dragged);
                         float rolled = Vector3.Angle(a.ShoeUp[i], d.ShoeUp[i]); if (a.Down[i] && d.Down[i] && rolled > 13) Broken(play, who + "sole", n, rolled);
                     }
                     if (d.Grip > .03f) Broken(play, who + "grip", n, d.Grip);

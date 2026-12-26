@@ -721,10 +721,26 @@ namespace SquashClash.Runtime.Tests
             Assert.That(trace.ToString() == without, Is.True, "ball, bodies, phases and score, step by step");
         }
 
-        // Stopped at every frame: running, in the air, going down into a lunge, at the hit, with the racket by the head and on the way back.
+        // When the stroke is over the racket goes home with the body. Held on a point of the court it would shake against hips that are drawn
+        // between two steps of the simulation: a few times a second the hand would turn back on itself.
+        [UnityTest] public IEnumerator AfterAStroke_TheHandDoesNotTremble([Values(5, 9, 11)] long seed)
+        {
+            yield return Play(seed, 40, 30, 5); int back = 0, seen = 0; var d = drawn[1]; var log = new StringBuilder();
+            foreach (var shot in shots)
+                if (shot.Who == 1 && !shot.Missed)
+                    for (int n = shot.At + 18; n < Mathf.Min(shot.At + 54, d.Count - 1); n++)
+                    {
+                        Vector3 from = d[n - 1].Hand - d[n - 1].Waist, at = d[n].Hand - d[n].Waist, one = at - from, two = d[n + 1].Hand - d[n + 1].Waist - at; seen++;
+                        if (one.magnitude > .004f && two.magnitude > .004f && Vector3.Angle(one, two) > 120) { back++; log.Append($"{n - shot.At} after the hit at {shot.At}, "); }
+                    }
+            Assert.That(seen, Is.GreaterThan(200)); Assert.That(back, Is.LessThanOrEqualTo(seen / 60), $"in {seen} frames: {log}");
+        }
+
+        // Stopped at every frame: running, in the air, going down into a lunge, at the hit, with the racket by the head, on the way back, walking
+        // to the next point and serving.
         [UnityTest] public IEnumerator APausedStroke_HoldsEveryPart([Values(5, 9, 11)] long seed, [Values(false, true)] bool proposed)
         {
-            AthleteMotion.RacketMeetsTheBall = proposed; yield return Boot(seed, 100, 60);
+            AthleteMotion.RacketMeetsTheBall = proposed; yield return Boot(seed, 100, 60, 5);
             for (int stop = 0; stop < 14 * 60; stop++)
             {
                 Advance(); if (stop % 300 == 0) yield return null;

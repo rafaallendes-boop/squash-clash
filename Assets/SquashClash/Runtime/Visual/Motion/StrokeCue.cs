@@ -93,10 +93,10 @@ namespace SquashClash.Runtime.Visual
         public static Vector3 Line(float side, float lift, float across = Ordinary) => new Vector3(-side * across, lift, -1).normalized;
 
         // Seconds > 0: before the contact. Round: the straight way down is through the body.
-        public static Vector3 Before(Vector3 back, Vector3 ball, Vector3 line, float seconds, in RoundTheBody body, float side, bool round)
+        public static Vector3 Before(Vector3 back, Vector3 ball, Vector3 line, float seconds, in RoundTheBody body, in RoundTheBody began, float side, bool round)
         {
             float t = Mathf.Pow(1 - Mathf.Clamp01(seconds / StrokeTiming.SwingFrom), Down);
-            return round ? body.Curve(back, ball - line * Behind, ball, t, side) : Curve(back, ball - line * Behind, ball, t);
+            return round ? body.Curve(back, ball - line * Behind, ball, t, side, began) : Curve(back, ball - line * Behind, ball, t);
         }
 
         // From behind the back to a ball in front of the other hip, or right at the feet.
@@ -107,11 +107,11 @@ namespace SquashClash.Runtime.Visual
         }
 
         // Age: seconds since the contact. It leaves the ball as fast as it came, and ends across the front of the body.
-        public static Vector3 After(Vector3 ball, Vector3 finish, Vector3 line, float age, float through, in RoundTheBody body, float side)
+        public static Vector3 After(Vector3 ball, Vector3 finish, Vector3 line, float age, float through, in RoundTheBody body, in RoundTheBody began, float side)
         {
             const float slow = Behind * Down / StrokeTiming.SwingFrom * StrokeTiming.SwingOver / Through;
             float t = 1 - Mathf.Pow(1 - Mathf.Clamp01(age / StrokeTiming.SwingOver), slow);
-            return body.Curve(ball, ball + line * (Through * through), finish, t, side);
+            return body.Curve(ball, ball + line * (Through * through), finish, t, side, began);
         }
 
         private static Vector3 Curve(Vector3 a, Vector3 b, Vector3 c, float t) => (1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c;
@@ -138,9 +138,11 @@ namespace SquashClash.Runtime.Visual
             return At(way, Mathf.Min(Clear, Mathf.Max(a.z, b.z)) * Mathf.Clamp01(Mathf.Abs(b.x - way.x) / .8f));
         }
 
-        public Vector3 Curve(Vector3 from, Vector3 by, Vector3 to, float t, float side)
+        // Began: the body as it was when the racket set out. The way round is chosen then: the hips that go on do not turn it to the other side.
+        public Vector3 Curve(Vector3 from, Vector3 by, Vector3 to, float t, float side, in RoundTheBody began)
         {
-            Vector3 a = Around(from, side), b = Around(by, side), c = Around(to);
+            Vector3 a = Around(from, side), b = began.Around(by, side), c = Around(to); float set = began.Around(from, side).x - a.x;
+            if (Mathf.Abs(set) > Mathf.PI) a.x += Mathf.Sign(set) * 2 * Mathf.PI;
             // It leaves straight from the ball, wherever that is.
             float clear = Mathf.Lerp(Mathf.Min(Clear, a.z), Mathf.Min(Clear, Mathf.Max(a.z, c.z)), t * 4);
             return At((1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c, clear);

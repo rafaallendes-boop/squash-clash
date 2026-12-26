@@ -109,7 +109,7 @@ namespace SquashClash.Runtime.Visual
         private readonly MobilityPose mobility=new MobilityPose();
         // Titan Motion (view only): feet planted on the court, weight, and a stroke prepared for the contact the rally has already fixed.
         private readonly AthleteMotion motion=new AthleteMotion();private readonly RootPath path=new RootPath();
-        private StrokeCue cue;private Vector3 swingFrom,swingAt,racketAxis,axisAt;private float racketSinks,sunkFrom;private bool downswing,swingRound;private PlayerBody carriedBody;
+        private StrokeCue cue;private Vector3 swingFrom,swingAt,racketAxis,axisAt;private float racketSinks,sunkFrom;private bool downswing,swingRound,swingHit;private RoundTheBody swingBody;private PlayerBody carriedBody;
         private static readonly Vector3 ShadowRest=new Vector3(0,.004f,.03f);private Transform shadow;private Transform[] parts;
         public AthleteMotion Motion=>motion;
         public StrokeCue Stroke=>cue;
@@ -870,6 +870,7 @@ namespace SquashClash.Runtime.Visual
         private float Drawn(float due,float dt)
         {
             if(due>=drawnIn){chase=0;return drawnIn=due;}
+            if(dt<=0)return drawnIn; // stopped in the frame of the hit, a hair before the contact is due
             float behind=drawnIn-due;
             if(chase<=0&&behind>dt*1.5f+.004f)chase=Mathf.Max(CatchUpPace,behind/CatchUpSeconds);
             float next=chase>0?Mathf.Max(due,drawnIn-dt*chase):due;
@@ -983,20 +984,22 @@ namespace SquashClash.Runtime.Visual
             {
                 if(!downswing)
                 {
-                    downswing=true;swingFrom=racketPosition;
+                    downswing=true;swingFrom=racketPosition;swingBody=round;
                     swingRound=RacketPath.ThroughTheBody(swingFrom,new Vector3(cue.Contact.x-cue.Body.x,cue.Contact.y,cue.Contact.z-cue.Body.y),line,round);
                 }
-                swingAt=transform.InverseTransformPoint(cue.Contact)-Apart;
-                racketPosition=RacketPath.Before(swingFrom,swingAt,line,s,round,side,swingRound);
+                swingAt=transform.InverseTransformPoint(cue.Contact)-Apart;swingHit=false;
+                racketPosition=RacketPath.Before(swingFrom,swingAt,line,s,round,swingBody,side,swingRound);
                 return;
             }
-            if(-s>=StrokeTiming.SwingOver)return;
+            // Over: from here it goes home with the body.
+            if(-s>=StrokeTiming.SwingOver){downswing=false;return;}
             line=RacketPath.Line(side,line.y/-line.z,goesAcross);
             // A stroke nobody announced starts where the racket was put for the contact.
-            if(!downswing){downswing=true;swingAt=racketPosition;}
+            if(!downswing){downswing=true;swingAt=racketPosition;swingHit=false;}
+            if(!swingHit){swingHit=true;swingBody=round;}
             // The player's was going to the planned point: the ball was met wherever the finger let go.
             if(meets&&contactAge>=0&&!met){met=true;swingAt=transform.InverseTransformPoint(deliveredAt);}
-            racketPosition=RacketPath.After(swingAt,VolleyPose?VolleyFollowPose(side,volleyHeight):finish,line,-s,VolleyPose||Shape==StrokeShape.Drop?.55f:1,round,side);
+            racketPosition=RacketPath.After(swingAt,VolleyPose?VolleyFollowPose(side,volleyHeight):finish,line,-s,VolleyPose||Shape==StrokeShape.Drop?.55f:1,round,swingBody,side);
         }
 
         // The strings go round the head as the shaft does: a trunk that leans to a low ball takes it to where the racket waits. Not at the
@@ -1131,6 +1134,7 @@ namespace SquashClash.Runtime.Visual
 
         private void GoWithTheArm(float dt,Vector3 target,Vector3 shoulder,bool bend,ref Vector3 hip,ref Quaternion spine)
         {
+            if(hipPlaced!=motion.Placed)armPull=armBend=Vector3.zero;
             // In a pause it stays as it was. Only a stroke that is delivered with the clock stopped takes it to the ball.
             if(dt<=0&&hipPlaced==motion.Placed&&(target-axisAt).sqrMagnitude<=1e-4f)
             {

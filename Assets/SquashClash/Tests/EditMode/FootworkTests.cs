@@ -349,7 +349,7 @@ namespace SquashClash.Core.Tests
                 bool through = RacketPath.ThroughTheBody(back, ball, line, round); if (through) jammed++;
                 for (int n = 0; n <= 12; n++)
                 {
-                    var next = RacketPath.Before(back, ball, line, Mathf.Max(0, .19f - n / 60f), round, side, through); top = Mathf.Max(top, (next - at).magnitude * 60); at = next;
+                    var next = RacketPath.Before(back, ball, line, Mathf.Max(0, .19f - n / 60f), round, round, side, through); top = Mathf.Max(top, (next - at).magnitude * 60); at = next;
                     if (at.y > hip.y && at.y < hip.y + .5f) near = Mathf.Min(near, new Vector2(at.x, at.z).magnitude);
                 }
                 Assert.That((at - ball).magnitude, Is.LessThan(.001f), which); Assert.That(near, Is.GreaterThan(.18f), which); Assert.That(top, Is.LessThan(40), which);
@@ -360,7 +360,9 @@ namespace SquashClash.Core.Tests
         // A ball met late can be behind the player: the racket leaves it round the side it was hit on, not in one frame round the other.
         [Test] public void AfterABallMetBehindTheBody_TheRacketComesRoundTheSideOfTheStroke()
         {
-            var round = new RoundTheBody(new Vector3(0, .6f, 0), Quaternion.identity); int fast = 0, balls = 0; float worst = 0; string where = "";
+            // The hips stand still, or go on to one side while the racket comes round.
+            int fast = 0, balls = 0; float worst = 0; string where = "";
+            foreach (var hips in new[] { Vector3.zero, Vector3.left, Vector3.right, Vector3.forward, Vector3.back })
             foreach (float side in new[] { -1f, 1f })
             foreach (float height in new[] { .2f, .6f, 1.2f })
             for (float x = 0; x < .75f; x += .1f)
@@ -370,10 +372,11 @@ namespace SquashClash.Core.Tests
                 var at = ball; float top = 0; balls++;
                 for (int n = 1; n <= 18; n++)
                 {
-                    var next = RacketPath.After(ball, new Vector3(-side * .45f, 1.25f, -.35f), RacketPath.Line(side, .18f), n / 60f, 1, round, side);
+                    var round = new RoundTheBody(new Vector3(0, .6f, 0) + hips * (n / 60f), Quaternion.identity);
+                    var next = RacketPath.After(ball, new Vector3(-side * .45f, 1.25f, -.35f), RacketPath.Line(side, .18f), n / 60f, 1, round, new RoundTheBody(new Vector3(0, .6f, 0), Quaternion.identity), side);
                     top = Mathf.Max(top, (next - at).magnitude * 60); at = next;
                 }
-                if (top > 40) fast++; if (top > worst) { worst = top; where = $"{worst:F0} m/s from a ball at {ball}"; }
+                if (top > 40) fast++; if (top > worst) { worst = top; where = $"{worst:F0} m/s from a ball at {ball}, hips {hips:F0}"; }
             }
             Assert.That(fast, Is.Zero, $"{fast} of {balls} balls, {where}");
         }
