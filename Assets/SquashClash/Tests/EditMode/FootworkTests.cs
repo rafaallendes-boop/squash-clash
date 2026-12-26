@@ -147,7 +147,7 @@ namespace SquashClash.Core.Tests
             float landed = float.NaN;bool rearDown = false;
             for (float t = dt; t < contact; t += dt)
             {
-                runner.Stroke = new Footwork.Order { Active = contact - t < .9f, Lead = lead, LeadAt = leadAt, RearAt = rearAt, LeadYaw = 40, RearYaw = 70, LandIn = contact - t - .06f };
+                runner.Stroke = new Footwork.Order { Active = contact - t < .9f, Last = lead, LastAt = leadAt, FirstAt = rearAt, LastYaw = 40, FirstYaw = 70, LandIn = contact - t - .06f };
                 runner.Frame(dt);
                 var foot = runner.Feet.Feet[lead];
                 bool on = foot.Down && (foot.At - leadAt).magnitude < .02f;
@@ -157,6 +157,36 @@ namespace SquashClash.Core.Tests
             Assert.That(landed, Is.Not.NaN, "the lead foot reached its spot");
             Assert.That(landed, Is.InRange(.02f, .16f), "it lands just before the contact, not long before it");
             Assert.That(rearDown, Is.True, "over a planted back foot");
+        }
+
+        // The rival volleys without stopping: the ball is met a metre ahead of a body that still runs to the back wall.
+        [Test] public void HittingOnTheWayBack_TheBackFootLandsLast_AndTheHipsStayUp([Values(-1f, 1f)] float side, [Values(false, true)] bool across)
+        {
+            const float dt = 1f / 60, contact = .8f;
+            var body = new PlayerBody(PlayerId.Rival, new Vector2(3.6f, 5.4f), Settings); var path = new RootPath(); var motion = new AthleteMotion();
+            body.MoveTo(new Vector2(3.2f, 8.8f), 6, BodyPhase.Approaching, BodyPhase.Set);
+            var there = body.Clone(); for (int i = 0; i < Mathf.RoundToInt(contact * Tempo * StepHz); i++) there.Step();
+            Assert.That(there.Speed, Is.GreaterThan(4), "it is still running");
+            var cue = new StrokeCue
+            {
+                Exists = true, Body = there.Position, Contact = new Vector3(there.Position.x + side * .25f, .8f, there.Position.y - .95f), Side = side, Across = across, Depth = .5f,
+                Shape = CharacterView.StrokeShape.Volley
+            };
+            double carry = 0; float lowest = 9; Vector2 root = default;
+            for (float left = contact; left > 0; left -= dt)
+            {
+                root = body.Position - body.Velocity * ((1 - (float)carry) / StepHz); cue.Seconds = left; path.Follow(body, StepHz * Tempo, 1 - (float)carry);
+                motion.Step(new AthleteMotion.Input
+                {
+                    Dt = dt, Root = root, Velocity = body.Velocity * Tempo, Target = body.Target, Path = path, Approaching = true, Ready = true, Crouch = .05f, Stroke = cue
+                });
+                motion.SolveLegs(motion.Hip, 0); lowest = Mathf.Min(lowest, motion.Hip.y);
+                for (carry += dt * Tempo * StepHz; carry >= 1; carry--) body.Step();
+            }
+            var lead = motion.Feet.Feet[motion.LeadFoot]; var back = motion.Feet.Feet[1 - motion.LeadFoot];
+            Assert.That(lowest, Is.GreaterThan(.5f), "it does not sit down between its feet");
+            Assert.That(back.At.y, Is.GreaterThan(root.y + .1f), "the back foot is there to stop the body");
+            Assert.That(lead.At.y, Is.LessThan(root.y - .1f), "and the lead foot is on the side of the ball");
         }
 
         [Test] public void AHop_LiftsBothFeet_AndLandsWider()
