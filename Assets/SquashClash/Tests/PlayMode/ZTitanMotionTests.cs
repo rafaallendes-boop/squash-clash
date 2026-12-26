@@ -23,10 +23,10 @@ namespace SquashClash.Runtime.Tests
         private sealed class Shot { public int At, Who; public bool Missed; public Vector3 Contact, Met; }
         private sealed class Drawn
         {
-            public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2]; public Vector3 Racket, Hip; public int Lead; public float Yaw, Grip, Side, Speed; public float[] Knee = new float[2];
+            public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2]; public Vector3 Racket, Hip, Waist, Neck, Head, Hand; public Quaternion Trunk; public int Lead; public float Yaw, Grip, Side, Speed; public float[] Knee = new float[2];
         }
         private AppBootstrap app; private ShotController controller; private SwingView swing; private StrokeFx fx; private RallyDirector rally;
-        private readonly CharacterView[] figures = new CharacterView[2];
+        private readonly CharacterView[] figures = new CharacterView[2]; private readonly FigureArms[] arms = new FigureArms[2];
         private readonly List<Drawn>[] drawn = { new List<Drawn>(), new List<Drawn>() };
         private readonly List<Shot> shots = new List<Shot>();
         private readonly StringBuilder trace = new StringBuilder(); private double now;
@@ -43,7 +43,7 @@ namespace SquashClash.Runtime.Tests
             for (int f = 0; f < 2; f++) { figures[f] = (f == 0 ? app.Players.Human : app.Players.Rival).Find("Figure").GetComponent<CharacterView>(); figures[f].enabled = false; }
             rally.Autopilot = true; rally.AutopilotTimingSigmaMs = missMs; rally.Level = AiLevel.Medium; rally.Seed = seed; if (tired) rally.SetTestEnergy(energy);
             Assert.That(rally.StartMode(), Is.True);
-            foreach (var list in drawn) list.Clear(); shots.Clear(); trace.Clear(); PointEndFreeze.Now = () => now;
+            arms[0] = arms[1] = null; foreach (var list in drawn) list.Clear(); shots.Clear(); trace.Clear(); PointEndFreeze.Now = () => now;
         }
         [UnitySetUp] public IEnumerator Setup() { AthleteMotion.Enabled = true; yield return null; }
         [UnityTearDown] public IEnumerator Cleanup() { AthleteMotion.Enabled = true; AthleteMotion.RacketMeetsTheBall = false; Handedness.Left = false; PlayerPrefs.DeleteKey(Handedness.Key); TiredPose.Enabled = false; PointReactionPose.Enabled = true; PointEndFreeze.Reset(); yield return PlayModeTestWorld.ClearApp(); }
@@ -67,7 +67,9 @@ namespace SquashClash.Runtime.Tests
                     d.Knee[i] = Vector3.Angle(t.Find("Thigh" + side).up, t.Find("Shin" + side).up);
                 }
                 // The hips from the point gameplay gives the body.
-                d.Hip = t.Find("Torso").position - t.position;
+                var torso = t.Find("Torso"); d.Hip = torso.position - t.position;
+                d.Waist = torso.position; d.Trunk = torso.rotation; d.Neck = torso.position + torso.up * .5f; d.Head = t.Find("Head").position;
+                d.Hand = t.TransformPoint((arms[f] ??= new FigureArms(t)).Wrist(figure.RacketHand < 0 ? 1 : 0));
                 var body = f == 0 ? rally.Human : rally.Rival; d.Speed = body == null ? 0 : body.Velocity.magnitude;
                 d.Racket = t.TransformPoint(figure.RacketLocalPosition); d.Yaw = figure.Yaw; d.Grip = figure.GripGap; d.Side = figure.RacketSign;
                 d.Lead = figure.LeadFootLocal == figure.ShoeLocal(0) ? 0 : 1; drawn[f].Add(d);
@@ -77,9 +79,9 @@ namespace SquashClash.Runtime.Tests
                 .Append(r.Position.x.ToString("R")).Append(',').Append(r.Position.y.ToString("R")).Append('|').Append(ball.Position.x.ToString("R")).Append(',')
                 .Append(ball.Position.y.ToString("R")).Append(',').Append(ball.Position.z.ToString("R")).Append('|').Append(rally.HumanPoints).Append('-').Append(rally.RivalPoints).Append('\n');
         }
-        private IEnumerator Play(long seed, float seconds)
+        private IEnumerator Play(long seed, float seconds, double missMs = 0)
         {
-            yield return Boot(seed);
+            yield return Boot(seed, 100, missMs);
             for (int i = 0; i < (int)(seconds * 60); i++) { Advance(); if (i % 120 == 0) yield return null; }
         }
         // Strokes of a rally in course, with time to prepare for them.
@@ -190,6 +192,73 @@ namespace SquashClash.Runtime.Tests
                     if (moved > worst) { worst = moved; at = n; }
                 }
                 Assert.That(worst * 60, Is.LessThanOrEqualTo(3.6f), (f == 0 ? "human" : "rival") + " hips, metres a second at frame " + at);
+            }
+        }
+
+        // The court camera looks down from behind the players: a trunk that leans toward it is seen from over the head, lying flat, and
+        // hips under the height of a bent knee are those of somebody sitting on the floor. Seed 11 has the low balls behind the body.
+        [UnityTest] public IEnumerator TheTrunk_NeverLiesDown_AndTheHipsStayOverTheKnees([Values(5, 11)] long seed, [Values(0, 60)] int missMs)
+        {
+            yield return Play(seed, 24, missMs);
+            for (int f = 0; f < 2; f++)
+            {
+                float lean = 0, back = 0, low = 9; int leanAt = 0, backAt = 0, lowAt = 0;
+                for (int n = 30; n < drawn[f].Count; n++)
+                {
+                    var trunk = drawn[f][n].Neck - drawn[f][n].Waist; float all = Vector3.Angle(trunk, Vector3.up), toward = Mathf.Atan2(trunk.z, trunk.y) * Mathf.Rad2Deg;
+                    if (all > lean) { lean = all; leanAt = n; }
+                    if (toward > back) { back = toward; backAt = n; }
+                    if (drawn[f][n].Hip.y < low) { low = drawn[f][n].Hip.y; lowAt = n; }
+                }
+                string who = f == 0 ? "human" : "rival", all3 = $"{who}: lean {lean:F0} at {leanAt}, toward the camera {back:F0} at {backAt}, hips {low:F2} at {lowAt}";
+                Debug.Log(all3);
+                Assert.That(lean, Is.LessThanOrEqualTo(47), all3); Assert.That(back, Is.LessThanOrEqualTo(29), all3); Assert.That(low, Is.GreaterThanOrEqualTo(.47f), all3);
+            }
+        }
+
+        // From the hand to the strings, around the player's own head; and the hand, around the player's own trunk.
+        [UnityTest] public IEnumerator TheRacketArm_GoesAroundTheBody_NeverThroughIt([Values(5, 9, 11)] long seed, [Values(false, true)] bool left)
+        {
+            Handedness.Left = left; yield return Play(seed, 14);
+            for (int f = 0; f < 2; f++)
+            {
+                float near = 9, deep = 9; int nearAt = 0, deepAt = 0, through = 0, inside = 0;
+                for (int n = 30; n < drawn[f].Count; n++)
+                {
+                    var d = drawn[f][n]; var shaft = d.Racket - d.Hand; float t = Mathf.Clamp01(Vector3.Dot(d.Head - d.Hand, shaft) / Mathf.Max(1e-6f, shaft.sqrMagnitude)), gap = (d.Hand + shaft * t - d.Head).magnitude;
+                    if (gap < near) { near = gap; nearAt = n; }
+                    if (gap < .16f) through++;
+                    // The trunk as an oval, wider than deep: 1 on its skin.
+                    var at = Quaternion.Inverse(d.Trunk) * (d.Hand - d.Waist); if (at.y < 0 || at.y > .5f) continue;
+                    float skin = Mathf.Sqrt(at.x * at.x / (.17f * .17f) + at.z * at.z / (.13f * .13f));
+                    if (skin < deep) { deep = skin; deepAt = n; }
+                    if (skin < 1) inside++;
+                }
+                string who = f == 0 ? "human" : "rival", all = $"{who}: racket {near:F2} from the head at {nearAt} ({through} frames through it), hand {deep:F2} of the trunk at {deepAt} ({inside} frames inside)";
+                Debug.Log(all);
+                Assert.That(near, Is.GreaterThanOrEqualTo(.16f), all); Assert.That(deep, Is.GreaterThanOrEqualTo(1), all);
+            }
+        }
+
+        // It arrives, puts its feet where they belong and stands: not on one spot, not crossed. A foot that comes beside the other is
+        // only passing: the other one leaves at once.
+        [UnityTest] public IEnumerator APlayerWhoWaits_StandsWithTheFeetApart([Values(5, 9, 11)] long seed)
+        {
+            yield return Play(seed, 14);
+            for (int f = 0; f < 2; f++)
+            {
+                int still = 0, waits = 0, narrow = 0, row = 0, longest = 0, at = -1; float least = 9;
+                for (int n = 30; n < drawn[f].Count; n++)
+                {
+                    var d = drawn[f][n]; still = d.Speed < .05f ? still + 1 : 0;
+                    // A quarter of a second to bring the last foot.
+                    if (still < 15) { row = 0; continue; }
+                    var apart = d.Shoe[0] - d.Shoe[1]; bool standing = Mathf.Max(d.Shoe[0].y, d.Shoe[1].y) < .09f; apart.y = 0; waits++;
+                    if (!standing || apart.magnitude >= .36f) { row = 0; continue; }
+                    narrow++; row++; least = Mathf.Min(least, apart.magnitude); if (row > longest) { longest = row; at = n; }
+                }
+                string all = $"{(f == 0 ? "human" : "rival")}: {waits} frames waiting, {narrow} standing with the feet together, {longest} in a row at {at}, {least:F2} m at the least"; Debug.Log(all);
+                Assert.That(waits, Is.GreaterThan(100), all); Assert.That(longest, Is.LessThanOrEqualTo(6), all); Assert.That(narrow, Is.LessThan(waits * .03f), all);
             }
         }
 

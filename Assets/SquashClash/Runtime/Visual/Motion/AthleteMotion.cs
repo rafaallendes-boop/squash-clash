@@ -51,11 +51,14 @@ namespace SquashClash.Runtime.Visual
         // The springs answer this much later than they are asked: the stroke asks that much earlier.
         private const float BodySpeed = 22, Ahead = 2 / BodySpeed;
         private const float StepsCounted = .72f;
-        // Degrees from upright that a stretch may fold the trunk to.
-        private const float LowestTrunk = 44;
+        // Degrees from upright that the trunk folds to: ahead and sideways, and toward the camera behind the court, which looks down on it and
+        // would see it lying flat. While a finger holds the racket up it waits higher, clear of the racket, and goes down with the swing.
+        private const float LowestTrunk = 44, LowestBack = 26, HeldTrunk = 24;
+        // The hips over a knee bent square, and how far from them the back foot can stay without pulling them further down.
+        private const float LowestHip = .50f, LongestTrail = .82f;
 
         public readonly Footwork Feet = new Footwork();
-        private Spring swayX, swayZ, drop, pelvis, chest, pitch, tiltX, tiltZ, low;
+        private Spring swayX, swayZ, drop, pelvis, chest, pitch, tiltX, tiltZ, low, fold;
         private Vector2 lastVelocity, accel, root;
         private float clock, breath, coil, rest, before = float.MaxValue;
         private bool started, leaving;
@@ -122,7 +125,7 @@ namespace SquashClash.Runtime.Visual
             if (!started)
             {
                 started = true;
-                pelvis.Snap(aim.Pelvis); chest.Snap(aim.Chest); drop.Snap(aim.Drop); pitch.Snap(aim.Pitch); low.Snap(0);
+                pelvis.Snap(aim.Pelvis); chest.Snap(aim.Chest); drop.Snap(aim.Drop); pitch.Snap(aim.Pitch); low.Snap(0); fold.Snap(LowestTrunk);
                 swayX.Snap(0); swayZ.Snap(0); tiltX.Snap(0); tiltZ.Snap(0);
             }
             var cue = x.Stroke;
@@ -140,6 +143,7 @@ namespace SquashClash.Runtime.Visual
             pelvis.Step(aim.Pelvis, 16, dt); chest.Step(aim.Chest, x.Still ? 80 : BodySpeed, dt); drop.Step(aim.Drop, cue.Sudden || x.Mood > 0 ? 26 : 18, dt); pitch.Step(aim.Pitch, 18, dt);
             swayX.Step(aim.Sway.x, 18, dt); swayZ.Step(aim.Sway.y, 18, dt);
             float bow = Mathf.Lerp(12, 20, coil); tiltX.Step(aim.Tilt.x, bow, dt); tiltZ.Step(aim.Tilt.y, bow, dt);
+            bool held = x.Held && cue.Exists && cue.Seconds > 0; fold.Step(held ? HeldTrunk : LowestTrunk, held ? 14 : 40, dt);
             Feet.Step(dt, new Footwork.Frame
             {
                 Root = x.Root, Velocity = x.Still ? Vector2.zero : x.Velocity, Yaw = aim.FootYaw, Path = x.Path, Stance = aim.Stance, Stroke = aim.Order
@@ -235,9 +239,9 @@ namespace SquashClash.Runtime.Visual
             var side = new Vector2(cue.Side, 0) * (cue.Across ? 3 : 7 + 5 * depth);
             aim.Tilt = Vector2.Lerp(aim.Tilt, side, drive);
             // A ball beyond the arm: the trunk leans to it and the hips go the rest of the way, together with the step.
-            var stretch = Stretch(x, cue, new Vector3(into.x * through, StandingHip - bottom, into.y * through), LeanTo(side) * Quaternion.Euler(-bend, toBall * shoulders.y, 0), out var bow, out var step);
+            var stretch = Stretch(x, cue, new Vector3(into.x * through, StandingHip - bottom, into.y * through), Upright(LeanTo(side) * Quaternion.Euler(-bend, toBall * shoulders.y, 0), LowestTrunk), out var bow, out var step);
             float far = StrokeTiming.Between(StrokeTiming.DriveFrom, StrokeTiming.DriveBy, early) * (1 - StrokeTiming.Between(-.06f, -.45f, early));
-            aim.Sway += new Vector2(stretch.x, stretch.z) * far; aim.Drop -= stretch.y * far; aim.Tilt += bow * far;
+            aim.Sway += new Vector2(stretch.x, stretch.z) * far; aim.Drop = Mathf.Min(aim.Drop - stretch.y * far, StandingHip - LowestHip); aim.Tilt += bow * far;
 
             // The spots on the floor, along the way the hips face at the contact and each foot on its own side.
             if (there < .5f || cue.Offered && Run > .2f) return;
@@ -249,6 +253,9 @@ namespace SquashClash.Runtime.Visual
                 LastAt = Footwork.Place(cue.Body, spot, new Vector2(lead * wide, ahead)) + step * .8f, FirstAt = Footwork.Place(cue.Body, spot, new Vector2(-lead * wide, behind)) + step * .4f,
                 LastYaw = spot - lead * 4, FirstYaw = spot + lead * 30, Stretch = step.magnitude * .7f
             };
+            // The back leg follows hips that go far: left behind it would pull them down to the floor.
+            var over = cue.Body + into * through + new Vector2(stretch.x, stretch.z);
+            aim.Order.FirstAt = over + Vector2.ClampMagnitude(aim.Order.FirstAt - over, LongestTrail);
             // The last foot down is the one that stops the body: the lead foot, or the back one of a player who hits while still
             // running away from the ball.
             if (s > .2f || cue.Sudden) leaving = !cue.Sudden && Vector2.Dot(x.Path.After(s) - x.Path.After(s - .1f), (aim.Order.LastAt - aim.Order.FirstAt).normalized) < -.12f;
@@ -273,8 +280,8 @@ namespace SquashClash.Runtime.Visual
             if (missing <= 0) return Vector3.zero;
             var way = new Vector2(ball.x - shoulder.x, ball.z - shoulder.z); float off = way.magnitude;
             // The legs take it there: a trunk that is already low does not fold any further.
-            float fold = Mathf.Max(0, LowestTrunk - Vector3.Angle(spine * Vector3.up, Vector3.up));
-            if (off > .01f) { bow = way / off * Mathf.Min(fold, missing * 90); shoulder = LeanTo(bow) * shoulder; }
+            float room = Mathf.Max(0, Lowest(way) - Vector3.Angle(spine * Vector3.up, Vector3.up));
+            if (off > .01f) { bow = way / off * Mathf.Min(room, missing * 90); shoulder = Upright(LeanTo(bow) * spine, LowestTrunk) * x.Shoulder; }
             var gap = ball - shoulder; gap -= Vector3.ClampMagnitude(gap, reach);
             step = Vector2.ClampMagnitude(new Vector2(gap.x, gap.z), .55f);
             if (x.Held)
@@ -284,9 +291,28 @@ namespace SquashClash.Runtime.Visual
                 for (int n = 0; n < 8; n++) { at = racket + Vector3.ClampMagnitude(at - racket, reach); at = ball + Vector3.ClampMagnitude(at - ball, reach); }
                 gap = at - shoulder;
             }
-            var flat = Vector2.ClampMagnitude(new Vector2(gap.x, gap.z), .55f);
-            return new Vector3(flat.x, Mathf.Clamp(gap.y, -.12f, x.Held ? .3f : .1f), flat.y);
+            // Down no further than the knees go; what that leaves is gone along the floor.
+            float down = Mathf.Clamp(gap.y, Mathf.Min(0, LowestHip - hip.y), x.Held ? .3f : .1f), high = ball.y - shoulder.y - down;
+            var flat = new Vector2(gap.x, gap.z);
+            if (down > gap.y && off > .01f)
+            {
+                way = new Vector2(ball.x - shoulder.x, ball.z - shoulder.z);
+                flat = way * Mathf.Max(0, 1 - Mathf.Sqrt(Mathf.Max(0, reach * reach - high * high)) / way.magnitude);
+            }
+            flat = Vector2.ClampMagnitude(flat, .55f);
+            return new Vector3(flat.x, down, flat.y);
         }
+
+        // As low as the arm may take the hips.
+        public float Floor => LowestHip - .02f;
+        private static float Lowest(Vector2 way) => Mathf.Lerp(LowestTrunk, LowestBack, way.sqrMagnitude > 1e-8f ? Mathf.Clamp01(way.normalized.y * 1.4f) : 0);
+        private static Quaternion Upright(Quaternion spine, float most)
+        {
+            var up = spine * Vector3.up; float angle = Vector3.Angle(up, Vector3.up), limit = Mathf.Min(most, Lowest(new Vector2(up.x, up.z)));
+            return angle <= limit ? spine : Quaternion.AngleAxis(angle - limit, Vector3.Cross(up, Vector3.up)) * spine;
+        }
+        // The same trunk, no lower than a player holds it, whatever has bent it.
+        public Quaternion Upheld(Quaternion spine) => Upright(spine, fold.X);
 
         // The trunk leant that many degrees toward a side of the court.
         private static Quaternion LeanTo(Vector2 tilt)
@@ -313,8 +339,8 @@ namespace SquashClash.Runtime.Visual
                 // Forehand: it points at the ball while the shoulders are turned, then gets out of the way. Backhand: it helps to
                 // take the racket back and opens behind as the racket comes through. Low lunges need it out for balance.
                 var point = cue.Across ? new Vector3(s * .06f, .42f, -.32f) : new Vector3(s * .30f, .50f, -.40f);
-                var through = cue.Across ? new Vector3(s * .66f, .52f, .24f) : new Vector3(s * .52f, .40f, .10f);
-                var end = cue.Across ? new Vector3(s * .60f, .44f, .22f) : new Vector3(s * .40f, .26f, .04f);
+                var through = cue.Across ? new Vector3(s * .66f, .52f, .24f) : new Vector3(s * .52f, .40f, .02f);
+                var end = cue.Across ? new Vector3(s * .60f, .44f, .22f) : new Vector3(s * .40f, .26f, -.04f);
                 hand = Vector3.Lerp(hand, point, coil * (1 - drive));
                 hand = Vector3.Lerp(hand, Vector3.Lerp(through, end, finish), drive);
             }
@@ -347,7 +373,7 @@ namespace SquashClash.Runtime.Visual
             hip.y -= low.Step(Sink(hip, x.Path), 24, x.Dt);
             Hip = hip;
             var lean = LeanTo(new Vector2(tiltX.X, tiltZ.X));
-            Lean = lean; Spine = lean * Quaternion.Euler(pitch.X, chest.X, 0);
+            Lean = lean; Spine = Upheld(lean * Quaternion.Euler(pitch.X, chest.X, 0));
         }
 
         // How far down the feet hold them. A foot that is about to land already counts: the body goes down with the step.
@@ -386,9 +412,9 @@ namespace SquashClash.Runtime.Visual
             {
                 float side = i == 0 ? -1 : 1; ref var foot = ref Feet.Feet[i];
                 Joint[i] = hip + turn * new Vector3(side * HipJoint, 0, 0);
-                // The heel comes up when the body has gone past the foot, and further if the leg needs it.
+                // The heel comes up when a body on its way has gone past the foot, and further if the leg needs it.
                 float behind = Vector2.Dot(new Vector2(hip.x, hip.z) + root - foot.At, ahead);
-                float raise = 34 * Smooth(.12f, .52f, behind) * (1 - .8f * Load);
+                float raise = 34 * Smooth(.12f, .52f, behind) * (1 - .8f * Load) * Mathf.Max(Run, Drive);
                 if (i == LeadFoot) raise = Mathf.Max(raise, 20 * Load); else raise += 14 * heel;
                 if (foot.Down)
                 {

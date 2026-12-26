@@ -75,6 +75,8 @@ namespace SquashClash.Runtime.Visual
         private const float HopSeconds = .19f, HopWidth = .11f;
         // The step into the ball from a stance; from a run it may be longer. Before it, the back foot still has time to step.
         private const float StrokeStep = .30f, LongestStep = .46f, BackStep = .74f;
+        // A player that stands this long after a step has taken it to stand.
+        private const float Stopping = .16f;
         // Two feet of a moving player are never on the floor together for longer than this.
         private const float DoubleSupport = .10f;
         // A planted foot is lifted before the body gets this far from it.
@@ -129,7 +131,8 @@ namespace SquashClash.Runtime.Visual
                 for (int i = 0; i < 2; i++)
                     if (!Feet[i].Down && !swings[i].Set)
                         swings[i].To += Vector2.ClampMagnitude(Landing(i, swings[i].Left, x, out swings[i].ToYaw) - swings[i].To, swings[i].Left * 1.2f);
-                if (x.Velocity.magnitude > WalkSpeed) Gait(x); else Settle(x);
+                // A body that is about to stop takes its feet to the places where it will stand, not one more step along the way.
+                if (x.Velocity.magnitude > WalkSpeed && (Pace(x.Path, Stopping) > WalkSpeed || LeftBehind(0, x) || LeftBehind(1, x))) Gait(x); else Settle(x);
             }
             for (int i = 0; i < 2; i++) if (Feet[i].Down && !Feet[1 - i].Down) Hurry(1 - i, Feet[i].At, x);
             for (int i = 0; i < 2; i++) if (!Feet[i].Down) { Near(i, x); Limit(i); }
@@ -220,9 +223,13 @@ namespace SquashClash.Runtime.Visual
             var rest = Rest(x.Stance, i);
             var spot = Vector2.Lerp(rest, new Vector2(Side(i) * Mathf.Lerp(.15f, .075f, speed / TopSpeed), 0), run);
             if (speed > .01f) root += going / speed * (duty * stride * .5f * run);
-            yaw = x.Yaw + RestYaw(x.Stance, i) * Mathf.Lerp(1, .35f, run);
-            return Clear(i, Place(root, x.Yaw, spot), x.Yaw);
+            float stay = 1 - Ease(Mathf.Clamp01((Pace(x.Path, left + Stopping) - .3f) / .9f));
+            yaw = x.Yaw + RestYaw(x.Stance, i) * Mathf.Lerp(Mathf.Lerp(1, .35f, run), 1, stay);
+            return Clear(i, Vector2.Lerp(Place(root, x.Yaw, spot), Place(x.Path.After(left + .25f), x.Yaw, rest), stay), x.Yaw);
         }
+
+        // The speed of the body in that many seconds.
+        private static float Pace(RootPath path, float seconds) => (path.After(seconds + .03f) - path.After(seconds - .03f)).magnitude / .06f;
 
         // Short quick steps sideways and backwards, long ones running straight ahead. Metres per full cycle and the share of
         // it a foot spends on the floor: over a half it walks, under a half it runs.
@@ -287,16 +294,22 @@ namespace SquashClash.Runtime.Visual
             Begin(next, swing, Mathf.Lerp(.05f, .15f, effort), Mathf.Lerp(12, 58, effort), Mathf.Lerp(4, 20, effort), x);
         }
 
+        private bool LeftBehind(int i, in Frame x) => Feet[i].Down && (x.Root - Feet[i].At).magnitude > Reach;
+
         private void Settle(in Frame x)
         {
+            // One that the body has left far behind goes as soon as the other one takes the weight.
+            for (int i = 0; i < 2; i++) if (LeftBehind(i, x) && (Feet[1 - i].Down || swings[1 - i].Left < .04f)) { Begin(i, .22f, .07f, 24, 3, x); return; }
             if (!Feet[0].Down || !Feet[1].Down) return;
             var root = x.Path.After(.25f);
             int next = -1; float worst = 1, far = 0;
             for (int i = 0; i < 2; i++)
             {
-                float off = (Place(root, x.Yaw, Rest(x.Stance, i)) - Feet[i].At).magnitude;
+                var place = Place(root, x.Yaw, Rest(x.Stance, i)); float off = (place - Feet[i].At).magnitude;
                 float turned = Mathf.Abs(Mathf.DeltaAngle(Feet[i].Yaw, x.Yaw + RestYaw(x.Stance, i)));
                 float need = Mathf.Max(off / .075f, turned / 30);
+                // First the foot that opens the base: the other one would come down beside it.
+                if (need > 1) need = Mathf.Max(1.01f, need * Mathf.Lerp(.25f, 1, (place - Feet[1 - i].At).magnitude / .36f));
                 if (need > worst) { worst = need; next = i; far = off; }
             }
             if (next < 0 || Feet[1 - next].Since < .05f) return;

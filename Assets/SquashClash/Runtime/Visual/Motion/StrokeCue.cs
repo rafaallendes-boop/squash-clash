@@ -96,14 +96,53 @@ namespace SquashClash.Runtime.Visual
             return Curve(back, ball - line * Behind, ball, t);
         }
 
-        // Age: seconds since the contact. It leaves the ball as fast as it came.
-        public static Vector3 After(Vector3 ball, Vector3 finish, Vector3 line, float age, float through = 1)
+        // Age: seconds since the contact. It leaves the ball as fast as it came, and ends across the front of the body.
+        public static Vector3 After(Vector3 ball, Vector3 finish, Vector3 line, float age, float through, in RoundTheBody body, float side)
         {
             const float slow = Behind * Down / StrokeTiming.SwingFrom * StrokeTiming.SwingOver / Through;
             float t = 1 - Mathf.Pow(1 - Mathf.Clamp01(age / StrokeTiming.SwingOver), slow);
-            return Curve(ball, ball + line * (Through * through), finish, t);
+            return body.Curve(ball, ball + line * (Through * through), finish, t, side);
         }
 
         private static Vector3 Curve(Vector3 a, Vector3 b, Vector3 c, float t) => (1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c;
+    }
+
+    // The places a racket can be in, around a body that stands or leans: how far round it from straight ahead, how high, and how far from
+    // its middle. Going from one to another this way it passes in front of the body, never through it or behind its back.
+    public readonly struct RoundTheBody
+    {
+        private const float Clear = .34f, Tall = .9f;
+        private readonly Vector3 hip, up;
+        public RoundTheBody(Vector3 hip, Quaternion spine) { this.hip = hip; up = spine * Vector3.up; }
+
+        public Vector3 Between(Vector3 from, Vector3 to, float share)
+        {
+            if (share <= 0) return from;
+            if (share >= 1) return to;
+            Vector3 a = Around(from), b = Around(to);
+            return At(Vector3.Lerp(a, b, share), Mathf.Min(Clear, Mathf.Max(a.z, b.z)));
+        }
+
+        // Side: where the stroke is, for a ball that has gone right behind the back.
+        public Vector3 Curve(Vector3 from, Vector3 by, Vector3 to, float t, float side)
+        {
+            Vector3 a = Around(from), b = Around(by), c = Around(to);
+            if (a.x * side < -Mathf.PI / 2) a.x += side * 2 * Mathf.PI;
+            // It leaves straight from the ball, wherever that is.
+            float clear = Mathf.Lerp(Mathf.Min(Clear, a.z), Mathf.Min(Clear, Mathf.Max(a.z, c.z)), t * 4);
+            return At((1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c, clear);
+        }
+
+        private Vector3 Middle(float height) => hip + up * Mathf.Clamp((height - hip.y) / Mathf.Max(.3f, up.y), 0, Tall);
+        private Vector3 Around(Vector3 at)
+        {
+            var off = at - Middle(at.y);
+            return new Vector3(Mathf.Atan2(off.x, -off.z), at.y, new Vector2(off.x, off.z).magnitude);
+        }
+        private Vector3 At(Vector3 around, float clear)
+        {
+            var middle = Middle(around.y); float off = Mathf.Max(around.z, clear);
+            return new Vector3(middle.x + Mathf.Sin(around.x) * off, around.y, middle.z - Mathf.Cos(around.x) * off);
+        }
     }
 }
