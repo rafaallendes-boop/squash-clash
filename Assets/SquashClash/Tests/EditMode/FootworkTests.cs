@@ -337,6 +337,47 @@ namespace SquashClash.Core.Tests
             }
         }
 
+        // From behind the back to a ball at the feet or by the other hip the straight way is through the body.
+        [Test] public void ARacketTakenToAJammedBall_GoesRoundTheFrontOfTheBody()
+        {
+            var hip = new Vector3(0, .55f, 0); var round = new RoundTheBody(hip, Quaternion.identity); int jammed = 0;
+            foreach (float side in new[] { -1f, 1f })
+            for (float away = -.2f; away < .65f; away += .1f)
+            for (float z = -.7f; z < -.3f; z += .1f)
+            {
+                Vector3 back = new Vector3(side * .30f, 1.5f, .38f), ball = new Vector3(side * away, .3f, z), line = RacketPath.Line(side, .18f), at = back; float near = 9, top = 0; string which = $"side {side}, ball at {ball}";
+                bool through = RacketPath.ThroughTheBody(back, ball, line, round); if (through) jammed++;
+                for (int n = 0; n <= 12; n++)
+                {
+                    var next = RacketPath.Before(back, ball, line, Mathf.Max(0, .19f - n / 60f), round, side, through); top = Mathf.Max(top, (next - at).magnitude * 60); at = next;
+                    if (at.y > hip.y && at.y < hip.y + .5f) near = Mathf.Min(near, new Vector2(at.x, at.z).magnitude);
+                }
+                Assert.That((at - ball).magnitude, Is.LessThan(.001f), which); Assert.That(near, Is.GreaterThan(.18f), which); Assert.That(top, Is.LessThan(40), which);
+            }
+            Assert.That(jammed, Is.InRange(8, 60), "balls the straight way does not get to");
+        }
+
+        // A ball met late can be behind the player: the racket leaves it round the side it was hit on, not in one frame round the other.
+        [Test] public void AfterABallMetBehindTheBody_TheRacketComesRoundTheSideOfTheStroke()
+        {
+            var round = new RoundTheBody(new Vector3(0, .6f, 0), Quaternion.identity); int fast = 0, balls = 0; float worst = 0; string where = "";
+            foreach (float side in new[] { -1f, 1f })
+            foreach (float height in new[] { .2f, .6f, 1.2f })
+            for (float x = 0; x < .75f; x += .1f)
+            for (float z = -.6f; z < .95f; z += .1f)
+            {
+                var ball = new Vector3(side * x, height, z); if (new Vector2(x, z).magnitude < .3f) continue;
+                var at = ball; float top = 0; balls++;
+                for (int n = 1; n <= 18; n++)
+                {
+                    var next = RacketPath.After(ball, new Vector3(-side * .45f, 1.25f, -.35f), RacketPath.Line(side, .18f), n / 60f, 1, round, side);
+                    top = Mathf.Max(top, (next - at).magnitude * 60); at = next;
+                }
+                if (top > 40) fast++; if (top > worst) { worst = top; where = $"{worst:F0} m/s from a ball at {ball}"; }
+            }
+            Assert.That(fast, Is.Zero, $"{fast} of {balls} balls, {where}");
+        }
+
         [Test] public void AHop_LiftsBothFeet_AndLandsWider()
         {
             var runner = new Runner();for (int i = 0; i < 30; i++) runner.Frame(1f / 60);

@@ -92,11 +92,18 @@ namespace SquashClash.Runtime.Visual
         public const float Ordinary = .22f;
         public static Vector3 Line(float side, float lift, float across = Ordinary) => new Vector3(-side * across, lift, -1).normalized;
 
-        // Seconds > 0: before the contact.
-        public static Vector3 Before(Vector3 back, Vector3 ball, Vector3 line, float seconds)
+        // Seconds > 0: before the contact. Round: the straight way down is through the body.
+        public static Vector3 Before(Vector3 back, Vector3 ball, Vector3 line, float seconds, in RoundTheBody body, float side, bool round)
         {
             float t = Mathf.Pow(1 - Mathf.Clamp01(seconds / StrokeTiming.SwingFrom), Down);
-            return Curve(back, ball - line * Behind, ball, t);
+            return round ? body.Curve(back, ball - line * Behind, ball, t, side) : Curve(back, ball - line * Behind, ball, t);
+        }
+
+        // From behind the back to a ball in front of the other hip, or right at the feet.
+        public static bool ThroughTheBody(Vector3 back, Vector3 ball, Vector3 line, in RoundTheBody body)
+        {
+            for (int i = 1; i < 8; i++) if (body.Holds(Curve(back, ball - line * Behind, ball, i / 8f))) return true;
+            return false;
         }
 
         // Age: seconds since the contact. It leaves the ball as fast as it came, and ends across the front of the body.
@@ -133,10 +140,16 @@ namespace SquashClash.Runtime.Visual
 
         public Vector3 Curve(Vector3 from, Vector3 by, Vector3 to, float t, float side)
         {
-            Vector3 a = Around(from, side), b = Around(by), c = Around(to);
+            Vector3 a = Around(from, side), b = Around(by, side), c = Around(to);
             // It leaves straight from the ball, wherever that is.
             float clear = Mathf.Lerp(Mathf.Min(Clear, a.z), Mathf.Min(Clear, Mathf.Max(a.z, c.z)), t * 4);
             return At((1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c, clear);
+        }
+
+        // In the trunk, or against it.
+        public bool Holds(Vector3 at)
+        {
+            var off = at - Middle(at.y); return at.y > hip.y && at.y < hip.y + up.y * .5f && new Vector2(off.x, off.z).magnitude < .2f;
         }
 
         private Vector3 Middle(float height) => hip + up * Mathf.Clamp((height - hip.y) / Mathf.Max(.3f, up.y), 0, Tall);

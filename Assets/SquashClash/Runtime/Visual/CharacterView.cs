@@ -109,7 +109,7 @@ namespace SquashClash.Runtime.Visual
         private readonly MobilityPose mobility=new MobilityPose();
         // Titan Motion (view only): feet planted on the court, weight, and a stroke prepared for the contact the rally has already fixed.
         private readonly AthleteMotion motion=new AthleteMotion();private readonly RootPath path=new RootPath();
-        private StrokeCue cue;private Vector3 swingFrom,swingAt,racketAxis,axisAt;private float racketSinks,sunkFrom;private bool downswing;private PlayerBody carriedBody;
+        private StrokeCue cue;private Vector3 swingFrom,swingAt,racketAxis,axisAt;private float racketSinks,sunkFrom;private bool downswing,swingRound;private PlayerBody carriedBody;
         private static readonly Vector3 ShadowRest=new Vector3(0,.004f,.03f);private Transform shadow;private Transform[] parts;
         public AthleteMotion Motion=>motion;
         public StrokeCue Stroke=>cue;
@@ -981,9 +981,13 @@ namespace SquashClash.Runtime.Visual
             if(s>StrokeTiming.SwingFrom){downswing=false;return;}
             if(s>0)
             {
-                if(!downswing){downswing=true;swingFrom=racketPosition;}
+                if(!downswing)
+                {
+                    downswing=true;swingFrom=racketPosition;
+                    swingRound=RacketPath.ThroughTheBody(swingFrom,new Vector3(cue.Contact.x-cue.Body.x,cue.Contact.y,cue.Contact.z-cue.Body.y),line,round);
+                }
                 swingAt=transform.InverseTransformPoint(cue.Contact)-Apart;
-                racketPosition=RacketPath.Before(swingFrom,swingAt,line,s);
+                racketPosition=RacketPath.Before(swingFrom,swingAt,line,s,round,side,swingRound);
                 return;
             }
             if(-s>=StrokeTiming.SwingOver)return;
