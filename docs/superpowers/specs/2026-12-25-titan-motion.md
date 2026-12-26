@@ -90,7 +90,7 @@ Cada uno tiene su prueba en `ZTitanMotionTests`, `FootworkTests`, `ZAthleteHandT
 2. Un cuarto de segundo antes del golpe, los hombros ya giraron 45° o más. En el golpe hay un paso de al menos 45 cm, el pie delantero está en el suelo y su rodilla se flexiona 45° o más. El rival arma el drive de derecha con el codo a 115° o menos y la mano sobre la altura del cuello.
 3. El split-step despega antes del golpe contrario y aterriza con él. Las rodillas ceden primero: la cadera baja 3 cm o más y sube 6 cm o más. No se gasta en una volea que el jugador deja pasar.
 4. La raqueta del rival está a 12 cm o menos de la pelota en el cuadro del golpe, y la mano no se separa del mango más de 3 cm.
-5. En pausa no se mueve nada. El partido es el mismo con el movimiento nuevo y con el anterior.
+5. En pausa no se mueve nada, en ningún cuadro del partido. El partido es el mismo con el movimiento nuevo y con el anterior.
 6. Cada jugador tiene 5450 triángulos o menos y no asigna memoria por cuadro.
 7. Las siluetas se dibujan juntas, después de los cuerpos.
 8. Entre puntos nadie salta de lugar: la cadera va a menos de 8 m/s entre cuadros y un pie apoyado se mueve menos de 6 mm. Los dos llegan a tiempo y no pasan a menos de 40 cm uno del otro (3 de 3.000 caminatas al azar como máximo). El que espera el saque tiene la raqueta por debajo de 1,3 m.
@@ -98,15 +98,18 @@ Cada uno tiene su prueba en `ZTitanMotionTests`, `FootworkTests`, `ZAthleteHandT
 10. La mano libre del rival va con la parte alta de cada bote, a menos de 17 cm.
 11. La cadera, el tronco y los pies en el golpe son los mismos a 30, 60 y 120 cuadros por segundo, con una diferencia máxima de 1,5 cm, 2° y 2 cm a 60 (cuatro veces eso a 30).
 12. El tronco se inclina como máximo 47°, y 29° hacia la cámara. La cadera no baja de 47 cm, o de 41 cm en una estocada junto al frontis.
-13. La raqueta pasa a 16 cm o más de la cabeza y la mano no entra en el tronco. La excepción es la mano del jugador cuando la regla E1 lleva las cuerdas por dentro del tronco o por detrás de la espalda: lo cruza en dos cuadros como máximo.
+13. La raqueta pasa a 16 cm o más de la cabeza. Ni la mano ni la raqueta del rival entran en el tronco. La mano del jugador tampoco, salvo donde la regla E1 la obliga (criterio 18).
 14. En la T, con la pelota detrás, la cara queda a menos de 40° de ella, o el cuello está girado casi al máximo si la pelota pasa justo por la espalda.
 15. Después del contacto, un cruzado abre el pecho más de 18° y lleva la raqueta más de 18 cm más allá que un paralelo. Antes del contacto nada lo delata, y la raqueta termina siempre por delante del cuerpo.
 16. La repetición encuadra a cada jugador donde está dibujado, también mientras camina a su lugar.
 17. Si el dedo suelta con la pelota 30 cm o más allá del punto previsto, la cadera no pasa de 6 m/s.
-18. En 24 partidos de 30 s, con las cuatro líneas, los tres niveles, las dos manos y un dedo con error de 0 a 90 ms:
-    - ningún zapato apoyado plano se mueve más de 6 mm entre cuadros, la mano no se separa del mango más de 3 cm y se cumple el límite 12;
-    - la cadera pasa de 6 m/s en 2 de cada 100 golpes como máximo;
-    - la mano cruza el tronco, la raqueta la cabeza, o la raqueta gira más de 45° en un cuadro fuera del golpe, solo durante uno o dos cuadros y como máximo en 1 de cada 10 golpes.
+18. En 24 partidos de 30 s (cada línea contra cada nivel, con las dos manos y un dedo con error de 0 a 90 ms), el rival no rompe ninguno de estos límites en ningún cuadro:
+    - un zapato apoyado plano se mueve 6 mm entre cuadros como máximo. El que rueda sobre la punta o el talón, 8 mm, y gira 13° como máximo;
+    - la mano no se separa del mango más de 3 cm, y ni ella ni la raqueta entran en el tronco;
+    - la raqueta pasa a 16 cm o más de la cabeza, y lejos del golpe no gira más de 45° de un cuadro a otro;
+    - la cadera no pasa de 6 m/s, y se cumple el límite 12.
+
+    El jugador cumple lo mismo, con cuatro excepciones que fuerza la regla E1. Juntas aparecen como máximo en 1 de cada 10 golpes: la mano roza la camiseta (hasta 1,5 cm) 12 cuadros, o la cruza 2. En dos cuadros como máximo, la mano queda hasta a 8 cm del mango, la raqueta pasa a 10 cm de la cabeza, o gira hasta 90°. Que su raqueta cruce el tronco no se limita: también lo decide E1.
 
 Pasar las pruebas no basta: el movimiento se juzga en video, desde la cámara del juego.
 
@@ -117,3 +120,4 @@ Rafael dio autonomía para elegir arquitectura y dividir el trabajo. Son **DELEG
 - La opción C, los cuatro interruptores, dibujar siluetas también en Cobre, y repartir el trabajo en PR apiladas sobre la 1.1.0.
 - **Dibujar la caminata y el saque entre puntos.** La spec del ritual de saque (24 nov) pedía la figura del rival «quieta en su cuadro de saque, mirando a la pared frontal» y dejaba el brazo fuera de alcance. Ahora llega caminando, bota la pelota quieto y de frente, y se pone de lado en el último medio segundo para golpear. Los tiempos, la pelota del ritual y los cuerpos del juego no cambian.
 - Un jefe se queda en la T mientras el jugador elige el saque, porque ahí hace su gesto.
+- **Las excepciones del jugador en los criterios 13 y 18.** E1 deja la raqueta en espera al otro lado de un cuerpo que ya giró los hombros. Después la lleva a la pelota y de vuelta en línea recta y en pocos cuadros. Preferí que la mano roce la camiseta un instante, o se atrase del mango, a quitar el giro de hombros, tirar del cuerpo o romper E1. Con la propuesta de `RacketMeetsTheBall` encendida casi no hacen falta.
