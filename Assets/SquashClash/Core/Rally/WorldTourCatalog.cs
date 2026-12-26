@@ -111,7 +111,7 @@ namespace SquashClash.Core.Rally
                 throw new InvalidDataException("Missing legacy rival quote in " + Id);
 
             // Reuse the original object when all its match settings agree. A retuned stage still retains its identity and texts.
-            bool unchanged = old != null && old.Chapter == tourIndex + 1 && old.IsBoss == Champion
+            bool unchanged = old != null && old.Number == index + 1 && old.Chapter == tourIndex + 1 && old.IsBoss == Champion
                 && old.IsBossMatch == featured && old.Format == Format && old.Venue == Venue
                 && old.Style == rival.Style && old.Level == rival.Level && Math.Abs(old.Accuracy - Accuracy) < 1e-10
                 && (RivalPersona.For(old)?.Id ?? RivalPersonaId.None) == Persona;

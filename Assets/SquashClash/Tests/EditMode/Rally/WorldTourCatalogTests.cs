@@ -167,6 +167,8 @@ namespace SquashClash.Core.Tests.Rally
             var expanded = WorldTourCatalog.Parse(JsonUtility.ToJson(data));
             var updated = WorldTourProgress.Parse(expanded, player.Serialize());
             Assert.That(expanded.Tours[1].FirstIndex, Is.EqualTo(5));
+            for (int i = 0; i < expanded.Stages.Count; i++)
+                Assert.That(expanded.Stages[i].Match.Number, Is.EqualTo(i + 1));
             Assert.That(updated.TotalCups, Is.EqualTo(6));
             Assert.That(updated.Cups(1), Is.Zero);
             Assert.That(updated.Cups(2), Is.EqualTo(7));
