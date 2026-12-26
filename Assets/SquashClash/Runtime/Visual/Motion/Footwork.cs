@@ -1,0 +1,354 @@
+using UnityEngine;
+
+namespace SquashClash.Runtime.Visual
+{
+    // The feet of a drawn player. A foot is either planted, and then it stays on its spot of the court floor until it is
+    // lifted, or it is on its way to the next spot, which follows where the body is going to be (RootPath).
+    // Nothing here moves the body: gameplay places it and the feet follow. World x and z, real seconds, no scene access.
+    //
+    // Three reasons to take a step:
+    //  - Gait: the body moves. The foot left behind is lifted, one after the other, faster and longer with speed.
+    //  - Settle: the body stands. A foot that is out of its stance is put back, one at a time.
+    //  - Stroke: a contact is coming. The last steps are counted back from it: the back foot gets under the body, then the
+    //    lead foot lands on its spot on time.
+    public sealed class Footwork
+    {
+        public struct Foot
+        {
+            public Vector2 At;    // under the ankle
+            public float Yaw;     // degrees, 0 toward the front wall, positive toward -x (the player's right)
+            public float Height;  // of the sole over the floor
+            public float Pitch;   // degrees: positive with the heel up, negative with the toes up
+            public float Since;   // seconds since it landed, or since it was lifted
+            public float Phase;   // of its last swing, 0 .. 1
+            public bool Down;
+        }
+
+        // Where the feet rest, in the frame of the pelvis: x to its side (figure +x at yaw 0), y ahead of it.
+        public struct Stance
+        {
+            public Vector2 Left, Right;
+            public float LeftYaw, RightYaw;
+        }
+
+        // The step into the ball. LandIn counts down to the moment the lead foot must be on the floor.
+        public struct Order
+        {
+            public bool Active;
+            public int Lead;
+            public Vector2 LeadAt, RearAt;
+            public float LeadYaw, RearYaw, LandIn;
+        }
+
+        public struct Frame
+        {
+            public Vector2 Root, Velocity;
+            public float Yaw;
+            public RootPath Path;
+            public Stance Stance;
+            public Order Stroke;
+        }
+
+        private struct Swing
+        {
+            public Vector2 To;
+            public float ToYaw, Clock, Length, Lift, Kick, Strike;
+            // The stroke or the split step chose the spot: the gait leaves it alone. A stroke that is called off gives it back.
+            public bool Set, ForStroke;
+            public float Left => Mathf.Max(0, Length - Clock);
+        }
+
+        // Below this the body is standing or shuffling into place, not running (metres per real second).
+        private const float WalkSpeed = .45f, TopSpeed = 3.1f;
+        // No player runs this far in one frame: it has been put somewhere else.
+        public const float Teleport = .6f;
+        private const float HopSeconds = .19f, HopWidth = .11f;
+        // The step into the ball from a stance; from a run it may be longer. Before it, the back foot still has time to step.
+        private const float StrokeStep = .30f, LongestStep = .46f, BackStep = .74f;
+        // Two feet of a moving player are never on the floor together for longer than this.
+        private const float DoubleSupport = .10f;
+        // A planted foot is lifted before the body gets this far from it.
+        private const float Reach = .60f, NearestFeet = .15f, Farthest = .68f;
+        // This close to the floor it is let down where it was going: another step is quicker than turning it round in the air.
+        private const float Landed = .05f;
+        // No foot travels faster than this (metres per second), whatever the body decides at the last moment.
+        private const float FastestFoot = 8.8f;
+
+        public readonly Foot[] Feet = new Foot[2];
+        private readonly Swing[] swings = new Swing[2];
+        private Vector2 lastRoot;
+        private bool placed, hop;
+        private float lastLand;
+
+        // Steps taken, for the tests.
+        public int Steps { get; private set; }
+
+        // The split step: both feet leave the floor and land apart.
+        public void Hop() => hop = true;
+        public void Reset() { placed = false; hop = false; }
+
+        // A point of the pelvis frame on the floor of the court.
+        public static Vector2 Place(Vector2 root, float yaw, Vector2 offset)
+        {
+            float a = yaw * Mathf.Deg2Rad, sin = Mathf.Sin(a), cos = Mathf.Cos(a);
+            return root + new Vector2(cos, -sin) * offset.x + new Vector2(-sin, -cos) * offset.y;
+        }
+
+        public void Step(float dt, in Frame x)
+        {
+            // A new point or a practice placement: the player is simply standing there.
+            if (!placed || (x.Root - lastRoot).magnitude > Teleport) Stand(x);
+            lastRoot = x.Root;
+            if (dt <= 0) return;
+            for (int i = 0; i < 2; i++) Advance(i, dt);
+            if (!x.Stroke.Active || x.Stroke.LandIn > lastLand + .05f) for (int i = 0; i < 2; i++) if (swings[i].ForStroke) swings[i].Set = swings[i].ForStroke = false;
+            lastLand = x.Stroke.Active ? x.Stroke.LandIn : float.MaxValue;
+            if (hop) { hop = false; if (!x.Stroke.Active) Jump(x); }
+            if (!x.Stroke.Active || !StepIntoTheBall(x))
+            {
+                for (int i = 0; i < 2; i++) if (!Feet[i].Down && !swings[i].Set) swings[i].To = Landing(i, swings[i].Left, x, out swings[i].ToYaw);
+                if (x.Velocity.magnitude > WalkSpeed) Gait(x); else Settle(x);
+            }
+            for (int i = 0; i < 2; i++) if (Feet[i].Down && !Feet[1 - i].Down) Hurry(1 - i, Feet[i].At, x);
+            for (int i = 0; i < 2; i++) if (!Feet[i].Down) { Near(i, x); Limit(i); }
+        }
+
+        private void Stand(in Frame x)
+        {
+            placed = true;
+            for (int i = 0; i < 2; i++)
+                Feet[i] = new Foot { At = Place(x.Root, x.Yaw, Rest(x.Stance, i)), Yaw = x.Yaw + RestYaw(x.Stance, i), Down = true, Since = 1 };
+        }
+
+        private static Vector2 Rest(in Stance stance, int i) => i == 0 ? stance.Left : stance.Right;
+        private static float RestYaw(in Stance stance, int i) => i == 0 ? stance.LeftYaw : stance.RightYaw;
+        private static float Side(int i) => i == 0 ? -1 : 1;
+        private static float Ease(float t) => t * t * (3 - 2 * t);
+        // A swing leaves the floor already moving and slows down into its landing.
+        private static float Travel(float t) => .25f * t + .75f * Ease(t);
+        private static float TravelRate(float t) => .25f + 4.5f * t * (1 - t);
+
+        private void Advance(int i, float dt)
+        {
+            ref var foot = ref Feet[i]; ref var swing = ref swings[i];
+            foot.Since += dt;
+            if (foot.Down)
+            {
+                // The heel lands first and the sole follows.
+                foot.Pitch = Mathf.MoveTowards(foot.Pitch, 0, dt * 320);
+                return;
+            }
+            float before = Mathf.Clamp01(swing.Clock / swing.Length);
+            swing.Clock += dt;
+            float now = Mathf.Clamp01(swing.Clock / swing.Length);
+            foot.Phase = now;
+            if (now >= 1)
+            {
+                foot.At = swing.To; foot.Yaw = swing.ToYaw; foot.Height = 0; foot.Pitch = -swing.Strike; foot.Down = true; foot.Since = 0;
+                return;
+            }
+            // The share of what is left, so a target that changes on the way bends the path instead of breaking it.
+            float share = (Travel(now) - Travel(before)) / Mathf.Max(1e-5f, 1 - Travel(before));
+            foot.At = Vector2.Lerp(foot.At, swing.To, share);
+            foot.Yaw = Mathf.LerpAngle(foot.Yaw, swing.ToYaw, share);
+            foot.Height = swing.Lift * Mathf.Sin(Mathf.PI * Mathf.Pow(now, .85f));
+            // The heel comes up behind, then the toes come up for the landing.
+            float kick = Mathf.Sin(Mathf.PI * Mathf.Clamp01(now / .72f)), strike = Ease(Mathf.Clamp01((now - .62f) / .38f));
+            foot.Pitch = swing.Kick * kick - swing.Strike * strike;
+        }
+
+        private void Lift(int i, Vector2 to, float yaw, float length, float lift, float kick, float strike, bool set, bool forStroke = false)
+        {
+            Steps++;
+            Feet[i].Down = false; Feet[i].Since = 0; Feet[i].Phase = 0;
+            swings[i] = new Swing { To = to, ToYaw = yaw, Length = Mathf.Max(.05f, length), Lift = lift, Kick = kick, Strike = strike, Set = set, ForStroke = forStroke };
+        }
+
+        // A step the body asks for. With a contact close it becomes one of the last two, on the spot the stroke needs.
+        private void Begin(int i, float length, float lift, float kick, float strike, in Frame x)
+        {
+            var order = x.Stroke;
+            if (order.Active && i == order.Lead)
+            {
+                if (order.LandIn <= LongestStep) { LeadStep(order); return; }
+                // Another two steps still fit if this one is quick.
+                if (order.LandIn <= BackStep + .08f) length = Mathf.Min(length, .17f);
+            }
+            else if (order.Active && order.LandIn <= BackStep) { RearStep(order); return; }
+            var to = Landing(i, length, x, out float yaw);
+            Lift(i, to, yaw, length, lift, kick, strike, false);
+        }
+
+        private void LeadStep(in Order order) =>
+            Lift(order.Lead, order.LeadAt, order.LeadYaw, order.LandIn > 0 ? Mathf.Max(.13f, order.LandIn) : .15f, .08f, 20, 16, true, true);
+        private void RearStep(in Order order) =>
+            Lift(1 - order.Lead, order.RearAt, order.RearYaw, Mathf.Clamp(order.LandIn - .24f, .11f, .28f), .06f, 26, 4, true, true);
+
+        // Where a foot that lands in `left` seconds belongs: ahead of the body, so that the body passes over it half way
+        // through the time it stands there; in its stance if the body will have stopped.
+        private Vector2 Landing(int i, float left, in Frame x, out float yaw)
+        {
+            const float moment = .06f;
+            var root = x.Path.After(left); var going = (x.Path.After(left + moment) - root) / moment;
+            float speed = going.magnitude, run = Ease(Mathf.Clamp01((speed - .3f) / 1.1f));
+            Cadence(going, x.Yaw, out float stride, out float duty);
+            var rest = Rest(x.Stance, i);
+            var spot = Vector2.Lerp(rest, new Vector2(Side(i) * Mathf.Lerp(.15f, .075f, speed / TopSpeed), 0), run);
+            if (speed > .01f) root += going / speed * (duty * stride * .5f * run);
+            yaw = x.Yaw + RestYaw(x.Stance, i) * Mathf.Lerp(1, .35f, run);
+            return Clear(i, Place(root, x.Yaw, spot), x.Yaw);
+        }
+
+        // Short quick steps sideways and backwards, long ones running straight ahead. Metres per full cycle and the share of
+        // it a foot spends on the floor: over a half it walks, under a half it runs.
+        private static float Cadence(Vector2 velocity, float yaw, out float stride, out float duty)
+        {
+            float speed = velocity.magnitude;
+            float facing = speed > .01f ? Vector2.Dot(velocity / speed, Place(Vector2.zero, yaw, Vector2.up)) : 1;
+            stride = (.55f + .30f * speed) * Mathf.Lerp(.72f, 1, Mathf.InverseLerp(0, .8f, facing));
+            duty = Mathf.Lerp(.62f, .42f, speed / TopSpeed);
+            return facing;
+        }
+
+        // Keeps the foot that lands off the one that stands, on whichever side it is coming down: crossing over is a step too.
+        private Vector2 Clear(int i, Vector2 to, float yaw)
+        {
+            var other = Feet[1 - i].Down ? Feet[1 - i].At : swings[1 - i].To;
+            var apart = to - other; float near = apart.magnitude;
+            if (near >= NearestFeet) return to;
+            var away = near > .02f ? apart / near : Place(Vector2.zero, yaw, new Vector2(Side(i), 0));
+            return other + away * NearestFeet;
+        }
+
+        private void Jump(in Frame x)
+        {
+            var root = x.Path.After(HopSeconds + .04f);
+            for (int i = 0; i < 2; i++)
+            {
+                var rest = Rest(x.Stance, i);
+                rest.x = Side(i) * (Mathf.Max(.22f, Mathf.Abs(rest.x)) + HopWidth);
+                Lift(i, Place(root, x.Yaw, rest), x.Yaw + RestYaw(x.Stance, i), HopSeconds, .055f, 14, 0, true);
+            }
+        }
+
+        private void Gait(in Frame x)
+        {
+            // The step is taken for the speed the body is about to have: explosive starts, short steps into a stop.
+            var soon = (x.Path.After(.20f) - x.Path.After(.12f)) / .08f;
+            var going = soon.magnitude > x.Velocity.magnitude ? soon : x.Velocity;
+            float speed = going.magnitude, pace = Mathf.Clamp01(speed / TopSpeed);
+            float forward = Mathf.Clamp01(Cadence(going, x.Yaw, out float stride, out float duty));
+            float cycle = stride / speed, travel = duty * stride;
+            var along = x.Velocity.normalized;
+
+            int next = -1; float most = float.MinValue;
+            for (int i = 0; i < 2; i++)
+            {
+                if (!Feet[i].Down) continue;
+                float behind = Vector2.Dot(x.Root - Feet[i].At, along);
+                if (behind > most) { most = behind; next = i; }
+            }
+            if (next < 0) return;
+            int other = 1 - next;
+            bool both = Feet[other].Down;
+            bool supported = both || swings[other].Left <= Mathf.Max(0, .5f - duty) * cycle;
+            bool waited = both && Mathf.Min(Feet[0].Since, Feet[1].Since) > DoubleSupport;
+            if (!supported || most < travel * .5f && !waited) return;
+
+            // Half a cycle after the other foot: whatever the start, the steps even out.
+            float swing = (1 - duty) * cycle, due = both ? cycle * .5f - Feet[other].Since : swings[other].Left + cycle * .5f;
+            swing = Mathf.Clamp(Mathf.Clamp(due, swing * .8f, swing * 1.2f), .13f, .32f);
+            float effort = pace * forward;
+            Begin(next, swing, Mathf.Lerp(.05f, .15f, effort), Mathf.Lerp(12, 58, effort), Mathf.Lerp(4, 20, effort), x);
+        }
+
+        private void Settle(in Frame x)
+        {
+            if (!Feet[0].Down || !Feet[1].Down) return;
+            var root = x.Path.After(.25f);
+            int next = -1; float worst = 1, far = 0;
+            for (int i = 0; i < 2; i++)
+            {
+                float off = (Place(root, x.Yaw, Rest(x.Stance, i)) - Feet[i].At).magnitude;
+                float turned = Mathf.Abs(Mathf.DeltaAngle(Feet[i].Yaw, x.Yaw + RestYaw(x.Stance, i)));
+                float need = Mathf.Max(off / .075f, turned / 30);
+                if (need > worst) { worst = need; next = i; far = off; }
+            }
+            if (next < 0 || Feet[1 - next].Since < .05f) return;
+            Begin(next, Mathf.Lerp(.15f, .24f, far / .5f), Mathf.Lerp(.035f, .07f, far / .5f), 16, 3, x);
+        }
+
+        // The planted foot is about to be left behind: the other one comes down in time to take over.
+        private void Hurry(int i, Vector2 standing, in Frame x)
+        {
+            ref var swing = ref swings[i];
+            // Coming out of a lunge it is already far away, and that is no hurry until the body leaves it further behind.
+            float left = swing.Left, reach = Mathf.Max(Reach, (x.Root - standing).magnitude + .05f);
+            for (float t = .02f; t < left; t += .02f)
+                if ((x.Path.After(t) - standing).magnitude > reach) { Within(ref swing, t); return; }
+        }
+
+        // No foot comes down where the leg of the body that will be there cannot follow it.
+        private void Near(int i, in Frame x)
+        {
+            ref var swing = ref swings[i];
+            var body = x.Path.After(swing.Left); var off = swing.To - body; float far = off.magnitude;
+            if (far > Farthest) swing.To = body + off * (Farthest / far);
+        }
+
+        // A landing spot that moved away takes longer to reach.
+        private void Limit(int i)
+        {
+            ref var swing = ref swings[i];
+            float done = Mathf.Clamp(swing.Clock / swing.Length, 0, .99f), far = (swing.To - Feet[i].At).magnitude;
+            // The fastest moment of the way left: the middle of the swing, or now if that is over.
+            float length = far * TravelRate(Mathf.Max(.5f, done)) / ((1 - Travel(done)) * FastestFoot);
+            if (length > swing.Length) { swing.Length = length; swing.Clock = done * length; }
+        }
+
+        // The way left is shared over a new time left.
+        private static void Within(ref Swing swing, float left)
+        {
+            float done = Mathf.Clamp01(swing.Clock / swing.Length);
+            if (done >= 1) return;
+            swing.Length = Mathf.Max(1e-3f, left) / (1 - done);
+            swing.Clock = done * swing.Length;
+        }
+
+        private bool Leaving(int i, Vector2 to) => swings[i].Left < Landed && (swings[i].To - to).magnitude > .15f;
+
+        // Returns true while the stroke owns the feet.
+        private bool StepIntoTheBall(in Frame x)
+        {
+            var order = x.Stroke; int lead = order.Lead, rear = 1 - lead; float left = order.LandIn;
+            if (left > BackStep) return false;
+
+            // A foot that was already in the air lands where the stroke needs it.
+            if (!Feet[rear].Down && left > 0 && !(Leaving(rear, order.RearAt) && left > StrokeStep + .16f))
+            {
+                ref var swing = ref swings[rear];
+                swing.To = order.RearAt; swing.ToYaw = order.RearYaw; swing.Set = swing.ForStroke = true;
+                if (swing.Left > left - .16f) Within(ref swing, Mathf.Max(.04f, left - .16f));
+            }
+            if (!Feet[lead].Down)
+            {
+                ref var swing = ref swings[lead];
+                if (!swing.Set && left > LongestStep) return false;
+                if (Leaving(lead, order.LeadAt) && left > .20f) return true;
+                swing.To = order.LeadAt; swing.ToYaw = order.LeadYaw; swing.Set = swing.ForStroke = true; swing.Strike = 16;
+                Within(ref swing, left);
+                return true;
+            }
+            if ((Feet[lead].At - order.LeadAt).magnitude < .04f && left < StrokeStep) return true;
+            if (Feet[rear].Down)
+            {
+                if (left <= StrokeStep) { LeadStep(order); return true; }
+                if (left < BackStep - .06f && (Feet[rear].At - order.RearAt).magnitude > .16f && x.Velocity.magnitude < 1.2f) { RearStep(order); return true; }
+                return false;
+            }
+            // No time to wait for the back foot.
+            if (left <= .15f) LeadStep(order);
+            return true;
+        }
+    }
+}

@@ -1,0 +1,351 @@
+using UnityEngine;
+
+namespace SquashClash.Runtime.Visual
+{
+    // Titan Motion: how the body of a drawn player is carried. The feet are planted on the court (Footwork), the hips travel
+    // over them, the legs join the two, and the trunk turns apart from the hips. A stroke is prepared before the ball
+    // arrives because gameplay already knows when and where it will: the weight goes back, the lead foot lands just before
+    // the contact and the hips lead the shoulders through it. VIEW ONLY: it reads copies and returns a pose; the drawn hips
+    // may lean away from the point gameplay gives the body, never move that point.
+    // Figure space: x lateral, y from the floor, -z toward the front wall; positive yaw turns toward -x.
+    public sealed class AthleteMotion
+    {
+        // DEV toggle, on by default: off draws the previous legs and hips, for a side by side comparison.
+        public static bool Enabled { get; set; } = true;
+
+        public struct Input
+        {
+            public float Dt;
+            // The drawn root, its real speed and where gameplay is taking it.
+            public Vector2 Root, Velocity, Target;
+            public RootPath Path;
+            // Ready: a rally is on. Still: the figure stands where it is told (waiting to serve).
+            public bool Approaching, Ready, Still;
+            public StrokeCue Stroke;
+            // How low the player stands without a stroke, and what the split step adds.
+            public float Crouch, SplitHip, Tired;
+            // Where the ball is seen from the body, in degrees of yaw.
+            public float BallYaw;
+            // How far a finger has pulled the stroke back (0 when nobody is aiming).
+            public float Pull;
+        }
+
+        public const float ThighLength = .40f, ShinLength = .40f, HipJoint = .095f, StandingHip = .80f, AnkleHeight = .08f;
+        // A leg is never drawn straighter than this.
+        private const float LegReach = .785f;
+        private const float ToePivot = .195f, HeelPivot = .085f;
+        // The springs answer this much later than they are asked: the stroke asks that much earlier.
+        private const float BodySpeed = 22, Ahead = 2 / BodySpeed;
+        private const float StepsCounted = .72f;
+
+        public readonly Footwork Feet = new Footwork();
+        private Spring swayX, swayZ, drop, pelvis, chest, pitch, tiltX, tiltZ, low;
+        private Vector2 lastVelocity, accel, root;
+        private float clock, coil, before = float.MaxValue;
+        private bool started;
+
+        // The pose, in figure space.
+        public Vector3 Hip { get; private set; }
+        public Quaternion Spine { get; private set; } = Quaternion.identity;
+        public Quaternion Lean { get; private set; } = Quaternion.identity;
+        public float Pitch => pitch.X;
+        public float PelvisYaw => pelvis.X;
+        public float ChestYaw => chest.X;
+        // 0 standing .. 1 running, and which leg is ahead (-1 .. 1, positive when the +x foot leads) for the arms.
+        public float Run { get; private set; }
+        public float Swing { get; private set; }
+        // The full lunge of a short ball, 0 .. 1, and the ordinary step into any other one.
+        public float Lunge { get; private set; }
+        public float Drive { get; private set; }
+        public float Load { get; private set; }
+        // How much the shoulders are turned for a stroke, 0 .. 1.
+        public float Coil => coil;
+        public int LeadFoot { get; private set; }
+        public readonly Vector3[] Joint = new Vector3[2], Knee = new Vector3[2], Ankle = new Vector3[2], ShoeAt = new Vector3[2];
+        public readonly Quaternion[] Shoe = { Quaternion.identity, Quaternion.identity };
+        private readonly float[] roll = new float[2], lifted = new float[2];
+
+        private static Vector2 Toward(float yaw) => Footwork.Place(Vector2.zero, yaw, Vector2.up);
+        private static float Smooth(float from, float to, float x) { float t = Mathf.Clamp01((x - from) / (to - from)); return t * t * (3 - 2 * t); }
+
+        // 1 for a ball at the front wall, 0 from mid court back (the same court distances as MobilityPose).
+        public static float Frontness(float z) => 1 - Smooth(2.2f, 3.6f, z);
+
+        // What the stroke, the run and the ready stance ask of the body in this frame; the springs carry it there.
+        private struct Aim
+        {
+            public float Pelvis, Chest, Drop, Pitch, FootYaw;
+            public Vector2 Sway, Tilt;
+            public Footwork.Stance Stance;
+            public Footwork.Order Order;
+        }
+
+        // A cut: the player is simply standing on the new spot, with nothing left of what it was doing.
+        public void Place() { started = false; Feet.Reset(); }
+
+        public void Step(in Input x)
+        {
+            float dt = x.Dt;
+            if ((x.Root - root).magnitude > Footwork.Teleport) Place();
+            root = x.Root;
+            if (!started) { lastVelocity = x.Velocity; accel = Vector2.zero; coil = 0; }
+            if (dt > 0)
+            {
+                clock += dt;
+                var now = Vector2.ClampMagnitude((x.Velocity - lastVelocity) / dt, 9);
+                accel = Vector2.Lerp(accel, x.Still ? Vector2.zero : now, 1 - Mathf.Exp(-dt * 9));
+                lastVelocity = x.Velocity;
+            }
+            var aim = Carry(x);
+            if (!started)
+            {
+                started = true;
+                pelvis.Snap(aim.Pelvis); chest.Snap(aim.Chest); drop.Snap(aim.Drop); pitch.Snap(aim.Pitch); low.Snap(0);
+                swayX.Snap(0); swayZ.Snap(0); tiltX.Snap(0); tiltZ.Snap(0);
+            }
+            var cue = x.Stroke;
+            Lunge = Drive = Load = 0;
+            // The turn builds up from the first step toward the ball and is let go slowly: a volley that is left to bounce does
+            // not unwind the body and wind it again.
+            bool played = cue.Exists && cue.Seconds <= 0;
+            float early = Early(cue);
+            float turn = !cue.Exists || x.Still ? 0 : played ? 1 - StrokeTiming.Released(early) :
+                Mathf.Max(x.Ready ? StrokeTiming.EarlyTurn : 0, StrokeTiming.Between(StrokeTiming.TurnFrom, StrokeTiming.TurnBy, early));
+            coil = turn > coil ? Mathf.MoveTowards(coil, turn, dt * (cue.Sudden ? 14 : 4.5f)) : Mathf.MoveTowards(coil, turn, dt * (played ? 9 : 1.6f));
+            if (cue.Exists && !x.Still) Stroke(x, cue, early, ref aim);
+            if (dt > 0) before = cue.Exists ? cue.Seconds : float.MaxValue;
+
+            pelvis.Step(aim.Pelvis, 16, dt); chest.Step(aim.Chest, x.Still ? 80 : BodySpeed, dt); drop.Step(aim.Drop, cue.Sudden ? 26 : 18, dt); pitch.Step(aim.Pitch, 18, dt);
+            swayX.Step(aim.Sway.x, 18, dt); swayZ.Step(aim.Sway.y, 18, dt); tiltX.Step(aim.Tilt.x, 12, dt); tiltZ.Step(aim.Tilt.y, 12, dt);
+            Feet.Step(dt, new Footwork.Frame
+            {
+                Root = x.Root, Velocity = x.Still ? Vector2.zero : x.Velocity, Yaw = aim.FootYaw, Path = x.Path, Stance = aim.Stance, Stroke = aim.Order
+            });
+            Balance(x);
+        }
+
+        // The springs answer late, so the body is asked early. A stroke nobody announced is played through from its start instead.
+        private static float Early(in StrokeCue cue) => cue.Seconds + Ahead * (cue.Sudden ? Mathf.Lerp(1, -1, -cue.Seconds / .16f) : -1);
+
+        // Running, stopping and waiting: where the body faces, how it leans and where the feet rest.
+        private Aim Carry(in Input x)
+        {
+            float speed = x.Velocity.magnitude;
+            Run = Smooth(.35f, 1.4f, speed);
+            float facing = 0;
+            if (speed > .05f)
+            {
+                float course = Mathf.Atan2(-x.Velocity.x, -x.Velocity.y) * Mathf.Rad2Deg, away = Mathf.Abs(course);
+                // Forward and sideways it runs where it is going. Back to the T it backpedals; to a deep ball it turns and goes.
+                bool deep = x.Approaching && (x.Target - x.Root).magnitude > .9f;
+                facing = Mathf.Sign(course) * (away <= 110 ? Mathf.Min(away, 78) : deep ? 96 : Mathf.Lerp(78, 0, (away - 110) / 55)) * Run;
+            }
+            float ready = x.Ready ? 1 : 0, wide = Mathf.Lerp(.17f, .25f, ready);
+            // On its toes while the rally is on: a quick small spring in the knees, never quite still.
+            float spring = Mathf.Sin(clock * 10.5f) * .009f * ready * (1 - Run);
+            return new Aim
+            {
+                Pelvis = facing, FootYaw = facing,
+                Chest = Mathf.Lerp(Mathf.Clamp(x.BallYaw, -40, 40) * .3f * ready, facing * .62f, Run),
+                Drop = x.Crouch + .02f * Run + spring,
+                Pitch = -8 - 45 * x.Crouch - 6 * Run * Mathf.Clamp01(Vector2.Dot(x.Velocity, Toward(pelvis.X)) / 3),
+                Tilt = Vector2.ClampMagnitude(accel * 1.9f, 13),
+                Stance = new Footwork.Stance { Left = new Vector2(-wide, 0), Right = new Vector2(wide, 0) }
+            };
+        }
+
+        private void Stroke(in Input x, in StrokeCue cue, float early, ref Aim aim)
+        {
+            float s = cue.Seconds, depth = Mathf.Clamp01(cue.Depth), toBall = -cue.Side;
+            // Still running, the legs run: only the shoulders prepare.
+            float there = s < .36f ? 1 : 1 - Smooth(.35f, 1.3f, (cue.Body - x.Root).magnitude);
+            float hold = coil * there, drive = StrokeTiming.Drive(early), load = StrokeTiming.Load(early) * there;
+            float finish = StrokeTiming.Between(0, StrokeTiming.FinishBy, early);
+            Drive = StrokeTiming.Drive(s); Load = StrokeTiming.Load(s) * there; Lunge = Drive * Frontness(cue.Body.y);
+
+            // The racket leg leads every backhand and the lunges; with time, a forehand is hit off the other foot, side on.
+            int near = cue.Side < 0 ? 0 : 1;
+            // A stroke nobody announced leaves no time to cross.
+            bool open = cue.Sudden || !cue.Across && depth > .5f;
+            // Chosen before the last steps are counted, or on the spot for a stroke nobody announced, and then kept.
+            if (s > StepsCounted || before > StepsCounted || s > before + .02f) LeadFoot = open ? near : 1 - near;
+            open = LeadFoot == near;
+
+            // Degrees toward the ball side: loaded, at the contact, at the finish.
+            var hips = cue.Across ? open ? new Vector3(58, 50, 40) : new Vector3(76, 62, 50) : open ? new Vector3(56, 44, 22) : new Vector3(70, 54, 26);
+            var shoulders = cue.Across ? new Vector3(106, cue.Sudden ? 102 : 80, cue.Sudden ? 80 : 62) : open ? new Vector3(88, 34, -26) : new Vector3(96, 40, -20);
+            // A ball at the front is run onto: the last step goes to the front wall more than across the court.
+            float front = Frontness(cue.Body.y);
+            hips = Vector3.Lerp(hips, new Vector3(Mathf.Min(hips.x, 52), Mathf.Min(hips.y, 40), Mathf.Min(hips.z, 22)), front);
+            float quiet = cue.Shape == CharacterView.StrokeShape.Volley ? .55f : cue.Shape == CharacterView.StrokeShape.Drop ? .7f : 1, square = shoulders.y;
+            shoulders = new Vector3(square + (shoulders.x - square) * quiet, square, square + (shoulders.z - square) * quiet);
+            if (cue.Missed) shoulders.z -= 34;
+            if (cue.Sudden) { hips.x = hips.y; shoulders.x = shoulders.y; }
+            else
+            {
+                // The whole body opens to a ball that is met ahead of it and turns further round for one that has gone past.
+                var way = new Vector2(cue.Contact.x, cue.Contact.z) - cue.Body;
+                float round = Mathf.Atan2(Mathf.Max(.05f, way.x * cue.Side), -way.y) * Mathf.Rad2Deg - 90;
+                round = Mathf.Clamp(round, -50, 50) * .5f * Mathf.Clamp01(way.magnitude / .5f);
+                hips.x = Mathf.Min(hips.x + round, 100); hips.y = Mathf.Min(hips.y + round, 92); hips.z += round * .6f;
+                shoulders.x = Mathf.Min(shoulders.x + round, 120); shoulders.y = Mathf.Min(shoulders.y + round, 104); shoulders.z += round * .4f;
+            }
+            aim.Pelvis = Mathf.Lerp(aim.Pelvis, toBall * StrokeTiming.Turn(early, StrokeTiming.PelvisFrom, hips.x, hips.y, hips.z), hold);
+            aim.Chest = Mathf.Lerp(aim.Chest, toBall * StrokeTiming.Turn(early, StrokeTiming.ChestFrom, shoulders.x + 10 * x.Pull, shoulders.y, shoulders.z), coil);
+
+            // The hips wait behind the point of the body, over the back foot, and go through it with the ball.
+            var into = Toward(toBall * hips.y);
+            float back = -Mathf.Lerp(.15f, .26f, depth), through = Mathf.Lerp(.05f, .15f, depth);
+            float rock = Mathf.Sin(clock * 6.3f) * .012f * load;
+            aim.Sway = into * Mathf.Lerp((back + rock) * load, through + .03f * finish, drive);
+            // The front leg pushes the body away: the hips stay over it a moment after gameplay has started the way back.
+            if (s <= 0) aim.Sway += Vector2.ClampMagnitude(cue.Body - x.Root, .24f) * (.7f * (1 - StrokeTiming.Between(-.12f, -.52f, s)));
+            float bottom = Mathf.Lerp(Mathf.Lerp(.10f, .24f, depth), .385f, front) + (cue.Shape == CharacterView.StrokeShape.Drop ? .03f : cue.Shape == CharacterView.StrokeShape.Volley ? -.03f : 0);
+            aim.Drop = Mathf.Lerp(aim.Drop, .095f + .03f * StrokeTiming.Between(StrokeTiming.TurnBy, StrokeTiming.CoilBy, early), load);
+            aim.Drop = Mathf.Lerp(aim.Drop, bottom - (cue.Shape == CharacterView.StrokeShape.Lob ? .05f : .015f) * finish, drive);
+            float bend = 15 + 15 * depth + 14 * Mathf.Clamp01((.75f - cue.Contact.y) / .4f);
+            aim.Pitch = Mathf.Lerp(aim.Pitch, -11, load);
+            aim.Pitch = Mathf.Lerp(aim.Pitch, -Mathf.Lerp(bend, 9 + 9 * depth, finish), drive);
+            aim.Tilt = Vector2.Lerp(aim.Tilt, new Vector2(cue.Side, 0) * (cue.Across ? 3 : 7 + 5 * depth), drive);
+
+            // The spots on the floor, along the way the hips face at the contact and each foot on its own side.
+            if (there < .5f || cue.Offered && Run > .2f) return;
+            float lead = LeadFoot == 0 ? -1 : 1, spot = toBall * hips.y, wide = open || cue.Across ? .11f : .16f;
+            float behind = -Mathf.Lerp(.42f, .62f, depth), ahead = through + Mathf.Lerp(.27f, .43f, depth);
+            aim.Order = new Footwork.Order
+            {
+                Active = !cue.Offered && s > StrokeTiming.HoldUntil - (cue.Sudden ? .08f : .04f * depth), Lead = LeadFoot, LandIn = cue.Sudden ? s + StrokeTiming.SuddenStep : s - StrokeTiming.LandBefore,
+                LeadAt = Footwork.Place(cue.Body, spot, new Vector2(lead * wide, ahead)), RearAt = Footwork.Place(cue.Body, spot, new Vector2(-lead * wide, behind)),
+                LeadYaw = spot - lead * 4, RearYaw = spot + lead * 30
+            };
+            if (s <= 0 || coil < .25f) return;
+            // Waiting for it side on: the back foot already where it will push from, the front one light and close.
+            aim.FootYaw = spot;
+            Vector2 light = new Vector2(lead * (wide + .02f), behind + .34f), push = new Vector2(-lead * wide, behind);
+            aim.Stance = lead < 0 ? new Footwork.Stance { Left = light, Right = push, LeftYaw = 4, RightYaw = -30 } :
+                new Footwork.Stance { Left = push, Right = light, LeftYaw = 30, RightYaw = -4 };
+        }
+
+        // Where the hand without the racket goes, in figure space, and which way its elbow points. Arm: 0 at -x, 1 at +x.
+        public Vector3 FreeHand(int arm, Vector3 hip, Quaternion spine, in StrokeCue cue, out Vector3 elbow)
+        {
+            float s = arm == 0 ? -1 : 1;
+            elbow = spine * new Vector3(s * .7f, -.5f, .5f);
+            var guard = new Vector3(s * .27f, .27f, -.30f);
+            // Running, each arm goes with the opposite leg.
+            var run = new Vector3(s * .27f, .24f + .06f * Mathf.Abs(Swing), -.10f - s * Swing * .26f);
+            var hand = Vector3.Lerp(guard, run, Run * (1 - .6f * coil));
+            if (cue.Exists)
+            {
+                float early = Early(cue), drive = StrokeTiming.Drive(early), finish = StrokeTiming.Between(0, StrokeTiming.FinishBy, early);
+                // Forehand: it points at the ball while the shoulders are turned, then gets out of the way. Backhand: it helps to
+                // take the racket back and opens behind as the racket comes through. Low lunges need it out for balance.
+                var point = cue.Across ? new Vector3(s * .06f, .42f, -.32f) : new Vector3(s * .30f, .50f, -.40f);
+                var through = cue.Across ? new Vector3(s * .66f, .52f, .24f) : new Vector3(s * .52f, .40f, .10f);
+                var end = cue.Across ? new Vector3(s * .60f, .44f, .22f) : new Vector3(s * .40f, .26f, .04f);
+                hand = Vector3.Lerp(hand, point, coil * (1 - drive));
+                hand = Vector3.Lerp(hand, Vector3.Lerp(through, end, finish), drive);
+            }
+            return hip + spine * hand;
+        }
+
+        // The hips over the feet: they never rise above what the planted legs can reach.
+        private void Balance(in Input x)
+        {
+            var ahead = Toward(pelvis.X);
+            float left = Vector2.Dot(Feet.Feet[0].At - x.Root, ahead), right = Vector2.Dot(Feet.Feet[1].At - x.Root, ahead);
+            Swing = Mathf.Clamp((right - left) / .6f, -1, 1);
+            // Down when a foot passes under the body, up when the legs are apart: the weight of every step.
+            float bounce = (Mathf.Abs(Swing) - .5f) * .035f * Run;
+            float alive = Mathf.Sin(clock * 2.4f) * (.006f + .012f * x.Tired) * (1 - Run) * (1 - Drive);
+            var hip = new Vector3(swayX.X, StandingHip - drop.X + bounce + alive + x.SplitHip, swayZ.X);
+            hip.y -= low.Step(Mathf.Max(0, hip.y - Highest(hip)), 30, x.Dt);
+            Hip = hip;
+            var tilt = new Vector2(tiltX.X, tiltZ.X); float angle = tilt.magnitude;
+            var lean = angle > .01f ? Quaternion.AngleAxis(angle, Vector3.Cross(Vector3.up, new Vector3(tilt.x, 0, tilt.y) / angle)) : Quaternion.identity;
+            Lean = lean; Spine = lean * Quaternion.Euler(pitch.X, chest.X, 0);
+        }
+
+        private float Highest(Vector3 hip)
+        {
+            float highest = float.MaxValue; var turn = Quaternion.Euler(0, pelvis.X, 0);
+            for (int i = 0; i < 2; i++)
+            {
+                if (!Feet.Feet[i].Down) continue;
+                var ankle = AnkleOf(Feet.Feet[i], 48); var joint = hip + turn * new Vector3(i == 0 ? -HipJoint : HipJoint, 0, 0);
+                float flat = new Vector2(ankle.x - joint.x, ankle.z - joint.z).sqrMagnitude;
+                highest = Mathf.Min(highest, ankle.y + Mathf.Sqrt(Mathf.Max(.01f, LegReach * LegReach - flat)));
+            }
+            return highest;
+        }
+
+        // The ankle of a shoe on the floor, rolled over its toes (positive pitch) or over its heel (negative).
+        private Vector3 AnkleOf(in Footwork.Foot foot, float roll)
+        {
+            var pivot = new Vector3(0, 0, roll >= 0 ? -ToePivot : HeelPivot);
+            var ankle = pivot + Quaternion.Euler(-roll, 0, 0) * (new Vector3(0, AnkleHeight, 0) - pivot);
+            return new Vector3(foot.At.x - root.x, foot.Height, foot.At.y - root.y) + Quaternion.Euler(0, foot.Yaw, 0) * ankle;
+        }
+
+        // The legs, once the hips are final (the racket arm may still have pulled them). Heel: how much the finish of a stroke
+        // lifts the back heel, 0 .. 1.
+        public void SolveLegs(Vector3 hip, float heel)
+        {
+            var turn = Quaternion.Euler(0, pelvis.X, 0); var ahead = Toward(pelvis.X);
+            for (int i = 0; i < 2; i++)
+            {
+                float side = i == 0 ? -1 : 1; ref var foot = ref Feet.Feet[i];
+                Joint[i] = hip + turn * new Vector3(side * HipJoint, 0, 0);
+                // The heel comes up when the body has gone past the foot, and further if the leg needs it.
+                float behind = Vector2.Dot(new Vector2(hip.x, hip.z) + root - foot.At, ahead);
+                float raise = 34 * Smooth(.12f, .52f, behind);
+                if (i == LeadFoot) raise = Mathf.Max(raise, 20 * Load); else raise += 14 * heel;
+                if (foot.Down)
+                {
+                    raise = Mathf.Max(foot.Pitch, raise);
+                    roll[i] = foot.Pitch >= 0 || raise > 0 ? Raise(foot, Joint[i], Mathf.Max(0, raise)) : foot.Pitch;
+                    lifted[i] = roll[i];
+                }
+                else
+                {
+                    // It leaves the floor with the heel it had, and one that comes down behind the body lands on its toes.
+                    float swung = Mathf.Max(foot.Pitch, lifted[i] * (1 - Smooth(0, .45f, foot.Phase)));
+                    roll[i] = raise > 1 ? Mathf.Lerp(swung, raise, Smooth(.55f, 1, foot.Phase)) : swung;
+                }
+                var ankle = AnkleOf(foot, roll[i]);
+                var pose = Quaternion.Euler(0, foot.Yaw, 0) * Quaternion.Euler(-roll[i], 0, 0);
+                var knee = Quaternion.Euler(0, Mathf.LerpAngle(pelvis.X, foot.Yaw, .5f), 0) * new Vector3(side * .16f, 0, -1);
+                Knee[i] = VisualKit.Joint(Joint[i], ankle, ThighLength, ShinLength, knee, out var end);
+                Ankle[i] = end; Shoe[i] = pose; ShoeAt[i] = end + pose * new Vector3(0, -.03f, -.05f);
+            }
+        }
+
+        // Where the soft shadow belongs: under the feet and the hips, long when the legs are apart. Nothing at all for a player
+        // who stands, whose shadow is the one it always was. Stretch in metres along Yaw.
+        public void Shade(out Vector3 shift, out float yaw, out float stretch)
+        {
+            const float slack = .05f;
+            var a = Feet.Feet[0].At - root; var b = Feet.Feet[1].At - root;
+            var under = (a + b) * .3f + new Vector2(Hip.x, Hip.z) * .4f; float off = under.magnitude;
+            under = off > slack ? under * ((off - slack) / off) : Vector2.zero;
+            shift = new Vector3(under.x, 0, under.y);
+            var apart = b - a;
+            stretch = Mathf.Max(0, apart.magnitude - .58f);
+            // The quad is long across the court: it turns with the feet as they open.
+            yaw = stretch > 0 ? -Mathf.Atan2(apart.y, apart.x) * Mathf.Rad2Deg * Smooth(0, .22f, stretch) : 0;
+        }
+
+        // The smallest heel rise, from `least`, that lets the leg reach the ankle.
+        private float Raise(in Footwork.Foot foot, Vector3 joint, float least)
+        {
+            if ((AnkleOf(foot, least) - joint).magnitude <= LegReach) return least;
+            float from = least, to = 62;
+            for (int n = 0; n < 8; n++)
+            {
+                float middle = (from + to) * .5f;
+                if ((AnkleOf(foot, middle) - joint).magnitude > LegReach) from = middle; else to = middle;
+            }
+            return to;
+        }
+    }
+}
