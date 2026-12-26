@@ -115,7 +115,11 @@ namespace SquashClash.Runtime.Menu
             if (won && progress.IsOpen(careerStage + 1)) nextStage = careerStage + 1;
             if (title)
             {
-                if (stage.LegacyNumber == 16) return CareerLadder.ChampionText;
+                if (stage.LegacyNumber == 16)
+                {
+                    if (gate == stage.TourIndex + 1) ResultGoals += "\n" + Gate(Tour, progress, gate);
+                    return CareerLadder.ChampionText;
+                }
                 if (gate == stage.TourIndex + 1) return Gate(Tour, progress, gate);
                 return destination.Reward;
             }

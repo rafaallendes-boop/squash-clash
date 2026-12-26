@@ -897,7 +897,9 @@ namespace SquashClash.Runtime.Rally
                 return;
             }
             // A point just won makes its digit pulse; a reset to zero (rematch) does not.
-            int liveHuman=series?.Human??rally.HumanPoints,liveRival=series?.Rival??rally.RivalPoints;
+            // On the World Tour result, keep the header and the card on the same finished game.
+            var scoreGame = over != 0 && rally.Stage != null ? rally.Match : series;
+            int liveHuman=scoreGame?.Human??rally.HumanPoints,liveRival=scoreGame?.Rival??rally.RivalPoints;
             if(scoreHuman!=liveHuman){if(scoreHuman>=0&&liveHuman>scoreHuman)pulseHuman=PulseSeconds;scoreHuman=liveHuman;humanPoints.text=scoreHuman.ToString();}
             if(scoreRival!=liveRival){if(scoreRival>=0&&liveRival>scoreRival)pulseRival=PulseSeconds;scoreRival=liveRival;rivalPoints.text=scoreRival.ToString();}
             int tie=rally.Match!=null&&rally.Match.TiedAtTarget?1:0;
