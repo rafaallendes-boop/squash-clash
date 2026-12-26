@@ -9,45 +9,58 @@ namespace SquashClash.Core.Rally
     // One stage of «Camino a Los Ángeles»: a rival at a fixed style and level, at an event in a city.
     public sealed class CareerStage
     {
-        public readonly int Number;public readonly string City,Rival;public readonly RivalStyleId Style;public readonly AiLevel Level;
-        public string Quote => "";
-        public MatchFormat Format => MatchFormat.Seven;
-        public CourtThemeId Court => CourtThemes.ForStage(Number - 1);
-        // Where the match is drawn: the grand final on the Show Court (spec 2026-12-21-show-court-trails-shadows), every other stage on its
-        // stretch. Looks only: the rules below read Court, never Venue.
-        public CourtThemeId Venue => BestOfThree ? CourtThemeId.Show : Court;
-        // Four chapters of four (spec 2026-12-21-camino-los-angeles-expansion): read from the number, since chapters III and IV share the night court.
-        public int Chapter => (Number - 1) / CareerLadder.StagesPerChapter + 1;
-        public string ChapterName => Loc.Get("career.chapter." + Chapter);
-        public bool BestOfThree => Number == CareerLadder.Stages.Count;
-        public bool IsBoss => BestOfThree || Number % CareerLadder.StagesPerChapter == 0;
-        public bool IsMiniBoss => !IsBoss && CareerLadder.Stages[Number].IsBoss;
+        private readonly WorldStage world;
+        private readonly string city, spanishEvent;
+        public readonly int Number;
+        public readonly string Rival;
+        public readonly RivalStyleId Style;
+        public readonly AiLevel Level;
+        public string City => world?.City ?? city;
+        public string Event => world?.Event ?? (Loc.Has("career.event." + Number) ? Loc.Get("career.event." + Number) : spanishEvent);
+        public string Scout => world?.Scout ?? Loc.Get("career.scout." + Number);
+        public string Quote => world?.Quote ?? (IsBossMatch ? Loc.Get("career.quote." + Number) : "");
+        public CourtThemeId Court => world?.Legacy?.Court ?? world?.Venue ?? CourtThemes.ForStage(Number - 1);
+        public CourtThemeId Venue => world?.Venue ?? (BestOfThree ? CourtThemeId.Show : Court);
+        public int Chapter => world != null ? world.TourIndex + 1 : (Number - 1) / CareerLadder.StagesPerChapter + 1;
+        public string ChapterName => world?.Tour.Name ?? Loc.Get("career.chapter." + Chapter);
+        public MatchFormat Format => world?.Format ?? (Number == CareerLadder.Stages.Count ? MatchFormat.BestOfThree : MatchFormat.Seven);
+        public bool BestOfThree => Format == MatchFormat.BestOfThree;
+        public bool IsBoss => world?.Champion ?? (BestOfThree || Number % CareerLadder.StagesPerChapter == 0);
+        public bool IsMiniBoss => !IsBoss && (world != null ? world.Persona != RivalPersonaId.None : CareerLadder.Stages[Number].IsBoss);
         public bool IsBossMatch => IsBoss || IsMiniBoss;
+        internal RivalPersonaId? ConfiguredPersona => world?.Persona;
 
-        // Stages 1-8 keep the crowd they had. From there a straight line ends at the final's 1.08, as before the road grew.
-        public float CrowdScale => Number <= 8
-            ? .68f + .05f * (Number - (Chapter - 1) - (IsBoss ? 1f : IsMiniBoss ? .5f : 0f))
+        // Keep the original crowd curve and cap later events at the Los Angeles final's volume.
+        public float CrowdScale => world != null ? world.Legacy?.CrowdScale ?? (IsBoss ? 1.08f : IsMiniBoss ? 1.06f : 1.02f)
+            : Number <= 8 ? .68f + .05f * (Number - (Chapter - 1) - (IsBoss ? 1f : IsMiniBoss ? .5f : 0f))
             : .98f + .0125f * (Number - 8);
+
+        private static readonly double[] BossFactors = { .85, .80, .775, .75 };
+        internal double Accuracy => world?.Accuracy ?? (!IsBossMatch ? 1 :
+            IsMiniBoss ? (1 + BossFactors[Chapter - 1]) / 2 : BossFactors[Chapter - 1]);
 
         // The per-point brain receives this value. The shared style and match parameters stay intact.
         public AiDifficulty Difficulty(RallyParams p)
         {
             var d = RivalStyle.Difficulty(p, Style, Level);
             if (!IsBossMatch) return d;
-            double factor = BossFactors[Chapter - 1];
-            if (IsMiniBoss) factor = (1 + factor) / 2;
+            double factor = Accuracy;
             return new AiDifficulty(d.PerceptionS, d.StanceSigma, d.AimSigma * factor,
                 d.PowerSigma * factor, d.TimingSigmaMs, d.Temperature);
         }
 
-        private static readonly double[] BossFactors = { .85, .80, .775, .75 };
-        private readonly string spanishEvent;
-        // The event's name in the player's language (career.event.N); cities and rivals are names and stay as they are.
-        public string Event=>Loc.Has("career.event."+Number)?Loc.Get("career.event."+Number):spanishEvent;
-        // One line of advice against this stage's rival, in the player's language (career.scout.N).
-        public string Scout=>Loc.Get("career.scout."+Number);
-        public CareerStage(int number,string @event,string city,string rival,RivalStyleId style,AiLevel level)
-        {Number=number;spanishEvent=@event;City=city;Rival=rival;Style=style;Level=level;}
+        public CareerStage(int number, string @event, string city, string rival, RivalStyleId style, AiLevel level)
+        {
+            Number = number;
+            spanishEvent = @event;
+            this.city = city;
+            Rival = rival;
+            Style = style;
+            Level = level;
+        }
+
+        internal CareerStage(WorldStage world, int number, string rival, RivalStyleId style, AiLevel level)
+            : this(number, null, null, rival, style, level) => this.world = world;
     }
     // «Camino a Los Ángeles» (spec 2026-12-11-camino-a-lima, grown by 2026-12-21-camino-los-angeles-expansion): sixteen matches in four chapters, from
     // the club to the final in Los Ángeles. Stage 1 is open; winning a

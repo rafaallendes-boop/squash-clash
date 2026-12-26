@@ -63,6 +63,7 @@ namespace SquashClash.Core.Rally
         public static RivalPersona For(CareerStage stage)
         {
             if (stage == null) return null;
+            if (stage.ConfiguredPersona is RivalPersonaId id) return Get(id);
             switch (stage.Number)
             {
                 case 3: return MoverPersona;         // Pancho Sanhueza: «Si me das la T, te hago correr.»

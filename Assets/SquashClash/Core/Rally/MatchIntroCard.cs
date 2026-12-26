@@ -61,7 +61,7 @@ namespace SquashClash.Core.Rally
             IReadOnlyList<PlayerAttribute> bars, string playerName = null)
         {
             var card = Build(catalog, player, stage.Style, stage.Level,
-                stage.BestOfThree ? MatchFormat.BestOfThree : MatchFormat.Seven, stage.Venue, bars, playerName);
+                stage.Format, stage.Venue, bars, playerName);
             card.Place = stage.Event;
             int space = stage.Rival.IndexOf(' ');
             card.Rival.FirstName = space < 0 ? "" : stage.Rival.Substring(0, space);
@@ -71,7 +71,7 @@ namespace SquashClash.Core.Rally
                 card.Rival.Stance = MatchIntroStance.OwnsTheT;
                 card.Player.Stance = StanceForProfile(card.Player.ProfileId);
             }
-            if (stage.IsMiniBoss) card.Quote = Loc.Get("career.quote." + stage.Number);
+            if (stage.IsMiniBoss) card.Quote = stage.Quote;
             return card;
         }
 

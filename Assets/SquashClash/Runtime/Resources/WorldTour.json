@@ -1,0 +1,626 @@
+{
+  "version": 1,
+  "profiles": [
+    {
+      "id": "club-deep",
+      "style": "Fondista",
+      "level": "Easy",
+      "persona": "None",
+      "accuracyPermille": 1000
+    },
+    {
+      "id": "club-attack",
+      "style": "Definidor",
+      "level": "Easy",
+      "persona": "None",
+      "accuracyPermille": 1000
+    },
+    {
+      "id": "club-mover",
+      "style": "Fondista",
+      "level": "Easy",
+      "persona": "Mover",
+      "accuracyPermille": 925
+    },
+    {
+      "id": "king-of-the-t",
+      "style": "Completo",
+      "level": "Easy",
+      "persona": "OwnsTheT",
+      "accuracyPermille": 850
+    },
+    {
+      "id": "regional-attack",
+      "style": "Definidor",
+      "level": "Medium",
+      "persona": "None",
+      "accuracyPermille": 1000
+    },
+    {
+      "id": "regional-deep",
+      "style": "Fondista",
+      "level": "Medium",
+      "persona": "None",
+      "accuracyPermille": 1000
+    },
+    {
+      "id": "regional-midcourt",
+      "style": "Definidor",
+      "level": "Medium",
+      "persona": "MidcourtAttacker",
+      "accuracyPermille": 900
+    },
+    {
+      "id": "regional-front",
+      "style": "Completo",
+      "level": "Medium",
+      "persona": "FrontAttacker",
+      "accuracyPermille": 800
+    },
+    {
+      "id": "pro-attack",
+      "style": "Definidor",
+      "level": "Hard",
+      "persona": "None",
+      "accuracyPermille": 1000
+    },
+    {
+      "id": "pro-deep",
+      "style": "Fondista",
+      "level": "Hard",
+      "persona": "None",
+      "accuracyPermille": 1000
+    },
+    {
+      "id": "pro-volley",
+      "style": "Definidor",
+      "level": "Hard",
+      "persona": "Volleyer",
+      "accuracyPermille": 887.5
+    },
+    {
+      "id": "pro-reader",
+      "style": "Completo",
+      "level": "Hard",
+      "persona": "Reader",
+      "accuracyPermille": 775
+    },
+    {
+      "id": "pro-marathon",
+      "style": "Fondista",
+      "level": "Hard",
+      "persona": "Marathoner",
+      "accuracyPermille": 875
+    },
+    {
+      "id": "pro-champion",
+      "style": "Completo",
+      "level": "Hard",
+      "persona": "Champion",
+      "accuracyPermille": 750
+    },
+    {
+      "id": "pro-all-round",
+      "style": "Completo",
+      "level": "Hard",
+      "persona": "None",
+      "accuracyPermille": 1000
+    },
+    {
+      "id": "nile-volley",
+      "style": "Definidor",
+      "level": "Hard",
+      "persona": "Volleyer",
+      "accuracyPermille": 850
+    },
+    {
+      "id": "nile-reader",
+      "style": "Completo",
+      "level": "Hard",
+      "persona": "Reader",
+      "accuracyPermille": 750
+    }
+  ],
+  "tours": [
+    {
+      "id": "chile",
+      "country": "CL",
+      "name": {
+        "es": "Chile",
+        "en": "Chile"
+      },
+      "tagline": {
+        "es": "Toma el ritmo y disputa la T.",
+        "en": "Find your rhythm and fight for the T."
+      },
+      "accent": "#53E2BD",
+      "requiredCups": 0,
+      "stages": [
+        {
+          "id": "nunoa",
+          "legacy": 1,
+          "profile": "club-deep",
+          "format": "Seven",
+          "venue": "Barrio",
+          "technical": {
+            "id": "perfect",
+            "metric": "Perfects",
+            "target": 1
+          },
+          "mastery": {
+            "id": "run",
+            "metric": "PointStreak",
+            "target": 3
+          }
+        },
+        {
+          "id": "vina",
+          "legacy": 2,
+          "profile": "club-attack",
+          "format": "Seven",
+          "venue": "Barrio",
+          "technical": {
+            "id": "drive",
+            "metric": "ForehandPoints",
+            "target": 2
+          },
+          "mastery": {
+            "id": "defend",
+            "metric": "Conceded",
+            "target": 4
+          }
+        },
+        {
+          "id": "biobio",
+          "legacy": 3,
+          "profile": "club-mover",
+          "format": "Seven",
+          "venue": "Barrio",
+          "technical": {
+            "id": "backhand",
+            "metric": "BackhandPoints",
+            "target": 2
+          },
+          "mastery": {
+            "id": "run",
+            "metric": "PointStreak",
+            "target": 4
+          }
+        },
+        {
+          "id": "chile-cup",
+          "legacy": 4,
+          "profile": "king-of-the-t",
+          "format": "Seven",
+          "venue": "Barrio",
+          "technical": {
+            "id": "perfect",
+            "metric": "Perfects",
+            "target": 3
+          },
+          "mastery": {
+            "id": "defend",
+            "metric": "Conceded",
+            "target": 3
+          }
+        }
+      ],
+      "reward": {
+        "es": "Copa de Chile",
+        "en": "Chile Cup"
+      }
+    },
+    {
+      "id": "andes",
+      "country": "CL/AR",
+      "name": {
+        "es": "Los Andes",
+        "en": "The Andes"
+      },
+      "tagline": {
+        "es": "De Santiago a Córdoba, juega al fondo.",
+        "en": "From Santiago to Córdoba, keep it deep."
+      },
+      "accent": "#FF805D",
+      "requiredCups": 5,
+      "stages": [
+        {
+          "id": "metropolitano",
+          "legacy": 5,
+          "profile": "regional-attack",
+          "format": "Seven",
+          "venue": "Cobre",
+          "technical": {
+            "id": "volley",
+            "metric": "Volleys",
+            "target": 1
+          },
+          "mastery": {
+            "id": "run",
+            "metric": "PointStreak",
+            "target": 3
+          }
+        },
+        {
+          "id": "cuyo",
+          "legacy": 6,
+          "profile": "regional-deep",
+          "format": "Seven",
+          "venue": "Cobre",
+          "technical": {
+            "id": "perfect",
+            "metric": "Perfects",
+            "target": 3
+          },
+          "mastery": {
+            "id": "defend",
+            "metric": "Conceded",
+            "target": 4
+          }
+        },
+        {
+          "id": "plata",
+          "legacy": 7,
+          "profile": "regional-midcourt",
+          "format": "Seven",
+          "venue": "Cobre",
+          "technical": {
+            "id": "drive",
+            "metric": "ForehandPoints",
+            "target": 3
+          },
+          "mastery": {
+            "id": "run",
+            "metric": "PointStreak",
+            "target": 4
+          }
+        },
+        {
+          "id": "nacional",
+          "legacy": 8,
+          "profile": "regional-front",
+          "format": "Seven",
+          "venue": "Cobre",
+          "technical": {
+            "id": "backhand",
+            "metric": "BackhandPoints",
+            "target": 3
+          },
+          "mastery": {
+            "id": "defend",
+            "metric": "Conceded",
+            "target": 3
+          }
+        }
+      ],
+      "reward": {
+        "es": "Copa de los Andes",
+        "en": "Andes Cup"
+      }
+    },
+    {
+      "id": "california",
+      "country": "US",
+      "name": {
+        "es": "California",
+        "en": "California"
+      },
+      "tagline": {
+        "es": "Rompe el ritmo antes de que te lean.",
+        "en": "Break the rhythm before they read you."
+      },
+      "accent": "#FF5FA8",
+      "requiredCups": 11,
+      "stages": [
+        {
+          "id": "harbor",
+          "legacy": 9,
+          "profile": "pro-attack",
+          "format": "Seven",
+          "venue": "Noche",
+          "technical": {
+            "id": "perfect",
+            "metric": "Perfects",
+            "target": 4
+          },
+          "mastery": {
+            "id": "run",
+            "metric": "PointStreak",
+            "target": 4
+          }
+        },
+        {
+          "id": "pasadena",
+          "legacy": 10,
+          "profile": "pro-deep",
+          "format": "Seven",
+          "venue": "Noche",
+          "technical": {
+            "id": "backhand",
+            "metric": "BackhandPoints",
+            "target": 3
+          },
+          "mastery": {
+            "id": "defend",
+            "metric": "Conceded",
+            "target": 4
+          }
+        },
+        {
+          "id": "pier",
+          "legacy": 11,
+          "profile": "pro-volley",
+          "format": "Seven",
+          "venue": "Noche",
+          "technical": {
+            "id": "volley",
+            "metric": "Volleys",
+            "target": 2
+          },
+          "mastery": {
+            "id": "run",
+            "metric": "PointStreak",
+            "target": 4
+          }
+        },
+        {
+          "id": "malibu",
+          "legacy": 12,
+          "profile": "pro-reader",
+          "format": "Seven",
+          "venue": "Noche",
+          "technical": {
+            "id": "boast",
+            "metric": "BoastWinners",
+            "target": 1
+          },
+          "mastery": {
+            "id": "defend",
+            "metric": "Conceded",
+            "target": 3
+          }
+        }
+      ],
+      "reward": {
+        "es": "Copa del Pacífico",
+        "en": "Pacific Cup"
+      }
+    },
+    {
+      "id": "los-angeles",
+      "country": "US",
+      "name": {
+        "es": "Los Ángeles",
+        "en": "Los Angeles"
+      },
+      "tagline": {
+        "es": "Cuatro rondas. Un título bajo los focos.",
+        "en": "Four rounds. One title under the lights."
+      },
+      "accent": "#EAFA52",
+      "requiredCups": 18,
+      "stages": [
+        {
+          "id": "la-round",
+          "legacy": 13,
+          "profile": "pro-deep",
+          "format": "Seven",
+          "venue": "Noche",
+          "technical": {
+            "id": "perfect",
+            "metric": "Perfects",
+            "target": 4
+          },
+          "mastery": {
+            "id": "defend",
+            "metric": "Conceded",
+            "target": 4
+          }
+        },
+        {
+          "id": "la-quarter",
+          "legacy": 14,
+          "profile": "pro-attack",
+          "format": "Seven",
+          "venue": "Noche",
+          "technical": {
+            "id": "drive",
+            "metric": "ForehandPoints",
+            "target": 3
+          },
+          "mastery": {
+            "id": "run",
+            "metric": "PointStreak",
+            "target": 4
+          }
+        },
+        {
+          "id": "la-semi",
+          "legacy": 15,
+          "profile": "pro-marathon",
+          "format": "Seven",
+          "venue": "Noche",
+          "technical": {
+            "id": "volley",
+            "metric": "Volleys",
+            "target": 2
+          },
+          "mastery": {
+            "id": "defend",
+            "metric": "Conceded",
+            "target": 4
+          }
+        },
+        {
+          "id": "la-final",
+          "legacy": 16,
+          "profile": "pro-champion",
+          "format": "BestOfThree",
+          "venue": "Show",
+          "technical": {
+            "id": "perfect",
+            "metric": "Perfects",
+            "target": 7
+          },
+          "mastery": {
+            "id": "run",
+            "metric": "PointStreak",
+            "target": 5
+          }
+        }
+      ],
+      "reward": {
+        "es": "Copa de Los Ángeles",
+        "en": "Los Angeles Cup"
+      }
+    },
+    {
+      "id": "egypt",
+      "country": "EG",
+      "name": {
+        "es": "Egipto",
+        "en": "Egypt"
+      },
+      "tagline": {
+        "es": "Del puerto al Nilo, cambia de plan.",
+        "en": "From the coast to the Nile, switch tactics."
+      },
+      "accent": "#FFBB4D",
+      "requiredCups": 25,
+      "stages": [
+        {
+          "id": "alexandria",
+          "legacy": 0,
+          "profile": "pro-all-round",
+          "format": "Seven",
+          "venue": "Cobre",
+          "city": {
+            "es": "Alejandría",
+            "en": "Alexandria"
+          },
+          "rival": "Omar Farid",
+          "event": {
+            "es": "Copa del Faro",
+            "en": "Lighthouse Cup"
+          },
+          "scout": {
+            "es": "Cambia de lado y vuelve a la T.",
+            "en": "Switch sides and return to the T."
+          },
+          "technical": {
+            "id": "backhand",
+            "metric": "BackhandPoints",
+            "target": 3
+          },
+          "mastery": {
+            "id": "defend",
+            "metric": "Conceded",
+            "target": 4
+          }
+        },
+        {
+          "id": "nile",
+          "legacy": 0,
+          "profile": "pro-attack",
+          "format": "Eleven",
+          "venue": "Noche",
+          "city": {
+            "es": "El Cairo",
+            "en": "Cairo"
+          },
+          "rival": "Karim Diab",
+          "event": {
+            "es": "Nocturno del Nilo",
+            "en": "Nile Nights"
+          },
+          "scout": {
+            "es": "No le dejes una pelota corta.",
+            "en": "Keep him deep to stop the attack."
+          },
+          "technical": {
+            "id": "volley",
+            "metric": "Volleys",
+            "target": 3
+          },
+          "mastery": {
+            "id": "run",
+            "metric": "PointStreak",
+            "target": 5
+          }
+        },
+        {
+          "id": "citadel",
+          "legacy": 0,
+          "profile": "nile-volley",
+          "format": "Seven",
+          "venue": "Noche",
+          "city": {
+            "es": "El Cairo",
+            "en": "Cairo"
+          },
+          "rival": "Yusef Said",
+          "event": {
+            "es": "Copa de la Ciudadela",
+            "en": "Citadel Cup"
+          },
+          "scout": {
+            "es": "Eleva el globo por encima de su volea.",
+            "en": "Lob high over his volley."
+          },
+          "quote": {
+            "es": "No espero el bote.",
+            "en": "I never wait for the bounce."
+          },
+          "technical": {
+            "id": "boast",
+            "metric": "BoastWinners",
+            "target": 1
+          },
+          "mastery": {
+            "id": "run",
+            "metric": "PointStreak",
+            "target": 4
+          }
+        },
+        {
+          "id": "giza",
+          "legacy": 0,
+          "profile": "nile-reader",
+          "format": "BestOfThree",
+          "venue": "Show",
+          "city": {
+            "es": "Guiza",
+            "en": "Giza"
+          },
+          "rival": "Rami Nassar",
+          "event": {
+            "es": "Final de las Pirámides",
+            "en": "Pyramids Final"
+          },
+          "scout": {
+            "es": "Alterna largos y cortos antes de que se adapte.",
+            "en": "Mix deep shots and drops before he adapts."
+          },
+          "quote": {
+            "es": "Dos veces es un patrón.",
+            "en": "Twice is a pattern."
+          },
+          "technical": {
+            "id": "perfect",
+            "metric": "Perfects",
+            "target": 8
+          },
+          "mastery": {
+            "id": "defend",
+            "metric": "Conceded",
+            "target": 9
+          }
+        }
+      ],
+      "reward": {
+        "es": "Copa del Nilo",
+        "en": "Nile Cup"
+      }
+    }
+  ]
+}
