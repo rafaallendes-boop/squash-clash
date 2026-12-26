@@ -43,8 +43,9 @@ Todo vive en `Runtime/Visual/Motion/`. `CharacterView` lo alimenta con copias y 
 - **`RootPath`: dónde estará el cuerpo.** Avanza una copia de `PlayerBody` con el código del propio juego. El pronóstico es exacto hasta la siguiente orden. Entre dos puntos avanza una copia de la caminata (`Stroll`), con su partida, su rodeo y su frenada.
 - **`Footwork`: los pies.** Un pie está plantado y no se mueve, o va hacia su próximo apoyo. Da un paso por tres motivos: el cuerpo corre, el cuerpo se detiene o viene un golpe. En el golpe, los dos últimos pasos se cuentan hacia atrás desde el contacto, y el último cae 60 ms antes. Después del golpe, si el cuerpo ya corre, el pie de atrás se va con él.
 - **`StrokeCue` y `StrokeTiming`: el golpe.** El contacto que el juego ya planificó, convertido en curvas puras del tiempo que falta: giro de hombros, carga atrás, paso, cadera, hombros, contacto, terminación y empuje de vuelta. La pose en el contacto es la misma a 30, 60 o 120 cuadros por segundo.
-- **`AthleteMotion`: el cuerpo.** La cadera viaja sobre los pies, el tronco gira aparte y las piernas unen ambos. También dibuja el split-step, la respiración, el cansancio y las rodillas al terminar un punto. Las transiciones pasan por resortes críticamente amortiguados, resueltos de forma exacta.
-- **`RacketPath`: la raqueta del rival.** Baja detrás de la pelota, la cruza y termina al otro lado. El cuadro del golpe la muestra sobre la pelota.
+- **`AthleteMotion`: el cuerpo.** La cadera viaja sobre los pies, el tronco gira aparte y las piernas unen ambos. También dibuja el split-step, la respiración, el cansancio y las rodillas al terminar un punto. Las transiciones pasan por resortes críticamente amortiguados, resueltos de forma exacta. Si la pelota pasó de largo y el dedo todavía no suelta, el cuerpo va detrás de ella. En las estocadas más largas la cadera no se hunde: el pie de atrás despega unos centímetros y la acompaña hasta que se detiene.
+- **`RacketPath`: la raqueta del rival.** Baja detrás de la pelota, la cruza y termina al otro lado. El cuadro del golpe la muestra sobre la pelota. Para ir de un lado al otro, siempre pasa por delante del cuerpo.
+- **La raqueta en la mano, para los dos.** Gira a la velocidad de una muñeca, y las cuerdas y el mango rodean la cabeza y el tronco. Si no hay por dónde, la mano roza la camiseta un cuadro o dos en vez de dar vuelta la raqueta de golpe.
 - **Paralelo o cruzado.** Se distinguen solo después del contacto, por la dirección real de la pelota. En el paralelo el cuerpo queda de lado y la raqueta termina al frente. En el cruzado el pecho se abre y la raqueta sigue la vuelta. Antes del golpe la pose es la misma, para no avisarle al rival.
 - **La mirada.** El jugador que espera en la T sigue la pelota por encima del hombro: el pecho se abre hasta 48° y la cabeza hace el resto. No cambia de hombro hasta que la pelota pasó de largo el centro de la espalda.
 - **`Stroll`: entre un punto y el siguiente.** El juego deja los cuerpos en la T y pone a cada uno en su lugar en el instante del saque. El dibujo camina hasta ahí desde donde terminó el punto, rodea al otro jugador, frena y llega a tiempo. El que perdió va doblado, con la raqueta colgando; el que ganó, erguido. Si no alcanza a llegar, aparece en su lugar, como siempre.
@@ -97,10 +98,15 @@ Cada uno tiene su prueba en `ZTitanMotionTests`, `FootworkTests`, `ZAthleteHandT
 10. La mano libre del rival va con la parte alta de cada bote, a menos de 17 cm.
 11. La cadera, el tronco y los pies en el golpe son los mismos a 30, 60 y 120 cuadros por segundo, con una diferencia máxima de 1,5 cm, 2° y 2 cm a 60 (cuatro veces eso a 30).
 12. El tronco se inclina como máximo 47°, y 29° hacia la cámara. La cadera no baja de 47 cm, o de 41 cm en una estocada junto al frontis.
-13. La raqueta pasa a 16 cm o más de la cabeza y la mano nunca entra en el tronco.
+13. La raqueta pasa a 16 cm o más de la cabeza y la mano no entra en el tronco. La excepción es la mano del jugador cuando la regla E1 lleva las cuerdas por dentro del tronco o por detrás de la espalda: lo cruza en dos cuadros como máximo.
 14. En la T, con la pelota detrás, la cara queda a menos de 40° de ella, o el cuello está girado casi al máximo si la pelota pasa justo por la espalda.
 15. Después del contacto, un cruzado abre el pecho más de 18° y lleva la raqueta más de 18 cm más allá que un paralelo. Antes del contacto nada lo delata, y la raqueta termina siempre por delante del cuerpo.
 16. La repetición encuadra a cada jugador donde está dibujado, también mientras camina a su lugar.
+17. Si el dedo suelta con la pelota 30 cm o más allá del punto previsto, la cadera no pasa de 6 m/s.
+18. En 24 partidos de 30 s, con las cuatro líneas, los tres niveles, las dos manos y un dedo con error de 0 a 90 ms:
+    - ningún zapato apoyado plano se mueve más de 6 mm entre cuadros, la mano no se separa del mango más de 3 cm y se cumple el límite 12;
+    - la cadera pasa de 6 m/s en 2 de cada 100 golpes como máximo;
+    - la mano cruza el tronco, la raqueta la cabeza, o la raqueta gira más de 45° en un cuadro fuera del golpe, solo durante uno o dos cuadros y como máximo en 1 de cada 10 golpes.
 
 Pasar las pruebas no basta: el movimiento se juzga en video, desde la cámara del juego.
 
