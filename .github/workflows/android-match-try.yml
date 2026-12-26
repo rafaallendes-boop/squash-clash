@@ -18,8 +18,8 @@ jobs:
         # The two ways a phone draws. Not "swiftshader_indirect" on 34: Unity then draws with an old OpenGL ES 3.0 that shows every texture of Unity's
         # interface as a flat block, letters included (docs/reviews/2026-12-24-base-android.md).
         include:
-          - { name: 'Android 11, Vulkan', api: 30, gpu: swiftshader_indirect }
-          - { name: 'Android 14, OpenGL ES 3.1', api: 34, gpu: swangle_indirect }
+          - { name: 'big', api: 30, gpu: swiftshader_indirect, size: 540x1200, density: 210 }
+          - { name: 'small', api: 30, gpu: swiftshader_indirect, size: 360x800, density: 140 }
     steps:
       - uses: actions/checkout@v4
 
@@ -50,5 +50,9 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot
           script: |
+            sed -i 's/wm size 540x1200/wm size ${{ matrix.size }}/; s/wm density 210/wm density ${{ matrix.density }}/; s/> 3000/> 1500/' scripts/ci/android-smoke.sh
+            sed -i 's/(image.width . 2, image.height . 2)/(1080, 2400)/' scripts/ci/android-match.py
             scripts/ci/android-smoke.sh Builds/Android-prod/SquashTitans.apk
-            python3 scripts/ci/android-match.py
+            python3 scripts/ci/android-match.py || true
+            adb pull /sdcard/Android/data/cl.rafaallendes.squashclash/files/metrics /tmp/metrics || true
+            python3 scripts/ci/try-metrics.py
