@@ -143,5 +143,88 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find<Button>("career-stage-1").enabledSelf, Is.False);
             Assert.That(PlayerPrefs.GetString(WorldTourStore.Key), Is.EqualTo("{\"version\":9999}"));
         }
+
+        [UnityTest]
+        public IEnumerator FrontierShowsWhichRowPlaysAndWhichIsLocked()
+        {
+            yield return Open();
+            Assert.That(Find<Label>("world-action-1").text, Is.EqualTo("JUGAR"));
+            Assert.That(Shown(Find("world-lock-1")), Is.False);
+            Assert.That(Shown(Find("world-lock-2")), Is.True);
+            Assert.That(Find<Label>("career-lead").text, Does.Contain("Los Andes").And.Contain("Santi Tongoy").And.Contain("0/8"));
+            Assert.That(Find<Label>("career-chapter-2-status").text, Does.Contain("8 COPAS"));
+            Assert.That(Find<Label>("career-chapter-3-status").text, Does.Contain("17 COPAS"));
+            Assert.That(Find<Label>("career-chapter-4-status").text, Does.Contain("26 COPAS"));
+            Assert.That(Find<Label>("career-chapter-5-status").text, Does.Contain("35 COPAS"));
+        }
+
+        [UnityTest]
+        public IEnumerator EgyptFinalCountsConcededPointsAcrossAllGamesAndAwardsOnlyMissingCups()
+        {
+            yield return Open(16);
+            flow.CloseCareer();
+            var progress = Saved;
+            for (int i = 16; i < 19; i++)
+                Assert.That(progress.Record(i, new WorldFacts(true, conceded: 20)), Is.EqualTo(1));
+            Assert.That(WorldTourStore.Save(progress), Is.True);
+            flow.OpenCareer();
+            Click("career-stage-20");
+            Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.CareerPoster));
+            Assert.That(Find<Label>("career-boss-name").text, Is.EqualTo("Rami Nassar"));
+            ZCareerPrefs.SkipPoster(root);
+            Refresh();
+            yield return null;
+            Assert.That(rally.Match.BestOfThree, Is.True);
+            Assert.That(rally.PersonaId, Is.EqualTo(RivalPersonaId.Reader));
+            for (int i = 0; i < 7; i++) rally.Match.PointWon(PlayerId.Rival);
+            for (int i = 0; i < 4; i++) rally.Match.PointWon(PlayerId.Rival);
+            yield return Finish(true);
+            Assert.That(Saved.Cups(19), Is.EqualTo(1), "the 7–0 closing game must not hide 11 conceded points");
+            Assert.That(Find<Label>("career-kicker").text, Is.EqualTo("Copa del Nilo"));
+            ZCareerPrefs.SkipPoster(root);
+            Refresh();
+            yield return null;
+            Assert.That(Find<Label>("world-result-goals").text, Does.Contain("(11)"));
+            Click("match-result-rematch");
+            Refresh();
+            yield return null;
+            for (int i = 0; i < 14; i++) hud.Strokes.OnStroke(true, true, false, false);
+            yield return Finish(true);
+            Assert.That(Saved.Cups(19), Is.EqualTo(7));
+            Assert.That(Saved.TotalCups, Is.EqualTo(22));
+            Assert.That(Find<Label>("world-result-cups").text, Does.Contain("+2").And.Contain("3/3"));
+            Assert.That(Find<Label>("world-result-goals").text, Is.EqualTo("Dominio total"));
+            Assert.That(flow.CareerNextStageReady, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator ReplayNeverGrantsAnObjectiveWithoutAWinAndCanFinishTheFirstDestination()
+        {
+            yield return Open();
+            for (int index = 0; index < 4; index++)
+            {
+                if (index == 0) Click("career-stage-1");
+                else Click("match-result-next-stage");
+                if (flow.Screen == FirstRunScreen.CareerPoster) ZCareerPrefs.SkipPoster(root);
+                Refresh();
+                yield return null;
+                Assert.That(flow.CareerStagePlaying, Is.EqualTo(index));
+                for (int i = 0; i < 4; i++) hud.Strokes.OnStroke(true, true, false, false);
+                for (int i = 0; i < 5; i++) hud.PointStreak.OnPoint(PlayerId.Human);
+                yield return Finish(true);
+                Assert.That(Saved.Cups(index) & 1, Is.EqualTo(1));
+                Assert.That(Saved.TourOpen(1), Is.EqualTo(index == 3));
+            }
+            Assert.That(Saved.TotalCups, Is.GreaterThanOrEqualTo(8));
+            Assert.That(Find<Label>("match-result-career").text, Does.Contain("Los Andes"));
+            Click("match-result-next-stage");
+            Refresh();
+            yield return null;
+            Assert.That(flow.CareerStagePlaying, Is.EqualTo(4));
+            for (int i = 0; i < 5; i++) hud.Strokes.OnStroke(true, true, true, false);
+            yield return Finish(false);
+            Assert.That(Saved.Cups(4), Is.Zero);
+            Assert.That(Saved.TourOpen(1), Is.True);
+        }
     }
 }
