@@ -288,7 +288,7 @@ namespace SquashClash.Runtime.Tests
             AssertNone();
         }
 
-        // ---- 4. Camino a Los Angeles: every plate is judged scrolled into view, then the foot, then the question ----
+        // ---- 4. World Tour: every plate is judged scrolled into view, then the foot, then the question ----
         [UnityTest]
         public IEnumerator Career([Values(Language.Spanish, Language.English)] Language language)
         {
@@ -297,7 +297,7 @@ namespace SquashClash.Runtime.Tests
             yield return Tap("menu-career");
             var scroll = root.Q<ScrollView>("career-scroll");
             Assert.That(scroll, Is.Not.Null);
-            for (int i = 1; i <= CareerLadder.Stages.Count; i++)
+            for (int i = 1; i <= WorldTourCatalog.Default.Stages.Count; i++)
             {
                 var plate = Find<Button>("career-stage-" + i);
                 scroll.ScrollTo(plate);

@@ -130,6 +130,8 @@ namespace SquashClash.Runtime.Tests
             ZCareerPrefs.SkipPoster(root);Refresh();yield return null;
             Assert.That(Won,Is.EqualTo(16));
             Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("¡Campeón en Los Ángeles!"));
+            Assert.That(Find<Label>("world-result-goals").text,Does.Contain("Egipto").And.Contain("/20 copas"),
+                "the championship is a milestone and tells the player what is still needed to travel");
             Assert.That(NextShown,Is.False);
         }
         [UnityTest] public IEnumerator ReplayingAnOldStageAndWinning_OffersTheNextOne()

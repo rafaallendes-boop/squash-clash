@@ -31,7 +31,7 @@ El [simulador](../../scripts/simulate-world-tour.py) consume el [JSON de producc
 
 ## Resultados reproducibles
 
-Catálogo `c3bf70e44d4b` · 20 etapas · 60 copas · 1000 recorridos por escenario · semilla 20261225.
+Catálogo `f8e22334cd8b` · 20 etapas · 60 copas · 1000 recorridos por escenario · semilla 20261225.
 
 ### Recorrido hasta el último campeón
 

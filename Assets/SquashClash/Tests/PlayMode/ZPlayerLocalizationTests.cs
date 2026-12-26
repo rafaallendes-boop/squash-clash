@@ -250,7 +250,7 @@ namespace SquashClash.Runtime.Tests
             }
 
             Click("menu-career");
-            yield return Inspect("Career ladder", CareerLadder.Stages.Select(stage => "career-stage-" + stage.Number).ToArray());
+            yield return Inspect("World Tour", WorldTourCatalog.Default.Stages.Select(stage => "career-stage-" + stage.Match.Number).ToArray());
             Click("career-stage-1");
             Assert.That(flow.CareerStagePlaying, Is.Zero);
             vsNow += RallyText.VsInSeconds;

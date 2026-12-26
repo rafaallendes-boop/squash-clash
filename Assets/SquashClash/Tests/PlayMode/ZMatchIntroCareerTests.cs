@@ -20,8 +20,8 @@ namespace SquashClash.Runtime.Tests
     public sealed class ZMatchIntroCareerTests : ZDeviceFixture
     {
         private const float Frame = 1f / 60f, Side = 16;
-        private static readonly int[] MiniBosses = { 3, 7, 11, 15 }, Bosses = { 4, 8, 12, 16 };
-        private static readonly int[] Plain = { 1, 2, 5, 6, 9, 10, 13, 14 };
+        private static readonly int[] MiniBosses = { 3, 7, 11, 15, 19 }, Bosses = { 4, 8, 12, 16, 20 };
+        private static readonly int[] Plain = { 1, 2, 5, 6, 9, 10, 13, 14, 17, 18 };
         [System.Serializable] private sealed class Line { public string kind, payload; }
         [System.Serializable] private sealed class Payload { public string action, screen; }
         private bool wasOn, booted, languagePending;
@@ -66,6 +66,10 @@ namespace SquashClash.Runtime.Tests
             app.DevTools = false;
             PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey, 1);
             ZCareerPrefs.Seed(16);
+            var progress = WorldTourStore.Load(WorldTourCatalog.Default);
+            for (int i = 16; i < 19; i++)
+                Assert.That(progress.Record(i, new WorldFacts(true)), Is.Positive);
+            Assert.That(WorldTourStore.Save(progress), Is.True);
             Refresh();
             yield return null;
         }
@@ -131,7 +135,7 @@ namespace SquashClash.Runtime.Tests
             var quote = Find<Label>("match-intro-quote");
             if (stage.IsMiniBoss)
             {
-                Assert.That(quote.text, Is.EqualTo(Loc.Get("career.quote." + stage.Number)));
+                Assert.That(quote.text, Is.EqualTo(stage.Quote));
                 Assert.That(quote.style.display.value, Is.Not.EqualTo(DisplayStyle.None));
             }
             else Assert.That(quote.style.display.value, Is.EqualTo(DisplayStyle.None), "a boss said it on its poster");
@@ -300,7 +304,7 @@ namespace SquashClash.Runtime.Tests
             }
         }
 
-        // ---- criterion 10 on the eight stages ----
+        // ---- criterion 10 on all featured stages ----
         [UnityTest]
         public IEnumerator EveryCareerVsFits([Values(0, 1, 2, 3, 4, 5)] int device, [Values(Language.Spanish, Language.English)] Language language)
         {
