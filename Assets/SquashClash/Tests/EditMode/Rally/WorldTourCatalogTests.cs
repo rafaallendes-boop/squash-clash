@@ -31,10 +31,36 @@ namespace SquashClash.Core.Tests.Rally
             {
                 var stage = season.Stages[i];
                 Assert.That(stage.LegacyNumber, Is.EqualTo(i + 1));
-                Assert.That(stage.Match, Is.SameAs(CareerLadder.Stages[i]));
-                Assert.That(stage.Format, Is.EqualTo(i == 15 ? MatchFormat.BestOfThree : MatchFormat.Seven));
+                var old = CareerLadder.Stages[i];
+                Assert.That(stage.Match.City, Is.EqualTo(old.City));
+                Assert.That(stage.Match.Event, Is.EqualTo(old.Event));
+                Assert.That(stage.Match.Rival, Is.EqualTo(old.Rival));
+                Assert.That(stage.Match.Venue, Is.EqualTo(old.Venue));
+                Assert.That(stage.Match.Style, Is.EqualTo(old.Style));
+                Assert.That(RivalPersona.For(stage.Match)?.Id, Is.EqualTo(RivalPersona.For(old)?.Id));
+                Assert.That(stage.Match.Format, Is.EqualTo(stage.Format));
+                if (i != 9 && i != 12 && i != 14) Assert.That(stage.Match, Is.SameAs(old));
                 Assert.That(stage.TourIndex, Is.EqualTo(i / 4));
             }
+        }
+
+        [TestCase(10, MatchFormat.Eleven)]
+        [TestCase(13, MatchFormat.Eleven)]
+        [TestCase(15, MatchFormat.Seven)]
+        public void RecoveryMatchesPreserveTheOpponentButReduceTheDifficulty(int number, MatchFormat format)
+        {
+            var stage = WorldTourCatalog.Default.Stages[number - 1];
+            Assert.That(stage.Match.Level, Is.EqualTo(AiLevel.Medium));
+            Assert.That(stage.Match.Format, Is.EqualTo(format));
+            Assert.That(stage.Match.Quote, Is.EqualTo(CareerLadder.Stages[number - 1].Quote));
+            Assert.That(stage.Match.CrowdScale, Is.EqualTo(CareerLadder.Stages[number - 1].CrowdScale));
+        }
+
+        [Test]
+        public void GatesUseTheSimulatedCumulativeTargets()
+        {
+            var season = WorldTourCatalog.Default;
+            Assert.That(season.Tours.Take(5).Select(t => t.RequiredCups), Is.EqualTo(new[] { 0, 8, 17, 26, 35 }));
         }
 
         [Test]
