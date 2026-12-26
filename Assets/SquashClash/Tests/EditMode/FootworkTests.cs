@@ -229,6 +229,46 @@ namespace SquashClash.Core.Tests
             Assert.That(lead.At.y, Is.LessThan(root.y - .1f), "and the lead foot is on the side of the ball");
         }
 
+        // After the hit the game sends the body off at once, here over its front leg: the back foot goes along, or the leg it leaves behind
+        // would pull the hips down in the middle of the way up.
+        [Test] public void RunningOffALunge_TheBackFootComesAlong_AndTheHipsOnlyRise([Values(-1f, 1f)] float side)
+        {
+            const float dt = 1f / 60, contact = 1.2f; var stand = new Vector2(3.2f - side * .97f, 5.45f);
+            var body = new PlayerBody(PlayerId.Human, stand, Settings); var path = new RootPath(); var motion = new AthleteMotion();
+            var cue = new StrokeCue
+            {
+                Exists = true, Body = stand, Contact = new Vector3(stand.x + side * .6f, .37f, stand.y + .52f), Side = side, Across = true, Depth = .8f, Shape = CharacterView.StrokeShape.Drive
+            };
+            double carry = 0; float high = 0, drop = 0, trail = 0; bool sent = false;
+            for (float left = contact; left > -.5f; left -= dt)
+            {
+                if (left <= 0 && !sent) { sent = true; body.MoveTo(new Vector2(3.2f, 5.465f), 6, BodyPhase.Recovering, BodyPhase.Waiting); }
+                var root = body.Position - body.Velocity * ((1 - (float)carry) / StepHz); cue.Seconds = left; path.Follow(body, StepHz * Tempo, 1 - (float)carry);
+                motion.Step(new AthleteMotion.Input
+                {
+                    Dt = dt, Root = root, Velocity = body.Velocity * Tempo, Target = body.Target, Path = path, Approaching = !sent, Ready = true, Crouch = .05f, Stroke = cue
+                });
+                motion.SolveLegs(motion.Hip, 0);
+                if (left < -.05f)
+                {
+                    high = Mathf.Max(high, motion.Hip.y); drop = Mathf.Max(drop, high - motion.Hip.y);
+                    foreach (var foot in motion.Feet.Feet) if (foot.Down) trail = Mathf.Max(trail, (root - foot.At).magnitude);
+                }
+                for (carry += dt * Tempo * StepHz; carry >= 1; carry--) body.Step();
+            }
+            string all = $"the hips drop {drop * 100:F1} cm on the way up, a planted foot is left {trail:F2} m behind"; TestContext.WriteLine(all);
+            Assert.That(drop, Is.LessThan(.03f), all); Assert.That(trail, Is.LessThan(.68f), all);
+        }
+
+        // A ball that was met right behind the back: the racket comes round by the side of the stroke and across the front.
+        [Test] public void FromBehindTheBack_TheRacketComesRoundTheSideOfTheStroke([Values(-1f, 1f)] float side)
+        {
+            var round = new RoundTheBody(new Vector3(0, .6f, 0), Quaternion.identity); float least = 9;
+            Vector3 from = new Vector3(-side * .10f, .9f, .32f), to = new Vector3(-side * .45f, 1.7f, -.40f);
+            for (float share = .25f; share < .7f; share += .05f) least = Mathf.Min(least, round.Between(from, to, share, side).x * side);
+            Assert.That(least, Is.GreaterThan(0), "it never goes behind the back");
+        }
+
         [Test] public void AHop_LiftsBothFeet_AndLandsWider()
         {
             var runner = new Runner();for (int i = 0; i < 30; i++) runner.Frame(1f / 60);

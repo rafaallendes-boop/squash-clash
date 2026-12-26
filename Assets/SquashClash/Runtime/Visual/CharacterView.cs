@@ -109,7 +109,7 @@ namespace SquashClash.Runtime.Visual
         private readonly MobilityPose mobility=new MobilityPose();
         // Titan Motion (view only): feet planted on the court, weight, and a stroke prepared for the contact the rally has already fixed.
         private readonly AthleteMotion motion=new AthleteMotion();private readonly RootPath path=new RootPath();
-        private StrokeCue cue;private Vector3 swingFrom,swingAt,racketAxis;private bool downswing;private PlayerBody carriedBody;
+        private StrokeCue cue;private Vector3 swingFrom,swingAt,racketAxis,axisAt;private bool downswing;private PlayerBody carriedBody;
         private static readonly Vector3 ShadowRest=new Vector3(0,.004f,.03f);private Transform shadow;private Transform[] parts;
         public AthleteMotion Motion=>motion;
         public StrokeCue Stroke=>cue;
@@ -624,7 +624,7 @@ namespace SquashClash.Runtime.Visual
                 else if(swingPhase==SwingPhase.Impact)
                 {
                     float gone=Smooth((contactAge-ContactWindowEnd)/HumanFollowSeconds),home=Smooth((contactAge-HumanReturnStart)/HumanReturnSeconds);
-                    var follow=carried?round.Between(contactExit,cleanFollow,gone):Vector3.Lerp(contactExit,cleanFollow,gone);
+                    var follow=carried?round.Between(contactExit,cleanFollow,gone,sign):Vector3.Lerp(contactExit,cleanFollow,gone);
                     target=contactAge<0?reference:carried?round.Between(follow,reference,home):Vector3.Lerp(follow,reference,home);
                 }
                 else target=reference+finish*through;
@@ -718,11 +718,13 @@ namespace SquashClash.Runtime.Visual
             var aim=length>1e-4f?reach/length:Vector3.forward;
             if(carried)
             {
-                // It turns in the hand as fast as a wrist does, not from one frame to the next, and not at all in a pause.
-                if(dt>0||racketAxis==Vector3.zero)
+                // It turns in the hand as fast as a wrist does, not from one frame to the next, and not at all in a pause: only a stroke that is
+                // delivered with the clock stopped takes the racket to the ball at once, and the hand with it.
+                bool taken=dt<=0&&(racketPosition-axisAt).sqrMagnitude>1e-4f;axisAt=racketPosition;
+                if(dt>0||taken||racketAxis==Vector3.zero)
                 {
                     aim=RacketAxis(aim,sign,hip);
-                    if(racketAxis!=Vector3.zero)aim=Vector3.RotateTowards(racketAxis,aim,dt*(onTheBall?70:28),0);
+                    if(racketAxis!=Vector3.zero&&!taken)aim=Vector3.RotateTowards(racketAxis,aim,dt*(onTheBall?70:28),0);
                     racketAxis=AroundTheBody(aim,hip,spine,headAt);
                 }
                 aim=racketAxis;

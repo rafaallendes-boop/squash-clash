@@ -115,26 +115,25 @@ namespace SquashClash.Runtime.Visual
         private readonly Vector3 hip, up;
         public RoundTheBody(Vector3 hip, Quaternion spine) { this.hip = hip; up = spine * Vector3.up; }
 
-        public Vector3 Between(Vector3 from, Vector3 to, float share)
+        // Side: where the stroke is, for a racket that comes from right behind the back.
+        public Vector3 Between(Vector3 from, Vector3 to, float share, float side = 0)
         {
             if (share <= 0) return from;
             if (share >= 1) return to;
-            Vector3 a = Around(from), b = Around(to);
+            Vector3 a = Around(from, side), b = Around(to);
             return At(Vector3.Lerp(a, b, share), Mathf.Min(Clear, Mathf.Max(a.z, b.z)));
         }
 
-        // Side: where the stroke is, for a ball that has gone right behind the back.
         public Vector3 Curve(Vector3 from, Vector3 by, Vector3 to, float t, float side)
         {
-            Vector3 a = Around(from), b = Around(by), c = Around(to);
-            if (a.x * side < -Mathf.PI / 2) a.x += side * 2 * Mathf.PI;
+            Vector3 a = Around(from, side), b = Around(by), c = Around(to);
             // It leaves straight from the ball, wherever that is.
             float clear = Mathf.Lerp(Mathf.Min(Clear, a.z), Mathf.Min(Clear, Mathf.Max(a.z, c.z)), t * 4);
             return At((1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c, clear);
         }
 
         private Vector3 Middle(float height) => hip + up * Mathf.Clamp((height - hip.y) / Mathf.Max(.3f, up.y), 0, Tall);
-        private Vector3 Around(Vector3 at)
+        private Vector3 Around(Vector3 at, float side = 0)
         {
             var off = at - Middle(at.y);
             return new Vector3(Mathf.Atan2(off.x, -off.z), at.y, new Vector2(off.x, off.z).magnitude);

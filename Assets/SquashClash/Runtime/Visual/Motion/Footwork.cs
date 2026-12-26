@@ -91,7 +91,7 @@ namespace SquashClash.Runtime.Visual
         public readonly Foot[] Feet = new Foot[2];
         private readonly Swing[] swings = new Swing[2];
         private Vector2 lastRoot;
-        private bool placed, hop;
+        private bool placed, hop, running;
         private float lastLand;
 
         // Steps taken, for the tests.
@@ -115,8 +115,12 @@ namespace SquashClash.Runtime.Visual
             return root + new Vector2(cos, -sin) * offset.x + new Vector2(-sin, -cos) * offset.y;
         }
 
-        public void Step(float dt, in Frame x)
+        public void Step(float dt, in Frame given)
         {
+            var x = given;
+            // Once the ball is hit, a body that runs off its lunge takes the back foot along: left on the floor it would pull the hips down.
+            running = x.Stroke.Active && x.Stroke.LandIn < -.1f && (running || RunsOff(1 - x.Stroke.Last, x));
+            if (running) x.Stroke.Active = false;
             // A new point or a practice placement: the player is simply standing there.
             if (!placed || (x.Root - lastRoot).magnitude > Teleport) Stand(x);
             lastRoot = x.Root;
@@ -294,6 +298,13 @@ namespace SquashClash.Runtime.Visual
             swing = Mathf.Clamp(Mathf.Clamp(due, swing * .8f, swing * 1.2f), .13f, .32f);
             float effort = pace * forward;
             Begin(next, swing, Mathf.Lerp(.05f, .15f, effort), Mathf.Lerp(12, 58, effort), Mathf.Lerp(4, 20, effort), x);
+        }
+
+        // In a tenth of a second the leg would be too short for the body that goes away from it.
+        private bool RunsOff(int i, in Frame x)
+        {
+            float soon = (x.Path.After(.1f) - Feet[i].At).magnitude;
+            return Feet[1 - i].Down && soon > Farthest && soon > (x.Root - Feet[i].At).magnitude + .04f;
         }
 
         private bool LeftBehind(int i, in Frame x) => Feet[i].Down && (x.Root - Feet[i].At).magnitude > Reach;
