@@ -273,7 +273,7 @@ namespace SquashClash.Capture
                 bool own = rally.Phase == (f == 0 ? RallyPhase.HumanReception : RallyPhase.RivalReception);
                 var body = f == 0 ? rally.Human : rally.Rival;
                 if (own && body.Reacting) from[f] = (f == 0 ? rally.HumanPlan.Stance.x : rally.RivalPlan.Stance.x) < 3.2f ? 1 : -1;
-                var look = figures[f].transform.parent.position; look.y = .78f;
+                var look = figures[f].Standing; look.y = .78f;
                 var offset = new Vector3(3.0f * from[f], .75f, 1.55f);
                 side[f].transform.SetPositionAndRotation(look + offset, Quaternion.LookRotation(-offset, Vector3.up));
             }
@@ -309,7 +309,7 @@ namespace SquashClash.Capture
                 if (drawn && Wanted("court")) Write(target, new RectInt(63, 592, 1080, 800), Path.Combine(directory, "court", name));
                 for (int f = 0; f < 2; f++)
                 {
-                    var root = figures[f].transform.parent.position;
+                    var root = figures[f].Standing;
                     var at = camera.WorldToViewportPoint(new Vector3(root.x, .78f, root.z));
                     var wanted = new Vector2(at.x * Width, at.y * Height);
                     centre[f] = i == 0 || (wanted - centre[f]).magnitude > 240 ? wanted : Vector2.Lerp(centre[f], wanted, .25f);

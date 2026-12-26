@@ -13,13 +13,15 @@ namespace SquashClash.Runtime.Visual
     public sealed class ReplayStage : IDisposable
     {
         private readonly GameObject root;private readonly BallView live;
-        private readonly Transform[] figure=new Transform[ReplayBuffer.Figures];
+        private readonly Transform[] figure=new Transform[ReplayBuffer.Figures],shadow=new Transform[ReplayBuffer.Figures];
         private readonly LineRenderer[] trail=new LineRenderer[ReplayBuffer.Figures];
         private readonly Vector3[] trailPoints=new Vector3[ReplayBuffer.TrailPoints];
         private readonly Transform halo;private UnityEngine.Camera view;private bool disposed;
         public Transform Root=>root!=null?root.transform:null;
         public Transform Ball {get;}
         public Transform Figure(int index)=>(uint)index<(uint)figure.Length?figure[index]:null;
+        // Where it was drawn on the floor, which between two points is not where its body was: under its shadow.
+        public Vector3 Standing(int index)=>shadow[index]!=null?shadow[index].position:figure[index].position;
         public Vector3 BallPosition=>Ball.position;
         public bool BallShown {get;private set;}
         // Null when the live figures are not what the replay needs (the recorder's own check: 15 pieces and a racket trail each).
@@ -56,7 +58,7 @@ namespace SquashClash.Runtime.Visual
                 if(line==null||copy.transform.childCount!=ReplayBuffer.Parts){Dispose();return;}
                 // The live figure may be hidden (a replay is playing, or was just cut): the copy never inherits that.
                 foreach(var r in copy.GetComponentsInChildren<Renderer>(true))r.forceRenderingOff=false;
-                figure[f]=copy.transform;trail[f]=line;
+                figure[f]=copy.transform;trail[f]=line;shadow[f]=copy.transform.Find("Contact shadow");
             }
             Ball=ball.transform;root.SetActive(true);
         }

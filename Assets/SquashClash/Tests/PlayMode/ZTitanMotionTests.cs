@@ -17,13 +17,13 @@ namespace SquashClash.Runtime.Tests
 {
     // Titan Motion on the real figures in a seeded rally at 60 frames a second: feet that stay on the court, a stroke that is
     // prepared, a racket that meets the ball, a hand that keeps the grip, and a match that never notices.
-    public sealed class ZTitanMotionTests
+    public sealed partial class ZTitanMotionTests
     {
         private const float Frame = 1f / 60;
         private sealed class Shot { public int At, Who; public bool Missed; public Vector3 Contact, Met; }
         private sealed class Drawn
         {
-            public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2], Toe = new Vector3[2], Heel = new Vector3[2]; public bool[] Down = new bool[2]; public RallyPhase Phase; public Vector3 Racket, Hip, Waist, Neck, Head, Hand; public Quaternion Trunk; public int Lead; public float Yaw, Grip, Side, Speed, Split, Size; public float[] Knee = new float[2];
+            public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2], Toe = new Vector3[2], Heel = new Vector3[2]; public bool[] Down = new bool[2]; public RallyPhase Phase; public Vector3 Racket, Hip, Waist, Neck, Head, Face, Hand, Ball; public Quaternion Trunk; public int Lead; public float Yaw, Grip, Side, Speed, Split, Size; public float[] Knee = new float[2];
         }
         private AppBootstrap app; private ShotController controller; private SwingView swing; private StrokeFx fx; private RallyDirector rally;
         private readonly CharacterView[] figures = new CharacterView[2]; private readonly FigureArms[] arms = new FigureArms[2];
@@ -71,7 +71,7 @@ namespace SquashClash.Runtime.Tests
                 }
                 // The hips from the point gameplay gives the body.
                 var torso = t.Find("Torso"); d.Hip = torso.position - t.position;
-                d.Waist = torso.position; d.Trunk = torso.rotation; d.Neck = torso.position + torso.up * .5f; d.Head = t.Find("Head").position;
+                d.Waist = torso.position; d.Trunk = torso.rotation; d.Neck = torso.position + torso.up * .5f; d.Head = t.Find("Head").position; d.Face = t.Find("Head").rotation * Vector3.back; d.Ball = app.Host.RenderPosition;
                 d.Hand = t.TransformPoint((arms[f] ??= new FigureArms(t)).Wrist(figure.RacketHand < 0 ? 1 : 0));
                 d.Phase = rally.Phase; var body = f == 0 ? rally.Human : rally.Rival; d.Speed = body == null ? 0 : body.Velocity.magnitude;
                 d.Split = figure.SplitOpen; d.Size = t.Find("Racket").localScale.magnitude;
@@ -93,6 +93,24 @@ namespace SquashClash.Runtime.Tests
         {
             int last = -999;
             foreach (var shot in shots) { if (shot.Who == who && !shot.Missed && shot.At - last > 45 && shot.At > 100 && shot.At + 12 < drawn[who].Count) yield return shot; last = shot.At; }
+        }
+
+        // The player at the T watches the opponent hit behind it, over the shoulder, with the chest open to that side: the eyes do the rest, except
+        // for a ball straight behind, where it turns as far as a neck goes.
+        [UnityTest] public IEnumerator AtTheT_ThePlayerWatchesTheBallBehindIt([Values(5, 9, 11)] long seed)
+        {
+            yield return Play(seed, 20); int behind = 0;
+            foreach (var shot in shots)
+            {
+                int who = 1 - shot.Who; if (shot.At < 60 || shot.At >= drawn[who].Count) continue;
+                // A moment before the hit; the watcher stands still, well ahead of the ball.
+                var d = drawn[who][shot.At - 4]; if (d.Phase == RallyPhase.PointOver || d.Speed > .6f || d.Ball.z - d.Head.z < 1.2f) continue;
+                Vector3 to = d.Ball - d.Head, face = d.Face; to.y = face.y = 0; float off = Vector3.Angle(to, face), open = Vector3.Angle(Vector3.back, to); behind++;
+                float chest = Mathf.Abs(Mathf.DeltaAngle(0, d.Yaw)); string which = $"{(who == 0 ? "human" : "rival")} at {shot.At}: the ball is {open:F0} degrees round, the face {off:F0} away from it, the chest at {chest:F0}";
+                Debug.Log("watch " + which);
+                Assert.That(chest, Is.InRange(25, 60), which); Assert.That(off < 40 || open - off > 108, Is.True, which);
+            }
+            Assert.That(behind, Is.GreaterThanOrEqualTo(2), "strokes behind somebody who stands at the T");
         }
 
         [UnityTest] public IEnumerator AFootOnTheFloor_StaysWhereItIs([Values(5, 9)] long seed)
@@ -294,23 +312,25 @@ namespace SquashClash.Runtime.Tests
         }
 
         // The court camera looks down from behind the players: a trunk that leans toward it is seen from over the head, lying flat, and
-        // hips under the height of a bent knee are those of somebody sitting on the floor. Seed 11 has the low balls behind the body.
+        // hips under the height of a bent knee are those of somebody sitting on the floor. Only a lunge at the front wall goes lower, with the back
+        // leg stretched out (SP-94 asks for 12 cm under any other stroke). Seed 11 has the low balls behind the body, and one of those lunges.
         [UnityTest] public IEnumerator TheTrunk_NeverLiesDown_AndTheHipsStayOverTheKnees([Values(5, 11)] long seed, [Values(0, 60)] int missMs)
         {
             yield return Play(seed, 24, missMs);
             for (int f = 0; f < 2; f++)
             {
-                float lean = 0, back = 0, low = 9; int leanAt = 0, backAt = 0, lowAt = 0;
+                float lean = 0, back = 0, low = 9, spare = 9; int leanAt = 0, backAt = 0, lowAt = 0;
                 for (int n = 30; n < drawn[f].Count; n++)
                 {
                     var trunk = drawn[f][n].Neck - drawn[f][n].Waist; float all = Vector3.Angle(trunk, Vector3.up), toward = Mathf.Atan2(trunk.z, trunk.y) * Mathf.Rad2Deg;
                     if (all > lean) { lean = all; leanAt = n; }
                     if (toward > back) { back = toward; backAt = n; }
-                    if (drawn[f][n].Hip.y < low) { low = drawn[f][n].Hip.y; lowAt = n; }
+                    float over = drawn[f][n].Hip.y - Mathf.Lerp(.47f, .41f, AthleteMotion.Frontness(drawn[f][n].Waist.z - drawn[f][n].Hip.z));
+                    if (over < spare) { spare = over; low = drawn[f][n].Hip.y; lowAt = n; }
                 }
                 string who = f == 0 ? "human" : "rival", all3 = $"{who}: lean {lean:F0} at {leanAt}, toward the camera {back:F0} at {backAt}, hips {low:F2} at {lowAt}";
                 Debug.Log(all3);
-                Assert.That(lean, Is.LessThanOrEqualTo(47), all3); Assert.That(back, Is.LessThanOrEqualTo(29), all3); Assert.That(low, Is.GreaterThanOrEqualTo(.47f), all3);
+                Assert.That(lean, Is.LessThanOrEqualTo(47), all3); Assert.That(back, Is.LessThanOrEqualTo(29), all3); Assert.That(spare, Is.GreaterThanOrEqualTo(0), all3);
             }
         }
 

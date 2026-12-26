@@ -32,6 +32,8 @@ namespace SquashClash.Runtime.Visual
             public float Spare;
             // The end of a point, while the player reacts to it: above 0 it was won, below 0 it was lost.
             public float Mood;
+            // The same between two points, for the whole way to the next one.
+            public float Spirit;
             // Where the ball is seen from the body, in degrees of yaw.
             public float BallYaw;
             // How far a finger has pulled the stroke back (0 when nobody is aiming).
@@ -132,8 +134,7 @@ namespace SquashClash.Runtime.Visual
             }
             var cue = x.Stroke;
             Lunge = Drive = Load = 0;
-            // The turn builds up from the first step toward the ball and is let go slowly: a volley that is left to bounce does
-            // not unwind the body and wind it again.
+            // The turn builds up from the first step toward the ball and is let go slowly.
             bool played = cue.Exists && cue.Seconds <= 0;
             float early = Early(cue);
             float turn = !cue.Exists || x.Still ? 0 : played ? 1 - StrokeTiming.Released(early) :
@@ -173,13 +174,15 @@ namespace SquashClash.Runtime.Visual
             // On its toes while the rally is on: a quick small spring in the knees, never quite still.
             float spring = Mathf.Sin(clock * 10.5f) * .009f * ready * (1 - Run) * (1 - Rest);
             // A point won goes through the knees: they give and push the body up onto its toes. A lost one takes them away.
-            float won = Mathf.Clamp01(x.Mood), lost = Mathf.Max(0, -x.Mood) * (1 - .3f * Run);
+            // On the way to the next point the one who lost it is still bent, with its weight in the legs.
+            float won = Mathf.Clamp01(x.Mood), lost = Mathf.Max(0, -x.Mood) * (1 - .3f * Run), heavy = Mathf.Max(0, -x.Spirit);
             return new Aim
             {
                 Pelvis = facing, FootYaw = facing, Sway = new Vector2(-Mathf.Sign(x.Shoulder.x) * .05f * lost, 0),
-                Chest = Mathf.Lerp(Mathf.Clamp(x.BallYaw, -40, 40) * .3f * ready, facing * .62f, Run),
-                Drop = Mathf.Lerp(x.Crouch + .02f * Run + spring + .045f * Rest, -.02f, won) + .75f * won * (1 - won) + .075f * lost,
-                Pitch = -8 - 45 * x.Crouch - 6 * Run * Mathf.Clamp01(Vector2.Dot(x.Velocity, Toward(pelvis.X)) / 3) - (13 + 4 * Mathf.Sin(breath)) * Rest,
+                // The trunk opens to the ball, more the further behind the player it is.
+                Chest = Mathf.Lerp(Mathf.Clamp(x.BallYaw, -150, 150) * .32f * ready, facing * .62f, Run),
+                Drop = Mathf.Lerp(x.Crouch + .02f * Run + spring + .045f * Rest, -.02f, won) + .75f * won * (1 - won) + .075f * lost + .03f * heavy,
+                Pitch = -8 - 45 * x.Crouch - 6 * Run * Mathf.Clamp01(Vector2.Dot(x.Velocity, Toward(pelvis.X)) / 3) - (13 + 4 * Mathf.Sin(breath)) * Rest + (x.Spirit > 0 ? 4 : 13) * x.Spirit,
                 Tilt = Vector2.ClampMagnitude(accel * 1.9f, 13) - new Vector2(Mathf.Sign(x.Shoulder.x) * 8 * Rest, 0),
                 Stance = new Footwork.Stance { Left = new Vector2(-wide, 0), Right = new Vector2(wide, 0) }
             };
@@ -243,7 +246,7 @@ namespace SquashClash.Runtime.Visual
             // A ball beyond the arm: the trunk leans to it and the hips go the rest of the way, together with the step.
             var stretch = Stretch(x, cue, new Vector3(into.x * through, StandingHip - bottom, into.y * through), Upright(LeanTo(side) * Quaternion.Euler(-bend, toBall * shoulders.y, 0), LowestTrunk), out var bow, out var step);
             float far = StrokeTiming.Between(StrokeTiming.DriveFrom, StrokeTiming.DriveBy, early) * (1 - StrokeTiming.Between(-.06f, -.45f, early));
-            aim.Sway += new Vector2(stretch.x, stretch.z) * far; aim.Drop = Mathf.Min(aim.Drop - stretch.y * far, StandingHip - LowestHip); aim.Tilt += bow * far;
+            aim.Sway += new Vector2(stretch.x, stretch.z) * far; aim.Drop = Mathf.Min(aim.Drop - stretch.y * far, Mathf.Max(aim.Drop, StandingHip - LowestHip)); aim.Tilt += bow * far;
 
             // The spots on the floor, along the way the hips face at the contact and each foot on its own side.
             if (there < .5f || cue.Offered && Run > .2f) return;

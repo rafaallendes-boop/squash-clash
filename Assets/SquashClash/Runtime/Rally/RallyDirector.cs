@@ -145,6 +145,15 @@ namespace SquashClash.Runtime.Rally
             ball=default;if(!RivalServePause||context==null)return false;
             return RivalServeRitual.Sample(WaitBetweenPoints,PauseElapsed,RivalServeBox,(float)Params.ServeHandHeight,context.Physics.BallRadius,out ball);
         }
+        // View only: where a player will stand when the next point of the match starts, whether it serves it, and the seconds left.
+        public bool NextPoint(PlayerId who,out Vector2 at,out bool serves,out double left)
+        {
+            at=default;serves=false;left=0;
+            if(!Active||Phase!=RallyPhase.PointOver||!AutoRestart||context==null||Match==null||Match.Finished)return false;
+            serves=Match.Server==who;left=Math.Max(0,WaitBetweenPoints-waited);
+            at=serves?ServePlanner.BoxPosition(context,Match.Box):ServePlanner.ReceiverPosition(context,Match.Box);
+            return true;
+        }
         internal bool PlaceHumanInServeBoxEarly = true;
         public event Action RallyStarted;
         public event Action<PointResult> PointEnded;

@@ -15,7 +15,7 @@ namespace SquashClash.Runtime.Visual
         private float stepsPerSecond, behind;
         private int known, now;
         private bool reacting, holds; // `holds`: what is written in `ahead` is still where the body goes
-        private Vector2 at, velocity, target;
+        private Vector2 at, velocity, target, end; private bool ends;
 
         // Once per frame. Real seconds: stepsPerSecond is the simulation's step rate times its tempo. The body may be drawn up
         // to one step behind the simulation: `stepsBehind` says how much of it, and the forecast starts from the drawn one.
@@ -31,11 +31,13 @@ namespace SquashClash.Runtime.Visual
             for (int i = now; i <= Mathf.Min(known, now + PerFrame); i++) if (ahead[i] == source.Position) { now = i; holds = true; return; }
         }
 
-        public void Coast(Vector2 position, Vector2 realVelocity) { body = null; copy = null; holds = false; at = position; velocity = realVelocity; }
+        public void Coast(Vector2 position, Vector2 realVelocity) { body = null; copy = null; holds = ends = false; at = position; velocity = realVelocity; }
+        // The same, to a place where it stops.
+        public void Coast(Vector2 position, Vector2 realVelocity, Vector2 goal) { Coast(position, realVelocity); ends = true; end = goal; }
 
         public Vector2 After(float seconds)
         {
-            if (body == null) return at + velocity * seconds;
+            if (body == null) return ends ? Vector2.MoveTowards(at, end, velocity.magnitude * seconds) : at + velocity * seconds;
             // Standing where it was told to: nothing to forecast, and no copy to make.
             if (!body.Reacting && body.Velocity == Vector2.zero && body.Position == body.Target) return body.Position;
             // Between two steps it is interpolated: a landing spot read a frame later is the same spot.
