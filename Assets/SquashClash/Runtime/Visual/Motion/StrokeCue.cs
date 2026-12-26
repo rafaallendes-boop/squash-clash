@@ -126,7 +126,9 @@ namespace SquashClash.Runtime.Visual
             Vector3 a = Around(from, side), b = Around(to);
             // Both right behind the back: that is next to each other, not all the way round the front.
             if (Mathf.Abs(b.x - a.x) > 1.5f * Mathf.PI) a.x += Mathf.Sign(b.x - a.x) * 2 * Mathf.PI;
-            return At(Vector3.Lerp(a, b, share), Mathf.Min(Clear, Mathf.Max(a.z, b.z)));
+            // Clear of the body while there is a way round it to go. At the end of it, where it was sent.
+            var way = Vector3.Lerp(a, b, share);
+            return At(way, Mathf.Min(Clear, Mathf.Max(a.z, b.z)) * Mathf.Clamp01(Mathf.Abs(b.x - way.x) / .8f));
         }
 
         public Vector3 Curve(Vector3 from, Vector3 by, Vector3 to, float t, float side)

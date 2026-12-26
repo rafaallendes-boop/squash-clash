@@ -325,6 +325,18 @@ namespace SquashClash.Core.Tests
             Assert.That(sum / count, Is.LessThan(.01f), "metres, on average"); Assert.That((float)wrong / count, Is.LessThan(.01f), "share of the frames that are off by more than 5 cm");
         }
 
+        [Test] public void ARacketTakenRoundTheBody_ArrivesWhereItWasSent_ByTheChestToo()
+        {
+            var round = new RoundTheBody(new Vector3(0, .6f, 0), Quaternion.identity);
+            foreach (float side in new[] { -1f, 1f })
+            foreach (float near in new[] { .12f, .22f, .30f, .45f })
+            {
+                Vector3 at = new Vector3(side * .30f, .9f, -.05f), to = new Vector3(side * near * .6f, 1.0f, -near * .8f);
+                for (int i = 0; i < 60; i++) at = round.Between(at, to, .3f);
+                Assert.That((at - to).magnitude, Is.LessThan(.002f), $"side {side}, {near} m from the middle of the body");
+            }
+        }
+
         [Test] public void AHop_LiftsBothFeet_AndLandsWider()
         {
             var runner = new Runner();for (int i = 0; i < 30; i++) runner.Frame(1f / 60);
