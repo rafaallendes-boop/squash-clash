@@ -173,8 +173,10 @@ namespace SquashClash.Runtime.App
         // Head, arms and racket ride on the trunk, about the hips. The winner's eyes stay where they were: only the neck moves.
         private void MoveTrunk(bool won, float freeSide, float amount)
         {
+            // The chest opens square to the spine: the gesture is as big whichever way the trunk leans.
+            var spine = torso.localRotation * Vector3.up;
             var turn = won
-                ? Quaternion.AngleAxis(WinnerOpenDegrees * amount, Vector3.right) * Quaternion.AngleAxis(freeSide * WinnerTurnDegrees * amount, torso.localRotation * Vector3.up)
+                ? Quaternion.AngleAxis(WinnerOpenDegrees * amount, Vector3.ProjectOnPlane(Vector3.right, spine)) * Quaternion.AngleAxis(freeSide * WinnerTurnDegrees * amount, spine)
                 : Quaternion.AngleAxis(-LoserSinkDegrees * amount, Vector3.right) * Quaternion.AngleAxis(-freeSide * LoserDropDegrees * amount, Vector3.forward);
             var hips = torso.localPosition;
             torso.localRotation = turn * torso.localRotation;
