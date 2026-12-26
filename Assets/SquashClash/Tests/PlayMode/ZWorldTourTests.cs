@@ -2,6 +2,7 @@ using System.Collections;
 using NUnit.Framework;
 using SquashClash.Core.Rally;
 using SquashClash.Runtime.Menu;
+using SquashClash.Runtime.Rally;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
