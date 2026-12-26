@@ -15,7 +15,7 @@ using UnityEngine.UIElements;
 
 namespace SquashClash.Runtime.Tests
 {
-    // The match intro on «Camino a Los Ángeles» (spec 2026-12-21-match-intro-vs-psa, §3, §6 and criterion 1), with P1 as decided by the PO
+    // The match intro on World Tour (spec 2026-12-21-match-intro-vs-psa, §3, §6 and criterion 1), with P1 as decided by the PO
     // on 21 Dec: a sub-boss shows only the «VS», with its line; a boss shows its poster for 1.8 s and then the «VS»; one tap skips it all.
     public sealed class ZMatchIntroCareerTests : ZDeviceFixture
     {
@@ -102,26 +102,28 @@ namespace SquashClash.Runtime.Tests
 
         private void AssertOnCourt(int number)
         {
-            var stage = CareerLadder.Stages[number - 1];
+            var stage = WorldTourCatalog.Default.Stages[number - 1].Match;
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.None), "stage " + number + ": on court");
             Assert.That(flow.CareerStagePlaying, Is.EqualTo(number - 1));
             Assert.That(rally.Match, Is.Not.Null);
             Assert.That(rally.Style, Is.EqualTo(stage.Style));
             Assert.That(rally.Level, Is.EqualTo(stage.Level));
             Assert.That(rally.Match.BestOfThree, Is.EqualTo(stage.BestOfThree));
+            Assert.That(rally.Match.Target, Is.EqualTo(stage.Format == MatchFormat.Eleven ? 11 : 7));
         }
 
         // What the «VS» says about a stage (§3.2 and §3.4).
         private void AssertCard(int number)
         {
-            var stage = CareerLadder.Stages[number - 1];
+            var stage = WorldTourCatalog.Default.Stages[number - 1].Match;
             var words = stage.Rival.Split(new[] { ' ' }, 2);
             Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.MatchIntro), "stage " + number + ": the «VS»");
             Assert.That(LayerUp, Is.True);
             Assert.That(app.Clock.Paused, Is.True);
             Assert.That(rally.Active && rally.Phase != RallyPhase.MatchOver, Is.False, "no new match yet");
             Assert.That(Text("match-intro-place"), Is.EqualTo(stage.Event));
-            Assert.That(Text("match-intro-format"), Is.EqualTo(Loc.Get(stage.BestOfThree ? "matchSetup.bestOfThree" : "matchSetup.seven")));
+            Assert.That(Text("match-intro-format"), Is.EqualTo(Loc.Get(stage.BestOfThree ? "matchSetup.bestOfThree" :
+                stage.Format == MatchFormat.Eleven ? "matchSetup.eleven" : "matchSetup.seven")));
             Assert.That(Text("match-intro-rival-first"), Is.EqualTo(words[0]));
             Assert.That(Text("match-intro-rival-name"), Is.EqualTo(words[1]));
             Assert.That(Text("match-intro-rival-detail"),
@@ -133,7 +135,8 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(quote.style.display.value, Is.Not.EqualTo(DisplayStyle.None));
             }
             else Assert.That(quote.style.display.value, Is.EqualTo(DisplayStyle.None), "a boss said it on its poster");
-            var accent = CareerArt.Accent(stage.Chapter);
+            var destination = WorldTourCatalog.Default.Tours[WorldTourCatalog.Default.Stages[number - 1].TourIndex];
+            Assert.That(ColorUtility.TryParseHtmlString(destination.Accent, out var accent), Is.True);
             foreach (var line in new[] { "match-intro-service-home", "match-intro-service-away", "match-intro-middle-home", "match-intro-middle-away" })
                 Assert.That(Find(line).resolvedStyle.backgroundColor, Is.EqualTo(accent), line + ": the chapter's accent");
         }
@@ -170,7 +173,7 @@ namespace SquashClash.Runtime.Tests
             {
                 yield return Stage(number);
                 Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.CareerPoster), "stage " + number);
-                Assert.That(Text("career-boss-name"), Is.EqualTo(CareerLadder.Stages[number - 1].Rival));
+                Assert.That(Text("career-boss-name"), Is.EqualTo(WorldTourCatalog.Default.Stages[number - 1].Match.Rival));
                 TickPoster(1.75f);
                 Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.CareerPoster), "the poster at 1.75 s");
                 TickPoster(.1f);
@@ -304,7 +307,7 @@ namespace SquashClash.Runtime.Tests
             yield return Begin(true, Phones[device], language);
             foreach (int number in MiniBosses.Concat(Bosses))
             {
-                var stage = CareerLadder.Stages[number - 1];
+                var stage = WorldTourCatalog.Default.Stages[number - 1].Match;
                 yield return Stage(number);
                 if (flow.Screen == FirstRunScreen.CareerPoster) TickPoster(1.9f);
                 string context = Phones[device] + " " + language + " stage " + number;

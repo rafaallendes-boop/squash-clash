@@ -13,7 +13,7 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Tests
 {
-    // The rival line on each stage of «Camino a Los Ángeles» (spec docs/superpowers/specs/2026-12-15-linea-rival-etapa.md, approved 15 dic, option P1-A):
+    // The rival line on each stage of World Tour (spec docs/superpowers/specs/2026-12-15-linea-rival-etapa.md, approved 15 dic, option P1-A):
     // criteria 6 to 11 of §3, on the real Main scene and the simulated phones. ZDeviceFixture and its thresholds are used as they are (criterion 12).
     // Tests that walk several cases in one boot collect what fails and assert once at the end, so one run names every failing case.
     public sealed class ZCareerScoutTests : ZDeviceFixture
@@ -22,6 +22,8 @@ namespace SquashClash.Runtime.Tests
         [System.Serializable] private sealed class Payload {public string screen,action;}
         public static PhoneScreen[] NarrowPhones=>Phones.Where(p=>!p.Name.StartsWith("SE-")).ToArray();
         private const float Epsilon=.01f;
+        private static WorldTourCatalog Catalog=>WorldTourCatalog.Default;
+        private static int Total=>Catalog.Stages.Count;
         private Language previousLanguage,testLanguage;
         private bool languagePending;
         [SetUp] public void SavePrefs(){ZCareerPrefs.SaveAndClear();}
@@ -52,22 +54,36 @@ namespace SquashClash.Runtime.Tests
         }
         private IEnumerator Settle(){Refresh();yield return null;yield return null;Refresh();yield return null;}
         private bool InsideSafe(Rect r){var s=Safe;return r.xMin>=s.xMin-.5f&&r.xMax<=s.xMax+.5f&&r.yMin>=s.yMin-.5f&&r.yMax<=s.yMax+.5f;}
-        // RAL-209: the sixteen plates scroll. A plate is measured by the part the list shows (ZDeviceFixture.Visible); the next stage's plate and its
+        // RAL-209: all stages scroll. A plate is measured by the part the list shows (ZDeviceFixture.Visible); the next stage's plate and its
         // line, where the list opens, are measured whole.
         private Rect ListWindow=>root.Q<ScrollView>("career-scroll").contentViewport.worldBound;
         private static bool Whole(Rect inner,Rect outer)=>inner.xMin>=outer.xMin-.5f&&inner.xMax<=outer.xMax+.5f&&inner.yMin>=outer.yMin-.5f&&inner.yMax<=outer.yMax+.5f;
-        // Opens (or reopens) the stage list with that many stages won, and with «Empezar de nuevo»'s question up if asked.
+        // Opens (or reopens) the stage list with that many stages won, and with the replay prompt up if asked.
         private IEnumerator OpenList(int won,bool asking=false)
         {
             if(flow.Screen==FirstRunScreen.Career){flow.CloseCareer();yield return Settle();}
-            ZCareerPrefs.Seed(won);
+            ZCareerPrefs.Seed(Mathf.Min(won,CareerLadder.Stages.Count));
+            if (won>CareerLadder.Stages.Count)
+            {
+                var progress=WorldTourStore.Load(Catalog);
+                for (int i=CareerLadder.Stages.Count;i<won;i++)
+                    Assert.That(progress.Record(i,new WorldFacts(true,conceded:20)),Is.EqualTo(1));
+                Assert.That(WorldTourStore.Save(progress),Is.True);
+            }
             Click("menu-career");yield return Settle();
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Career),"the stage list is open");
             if(asking){Click("career-restart");yield return Settle();}
         }
         private static string PlateName(int index)=>"career-stage-"+(index+1);
         private static string ScoutName(int index)=>"career-stage-"+(index+1)+"-scout";
-        private static string Key(int index)=>"career.scout."+(index+1);
+        private static string ExpectedScout(int index,Language language)
+        {
+            var stage = Catalog.Stages[index];
+            if (stage.LegacyNumber == 0) return stage.Match.Scout;
+            string key = "career.scout." + stage.LegacyNumber;
+            Assert.That(Loc.Has(key,language),Is.True,key+" has no "+language+" text");
+            return Loc.Get(key,language);
+        }
         private Label Scout(int index)=>root.Q<Label>(ScoutName(index));
         private string Where(int won,bool asking=false)=>phone+" "+testLanguage+" "+won+" won"+(asking?" asking":"");
         private static void AssertNone(List<string> failures)
@@ -80,12 +96,12 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootIn(Phones[2],language);
             var failures=new List<string>();
-            for(int won=0;won<=CareerLadder.Stages.Count;won++)
+            for(int won=0;won<=Total;won++)
             {
                 yield return OpenList(won);
-                int next=CareerProgress.Load().NextStage;
+                int next=won==Total?0:won;
                 string where="criterion 6: "+Where(won);
-                for(int i=0;i<CareerLadder.Stages.Count;i++)
+                for(int i=0;i<Total;i++)
                 {
                     var scout=Scout(i);
                     if(i!=next)
@@ -95,8 +111,8 @@ namespace SquashClash.Runtime.Tests
                     }
                     if(scout==null){failures.Add(where+": "+ScoutName(i)+" is missing");continue;}
                     if(!Shown(scout))failures.Add(where+": "+ScoutName(i)+" is not shown");
-                    if(!Loc.Has(Key(i),language))failures.Add(where+": "+Key(i)+" has no "+language+" text");
-                    if(scout.text!=Loc.Get(Key(i),language))failures.Add(where+": "+ScoutName(i)+" says «"+scout.text+"» and not «"+Loc.Get(Key(i),language)+"»");
+                    string expectedText=ExpectedScout(i,language);
+                    if(string.IsNullOrWhiteSpace(expectedText)||scout.text!=expectedText)failures.Add(where+": "+ScoutName(i)+" says «"+scout.text+"» and not «"+expectedText+"»");
                     if(!Find(PlateName(i)).Contains(scout))failures.Add(where+": "+ScoutName(i)+" is not a child of its plate");
                 }
                 int visible=Find("career-layer").Query<VisualElement>().ToList().Count(e=>!string.IsNullOrEmpty(e.name)&&e.name.EndsWith("-scout")&&Shown(e));
@@ -146,7 +162,7 @@ namespace SquashClash.Runtime.Tests
         }
         private void AssertStageMatchStarted()
         {
-            var stage=CareerLadder.Stages[TouchedStage];
+            var stage=Catalog.Stages[TouchedStage].Match;
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.None),"criterion 7: the court is on screen");
             Assert.That(flow.CareerStagePlaying,Is.EqualTo(TouchedStage),"criterion 7: the match of stage 5 started");
             Assert.That(rally.Level,Is.EqualTo(stage.Level),"criterion 7: with the stage's level");
@@ -206,7 +222,7 @@ namespace SquashClash.Runtime.Tests
             try{AssertFits("career-layer",where);}
             catch(AssertionException e){failures.Add(e.Message);}
             var names=new List<string>{"career-title","career-lead"};
-            for(int i=0;i<CareerLadder.Stages.Count;i++)names.Add(PlateName(i));
+            for(int i=0;i<Total;i++)names.Add(PlateName(i));
             if(asking)names.AddRange(new[]{"career-restart-confirm","career-restart-yes","career-restart-no"});
             else
             {
@@ -214,7 +230,7 @@ namespace SquashClash.Runtime.Tests
                 if(won>0)names.Add("career-restart");
             }
             if(asking)CheckLineHiddenWhileAsking(won,where,failures);
-            else if(won<CareerLadder.Stages.Count)names.Add(ScoutName(won));
+            else if(won<Total)names.Add(ScoutName(won));
             foreach(var name in names)
             {
                 var element=root.Q(name);
@@ -224,7 +240,7 @@ namespace SquashClash.Runtime.Tests
                 if(!InsideSafe(seen))failures.Add(where+": "+name+" "+seen+" is not inside the safe area "+Safe);
             }
             if(!InsideSafe(ListWindow))failures.Add(where+": the list "+ListWindow+" is not inside the safe area "+Safe);
-            if(!asking&&won<CareerLadder.Stages.Count)
+            if(!asking&&won<Total)
                 foreach(var name in new[]{PlateName(won),ScoutName(won)})
                 {
                     var element=root.Q(name);
@@ -237,7 +253,7 @@ namespace SquashClash.Runtime.Tests
                 if(!(top>=last-.5f))failures.Add(where+": "+foot+" starts at "+top+", above the bottom of the list "+last);
             }
         }
-        // Criterion 8 as amended on 15 dic: while «Empezar de nuevo»'s question is up, the next stage's line is hidden. That its plate is back at
+        // Criterion 8 as amended on 15 dic: while the replay prompt is up, the next stage's line is hidden. That its plate is back at
         // today's height is CheckPlateHeightWhileAsking, which needs frames of layout.
         private void CheckLineHiddenWhileAsking(int won,string where,List<string> failures)
         {
@@ -253,11 +269,9 @@ namespace SquashClash.Runtime.Tests
             var plate=Find<Button>(PlateName(won));
             float height=plate.worldBound.height;
             var lines=new List<(VisualElement plate,VisualElement line,int index)>();
-            var tall=new List<VisualElement>();
-            for(int i=0;i<CareerLadder.Stages.Count;i++)
+            for(int i=0;i<Total;i++)
             {
                 var owner=Find(PlateName(i));
-                if(owner.ClassListContains("sc-career-stage--scout")){tall.Add(owner);owner.RemoveFromClassList("sc-career-stage--scout");}
                 var line=Scout(i);
                 if(line!=null){lines.Add((owner,line,owner.IndexOf(line)));line.RemoveFromHierarchy();}
             }
@@ -265,33 +279,44 @@ namespace SquashClash.Runtime.Tests
             float today=plate.worldBound.height;
             bool stillAsking=Shown(Find("career-restart-confirm"));
             foreach(var entry in lines)entry.plate.Insert(entry.index,entry.line);
-            foreach(var owner in tall)owner.AddToClassList("sc-career-stage--scout");
             yield return Settle();
             if(!stillAsking)failures.Add(where+": the question went down while the plate without the line was measured");
             if(!(Mathf.Abs(height-today)<=.5f))failures.Add(where+": "+PlateName(won)+" is "+height+" u tall with the question up and "+today+" u as it is today, without the line");
         }
-        // The first three points of criterion 9, for any plate. Returns the element that draws RowText (the plate or a child), or null.
+        // Rival and event now occupy distinct lines. Check both against the catalog, including
+        // the event prefix of a champion, before comparing the second line to the scout below it.
         private TextElement CheckRowText(int index,string where,List<string> failures)
         {
             var plate=Find<Button>(PlateName(index));
-            string expected=CareerProgress.Load().RowText(index);
-            var texts=new List<TextElement>{plate};
-            texts.AddRange(plate.Query<TextElement>().ToList().Where(t=>t!=plate));
-            var zones=texts.Where(t=>Shown(t)&&t.text==expected).ToList();
-            string what=where+": "+plate.name;
-            if(zones.Count!=1){failures.Add(what+" draws «"+expected+"» "+zones.Count+" times; its visible texts are "+string.Join(" | ",texts.Where(Shown).Select(t=>"«"+t.text+"»")));return null;}
-            var zone=zones[0];
-            if(zone.resolvedStyle.whiteSpace!=WhiteSpace.Normal)failures.Add(what+": the zone resolves white-space "+zone.resolvedStyle.whiteSpace+" and not Normal");
-            var free=zone.MeasureTextSize(expected,0,VisualElement.MeasureMode.Undefined,0,VisualElement.MeasureMode.Undefined);
-            var fitted=zone.MeasureTextSize(expected,zone.contentRect.width,VisualElement.MeasureMode.Exactly,0,VisualElement.MeasureMode.Undefined);
-            if(!(Mathf.Abs(fitted.y-free.y)<=.5f))failures.Add(what+": a line breaks: "+free.y+" u tall without a width limit, "+fitted.y+" u in its "+zone.contentRect.width+" u");
-            if(!(zone.contentRect.height>=fitted.y))failures.Add(what+": the content area is "+zone.contentRect.height+" u tall and the text needs "+fitted.y);
-            return zone;
+            var stage=Catalog.Stages[index].Match;
+            Label CheckLine(string suffix,string expected)
+            {
+                string id=plate.name+suffix;
+                var zones=plate.Query<Label>(id).ToList().Where(Shown).ToList();
+                string what=where+": "+id;
+                if(zones.Count!=1){failures.Add(what+" has "+zones.Count+" visible labels");return null;}
+                var zone=zones[0];
+                if(zone.text!=expected)failures.Add(what+" draws «"+zone.text+"» instead of «"+expected+"»");
+                if(zone.resolvedStyle.whiteSpace!=WhiteSpace.NoWrap)failures.Add(what+" must stay on a single line");
+                if(zone.resolvedStyle.textOverflow==TextOverflow.Ellipsis)failures.Add(what+" uses an ellipsis");
+                var free=zone.MeasureTextSize(expected,0,VisualElement.MeasureMode.Undefined,0,VisualElement.MeasureMode.Undefined);
+                var fitted=zone.MeasureTextSize(expected,zone.contentRect.width,VisualElement.MeasureMode.Exactly,0,VisualElement.MeasureMode.Undefined);
+                if(!(Mathf.Abs(fitted.y-free.y)<=.5f))failures.Add(what+": a line breaks: "+free.y+" u tall without a width limit, "+fitted.y+" u in its "+zone.contentRect.width+" u");
+                if(!(free.x<=zone.contentRect.width+1.5f))failures.Add(what+": the text is "+free.x+" u wide and its content "+zone.contentRect.width);
+                if(!(zone.contentRect.height>=fitted.y))failures.Add(what+": the content area is "+zone.contentRect.height+" u tall and the text needs "+fitted.y);
+                if(!Whole(zone.worldBound,plate.worldBound))failures.Add(what+" is outside its plate");
+                return zone;
+            }
+            var rival=CheckLine("-rival",stage.Rival);
+            var rowEvent=CheckLine("-event",(stage.IsBoss?"FINAL   /   ":"")+stage.Event+"  ·  "+stage.City);
+            if(rival!=null&&rowEvent!=null&&!(rival.worldBound.yMax<=rowEvent.worldBound.yMin+.5f))
+                failures.Add(where+": "+plate.name+" rival and event overlap");
+            return rowEvent;
         }
         private void CheckCriterion9(int won,bool asking,List<string> failures)
         {
             string where="criterion 9: "+Where(won,asking);
-            for(int i=0;i<CareerLadder.Stages.Count;i++)
+            for(int i=0;i<Total;i++)
             {
                 var zone=CheckRowText(i,where,failures);
                 // With the question up the line is hidden, so there is nothing to end above (amendment of 15 dic).
@@ -313,8 +338,7 @@ namespace SquashClash.Runtime.Tests
             Rect inner=scout.worldBound,outer=plate.worldBound;
             if(!(inner.xMin>=outer.xMin-Epsilon&&inner.xMax<=outer.xMax+Epsilon&&inner.yMin>=outer.yMin-Epsilon&&inner.yMax<=outer.yMax+Epsilon))
                 failures.Add(where+" "+inner+" is not inside its plate "+outer);
-            string expected=Loc.Get(Key(won),testLanguage);
-            if(!Loc.Has(Key(won),testLanguage))failures.Add(where+": "+Key(won)+" has no "+testLanguage+" text");
+            string expected=ExpectedScout(won,testLanguage);
             if(scout.text!=expected)failures.Add(where+" says «"+scout.text+"» and not «"+expected+"»");
             if(scout.resolvedStyle.whiteSpace!=WhiteSpace.NoWrap)failures.Add(where+" resolves white-space "+scout.resolvedStyle.whiteSpace+" and not NoWrap");
             if(scout.resolvedStyle.textOverflow==TextOverflow.Ellipsis)failures.Add(where+" uses an ellipsis");
@@ -328,7 +352,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootIn(screen,language);
             var failures=new List<string>();
-            foreach(int won in new[]{0,3,4,6,7,8,10,12,14,15})
+            foreach(int won in new[]{0,3,4,6,7,8,10,12,14,15,16,19})
                 foreach(bool asking in new[]{false,true})
                 {
                     if(asking&&won==0)continue;
@@ -360,7 +384,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootIn(screen,language);
             var failures=new List<string>();
-            foreach(int won in new[]{0,3,4,6,7,8,10,12,14,15})
+            foreach(int won in new[]{0,3,4,6,7,8,10,12,14,15,16,19})
             {
                 yield return OpenList(won);
                 CheckCriterion9(won,false,failures);
@@ -376,8 +400,8 @@ namespace SquashClash.Runtime.Tests
             foreach(int won in new[]{0,8,16})
             {
                 yield return OpenList(won);
-                int next=CareerProgress.Load().NextStage;
-                for(int i=0;i<CareerLadder.Stages.Count;i++)
+                int next=won==Total?0:won;
+                for(int i=0;i<Total;i++)
                     if(i!=next)CheckRowText(i,"criterion 9: "+Where(won),failures);
             }
             AssertNone(failures);
@@ -388,7 +412,7 @@ namespace SquashClash.Runtime.Tests
         {
             yield return BootIn(screen,language);
             var failures=new List<string>();
-            foreach(int won in new[]{0,3,4,6,7,8,10,12,14,15})
+            foreach(int won in new[]{0,3,4,6,7,8,10,12,14,15,16,19})
             {
                 yield return OpenList(won);
                 CheckCriterion10(won,false,failures);
@@ -405,11 +429,11 @@ namespace SquashClash.Runtime.Tests
             AssertNone(failures);
         }
 
-        // ---- Criterion 11: the sixteen lines, in both languages, pass 8, 9 and 10 on the narrowest panels and on the lowest one. With the question
+        // ---- Criterion 11: all rival lines, in both languages, pass 8, 9 and 10 on the narrowest panels and on the lowest one. With the question
         // up (SE only) the line is hidden: 8 in its open form and the points of 9 that do not measure the line; 10 does not apply.
         private IEnumerator AllLines(bool asking,List<string> failures)
         {
-            for(int stage=asking?2:1;stage<=CareerLadder.Stages.Count;stage++)
+            for(int stage=asking?2:1;stage<=Total;stage++)
             {
                 int won=stage-1;
                 yield return OpenList(won,asking);

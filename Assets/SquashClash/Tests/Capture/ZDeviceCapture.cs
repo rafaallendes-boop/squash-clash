@@ -40,8 +40,20 @@ namespace SquashClash.Capture
         private bool setupOn;private int? setupBefore;
         // The rhythm guide captures play on the bare court (ZDeviceCapture.Assist.cs).
         private bool bootWithoutMenu;
+        // Captures seed their own Camino records. A previous device or test may have
+        // already migrated them. Isolate both the import and subsequent match results.
+        private string worldBackup;
+        [SetUp] public void SaveWorldTour() => worldBackup = PlayerPrefs.HasKey(WorldTourStore.Key) ?
+            PlayerPrefs.GetString(WorldTourStore.Key) : null;
+        [TearDown] public void RestoreWorldTour()
+        {
+            if (worldBackup == null) PlayerPrefs.DeleteKey(WorldTourStore.Key);
+            else PlayerPrefs.SetString(WorldTourStore.Key, worldBackup);
+            PlayerPrefs.Save();
+        }
         private IEnumerator Boot()
         {
+            PlayerPrefs.DeleteKey(WorldTourStore.Key);
             setupBefore=PlayerPrefs.HasKey(MatchSetup.Key)?PlayerPrefs.GetInt(MatchSetup.Key):(int?)null;
             if(setupOn)PlayerPrefs.DeleteKey(MatchSetup.Key);else PlayerPrefs.SetInt(MatchSetup.Key,0);
             if(AppBootstrap.Instance!=null){UnityEngine.Object.Destroy(AppBootstrap.Instance.gameObject);yield return null;}

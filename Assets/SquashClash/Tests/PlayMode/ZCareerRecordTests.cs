@@ -12,7 +12,7 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Tests
 {
-    // «Camino a Los Ángeles», review of #190 (finding 5): a finished match writes to the ladder once, and only a stage match does. The count is read from the
+    // «World Tour», review of #190 (finding 5): a finished match writes to the ladder once, and only a stage match does. The count is read from the
     // metrics file («menu/career/stage-N-<outcome>», one line per registration) and from the saved ladder. The score is set through the public
     // MatchScore.PointWon on the running match (7-0): the point in play then ends on its own and the director closes the match.
     public sealed class ZCareerRecordTests : ZFirstRunFixture
@@ -58,12 +58,14 @@ namespace SquashClash.Runtime.Tests
             Drive(()=>false,2);Refresh();yield return null;
         }
         private static int Won=>CareerProgress.Load().Won;
+        private static int Cups=>WorldTourStore.Load(WorldTourCatalog.Default).TotalCups;
         [UnityTest] public IEnumerator Win_OpensTheNextStage_AndIsRecordedOnce()
         {
             yield return OpenCareerMenu();yield return StartStage(0);
             Finish(PlayerId.Human);
             yield return KeepUpdating();
             Assert.That(Won,Is.EqualTo(1),"stage 1 is won");
+            Assert.That(Cups,Is.EqualTo(1),"only the win, no strokes or consecutive points recorded");
             Assert.That(CareerActions(),Is.EqualTo(new[]{"stage-1-stagewon"}),"one registration, however long the card stays up");
             Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("¡Etapa 1 superada! Se abre la etapa 2: Abierto de verano."));
             Click("match-result-menu");Refresh();yield return null;
@@ -76,8 +78,9 @@ namespace SquashClash.Runtime.Tests
             Finish(PlayerId.Rival);
             yield return KeepUpdating();
             Assert.That(Won,Is.EqualTo(0),"a defeat opens nothing");
+            Assert.That(Cups,Is.Zero);
             Assert.That(CareerActions(),Is.EqualTo(new[]{"stage-1-lost"}),"one registration");
-            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("Camino a Los Ángeles · Etapa 1: vuelve a intentarlo."));
+            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("World Tour · Etapa 1: vuelve a intentarlo."));
         }
         [UnityTest] public IEnumerator Rematch_OfAStage_IsRecordedAsAMatchOfItsOwn()
         {
@@ -89,11 +92,13 @@ namespace SquashClash.Runtime.Tests
             Finish(PlayerId.Rival);yield return KeepUpdating();
             Assert.That(CareerActions(),Is.EqualTo(new[]{"stage-1-stagewon","stage-1-lost"}),"the second match registers on its own");
             Assert.That(Won,Is.EqualTo(1),"a lost rematch takes nothing back");
+            Assert.That(Cups,Is.EqualTo(1));
             Click("match-result-rematch");Refresh();yield return null;
             Finish(PlayerId.Human);yield return KeepUpdating();
             Assert.That(CareerActions(),Is.EqualTo(new[]{"stage-1-stagewon","stage-1-lost","stage-1-wonagain"}));
             Assert.That(Won,Is.EqualTo(1));
-            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("Camino a Los Ángeles · Etapa 1 ganada otra vez."));
+            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("World Tour · Etapa 1 ganada otra vez."));
+            Assert.That(Cups,Is.EqualTo(1),"repeating the same win cannot duplicate the cup");
         }
         // Same level and style as stage 1 (Fácil, Fondista): the ladder must still not count it.
         [UnityTest] public IEnumerator Jugar_WithTheLevelAndStyleOfAStage_RegistersNothing()
@@ -104,11 +109,11 @@ namespace SquashClash.Runtime.Tests
             {
                 Click("menu-play");Refresh();yield return null;
                 Assert.That(flow.CareerStagePlaying,Is.EqualTo(-1),"Jugar is not a stage");
-                Assert.That(rally.Level,Is.EqualTo(CareerLadder.Stages[0].Level));Assert.That(rally.Style,Is.EqualTo(CareerLadder.Stages[0].Style),"it does look like stage 1");
+                Assert.That(rally.Level,Is.EqualTo(WorldTourCatalog.Default.Stages[0].Match.Level));Assert.That(rally.Style,Is.EqualTo(WorldTourCatalog.Default.Stages[0].Match.Style),"it does look like stage 1");
                 Finish(PlayerId.Human);yield return KeepUpdating();
             }
             finally{rally.StyleOverride=null;}
-            Assert.That(CareerActions(),Is.Empty);Assert.That(Won,Is.EqualTo(0));
+            Assert.That(CareerActions(),Is.Empty);Assert.That(Won,Is.EqualTo(0));Assert.That(Cups,Is.Zero);
             Assert.That(root.Q("match-result-career"),Is.Null,"no ladder line on an ordinary match");
         }
         // The developer's «Partido» (no menu match) with the stage's level and style.
@@ -124,7 +129,7 @@ namespace SquashClash.Runtime.Tests
                 Finish(PlayerId.Human);yield return KeepUpdating();
             }
             finally{rally.StyleOverride=null;}
-            Assert.That(CareerActions(),Is.Empty);Assert.That(Won,Is.EqualTo(0));
+            Assert.That(CareerActions(),Is.Empty);Assert.That(Won,Is.EqualTo(0));Assert.That(Cups,Is.Zero);
         }
         // «Demo: sí» in the middle of a stage match: the autopilot played, so the match counts for nothing (the card's own rule for records).
         [UnityTest] public IEnumerator Demo_InAStageMatch_RegistersNothing()
@@ -133,7 +138,7 @@ namespace SquashClash.Runtime.Tests
             Click("rally-demo");Refresh();yield return null;
             Assert.That(rally.Autopilot,Is.True,"the demo is on");
             Finish(PlayerId.Human);yield return KeepUpdating();
-            Assert.That(CareerActions(),Is.Empty);Assert.That(Won,Is.EqualTo(0));
+            Assert.That(CareerActions(),Is.Empty);Assert.That(Won,Is.EqualTo(0));Assert.That(Cups,Is.Zero);
             Assert.That(root.Q("match-result-career"),Is.Null);
         }
         private int CareerLines()=>root.Query<Label>("match-result-career").ToList().Count;
@@ -156,7 +161,7 @@ namespace SquashClash.Runtime.Tests
             yield return StartStage(0);
             Finish(PlayerId.Rival);yield return KeepUpdating();
             Assert.That(CareerLines(),Is.EqualTo(1),"second stage card");
-            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("Camino a Los Ángeles · Etapa 1: vuelve a intentarlo."));
+            Assert.That(Find<Label>("match-result-career").text,Is.EqualTo("World Tour · Etapa 1: vuelve a intentarlo."));
             Click("match-result-rematch");Refresh();yield return null;
             Finish(PlayerId.Rival);yield return KeepUpdating();
             Assert.That(CareerLines(),Is.EqualTo(1),"stage rematch: one line, not two");
@@ -170,7 +175,7 @@ namespace SquashClash.Runtime.Tests
             Click("pause-menu");Refresh();yield return null;
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Menu));Assert.That(rally.Active,Is.False);
             yield return KeepUpdating();
-            Assert.That(CareerActions(),Is.Empty,"an abandoned match is not a result");Assert.That(Won,Is.EqualTo(0));
+            Assert.That(CareerActions(),Is.Empty,"an abandoned match is not a result");Assert.That(Won,Is.EqualTo(0));Assert.That(Cups,Is.Zero);
             Assert.That(flow.CareerStagePlaying,Is.EqualTo(-1));
         }
     }

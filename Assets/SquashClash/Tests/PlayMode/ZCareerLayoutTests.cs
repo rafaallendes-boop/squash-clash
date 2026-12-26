@@ -10,8 +10,8 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Tests
 {
-    // «Camino a Los Ángeles» (spec 2026-12-11-camino-a-lima, section 6): what the spec left to verify in Unity. The menu with its extra button (player's and
-    // developer's), the stage list (sixteen stages that scroll since RAL-209: each plate is measured by the part the list shows, see ZDeviceFixture.Visible)
+    // World Tour (spec 2026-12-11-camino-a-lima, section 6): what the spec left to verify in Unity. The menu with its extra button (player's and
+    // developer's), the stage list (all destinations scroll: each plate is measured by the part the list shows, see ZDeviceFixture.Visible)
     // and the result card with the stage's line fit the safe area of every phone, the 16:9 SE included.
     // Thresholds are ZDeviceFixture's (AssertFits); nothing here relaxes them.
     public sealed class ZCareerLayoutTests : ZDeviceFixture
@@ -31,17 +31,17 @@ namespace SquashClash.Runtime.Tests
         private IEnumerator Settle(){Refresh();yield return null;yield return null;Refresh();yield return null;}
         private bool InsideSafe(Rect r){var s=Safe;return r.xMin>=s.xMin-.5f&&r.xMax<=s.xMax+.5f&&r.yMin>=s.yMin-.5f&&r.yMax<=s.yMax+.5f;}
         private Rect ListWindow=>root.Q<ScrollView>("career-scroll").contentViewport.worldBound;
-        [UnityTest] public IEnumerator Menu_WithCamino_FitsInsideTheSafeArea([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(false,true)] bool dev)
+        [UnityTest] public IEnumerator Menu_WithWorldTour_FitsInsideTheSafeArea([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(false,true)] bool dev)
         {
             yield return Boot(screen,true);
             app.DevTools=dev;yield return Settle();
             string where=phone+(dev?" dev":" prod");
             var button=Find<Button>("menu-career");
-            Assert.That(Shown(button),Is.True,where+": «Camino a Los Ángeles» is shown");
-            Assert.That(button.text,Is.EqualTo(CareerLadder.Title));
-            Assert.That(InsideSafe(button.worldBound),Is.True,where+": «Camino a Los Ángeles» "+button.worldBound+" is inside the safe area "+Safe);
+            Assert.That(Shown(button),Is.True,where+": World Tour is shown");
+            Assert.That(button.text,Is.EqualTo("World Tour"));
+            Assert.That(InsideSafe(button.worldBound),Is.True,where+": World Tour "+button.worldBound+" is inside the safe area "+Safe);
             var play=Find<Button>("menu-play");
-            Assert.That(button.worldBound.yMin,Is.GreaterThanOrEqualTo(play.worldBound.yMax-.5f),where+": «Camino a Los Ángeles» sits under «Jugar»");
+            Assert.That(button.worldBound.yMin,Is.GreaterThanOrEqualTo(play.worldBound.yMax-.5f),where+": World Tour sits under «Jugar»");
             AssertFits("menu-layer",where);
             // Every button of the menu, the last one included, is whole inside the safe area.
             foreach(var b in Find("menu-layer").Query<Button>().ToList().Where(Shown))
@@ -56,13 +56,15 @@ namespace SquashClash.Runtime.Tests
             string where=phone+" "+stagesWon+" won";
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Career));
             AssertFits("career-layer",where);
-            foreach(var name in new[]{"career-title","career-lead","career-back"})
+            Assert.That(Find<Label>("career-title").text,Is.EqualTo("World Tour"));
+            Assert.That(Find<Label>("career-progress").text,Is.EqualTo(stagesWon+"/60"));
+            foreach(var name in new[]{"career-title","career-progress","career-lead","career-back"})
             {
                 Assert.That(Shown(Find(name)),Is.True,where+": "+name+" is shown");
                 Assert.That(InsideSafe(Find(name).worldBound),Is.True,where+": "+name+" "+Find(name).worldBound+" is inside the safe area "+Safe);
             }
             Assert.That(InsideSafe(ListWindow),Is.True,where+": the list "+ListWindow+" is inside the safe area "+Safe);
-            for(int i=1;i<=CareerLadder.Stages.Count;i++)
+            for(int i=1;i<=WorldTourCatalog.Default.Stages.Count;i++)
             {
                 var row=Find<Button>("career-stage-"+i);
                 Assert.That(Shown(row),Is.True,where+": stage "+i+" is shown");
@@ -93,10 +95,16 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Shown(line),Is.True,where+": the stage line is shown");
             Assert.That(line.text,Is.EqualTo("¡Etapa 15 superada! Se abre la etapa 16: Gran final."));
             Assert.That(InsideSafe(line.worldBound),Is.True,where+": the stage line "+line.worldBound+" is inside the safe area "+Safe);
+            foreach (var name in new[]{"world-result-cups","world-result-goals"})
+            {
+                var label=Find<Label>(name);
+                Assert.That(Shown(label),Is.True,where+": "+name);
+                Assert.That(InsideSafe(label.worldBound),Is.True,where+": "+name+" inside the safe area");
+            }
             Assert.That(Find("match-result-card").worldBound.yMin,Is.GreaterThanOrEqualTo(Find("boot-header").worldBound.yMax),where+": the card does not cover the header");
         }
-        // 13 dic: the foot button «Empezar de nuevo» and, once tapped, its question with two buttons, under the list of stages and above «Volver».
-        [UnityTest] public IEnumerator CareerList_WithRestartAndItsQuestion_FitsInsideTheSafeArea([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(false,true)] bool asking,[Values(Language.Spanish,Language.English)] Language language)
+        // The foot button for missing cups and, once tapped, its question with two buttons, under the list of stages and above «Volver».
+        [UnityTest] public IEnumerator CareerList_WithReplayAndItsPrompt_FitsInsideTheSafeArea([ValueSource(nameof(Phones))] PhoneScreen screen,[Values(false,true)] bool asking,[Values(Language.Spanish,Language.English)] Language language)
         {
             var previous=Loc.Current;testLanguage=language;UnityEngine.SceneManagement.SceneManager.sceneLoaded+=SelectLanguage;
             try
@@ -114,7 +122,7 @@ namespace SquashClash.Runtime.Tests
                 Assert.That(Shown(Find(name)),Is.True,where+": "+name+" is shown");
                 Assert.That(InsideSafe(Find(name).worldBound),Is.True,where+": "+name+" "+Find(name).worldBound+" is inside the safe area "+Safe);
             }
-            for(int i=1;i<=CareerLadder.Stages.Count;i++)
+            for(int i=1;i<=WorldTourCatalog.Default.Stages.Count;i++)
                 Assert.That(InsideSafe(Visible(Find("career-stage-"+i))),Is.True,where+": the part of stage "+i+" the list shows is inside the safe area");
             foreach(var name in asking?new[]{"career-restart-yes","career-restart-no"}:new[]{"career-restart"})
                 Assert.That(Find(name).worldBound.height,Is.GreaterThanOrEqualTo(43.5f),where+": "+name+" is a touch target of 44 pt or more");

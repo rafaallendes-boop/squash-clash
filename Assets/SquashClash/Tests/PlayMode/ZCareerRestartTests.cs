@@ -11,7 +11,7 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 namespace SquashClash.Runtime.Tests
 {
-    // «Empezar de nuevo» (13 dic): a foot button in the stage list, visible only with a stage won, with its confirmation in the same screen.
+    // The old reset control now proposes a replay of the first won stage with missing cups.
     public sealed class ZCareerRestartTests : ZFirstRunFixture
     {
         [Serializable] private sealed class Line {public string kind,payload;}
@@ -30,6 +30,7 @@ namespace SquashClash.Runtime.Tests
         {
             if(stagesWon>0)ZCareerPrefs.Seed(stagesWon);
             yield return Boot(true);
+            PlayerPrefs.SetInt(FirstRunFlow.TutorialSeenKey,1);rally.SetNewServe(false);
             baseline=File.ReadAllLines(app.Metrics.CurrentFilePath).Length;
             Refresh();yield return null;
             Click("menu-career");Refresh();yield return null;
@@ -37,23 +38,23 @@ namespace SquashClash.Runtime.Tests
         }
         private bool Visible(string name)=>Shown(root.Q<VisualElement>(name));
         private static int Won=>CareerProgress.Load().Won;
-        [UnityTest] public IEnumerator Restart_IsHidden_WithNoStageWon()
+        [UnityTest] public IEnumerator Replay_IsHidden_WithNoStageWon()
         {
             yield return OpenList(0);
             Assert.That(root.Q<Button>("career-restart"),Is.Not.Null,"the button is built");
             Assert.That(Visible("career-restart"),Is.False);
         }
-        [UnityTest] public IEnumerator Restart_ShowsWithAStageWon_AndAsksInTheSameScreen()
+        [UnityTest] public IEnumerator Replay_ShowsPendingGoals_AndAsksInTheSameScreen()
         {
             yield return OpenList(3);
             Assert.That(Visible("career-restart"),Is.True);
-            Assert.That(Find<Button>("career-restart").text,Is.EqualTo("Empezar de nuevo"));
+            Assert.That(Find<Button>("career-restart").text,Is.EqualTo("Copas pendientes"));
             Assert.That(Visible("career-restart-yes"),Is.False,"no confirmation yet");
             Click("career-restart");Refresh();yield return null;
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Career),"still the same screen");
             Assert.That(Visible("career-restart-confirm"),Is.True);
-            Assert.That(Find<Label>("career-restart-confirm").text,Is.EqualTo("¿Borrar tu avance del camino?"));
-            Assert.That(Find<Button>("career-restart-yes").text,Is.EqualTo("Sí, empezar de nuevo"));
+            Assert.That(Find<Label>("career-restart-confirm").text,Is.EqualTo("Checho Valdivia   /   1 Perfecto  ·  3 puntos seguidos"));
+            Assert.That(Find<Button>("career-restart-yes").text,Is.EqualTo("Repetir etapa"));
             Assert.That(Find<Button>("career-restart-no").text,Is.EqualTo("Cancelar"));
             Assert.That(Visible("career-restart"),Is.False,"the first button gives way to the question");
             Assert.That(Won,Is.EqualTo(3),"asking changes nothing");
@@ -67,18 +68,26 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Visible("career-restart-yes"),Is.False);Assert.That(Visible("career-restart"),Is.True);
             Assert.That(Find<Button>("career-stage-4").enabledSelf,Is.True,"stage 4 is still open");
         }
-        [UnityTest] public IEnumerator Yes_ClearsTheLadder_SavesIt_RedrawsTheList_AndLeavesTheRecords()
+        [UnityTest] public IEnumerator Yes_ReplaysWithoutChangingWinsCupsUnlocksOrRecords()
         {
             yield return OpenList(5);
+            string before = PlayerPrefs.GetString(WorldTourStore.Key);
+            string legacy = PlayerPrefs.GetString(CareerProgress.Key);
+            Assert.That(Find<Label>("career-progress").text,Is.EqualTo("5/60"));
             PlayerPrefs.SetInt(PersonalRecords.LongestRallyKey,9);PlayerPrefs.SetInt(PersonalRecords.WinsKeyPrefix+"easy",4);PlayerPrefs.Save();
             Click("career-restart");Refresh();yield return null;
             Click("career-restart-yes");Refresh();yield return null;
-            Assert.That(Won,Is.EqualTo(0),"saved at zero");
-            Assert.That(PlayerPrefs.GetString(CareerProgress.Key,""),Is.EqualTo("1:0"));
-            Assert.That(Find<Button>("career-stage-2").enabledSelf,Is.False,"stage 2 is locked again");
-            Assert.That(Find<Button>("career-stage-1").enabledSelf,Is.True);
-            Assert.That(Find<Label>("career-lead").text,Does.StartWith("Etapa 1 de 16"));
-            Assert.That(Visible("career-restart"),Is.False,"nothing left to restart");Assert.That(Visible("career-restart-yes"),Is.False);
+            Assert.That(flow.CareerStagePlaying,Is.Zero,"replay begins on the first incomplete stage");
+            Assert.That(rally.Match,Is.Not.Null);
+            Assert.That(Won,Is.EqualTo(5));
+            Assert.That(PlayerPrefs.GetString(CareerProgress.Key),Is.EqualTo(legacy));
+            Assert.That(PlayerPrefs.GetString(WorldTourStore.Key),Is.EqualTo(before));
+            var progress = WorldTourStore.Load(WorldTourCatalog.Default);
+            Assert.That(progress.TotalCups,Is.EqualTo(5));
+            Assert.That(progress.IsOpen(5),Is.True);
+            Assert.That(progress.TourOpen(1),Is.True);
+            Assert.That(Visible("career-restart"),Is.False);
+            Assert.That(Visible("career-restart-yes"),Is.False);
             Assert.That(PlayerPrefs.GetInt(PersonalRecords.LongestRallyKey,0),Is.EqualTo(9),"records are not touched");
             Assert.That(PlayerPrefs.GetInt(PersonalRecords.WinsKeyPrefix+"easy",0),Is.EqualTo(4));
             Assert.That(CareerTaps(),Does.Contain("career-restart").And.Contain("career-restart-yes"),"both taps are in the metrics");
@@ -94,12 +103,30 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Visible("career-restart"),Is.True);
             Assert.That(Won,Is.EqualTo(2));
         }
-        [UnityTest] public IEnumerator CompleteLadder_CanBeRestarted()
+        [UnityTest] public IEnumerator Champion_CanReplayWithoutLosingAccessToEgypt()
         {
-            yield return OpenList(11);
+            yield return OpenList(16);
+            Assert.That(Find<Button>("career-stage-17").enabledSelf,Is.True);
             Assert.That(Visible("career-restart"),Is.True);
             Click("career-restart");Refresh();yield return null;Click("career-restart-yes");Refresh();yield return null;
-            Assert.That(Won,Is.EqualTo(0));
+            Assert.That(flow.CareerStagePlaying,Is.Zero);
+            Assert.That(Won,Is.EqualTo(16));
+            Assert.That(WorldTourStore.Load(WorldTourCatalog.Default).IsOpen(16),Is.True);
+        }
+
+        [UnityTest] public IEnumerator ReplaySkipsMasteredStages()
+        {
+            yield return OpenList(2);
+            flow.CloseCareer();
+            var progress=WorldTourStore.Load(WorldTourCatalog.Default);
+            Assert.That(progress.Record(0,new WorldFacts(true,perfects:1,pointStreak:3)),Is.EqualTo(6));
+            Assert.That(WorldTourStore.Save(progress),Is.True);
+            flow.OpenCareer();Refresh();yield return null;
+            Click("career-restart");Refresh();yield return null;
+            Assert.That(Find<Label>("career-restart-confirm").text,Is.EqualTo("Nico Araneda   /   2 pt. de Drive  ·  Cede hasta 4"));
+            Click("career-restart-yes");Refresh();yield return null;
+            Assert.That(flow.CareerStagePlaying,Is.EqualTo(1));
+            Assert.That(WorldTourStore.Load(WorldTourCatalog.Default).TotalCups,Is.EqualTo(4));
         }
     }
 }

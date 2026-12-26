@@ -195,6 +195,8 @@ namespace SquashClash.Capture
             string dir=Environment.GetEnvironmentVariable("SQUASH_CAPTURE_DIR");
             if(string.IsNullOrEmpty(dir))dir=Path.Combine(Directory.GetParent(Application.dataPath).FullName,"Logs","capture");
             directory=Path.Combine(dir,set);Directory.CreateDirectory(directory);
+            var extra = new[] { "sc.review.progress", SquashClash.Runtime.Titan.TitanProfile.Key, SquashClash.Runtime.Titan.TitanProfile.BrokenKey }
+                .ToDictionary(k => k, k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null);
             var keys=CareerKeys();
             // PlayerPrefs has no typed "exists" read: keep each key's raw value through its own type.
             var savedInt=keys.ToDictionary(k=>k,k=>PlayerPrefs.GetInt(k,int.MinValue));
@@ -207,6 +209,7 @@ namespace SquashClash.Capture
             try
             {
                 PlayerPrefs.SetString(SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey,SquashClash.Core.Players.PlayerCatalog.ReferenceId);
+                foreach(var k in extra.Keys) PlayerPrefs.DeleteKey(k);
                 foreach(var each in CareerPhones)
                 foreach(var language in new[]{Language.Spanish,Language.English})
                 {
@@ -217,14 +220,26 @@ namespace SquashClash.Capture
                     foreach(var (won,shot) in new[]{(0,"list-start"),(8,"list-california"),(15,"list-final"),(16,"list-champion")})
                     {
                         foreach(var key in keys)PlayerPrefs.DeleteKey(key);
+                        GuidedRallyProgress.Complete(null);
                         if(won>0)PlayerPrefs.SetString(CareerProgress.Key,"4:"+new string('1',won).PadRight(16,'0'));
                         PlayerPrefs.SetInt("sc.firstRun.tutorialSeen",1);
                         yield return Boot();
                         Click("menu-career");yield return Frames(6);
                         Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Career));
-                        Assert.That(root.Q<Label>("career-progress").text,Is.EqualTo(won+"/16"));
+                        Assert.That(root.Q<Label>("career-progress").text,Is.EqualTo(won+"/"+(WorldTourCatalog.Default.Stages.Count*3)));
                         yield return Shoot(tag+"-"+shot);
-                        if(won==8){Click("career-restart");yield return Frames(6);yield return Shoot(tag+"-list-restart-question");}
+                        if(won==0)
+                        {
+                            rally.SetNewServe(false);
+                            Click("career-stage-1");
+                            yield return Frames(5);
+                            Assert.That(flow.CareerStagePlaying, Is.Zero);
+                            hud.Strokes.OnStroke(true, true, false, false);
+                            FinishMatchForHuman();
+                            yield return Frames(15);
+                            yield return Shoot(tag+"-result");
+                        }
+                        if(won==8){Click("career-restart");yield return Frames(6);yield return Shoot(tag+"-missing-cups");}
                         yield return Shutdown();
                     }
                     // 2. The posters of chapter III's mini-boss and boss.
@@ -253,11 +268,13 @@ namespace SquashClash.Capture
                     else if(!float.IsNaN(savedFloat[key])&&savedInt[key]==int.MinValue)PlayerPrefs.SetFloat(key,savedFloat[key]);
                     else PlayerPrefs.SetInt(key,savedInt[key]);
                 }
+                foreach (var pair in extra)
+                    if(pair.Value==null) PlayerPrefs.DeleteKey(pair.Key); else PlayerPrefs.SetString(pair.Key,pair.Value);
                 if(player.Length==0)PlayerPrefs.DeleteKey(SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey);
                 else PlayerPrefs.SetString(SquashClash.Runtime.Players.PlayerSelection.PublicPreferenceKey,player);
                 PlayerPrefs.Save();
             }
-            Assert.That(written.Count,Is.EqualTo(CareerPhones.Length*2*7));
+            Assert.That(written.Count,Is.EqualTo(CareerPhones.Length*2*8));
             foreach(var path in written)Assert.That(new FileInfo(path).Length,Is.GreaterThan(2000),path);
             Debug.Log("[SquashClash] career capture set="+set+" files="+written.Count+" dir="+directory);
         }
