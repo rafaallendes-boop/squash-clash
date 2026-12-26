@@ -32,7 +32,9 @@ namespace SquashClash.Runtime.Tests
             // Rule E1 decides where the player's strings are: they wait on the side of the other hand, and go to the ball and back in a straight
             // line and in a few frames, wherever the body is. The hand goes with them: through the shirt or by the head, or a little behind.
             // Waiting, it may rest a centimetre and a half into the shirt. Nothing else of the player is excused, and nothing of the rival.
-            int most = !what.StartsWith("human") ? 0 : what.EndsWith("hand in the trunk") ? fault.Worst < .9f ? 2 : 12 : what.EndsWith("grip") ? 3 : what.EndsWith("racket by the head") || what.EndsWith("racket turned") ? 2 : 0;
+            int most = 0; float worst = fault.Worst;
+            if (what == "human hand in the trunk") most = worst < .9f ? 2 : 12;
+            else if (what == "human grip" && worst < .08f || what == "human racket by the head" && worst > .10f || what == "human racket turned" && worst < 90) most = 2;
             if (frames <= most) { passing++; forced.Append(line); } else { never++; broken.Append(line); }
         }
 
