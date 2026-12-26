@@ -73,7 +73,7 @@ namespace SquashClash.Runtime.Tests
             yield return OpenList(5);
             string before = PlayerPrefs.GetString(WorldTourStore.Key);
             string legacy = PlayerPrefs.GetString(CareerProgress.Key);
-            Assert.That(Find<Label>("career-progress").text,Is.EqualTo("5/60"));
+            Assert.That(Find<Label>("career-progress").text,Is.EqualTo("5/"+(WorldTourCatalog.Default.Stages.Count*3)));
             PlayerPrefs.SetInt(PersonalRecords.LongestRallyKey,9);PlayerPrefs.SetInt(PersonalRecords.WinsKeyPrefix+"easy",4);PlayerPrefs.Save();
             Click("career-restart");Refresh();yield return null;
             Click("career-restart-yes");Refresh();yield return null;

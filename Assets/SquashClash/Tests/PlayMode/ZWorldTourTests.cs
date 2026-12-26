@@ -148,6 +148,7 @@ namespace SquashClash.Runtime.Tests
         public IEnumerator FrontierShowsWhichRowPlaysAndWhichIsLocked()
         {
             yield return Open();
+            Assert.That(Find<Label>("career-stage-5-number").text, Is.EqualTo("05"));
             Assert.That(Find<Label>("world-action-1").text, Is.EqualTo("JUGAR"));
             Assert.That(Shown(Find("world-lock-1")), Is.False);
             Assert.That(Shown(Find("world-lock-2")), Is.True);
@@ -156,6 +157,26 @@ namespace SquashClash.Runtime.Tests
             Assert.That(Find<Label>("career-chapter-3-status").text, Does.Contain("17 COPAS"));
             Assert.That(Find<Label>("career-chapter-4-status").text, Does.Contain("26 COPAS"));
             Assert.That(Find<Label>("career-chapter-5-status").text, Does.Contain("35 COPAS"));
+        }
+
+        [UnityTest]
+        public IEnumerator HistoricalCupsRemainPartOfEarnableTotalWhenASideEventRetires()
+        {
+            yield return Open(16);
+            flow.CloseCareer();
+            var progress = Saved;
+            Assert.That(progress.Record(16, new WorldFacts(true, conceded: 20)), Is.EqualTo(1));
+            Assert.That(WorldTourStore.Save(progress), Is.True);
+            string previous = WorldTourCatalog.Default.Stages[16].Id;
+            string updated = PlayerPrefs.GetString(WorldTourStore.Key).Replace(previous, "retired-event");
+            Assert.That(updated, Does.Contain("retired-event"));
+            PlayerPrefs.SetString(WorldTourStore.Key, updated);
+            flow.OpenCareer();
+            Refresh();
+            yield return null;
+            Assert.That(Saved.TotalCups, Is.EqualTo(17));
+            Assert.That(Saved.Cups(16), Is.Zero);
+            Assert.That(Find<Label>("career-progress").text, Is.EqualTo("17/" + (WorldTourCatalog.Default.Stages.Count * 3 + 1)));
         }
 
         [UnityTest]

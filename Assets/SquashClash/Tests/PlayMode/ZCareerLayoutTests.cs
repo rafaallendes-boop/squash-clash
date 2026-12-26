@@ -57,7 +57,7 @@ namespace SquashClash.Runtime.Tests
             Assert.That(flow.Screen,Is.EqualTo(FirstRunScreen.Career));
             AssertFits("career-layer",where);
             Assert.That(Find<Label>("career-title").text,Is.EqualTo("World Tour"));
-            Assert.That(Find<Label>("career-progress").text,Is.EqualTo(stagesWon+"/60"));
+            Assert.That(Find<Label>("career-progress").text,Is.EqualTo(stagesWon+"/"+(WorldTourCatalog.Default.Stages.Count*3)));
             foreach(var name in new[]{"career-title","career-progress","career-lead","career-back"})
             {
                 Assert.That(Shown(Find(name)),Is.True,where+": "+name+" is shown");
