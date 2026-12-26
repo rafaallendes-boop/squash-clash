@@ -96,7 +96,7 @@ namespace SquashClash.Runtime.Menu
             var daily = guidedDaily;
             CloseGuided();
             if (destination == GuidedDestination.Menu || !rally.CanStart ||
-                (destination == GuidedDestination.Stage && !CareerProgress.Load().IsUnlocked(stage)))
+                (destination == GuidedDestination.Stage && !CanPlayStage(stage)))
             {
                 OpenMenu();
                 return;

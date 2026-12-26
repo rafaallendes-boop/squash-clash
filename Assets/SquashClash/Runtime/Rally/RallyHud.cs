@@ -663,7 +663,7 @@ namespace SquashClash.Runtime.Rally
             int careerStage = app.FirstRun?.CareerStagePlaying ?? -1;
             if (careerStage >= 0)
             {
-                var stage = CareerLadder.Stages[careerStage];
+                var stage = WorldTourCatalog.Default.Stages[careerStage].Match;
                 detail = stage.Event + " · " + stage.Rival;
             }
             bool shown = ChallengeShare.ShowResult(resultTitle.text, resultScore.text, context, detail, game.Winner == PlayerId.Human);
@@ -833,7 +833,7 @@ namespace SquashClash.Runtime.Rally
                     }
                     reviewPrompt?.ObserveResult(rally.Match,counted);
                     var broken=counted?PersonalRecords.Apply(summary,rally.Match.IsStandardGame):null;
-                    string careerLine=app.FirstRun?.CareerResult(over==1,counted)??"";ShowCareerLine(careerLine);ShowPersonaLine(over==1);ShowTitanReward(summary,counted);ShowNextStage(over==1&&app.FirstRun?.CareerNextStageReady==true);
+                    string careerLine=app.FirstRun?.CareerResult(summary,counted)??"";ShowCareerLine(careerLine);ShowPersonaLine(over==1);ShowTitanReward(summary,counted);ShowTourResult();ShowNextStage(over==1&&app.FirstRun?.CareerNextStageReady==true);
                     ShowChallenge(counted,rally.Match.Human,rally.Match.Rival);
                     string highlight=extended?summary.StrokeOfTheMatchLine:"";resultHighlight.text=highlight;resultHighlight.style.display=highlight.Length>0?DisplayStyle.Flex:DisplayStyle.None;
                     string recordLine=PersonalRecords.CardLine(broken);resultRecord.text=recordLine;resultRecord.style.display=recordLine.Length>0?DisplayStyle.Flex:DisplayStyle.None;

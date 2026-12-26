@@ -42,7 +42,7 @@ namespace SquashClash.Runtime.Menu
             if (!MatchIntroView.On) return false;
             var source = daily.HasValue ? MatchIntroSource.Daily : challengeCode.HasValue ? MatchIntroSource.Challenge :
                 stage >= 0 ? MatchIntroSource.Career : MatchIntroSource.Classic;
-            var kind = MatchIntroPlan.For(source, stage >= 0 ? CareerLadder.Stages[stage] : null);
+            var kind = MatchIntroPlan.For(source, stage >= 0 ? Opponent(stage) : null);
             // A boss shows its poster first and the «VS» follows it (PresentMatch).
             if (kind == MatchIntroKind.None || kind == MatchIntroKind.Boss) return false;
             if (kind == MatchIntroKind.MiniBoss)
@@ -61,10 +61,10 @@ namespace SquashClash.Runtime.Menu
         // The «VS» of a sub-boss or a boss: the stage's venue, event and rival, and its chapter's accent on the T.
         private void ShowStageIntro(bool fromPlay, int stage, ChallengeCode? challengeCode, DailyChallenge? daily)
         {
-            var reached = CareerLadder.Stages[stage];
+            var reached = Opponent(stage);
             introCard = MatchIntroCard.Career(MatchPlayerMobility.Catalog, MatchPlayerMobility.NextMatchProfile(app.DevTools), reached, IntroBars,
                 IntroTitan?.Name);
-            ShowMatchIntro(() => LaunchMatch(fromPlay, stage, challengeCode, daily), stage, CareerArt.Accent(reached.Chapter));
+            ShowMatchIntro(() => LaunchMatch(fromPlay, stage, challengeCode, daily), stage, WorldTourArt.Accent(Tour.Tours[Tour.Stages[stage].TourIndex]));
         }
 
         // Under the developer tools the lab's profile is what shows.
@@ -92,7 +92,7 @@ namespace SquashClash.Runtime.Menu
             ShowIntroFigures();
             introStudio?.StopRendering();
             // §5.4: what was possible when the screen appeared may not be any more.
-            if (!rally.CanStart || stage >= 0 && !CareerProgress.Load().IsUnlocked(stage))
+            if (!rally.CanStart || stage >= 0 && !CanPlayStage(stage))
             {
                 app.UserEvents?.Menu("intro", "cancelled");
                 OpenMenu();

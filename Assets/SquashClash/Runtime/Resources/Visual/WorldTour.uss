@@ -1,0 +1,61 @@
+/* Travel program. The backdrop and type share the ink and chalk of the match posters. */
+.sc-menu-layer.wt-page {
+    align-items: stretch; justify-content: flex-start; padding-left: 15px; padding-right: 15px;
+    background-color: #1b1624; color: #fff3dc;
+}
+.wt-page .unity-label { white-space: nowrap; -unity-text-align: middle-left; margin: 0; padding: 0; color: #fff3dc; }
+.wt-header { flex-direction: row; align-items: center; height: 45px; flex-shrink: 0; }
+.wt-page .wt-title, .wt-page .wt-total, .wt-page .wt-name, .wt-page .wt-number, .wt-page .wt-count {
+    -unity-font-definition: url("../../Visual/Fonts/BarlowCondensed-ExtraBoldItalic SDF.asset");
+}
+.wt-header #career-title { font-size: 36px; flex-grow: 1; }
+.wt-trophy { width: 28px; height: 28px; margin-right: 5px; }
+.wt-page .wt-total { color: #ffc146; font-size: 26px; }
+.wt-meter { flex-direction: row; flex-shrink: 0; margin: 4px -3px 2px -1px; }
+.wt-segment { flex-direction: row; flex-grow: 1; flex-basis: 0; margin-right: 4px; }
+.wt-segment .sc-career-mark { height: 5px; border-radius: 0; border-width: 0; }
+.wt-segment .sc-career-mark--next { background-color: #fff3dc; }
+.wt-page #career-lead { height: 34px; font-size: 12px; color: #e4d9ea; white-space: normal; padding: 0; margin: 0; }
+.wt-page #career-scroll { margin: 0; flex-basis: 0; }
+.wt-route { flex-shrink: 0; }
+.wt-hero { height: 102px; flex-shrink: 0; overflow: hidden; }
+.wt-page .wt-kicker, .wt-page .wt-rival, .wt-page .wt-goals {
+    -unity-font-definition: url("../../Visual/Fonts/Rubik-Bold SDF.asset");
+}
+.wt-page .wt-kicker { font-size: 11px; height: 17px; margin: 7px 0 0 10px; letter-spacing: 0.6px; }
+.wt-page .wt-name { margin-left: 10px; height: 45px; font-size: 35px; }
+.wt-page .wt-story { position: absolute; left: 10px; bottom: 4px; height: 23px; font-size: 12px; }
+.wt-page .wt-count {
+    position: absolute; right: 7px; top: 6px; padding: 0 6px 1px 6px; height: 24px;
+    font-size: 17px; background-color: #1b1624;
+}
+.wt-route .unity-button.wt-stage {
+    align-self: stretch; align-items: stretch; justify-content: center; flex-shrink: 0;
+    border-width: 0; border-radius: 0; margin: 0 0 1px 0; height: 57px;
+    padding: 3px 10px 4px 10px; background-color: #282331;
+}
+.wt-route .unity-button.wt-stage:disabled { opacity: 0.75; }
+.wt-route .unity-button.wt-boss { background-color: #3a2c3c; margin-bottom: 12px; }
+.wt-route .unity-button.wt-earned { height: 76px; }
+.wt-route .unity-button.wt-focus { border-left-width: 4px; padding-left: 6px; height: 121px; background-color: #423749; }
+.wt-route .unity-button.wt-stage:active { background-color: #5b495e; }
+.wt-row { height: 25px; flex-direction: row; align-items: center; flex-shrink: 0; }
+.wt-page .wt-number { font-size: 17px; width: 28px; }
+.wt-page .wt-rival { font-size: 16px; flex-grow: 1; }
+.wt-page .wt-focus .wt-rival { color: #eafa52; font-size: 17px; }
+.wt-cups { width: 66px; height: 22px; flex-shrink: 0; }
+.wt-page .wt-event, .wt-page .wt-details { height: 18px; font-size: 12px; margin-left: 28px; color: #ded5df; }
+.wt-page .wt-boss .wt-event { color: #ffc146; }
+.wt-page .wt-goals { height: 21px; font-size: 12px; color: #ffcf70; }
+.wt-page .wt-scout { height: 18px; font-size: 13px; color: #f5dfd5; }
+.wt-page .wt-prompt { font-size: 13px; -unity-text-align: middle-center; margin-top: 3px; white-space: normal; }
+.wt-foot { flex-direction: row; flex-shrink: 0; margin: 6px -3px 0 -3px; }
+.wt-foot .unity-button.sc-button {
+    height: 46px; flex-basis: 0; flex-grow: 1; margin: 0 3px; padding: 0 3px;
+    border-radius: 4px; border-width: 1px; font-size: 15px; color: #fff3dc;
+}
+.wt-foot .unity-button.wt-primary { background-color: #eafa52; color: #1b1624; border-width: 0; }
+.wt-foot .unity-button.wt-primary:active { background-color: #c6d846; }
+.wt-page .wt-scout, .wt-page .wt-event, .wt-page .wt-details {
+    -unity-font-definition: url("../../Visual/Fonts/Rubik-Regular SDF.asset");
+}

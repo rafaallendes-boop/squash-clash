@@ -54,19 +54,10 @@ namespace SquashClash.Runtime.Menu
         private VisualElement playerSwatch;
         private System.Action afterSelection;
         // «Camino a Los Ángeles» (spec 2026-12-11): the stage list, its rows, and the stage whose match is on the court (-1: none).
-        private VisualElement career;private Label careerLead;private Button menuCareer;private Button[] careerStages;private Label[] careerScouts;private Button careerBack,careerRestart,careerRestartYes,careerRestartNo;private Label careerAsk;
+        private VisualElement career;
+        private Button menuCareer;
         private CareerPresentation careerPoster;
-        private readonly Label[] chapterTitles = new Label[CareerLadder.Chapters];
-        private readonly Label[] chapterVenues = new Label[CareerLadder.Chapters];
-        private readonly Label[] chapterCounts = new Label[CareerLadder.Chapters];
-        private readonly VisualElement[] chapterBands = new VisualElement[CareerLadder.Chapters];
-        // RAL-209: the road's meter (one mark per stage, its count) and the list that scrolls to the stage to play when it opens.
-        private VisualElement[] careerMarks;private Label careerProgress;private ScrollView careerScroll;private bool careerFocusPending;
-        // A press on a plate that moves more than this many points is a drag: it scrolls and never starts the stage. In the middle of the list
-        // the ScrollView takes the pointer from the plate and the click is cancelled; at an end the offset cannot move, the plate keeps the
-        // pointer and would click on the lift (RAL-209 r1). Roughly iOS's own touch slop.
-        internal const float CareerDragSlop=10f;
-        private Vector2 careerPressAt;private bool careerPressed,careerDragged;
+        internal const float CareerDragSlop = 10f;
         private int careerStage=-1;
         public int CareerStagePlaying=>careerStage;
         // «Reto entre compañeros» (docs/reviews/2026-12-11-reto.md): the panel where a friend's code is typed, the challenge whose match is on
@@ -187,7 +178,7 @@ namespace SquashClash.Runtime.Menu
             // ways to play as a 2×2 grid of plates. Below it, help and more as quiet text, then the switches.
             var modes=Row(controls,"menu-modes","sc-menu-modes");
             var modesTop=Row(modes,"menu-modes-top","sc-menu-pair");
-            menuCareer=Add(modesTop,"menu-career",CareerLadder.Title,OpenCareer);
+            menuCareer=Add(modesTop,"menu-career",WorldTourText.Title,OpenCareer);
             menuCareer.AddToClassList("sc-menu-mode");menuCareer.AddToClassList("sc-menu-mode--left");
             CobrePoster.AddSymbol(menuCareer,CobrePoster.Peak);TouchTarget.Extend(menuCareer);
             menuDrill=Add(modesTop,"menu-drill",Loc.Get("menu.drills"),OpenDrills);
@@ -454,213 +445,6 @@ namespace SquashClash.Runtime.Menu
         {
             if(Screen!=FirstRunScreen.Difficulty)return;
             Screen=FirstRunScreen.Settings;app.UserEvents?.Menu("settings","open");Refresh();
-        }
-        // «Camino a Los Ángeles» (spec 2026-12-11; sixteen stages and the scrolling list, spec 2026-12-21-camino-los-angeles-expansion): one plate per
-        // stage, with a poster before each boss and mini-boss. Title, guide, meter and foot stay; the chapters and their plates scroll.
-        private void BuildCareer()
-        {
-            career=new VisualElement{name="career-layer"};career.AddToClassList("sc-menu-layer");career.AddToClassList("sc-credits");career.AddToClassList("sc-wall");career.style.display=DisplayStyle.None;root.Add(career);
-            career.Add(Decor("career-outline","sc-menu-outline"));
-            var title=Text(CareerLadder.Title,"sc-credits-title");title.name="career-title";career.Add(title);
-            career.Add(Decor("career-rule","sc-menu-rule"));
-            var body=Row(career,"career-body","sc-credits-body");
-            careerLead=Text("","sc-credits-lead");careerLead.name="career-lead";body.Add(careerLead);
-            careerPoster = new CareerPresentation();
-            root.Add(careerPoster.View);
-            var meter=Row(body,"career-meter","sc-career-meter");
-            var marks=Row(meter,"career-marks","sc-career-marks");
-            careerMarks=new VisualElement[CareerLadder.Stages.Count];
-            for(int c=0;c<CareerLadder.Chapters;c++)
-            {
-                var group=Row(marks,"career-marks-"+(c+1),"sc-career-mark-group");
-                group.EnableInClassList("sc-career-mark-group--last",c==CareerLadder.Chapters-1);
-                for(int i=c*CareerLadder.StagesPerChapter;i<(c+1)*CareerLadder.StagesPerChapter;i++)
-                {
-                    careerMarks[i]=Decor("career-mark-"+(i+1),"sc-career-mark");
-                    careerMarks[i].EnableInClassList("sc-career-mark--last",i==(c+1)*CareerLadder.StagesPerChapter-1);
-                    group.Add(careerMarks[i]);
-                }
-            }
-            var progressStar=Decor("career-progress-star","sc-career-progress-star");
-            progressStar.generateVisualContent+=CareerArt.ProgressStar;
-            meter.Add(progressStar);
-            careerProgress=Text("","sc-career-progress");careerProgress.name="career-progress";meter.Add(careerProgress);
-            careerScroll=new ScrollView(ScrollViewMode.Vertical){name="career-scroll"};
-            careerScroll.AddToClassList("sc-career-scroll");
-            careerScroll.horizontalScrollerVisibility=ScrollerVisibility.Hidden;
-            careerScroll.verticalScrollerVisibility=ScrollerVisibility.Hidden;
-            careerScroll.touchScrollBehavior=ScrollView.TouchScrollBehavior.Clamped;
-            body.Add(careerScroll);
-            // Until the player touches the list, each new layout keeps the stage to play in view (the plates settle a frame after they are filled).
-            careerScroll.RegisterCallback<GeometryChangedEvent>(_=>FocusCareer());
-            careerScroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_=>FocusCareer());
-            careerScroll.RegisterCallback<PointerDownEvent>(e=>{careerFocusPending=false;careerPressAt=e.position;careerPressed=true;careerDragged=false;},TrickleDown.TrickleDown);
-            careerScroll.RegisterCallback<PointerUpEvent>(_=>careerPressed=false,TrickleDown.TrickleDown);
-            careerScroll.RegisterCallback<PointerCancelEvent>(_=>careerPressed=careerDragged=false,TrickleDown.TrickleDown);
-            careerScroll.RegisterCallback<WheelEvent>(_=>careerFocusPending=false,TrickleDown.TrickleDown);
-            var list=Row(careerScroll,"career-stages","sc-career-stages");
-            careerStages=new Button[CareerLadder.Stages.Count];careerScouts=new Label[careerStages.Length];
-            for(int i=0;i<careerStages.Length;i++)
-            {
-                int index=i;
-                var stage = CareerLadder.Stages[i];
-                if (i == 0 || CareerLadder.Stages[i - 1].IsBoss)
-                {
-                    int slot = stage.Chapter - 1;
-                    var band = chapterBands[slot] = Row(list, "career-chapter-" + stage.Chapter, "sc-career-band");
-                    var heading = chapterTitles[slot] = Text("", "sc-career-region");
-                    heading.style.color = CareerArt.Accent(stage.Chapter);
-                    band.Add(heading);
-                    var venue = chapterVenues[slot] = Text("", "sc-career-venue");
-                    band.Add(venue);
-                    var count = chapterCounts[slot] = Text("", "sc-career-count");
-                    count.name = "career-chapter-" + stage.Chapter + "-count";
-                    band.Add(count);
-                }
-                careerStages[i]=Add(list,"career-stage-"+(i+1),"",()=>{if(!careerDragged)PlayStage(index);});
-                // The plate holds the pointer from the press on, so its moves and its lift reach only the plate: they are watched here, after the
-                // button's own callbacks (the click is read on the lift, before the drag is forgotten).
-                careerStages[i].RegisterCallback<PointerMoveEvent>(e=>{if(careerPressed&&((Vector2)e.position-careerPressAt).sqrMagnitude>CareerDragSlop*CareerDragSlop)careerDragged=true;});
-                careerStages[i].RegisterCallback<PointerUpEvent>(_=>careerPressed=careerDragged=false);careerStages[i].AddToClassList("sc-career-stage");
-                var plate = careerStages[i];
-                plate.EnableInClassList("sc-career-boss", stage.IsBoss);
-                plate.EnableInClassList("sc-career-miniboss", stage.IsMiniBoss);
-                var stamp = Decor("career-stamp-" + stage.Number, "sc-career-stamp");
-                stamp.generateVisualContent += ctx => CareerArt.Stamp(ctx, stage, plate.ClassListContains("sc-career-stage--won"));
-                plate.Add(stamp);
-                // The rival line, a third line inside the plate; it ignores picking, so a touch on it is a touch on the plate.
-                careerScouts[i]=Text("","sc-career-scout");careerScouts[i].name="career-stage-"+(i+1)+"-scout";careerStages[i].Add(careerScouts[i]);
-            }
-            // The foot (13 dic): «Volver» and «Empezar de nuevo» side by side, so the stages keep their room on the SE. «Empezar de nuevo» asks
-            // in this same screen: the question and «Sí, empezar de nuevo» / «Cancelar» take the row's place until one is tapped (no native dialog).
-            var foot=Row(career,"career-foot","sc-career-foot");
-            careerAsk=Text(CareerLadder.RestartConfirmText,"sc-career-ask");careerAsk.name="career-restart-confirm";foot.Add(careerAsk);
-            var footRow=Row(foot,"career-foot-row","sc-career-foot-row");
-            careerBack=Add(footRow,"career-back",Loc.Get("common.back"),CloseCareer);careerBack.AddToClassList("sc-button--primary");careerBack.AddToClassList("sc-credits-back");TouchTarget.Extend(careerBack);
-            careerRestart=Add(footRow,"career-restart",CareerLadder.RestartText,()=>SetCareerAsking(true));careerRestart.AddToClassList("sc-credits-back");careerRestart.AddToClassList("sc-career-restart");TouchTarget.Extend(careerRestart);
-            careerRestartYes=Add(footRow,"career-restart-yes",CareerLadder.RestartYesText,RestartCareer);careerRestartYes.AddToClassList("sc-credits-back");careerRestartYes.AddToClassList("sc-career-restart");careerRestartYes.AddToClassList("sc-career-restart--first");careerRestartYes.AddToClassList("sc-button--primary");TouchTarget.Extend(careerRestartYes);
-            careerRestartNo=Add(footRow,"career-restart-no",CareerLadder.RestartNoText,()=>SetCareerAsking(false));careerRestartNo.AddToClassList("sc-credits-back");careerRestartNo.AddToClassList("sc-career-restart");TouchTarget.Extend(careerRestartNo);
-            career.Add(Decor("career-tin","sc-menu-tin"));
-        }
-        // won: the saved ladder has a stage won (the only time «Empezar de nuevo» shows). asking: the question is up instead of «Volver» and it.
-        private void SetCareerAsking(bool asking){careerAsking=asking;ShowCareerFoot(CareerProgress.Load());}
-        private bool careerAsking;
-        private void ShowCareerFoot(CareerLadder ladder)
-        {
-            bool anyWon=ladder.Won>0,ask=careerAsking&&anyWon;
-            // The rival line gives its room to the question: while it is up the line is hidden and its plate is as tall as the others.
-            int scouted=ask?-1:ladder.NextStage;
-            for(int i=0;i<careerStages.Length;i++)
-            {
-                careerScouts[i].style.display=i==scouted?DisplayStyle.Flex:DisplayStyle.None;
-                careerStages[i].EnableInClassList("sc-career-stage--scout",i==scouted);
-            }
-            careerAsk.style.display=ask?DisplayStyle.Flex:DisplayStyle.None;
-            careerBack.style.display=ask?DisplayStyle.None:DisplayStyle.Flex;
-            careerRestart.style.display=anyWon&&!ask?DisplayStyle.Flex:DisplayStyle.None;
-            careerRestartYes.style.display=careerRestartNo.style.display=ask?DisplayStyle.Flex:DisplayStyle.None;
-        }
-        // «Sí, empezar de nuevo»: the ladder goes back to stage 1 and is saved; the records are not touched.
-        private void RestartCareer()
-        {
-            var ladder=CareerProgress.Load();ladder.Restart();CareerProgress.Save(ladder);
-            careerAsking=false;ShowCareer();
-        }
-        // Read from the device every time it opens, so it always shows what is saved.
-        private void ShowCareer()
-        {
-            var ladder=CareerProgress.Load();
-            careerLead.text=ladder.Lead;ShowCareerFoot(ladder);
-            careerProgress.text=ladder.Won+"/"+CareerLadder.Stages.Count;
-            for(int i=0;i<careerStages.Length;i++)
-            {
-                var stage = CareerLadder.Stages[i];
-                if (i == 0 || CareerLadder.Stages[i - 1].IsBoss)
-                {
-                    int slot = stage.Chapter - 1;
-                    chapterTitles[slot].text = CareerLadder.ChapterNumeral(stage.Chapter) + "   " + stage.ChapterName;
-                    chapterVenues[slot].text = CourtThemes.DisplayName(stage.Court);
-                    int first = slot * CareerLadder.StagesPerChapter;
-                    chapterCounts[slot].text = Mathf.Clamp(ladder.Won - first, 0, CareerLadder.StagesPerChapter) + "/" + CareerLadder.StagesPerChapter;
-                }
-                bool won = i < ladder.Won, next = i == ladder.NextStage;
-                careerMarks[i].EnableInClassList("sc-career-mark--won", won);
-                careerMarks[i].EnableInClassList("sc-career-mark--next", next);
-                careerMarks[i].style.backgroundColor = won ? (StyleColor)CareerArt.Accent(stage.Chapter) : new StyleColor(StyleKeyword.Null);
-                var state=ladder.State(i);var row=careerStages[i];
-                row.text=ladder.RowText(i);row.SetEnabled(state!=CareerStageState.Locked);
-                row.EnableInClassList("sc-career-stage--won",state==CareerStageState.Won);
-                row.EnableInClassList("sc-career-stage--next",i==ladder.NextStage);
-                row.Q("career-stamp-" + stage.Number).MarkDirtyRepaint();
-                careerScouts[i].text=stage.Scout;
-            }
-            careerPressed=careerDragged=false;careerFocusPending=true;FocusCareer();
-        }
-        // The chapter of the stage to play (the final's, once all is won) at the top of the list, as far as the list scrolls: its heading, the plate
-        // and its rival line are then whole in view on every phone. Waits for a layout with sizes.
-        private void FocusCareer()
-        {
-            if(!careerFocusPending||careerScroll==null)return;
-            var list=careerScroll.contentContainer;float window=careerScroll.contentViewport.layout.height;
-            if(float.IsNaN(window)||window<=0||float.IsNaN(list.layout.height)||list.layout.height<=0)return;
-            var ladder=CareerProgress.Load();
-            int focus=ladder.Complete?CareerLadder.Stages.Count-1:ladder.NextStage;
-            var band=chapterBands[CareerLadder.Stages[focus].Chapter-1];
-            float top=band.ChangeCoordinatesTo(list,Vector2.zero).y;
-            float most=Mathf.Max(0,list.layout.height-window);
-            careerScroll.scrollOffset=new Vector2(0,Mathf.Clamp(top,0,most));
-        }
-        public void OpenCareer()
-        {
-            if(app==null||Screen!=FirstRunScreen.Menu||!rally.CanStart)return;
-            careerAsking=false;ShowCareer();Screen=FirstRunScreen.Career;app.UserEvents?.Menu("career","open");Refresh();
-        }
-        public void CloseCareer()
-        {
-            if(Screen!=FirstRunScreen.Career)return;
-            careerFocusPending=false;
-            Screen=FirstRunScreen.Menu;app.UserEvents?.Menu("menu","open");Refresh();
-        }
-        // A stage's match: its rival's level and style, through the same start as Jugar. The first one goes through the tutorial like Jugar.
-        public void PlayStage(int index)
-        {
-            if(app==null||Screen!=FirstRunScreen.Career||!rally.CanStart||!CareerProgress.Load().IsUnlocked(index))return;
-            if(TryOpenGuided(GuidedDestination.Stage,index))return;
-            StartMatch(false,index);
-        }
-        // Called once by the result card of a finished match (RallyHud): counted is the card's own rule for records (a menu match never
-        // played by the autopilot). A stage match writes its result and returns the card's line; any other match returns "".
-        // CareerNextStageReady: that same result also leaves the stage after it open, so the card offers «Siguiente etapa».
-        internal bool CareerNextStageReady {get;private set;}
-        internal string CareerResult(bool humanWon,bool counted)
-        {
-            CareerNextStageReady=false;
-            if(app==null||careerStage<0||!counted)return "";
-            var stage=CareerLadder.Stages[careerStage];
-            if(rally.Level!=stage.Level||rally.Style!=stage.Style)return "";
-            var ladder=CareerProgress.Load();
-            var outcome=ladder.Record(careerStage,humanWon);
-            if(outcome==CareerOutcome.StageWon||outcome==CareerOutcome.Champion)CareerProgress.Save(ladder);
-            app.UserEvents?.Menu("career","stage-"+(careerStage+1)+"-"+outcome.ToString().ToLowerInvariant());
-            CareerNextStageReady=humanWon&&ladder.HasOpenStageAfter(careerStage);
-            if (stage.BestOfThree && (outcome == CareerOutcome.Champion || outcome == CareerOutcome.WonAgain))
-            {
-                Screen = FirstRunScreen.CareerPoster;
-                careerPoster.Show(stage, true, () => { Screen = FirstRunScreen.None; Refresh(); });
-                Refresh();
-            }
-            return CareerLadder.ResultLine(careerStage,outcome);
-        }
-        // «Siguiente etapa» on the result card: the stage after the one just played, started at once through the same StartMatch as the list
-        // (its level and style, the overrides put back). Only while the card's own CareerResult said it is open.
-        public void PlayNextStage()
-        {
-            if(app==null||careerStage<0||!CareerNextStageReady||!rally.CanStart)return;
-            int next=careerStage+1;
-            if(!CareerProgress.Load().IsUnlocked(next)||next>=CareerLadder.Stages.Count)return;
-            CareerNextStageReady=false;
-            app.UserEvents?.Menu("career","career-next-stage-"+(next+1));
-            StartMatch(false,next);
         }
         // «Reto entre compañeros»: a field for the friend's code (or the whole message it came in), «Jugar el reto» and «Volver».
         // A wrong code says so under the field and keeps the panel open; a good one starts the match at once, with that rival.
@@ -1237,7 +1021,7 @@ namespace SquashClash.Runtime.Menu
             StartMatch(true);
         }
         // fromPlay: started by Jugar (directly or at the end of its tutorial), so it may be the first match evaluated for reception practice.
-        // stage: a «Camino a Los Ángeles» stage (-1: none). Its level and style are the stage's; the style goes through the DEV override for this
+        // stage: a World Tour stage (-1: none). Its level and style are the stage's; the style goes through the DEV override for this
         // one start only (RallyDirector picks the style in StartMatch and keeps it for the rematch), then the override is put back.
         // challenge: a friend's code. Its level and style, like a stage's; with a seed, the friend's match number stands in for this install's
         // counter for this one start (RallyDirector derives MatchSeed from it), and the install's own counter is left as it was.
@@ -1254,28 +1038,29 @@ namespace SquashClash.Runtime.Menu
         private void PresentMatch(bool fromPlay, int stage, ChallengeCode? challengeCode, DailyChallenge? daily)
         {
             if (PresentMatchIntro(fromPlay, stage, challengeCode, daily)) return;
-            if (stage < 0 || !CareerLadder.Stages[stage].IsBossMatch)
+            if (stage < 0 || !Opponent(stage).IsBossMatch)
             {
                 LaunchMatch(fromPlay, stage, challengeCode, daily);
                 return;
             }
             // P1: with the intro, a boss's poster gives part of its time to the «VS», and a tap on it skips both.
-            bool thenIntro = MatchIntroView.On && CareerLadder.Stages[stage].IsBoss;
+            bool thenIntro = MatchIntroView.On && Opponent(stage).IsBoss;
             // No serve, seed reservation or active match clock while the player reads the card.
             Screen = FirstRunScreen.CareerPoster;
             app.Clock.Paused = true;
-            careerPoster.Show(CareerLadder.Stages[stage], false, () =>
+            careerPoster.Show(Opponent(stage), false, () =>
             {
-                if (!rally.CanStart || !CareerProgress.Load().IsUnlocked(stage)) { OpenMenu(); return; }
+                if (!rally.CanStart || !CanPlayStage(stage)) { OpenMenu(); return; }
                 if (thenIntro && !careerPoster.Tapped) ShowStageIntro(fromPlay, stage, challengeCode, daily);
                 else LaunchMatch(fromPlay, stage, challengeCode, daily);
-            }, thenIntro ? BossPosterSeconds : (float?)null);
+            }, thenIntro ? BossPosterSeconds : (float?)null, Tour.Tours[Tour.Stages[stage].TourIndex]);
             Refresh();
         }
         private void LaunchMatch(bool fromPlay,int stage,ChallengeCode? challengeCode,DailyChallenge? daily)
         {
             if(daily.HasValue&&ReturnToCurrentDaily(daily.Value))return;
-            var careerMatch=stage>=0?CareerLadder.Stages[stage]:null;
+            if (stage >= 0 && !CanPlayStage(stage)) { OpenMenu(); return; }
+            var careerMatch=stage>=0?Opponent(stage):null;
             // The previous stage or challenge ends here, so the restart inside rally.StartMatch() leaves this start's level alone.
             careerStage=-1;challengePlaying=null;DailyPlaying=null;
             int ownCounter=PlayerPrefs.GetInt(RivalMatchesKey,0);bool seeded=challengeCode.HasValue&&challengeCode.Value.Seeded;
@@ -1293,6 +1078,7 @@ namespace SquashClash.Runtime.Menu
             // The court look is decided here, between matches: a stage's venue (its stretch, or the Show Court for the grand final), or the one chosen in Settings.
             app.SetCourtTheme(careerMatch?.Venue ?? CourtChoice.Current);
             MatchFormat? format=daily.HasValue?MatchFormat.Seven:stage<0&&!challengeCode.HasValue?MatchSetup.Format:(MatchFormat?)null;
+            if (careerMatch?.Format == MatchFormat.Eleven) format = MatchFormat.Eleven;
             bool started=rally.StartMatch(format,daily?.Seed,careerMatch);
             rally.StyleOverride=styleOverride;
             int nextCounter=rally.StyleCounter;

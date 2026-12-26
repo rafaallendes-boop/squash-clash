@@ -45,7 +45,7 @@ namespace SquashClash.Runtime.Menu
         }
 
         // seconds: how long it stays, when the caller shares that time with the match intro.
-        internal void Show(CareerStage stage, bool award, Action done, float? seconds = null)
+        internal void Show(CareerStage stage, bool award, Action done, float? seconds = null, WorldDestination tour = null, int cups = 0)
         {
             duration = seconds ?? (!award && stage.IsMiniBoss ? 2f : 4f);
             elapsed = 0;
@@ -57,8 +57,21 @@ namespace SquashClash.Runtime.Menu
             title.EnableInClassList("sc-career-champion", award);
             info.text = award ? Loc.Format("career.stars", stage.Number, CareerLadder.Stages.Count)
                 : stage.City + " · " + RivalStyle.DisplayName(stage.Style) + " · " + CareerLadder.LevelName(stage.Level);
-            quote.text = award ? Loc.Get("career.final") : Loc.Get("career.quote." + stage.Number);
+            quote.text = award ? Loc.Get("career.final") : stage.Quote;
             format.text = stage.BestOfThree ? Loc.Get("career.final") : stage.Event;
+            if (tour != null)
+            {
+                kicker.style.color = time.style.backgroundColor = WorldTourArt.Accent(tour);
+                kicker.text = award ? tour.Reward : tour.Name + "   /   " +
+                    (stage.IsBoss ? "FINAL" : Loc.Get("career.miniBoss"));
+                if (award)
+                {
+                    title.text = WorldTourText.Local("¡Campeón en ", "Champion in ") + tour.Name + WorldTourText.Local("!", "");
+                    info.text = "World Tour  ·  " + cups + WorldTourText.Local(" copas", " cups");
+                    quote.text = stage.Event;
+                }
+                else format.text = stage.Event + "  ·  " + WorldTourText.Format(stage.Format);
+            }
             format.style.display = award ? DisplayStyle.None : DisplayStyle.Flex;
             skip.text = Loc.Get("career.skip");
             art.Clear();
