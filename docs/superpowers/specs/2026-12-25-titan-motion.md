@@ -40,14 +40,14 @@ Ninguna de las 12 PR abiertas el 25 dic rehace la locomoción, la estocada ni lo
 
 Todo vive en `Runtime/Visual/Motion/`. `CharacterView` lo alimenta con copias y dibuja la pose que devuelve.
 
-- **`RootPath`: dónde estará el cuerpo.** Avanza una copia de `PlayerBody` con el código del propio juego. El pronóstico es exacto hasta la siguiente orden.
+- **`RootPath`: dónde estará el cuerpo.** Avanza una copia de `PlayerBody` con el código del propio juego. El pronóstico es exacto hasta la siguiente orden. Entre dos puntos avanza una copia de la caminata (`Stroll`), con su partida, su rodeo y su frenada.
 - **`Footwork`: los pies.** Un pie está plantado y no se mueve, o va hacia su próximo apoyo. Da un paso por tres motivos: el cuerpo corre, el cuerpo se detiene o viene un golpe. En el golpe, los dos últimos pasos se cuentan hacia atrás desde el contacto, y el último cae 60 ms antes. Después del golpe, si el cuerpo ya corre, el pie de atrás se va con él.
 - **`StrokeCue` y `StrokeTiming`: el golpe.** El contacto que el juego ya planificó, convertido en curvas puras del tiempo que falta: giro de hombros, carga atrás, paso, cadera, hombros, contacto, terminación y empuje de vuelta. La pose en el contacto es la misma a 30, 60 o 120 cuadros por segundo.
 - **`AthleteMotion`: el cuerpo.** La cadera viaja sobre los pies, el tronco gira aparte y las piernas unen ambos. También dibuja el split-step, la respiración, el cansancio y las rodillas al terminar un punto. Las transiciones pasan por resortes críticamente amortiguados, resueltos de forma exacta.
 - **`RacketPath`: la raqueta del rival.** Baja detrás de la pelota, la cruza y termina al otro lado. El cuadro del golpe la muestra sobre la pelota.
 - **Paralelo o cruzado.** Se distinguen solo después del contacto, por la dirección real de la pelota. En el paralelo el cuerpo queda de lado y la raqueta termina al frente. En el cruzado el pecho se abre y la raqueta sigue la vuelta. Antes del golpe la pose es la misma, para no avisarle al rival.
 - **La mirada.** El jugador que espera en la T sigue la pelota por encima del hombro: el pecho se abre hasta 48° y la cabeza hace el resto. No cambia de hombro hasta que la pelota pasó de largo el centro de la espalda.
-- **`Stroll`: entre un punto y el siguiente.** El juego deja los cuerpos en la T y pone a cada uno en su lugar en el instante del saque. El dibujo camina hasta ahí desde donde terminó el punto, frena y llega a tiempo. El que perdió va doblado, con la raqueta colgando; el que ganó, erguido. Si no alcanza a llegar, aparece en su lugar, como siempre.
+- **`Stroll`: entre un punto y el siguiente.** El juego deja los cuerpos en la T y pone a cada uno en su lugar en el instante del saque. El dibujo camina hasta ahí desde donde terminó el punto, rodea al otro jugador, frena y llega a tiempo. El que perdió va doblado, con la raqueta colgando; el que ganó, erguido. Si no alcanza a llegar, aparece en su lugar, como siempre.
 - **El saque.** El que saca se para al lado de la pelota y la golpea con la raqueta en el cuadro en que el juego la lanza. El rival acompaña con la mano libre los botes que ya existían. Si el jugador saca con el dedo antes de tiempo, la pelota sale al instante y la raqueta la cruza tres cuadros después. El que recibe hace el split-step con el saque.
 
 La cadera dibujada se aparta del punto que da el juego como lo haría un cuerpo que se inclina, y entre puntos la figura entera camina por su cuenta. El punto del juego no se mueve en ningún caso, y el dibujo vuelve a él antes del siguiente golpe.
@@ -87,19 +87,20 @@ Cada uno tiene su prueba en `ZTitanMotionTests`, `FootworkTests`, `ZAthleteHandT
 
 1. Un pie apoyado se mueve como máximo 4 mm entre cuadros.
 2. Un cuarto de segundo antes del golpe, los hombros ya giraron 45° o más. En el golpe hay un paso de al menos 45 cm, el pie delantero está en el suelo y su rodilla se flexiona 45° o más.
-3. El split-step despega antes del golpe contrario y aterriza con él.
+3. El split-step despega antes del golpe contrario y aterriza con él. No se gasta en una volea que el jugador deja pasar.
 4. La raqueta del rival está a 12 cm o menos de la pelota en el cuadro del golpe, y la mano no se separa del mango más de 3 cm.
 5. En pausa no se mueve nada. El partido es el mismo con el movimiento nuevo y con el anterior.
 6. Cada jugador tiene 5450 triángulos o menos y no asigna memoria por cuadro.
 7. Las siluetas se dibujan juntas, después de los cuerpos.
-8. Entre puntos nadie salta de lugar: la cadera va a menos de 8 m/s entre cuadros y un pie apoyado se mueve menos de 6 mm.
+8. Entre puntos nadie salta de lugar: la cadera va a menos de 8 m/s entre cuadros y un pie apoyado se mueve menos de 6 mm. Los dos llegan a tiempo y no pasan a menos de 40 cm uno del otro (3 de 3.000 caminatas al azar como máximo). El que espera el saque tiene la raqueta por debajo de 1,3 m.
 9. En el cuadro del saque la raqueta está a menos de 10 cm de la pelota, va hacia la pared frontal a más de 4 m/s y la mano está en el mango. Con el dedo, la raqueta pasa por el lugar de la pelota en menos de 5 cuadros.
 10. La mano libre del rival va con la parte alta de cada bote, a menos de 17 cm.
 11. La cadera, el tronco y los pies en el golpe son los mismos a 30, 60 y 120 cuadros por segundo, con una diferencia máxima de 1,5 cm, 2° y 2 cm a 60 (cuatro veces eso a 30).
 12. El tronco se inclina como máximo 47°, y 29° hacia la cámara. La cadera no baja de 47 cm, o de 41 cm en una estocada junto al frontis.
 13. La raqueta pasa a 16 cm o más de la cabeza y la mano nunca entra en el tronco.
 14. En la T, con la pelota detrás, la cara queda a menos de 40° de ella, o el cuello está girado casi al máximo si la pelota pasa justo por la espalda.
-15. Después del contacto, un cruzado abre el pecho más de 18° y lleva la raqueta más de 18 cm más allá que un paralelo.
+15. Después del contacto, un cruzado abre el pecho más de 18° y lleva la raqueta más de 18 cm más allá que un paralelo. Antes del contacto nada lo delata, y la raqueta termina siempre por delante del cuerpo.
+16. La repetición encuadra a cada jugador donde está dibujado, también mientras camina a su lugar.
 
 Pasar las pruebas no basta: el movimiento se juzga en video, desde la cámara del juego.
 
