@@ -26,9 +26,9 @@ using Stopwatch = System.Diagnostics.Stopwatch;
 namespace SquashClash.Capture
 {
     // Titan Motion evidence: a seeded Demo rally as a frame sequence at 60 frames per real second, so a set taken before a change and one taken
-    // after it show the same play, frame by frame. Four streams: the whole phone through the unchanged match camera and HUD (match), a crop of
-    // that same picture around each player at full resolution (human, rival), and a close camera at the side of each player (human-side,
-    // rival-side). frames.csv has what was drawn: bodies, hips, shoes, racket and contacts. Separate capture assembly: no regression counts.
+    // after it show the same play, frame by frame. Streams: the whole phone through the unchanged match camera and HUD (match), crops of that
+    // same picture at full resolution, still over the court (court) and around each player (human, rival), and a close camera at the side of each
+    // player (human-side, rival-side). frames.csv has what was drawn: bodies, hips, shoes, racket and contacts. Separate capture assembly: no regression counts.
     //   scripts/capture.sh <set> <dir> ZMotionCapture.SeededRallyFrameByFrame
     // and FrozenMoments_CostOfDrawing measures that same rally instead of filming it (cost.json).
     // Environment: SQUASH_MOTION_SEED (5), SQUASH_MOTION_SKIP seconds (2), SQUASH_MOTION_SECONDS (12), SQUASH_MOTION_LEVEL Easy|Medium|Hard.
@@ -71,7 +71,7 @@ namespace SquashClash.Capture
             string value = Environment.GetEnvironmentVariable(name);
             return string.IsNullOrEmpty(value) ? fallback : value;
         }
-        private static readonly string[] Folders = { "match", "human", "rival", "human-side", "rival-side" };
+        private static readonly string[] Folders = { "match", "human", "rival", "human-side", "rival-side", "court" };
         private static bool Wanted(string folder)
         {
             string streams = Env("SQUASH_MOTION_STREAMS", "all");
@@ -290,9 +290,10 @@ namespace SquashClash.Capture
             int skip = Mathf.RoundToInt(Number("SQUASH_MOTION_SKIP", 2) * 60), count = Mathf.RoundToInt(Number("SQUASH_MOTION_SECONDS", 12) * 60);
             for (int i = 0; i < skip; i++) { Advance(); if (i % 60 == 0) yield return null; }
             var small = new RenderTexture(Width / 2, Height / 2, 0); small.Create();
-            var csv = new StringBuilder("frame,rally,who,bodyPhase,rootX,rootZ,speed,hipX,hipY,hipZ,lX,lY,lZ,rX,rY,rZ,racketX,racketY,racketZ,racketSign,lunge,split,prep,recover,yaw,move,stroke,shape,power,due,lead,lDown,rDown,coil,ballX,ballY,ballZ,meetX,meetY,meetZ\n");
+            var csv = new StringBuilder("frame,rally,who,bodyPhase,rootX,rootZ,speed,hipX,hipY,hipZ,lX,lY,lZ,rX,rY,rZ,racketX,racketY,racketZ,racketSign,lunge,split,prep,recover,yaw,move,stroke,shape,power,due,lead,lDown,rDown,coil,ballX,ballY,ballZ,meetX,meetY,meetZ,neckX,neckY,neckZ,headX,headY,headZ,handX,handY,handZ,hipU,hipV,neckU,neckV,headU,headV,racketU,racketV,handU,handV\n");
             string N(float v) => v.ToString("0.0000", CultureInfo.InvariantCulture);
             var ranges = Array.ConvertAll(Env("SQUASH_MOTION_DRAW", "0-" + (count - 1)).Split(','), range => Array.ConvertAll(range.Split('-'), int.Parse));
+            var arms = Array.ConvertAll(figures, figure => new FigureArms(figure.transform));
             for (int f = 0; f < 2; f++) side[f].gameObject.SetActive(Wanted(Folders[3 + f]));
             for (int i = 0; i < count; i++)
             {
@@ -305,6 +306,7 @@ namespace SquashClash.Capture
                     Graphics.Blit(target, small);
                     Write(small, new RectInt(0, 0, small.width, small.height), Path.Combine(directory, "match", name));
                 }
+                if (drawn && Wanted("court")) Write(target, new RectInt(63, 592, 1080, 800), Path.Combine(directory, "court", name));
                 for (int f = 0; f < 2; f++)
                 {
                     var root = figures[f].transform.parent.position;
@@ -329,6 +331,11 @@ namespace SquashClash.Capture
                     var feet = figure.Motion.Feet.Feet; var cue = figure.Stroke; var ball = app.Host.RenderPosition;
                     csv.Append(',').Append(N(cue.Exists ? cue.Seconds : 99)).Append(',').Append(figure.Motion.LeadFoot).Append(',').Append(feet[0].Down ? 1 : 0).Append(',').Append(feet[1].Down ? 1 : 0);
                     foreach (float v in new[] { figure.Motion.Coil, ball.x, ball.y, ball.z, cue.Contact.x, cue.Contact.y, cue.Contact.z }) csv.Append(',').Append(N(v));
+                    // The trunk, the head and the racket hand, in the court and in pixels of the match picture.
+                    var torso = figure.transform.Find("Torso"); var neck = torso.TransformPoint(new Vector3(0, .5f, 0)); var head = figure.transform.Find("Head").position;
+                    var hand = figure.transform.TransformPoint(arms[f].Wrist(figure.RacketHand < 0 ? 1 : 0));
+                    foreach (var at3 in new[] { neck, head, hand }) csv.Append(',').Append(N(at3.x)).Append(',').Append(N(at3.y)).Append(',').Append(N(at3.z));
+                    foreach (var at3 in new[] { hip, neck, head, racket, hand }) { var seen = camera.WorldToViewportPoint(at3); csv.Append(',').Append(N(seen.x * Width)).Append(',').Append(N(seen.y * Height)); }
                     csv.Append('\n');
                 }
             }
