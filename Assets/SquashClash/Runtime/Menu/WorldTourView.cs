@@ -201,7 +201,9 @@ namespace SquashClash.Runtime.Menu
                     stage.Event.text = match.Event + "  ·  " + match.City;
                     stage.Details.text = RivalStyle.DisplayName(match.Style) + "  ·  " + CareerLadder.LevelName(match.Level)
                         + "  ·  " + Format(data.Format) + "  ·  " + CourtThemes.DisplayName(match.Venue);
-                    stage.Goals.text = Goals(data, stage.Mask);
+                    string condition = !won || stage.Mask == 7 ? "" : stage.Mask == 1 ?
+                        Local("Gana  ·  ", "Win  ·  ") : Local("Vuelve a ganar  ·  ", "Win again  ·  ");
+                    stage.Goals.text = condition + Goals(data, stage.Mask);
                     stage.Scout.text = match.Scout;
                     Visible(stage.Details, target);
                     Visible(stage.Goals, available);

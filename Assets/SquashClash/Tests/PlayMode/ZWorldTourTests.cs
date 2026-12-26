@@ -52,16 +52,13 @@ namespace SquashClash.Runtime.Tests
             int count = WorldTourCatalog.Default.Stages.Count;
             var timer = new System.Diagnostics.Stopwatch();
             var elapsed = new double[11];
-            var allocations = new long[11];
             VisualElement original = null;
             string first = null;
             for (int i = 0; i < elapsed.Length; i++)
             {
-                long before = System.GC.GetAllocatedBytesForCurrentThread();
                 timer.Restart();
                 flow.OpenCareer();
                 timer.Stop();
-                allocations[i] = System.GC.GetAllocatedBytesForCurrentThread() - before;
                 elapsed[i] = timer.Elapsed.TotalMilliseconds;
                 yield return null;
                 Assert.That(flow.Screen, Is.EqualTo(FirstRunScreen.Career));
@@ -75,9 +72,8 @@ namespace SquashClash.Runtime.Tests
                 yield return null;
             }
             System.Array.Sort(elapsed, 1, 10);
-            System.Array.Sort(allocations, 1, 10);
-            TestContext.WriteLine($"WT_OPEN editor synchronous call, first {elapsed[0]:F3} ms {allocations[0]} B, " +
-                $"10 reopens median {(elapsed[5] + elapsed[6]) / 2:F3} ms {(allocations[5] + allocations[6]) / 2} B, max {elapsed[10]:F3} ms");
+            TestContext.WriteLine($"WT_OPEN editor synchronous call, first {elapsed[0]:F3} ms, " +
+                $"10 reopens median {(elapsed[5] + elapsed[6]) / 2:F3} ms, max {elapsed[10]:F3} ms");
         }
 
         [UnityTest]
