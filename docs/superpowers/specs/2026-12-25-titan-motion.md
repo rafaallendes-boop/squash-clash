@@ -45,8 +45,11 @@ Todo vive en `Runtime/Visual/Motion/`. `CharacterView` lo alimenta con copias y 
 - **`StrokeCue` y `StrokeTiming`: el golpe.** El contacto que el juego ya planificó, convertido en curvas puras del tiempo que falta: giro de hombros, carga atrás, paso, cadera, hombros, contacto, terminación y empuje de vuelta. La pose en el contacto es la misma a 30, 60 o 120 cuadros por segundo.
 - **`AthleteMotion`: el cuerpo.** La cadera viaja sobre los pies, el tronco gira aparte y las piernas unen ambos. También dibuja el split-step, la respiración, el cansancio y las rodillas al terminar un punto. Las transiciones pasan por resortes críticamente amortiguados, resueltos de forma exacta.
 - **`RacketPath`: la raqueta del rival.** Baja detrás de la pelota, la cruza y termina al otro lado. El cuadro del golpe la muestra sobre la pelota.
+- **La mirada.** El jugador que espera en la T sigue la pelota por encima del hombro: el pecho se abre hasta 48° y la cabeza hace el resto. No cambia de hombro hasta que la pelota pasó de largo el centro de la espalda.
+- **`Stroll`: entre un punto y el siguiente.** El juego deja los cuerpos en la T y pone a cada uno en su lugar en el instante del saque. El dibujo camina hasta ahí desde donde terminó el punto, frena y llega a tiempo. El que perdió va doblado, con la raqueta colgando; el que ganó, erguido. Si no alcanza a llegar, aparece en su lugar, como siempre.
+- **El saque.** El que saca se para al lado de la pelota y la golpea con la raqueta en el cuadro en que el juego la lanza. El rival acompaña con la mano libre los botes que ya existían. Si el jugador saca con el dedo antes de tiempo, la pelota sale al instante y la raqueta la cruza tres cuadros después. El que recibe hace el split-step con el saque.
 
-La cadera dibujada se aparta del punto que da el juego como lo haría un cuerpo que se inclina, pero ese punto no se mueve.
+La cadera dibujada se aparta del punto que da el juego como lo haría un cuerpo que se inclina, y entre puntos la figura entera camina por su cuenta. El punto del juego no se mueve en ningún caso, y el dibujo vuelve a él antes del siguiente golpe.
 
 ### La raqueta del jugador y la regla E1
 
@@ -88,9 +91,17 @@ Cada uno tiene su prueba en `ZTitanMotionTests`, `FootworkTests`, `ZAthleteHandT
 5. En pausa no se mueve nada. El partido es el mismo con el movimiento nuevo y con el anterior.
 6. Cada jugador tiene 5450 triángulos o menos y no asigna memoria por cuadro.
 7. Las siluetas se dibujan juntas, después de los cuerpos.
+8. Entre puntos nadie salta de lugar: la cadera va a menos de 8 m/s entre cuadros y un pie apoyado se mueve menos de 6 mm.
+9. En el cuadro del saque la raqueta está a menos de 10 cm de la pelota, va hacia la pared frontal a más de 4 m/s y la mano está en el mango. Con el dedo, la raqueta pasa por el lugar de la pelota en menos de 5 cuadros.
+10. La mano libre del rival va con la parte alta de cada bote, a menos de 17 cm.
+11. La cadera, el tronco y los pies en el golpe son los mismos a 30, 60 y 120 cuadros por segundo, con una diferencia máxima de 1,5 cm, 2° y 2 cm a 60 (cuatro veces eso a 30).
 
 Pasar las pruebas no basta: el movimiento se juzga en video, desde la cámara del juego.
 
 ## 8. Decisiones delegadas a Claude
 
-Rafael dio autonomía para elegir arquitectura y dividir el trabajo. Son **DELEGADAS a Claude**, no un sí literal de Rafael: la opción C, los cuatro interruptores, dibujar siluetas también en Cobre, y repartir el trabajo en PR apiladas sobre la 1.1.0.
+Rafael dio autonomía para elegir arquitectura y dividir el trabajo. Son **DELEGADAS a Claude**, no un sí literal de Rafael:
+
+- La opción C, los cuatro interruptores, dibujar siluetas también en Cobre, y repartir el trabajo en PR apiladas sobre la 1.1.0.
+- **Dibujar la caminata y el saque entre puntos.** La spec del ritual de saque (24 nov) pedía la figura del rival «quieta en su cuadro de saque, mirando a la pared frontal» y dejaba el brazo fuera de alcance. Ahora llega caminando, bota la pelota quieto y de frente, y se pone de lado en el último medio segundo para golpear. Los tiempos, la pelota del ritual y los cuerpos del juego no cambian.
+- Un jefe se queda en la T mientras el jugador elige el saque, porque ahí hace su gesto.
