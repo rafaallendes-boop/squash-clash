@@ -4,7 +4,7 @@ using UnityEngine;
 namespace SquashClash.Runtime.Feedback
 {
     public interface IHapticsBackend {void Prepare();void Impact(HapticStyle style);}
-    // Static facade (plan r2 3.2; Impact takes HapticStyle because the PO approved two styles). Native only on iOS player builds.
+    // Static facade (plan r2 3.2; Impact takes HapticStyle because the PO approved two styles). Native only on iPhone and Android player builds.
     public static class Haptics
     {
         private sealed class NullBackend:IHapticsBackend {public void Prepare(){}public void Impact(HapticStyle style){}}
@@ -13,6 +13,9 @@ namespace SquashClash.Runtime.Feedback
         [DllImport("__Internal")] private static extern void SquashHapticsImpact(int style);
         private sealed class NativeBackend:IHapticsBackend {public void Prepare()=>SquashHapticsPrepare();public void Impact(HapticStyle style)=>SquashHapticsImpact((int)style);}
         private static IHapticsBackend DefaultBackend()=>new NativeBackend();
+#elif UNITY_ANDROID && !UNITY_EDITOR
+        private sealed class AndroidBackend:IHapticsBackend {public void Prepare(){}public void Impact(HapticStyle style)=>SquashClash.Runtime.App.AndroidDevice.Impact((int)style);}
+        private static IHapticsBackend DefaultBackend()=>new AndroidBackend();
 #else
         private static IHapticsBackend DefaultBackend()=>new NullBackend();
 #endif

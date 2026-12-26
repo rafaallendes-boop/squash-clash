@@ -1,3 +1,4 @@
+#if UNITY_IOS || UNITY_EDITOR
 using System.Runtime.InteropServices;
 using System.Text;
 using SquashClash.Core.Rally;
@@ -5,8 +6,8 @@ using SquashClash.Core.Rally;
 namespace SquashClash.Runtime.App
 {
     // RAL-212 (spec 2026-12-21-best-point-vertical-share, section 6.3): the iOS encoder and share sheet behind IClipEncoder and IClipSharer. It compiles
-    // everywhere so that a mistake shows in the editor, and is only used on the iPhone (ClipExporter.Initialize): elsewhere there is no encoder and the
-    // button does not show. The enums follow the numbers of Plugins/iOS/SquashClipWriter.mm and SquashChallengeShare.mm.
+    // in the editor so that a mistake shows there, and is only used on the iPhone (ClipExporter.Initialize): elsewhere there is no encoder and the
+    // button does not show. An Android build leaves it out: «__Internal» is linked statically and these symbols exist only on iOS. The enums follow the numbers of Plugins/iOS/SquashClipWriter.mm and SquashChallengeShare.mm.
     internal sealed class IosClipEncoder : IClipEncoder
     {
         private readonly byte[] path = new byte[1024];
@@ -54,3 +55,4 @@ namespace SquashClash.Runtime.App
         [DllImport("__Internal")] private static extern int SquashClipShareState();
     }
 }
+#endif

@@ -1,0 +1,143 @@
+# Builds the Android player on a GitHub-hosted runner, to know that it compiles
+# (docs/reviews/2026-12-24-base-android.md). Nothing is published and the APK is
+# not kept: the repository is public and so are its artifacts. Same secrets as
+# unity-tests.yml.
+name: Android build
+
+on:
+  push:
+    branches: ['claude/android-*']
+    paths: ['Assets/**', '!Assets/SquashClash/Tests/**', 'Packages/**', 'ProjectSettings/**', '.github/workflows/android-build.yml', 'scripts/ci/android-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: APK (prod, phone and emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The version code is the number of commits.
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/ndk
+          df -h /
+
+      - name: Restore Library cache
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: Library
+          key: Library-android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            Library-android-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-
+
+      - name: Unity image
+        id: image
+        run: |
+          version=$(awk '$1 == "m_EditorVersion:" { print $2; exit }' ProjectSettings/ProjectVersion.txt)
+          echo "name=unityci/editor:ubuntu-$version-android-3" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        # v4.8.1 is the last v4 release: it runs Unity in Docker directly.
+        uses: game-ci/unity-builder@v4.8.1
+        timeout-minutes: 130
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          # The container runs as root over a checkout that is not root's.
+          GIT_CONFIG_EXTENSIONS: safe.directory=*
+        with:
+          targetPlatform: Android
+          customImage: ${{ steps.image.outputs.name }}
+          buildMethod: SquashClash.EditorTools.AndroidBuild.BuildEmulator
+          versioning: None
+          allowDirtyBuild: true
+
+      - name: Take ownership of container output
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" Library Builds 2>/dev/null || true
+
+      - name: Check the APK
+        run: |
+          apk=Builds/Android-prod/SquashTitans.apk
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          ls -l "$apk"
+          "$tools/aapt2" dump badging "$apk" | grep -E "^package|dkVersion|uses-permission|application-label:|application-icon-640|native-code|launchable"
+          "$tools/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -A8 -i "provider" | grep -E "name|authorities|exported" || true
+          "$tools/apksigner" verify --print-certs "$apk" | head -3
+          "$tools/zipalign" -c -P 16 4 "$apk" && echo "16 KB pages: aligned"
+          "$tools/aapt2" dump badging "$apk" | grep -q "native-code: 'arm64-v8a' 'x86_64'$"
+          unzip -l "$apk" | grep -E "assets/(Players.v1.json|Licenses)"
+
+      # Caches, unlike artifacts, cannot be downloaded from the repository's page.
+      - name: Hand the APK to the emulators
+        uses: actions/cache/save@v4
+        with:
+          path: Builds/Android-prod/SquashTitans.apk
+          key: apk-${{ github.run_id }}
+
+      - name: Save Library cache
+        if: always() && hashFiles('Library/ArtifactDB') != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+  emulator:
+    name: Emulator (${{ matrix.name }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # The two ways a phone draws. Not "swiftshader_indirect" on 34: Unity then draws with an old OpenGL ES 3.0 that shows every texture of Unity's
+        # interface as a flat block, letters included (docs/reviews/2026-12-24-base-android.md).
+        include:
+          - { name: 'Android 11, Vulkan', api: 30, gpu: swiftshader_indirect }
+          - { name: 'Android 14, OpenGL ES 3.1', api: 34, gpu: swangle_indirect }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: Builds/Android-prod/SquashTitans.apk
+          key: apk-${{ github.run_id }}
+          fail-on-cache-miss: true
+
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install the text reader
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr > /dev/null && python3 -m pip install --quiet pillow
+
+      - name: Open it on an emulator and play a match
+        uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 45
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot
+          script: |
+            scripts/ci/android-smoke.sh Builds/Android-prod/SquashTitans.apk
+            python3 scripts/ci/android-match.py

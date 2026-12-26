@@ -13,6 +13,9 @@ namespace SquashClash.Runtime.Players
 #if UNITY_EDITOR
         public static PlayerCatalog Catalog { get; } =
             PlayerCatalog.Parse(File.ReadAllText(Path.Combine(Application.dataPath, EditorCatalogPath)));
+#elif UNITY_ANDROID
+        // Inside the APK: File cannot open it.
+        public static PlayerCatalog Catalog { get; } = PlayerCatalog.Parse(SquashClash.Runtime.App.AndroidDevice.ReadAsset(CatalogFile));
 #else
         public static PlayerCatalog Catalog { get; } =
             PlayerCatalog.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, CatalogFile)));
