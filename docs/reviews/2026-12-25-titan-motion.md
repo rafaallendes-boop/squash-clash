@@ -1,6 +1,6 @@
 # Titan Motion 2.0 (25–26 dic 2026)
 
-**Autoría:** implementa Claude (Opus 5.6). AGENTS §2 pide Sonnet para el código: es una desviación. **Revisión:** un subagente Opus, en cuatro pasadas de solo lectura. No es independiente. Codex no revisó: su cuota semanal estaba en 81 % (medición del 23 dic) y se renueva el 26 dic a las 19:06. [Diseño, arquitectura y dirección artística](../superpowers/specs/2026-12-25-titan-motion.md).
+**Autoría:** implementa Claude (Opus 5.6). AGENTS §2 pide Sonnet para el código: es una desviación. **Revisión:** un subagente Opus, en cuatro pasadas de solo lectura. No es independiente. Codex todavía no revisa: el encargo está escrito y falta lanzarlo. [Diseño, arquitectura y dirección artística](../superpowers/specs/2026-12-25-titan-motion.md).
 
 ## Qué cambia
 
@@ -39,6 +39,7 @@ En el cuadro del saque, la raqueta estaba a 55–80 cm de la pelota y ahora est�
 | PlayMode completo | 3014 de 3014 |
 | AutoQA | PASS en las tres suites (102 de 102 cada una), nivel 1 |
 | check-release | OK |
+| EditMode en GitHub, en las cuatro ramas | Sin fallas, salvo la de entorno que registra AGENTS §3 |
 | iPhone | **Sin medir.** Falta una ventana con Rafael |
 
 Antes de implementar se guardaron 47 tandas de pruebas fallidas (`Logs/red/` de la copia de trabajo). Hay tres excepciones. El enganche con la figura se escribió antes que sus pruebas, y se vieron fallar con `AthleteMotion.Enabled` apagado. La de la pelota pegada al cuerpo se vio fallar con el arreglo apagado. La de 30, 60 y 120 cuadros por segundo pasó a la primera.
