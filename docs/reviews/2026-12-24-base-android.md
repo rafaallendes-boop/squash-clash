@@ -40,6 +40,7 @@ Todas en GitHub; en el Mac no se corrió nada.
 | Emulador de Android 14 (`95086bc`, corrida 51673162290) | El juego abre, dibuja el menú y no lanza excepciones. Las letras salen como bloques (causa abajo) |
 | El mismo APK en 4 emuladores (`032eff8`, corrida 51853802655) | Letras perfectas en Android 11 con Vulkan y en Android 14 con OpenGL ES 3.1. Bloques en Android 14 y 15 con OpenGL ES 3.0 por software |
 | Menú y partido completo a 7 con toques (`0f04f28`, corrida 51885807122) | Pasa en Android 11 con Vulkan y en Android 14 con OpenGL ES 3.1: abre, tutorial, preparación, jugador, partido y tarjeta final, sin cierres ni excepciones |
+| Head sin las piezas temporales (`8514d78`, corrida 51892870481) | **Falla** antes de compilar: Gradle no pudo bajar `com.android.application` 9.1.1 de los repositorios de Google y Maven. Juego, ajustes, scripts y flujo son idénticos a `0f04f28`, que pasó. No se repitió (AGENTS §2: hace falta autorización) |
 
 El flujo es `.github/workflows/android-build.yml`: corre con cada push a `claude/android-*` que toque el juego, y no guarda ni publica el APK.
 
