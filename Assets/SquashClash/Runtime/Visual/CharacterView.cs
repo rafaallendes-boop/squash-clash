@@ -445,6 +445,7 @@ namespace SquashClash.Runtime.Visual
                 PointOver=rally!=null&&(rally.Phase==RallyPhase.PointOver&&!hopped||rally.Phase==RallyPhase.MatchOver),
                 FrontDistance=world.z
             });
+            GatherForTheHop(dt);
             float early=mobility.EarlyPrep,lungeWeight=mobility.Lunge,open=mobility.SplitOpen;
             bool swingDriven=human&&swing!=null&&!waitingToServe&&!strolling&&!ServeStroke;var swingPhase=swingDriven?swing.Phase:SwingPhase.Idle;
             if(contactAge>=0){if(firstContactFrame)firstContactFrame=false;else contactAge+=dt;}
@@ -598,7 +599,8 @@ namespace SquashClash.Runtime.Visual
             if(!human||meets)rest=Vector3.Lerp(rest,ReadyPose(holds),Mathf.Max(open,mobility.Recover)*(1-early));
             bool free=carried&&Free;
             // Reaching across, the racket is taken back close to the far shoulder, where the arm can hold it.
-            var back=across?BackhandPrepPose(sign,wind):BackPose(sign)+new Vector3(sign*.05f,.16f,.12f)*wind;
+            // On the forehand the elbow stays bent and the hand up by the head.
+            var back=across?BackhandPrepPose(sign,wind):free?new Vector3(sign*.50f,1.50f+.12f*wind,.42f):BackPose(sign)+new Vector3(sign*.05f,.16f,.12f)*wind;
             if (prepare && soft) back = new Vector3(sign * .39f, across ? 1.45f : 1.25f, .13f);
             if (prepare && liftShot) back = new Vector3(sign * .61f, across ? 1.21f : 1.04f, .31f);
             if(VolleyArmed)back=VolleyBackPose(sign,armedHeight>=SwingView.HighVolleyFrom);
@@ -816,6 +818,16 @@ namespace SquashClash.Runtime.Visual
             TriggerSplitStep();splitTaken=true;
         }
 
+        // The knees give before the hop, which is pushed from the floor: at the top of it nothing is left of that.
+        private const float GatherDeep=.05f,GatherFrom=.38f,GatherOver=.14f;
+        private float gather;
+        private void GatherForTheHop(float dt)
+        {
+            if(mobility.SplitStepping){gather=Mathf.Min(gather,1-mobility.SplitOpen);return;}
+            float coming=strolling?serves||hopped?-1:untilNext:splitTaken?-1:opponentIn;
+            gather=Mathf.MoveTowards(gather,coming>SplitLead?Smooth((GatherFrom-coming)/GatherOver):0,11*dt);
+        }
+
         // Real seconds until a simulation step is drawn (the ball and the bodies are drawn between the last two steps).
         private float SecondsTo(long step)
         {
@@ -921,7 +933,7 @@ namespace SquashClash.Runtime.Visual
                 Dt=dt,Root=root,Velocity=real,Target=strolling?stroll.Goal:body!=null?body.Target:root,Path=path,
                 Approaching=strolling?stroll.Left>1.2f:body!=null&&body.Phase==BodyPhase.Approaching,
                 Ready=strolling?!serves&&untilNext<.9f:body!=null&&!waitingToServe&&(rally.Phase==RallyPhase.HumanReception||rally.Phase==RallyPhase.RivalReception),
-                Still=waitingToServe&&!strolling,Stroke=cue,Crouch=crouch,SplitHip=mobility.SplitHip,Tired=tired,BallYaw=gaze,Spirit=spirit,
+                Still=waitingToServe&&!strolling,Stroke=cue,Crouch=crouch,SplitHip=mobility.SplitHip-GatherDeep*gather,Tired=tired,BallYaw=gaze,Spirit=spirit,
                 Spare=body!=null&&rally.Phase==RallyPhase.PointOver?float.MaxValue:opponentIn,Mood=Mood,
                 Shoulder=new Vector3(holds*.205f,.50f,0),Arm=ArmAndRacket,
                 Held=human&&!meets&&swing!=null&&swing.Phase!=SwingPhase.Impact&&swing.Phase!=SwingPhase.AirFollowThrough,Racket=racketPosition,
@@ -977,7 +989,7 @@ namespace SquashClash.Runtime.Visual
             // Closer to the shoulder than the racket is long, the hand cannot be on the way: it holds it from below.
             up=Mathf.Max(up,(1-Smooth(((racketPosition-shoulderRacket).magnitude-GripBack-.02f)/.20f))*(1-hung));
             if(up+hung<=.01f)return line;
-            Vector3 held=new Vector3(side*.10f,1,.30f).normalized,low=new Vector3(side*.15f,-1,.10f).normalized;
+            Vector3 held=(cue.Exists&&!cue.Across?new Vector3(side*.50f,.84f,.20f):new Vector3(side*.10f,1,.30f)).normalized,low=new Vector3(side*.15f,-1,.10f).normalized;
             return WithinReach(line,(line*Mathf.Max(0,1-up-hung)+held*up+low*hung).normalized);
         }
 

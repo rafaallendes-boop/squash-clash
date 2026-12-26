@@ -86,8 +86,8 @@ Son de desarrollo, no ajustes del jugador. Sirven para comparar y para apagar al
 Cada uno tiene su prueba en `ZTitanMotionTests`, `FootworkTests`, `ZAthleteHandTests` o `ZAthleteSilhouetteTests`:
 
 1. Un pie apoyado se mueve como máximo 4 mm entre cuadros.
-2. Un cuarto de segundo antes del golpe, los hombros ya giraron 45° o más. En el golpe hay un paso de al menos 45 cm, el pie delantero está en el suelo y su rodilla se flexiona 45° o más.
-3. El split-step despega antes del golpe contrario y aterriza con él. No se gasta en una volea que el jugador deja pasar.
+2. Un cuarto de segundo antes del golpe, los hombros ya giraron 45° o más. En el golpe hay un paso de al menos 45 cm, el pie delantero está en el suelo y su rodilla se flexiona 45° o más. El rival arma el drive de derecha con el codo a 115° o menos y la mano sobre la altura del cuello.
+3. El split-step despega antes del golpe contrario y aterriza con él. Las rodillas ceden primero: la cadera baja 3 cm o más y sube 6 cm o más. No se gasta en una volea que el jugador deja pasar.
 4. La raqueta del rival está a 12 cm o menos de la pelota en el cuadro del golpe, y la mano no se separa del mango más de 3 cm.
 5. En pausa no se mueve nada. El partido es el mismo con el movimiento nuevo y con el anterior.
 6. Cada jugador tiene 5450 triángulos o menos y no asigna memoria por cuadro.

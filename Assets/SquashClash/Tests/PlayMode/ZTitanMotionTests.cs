@@ -23,7 +23,7 @@ namespace SquashClash.Runtime.Tests
         private sealed class Shot { public int At, Who; public bool Missed; public Vector3 Contact, Met, Leaves; }
         private sealed class Drawn
         {
-            public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2], Toe = new Vector3[2], Heel = new Vector3[2]; public bool[] Down = new bool[2]; public RallyPhase Phase; public Vector3 Racket, Hip, Waist, Neck, Head, Face, Hand, Ball; public Quaternion Trunk; public int Lead; public float Yaw, Grip, Side, Speed, Split, Size, Coming, Crossed; public float[] Knee = new float[2];
+            public Vector3[] Shoe = new Vector3[2], ShoeUp = new Vector3[2], Toe = new Vector3[2], Heel = new Vector3[2]; public bool[] Down = new bool[2]; public RallyPhase Phase; public Vector3 Racket, Hip, Waist, Neck, Head, Face, Hand, Shoulder, Ball; public Quaternion Trunk; public bool Forehand; public int Lead; public float Yaw, Grip, Side, Speed, Split, Size, Coming, Crossed; public float[] Knee = new float[2];
         }
         private AppBootstrap app; private ShotController controller; private SwingView swing; private StrokeFx fx; private RallyDirector rally;
         private readonly CharacterView[] figures = new CharacterView[2]; private readonly FigureArms[] arms = new FigureArms[2];
@@ -73,10 +73,10 @@ namespace SquashClash.Runtime.Tests
                 // The hips from the point gameplay gives the body.
                 var torso = t.Find("Torso"); d.Hip = torso.position - t.position;
                 d.Waist = torso.position; d.Trunk = torso.rotation; d.Neck = torso.position + torso.up * .5f; d.Head = t.Find("Head").position; d.Face = t.Find("Head").rotation * Vector3.back; d.Ball = app.Host.RenderPosition;
-                d.Hand = t.TransformPoint((arms[f] ??= new FigureArms(t)).Wrist(figure.RacketHand < 0 ? 1 : 0));
+                int arm = figure.RacketHand < 0 ? 1 : 0; d.Hand = t.TransformPoint((arms[f] ??= new FigureArms(t)).Wrist(arm)); d.Shoulder = t.TransformPoint(arms[f].Shoulder(arm));
                 d.Phase = rally.Phase; var body = f == 0 ? rally.Human : rally.Rival; d.Speed = body == null ? 0 : body.Velocity.magnitude;
                 d.Split = figure.SplitOpen; d.Size = t.Find("Racket").localScale.magnitude;
-                var cue = figure.Stroke; d.Coming = cue.Exists ? cue.Seconds : 9; d.Crossed = cue.Crossed; d.Racket = t.TransformPoint(figure.RacketLocalPosition); d.Yaw = figure.Yaw; d.Grip = figure.GripGap; d.Side = figure.RacketSign;
+                var cue = figure.Stroke; d.Coming = cue.Exists ? cue.Seconds : 9; d.Crossed = cue.Crossed; d.Forehand = cue.Exists && !cue.Across && cue.Shape == CharacterView.StrokeShape.Drive; d.Racket = t.TransformPoint(figure.RacketLocalPosition); d.Yaw = figure.Yaw; d.Grip = figure.GripGap; d.Side = figure.RacketSign;
                 d.Lead = figure.LeadFootLocal == figure.ShoeLocal(0) ? 0 : 1; drawn[f].Add(d);
             }
             var h = rally.Human; var r = rally.Rival; var ball = app.Host.Current;
@@ -237,6 +237,25 @@ namespace SquashClash.Runtime.Tests
             }
         }
 
+        // A forehand drive comes from above: a fifth of a second before the hit the hand is up by the head and the elbow at 115 degrees or less.
+        [UnityTest] public IEnumerator AForehandDrive_IsPrepared_WithTheElbowBent_AndTheHandUp()
+        {
+            int count = 0; var low = new StringBuilder();
+            foreach (long seed in new long[] { 5, 9, 11 })
+            {
+                // Across the court the player finds the other side of the rival.
+                yield return Boot(seed, line: ShotLine.Cross);
+                for (int i = 0; i < 1200; i++) { Advance(); if (i % 120 == 0) yield return null; }
+                foreach (var shot in Prepared(1))
+                {
+                    var d = drawn[1][shot.At - 12]; if (!d.Forehand) continue;
+                    float up = d.Hand.y - d.Neck.y, reach = Vector3.Distance(d.Hand, d.Shoulder); string which = $"[seed {seed}, hit at {shot.At}: hand {up:F2} m above the neck, {reach:F2} m from the shoulder] ";
+                    count++; Debug.Log("forehand " + which); if (up < .10f || reach > .45f) low.Append(which);
+                }
+            }
+            Assert.That(count, Is.GreaterThan(2), "forehand drives to look at"); Assert.That(low.ToString(), Is.Empty);
+        }
+
         // Down its own side wall the player stays side on and the racket finishes in front; across the court the chest opens and the racket goes
         // round. It shows once the ball has left: before that it would tell the opponent where to run.
         [UnityTest] public IEnumerator ACrossCourtStroke_OpensTheBody_AndTakesTheRacketAcross([Values(0, 1)] int who)
@@ -359,6 +378,24 @@ namespace SquashClash.Runtime.Tests
                     Assert.That(Mathf.Abs(drawn[f][landed].Shoe[0].x - drawn[f][landed].Shoe[1].x), Is.GreaterThanOrEqualTo(.45f), which + ": feet apart");
                 }
             Assert.That(count, Is.GreaterThanOrEqualTo(2), "waits to look at");
+        }
+
+        // Nobody jumps with straight legs: the knees give first, and the hop is pushed from there.
+        [UnityTest] public IEnumerator TheHop_IsPushedFromTheFloor([Values(5, 9)] long seed)
+        {
+            yield return Play(seed, 20);
+            int count = 0; var flat = new StringBuilder();
+            for (int f = 0; f < 2; f++)
+                for (int n = 40; n + 12 < drawn[f].Count; n++)
+                {
+                    var d = drawn[f]; if (d[n - 1].Split > 0 || d[n].Split <= 0 || d[n].Speed > .3f || d[n - 26].Speed > .3f) continue;
+                    float before = d[n - 26].Waist.y, low = 9, top = 0;
+                    for (int i = n - 12; i <= n + 2; i++) low = Mathf.Min(low, d[i].Waist.y);
+                    for (int i = n; i <= n + 9; i++) top = Mathf.Max(top, d[i].Waist.y);
+                    string which = $"[{(f == 0 ? "human" : "rival")} at {n}: the hips go {(before - low) * 100:F1} cm down and {(top - low) * 100:F1} cm up] ";
+                    count++; Debug.Log("hop " + which); if (before - low < .03f || top - low < .06f) flat.Append(which);
+                }
+            Assert.That(count, Is.GreaterThanOrEqualTo(3), "hops to look at"); Assert.That(flat.ToString(), Is.Empty);
         }
 
         // Most volleys on offer are left to bounce: a split step spent on one is missing when the ball is hit.
